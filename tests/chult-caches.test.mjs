@@ -183,6 +183,15 @@ assert.match(card.content, /Entregado a Ana/, "la tarjeta del DJ queda cerrada")
 assert.doesNotMatch(card.content, /data-aa-action/);
 assert.equal(await giveChultFind(card), 0, "segundo clic: nada");
 assert.equal(ana.got.length, 1, "sin duplicados");
+// Si la entrega falla (p. ej. sin permisos), la tarjeta sigue abierta y se puede reintentar.
+const card3 = await onCacheOpened(data);
+const realCreate = ana.createEmbeddedDocuments;
+ana.createEmbeddedDocuments = async () => { throw new Error("sin permisos"); };
+await assert.rejects(() => giveChultFind(card3), /sin permisos/);
+assert.equal(card3.flags["armas-ampliadas"].chultCache.done, null, "no queda marcada como entregada");
+assert.match(card3.content, /aa-chult-give/, "los botones siguen ahí");
+ana.createEmbeddedDocuments = realCreate;
+assert.equal(await giveChultFind(card3), 1, "reintento: entregado");
 const card2 = await onCacheOpened(data);
 await discardChultFind(card2);
 assert.match(card2.content, /Descartado/);

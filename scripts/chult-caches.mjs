@@ -158,10 +158,17 @@ export async function giveChultFind(message) {
   const f0 = message?.flags?.[MODULE_ID]?.chultCache;
   const actor = f0?.recipientId ? game.actors?.get?.(f0.recipientId) : null;
   if (!actor || f0.done) return 0;
+  const before = message.content;
   const f = await settle(message, "given", loc("Chult.Given", { name: actor.name }));
   if (!f) return 0;
   const items = f.loot?.items ?? [];
-  const res = await awardLootToActor(actor, { items, coins: {} });
+  let res;
+  try { res = await awardLootToActor(actor, { items, coins: {} }); }
+  catch (err) {
+    // No se pudo entregar: la tarjeta vuelve a estar abierta para reintentar o pasarlo al Generador.
+    await message.update({ [`flags.${MODULE_ID}.chultCache.done`]: null, content: before });
+    throw err;
+  }
   const names = items.map(x => `<li>${esc(x.name)}${x.quantity > 1 ? ` ×${x.quantity}` : ""}</li>`).join("");
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker?.({ actor }) ?? { alias: actor.name },

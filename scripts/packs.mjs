@@ -6,6 +6,7 @@ import { MODULE_ID } from "./constants.mjs";
 import { buildAll, buildFolders, buildTables } from "./build.mjs";
 import { manualDoc } from "./manual.mjs";
 import { isAuthority } from "./socket.mjs";
+import { configureQueued, withUnlocked } from "./pack-lock.mjs";
 
 const HASH_PATH = `flags.${MODULE_ID}.hash`;
 
@@ -29,38 +30,59 @@ function foldersMatch(pack, folders) {
   return folders.every(f => { const h = byId.get(f._id); return h && h.name === f.name && (parentOf(h) ?? null) === f.folder; });
 }
 
-async function syncPack(name, docs, { force = false, folders = [] } = {}) {
-  const pack = game.packs?.get?.(`${MODULE_ID}.${name}`);
+const indexOf = async (pack) => { const index = await pack.getIndex({ fields: [HASH_PATH] }); return Array.from(index.values?.() ?? index); };
+
+/**
+ * Pone al día un compendio (por nombre o el propio compendio). Si cambió, lo vacía y lo vuelve a llenar con el
+ * compendio abierto el tiempo justo; si otro módulo lo vuelve a bloquear a mitad, se reintenta (ver pack-lock.mjs).
+ */
+export async function syncPack(nameOrPack, docs, { force = false, folders = [] } = {}) {
+  const pack = typeof nameOrPack === "string" ? game.packs?.get?.(`${MODULE_ID}.${nameOrPack}`) : nameOrPack;
   if (!pack) return "missing";
   const version = game.modules?.get?.(MODULE_ID)?.version ?? "0";
   const hash = `${version}:${hashString(JSON.stringify({ docs, folders })).toString(36)}`;
-  const index = await pack.getIndex({ fields: [HASH_PATH] });
-  const entries = Array.from(index.values?.() ?? index);
+  const entries = await indexOf(pack);
   const current = entries.length === docs.length && entries.every(e => foundry.utils.getProperty(e, HASH_PATH) === hash) && foldersMatch(pack, folders);
   if (current && !force) return "current";
-  const wasLocked = !!pack.locked;
-  if (wasLocked) await pack.configure({ locked: false });
-  try {
-    const cls = pack.documentClass;
-    const ids = entries.map(e => e._id);
-    if (ids.length) await cls.deleteDocuments(ids, { pack: pack.collection });
-    // Las carpetas: fuera las que haya y dentro las del módulo, primero las de arriba (las hijas apuntan a ellas).
-    // Se borran las de arriba con todo lo que cuelga de ellas (así no se pide borrar una hija que ya no está).
-    const existing = foldersOf(pack), present = new Set(existing.map(idOf));
-    const tops = existing.filter(f => !present.has(parentOf(f))).map(idOf);
-    if (tops.length) await folderClass().deleteDocuments(tops, { pack: pack.collection, deleteSubfolders: true, deleteContents: true });
-    const roots = folders.filter(f => !f.folder), children = folders.filter(f => f.folder);
-    if (roots.length) await folderClass().createDocuments(roots, { pack: pack.collection, keepId: true });
-    if (children.length) await folderClass().createDocuments(children, { pack: pack.collection, keepId: true });
-    const stamped = docs.map(d => { const c = foundry.utils.deepClone(d); foundry.utils.setProperty(c, HASH_PATH, hash); return c; });
-    const topDocs = stamped.filter(d => !d.system?.container);
-    const childDocs = stamped.filter(d => d.system?.container);
-    if (topDocs.length) await cls.createDocuments(topDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
-    if (childDocs.length) await cls.createDocuments(childDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
-  } finally {
-    if (wasLocked) await pack.configure({ locked: true });
-  }
+  await withUnlocked(pack, () => rewrite(pack, docs, folders, hash));
   return "updated";
+}
+
+/** Vacía y vuelve a llenar el compendio. Se puede repetir: relee lo que hay cada vez. */
+async function rewrite(pack, docs, folders, hash) {
+  const cls = pack.documentClass;
+  const ids = (await indexOf(pack)).map(e => e._id);
+  if (ids.length) await cls.deleteDocuments(ids, { pack: pack.collection });
+  // Las carpetas: fuera las que haya y dentro las del módulo, primero las de arriba (las hijas apuntan a ellas).
+  // Se borran las de arriba con todo lo que cuelga de ellas (así no se pide borrar una hija que ya no está).
+  const existing = foldersOf(pack), present = new Set(existing.map(idOf));
+  const tops = existing.filter(f => !present.has(parentOf(f))).map(idOf);
+  if (tops.length) await folderClass().deleteDocuments(tops, { pack: pack.collection, deleteSubfolders: true, deleteContents: true });
+  const roots = folders.filter(f => !f.folder), children = folders.filter(f => f.folder);
+  if (roots.length) await folderClass().createDocuments(roots, { pack: pack.collection, keepId: true });
+  if (children.length) await folderClass().createDocuments(children, { pack: pack.collection, keepId: true });
+  const stamped = docs.map(d => { const c = foundry.utils.deepClone(d); foundry.utils.setProperty(c, HASH_PATH, hash); return c; });
+  const topDocs = stamped.filter(d => !d.system?.container);
+  const childDocs = stamped.filter(d => d.system?.container);
+  if (topDocs.length) await cls.createDocuments(topDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
+  if (childDocs.length) await cls.createDocuments(childDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
+}
+
+/**
+ * Quita de las armas base de dnd5e (`CONFIG.DND5E.weaponIds`) las del módulo que no están en su compendio: dnd5e lo
+ * lleva bien, pero otros módulos (Midi-QOL) piden cada una y fallan si no existe. @returns {Promise<number>} cuántas quitó
+ */
+export async function pruneBaseWeapons() {
+  const pack = game.packs?.get?.(`${MODULE_ID}.armas`);
+  const ids = CONFIG.DND5E?.weaponIds;
+  if (!pack || !ids) return 0;
+  const have = new Set((await indexOf(pack)).map(e => e._id));
+  const prefix = `Compendium.${MODULE_ID}.armas.Item.`;
+  let n = 0;
+  for (const [key, uuid] of Object.entries(ids)) {
+    if (typeof uuid === "string" && uuid.startsWith(prefix) && !have.has(uuid.slice(prefix.length))) { delete ids[key]; n++; }
+  }
+  return n;
 }
 
 let running = null;
@@ -96,7 +118,7 @@ export async function placePacks() {
   // Sólo los que llegan en actualizaciones (si el DJ sacó otro de la carpeta, se respeta).
   for (const name of ["equipo", "materiales", "tablas", "paquetes", "manual"]) {
     const pack = game.packs?.get?.(`${MODULE_ID}.${name}`);
-    if (pack && !pack.folder) { await pack.configure({ folder: homeId }); n++; }
+    if (pack && !pack.folder) { await configureQueued(pack, { folder: homeId }); n++; }
   }
   if (n > 0) globalThis.ui?.compendium?.render?.();
   return n;
@@ -109,6 +131,8 @@ export function registerPacks() {
       try {
         const res = await syncPacks();
         await placePacks();
+        const pruned = await pruneBaseWeapons().catch(() => 0);
+        if (pruned) console.warn(`${MODULE_ID} | ${pruned} armas base no están en el compendio «Armas» y se quitan de la lista de dnd5e hasta que se ponga al día`);
         const updated = Object.entries(res).filter(([, s]) => s === "updated").map(([k]) => k);
         const failed = Object.entries(res).filter(([, s]) => s === "error").map(([k]) => k);
         if (updated.length) console.info(`${MODULE_ID} | compendios actualizados: ${updated.join(", ")}`);

@@ -4184,7 +4184,16 @@
       "WorkModeHint": {
         "timed": "The item stays at the workshop and returns to the sheet when the deadline passes on the world calendar (the GM can hand it over early).",
         "instant": "The NPC does the work right away: the item comes back improved."
-      }
+      },
+      "CmpAC": "{sign}{n} AC",
+      "CmpDmg": "Avg. damage {sign}{n}",
+      "CmpTip": "Compared with what you have equipped",
+      "CartPay": "Pay",
+      "CartShow": "Show cart",
+      "CartHide": "Hide cart",
+      "CartCount": "{n} in cart",
+      "CartLeft": "{gp} gp left",
+      "CartMissing": "{gp} gp short"
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",

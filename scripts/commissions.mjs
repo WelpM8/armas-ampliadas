@@ -182,7 +182,7 @@ export function commissionsPanelHTML(entries = [], { gm = false, now: at = now()
     const who = showActor ? `<span class="aa-forge-pill">${esc(actor.name)}</span> ` : "";
     const btns = gm ? `<span class="aa-commission-acts">
         <button type="button" data-action="commissionDeliver" data-actor-id="${esc(actor.id)}" data-commission="${esc(c.id)}" data-tooltip="${esc(loc("Commission.Deliver"))}"><i class="fa-solid fa-hand-holding" inert></i> ${esc(loc("Commission.DeliverShort"))}</button>
-        <button type="button" data-action="commissionCancel" data-actor-id="${esc(actor.id)}" data-commission="${esc(c.id)}" data-tooltip="${esc(loc("Commission.Cancel"))}"><i class="fa-solid fa-rotate-left" inert></i></button>
+        <button type="button" data-action="commissionCancel" data-actor-id="${esc(actor.id)}" data-commission="${esc(c.id)}" data-tooltip="${esc(loc("Commission.Cancel"))}" aria-label="${esc(loc("Commission.Cancel"))}"><i class="fa-solid fa-rotate-left" inert></i></button>
       </span>` : "";
     return `<div class="aa-commission-row${ready ? " is-ready" : ""}">
       <img src="${esc(c.img)}" alt="" width="30" height="30">

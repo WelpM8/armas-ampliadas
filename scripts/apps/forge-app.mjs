@@ -23,9 +23,9 @@ import { NYBOR_BY_KEY, NYBOR_CREATURE_TYPES } from "../data/nybor.mjs";
 import { BRAND_BY_KEY, BRAND_ELEMENTS, BRAND_MILESTONES } from "../data/brands.mjs";
 import { actorLevel, applyBrand, brandable, brandsOf, eligibleBrands, inscribeLore, removeBrand, rollBrandForMilestone } from "../brands.mjs";
 import {
-  RARITY_ORDER, buyCartItems, buyShopItem, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
+  RARITY_ORDER, buyCartItems, buyShopItem, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
   getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
-  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems
+  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 
@@ -126,7 +126,8 @@ export class ForgeApp extends ApplicationV2 {
         this.render();
       },
       removeFromCart: function (_ev, target) { this.cart.delete(target?.dataset?.id); this.render(); },
-      clearCart: function () { this.cart.clear(); this.render(); },
+      clearCart: function () { this.cart.clear(); this.cartOpen = false; this.render(); },
+      toggleCart: function () { this.cartOpen = !this.cartOpen; this.render(); },
       buyCart: async function () { await this.submitCart(); },
       buyRow: async function (_ev, target) { await this.submitBuyRow(target?.dataset?.id); },
       inspectShop: function (_ev, target) {
@@ -889,7 +890,9 @@ export class ForgeApp extends ApplicationV2 {
           const rawDesc = isEs ? x.entry.esDesc : x.entry.enDesc;
           const gearKey = `Gear.${x.id}`;
           const gearDesc = x.source === "gear" && (game.i18n?.has?.(`AA.${gearKey}`) ?? true) ? loc(gearKey) : "";
-          const desc = rawDesc || (gearDesc !== `AA.${gearKey}` ? gearDesc : "") || loc(`Rarity.${x.rarity}`);
+          const desc = shopSummary(x) || rawDesc || (gearDesc !== `AA.${gearKey}` ? gearDesc : "");
+          const cmp = compareWithEquipped(a, x);
+          const cmpPill = cmp ? `<span class="aa-cmp ${cmp.better ? "is-better" : "is-worse"}" data-tooltip="${esc(loc("Merchant.CmpTip"))}"><i class="fa-solid ${cmp.better ? "fa-arrow-up" : "fa-arrow-down"}" inert></i> ${esc(cmp.label)}</span>` : "";
           const outOfStock = !st.shopAllCatalog && x.stock <= 0;
           const maxAttr = !st.shopAllCatalog && x.stock > 0 ? ` max="${x.stock}"` : ` max="99"`;
           const stockBadge = st.shopAllCatalog ? "" : `<span class="aa-shop-stock${outOfStock ? " is-empty" : ""}">${outOfStock ? esc(loc("Merchant.SoldOut")) : esc(loc("Merchant.StockBadge", { n: x.stock }))}</span>`;
@@ -913,8 +916,8 @@ export class ForgeApp extends ApplicationV2 {
             <div class="aa-shop-row${outOfStock ? " is-soldout" : ""}">
               <img src="${esc(x.img)}" alt="" width="30" height="30">
               <div class="aa-shop-info">
-                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}"><strong>${esc(name)}</strong></button> <span class="aa-forge-pill">${esc(loc(`Rarity.${x.rarity}`))}</span> ${stockBadge}</div>
-                <div class="aa-shop-desc aa-muted">${esc(desc)}</div>
+                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}"><strong>${esc(name)}</strong></button> <span class="aa-forge-pill">${esc(loc(`Rarity.${x.rarity}`))}</span> ${stockBadge} ${cmpPill}</div>
+                ${desc ? `<div class="aa-shop-desc aa-muted" title="${esc(desc)}">${esc(desc)}</div>` : ""}
               </div>
               <div class="aa-shop-buy">
                 <span class="aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
@@ -932,14 +935,22 @@ export class ForgeApp extends ApplicationV2 {
         const cartTotal = cartArr.reduce((s, c) => s + c.cost * c.qty, 0);
         const rem = playerGp - cartTotal;
         const budgetCls = st.shopPay && rem < 0 ? " is-short" : " is-ok";
-        const cartHTML = cartArr.length ? `<div class="aa-shop-cart">
-          <div class="aa-shop-cart-head"><strong><i class="fa-solid fa-cart-shopping" inert></i> ${esc(loc("Merchant.CartTitle"))} (${cartArr.length})</strong><button type="button" data-action="clearCart">${esc(loc("Merchant.ClearCart"))}</button></div>
-          <div class="aa-shop-cart-list">${cartArr.map(c => `<div class="aa-shop-cart-row"><span>${esc(isEs ? c.es : c.en)}</span><span style="display:inline-flex;align-items:center;gap:4px;"><button type="button" data-action="cartDec" data-id="${esc(c.id)}" data-tooltip="${esc(loc("Merchant.CartDec"))}">-</button><strong>×${c.qty}</strong><button type="button" data-action="cartInc" data-id="${esc(c.id)}" data-tooltip="${esc(loc("Merchant.CartInc"))}">+</button> ${(c.cost * c.qty).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))} <button type="button" data-action="removeFromCart" data-id="${esc(c.id)}"><i class="fa-solid fa-xmark" inert></i></button></span></div>`).join("")}</div>
-          <div class="aa-shop-budget${budgetCls}">
-            <span><strong>${esc(loc("Merchant.CartTotal"))}:</strong> ${st.shopPay ? `${cartTotal.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}` : esc(loc("Forge.Free"))}</span>
-            <span>${st.shopPay ? (rem >= 0 ? esc(loc("Merchant.BudgetOk", { rem: rem.toLocaleString(game.i18n.lang) })) : esc(loc("Merchant.BudgetShort", { miss: Math.abs(rem).toLocaleString(game.i18n.lang) }))) : ""}</span>
+        const money = (n) => `${n.toLocaleString(game.i18n.lang)} ${loc("Coin.gp")}`;
+        const cartQty = cartArr.reduce((s, c) => s + c.qty, 0);
+        const cartOpen = !!this.cartOpen && cartArr.length > 0;
+        const cartList = cartOpen ? `<div class="aa-shop-cart-list" id="aa-shop-cart-detail">${cartArr.map(c => `<div class="aa-shop-cart-row"><span class="aa-shop-cart-name">${esc(isEs ? c.es : c.en)}</span><span class="aa-shop-cart-ctl"><button type="button" data-action="cartDec" data-id="${esc(c.id)}" data-tooltip="${esc(loc("Merchant.CartDec"))}" aria-label="${esc(loc("Merchant.CartDec"))}">−</button><strong>×${c.qty}</strong><button type="button" data-action="cartInc" data-id="${esc(c.id)}" data-tooltip="${esc(loc("Merchant.CartInc"))}" aria-label="${esc(loc("Merchant.CartInc"))}">+</button> <span class="aa-shop-cart-sum">${esc(money(c.cost * c.qty))}</span> <button type="button" data-action="removeFromCart" data-id="${esc(c.id)}" data-tooltip="${esc(loc("Merchant.ClearCart"))}" aria-label="${esc(loc("Merchant.ClearCart"))}"><i class="fa-solid fa-xmark" inert></i></button></span></div>`).join("")}</div>` : "";
+        const leftHTML = st.shopPay
+          ? `<span class="aa-shop-cartbar-left${budgetCls}">${esc(rem >= 0 ? loc("Merchant.CartLeft", { gp: rem.toLocaleString(game.i18n.lang) }) : loc("Merchant.CartMissing", { gp: Math.abs(rem).toLocaleString(game.i18n.lang) }))}</span>`
+          : "";
+        const cartHTML = cartArr.length ? `<div class="aa-shop-cartbar${cartOpen ? " is-open" : ""}">
+          ${cartList}
+          <div class="aa-shop-cartbar-main">
+            <button type="button" class="aa-shop-cartbar-toggle" data-action="toggleCart" aria-expanded="${cartOpen}" aria-controls="aa-shop-cart-detail" data-tooltip="${esc(loc(cartOpen ? "Merchant.CartHide" : "Merchant.CartShow"))}"><i class="fa-solid fa-cart-shopping" inert></i> <strong>${esc(loc("Merchant.CartCount", { n: cartQty }))}</strong> <i class="fa-solid ${cartOpen ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>
+            <span class="aa-shop-cartbar-total">${esc(st.shopPay ? money(cartTotal) : loc("Forge.Free"))}</span>
+            ${leftHTML}
+            <button type="button" class="aa-shop-cartbar-clear" data-action="clearCart" data-tooltip="${esc(loc("Merchant.ClearCart"))}" aria-label="${esc(loc("Merchant.ClearCart"))}"><i class="fa-solid fa-trash-can" inert></i></button>
+            <button type="button" class="aa-forge-cta" data-action="buyCart"${st.shopPay && rem < 0 ? " disabled" : ""}><i class="fa-solid fa-coins" inert></i> ${esc(loc("Merchant.CartPay"))}</button>
           </div>
-          <button type="button" class="aa-forge-cta" data-action="buyCart"${st.shopPay && rem < 0 ? " disabled" : ""}><i class="fa-solid fa-check" inert></i> ${esc(loc("Merchant.BuyCartBtn", { cost: st.shopPay ? cartTotal.toLocaleString(game.i18n.lang) : 0 }))}</button>
         </div>` : "";
 
         const ammoFilterOpts = [
@@ -958,8 +969,8 @@ export class ForgeApp extends ApplicationV2 {
           + ammoFilterField
           + field(loc("Merchant.ShopSearch"), `<input type="text" name="shopSearch" value="${esc(st.shopSearch)}" placeholder="${esc(loc("Merchant.ShopSearchPlaceholder"))}">`)
           + `<div class="aa-merchant-checks">${affToggle}${gmAllToggle}${payToggle}</div>`
-          + cartHTML
-          + (st.shopItems.length ? `<div class="aa-shop-list">${rows}</div>` : `<div class="aa-muted">${esc(loc("Merchant.ShopEmpty"))} ${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="aa-filter-chip" data-action="resetShopFilters" style="margin-left:6px;"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`);
+          + (st.shopItems.length ? `<div class="aa-shop-list">${rows}</div>` : `<div class="aa-muted">${esc(loc("Merchant.ShopEmpty"))} ${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="aa-filter-chip" data-action="resetShopFilters" style="margin-left:6px;"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`)
+          + cartHTML;
       } else {
         const sellPct = Math.round((st.m?.sellMult ?? 0.5) * 100);
         const sRows = st.sellItems.map(x => `<div class="aa-shop-row">

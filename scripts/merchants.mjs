@@ -523,6 +523,78 @@ export function inspectShopEntry(shopEntry) {
   };
 }
 
+const _summaryCache = new Map();
+const _builtCache = new Map();
+
+function builtOf(shopEntry) {
+  if (!shopEntry?.entry && !shopEntry?.built) return null;
+  if (shopEntry.built) return shopEntry.built;
+  const key = `${shopEntry.source}:${shopEntry.id}`;
+  if (!_builtCache.has(key)) {
+    try { _builtCache.set(key, shopEntry.source === "catalog" ? buildItem(shopEntry.entry) : buildGear(shopEntry.entry)); }
+    catch { _builtCache.set(key, null); }
+  }
+  return _builtCache.get(key);
+}
+
+/** Línea corta para la fila de la tienda: «1d8 cortante · 3 lb». Vacía si no hay datos. */
+export function shopSummary(shopEntry) {
+  if (!shopEntry?.id) return "";
+  const key = `${game.i18n?.lang ?? ""}:${shopEntry.source}:${shopEntry.id}`;
+  if (!_summaryCache.has(key)) {
+    let line = "";
+    try { line = (inspectShopEntry(shopEntry)?.stats ?? []).join(" · "); } catch { line = ""; }
+    _summaryCache.set(key, line);
+  }
+  return _summaryCache.get(key);
+}
+
+const BODY_ARMOR = new Set(["light", "medium", "heavy"]);
+const armorKind = (it) => (it?.type === "equipment" ? it.system?.type?.value ?? "" : "");
+/** CA que daría la pieza a este personaje: base + bonificador mágico + Destreza según el tope de la armadura. */
+function armorAC(it, dexMod = 0) {
+  const ar = it?.system?.armor ?? {};
+  const base = (Number(ar.value) || 0) + (Number(ar.magicalBonus) || 0);
+  const kind = armorKind(it);
+  if (kind === "shield" || kind === "heavy") return base;
+  const cap = ar.dex === null || ar.dex === undefined || ar.dex === "" ? Infinity : Number(ar.dex);
+  return base + Math.min(dexMod, Number.isFinite(cap) ? cap : dexMod);
+}
+const weaponReach = (it) => (it?.type === "weapon" ? String(it.system?.type?.value ?? "").slice(-1) : "");
+function avgDamage(it) {
+  const b = it?.system?.damage?.base;
+  const n = Number(b?.number) || 0, d = Number(b?.denomination) || 0;
+  return n && d ? n * (d + 1) / 2 : 0;
+}
+const signed = (n) => ({ sign: n > 0 ? "+" : "\u2212", n: Math.abs(n).toLocaleString(game.i18n?.lang ?? "es", { maximumFractionDigits: 1 }) });
+
+/**
+ * Compara un objeto de la tienda con lo que el personaje lleva equipado.
+ * Armadura ↔ armadura del cuerpo, escudo ↔ escudo (CA); arma ↔ la mejor equipada del mismo alcance (daño medio del dado).
+ * @returns {{label: string, better: boolean}|null} null si es igual o no hay con qué comparar
+ */
+export function compareWithEquipped(actor, shopEntry) {
+  const built = builtOf(shopEntry);
+  if (!actor || !built) return null;
+  const items = [...(actor.items ?? [])].filter(it => it?.system?.equipped);
+  const kind = armorKind(built);
+  if (kind === "shield" || BODY_ARMOR.has(kind)) {
+    const same = kind === "shield" ? (k) => k === "shield" : (k) => BODY_ARMOR.has(k);
+    const refs = items.filter(it => same(armorKind(it)));
+    if (!refs.length || !Number(built.system?.armor?.value)) return null;
+    const dex = Number(actor.system?.abilities?.dex?.mod) || 0;
+    const diff = armorAC(built, dex) - Math.max(...refs.map(it => armorAC(it, dex)));
+    return diff ? { label: loc("Merchant.CmpAC", signed(diff)), better: diff > 0 } : null;
+  }
+  const reach = weaponReach(built);
+  if (!reach) return null;
+  const refs = items.filter(it => weaponReach(it) === reach).map(avgDamage).filter(Boolean);
+  const mine = avgDamage(built);
+  if (!refs.length || !mine) return null;
+  const diff = mine - Math.max(...refs);
+  return diff ? { label: loc("Merchant.CmpDmg", signed(diff)), better: diff > 0 } : null;
+}
+
 export async function buyShopItem(actor, merchant, shopEntry, qty = 1, pay = true, useStock = true) {
   if (!actor) throw new Error(loc("Forge.NoActor"));
   if (!shopEntry?.entry) throw new Error(loc("Merchant.ItemNotFound"));

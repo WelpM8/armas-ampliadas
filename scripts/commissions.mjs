@@ -94,12 +94,20 @@ export async function placeCommission(actor, { before, item, merchant, kind, ser
   result._id ??= item.id;
   const original = clone(before ?? result);
   original._id ??= item.id;
+  // El servicio separó un lote de un montón (munición encantada): el encargo es sólo ese lote, y al cancelar
+  // vuelve a su montón si sigue en la ficha.
+  const split = !!before?._id && before._id !== item.id;
+  if (split) {
+    original.system ??= {};
+    original.system.quantity = Number(result.system?.quantity) || 1;
+  }
   const c = {
     id: newId(), kind, service: String(service ?? ""),
     merchantId: merchant?.id ?? "", merchantName: merchant?.name ?? loc("Merchant.DefaultName"),
     itemName: result.name, img: result.img ?? item.img ?? "",
     original, result, paidGp: Math.max(0, Number(paidGp) || 0), materials: [...(materials ?? [])].filter(Boolean),
-    placedAt: at, readyAt: at + Math.round(Math.max(0, Number(days) || 0) * DAY)
+    placedAt: at, readyAt: at + Math.round(Math.max(0, Number(days) || 0) * DAY),
+    ...(split ? { mergeInto: before._id } : {})
   };
   await saveList(actor, [...commissionsOf(actor), c]);
   await actor.deleteEmbeddedDocuments("Item", [item.id]);
@@ -142,7 +150,12 @@ export async function deliverCommission(actor, id, { early = false } = {}) {
 export async function cancelCommission(actor, id) {
   const c = commissionsOf(actor).find(x => x.id === id);
   if (!c) return null;
-  const made = await restore(actor, c.original);
+  const stack = c.mergeInto ? actor.items?.get?.(c.mergeInto) : null;
+  let made;
+  if (stack) {
+    await stack.update({ "system.quantity": (Number(stack.system?.quantity) || 0) + (Number(c.original.system?.quantity) || 0) });
+    made = stack;
+  } else made = await restore(actor, c.original);
   if (c.paidGp > 0) await addGold(actor, c.paidGp);
   await take(actor, id);
   const lines = [loc(c.paidGp > 0 ? "Commission.Cancelled" : "Commission.CancelledFree", { item: made?.name ?? c.itemName, actor: actor.name, gp: c.paidGp.toLocaleString(globalThis.game?.i18n?.lang ?? "es") })];

@@ -168,6 +168,31 @@ assert.equal(ana.system.currency.gp, gp0 + 1000);
 assert.match(lastChat(), /Kit de herrero/);
 assert.equal(commissionsOf(ana).length, 0);
 
+/* ---------- munición encantada: el servicio separa un lote; al cancelar, el lote vuelve a su montón ---------- */
+asGMUser(false);
+const [arrows] = await ana.createEmbeddedDocuments("Item", [{ _id: "arrows0000000000", name: "Flechas", type: "consumable", system: { quantity: 50 } }], { keepId: true });
+const bA = arrows.toObject();
+await arrows.update({ "system.quantity": 30 });
+const [batch] = await ana.createEmbeddedDocuments("Item", [{ ...structuredClone(bA), _id: undefined, name: "Flechas (E)", system: { quantity: 20 } }]);
+const c4 = await placeCommission(ana, { before: bA, item: batch, merchant: { id: "m1", name: "Herrería" }, kind: "enchant", service: "E", days: 2, paidGp: 300, materials: [] });
+assert.equal(c4.original.system.quantity, 20, "el original del encargo es el lote separado, no el montón entero");
+assert.equal(ana.items.get("arrows0000000000").system.quantity, 30, "el resto del montón se queda en la ficha");
+asGMUser(true);
+await cancelCommission(ana, c4.id);
+const arrowsNow = ana.items.contents.filter(i => /^Flechas/.test(i.name));
+assert.equal(arrowsNow.length, 1, "no aparece un segundo montón");
+assert.equal(arrowsNow[0].system.quantity, 50, "30 + 20: no se duplican flechas");
+// montón gastado del todo: el lote vuelve como montón propio
+asGMUser(false);
+const [bolts] = await ana.createEmbeddedDocuments("Item", [{ _id: "bolts00000000000", name: "Virotes", type: "consumable", system: { quantity: 20 } }], { keepId: true });
+const bB = bolts.toObject();
+await ana.deleteEmbeddedDocuments("Item", [bolts.id]);
+const [batchB] = await ana.createEmbeddedDocuments("Item", [{ ...structuredClone(bB), _id: undefined, name: "Virotes (E)", system: { quantity: 20 } }]);
+const c5 = await placeCommission(ana, { before: bB, item: batchB, merchant: { id: "m1", name: "Herrería" }, kind: "enchant", service: "E", days: 2, paidGp: 300, materials: [] });
+asGMUser(true);
+await cancelCommission(ana, c5.id);
+assert.equal(ana.items.contents.filter(i => /^Virotes/.test(i.name)).map(i => `${i.name}×${i.system.quantity}`).join(), "Virotes×20");
+
 /* ---------- botones de la tarjeta y registro ---------- */
 assert.match(read("scripts/engine/cards.mjs"), /aa-commission-deliver/);
 assert.match(read("scripts/engine/cards.mjs"), /aa-commission-cancel/);

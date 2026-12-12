@@ -5,7 +5,7 @@
 import { MODULE_ID } from "./constants.mjs";
 import { registerSettings } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
-import { registerProperties } from "./registry.mjs";
+import { labelAttackModes, registerProperties } from "./registry.mjs";
 import { registerPacks } from "./packs.mjs";
 import { registerFirearms } from "./firearms.mjs";
 import { registerAttack } from "./engine/attack.mjs";
@@ -52,6 +52,8 @@ Hooks.once("init", () => {
   registerBadges();
   registerGuns();
 });
+
+Hooks.once("i18nInit", labelAttackModes);
 
 Hooks.once("ready", () => {
   initSocket();

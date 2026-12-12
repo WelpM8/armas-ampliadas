@@ -2,11 +2,29 @@
  * Registro en dnd5e: propiedades de objeto, categoría «Avanzada», modos de ataque nuevos y las habilidades de Ágil y
  * Engorrosa. Todo se hace en `init`, antes de que dnd5e traduzca su configuración.
  */
-import { MODULE_ID } from "./constants.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
 import { getSetting } from "./settings.mjs";
 import { ATTACK_MODES, PROPERTIES } from "./data/properties.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { stableId } from "./build.mjs";
+
+/**
+ * La tarjeta de ataque de dnd5e nombra el modo con «DND5E.ATTACK.Mode.<Modo>» (aaMomentum → AaMomentum). Los modos del
+ * módulo no traen esa clave, así que salía tal cual; se añade al cargar los idiomas, sin pisar la que ya exista.
+ * Funciona tanto si Foundry guarda los textos de dnd5e anidados como con su clave con puntos.
+ */
+export function labelAttackModes() {
+  const i18n = globalThis.game?.i18n, tr = i18n?.translations;
+  if (!tr) return;
+  const group = foundry.utils.getProperty(tr, "DND5E.ATTACK.Mode");
+  for (const k of Object.keys(ATTACK_MODES)) {
+    const name = `${k.charAt(0).toUpperCase()}${k.slice(1)}`, key = `DND5E.ATTACK.Mode.${name}`;
+    if (i18n.has?.(key)) continue;
+    const label = loc(`Mode.${k}`);
+    if (group && typeof group === "object") group[name] = label;
+    else tr[key] = label;
+  }
+}
 
 /** ¿Tiene el objeto esta propiedad? */
 export const hasProp = (item, key) => !!item?.system?.properties?.has?.(key);

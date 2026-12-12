@@ -444,7 +444,7 @@ export function manualPages() {
   );
 
   page("armorer", "The Complete Armorer's Handbook y Piedras rúnicas",
-    CALLOUT("fa-scroll", P(`De ${B("The Complete Armorer's Handbook")} llegan dos escudos nuevos (${B("Escudo cometa")} y ${B("Escudo torre")}), las ${B("Herramientas de herrero rúnico")}, ${B("5 materiales especiales")}, ${B("12 mejoras de Forja")} y el sistema completo de ${B(`${RUNESTONES.length} Piedras rúnicas`)}.`), "is-magic")
+    CALLOUT("fa-scroll", P(`De ${B("The Complete Armorer's Handbook")} llegan dos escudos nuevos (${B("Escudo cometa")} y ${B("Escudo muralla")}), las ${B("Herramientas de herrero rúnico")}, ${B("5 materiales especiales")}, ${B("12 mejoras de Forja")} y el sistema completo de ${B(`${RUNESTONES.length} Piedras rúnicas`)}.`), "is-magic")
     + GRID([
       CARD("fa-gem", "Engarce y extracción", UL([
         `Graba primero la mejora ${B("Rúnico")} (400 po, 5 días) en la pestaña ${B("Mejoras")} de La Forja.`,

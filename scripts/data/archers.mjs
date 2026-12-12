@@ -123,7 +123,7 @@ export const ARCHERS_WEAPONS = [
     props: ["amm", "two", "lod"], book: "archersArmory"
   },
   {
-    id: "handheld-ballista", en: "Handheld Ballista", es: "Balista de mano",
+    id: "handheld-ballista", en: "Handheld Ballista", es: "Balista portátil",
     category: "martialR", base: "heavycrossbow", kind: "weapon", weight: 30, cost: 750, rarity: "rare",
     damage: { number: 1, die: 10, types: ["piercing"] }, range: { value: 100, long: 400 },
     props: ["hvy", "amm", "two", "lod", "aaStrength", "aaDemolish", "spc"], values: { aaStrength: 15 }, book: "archersArmory"
@@ -160,7 +160,7 @@ export const ARCHERS_AMMO = [
   { id: "life-leeching-arrows", en: "Life-Leeching Arrows (1)", es: "Flechas drenavida (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 175, denomination: "gp" }, book: "archersArmory" },
   { id: "cowardice-arrows", en: "Arrows of Cowardice (1)", es: "Flechas de cobardía (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 60, denomination: "gp" }, book: "archersArmory" },
   { id: "polymorph-arrows", en: "Polymorph Arrows (1)", es: "Flechas de polimorfia (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 500, denomination: "gp" }, book: "archersArmory" },
-  { id: "razor-arrows", en: "Razor Arrows (5)", es: "Flechas dentadas (5)", kind: "ammo", ammoType: "arrow", quantity: 5, weight: 0.25, cost: { value: 125, denomination: "gp" }, book: "archersArmory" },
+  { id: "razor-arrows", en: "Razor Arrows (5)", es: "Flechas de cuchilla (5)", kind: "ammo", ammoType: "arrow", quantity: 5, weight: 0.25, cost: { value: 125, denomination: "gp" }, book: "archersArmory" },
   { id: "explosive-arrows", en: "Explosive Arrows (1)", es: "Flechas explosivas (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 60, denomination: "gp" }, book: "archersArmory" },
   { id: "boxing-arrows", en: "Boxing Arrows (1)", es: "Flechas de boxeo (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 60, denomination: "gp" }, book: "archersArmory" },
   { id: "teleportation-arrows", en: "Teleportation Arrows (1)", es: "Flechas de teletransporte (1)", kind: "ammo", ammoType: "arrow", quantity: 1, weight: 0.05, cost: { value: 300, denomination: "gp" }, book: "archersArmory" },

@@ -180,7 +180,7 @@ export const LL_OILS = Object.freeze([
   { id: "ll-oil-cold-resistant", baseKey: "coldResistant", en: "Cold-Resistant Oil", es: "Aceite anticongelante", cost: 75, rarity: "uncommon", magical: false,
     enDesc: "Cannot lose reliability due to low temperatures and cold weather.",
     esDesc: "No pierde fiabilidad por bajas temperaturas ni clima gélido." },
-  { id: "ll-oil-heat-resistant", baseKey: "heatResistant", en: "Heat-Resistant Oil", es: "Aceite ignífugo", cost: 75, rarity: "uncommon", magical: false,
+  { id: "ll-oil-heat-resistant", baseKey: "heatResistant", en: "Heat-Resistant Oil", es: "Aceite termorresistente", cost: 75, rarity: "uncommon", magical: false,
     enDesc: "Cannot lose reliability due to high temperatures and hot weather.",
     esDesc: "No pierde fiabilidad por altas temperaturas ni clima cálido." },
   { id: "ll-oil-silence", baseKey: "silence", en: "Oil of Silence", es: "Aceite del silencio", cost: 100, rarity: "uncommon", magical: true,

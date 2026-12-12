@@ -214,7 +214,7 @@ const ARMOR_G = [
   ["steel-buckler", "Steel buckler", "Rodela de acero", "shield", "20 gp", 1, null, 0, false, null, "Block", "3 lb.", null, { ...G, original: "Buckler" }],
   ["pavise", "Pavise", "Pavés", "shield", "50 gp", 2, null, 15, false, null, "", "12 lb.", null, { ...G, original: "Tower Shield" }],
   ["heater-shield", "Heater shield", "Escudo cometa", "shield", "20 gp", 2, null, 13, false, null, "", "8 lb.", null, { book: "armorer" }],
-  ["tower-shield", "Tower shield", "Escudo torre", "shield", "75 gp", 3, null, 15, false, null, "Tower Shield", "15 lb.", null, { book: "armorer" }]
+  ["tower-shield", "Tower shield", "Escudo muralla", "shield", "75 gp", 3, null, 15, false, null, "Tower Shield", "15 lb.", null, { book: "armorer" }]
 ];
 
 /* -------------------------------------------- */

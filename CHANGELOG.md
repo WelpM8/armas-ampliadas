@@ -1,3 +1,12 @@
+## 1.57.1 — Correcciones: runas duplicadas, modos de ataque, chat y Iluminador
+
+- **Compendio Materiales (`scripts/data/gear.mjs`)**: las 25 *Runas de Arcanis* de FiMR entraban dos veces con el mismo id (desde `RUNESTONES` y desde `FIMR_RUNES_LOOT`). El compendio nunca cuadraba con lo esperado y se borraba y recreaba entero cada vez que entraba el DJ; ahora cada runa entra una vez.
+- **Modos de ataque en la tarjeta de dnd5e (`scripts/registry.mjs`, `scripts/main.mjs`)**: la tarjeta de ataque nombra el modo con `DND5E.ATTACK.Mode.<Modo>` y con los del módulo salía la clave en crudo («DND5E.ATTACK.Mode.AaMomentum»). Al cargar los idiomas se añaden los 11 nombres («Con impulso», «Montado», «Bajo el agua»…), sin pisar una traducción que ya exista. Faltaba además el nombre del modo «Con daño versátil» en los dos idiomas.
+- **Chat (`scripts/engine/intoxication.mjs`)**: fuera el aviso antiguo `renderChatMessage` (obsoleto desde v13, desaparece en v15), que además llenaba la consola de advertencias; queda `renderChatMessageHTML`.
+- **Iluminador (`scripts/apps/hud.mjs`)**: al encenderlo guarda en el token la luz que tenía (antorcha, farol…) y al apagarlo se la devuelve; antes la dejaba a cero.
+- **Nombres repetidos entre libros**: *Pértiga atrapahombres* / *Catchpole* (FiMR, antes «Atrapahombres» como el de Asinine), *Balista portátil* (Archer's Armory), *Fusil de andanada Nock* (Arcane Artillery), *Escudo muralla* (Armorer's Handbook, antes «Escudo torre» como el de Expanded), *Flechas y Virotes de cuchilla* (antes «dentados» como los del mercader), *Munición y Virote de voladura* y *de perforación* (munición encantada, antes iguales que los virotes de Monster Hunter) y *Aceite termorresistente* (Locked & Loaded, antes «Aceite ignífugo»). Los ids no cambian: los objetos ya puestos en las fichas siguen funcionando.
+- **Pruebas (`tests/fixes-1-57-1.test.mjs`)**: ids únicos en todos los compendios y nombres únicos por compendio en español e inglés, nombres de los modos de ataque, ningún `renderChatMessage` y la luz del Iluminador (11 suites en total).
+
 ## 1.57.0 — Integración completa de Alcohol & Drugs
 
 - **Alcohol & Drugs (`scripts/data/alcohol-drugs.mjs`, `scripts/data/gear.mjs`, `scripts/data/icons.mjs`, `scripts/build.mjs`)**:

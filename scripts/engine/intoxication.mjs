@@ -474,5 +474,4 @@ export function registerIntoxication() {
   });
 
   Hooks.on("renderChatMessageHTML", (_msg, html) => bindCardButtons(html));
-  Hooks.on("renderChatMessage", (_msg, html) => bindCardButtons(html));
 }

@@ -13,7 +13,8 @@ const SUITES = [
   "locked-loaded.test.mjs",
   "motr.test.mjs",
   "alcohol-drugs.test.mjs",
-  "fixes-poisons-brands.test.mjs"
+  "fixes-poisons-brands.test.mjs",
+  "fixes-1-57-1.test.mjs"
 ];
 
 for (const file of SUITES) {

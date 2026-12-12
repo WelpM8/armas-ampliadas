@@ -1681,13 +1681,26 @@ async function pickPrismaticType(item) {
   return item.update({ [`flags.${MODULE_ID}.prismaticType`]: picked });
 }
 
-async function toggleIlluminator(actor, item) {
+const ILLUMINATOR_LIGHT = Object.freeze({ bright: 60, dim: 120, angle: 60 });
+const SAVED_LIGHT = `flags.${MODULE_ID}.illuminatorLight`;
+
+/**
+ * Enciende o apaga el Iluminador. Al encenderlo guarda en el token la luz que tenía (antorcha, farol…) y al apagarlo
+ * se la devuelve; si se encendió con una versión anterior y no hay luz guardada, lo deja a oscuras como antes.
+ */
+export async function toggleIlluminator(actor, item) {
   if (!item) return;
   const next = !item.flags?.[MODULE_ID]?.illuminatorOn;
   await item.setFlag(MODULE_ID, "illuminatorOn", next);
   const tok = actor?.getActiveTokens?.()?.[0] ?? globalThis.canvas?.tokens?.controlled?.find?.(t => t.actor?.id === actor?.id);
-  if (tok?.document?.update) {
-    await tok.document.update({ light: next ? { bright: 60, dim: 120, angle: 60 } : { bright: 0, dim: 0, angle: 360 } });
+  const doc = tok?.document;
+  if (!doc?.update) return;
+  const saved = doc.flags?.[MODULE_ID]?.illuminatorLight;
+  if (next) {
+    const light = saved ?? foundry.utils.deepClone(doc._source?.light ?? doc.toObject?.()?.light ?? doc.light ?? {});
+    await doc.update({ light: { ...ILLUMINATOR_LIGHT }, [SAVED_LIGHT]: light });
+  } else {
+    await doc.update(unsetPath({ light: saved ? foundry.utils.deepClone(saved) : { bright: 0, dim: 0, angle: 360 } }, SAVED_LIGHT));
   }
 }
 

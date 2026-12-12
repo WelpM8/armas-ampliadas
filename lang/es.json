@@ -737,7 +737,8 @@
       "aaSplit": "Separada",
       "aaJunk": "Con chatarra",
       "aaDoubleDecked": "Doble carga (2 disparos)",
-      "twinNock": "Doble engarce (-1 paso de dado)"
+      "twinNock": "Doble engarce (-1 paso de dado)",
+      "aaVersatileDamage": "Con daño versátil"
     },
     "Special": {
       "bowblade": "El arco-espada se convierte en cimitarra, o vuelve a ser arco, con una acción adicional.",

@@ -44,7 +44,7 @@ export const AA_FIREARMS_R = [
   ["aa-anti-material-rifle", "Anti-Material Rifle", "Rifle antimaterial", "4500 gp", "2d12 piercing", "20 lb.", "ammunition (300/1800), two-handed, long load (4), heavy, punting, rifling, misfire (6), blackpowder", null, AA],
   ["aa-shoulder-cannon", "Shoulder Cannon", "Cañón de hombro", "4000 gp", "3d10 bludgeoning", "40 lb.", "ammunition (60/200), two-handed, long load (1), heavy, punting, misfire (7), blackpowder", null, AA],
   ["aa-rifleblade", "Rifleblade", "Rifle con bayoneta", "5000 gp", "2d6 piercing", "10 lb.", "ammunition (90/300), two-handed, reload (8), bayonetted, rifling, misfire (5), blackpowder", null, AA],
-  ["aa-nock-gun", "Nock Gun", "Fusil Nock", "4750 gp", "1d12 piercing", "20 lb.", "ammunition (70/210), two-handed, long load (7), heavy, multi-shot, special, misfire (10), blackpowder", null, AA]
+  ["aa-nock-gun", "Nock Gun", "Fusil de andanada Nock", "4750 gp", "1d12 piercing", "20 lb.", "ammunition (70/210), two-handed, long load (7), heavy, multi-shot, special, misfire (10), blackpowder", null, AA]
 ];
 
 export const AA_FIREARM_AMMO = [

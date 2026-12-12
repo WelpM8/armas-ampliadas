@@ -91,7 +91,8 @@ const FORGE_LOOT = [
   { id: "kit-flanged", en: "Armor-crushing flanges", es: "Aletas rompecorazas", cost: 1000, weight: 2, kind: "loot", folder: "materials", forUpgrade: "aaFlanged", book: "armorer" },
   { id: "kit-saw-toothed", en: "Saw-toothed blade serrations", es: "Filo dentado de sierra", cost: 1000, weight: 1, kind: "loot", folder: "materials", forUpgrade: "aaSawToothed", book: "armorer" },
   { id: "kit-superior-die", en: "Superior tempering kit", es: "Kit de templado superior", cost: 1000, weight: 2, kind: "loot", folder: "materials", forUpgrade: "aaSuperiorDie", book: "armorer" },
-  ...RUNESTONES.map(r => ({ id: r.itemId, en: r.en, es: r.es, cost: r.cost, weight: 0.5, kind: "loot", folder: "runestones", rarity: r.rarity, forRunestone: r.key, book: "armorer" }))
+  // Las runas de Arcanis (FiMR) ya entran como objeto en FIMR_RUNES_LOOT (data/fimr-gear.mjs): aquí sólo las del armero.
+  ...RUNESTONES.filter(r => r.book !== "fimr").map(r => ({ id: r.itemId, en: r.en, es: r.es, cost: r.cost, weight: 0.5, kind: "loot", folder: "runestones", rarity: r.rarity, forRunestone: r.key, book: "armorer" }))
 ];
 
 export const GEAR = Object.freeze([

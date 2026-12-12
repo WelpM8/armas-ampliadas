@@ -737,7 +737,8 @@
       "aaSplit": "Split",
       "aaJunk": "Junk ammo",
       "aaDoubleDecked": "Double-Decked (2 shots)",
-      "twinNock": "Twin Nock (-1 die step)"
+      "twinNock": "Twin Nock (-1 die step)",
+      "aaVersatileDamage": "Versatile damage"
     },
     "Special": {
       "bowblade": "The bowblade can be transformed into a scimitar or back again as a bonus action.",

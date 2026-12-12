@@ -72,7 +72,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     available: "1d6", replaceDamage: true,
     act: { type: "save", ability: "dex", dc: 12, area: ["radius", 20], damage: [[4, 6, "fire"]], onSave: "half" }
   }),
-  ea("blast-ammo", "Blast Ammunition", "Munición explosiva", 6000, "rare", ["aaImpact"], {
+  ea("blast-ammo", "Blast Ammunition", "Munición de voladura", 6000, "rare", ["aaImpact"], {
     available: "1d4+1",
     act: { type: "save", ability: "dex", dc: 15, area: ["radius", 10], damage: [[4, 6, "fire"]], onSave: "half" }
   }),
@@ -298,7 +298,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     available: "1d4",
     act: { type: "save", ability: "int", dc: 14, damage: [[1, 6, "psychic"]], onSave: "none" }
   }),
-  ea("piercing-ammo", "Ammunition of Piercing", "Munición perforante", 5500, "rare", [], {
+  ea("piercing-ammo", "Ammunition of Piercing", "Munición de perforación", 5500, "rare", [], {
     available: "1d4+1", replaceDamage: true,
     act: { type: "save", ability: "dex", dc: 15, area: ["line", 30, 1], damage: [[1, 6, "piercing"]], onSave: "half" }
   }),

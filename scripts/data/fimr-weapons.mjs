@@ -44,7 +44,8 @@ export const FIMR_BASE_WEAPONS = Object.freeze([
     cost: 30, weight: 3, book: "fimr"
   },
   {
-    id: "fimr-man-catcher", en: "Man Catcher", es: "Atrapahombres",
+    // «Atrapahombres» / «Man catcher» ya es el de The Asinine Armory: éste lleva otro nombre y guarda el original.
+    id: "fimr-man-catcher", en: "Catchpole", es: "Pértiga atrapahombres", original: "Man Catcher",
     kind: "weapon", category: "martialM", base: "mancatcher",
     damage: { number: 1, die: 4, types: ["piercing"] },
     props: ["hvy", "two", "spc", "rch"],

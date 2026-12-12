@@ -883,6 +883,7 @@ export function manualPages() {
       ])),
       CARD("fa-treasure-chest", "Creador de Botín (Grados 1–4)", UL([
         `${B("Tesoros escalados")}: combina monedas repartibles al grupo, materiales/lingotes, aceites, bombas, objetos de Nybor y armas con Marcas + Lore.`,
+        `${B("Temática Chult (selva)")}: sin pólvora ni armadura media o pesada, con maderas, ámbar, obsidiana y escamas de dinosaurio, venenos y aceites; las Marcas llevan historia de Chult (Puerto Nyanzaru, Mezro, Omu, Kir Sabal…).`,
         `${B("Rápido")}: las plantillas y ${B("Generar botín")} están arriba; cantidades, casillas, multiplicador de monedas y Marcas van en ${B("Más opciones")}. La configuración se recuerda entre sesiones (salvo el nombre del encuentro).`,
         `${B("Repartir")}: elige en cada objeto ${B("Para…")} qué personaje se lo lleva y pulsa ${B("Repartir (n)")}; lo asignado entra en su ficha, sale del botín y queda una tarjeta en el chat. Lo que no asignes sigue en el botín.`,
         `${B("Recogida en chat")}: los jugadores reclaman piezas o monedas directamente desde la tarjeta del chat sin editar inventario a mano.`
@@ -902,7 +903,7 @@ export function manualPages() {
       `${B("Midi-QOL + AC5e + DAE")}: activa el manejo automático de efectos y tarjetas; las salvaciones de bombas, propiedades y runas se resuelven directamente en el flujo de Midi-QOL.`,
       `${B("BG3 Inspired HUD")}: deja el ajuste del Panel de armas en modo ${B("Automático")} para integrarlo dentro de su barra con casilla de ataque, mejoras y franja de fiabilidad.`,
       `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
-      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas.`
+      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas. Y desde su 1.8.1, al abrir un ${B("alijo")} (de «Explorar» en el campamento o del encuentro «Alijo abandonado») puede aparecer algo del arsenal: una tarjeta sólo para el DJ con 1 hallazgo (2 con la picadora de carne) —arma con Marca e historia de Chult o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición, nunca pólvora— y los botones ${B("Entregar a…")} (a quien se quedó el alijo, con una línea pública en el chat), ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa y se ajusta la probabilidad (50 % por defecto) en los ajustes del módulo.`
     ])
   );
 

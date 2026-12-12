@@ -1907,7 +1907,8 @@
         "stealth": "Sigilo / Peso / Movilidad",
         "creature": "Vs tipos de criatura"
       },
-      "UseIngot": "Usar lingote del inventario: {name} (−{value} po)"
+      "UseIngot": "Usar lingote del inventario: {name} (−{value} po)",
+      "TabEmpty": "Este personaje no tiene nada que trabajar aquí ahora mismo"
     },
     "SysProp": {
       "amm": "Munición",

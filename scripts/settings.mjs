@@ -22,6 +22,7 @@ export function registerSettings() {
   });
   client("hudCollapsed", { config: false, type: Boolean, default: false });
   client("hudPos", { config: false, type: Object, default: null });
+  game.settings.register(MODULE_ID, "forgeMemory", { scope: "client", config: false, type: Object, default: {} });
   reg("exoticProficiency", { name: "AA.Settings.exoticProficiency.Name", hint: "AA.Settings.exoticProficiency.Hint", type: String,
     choices: { own: "AA.Settings.exoticProficiency.own", martial: "AA.Settings.exoticProficiency.martial" }, default: "own", requiresReload: true });
   reg("firearmsCommon", { name: "AA.Settings.firearmsCommon.Name", hint: "AA.Settings.firearmsCommon.Hint", type: Boolean, default: false });

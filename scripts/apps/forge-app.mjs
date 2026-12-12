@@ -30,6 +30,23 @@ import {
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
+
+const ITEM_SELS = ["uitem", "item", "aitem", "nitem", "rsitem", "bitem", "mitem", "ritem"];
+
+/** Lo último que este usuario dejó abierto en la Forja: { tab, items: { <pestaña>: <id del objeto> } }. */
+export function forgeMemory() {
+  try {
+    const v = game.settings.get(MODULE_ID, "forgeMemory");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch { return {}; }
+}
+
+export async function rememberForge(patch = {}) {
+  const cur = forgeMemory();
+  const next = { ...cur, ...patch };
+  if (cur.items || patch.items) next.items = { ...(cur.items ?? {}), ...(patch.items ?? {}) };
+  try { await game.settings.set(MODULE_ID, "forgeMemory", next); } catch { /* sin ajuste registrado: no se recuerda */ }
+}
 const ENCHANTS = PROPERTIES.filter(p => p.kind === "enchant").map(p => p.key);
 const CREATURES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "monstrosity", "ooze", "plant", "undead"];
 const DAMAGE_FOR = { aaElemental: ELEMENTAL_TYPES, aaExotic: EXOTIC_TYPES };
@@ -70,7 +87,13 @@ export class ForgeApp extends ApplicationV2 {
     window: { title: "AA.Forge.Title", icon: "fa-solid fa-hammer", resizable: true },
     position: { width: 560, height: "auto" },
     actions: {
-      switchTab: function (_ev, target) { const t = target?.dataset?.tab ?? "upgrades"; this.sel.tab = t; if (!this.merchant) ForgeApp._lastTab = t; this.render(); },
+      switchTab: function (_ev, target) {
+        const t = target?.dataset?.tab ?? "upgrades";
+        this.sel.tab = t;
+        if (!this.merchant) { ForgeApp._lastTab = t; rememberForge({ tab: t }); }
+        this._restoreItemFor(t);
+        this.render();
+      },
       openManual: async function () { await openForgeManual("forja"); },
       commissionDeliver: async function (_ev, target) { await this._commissionAction(target, "deliver"); },
       commissionCancel: async function (_ev, target) { await this._commissionAction(target, "cancel"); },
@@ -218,7 +241,18 @@ export class ForgeApp extends ApplicationV2 {
     super(options);
     this.merchant = resolveMerchant(options.merchant ?? null);
     this.actor = options.actor ?? this._availableActors(options.actor)[0] ?? null;
+    const mem = forgeMemory();
+    ForgeApp._lastTab ??= mem.tab ?? null;
+    if (!this.merchant && mem.tab) this.sel.tab = mem.tab;
+    this._restoreItemFor(this.sel.tab ?? mem.tab);
     ForgeApp._active = this;
+  }
+
+  /** Pone en los selectores el objeto recordado para esa pestaña, si el personaje aún lo tiene. */
+  _restoreItemFor(tab) {
+    const id = tab ? forgeMemory().items?.[tab] : null;
+    if (!id || !this.actor?.items?.get?.(id)) return;
+    for (const k of ITEM_SELS) this.sel[k] = id;
   }
 
   async close(options) {
@@ -598,8 +632,9 @@ export class ForgeApp extends ApplicationV2 {
       ? `<div class="aa-merchant-banner-acts"><button type="button" data-action="rerollShop" data-tooltip="${esc(loc("Merchant.RerollDayBtn"))}"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button><button type="button" data-action="openShopForAll" data-tooltip="${esc(loc("Merchant.OpenForAllBtn"))}"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllShort"))}</button></div>`
       : "";
     const mBanner = st.m ? `<div class="aa-merchant-banner"><i class="fa-solid fa-store" inert></i><div style="flex:1;"><strong>${esc(st.m.name)}</strong> · ${esc(loc(`Merchant.Settlement.${st.m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}${st.m.priceMult !== 1 ? ` <span class="aa-forge-pill">×${esc(st.m.priceMult)}</span>` : ""}${st.m.allowCraft ? ` <span class="aa-forge-pill aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i> ${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""}${st.m.notes ? `<div class="aa-muted" style="font-size:0.82em;">${esc(st.m.notes)}</div>` : ""}</div>${mGmCtrls}</div>` : "";
+    this._shownTab = st.tab;
     const tabCounts = { upgrades: st.uItems.length, enchant: st.items.length, arcane: st.aItems.length, nybor: st.nItems.length, runestones: st.rsItems.length, brands: st.bItems.length, materials: st.mats.length, rounds: st.rItems.length, shop: st.shopItems.length };
-    const tabs = `<nav class="aa-forge-tabs">${st.visibleTabs.map(t => `<button type="button" class="aa-forge-tab${st.tab === t.id ? " is-active" : ""}" data-action="switchTab" data-tab="${t.id}"><i class="${t.icon}" inert></i> ${esc(loc(t.label))} <span class="aa-forge-count">${tabCounts[t.id] ?? 0}</span></button>`).join("")}</nav>`;
+    const tabs = `<nav class="aa-forge-tabs">${st.visibleTabs.map(t => `<button type="button" class="aa-forge-tab${st.tab === t.id ? " is-active" : ""}${!(tabCounts[t.id] ?? 0) && st.tab !== t.id ? " is-empty" : ""}" data-action="switchTab" data-tab="${t.id}"${!(tabCounts[t.id] ?? 0) ? ` data-tooltip="${esc(loc("Forge.TabEmpty"))}"` : ""}><i class="${t.icon}" inert></i> ${esc(loc(t.label))} <span class="aa-forge-count">${tabCounts[t.id] ?? 0}</span></button>`).join("")}</nav>`;
 
     let panel = "";
     if (st.tab === "upgrades") {
@@ -1045,8 +1080,10 @@ export class ForgeApp extends ApplicationV2 {
         return;
       }
       this.sel[t.name] = t.type === "checkbox" ? t.checked : t.value;
-      if (["uitem", "item", "aitem", "rsitem", "bitem", "mitem", "ritem"].includes(t.name)) {
-        this.sel.uitem = this.sel.item = this.sel.aitem = this.sel.rsitem = this.sel.bitem = this.sel.mitem = this.sel.ritem = t.value;
+      if (ITEM_SELS.includes(t.name)) {
+        for (const k of ITEM_SELS) this.sel[k] = t.value;
+        const tab = this._shownTab ?? this.sel.tab;
+        if (tab && tab !== "shop") rememberForge({ items: { [tab]: t.value } });
         delete this.sel.llBrand;
         delete this.sel.llQuality;
       }

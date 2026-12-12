@@ -109,4 +109,27 @@ assert.match(forgeSrc, /shopSummary\(x\)/);
 assert.match(forgeSrc, /compareWithEquipped\(a, x\)/);
 assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la línea de la fila ya no repite la rareza");
 
+// ---------- Task 4: Forja con memoria ----------
+{
+  const store = new Map();
+  game.settings = {
+    get: (mod, key) => { if (!store.has(`${mod}.${key}`)) throw new Error(`not registered ${key}`); return structuredClone(store.get(`${mod}.${key}`)); },
+    set: async (mod, key, v) => { store.set(`${mod}.${key}`, structuredClone(v)); return v; }
+  };
+  globalThis.Hooks ??= { on: () => {}, once: () => {}, callAll: () => {} };
+  const { forgeMemory, rememberForge } = await importScript("apps/forge-app.mjs");
+  assert.deepEqual(forgeMemory(), {}, "sin ajuste registrado: memoria vacía, sin errores");
+  store.set("armas-ampliadas.forgeMemory", {});
+  await rememberForge({ tab: "materials", items: { materials: "x1" } });
+  assert.deepEqual(forgeMemory(), { tab: "materials", items: { materials: "x1" } });
+  await rememberForge({ items: { upgrades: "y" } });
+  assert.deepEqual(forgeMemory(), { tab: "materials", items: { materials: "x1", upgrades: "y" } }, "conserva lo anterior");
+  await rememberForge({ tab: "rounds" });
+  assert.deepEqual(forgeMemory(), { tab: "rounds", items: { materials: "x1", upgrades: "y" } });
+  const settingsSrc = fs.readFileSync(path.join(ROOT, "scripts/settings.mjs"), "utf8");
+  assert.match(settingsSrc, /"forgeMemory"[^)]*scope:\s*"client"[^)]*config:\s*false|"forgeMemory"[^)]*config:\s*false[^)]*scope:\s*"client"/, "forgeMemory: ajuste de cliente oculto");
+  assert.match(forgeSrc, /class="aa-forge-tab[^\n]*" is-empty"/, "las pestañas sin nada llevan is-empty");
+  assert.match(css, /\.aa-forge-tab\.is-empty/);
+}
+
 console.log("shop-forge-loot.test.mjs: all assertions passed");

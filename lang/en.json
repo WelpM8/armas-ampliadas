@@ -1907,7 +1907,8 @@
         "stealth": "Stealth / Weight / Mobility",
         "creature": "Vs creature types"
       },
-      "UseIngot": "Use inventory ingot: {name} (-{value} gp)"
+      "UseIngot": "Use inventory ingot: {name} (-{value} gp)",
+      "TabEmpty": "This character has nothing to work on here right now"
     },
     "SysProp": {
       "amm": "Ammunition",

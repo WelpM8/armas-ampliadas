@@ -4175,7 +4175,16 @@
       "SelectVisible": "Seleccionar visibles",
       "ResetFilters": "Limpiar filtros",
       "ClearStock": "Vaciar stock",
-      "AddStockPlaceholder": "Añadir objeto al stock..."
+      "AddStockPlaceholder": "Añadir objeto al stock...",
+      "WorkModeLabel": "Trabajo",
+      "WorkMode": {
+        "timed": "Encargo con plazo",
+        "instant": "Al momento"
+      },
+      "WorkModeHint": {
+        "timed": "El objeto se queda en el taller y vuelve a la ficha cuando se cumple el plazo en el calendario del mundo (el DJ puede entregarlo antes).",
+        "instant": "El PNJ hace el trabajo en el acto: el objeto sale ya mejorado."
+      }
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",
@@ -5076,7 +5085,10 @@
       "Gone": "Ese encargo ya no existe: se entregó o se canceló.",
       "Err": {
         "noItem": "No hay objeto que dejar en el taller."
-      }
+      },
+      "InProgress": "Encargos en curso",
+      "Pending": "Encargos pendientes",
+      "PlacedToast": "Encargado: {item} se queda en {merchant} y estará lista en {time}."
     }
   }
 }

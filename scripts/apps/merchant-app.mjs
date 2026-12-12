@@ -20,6 +20,7 @@ import {
   upsertMerchant
 } from "../merchants.mjs";
 import { openForge } from "./forge-app.mjs";
+import { allCommissions, cancelCommission, commissionsPanelHTML, deliverCommission } from "../commissions.mjs";
 
 const MERCHANT_PRESETS = {
   villageSmith: { settlement: "village", specialty: "smith", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
@@ -45,6 +46,8 @@ export class MerchantCreatorApp extends ApplicationV2 {
     position: { width: 600, height: "auto" },
     actions: {
       newMerchant: function () { this.draft = normalizeMerchant({ id: "", name: "" }); this.render(); },
+      commissionDeliver: async function (_ev, target) { await this._commissionAction(target, "deliver"); },
+      commissionCancel: async function (_ev, target) { await this._commissionAction(target, "cancel"); },
       duplicateMerchant: async function () {
         const copy = normalizeMerchant({ ...(this.draft ?? {}), id: "", name: `${this.draft?.name || loc("Merchant.DefaultName")} (2)` });
         this.draft = await upsertMerchant(copy);
@@ -194,6 +197,17 @@ export class MerchantCreatorApp extends ApplicationV2 {
     </div>`;
   }
 
+  async _commissionAction(target, what) {
+    try {
+      const actor = game.actors?.get?.(target?.dataset?.actorId);
+      const id = target?.dataset?.commission;
+      if (!actor || !id) return;
+      const done = what === "deliver" ? await deliverCommission(actor, id, { early: true }) : await cancelCommission(actor, id);
+      if (!done) ui.notifications?.warn?.(loc("Commission.Gone"));
+    } catch (err) { ui.notifications?.error?.(err.message); }
+    this.render();
+  }
+
   async _renderHTML() {
     if (!game.user?.isGM) return `<p class="aa-empty"><i class="fa-solid fa-lock" inert></i> ${esc(loc("Merchant.GmOnly"))}</p>`;
     const list = getMerchants();
@@ -233,6 +247,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
         <label class="aa-check"><input type="checkbox" name="allowBuy"${d.allowBuy ? " checked" : ""}> ${esc(loc("Merchant.AllowBuy"))}</label>
         <label class="aa-check"><input type="checkbox" name="allowCraft"${d.allowCraft ? " checked" : ""}> ${esc(loc("Merchant.AllowCraft"))}</label>
       </div>
+      ${d.allowCraft ? `<div class="form-group"><label>${esc(loc("Merchant.WorkModeLabel"))}</label><div class="form-fields"><select name="workMode">${["timed", "instant"].map(k => opt(k, loc(`Merchant.WorkMode.${k}`), d.workMode ?? "timed")).join("")}</select></div><p class="hint">${esc(loc(`Merchant.WorkModeHint.${d.workMode ?? "timed"}`))}</p></div>` : ""}
       ${this._capabilitiesSummary(d)}
       ${this._dailyStockEditorHTML(d)}
       <div class="aa-merchant-actions">
@@ -245,7 +260,9 @@ export class MerchantCreatorApp extends ApplicationV2 {
       </div>
     </fieldset>`;
 
-    return `<div class="aa-scroll">${listHTML}${formHTML}</div>`;
+    const pending = allCommissions();
+    const pendingHTML = pending.length ? `<details class="aa-commission-box" open><summary><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Commission.Pending"))} (${pending.length})</summary>${commissionsPanelHTML(pending, { gm: true, showActor: true })}</details>` : "";
+    return `<div class="aa-scroll">${pendingHTML}${listHTML}${formHTML}</div>`;
   }
 
   _syncDraftFromDOM() {

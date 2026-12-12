@@ -4175,7 +4175,16 @@
       "SelectVisible": "Select visible",
       "ResetFilters": "Reset filters",
       "ClearStock": "Clear stock",
-      "AddStockPlaceholder": "Add item to stock..."
+      "AddStockPlaceholder": "Add item to stock...",
+      "WorkModeLabel": "Work",
+      "WorkMode": {
+        "timed": "Commission with a deadline",
+        "instant": "On the spot"
+      },
+      "WorkModeHint": {
+        "timed": "The item stays at the workshop and returns to the sheet when the deadline passes on the world calendar (the GM can hand it over early).",
+        "instant": "The NPC does the work right away: the item comes back improved."
+      }
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",
@@ -5076,7 +5085,10 @@
       "Gone": "That commission no longer exists: it was delivered or cancelled.",
       "Err": {
         "noItem": "There's no item to leave at the workshop."
-      }
+      },
+      "InProgress": "Commissions in progress",
+      "Pending": "Pending commissions",
+      "PlacedToast": "Commissioned: {item} stays at {merchant} and will be ready in {time}."
     }
   }
 }

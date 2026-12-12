@@ -27,6 +27,7 @@ import {
   getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
   logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems
 } from "../merchants.mjs";
+import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const ENCHANTS = PROPERTIES.filter(p => p.kind === "enchant").map(p => p.key);
@@ -71,6 +72,8 @@ export class ForgeApp extends ApplicationV2 {
     actions: {
       switchTab: function (_ev, target) { const t = target?.dataset?.tab ?? "upgrades"; this.sel.tab = t; if (!this.merchant) ForgeApp._lastTab = t; this.render(); },
       openManual: async function () { await openForgeManual("forja"); },
+      commissionDeliver: async function (_ev, target) { await this._commissionAction(target, "deliver"); },
+      commissionCancel: async function (_ev, target) { await this._commissionAction(target, "cancel"); },
       openMerchants: async function () { const { openMerchants } = await import("./merchant-app.mjs"); openMerchants(this.merchant); },
       openLoot: async function () { const { openLoot } = await import("./loot-app.mjs"); openLoot(); },
       inspectItem: function (_ev, target) { const it = this.actor?.items?.get?.(target?.dataset?.itemId); it?.sheet?.render?.({ force: true }); },
@@ -572,7 +575,9 @@ export class ForgeApp extends ApplicationV2 {
       : loc("Forge.Cost", { cost: plan.cost.toLocaleString(game.i18n.lang) });
     const extra = plan.craft && plan.time ? ` · ${plan.craft} (${plan.time})` : "";
     const deltas = ForgeApp.previewDeltas(kind, plan, pay, opts);
-    return `<div class="aa-preview" data-preview="${kind}"><p class="aa-preview-main"><i class="fa-solid fa-scroll" inert></i> ${esc(cost)}${esc(extra)} · ${esc(loc("Forge.Becomes", { name: plan.name }))}</p>${deltas}</div>`;
+    const note = commissionPreviewNote(kind, plan, opts.merchant ?? null, opts.item ?? null);
+    const noteHTML = note ? `<p class="aa-preview-note"><i class="fa-solid fa-hourglass-half" inert></i> ${esc(note)}</p>` : "";
+    return `<div class="aa-preview" data-preview="${kind}"><p class="aa-preview-main"><i class="fa-solid fa-scroll" inert></i> ${esc(cost)}${esc(extra)} · ${esc(loc("Forge.Becomes", { name: plan.name }))}</p>${deltas}${noteHTML}</div>`;
   }
 
   async _renderHTML() {
@@ -591,7 +596,7 @@ export class ForgeApp extends ApplicationV2 {
     const mGmCtrls = (st.m && game.user?.isGM)
       ? `<div class="aa-merchant-banner-acts"><button type="button" data-action="rerollShop" data-tooltip="${esc(loc("Merchant.RerollDayBtn"))}"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button><button type="button" data-action="openShopForAll" data-tooltip="${esc(loc("Merchant.OpenForAllBtn"))}"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllShort"))}</button></div>`
       : "";
-    const mBanner = st.m ? `<div class="aa-merchant-banner"><i class="fa-solid fa-store" inert></i><div style="flex:1;"><strong>${esc(st.m.name)}</strong> · ${esc(loc(`Merchant.Settlement.${st.m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}${st.m.priceMult !== 1 ? ` <span class="aa-forge-pill">×${esc(st.m.priceMult)}</span>` : ""}${st.m.notes ? `<div class="aa-muted" style="font-size:0.82em;">${esc(st.m.notes)}</div>` : ""}</div>${mGmCtrls}</div>` : "";
+    const mBanner = st.m ? `<div class="aa-merchant-banner"><i class="fa-solid fa-store" inert></i><div style="flex:1;"><strong>${esc(st.m.name)}</strong> · ${esc(loc(`Merchant.Settlement.${st.m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}${st.m.priceMult !== 1 ? ` <span class="aa-forge-pill">×${esc(st.m.priceMult)}</span>` : ""}${st.m.allowCraft ? ` <span class="aa-forge-pill aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i> ${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""}${st.m.notes ? `<div class="aa-muted" style="font-size:0.82em;">${esc(st.m.notes)}</div>` : ""}</div>${mGmCtrls}</div>` : "";
     const tabCounts = { upgrades: st.uItems.length, enchant: st.items.length, arcane: st.aItems.length, nybor: st.nItems.length, runestones: st.rsItems.length, brands: st.bItems.length, materials: st.mats.length, rounds: st.rItems.length, shop: st.shopItems.length };
     const tabs = `<nav class="aa-forge-tabs">${st.visibleTabs.map(t => `<button type="button" class="aa-forge-tab${st.tab === t.id ? " is-active" : ""}" data-action="switchTab" data-tab="${t.id}"><i class="${t.icon}" inert></i> ${esc(loc(t.label))} <span class="aa-forge-count">${tabCounts[t.id] ?? 0}</span></button>`).join("")}</nav>`;
 
@@ -646,7 +651,7 @@ export class ForgeApp extends ApplicationV2 {
           + field(loc("Forge.Damage"), `<select name="udamage">${st.uDamageList.map(d => opt(d, loc(`Damage.${d}`), st.udamage)).join("")}</select>`, !["resistDamage", "elemDamage"].includes(st.udef?.optionKind))
           + field(loc("Forge.Skill"), `<select name="uskill">${GHESH_SKILLS.map(k => opt(k, loc(`Skill.${k}`), st.uskill)).join("")}</select>`, st.udef?.optionKind !== "skill")
           + `<label class="aa-check"><input type="checkbox" name="upay"${st.upay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-          + ForgeApp.previewHTML("upgrade", plan, st.upay, { actor: a, item: st.uitem, kindKey: st.uprop })
+          + ForgeApp.previewHTML("upgrade", plan, st.upay, { merchant: st.m, actor: a, item: st.uitem, kindKey: st.uprop })
           + `<button type="button" class="aa-forge-cta" data-action="upgrade"${plan.error ? " disabled" : ""}><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Upgrade.Do"))}</button>`
           + llBrandBox;
       }
@@ -664,7 +669,7 @@ export class ForgeApp extends ApplicationV2 {
           + field(loc("Forge.Creature"), `<select name="creature">${CREATURES.map(t => opt(t, loc(`Creature.${t}`), st.creature)).join("")}</select>`, st.prop !== "aaSlaying")
           + field(loc("Forge.Mode"), `<select name="mode">${opt("craft", loc("Enchant.Mode.craft"), st.mode)}${opt("buy", loc("Enchant.Mode.buy"), st.mode)}</select>`, !!plan.runeItem)
           + `<label class="aa-check"><input type="checkbox" name="epay"${st.epay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-          + ForgeApp.previewHTML("enchant", plan, st.epay, { actor: a, item: st.item, kindKey: st.prop })
+          + ForgeApp.previewHTML("enchant", plan, st.epay, { merchant: st.m, actor: a, item: st.item, kindKey: st.prop })
           + `<button type="button" class="aa-forge-cta" data-action="enchant"${plan.error ? " disabled" : ""}><i class="fa-solid fa-wand-sparkles" inert></i> ${esc(loc("Forge.DoEnchant"))}</button>`;
       }
     } else if (st.tab === "arcane") {
@@ -693,7 +698,7 @@ export class ForgeApp extends ApplicationV2 {
             + field(loc("Forge.Creature"), `<select name="acreature">${ARCANE_CREATURE_TYPES.map(t => opt(t, loc(`Creature.${t}`), st.acreature)).join("")}</select>`, st.adef?.choice !== "creature")
             + field(loc("Forge.Mode"), `<select name="amode">${opt("craft", loc("Enchant.Mode.craft"), st.amode)}${opt("buy", loc("Enchant.Mode.buy"), st.amode)}</select>`)
             + `<label class="aa-check"><input type="checkbox" name="apay"${st.apay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-            + ForgeApp.previewHTML("arcane", plan, st.apay, { actor: a, item: st.aitem, kindKey: st.akey, tier: st.atier })
+            + ForgeApp.previewHTML("arcane", plan, st.apay, { merchant: st.m, actor: a, item: st.aitem, kindKey: st.akey, tier: st.atier })
             + `<button type="button" class="aa-forge-cta" data-action="arcane"${plan.error ? " disabled" : ""}><i class="fa-solid fa-hat-wizard" inert></i> ${esc(loc("Arcane.Do"))}</button>`;
         }
         if (list.length) {
@@ -735,7 +740,7 @@ export class ForgeApp extends ApplicationV2 {
             + field(loc("Forge.Creature"), `<select name="ncreature">${NYBOR_CREATURE_TYPES.map(t => opt(t, loc(`Creature.${t}`), st.ncreature)).join("")}</select>`, st.ndef?.choice !== "creature")
             + field(loc("Forge.Mode"), `<select name="nmode">${opt("craft", loc("Enchant.Mode.craft"), st.nmode)}${opt("buy", loc("Enchant.Mode.buy"), st.nmode)}</select>`)
             + `<label class="aa-check"><input type="checkbox" name="npay"${st.npay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-            + ForgeApp.previewHTML("nybor", plan, st.npay, { actor: a, item: st.nitem, kindKey: st.nkey, tier: st.ntier })
+            + ForgeApp.previewHTML("nybor", plan, st.npay, { merchant: st.m, actor: a, item: st.nitem, kindKey: st.nkey, tier: st.ntier })
             + `<button type="button" class="aa-forge-cta" data-action="nyborApply"${plan.error ? " disabled" : ""}><i class="fa-solid fa-wand-sparkles" inert></i> ${esc(loc("Nybor.Do"))}</button>`;
         }
       }
@@ -760,7 +765,7 @@ export class ForgeApp extends ApplicationV2 {
             + field(loc("Rune.Creature"), `<select name="rscreature">${RUNESTONE_CREATURES.map(c => opt(c, loc(`Creature.${c}`), st.rscreature)).join("")}</select>`, st.rsdef?.choice !== "creature")
             + field(loc("Forge.Mode"), `<select name="rsmode">${opt("craft", loc("Enchant.Mode.craft"), st.rsmode)}${opt("buy", loc("Enchant.Mode.buy"), st.rsmode)}</select>`, !!plan.stoneItem)
             + `<label class="aa-check"><input type="checkbox" name="rspay"${st.rspay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-            + ForgeApp.previewHTML("runestone", plan, st.rspay, { actor: a, item: st.rsitem, kindKey: st.rskey, choice: st.rschoice })
+            + ForgeApp.previewHTML("runestone", plan, st.rspay, { merchant: st.m, actor: a, item: st.rsitem, kindKey: st.rskey, choice: st.rschoice })
             + `<button type="button" class="aa-forge-cta" data-action="runestone"${plan.error ? " disabled" : ""}><i class="fa-solid fa-scroll" inert></i> ${esc(loc("Rune.Do"))}</button>`;
         }
       }
@@ -827,7 +832,7 @@ export class ForgeApp extends ApplicationV2 {
               + field(loc("Forge.Damage"), `<select name="mchoice">${DRAGONHIDE_TYPES.map(t => opt(t, loc(`Damage.${t}`), st.mchoice)).join("")}</select>`, st.material !== "dragonhide")
               + ingotCheck
               + `<label class="aa-check"><input type="checkbox" name="pay"${st.pay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
-              + ForgeApp.previewHTML("material", plan, st.pay, { actor: a, item: st.mitem, kindKey: st.material })
+              + ForgeApp.previewHTML("material", plan, st.pay, { merchant: st.m, actor: a, item: st.mitem, kindKey: st.material })
               + `<button type="button" class="aa-forge-cta" data-action="material"${plan.error ? " disabled" : ""}><i class="fa-solid fa-gem" inert></i> ${esc(loc("Forge.DoMaterial"))}</button>`
             : `<p class="aa-muted">${esc(loc("Material.NoMatch"))}</p>`);
       }
@@ -995,7 +1000,9 @@ export class ForgeApp extends ApplicationV2 {
     }
 
     const activeTab = TABS.find(t => t.id === st.tab) ?? TABS[0];
-    return `${head}${mBanner}${tabs}<div class="aa-scroll"><fieldset class="aa-forge-section"><legend><i class="${activeTab.icon}" inert></i> ${esc(loc(activeTab.label))}</legend>${panel}</fieldset></div>`;
+    const mine = st.m ? commissionsOf(a).map(c => ({ actor: a, c })) : [];
+    const cBox = mine.length ? `<details class="aa-commission-box" open><summary><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Commission.InProgress"))} (${mine.length})</summary>${commissionsPanelHTML(mine, { gm: !!game.user?.isGM })}</details>` : "";
+    return `${head}${mBanner}${cBox}${tabs}<div class="aa-scroll"><fieldset class="aa-forge-section"><legend><i class="${activeTab.icon}" inert></i> ${esc(loc(activeTab.label))}</legend>${panel}</fieldset></div>`;
   }
 
   _replaceHTML(result, content) {
@@ -1063,12 +1070,39 @@ export class ForgeApp extends ApplicationV2 {
     return fn(pay);
   }
 
+  /**
+   * Tras un servicio ya aplicado y pagado: si lo hace un PNJ con «Encargo con plazo», el objeto se queda en el taller.
+   * @returns {Promise<object|null>} el encargo, o null si es al momento
+   */
+  async _finishService(kind, plan, before, done, pay, service = "") {
+    if (!done || !isTimedMerchant(this.merchant) || !COMMISSION_KINDS.includes(kind)) return null;
+    const paidGp = !pay ? 0 : kind === "material" ? (Number(plan?.cost) || 0) : merchantPrice(Number(plan?.cost) || 0, this.merchant);
+    const materials = [plan?.kitItem, plan?.ingotItem, plan?.runeItem, plan?.stoneItem].filter(Boolean).map(d => d.name);
+    const days = commissionDays(kind, plan, before ?? done);
+    const c = await placeCommission(this.actor, { before, item: done, merchant: this.merchant, kind, service: service || done.name, days, paidGp, materials });
+    ui.notifications.info(loc("Commission.PlacedToast", { item: before?.name ?? done.name, merchant: this.merchant.name, time: durationLabel(c.readyAt - c.placedAt) }));
+    return c;
+  }
+
+  async _commissionAction(target, what) {
+    try {
+      if (!game.user?.isGM) throw new Error(loc("Commission.GmOnly"));
+      const actor = game.actors?.get?.(target?.dataset?.actorId);
+      const id = target?.dataset?.commission;
+      if (!actor || !id) return;
+      const done = what === "deliver" ? await deliverCommission(actor, id, { early: true }) : await cancelCommission(actor, id);
+      if (!done) ui.notifications.warn(loc("Commission.Gone"));
+    } catch (err) { ui.notifications.error(err.message); }
+    this.render();
+  }
+
   async submitUpgrade() {
     try {
       const st = this.state();
       const plan = upgradePlan(this.actor, st.uitem, st.uprop, st.uoption, st.upay);
+      const before = st.uitem?.toObject?.();
       const done = await this._runWithMerchantPay(plan, st.upay, (p) => applyUpgrade(this.actor, st.uitem, st.uprop, st.uoption, { pay: p }));
-      ui.notifications.info(loc("Upgrade.Done", { name: done.name }));
+      if (!(await this._finishService("upgrade", plan, before, done, st.upay, loc(`Prop.${st.uprop}`)))) ui.notifications.info(loc("Upgrade.Done", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1122,8 +1156,9 @@ export class ForgeApp extends ApplicationV2 {
     try {
       const st = this.state();
       const plan = arcanePlan(this.actor, st.aitem, st.akey, st.atier, st.achoice, st.amode, st.apay);
+      const before = st.aitem?.toObject?.();
       const done = await this._runWithMerchantPay(plan, st.apay, (p) => applyArcane(this.actor, st.aitem, st.akey, st.atier, st.achoice, { mode: st.amode, pay: p }));
-      ui.notifications.info(loc("Arcane.Done", { name: done.name }));
+      if (!(await this._finishService("arcane", plan, before, done, st.apay, plan.label))) ui.notifications.info(loc("Arcane.Done", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1132,8 +1167,9 @@ export class ForgeApp extends ApplicationV2 {
     try {
       const st = this.state();
       const plan = nyborPlan(this.actor, st.nitem, st.nkey, st.ntier, st.nchoice, st.nmode, st.npay);
+      const before = st.nitem?.toObject?.();
       const done = await this._runWithMerchantPay(plan, st.npay, (p) => applyNybor(this.actor, st.nitem, st.nkey, st.ntier, st.nchoice, { mode: st.nmode, pay: p }));
-      ui.notifications.info(loc("Nybor.Done", { name: done.name }));
+      if (!(await this._finishService("nybor", plan, before, done, st.npay, plan.label))) ui.notifications.info(loc("Nybor.Done", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1162,8 +1198,9 @@ export class ForgeApp extends ApplicationV2 {
     try {
       const st = this.state();
       const plan = enchantPlan(this.actor, st.item, st.prop, st.choice, st.mode, st.epay);
+      const before = st.item?.toObject?.();
       const done = await this._runWithMerchantPay(plan, st.epay, (p) => enchant(this.actor, st.item, st.prop, st.choice, { mode: st.mode, pay: p }));
-      ui.notifications.info(loc("Forge.Enchanted", { name: done.name }));
+      if (!(await this._finishService("enchant", plan, before, done, st.epay, loc(`Prop.${st.prop}`)))) ui.notifications.info(loc("Forge.Enchanted", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1183,8 +1220,9 @@ export class ForgeApp extends ApplicationV2 {
     try {
       const st = this.state();
       const plan = runestonePlan(this.actor, st.rsitem, st.rskey, st.rschoice, st.rsmode, st.rspay);
+      const before = st.rsitem?.toObject?.();
       const done = await this._runWithMerchantPay(plan, st.rspay, (p) => applyRunestone(this.actor, st.rsitem, st.rskey, st.rschoice, { mode: st.rsmode, pay: p }));
-      ui.notifications.info(loc("Rune.Done", { name: done.name }));
+      if (!(await this._finishService("runestone", plan, before, done, st.rspay, plan.label))) ui.notifications.info(loc("Rune.Done", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1248,8 +1286,9 @@ export class ForgeApp extends ApplicationV2 {
         if (plan.cost > 0 && !(await payGold(this.actor, plan.cost))) throw new Error(loc("Enchant.Err.gold", { cost: plan.cost }));
         if (plan.ingotItem) await consumeOne(plan.ingotItem);
       }
+      const before = st.mitem?.toObject?.();
       const done = await applyMaterial(st.mitem, st.material, st.mchoice);
-      ui.notifications.info(loc("Forge.Made", { name: done.name }));
+      if (!(await this._finishService("material", plan, before, done, st.pay, game.i18n?.has?.(`AA.Material.${st.material}`) ? loc(`Material.${st.material}`) : done.name))) ui.notifications.info(loc("Forge.Made", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }

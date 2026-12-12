@@ -149,6 +149,8 @@ export function normalizeMerchant(data = {}) {
     sellMult: Number.isFinite(sMult) && sMult >= 0 && sMult <= 1 ? Math.round(sMult * 100) / 100 : 0.5,
     allowCraft: data.allowCraft !== false,
     allowBuy: data.allowBuy !== false,
+    // Encargos: con plazo (el objeto se queda en el taller hasta el día) o al momento.
+    workMode: data.workMode === "instant" ? "instant" : "timed",
     notes: String(data.notes || "").trim(),
     actorUuid: data.actorUuid ? String(data.actorUuid) : "",
     dailyStock: normalizeDailyStock(data.dailyStock),

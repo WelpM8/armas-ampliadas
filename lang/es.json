@@ -5055,6 +5055,28 @@
       "ApplyBtn": "Recubrir",
       "NoTarget": "No tienes armas ni munición para envenenar.",
       "DC": "CD"
+    },
+    "Commission": {
+      "Title": "Encargo",
+      "Placed": "{actor} deja {item} en {merchant}: {service}. Estará lista en {time}.",
+      "Ready": "{item} está lista en {merchant} y vuelve a la ficha de {actor}.",
+      "ReadyEarly": "{item} se entrega antes de plazo en {merchant} y vuelve a la ficha de {actor}.",
+      "Cancelled": "Encargo cancelado: {item} vuelve a {actor} tal como estaba y se le devuelven {gp} po.",
+      "CancelledFree": "Encargo cancelado: {item} vuelve a {actor} tal como estaba.",
+      "MaterialsNotReturned": "Los materiales gastados no se devuelven solos: {list}.",
+      "PreviewNote": "Encargo: lista en {time}",
+      "Day": "1 día",
+      "Days": "{n} días",
+      "Hours": "{n} h",
+      "ReadyNow": "Lista",
+      "Deliver": "Entregar ya",
+      "DeliverShort": "Entregar",
+      "Cancel": "Cancelar y devolver",
+      "GmOnly": "Sólo el DJ puede entregar o cancelar un encargo.",
+      "Gone": "Ese encargo ya no existe: se entregó o se canceló.",
+      "Err": {
+        "noItem": "No hay objeto que dejar en el taller."
+      }
     }
   }
 }

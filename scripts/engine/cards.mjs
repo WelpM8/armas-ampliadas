@@ -13,6 +13,7 @@ import { itemFromUuid, repair } from "./guns.mjs";
 import { setWet } from "./attack.mjs";
 import { openForge } from "../apps/forge-app.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
+import { cancelCommission, deliverCommission } from "../commissions.mjs";
 
 const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
@@ -130,6 +131,7 @@ function onRender(message, html) {
   if (!root?.querySelector) return;
   const extra = notesHTML(message);
   if (extra && !root.querySelector(".aa-notes")) (root.querySelector(".message-content") ?? root).insertAdjacentHTML("beforeend", extra);
+  if (!game.user?.isGM) for (const el of root.querySelectorAll(".aa-gm-only")) el.remove();
   for (const b of root.querySelectorAll("[data-aa-action]")) {
     b.addEventListener("click", async (ev) => {
       ev.preventDefault();
@@ -140,6 +142,14 @@ function onRender(message, html) {
 
 /** Lo que hace cada botón de las tarjetas del módulo. */
 export async function onCardAction(message, action, data = {}) {
+  if (action === "aa-commission-deliver" || action === "aa-commission-cancel") {
+    if (!game.user?.isGM) throw new Error(loc("Commission.GmOnly"));
+    const actor = actorFromUuid(data.actor);
+    if (!actor) return null;
+    const done = action === "aa-commission-deliver" ? await deliverCommission(actor, data.id, { early: true }) : await cancelCommission(actor, data.id);
+    if (!done) ui.notifications?.warn?.(loc("Commission.Gone"));
+    return done;
+  }
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);
   if (action === "aa-contest") return resolveContest(message.id, data.skill);

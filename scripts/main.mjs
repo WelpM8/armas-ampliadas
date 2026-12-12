@@ -23,6 +23,7 @@ import { registerHud, renderHud } from "./apps/hud.mjs";
 import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, llUseHexBreaker } from "./engine/guns.mjs";
 import { applyFirearmQuality } from "./upgrades.mjs";
 import { registerAsinine } from "./engine/asinine.mjs";
+import { registerCommissions } from "./commissions.mjs";
 import { runMigrations, refreshImportedItems } from "./migrate.mjs";
 import { UpdateApp, registerUpdateMenu } from "./apps/update-app.mjs";
 import { ForgeApp, openForge, openForgeManual, registerForge } from "./apps/forge-app.mjs";
@@ -70,5 +71,6 @@ Hooks.once("ready", () => {
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
   globalThis.ArmasAmpliadas = { id: MODULE_ID, openUpdate: () => new UpdateApp().render({ force: true }), openForge, openMerchants, openLoot, openManual: openForgeManual, enchant, applyMaterial, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, refreshImportedItems };
   registerHud();
+  registerCommissions();
   runMigrations().catch(err => console.error("armas-ampliadas | migración de iconos", err));
 });

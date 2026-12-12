@@ -5055,6 +5055,28 @@
       "ApplyBtn": "Coat",
       "NoTarget": "You have no weapons or ammunition to coat with poison.",
       "DC": "DC"
+    },
+    "Commission": {
+      "Title": "Commission",
+      "Placed": "{actor} leaves {item} at {merchant}: {service}. It will be ready in {time}.",
+      "Ready": "{item} is ready at {merchant} and returns to {actor}'s sheet.",
+      "ReadyEarly": "{item} is handed over early at {merchant} and returns to {actor}'s sheet.",
+      "Cancelled": "Commission cancelled: {item} returns to {actor} as it was and {gp} gp are refunded.",
+      "CancelledFree": "Commission cancelled: {item} returns to {actor} as it was.",
+      "MaterialsNotReturned": "Spent materials aren't returned automatically: {list}.",
+      "PreviewNote": "Commission: ready in {time}",
+      "Day": "1 day",
+      "Days": "{n} days",
+      "Hours": "{n} h",
+      "ReadyNow": "Ready",
+      "Deliver": "Deliver now",
+      "DeliverShort": "Deliver",
+      "Cancel": "Cancel and refund",
+      "GmOnly": "Only the GM can deliver or cancel a commission.",
+      "Gone": "That commission no longer exists: it was delivered or cancelled.",
+      "Err": {
+        "noItem": "There's no item to leave at the workshop."
+      }
     }
   }
 }

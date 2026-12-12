@@ -209,7 +209,9 @@ fieldset.aa-momentum-damage legend {
 .aa-merchant-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 /* Marcas de Arma y Lore de los Reinos Olvidados */
-.aa-forge-pill.is-brand { border-color: #d97a2b; background: rgb(217 122 43 / 16%); color: #f6cfa4; }
+.aa-forge-pill.is-brand { border-color: #d97a2b; background: rgb(217 122 43 / 16%); color: #8a4510; }
+.theme-light .aa-forge-pill.is-brand, .theme-dark .theme-light .aa-forge-pill.is-brand { color: #8a4510; }
+.theme-dark .aa-forge-pill.is-brand, .theme-light .theme-dark .aa-forge-pill.is-brand { color: #f6cfa4; }
 .aa-brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
 .aa-brand-slot { padding: 6px 8px; border-radius: 6px; border: 1px solid rgb(140 140 140 / 35%); background: rgb(0 0 0 / 8%); font-size: 0.84em; }
 .aa-brand-slot.is-active { border-color: #d97a2b; background: rgb(217 122 43 / 12%); }
@@ -1419,3 +1421,14 @@ fieldset.aa-momentum-damage legend {
 .aa-forge-tab.is-empty { opacity: 0.55; }
 .aa-forge-tab.is-empty:hover, .aa-forge-tab.is-empty:focus-visible { opacity: 0.85; }
 .aa-forge-tab.is-empty .aa-forge-count { background: transparent; }
+
+/* ---------- 1.58.0 · Botín ---------- */
+.aa-loot-top { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.aa-loot-top > .aa-preset-row { flex: 1 1 260px; margin: 0; }
+.aa-loot-top > .aa-loot-roll { flex: 0 0 auto; width: auto; margin: 0; padding: 4px 14px; }
+.aa-loot-more { margin-top: 6px; padding: 4px 8px; border-radius: 6px; border: 1px dashed rgb(140 140 140 / 40%); }
+.aa-loot-more > summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+.aa-loot-more[open] > summary { margin-bottom: 4px; }
+.aa-loot-assign { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.82em; }
+.aa-loot-assign > select { width: auto; max-width: 180px; height: auto; padding: 1px 4px; font-size: 1em; }
+.aa-loot-split { margin: 0; padding-left: 18px; }

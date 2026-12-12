@@ -556,13 +556,63 @@ export async function claimLootFromMessage(messageId, actor) {
   return asGM("claimLoot", { messageId, actorUuid: actor.uuid });
 }
 
+/** El grupo: personajes con dueño jugador; si no hay ninguno, todos los personajes. */
+export function partyMembers() {
+  const allChars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a?.type === "character");
+  const party = allChars.filter(a => a.hasPlayerOwner);
+  return party.length ? party : allChars;
+}
+
+/**
+ * Entrega cada objeto asignado a su personaje (las monedas no se tocan) y lo quita del botín.
+ * @param {object} loot
+ * @param {Record<string, string>} assignments uid del objeto → id del personaje ("" = sin asignar)
+ * @returns {Promise<{given: {actor: string, items: string[]}[], count: number, failed: string[]}>}
+ */
+export async function distributeLoot(loot, assignments = {}) {
+  const out = { given: [], count: 0, failed: [] };
+  if (!loot?.items?.length || !assignments) return out;
+  const groups = new Map();
+  for (const x of loot.items) {
+    const id = assignments[x.uid];
+    const actor = id ? game.actors?.get?.(id) : null;
+    if (!actor) continue;
+    if (!groups.has(actor.id)) groups.set(actor.id, { actor, entries: [] });
+    groups.get(actor.id).entries.push(x);
+  }
+  const done = new Set();
+  for (const { actor, entries } of groups.values()) {
+    try {
+      await actor.createEmbeddedDocuments("Item", entries.map(x => sanitizeItemData(x.itemData)));
+    } catch (err) {
+      console.error(`${MODULE_ID} | reparto a ${actor.name}`, err);
+      out.failed.push(actor.name);
+      continue;
+    }
+    for (const x of entries) done.add(x.uid);
+    out.given.push({ actor: actor.name, items: entries.map(x => `${x.name}${x.quantity > 1 ? ` ×${x.quantity}` : ""}`) });
+  }
+  loot.items = loot.items.filter(x => !done.has(x.uid));
+  out.count = done.size;
+  if (out.given.length && globalThis.ChatMessage?.create) {
+    const body = `<ul class="aa-loot-split">${out.given.map(g => `<li><strong>${esc(g.actor)}</strong>: ${esc(g.items.join(", "))}</li>`).join("")}</ul>`;
+    await ChatMessage.create({
+      content: chatCard({
+        icon: "fa-solid fa-people-arrows",
+        title: loc("Loot.DistributeTitle"),
+        subtitle: loot.sourceName || loc("Loot.DistributeCount", { n: out.count }),
+        body
+      })
+    });
+  }
+  return out;
+}
+
 export async function splitCoinsToParty(loot) {
   if (!loot?.coins) return { count: 0, totalGp: 0, eachGp: 0 };
   const c = loot.coins;
   const totalGp = Math.round(((Number(c.pp) || 0) * 10 + (Number(c.gp) || 0) + (Number(c.sp) || 0) * 0.1 + (Number(c.cp) || 0) * 0.01) * 100) / 100;
-  const allChars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
-  const party = allChars.filter(a => a.hasPlayerOwner);
-  const targets = party.length ? party : allChars;
+  const targets = partyMembers();
   if (!targets.length || totalGp <= 0) return { count: targets.length, totalGp, eachGp: 0 };
   const eachGp = Math.floor((totalGp / targets.length) * 100) / 100;
   if (eachGp <= 0) return { count: targets.length, totalGp, eachGp: 0 };

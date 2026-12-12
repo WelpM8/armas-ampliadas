@@ -3,7 +3,7 @@
  * Genera botín rápido para enemigos derrotados y encuentros: equipo de los compendios,
  * materiales de forja, consumibles, monedas y Marcas de Arma con Lore de los Reinos Olvidados.
  */
-import { esc, loc } from "../constants.mjs";
+import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { BRAND_MILESTONES } from "../data/brands.mjs";
 import { RARITY_ORDER } from "../merchants.mjs";
 import {
@@ -11,11 +11,13 @@ import {
   LOOT_TIERS,
   addSpecificLootEntry,
   awardLootToActor,
+  distributeLoot as giveLootToParty,
   formatCoins,
   generateLoot,
   addLootEntry,
   inspectLootEntry,
   lootTotalValueGp,
+  partyMembers,
   rerollLootEntry,
   rollCoins,
   searchLootCatalog,
@@ -37,6 +39,15 @@ const LOOT_PRESETS = {
 const { ApplicationV2 } = foundry.applications.api;
 const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(l)}</option>`;
 const field = (label, input) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
+/** Campos que se recuerdan entre sesiones (el nombre del encuentro y el destinatario, no). */
+const REMEMBERED = ["tier", "maxRarity", "equipmentCount", "equipmentScope", "materialsCount", "consumablesCount", "includeCoins", "coinMult", "includeMaterials", "includeBrands", "brandChance", "brandMaxMilestone", "theme", "scale"];
+function savedLootConfig() {
+  try {
+    const v = game.settings.get(MODULE_ID, "lootConfig");
+    if (!v || typeof v !== "object") return {};
+    return Object.fromEntries(Object.entries(v).filter(([k]) => REMEMBERED.includes(k)));
+  } catch { return {}; }
+}
 
 export class LootCreatorApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
@@ -70,7 +81,18 @@ export class LootCreatorApp extends ApplicationV2 {
         const p = LOOT_PRESETS[target?.dataset?.preset];
         if (!p) return;
         this.cfg = { ...this.cfg, ...p };
+        this._saveCfg();
         this.doGenerate();
+      },
+      distributeLoot: async function () {
+        try {
+          if (!this.loot) return;
+          const res = await giveLootToParty(this.loot, this.assign);
+          for (const uid of Object.keys(this.assign)) if (!this.loot.items.some(x => x.uid === uid)) delete this.assign[uid];
+          if (res.count) ui.notifications?.info?.(loc("Loot.DistributeDone", { n: res.count }));
+          if (res.failed?.length) ui.notifications?.warn?.(loc("Loot.DistributeFailed", { names: res.failed.join(", ") }));
+        } catch (err) { ui.notifications?.error?.(err.message); }
+        this.render();
       },
       addExtra: function (_ev, target) {
         if (!this.loot) this.doGenerate(false);
@@ -92,6 +114,7 @@ export class LootCreatorApp extends ApplicationV2 {
       clearLoot: function () {
         if (!this.loot) return;
         this.loot.items = [];
+        this.assign = {};
         this.inspectUid = null;
         this.render();
       },
@@ -119,6 +142,7 @@ export class LootCreatorApp extends ApplicationV2 {
         const uid = target?.dataset?.uid;
         if (!this.loot || !uid) return;
         this.loot.items = this.loot.items.filter(x => x.uid !== uid);
+        delete this.assign[uid];
         this.render();
       },
       sendChat: async function () {
@@ -163,8 +187,22 @@ export class LootCreatorApp extends ApplicationV2 {
   addSearch = "";
   catFilter = "all";
   rarityFilter = "all";
+  /** uid del objeto → id del personaje que se lo lleva. */
+  assign = {};
+  moreOpen = false;
+
+  constructor(options = {}) {
+    super(options);
+    this.cfg = { ...this.cfg, ...savedLootConfig() };
+  }
+
+  _saveCfg() {
+    const keep = Object.fromEntries(REMEMBERED.map(k => [k, this.cfg[k]]));
+    try { Promise.resolve(game.settings.set(MODULE_ID, "lootConfig", keep)).catch(() => {}); } catch { /* sin ajuste registrado */ }
+  }
 
   doGenerate(render = true) {
+    this.assign = {};
     this.catFilter = "all";
     this.rarityFilter = "all";
     this.bookFilter = "all";
@@ -191,25 +229,30 @@ export class LootCreatorApp extends ApplicationV2 {
 
     const configHTML = `<fieldset class="aa-forge-section">
       <legend><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Loot.ConfigLegend"))}</legend>
-      <div class="aa-preset-row">
-        <span class="aa-muted">${esc(loc("Loot.PresetsLabel"))}:</span>
-        ${Object.keys(LOOT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}
+      <div class="aa-loot-top">
+        <div class="aa-preset-row">
+          <span class="aa-muted">${esc(loc("Loot.PresetsLabel"))}:</span>
+          ${Object.keys(LOOT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}
+        </div>
+        <button type="button" class="aa-forge-cta aa-loot-roll" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc("Loot.RollBtn"))}</button>
       </div>
       ${field(loc("Loot.SourceLabel"), `<input type="text" name="sourceName" value="${esc(c.sourceName)}" placeholder="${esc(loc("Loot.SourcePlaceholder"))}">`)}
-      ${field(loc("Loot.TierLabel"), `<div class="aa-loot-pair"><select name="tier">${tierOpts}</select><select name="scale" data-tooltip="${esc(loc("Loot.ScaleLabel"))}">${scaleOpts}</select></div>`)}
+      ${field(loc("Loot.TierLabel"), `<div class="aa-loot-pair"><select name="tier">${tierOpts}</select><select name="scale" data-tooltip="${esc(loc("Loot.ScaleLabel"))}" aria-label="${esc(loc("Loot.ScaleLabel"))}">${scaleOpts}</select></div>`)}
       ${field(loc("Loot.ThemeLabel"), `<select name="theme">${themeOpts}</select>`)}
       ${field(loc("Loot.RarityLabel"), `<select name="maxRarity">${rarityOpts}</select>`)}
-      ${field(loc("Loot.EquipmentCount"), `<div class="aa-loot-pair"><input type="number" name="equipmentCount" min="0" max="10" step="1" value="${c.equipmentCount}"><select name="equipmentScope">${scopeOpts}</select></div>`)}
-      ${field(loc("Loot.MaterialsCount"), `<input type="number" name="materialsCount" min="0" max="10" step="1" value="${c.materialsCount}">`)}
-      ${field(loc("Loot.ConsumablesCount"), `<input type="number" name="consumablesCount" min="0" max="10" step="1" value="${c.consumablesCount}">`)}
-      <div class="aa-merchant-checks">
-        <label class="aa-check"><input type="checkbox" name="includeCoins"${c.includeCoins ? " checked" : ""}> ${esc(loc("Loot.IncludeCoins"))}</label>
-        <label class="aa-check"><input type="checkbox" name="includeMaterials"${c.includeMaterials ? " checked" : ""}> ${esc(loc("Loot.IncludeMaterials"))}</label>
-        <label class="aa-check"><input type="checkbox" name="includeBrands"${c.includeBrands ? " checked" : ""}> ${esc(loc("Loot.IncludeBrands"))}</label>
-      </div>
-      ${c.includeCoins ? field(loc("Loot.CoinMult"), `<input type="number" name="coinMult" min="0.25" max="10" step="0.25" value="${c.coinMult}">`) : ""}
-      ${c.includeBrands ? field(loc("Loot.BrandSettings"), `<div class="aa-loot-pair"><select name="brandChance">${chanceOpts}</select><select name="brandMaxMilestone">${mstoneOpts}</select></div>`) : ""}
-      <button type="button" class="aa-forge-cta" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc("Loot.RollBtn"))}</button>
+      <details class="aa-loot-more"${this.moreOpen ? " open" : ""}>
+        <summary><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Loot.MoreOptions"))}</summary>
+        ${field(loc("Loot.EquipmentCount"), `<div class="aa-loot-pair"><input type="number" name="equipmentCount" min="0" max="10" step="1" value="${c.equipmentCount}"><select name="equipmentScope">${scopeOpts}</select></div>`)}
+        ${field(loc("Loot.MaterialsCount"), `<input type="number" name="materialsCount" min="0" max="10" step="1" value="${c.materialsCount}">`)}
+        ${field(loc("Loot.ConsumablesCount"), `<input type="number" name="consumablesCount" min="0" max="10" step="1" value="${c.consumablesCount}">`)}
+        <div class="aa-merchant-checks">
+          <label class="aa-check"><input type="checkbox" name="includeCoins"${c.includeCoins ? " checked" : ""}> ${esc(loc("Loot.IncludeCoins"))}</label>
+          <label class="aa-check"><input type="checkbox" name="includeMaterials"${c.includeMaterials ? " checked" : ""}> ${esc(loc("Loot.IncludeMaterials"))}</label>
+          <label class="aa-check"><input type="checkbox" name="includeBrands"${c.includeBrands ? " checked" : ""}> ${esc(loc("Loot.IncludeBrands"))}</label>
+        </div>
+        ${c.includeCoins ? field(loc("Loot.CoinMult"), `<input type="number" name="coinMult" min="0.25" max="10" step="0.25" value="${c.coinMult}">`) : ""}
+        ${c.includeBrands ? field(loc("Loot.BrandSettings"), `<div class="aa-loot-pair"><select name="brandChance">${chanceOpts}</select><select name="brandMaxMilestone">${mstoneOpts}</select></div>`) : ""}
+      </details>
     </fieldset>`;
 
     let resultHTML = "";
@@ -233,6 +276,8 @@ export class LootCreatorApp extends ApplicationV2 {
       const bookChips = [["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["other", "Loot.Book.other"]]
         .map(([b, lk]) => `<button type="button" class="aa-filter-chip${this.bookFilter === b ? " is-active" : ""}" data-action="filterBook" data-book="${b}">${esc(loc(lk))}</button>`).join("");
       const filterBar = this.loot.items.length > 1 ? `<div class="aa-filter-bar">${[["all","Loot.FilterAll"],["equipment","Loot.FilterEquip"],["material","Loot.FilterMat"],["consumable","Loot.FilterCons"],["ammo","Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-filter-chip${this.catFilter === k ? " is-active" : ""}" data-action="filterCat" data-cat="${k}">${esc(loc(lk))}</button>`).join("")}<span style="opacity:.4;">|</span>${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => `<button type="button" class="aa-filter-chip${this.rarityFilter === r ? " is-active" : ""}" data-action="filterRarity" data-rarity="${r}">${esc(lbl)}</button>`).join("")}<span style="opacity:.4;">|</span>${bookChips}</div>` : "";
+      const party = partyMembers();
+      const nAssigned = this.loot.items.filter(x => this.assign[x.uid] && party.some(p => p.id === this.assign[x.uid])).length;
       const rows = visibleItems.map(x => {
         const qty = x.quantity > 1 ? ` ×${x.quantity}` : "";
         const brandPills = (x.brands ?? []).map(b => `<span class="aa-forge-pill is-brand">${esc(loc("Brand.Pill", { name: loc(`Brand.Name.${b.key}`), level: b.level }))}</span>`).join("");
@@ -257,6 +302,7 @@ export class LootCreatorApp extends ApplicationV2 {
               <div class="aa-forge-item-meta"><span>${esc(loc(`Rarity.${x.rarity}`))}</span>${x.priceGp ? `<span>${x.priceGp.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>` : ""}</div>
               ${brandPills ? `<div class="aa-forge-pills">${brandPills}</div>` : ""}
               ${loreHtml}
+              ${party.length ? `<label class="aa-loot-assign"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AssignTo"))} <select data-assign="${esc(x.uid)}" aria-label="${esc(`${loc("Loot.AssignTo")}: ${x.name}`)}">${opt("", loc("Loot.AssignNone"), this.assign[x.uid] ?? "")}${party.map(p => opt(p.id, p.name, this.assign[x.uid] ?? "")).join("")}</select></label>` : ""}
             </div>
             <button type="button" class="aa-forge-inspect-btn" data-action="decQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.DecQty"))}">-</button>
             <button type="button" class="aa-forge-inspect-btn" data-action="incQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.IncQty"))}">+</button>
@@ -293,6 +339,7 @@ export class LootCreatorApp extends ApplicationV2 {
             <button type="button" class="aa-forge-cta" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Loot.SendChatBtn"))}</button>
             ${actorSel}
             <button type="button" class="aa-forge-cta" data-action="awardActor"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AwardBtn"))}</button>
+            ${party.length && this.loot.items.length ? `<button type="button" class="aa-forge-cta" data-action="distributeLoot" data-tooltip="${esc(loc("Loot.DistributeHint"))}"${nAssigned ? "" : " disabled"}><i class="fa-solid fa-people-arrows" inert></i> ${esc(loc("Loot.DistributeBtn", { n: nAssigned }))}</button>` : ""}
           </div>`;
         })()}
       </fieldset>`;
@@ -320,6 +367,7 @@ export class LootCreatorApp extends ApplicationV2 {
     super._onFirstRender?.(context, options);
     this.element?.addEventListener?.("change", (ev) => {
       const t = ev.target;
+      if (t?.dataset?.assign) { this.assign[t.dataset.assign] = t.value; this.render(); return; }
       if (!t?.name) return;
       if (t.name === "addSearch") { this.addSearch = t.value; this.render(); return; }
       if (t.type === "checkbox") this.cfg[t.name] = t.checked;
@@ -334,8 +382,13 @@ export class LootCreatorApp extends ApplicationV2 {
         this.cfg.brandChance = td.brandChance;
         this.cfg.brandMaxMilestone = td.brandMilestone;
       }
+      this._saveCfg();
       this.render();
     });
+    // «Más opciones» sigue abierto entre renders (toggle no burbujea: en captura).
+    this.element?.addEventListener?.("toggle", (ev) => {
+      if (ev.target?.classList?.contains?.("aa-loot-more")) this.moreOpen = ev.target.open;
+    }, true);
     let addTimer = null;
     this.element?.addEventListener?.("input", (ev) => {
       const t = ev.target;

@@ -132,4 +132,42 @@ assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la lín
   assert.match(css, /\.aa-forge-tab\.is-empty/);
 }
 
+// ---------- Task 5: Botín rápido y reparto ----------
+{
+  const { distributeLoot, partyMembers } = await importScript("loot.mjs");
+  const mkChar = (id, name, owned = true) => {
+    const got = [];
+    return { id, name, type: "character", hasPlayerOwner: owned, got, createEmbeddedDocuments: async (_t, docs) => { got.push(...docs); return docs; } };
+  };
+  const anaC = mkChar("ana", "Ana"), betoC = mkChar("beto", "Beto"), npc = mkChar("npc", "Tabernero", false);
+  const actors = [anaC, betoC, npc, { id: "lobo", name: "Lobo", type: "npc" }];
+  game.actors = { contents: actors, get: (id) => actors.find(a => a.id === id) };
+  assert.deepEqual(partyMembers().map(a => a.id), ["ana", "beto"], "sólo personajes con jugador");
+  game.actors = { contents: [npc], get: (id) => (id === "npc" ? npc : undefined) };
+  assert.deepEqual(partyMembers().map(a => a.id), ["npc"], "sin jugadores: todos los personajes");
+  game.actors = { contents: actors, get: (id) => actors.find(a => a.id === id) };
+
+  const chats = [];
+  globalThis.ChatMessage = { create: async (d) => { chats.push(d); return d; } };
+  const mk = (uid, name) => ({ uid, name, quantity: 1, rarity: "common", itemData: { name, type: "loot", system: { quantity: 1 } } });
+  const loot = { coins: { gp: 30 }, items: [mk("u1", "Daga"), mk("u2", "Escudo"), mk("u3", "Gema"), mk("u4", "Cuerda")] };
+  const res = await distributeLoot(loot, { u1: "ana", u2: "beto", u3: "", u4: "nadie" });
+  assert.equal(res.count, 2);
+  assert.equal(anaC.got.length, 1); assert.equal(anaC.got[0].name, "Daga");
+  assert.equal(betoC.got.length, 1); assert.equal(betoC.got[0].name, "Escudo");
+  assert.deepEqual(loot.items.map(x => x.uid), ["u3", "u4"], "lo repartido sale del botín; lo no asignado se queda");
+  assert.deepEqual(loot.coins, { gp: 30 }, "las monedas no se tocan");
+  assert.equal(chats.length, 1); assert.match(chats[0].content, /Ana[\s\S]*Daga/); assert.match(chats[0].content, /Beto[\s\S]*Escudo/);
+  const none = await distributeLoot(loot, {});
+  assert.equal(none.count, 0); assert.equal(chats.length, 1, "nada asignado: sin tarjeta");
+
+  const lootSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/loot-app.mjs"), "utf8");
+  assert.match(lootSrc, /<details class="aa-loot-more"/);
+  assert.match(lootSrc, /data-assign="/);
+  assert.match(lootSrc, /data-action="distributeLoot"/);
+  assert.match(css, /\.theme-dark[^{]*\.aa-forge-pill\.is-brand/);
+  const settingsSrc = fs.readFileSync(path.join(ROOT, "scripts/settings.mjs"), "utf8");
+  assert.match(settingsSrc, /"lootConfig"[^)]*scope:\s*"client"/);
+}
+
 console.log("shop-forge-loot.test.mjs: all assertions passed");

@@ -4395,7 +4395,16 @@
         "nybor": "Nybor",
         "other": "Otros",
         "alcoholDrugs": "AyD"
-      }
+      },
+      "DistributeTitle": "Reparto del botín",
+      "DistributeCount": "{n} objetos repartidos",
+      "DistributeBtn": "Repartir ({n})",
+      "DistributeHint": "Elige a quién va cada objeto en su desplegable y pulsa Repartir; lo que no asignes se queda en el botín.",
+      "DistributeDone": "Repartidos {n} objetos.",
+      "DistributeFailed": "No se pudo entregar a: {names}.",
+      "AssignNone": "— Para nadie —",
+      "AssignTo": "Para",
+      "MoreOptions": "Más opciones"
     },
     "ItemDesc": {
       "falchion": "Espada curva de un solo filo y hoja ensanchada hacia la punta, muy eficaz para tajos contundentes.",

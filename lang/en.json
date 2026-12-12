@@ -4395,7 +4395,16 @@
         "nybor": "Nybor",
         "other": "Other",
         "alcoholDrugs": "A&D"
-      }
+      },
+      "DistributeTitle": "Loot split",
+      "DistributeCount": "{n} items handed out",
+      "DistributeBtn": "Hand out ({n})",
+      "DistributeHint": "Pick who gets each item in its dropdown and press Hand out; anything unassigned stays in the loot.",
+      "DistributeDone": "Handed out {n} items.",
+      "DistributeFailed": "Could not give items to: {names}.",
+      "AssignNone": "— Nobody —",
+      "AssignTo": "For",
+      "MoreOptions": "More options"
     },
     "ItemDesc": {
       "falchion": "A single-edged curved sword widening toward the point, built for heavy chopping blows.",

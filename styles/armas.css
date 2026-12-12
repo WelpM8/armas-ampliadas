@@ -1366,8 +1366,13 @@ fieldset.aa-momentum-damage legend {
 
 
 /* ---------- 1.58.0 · Tienda clara ---------- */
-.theme-dark { --aa-good: #86efac; --aa-bad: #fca5a5; --aa-good-bg: rgb(34 197 94 / 16%); --aa-bad-bg: rgb(239 68 68 / 16%); --aa-gold: #e2c892; --aa-bar-bg: #23211e; }
-.theme-light { --aa-good: #166534; --aa-bad: #b42318; --aa-good-bg: rgb(22 101 52 / 12%); --aa-bad-bg: rgb(180 35 24 / 10%); --aa-gold: #7a4f12; --aa-bar-bg: #efe9da; }
+.theme-dark { --aa-good: #86efac; --aa-bad: #fca5a5; --aa-good-bg: rgb(34 197 94 / 16%); --aa-bad-bg: rgb(239 68 68 / 16%); --aa-gold: #e2c892; --aa-bar-bg: #23211e; --aa-legend: #e6d5b2; --aa-count-active: #f4e6c8; --aa-rune: #ddd6fe; }
+.theme-light { --aa-good: #166534; --aa-bad: #b42318; --aa-good-bg: rgb(22 101 52 / 12%); --aa-bad-bg: rgb(180 35 24 / 10%); --aa-gold: #7a4f12; --aa-bar-bg: #efe9da; --aa-legend: #6b4f1d; --aa-count-active: #4a3714; --aa-rune: #5b21b6; }
+.aa-forge-section legend { color: var(--aa-legend, #e6d5b2); }
+.aa-forge-tab.is-active .aa-forge-count { color: var(--aa-count-active, #f4e6c8); }
+.aa-forge-pill.is-runestone { color: var(--aa-rune, #ddd6fe); }
+.aa-shop-budget.is-ok { color: var(--aa-good, #a7f3d0); }
+.aa-shop-budget.is-short { color: var(--aa-bad, #fecaca); }
 .aa-shop-price { color: var(--aa-gold, #e2c892); font-variant-numeric: tabular-nums; }
 .armas-ampliadas fieldset { min-inline-size: 0; min-width: 0; }
 .aa-shop-row { flex-wrap: wrap; row-gap: 4px; }

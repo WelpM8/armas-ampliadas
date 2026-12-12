@@ -177,7 +177,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
     const hits = sq.length >= 2 ? allCatalog.filter(x => `${x.es} ${x.en} ${x.id}`.toLowerCase().includes(sq)).slice(0, 8) : [];
     const hitHtml = sq.length >= 2 ? `<div class="aa-loot-search-hits">${hits.map(h => `<button type="button" class="aa-filter-chip" data-action="addStockItem" data-id="${esc(h.id)}"><i class="fa-solid fa-plus" inert></i> ${esc(isEs ? h.es : h.en)} <small>(${esc(loc(`Rarity.${h.rarity}`))})</small></button>`).join("") || `<span class="aa-muted">${esc(loc("Merchant.ShopEmpty"))}</span>`}</div>` : "";
     const clearBtn = stock.length ? `<button type="button" class="aa-filter-chip" data-action="clearStock" style="margin-left:auto;"><i class="fa-solid fa-trash" inert></i> ${esc(loc("Merchant.ClearStock"))}</button>` : "";
-    return `<details class="aa-merchant-stock-box"${sq.length >= 2 ? " open" : ""}><summary style="display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-boxes-stacked" inert></i> <span>${esc(loc("Merchant.DailyStockEdit"))} (${stock.length})</span>${clearBtn}</summary><div class="aa-loot-add-search" style="margin-top:6px;"><input type="text" name="stockSearch" value="${esc(this.stockSearch)}" placeholder="${esc(loc("Merchant.AddStockPlaceholder"))}">${hitHtml}</div><div class="aa-merchant-stock-list">${rows}</div></details>`;
+    return `<details class="aa-merchant-stock-box"${sq.length >= 2 ? " open" : ""}><summary style="display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-boxes-stacked" inert></i> <span>${esc(loc("Merchant.DailyStockEdit", { count: stock.length }))}</span>${clearBtn}</summary><div class="aa-loot-add-search" style="margin-top:6px;"><input type="text" name="stockSearch" value="${esc(this.stockSearch)}" placeholder="${esc(loc("Merchant.AddStockPlaceholder"))}">${hitHtml}</div><div class="aa-merchant-stock-list">${rows}</div></details>`;
   }
 
   _capabilitiesSummary(m) {
@@ -247,7 +247,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
         <label class="aa-check"><input type="checkbox" name="allowBuy"${d.allowBuy ? " checked" : ""}> ${esc(loc("Merchant.AllowBuy"))}</label>
         <label class="aa-check"><input type="checkbox" name="allowCraft"${d.allowCraft ? " checked" : ""}> ${esc(loc("Merchant.AllowCraft"))}</label>
       </div>
-      ${d.allowCraft ? `<div class="form-group"><label>${esc(loc("Merchant.WorkModeLabel"))}</label><div class="form-fields"><select name="workMode">${["timed", "instant"].map(k => opt(k, loc(`Merchant.WorkMode.${k}`), d.workMode ?? "timed")).join("")}</select></div><p class="hint">${esc(loc(`Merchant.WorkModeHint.${d.workMode ?? "timed"}`))}</p></div>` : ""}
+      ${d.allowCraft ? `<div class="form-group"><label>${esc(loc("Merchant.WorkModeLabel"))}</label><div class="form-fields"><select name="workMode">${["timed", "instant"].map(k => opt(k, loc(`Merchant.WorkMode.${k}`), d.workMode ?? "timed")).join("")}</select></div></div><p class="aa-hint">${esc(loc(`Merchant.WorkModeHint.${d.workMode ?? "timed"}`))}</p>` : ""}
       ${this._capabilitiesSummary(d)}
       ${this._dailyStockEditorHTML(d)}
       <div class="aa-merchant-actions">

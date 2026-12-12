@@ -75,7 +75,7 @@ const MAT_EFF = {
   ac: new Set(["mithral", "adamantine", "darksteel", "azurite", "dragonhide", "fervidite", "sarishanSteel", "arambarium", "astralDriftmetal", "blendedQuartz", "blueIce", "chitin", "darkleaf", "deepCoral", "dendritic", "duskwood", "elukianClay", "entropium", "firebrass", "frystalline", "fyrite", "hizagkuur", "livewood", "riverine", "susalianChainweave", "targath", "urdukar", "ysgardianHeartwire"]),
   crit: new Set(["masterwork", "tamahagane", "temperedSarishan", "abyssalBloodiron", "arandur", "baatorianGreenSteel", "bloodGlass", "bloodMetal", "calomel", "crysteel", "dlarun", "feverIron", "flametouchedIron", "gehennanMorghuth", "githsilver", "greenStarmetal", "kheferu", "orichalcum", "pandemicSilver", "rimefireIce", "serren", "solarianTruesteel", "stygianIce", "thinaun", "zardazik"]),
   stealth: new Set(["mithral", "darkwood", "shadowsilk", "glassSteel", "fervidite", "blueIce", "bluewood", "bronzewood", "chitin", "duskwood", "entropium", "firebrass", "shadowstuff", "soarwood", "pearlsteel"]),
-  creature: new Set(["silvered", "coldIron", "sarishanSteel", "temperedSarishan", "byeshk", "flametouchedIron", "githsilver", "greenStarmetal", "kheferu", "purpleMournlode", "serren", "thinaun", "bloodMetal"])
+  creature: new Set(["silver", "coldIron", "sarishanSteel", "temperedSarishan", "byeshk", "flametouchedIron", "githsilver", "greenStarmetal", "kheferu", "purpleMournlode", "serren", "thinaun", "bloodMetal"])
 };
 const matCatOf = (m) => MAT_CAT.wood.has(m) ? "wood" : MAT_CAT.cloth.has(m) ? "cloth" : MAT_CAT.crystal.has(m) ? "crystal" : "metal";
 

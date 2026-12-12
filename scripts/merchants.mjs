@@ -32,7 +32,7 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 0,
     allowArcaneMajor: false,
     maxRuneRarity: "common",
-    materials: ["silvered", "coldIron", "bronzewood", "bloodGlass", "crysteel"],
+    materials: ["silver", "coldIron", "bronzewood", "bloodGlass", "crysteel"],
     stockSize: 6
   },
   village: {
@@ -45,7 +45,7 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 1,
     allowArcaneMajor: false,
     maxRuneRarity: "uncommon",
-    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar"],
+    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar"],
     stockSize: 10
   },
   town: {
@@ -58,7 +58,7 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 2,
     allowArcaneMajor: false,
     maxRuneRarity: "rare",
-    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik"],
+    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik"],
     stockSize: 14
   },
   city: {
@@ -71,7 +71,7 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 3,
     allowArcaneMajor: true,
     maxRuneRarity: "veryRare",
-    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode"],
+    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode"],
     stockSize: 18
   },
   metropolis: {
@@ -84,7 +84,7 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 3,
     allowArcaneMajor: true,
     maxRuneRarity: "legendary",
-    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "temperedSarishan", "azurite", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "githsilver", "hizagkuur", "thinaun"],
+    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "temperedSarishan", "azurite", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "githsilver", "hizagkuur", "thinaun"],
     stockSize: 24
   }
 };

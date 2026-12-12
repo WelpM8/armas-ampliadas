@@ -186,7 +186,8 @@ export function manualPages() {
     CALLOUT("fa-hammer", P(`La ${B("Forja")} (botón del martillo en la cabecera de la ficha, en el Panel de armas o mediante <code>ArmasAmpliadas.openForge(actor)</code>) centraliza todo el sistema de mejora y fabricación en ${B("9 pestañas")}: ${B("Mejoras")}, ${B("Encantar (E)")}, ${B("Arcanos")}, ${B("Nybor")}, ${B("Runas")}, ${B("Marcas")}, ${B("Materiales")}, ${B("Munición especial")} y ${B("Tienda")} (más accesos directos a ${B("Mercaderes")} y ${B("Botín")} para el DJ).`)
       + P(`${B("Buscadores, filtros y reversión")}: todas las pestañas de mejora y Tienda incluyen buscador por texto y filtro ${B("«Solo lo que puedo pagar»")}; además puedes ${B("retirar mejoras físicas, materiales, obra maestra, piedras rúnicas, encantamientos de Nybor o desencantar arcanos")} individualmente si los aplicaste por error.`)
       + P(`${B("Consumo de materiales del inventario")}: si llevas el lingote, kit de mejora, runa, piedra rúnica o polvo de gemas correspondiente del compendio ${B("Materiales y runas")}, La Forja lo detecta (${B("×N")}) y lo consume para descontar su valor o aplicarlo gratis.`)
-      + P(`${B("Vista previa de impacto")}: antes de confirmar cualquier mejora, runa, encantamiento o material, La Forja calcula el saldo restante, la diferencia de peso y los bonificadores de ataque, daño o CA.`))
+      + P(`${B("Vista previa de impacto")}: antes de confirmar cualquier mejora, runa, encantamiento o material, La Forja calcula el saldo restante, la diferencia de peso y los bonificadores de ataque, daño o CA.`)
+      + P(`${B("Memoria")}: La Forja vuelve a abrirse en la última pestaña y con el último objeto que elegiste en cada pestaña. Las pestañas en las que el personaje no tiene nada que trabajar salen atenuadas. Con un PNJ en modo ${B("Encargo con plazo")}, los trabajos se quedan en su taller unos días (ver ${tocLink("combatGuide", "Encargos a PNJ")}).`))
     + H2("fa-layer-group", "Compatibilidad y flujo paso a paso")
     + T(["Capa / Sistema", "Límite por objeto", "Compatibilidad y requisitos", "Coste / Materiales"], [
       [B("1. Material especial"), "1 por objeto", "Compatible con todo (armas, armaduras, escudos, munición cada 10 piezas).", "Precio fijo (descuenta lingote del inventario)."],
@@ -877,12 +878,24 @@ export function manualPages() {
       CARD("fa-store", "Mercaderes y Tienda", UL([
         `${B("Asentamientos")}: Aldea (stock reducido), Villa, Pueblo, Ciudad y Metrópolis controlan rareza máxima y cantidad disponible.`,
         `${B("Especialidades")}: Herrería, Arcanista, Alquimista y Forja completa.`,
-        `${B("Stock y recompra")}: puedes fijar multiplicador de precios, refrescar stock diario, vender equipo del PJ y enviar ofertas al chat.`
+        `${B("Stock y recompra")}: puedes fijar multiplicador de precios, refrescar stock diario, vender equipo del PJ y enviar ofertas al chat.`,
+        `${B("Lo que ve el jugador")}: cada fila resume el objeto (dado y tipo de daño o CA, peso…) y, si lleva algo equipado del mismo tipo, una pastilla verde o roja con la diferencia (${B("+2 CA")}, ${B("Daño medio −2,5")}); la CA cuenta su Destreza según el tope de cada armadura. El carrito queda fijo al pie con el total, lo que le queda y ${B("Pagar")}.`
       ])),
       CARD("fa-treasure-chest", "Creador de Botín (Grados 1–4)", UL([
         `${B("Tesoros escalados")}: combina monedas repartibles al grupo, materiales/lingotes, aceites, bombas, objetos de Nybor y armas con Marcas + Lore.`,
+        `${B("Rápido")}: las plantillas y ${B("Generar botín")} están arriba; cantidades, casillas, multiplicador de monedas y Marcas van en ${B("Más opciones")}. La configuración se recuerda entre sesiones (salvo el nombre del encuentro).`,
+        `${B("Repartir")}: elige en cada objeto ${B("Para…")} qué personaje se lo lleva y pulsa ${B("Repartir (n)")}; lo asignado entra en su ficha, sale del botín y queda una tarjeta en el chat. Lo que no asignes sigue en el botín.`,
         `${B("Recogida en chat")}: los jugadores reclaman piezas o monedas directamente desde la tarjeta del chat sin editar inventario a mano.`
       ]))
+    ])
+    + H2("fa-hourglass-half", "Encargos a PNJ: el herrero se queda el arma unos días")
+    + P(`Cuando un mercader con ${B("Forja permitida")} hace una mejora, encantamiento, arcano, Nybor, piedra rúnica o material, el ${B("Trabajo")} de ese mercader (en el Creador de mercaderes) decide qué pasa:`)
+    + UL([
+      `${B("Encargo con plazo")} (por defecto): se cobra al momento y el objeto ${B("se queda en el taller")}: desaparece de la ficha y vuelve, ya mejorado y sin equipar, cuando el calendario del mundo llega a la fecha de entrega. La vista previa avisa del plazo (${B("Encargo: lista en 10 días")}) antes de confirmar.`,
+      `${B("Al momento")}: el PNJ hace el trabajo en el acto, como la Forja normal.`,
+      `${B("Plazos")}: las mejoras de Forja tardan lo que indica su regla (p. ej. 1 día por rango de Templado marcial); Nybor y arcanos, los días de su tabla; el resto, 1 día por cada 100 po (de 1 a 30 días).`,
+      `${B("Encargos en curso")}: en la Forja de ese PNJ cada personaje ve los suyos con el tiempo que falta; el DJ los ve todos en el Creador de mercaderes. El DJ puede ${B("Entregar ya")} (lo devuelve en el acto) o ${B("Cancelar y devolver")} (objeto original y oro pagado; los materiales consumidos no se reembolsan y la tarjeta lo dice).`,
+      `${B("Sin DJ conectado")}: si el tiempo avanzó sin DJ, al entrar el DJ se entregan solos los encargos vencidos. Si el PNJ ya no existe, el encargo se entrega igual con el nombre guardado.`
     ])
     + H2("fa-puzzle-piece", "Configuración recomendada por módulo")
     + UL([

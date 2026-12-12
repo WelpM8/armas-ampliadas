@@ -170,4 +170,16 @@ assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la lín
   assert.match(settingsSrc, /"lootConfig"[^)]*scope:\s*"client"/);
 }
 
+// ---------- Task 6: hallazgos de la revisión visual ----------
+{
+  const { SETTLEMENT_TIERS, filterMaterials } = await importScript("merchants.mjs");
+  assert.deepEqual(filterMaterials(["silver", "coldIron"], { settlement: "village", specialty: "smith" }), ["silver", "coldIron"], "la herrería de aldea platea armas");
+  for (const [tier, t] of Object.entries(SETTLEMENT_TIERS)) {
+    for (const k of t.materials ?? []) assert.ok(flat[`AA.Material.${k}`], `${tier}: material desconocido «${k}»`);
+  }
+  assert.doesNotMatch(forgeSrc, /"silvered"/, "el filtro de la Forja usa la clave real «silver»");
+  const merchSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/merchant-app.mjs"), "utf8");
+  assert.match(merchSrc, /loc\("Merchant\.DailyStockEdit", \{ count: /, "el título del stock rellena {count}");
+}
+
 console.log("shop-forge-loot.test.mjs: all assertions passed");

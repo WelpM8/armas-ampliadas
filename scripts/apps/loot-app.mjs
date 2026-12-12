@@ -408,6 +408,18 @@ export function openLoot() {
   return app.render({ force: true });
 }
 
+/** Abre el Generador con un botín ya hecho (p. ej. los hallazgos de un alijo de Chult) para retocarlo o repartirlo. */
+export function openLootWith(loot, { sourceName = "", theme = "any" } = {}) {
+  const app = LootCreatorApp._active?.rendered ? LootCreatorApp._active : new LootCreatorApp();
+  LootCreatorApp._active = app;
+  app.loot = JSON.parse(JSON.stringify(loot));
+  app.assign = {};
+  app.inspectUid = null;
+  app.catFilter = "all"; app.rarityFilter = "all"; app.bookFilter = "all";
+  app.cfg = { ...app.cfg, sourceName, theme, ...(loot?.tier ? { tier: loot.tier } : {}), ...(loot?.maxRarity ? { maxRarity: loot.maxRarity } : {}) };
+  return app.render({ force: true });
+}
+
 export function registerLootMenu() {
   game.settings.registerMenu("armas-ampliadas", "lootMenu", {
     name: "AA.Loot.MenuName",

@@ -33,6 +33,14 @@
         "unified": "Unified (all firearms)",
         "lockedLoadedOnly": "Locked & Loaded firearms only",
         "classic": "Classic (no Reliability or Maintenance)"
+      },
+      "chultCaches": {
+        "Name": "Chult caches: arsenal finds",
+        "Hint": "With Expedition to Chult (1.8.1 or later): when a cache is opened, from the camp or an encounter, something from this module may turn up —branded or special-material weapons, light armor or a shield, jungle woods and materials, oils, poisons or ammunition— on a GM-only card."
+      },
+      "chultCacheChance": {
+        "Name": "Chult caches: chance (%)",
+        "Hint": "Chance that an opened cache holds arsenal finds (0 = never, 100 = always). With the meat grinder there are two finds; with 18–20 on the cache roll they can be one step rarer."
       }
     },
     "Errors": {
@@ -5109,6 +5117,25 @@
       "InProgress": "Commissions in progress",
       "Pending": "Pending commissions",
       "PlacedToast": "Commissioned: {item} stays at {merchant} and will be ready in {time}."
+    },
+    "Chult": {
+      "Speaker": "Chult arsenal",
+      "CardTitle": "Arsenal finds",
+      "CardIntro": "There is something more among the cache's remains. Only you can see this: decide who gets it.",
+      "Day": "Day {day}",
+      "Give": "Give to {name}",
+      "ToGenerator": "Open in the Loot Generator",
+      "Discard": "Discard",
+      "Given": "Given to {name}.",
+      "Generator": "Sent to the Loot Generator.",
+      "Discarded": "Discarded.",
+      "Gone": "This find was already resolved.",
+      "FoundTitle": "Found in the cache",
+      "FoundBody": "Among the cache's remains, {name} finds:",
+      "FoundIn": "Found in an abandoned cache ({terrain}), day {day} of the Chult expedition.",
+      "FoundInShort": "Found in an abandoned cache during the Chult expedition.",
+      "SourceName": "Abandoned cache ({terrain})",
+      "SourceNameShort": "Abandoned cache"
     }
   }
 }

@@ -14,6 +14,7 @@ import { setWet } from "./attack.mjs";
 import { openForge } from "../apps/forge-app.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
 import { cancelCommission, deliverCommission } from "../commissions.mjs";
+import { chultFindToGenerator, discardChultFind, giveChultFind } from "../chult-caches.mjs";
 
 const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
@@ -148,6 +149,13 @@ export async function onCardAction(message, action, data = {}) {
     if (!actor) return null;
     const done = action === "aa-commission-deliver" ? await deliverCommission(actor, data.id, { early: true }) : await cancelCommission(actor, data.id);
     if (!done) ui.notifications?.warn?.(loc("Commission.Gone"));
+    return done;
+  }
+  if (action === "aa-chult-give" || action === "aa-chult-generator" || action === "aa-chult-discard") {
+    if (!game.user?.isGM) throw new Error(loc("Merchant.GmOnly"));
+    const done = action === "aa-chult-give" ? await giveChultFind(message)
+      : action === "aa-chult-generator" ? await chultFindToGenerator(message) : await discardChultFind(message);
+    if (!done) ui.notifications?.warn?.(loc("Chult.Gone"));
     return done;
   }
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);

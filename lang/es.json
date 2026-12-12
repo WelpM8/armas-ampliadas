@@ -33,6 +33,14 @@
         "unified": "Unificado (todas las armas de fuego)",
         "lockedLoadedOnly": "Solo armas de Locked & Loaded",
         "classic": "Clásico (sin Fiabilidad ni Mantenimiento)"
+      },
+      "chultCaches": {
+        "Name": "Alijos de Chult: hallazgos del arsenal",
+        "Hint": "Con Expedición por Chult (1.8.1 o posterior): al abrir un alijo, del campamento o de un encuentro, puede aparecer algo de este módulo —armas con Marca o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición— en una tarjeta sólo para el DJ."
+      },
+      "chultCacheChance": {
+        "Name": "Alijos de Chult: probabilidad (%)",
+        "Hint": "Probabilidad de que un alijo abierto traiga hallazgos del arsenal (0 = nunca, 100 = siempre). Con la picadora de carne salen dos hallazgos; con 18–20 en el alijo, pueden ser un escalón más raros."
       }
     },
     "Errors": {
@@ -5109,6 +5117,25 @@
       "InProgress": "Encargos en curso",
       "Pending": "Encargos pendientes",
       "PlacedToast": "Encargado: {item} se queda en {merchant} y estará lista en {time}."
+    },
+    "Chult": {
+      "Speaker": "Arsenal de Chult",
+      "CardTitle": "Hallazgos del arsenal",
+      "CardIntro": "Entre los restos del alijo hay algo más. Sólo lo ves tú: decide a quién va.",
+      "Day": "Día {day}",
+      "Give": "Entregar a {name}",
+      "ToGenerator": "Abrir en el Generador",
+      "Discard": "Descartar",
+      "Given": "Entregado a {name}.",
+      "Generator": "Pasado al Generador de botín.",
+      "Discarded": "Descartado.",
+      "Gone": "Este hallazgo ya se resolvió.",
+      "FoundTitle": "Hallazgo en el alijo",
+      "FoundBody": "Entre los restos del alijo, {name} encuentra:",
+      "FoundIn": "Hallado en un alijo abandonado ({terrain}), día {day} de la expedición por Chult.",
+      "FoundInShort": "Hallado en un alijo abandonado durante la expedición por Chult.",
+      "SourceName": "Alijo abandonado ({terrain})",
+      "SourceNameShort": "Alijo abandonado"
     }
   }
 }

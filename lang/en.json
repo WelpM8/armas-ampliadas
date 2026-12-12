@@ -4381,7 +4381,8 @@
         "monsterHunter": "Monster Hunter (Oils)",
         "tavern": "Tavern & Spirits",
         "alchemist": "Alchemist Lab",
-        "realms": "Treasures of Faerûn"
+        "realms": "Treasures of Faerûn",
+        "chult": "Chult (jungle)"
       },
       "ScaleLabel": "Encounter scale",
       "AddSearchPlaceholder": "Search exact compendium item to add...",

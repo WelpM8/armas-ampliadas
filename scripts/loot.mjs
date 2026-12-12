@@ -18,7 +18,7 @@ import { actorFromUuid } from "./engine/onhit.mjs";
 import { materialOptions } from "./materials.mjs";
 import { aeChange } from "./engine/util.mjs";
 
-export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "realms"]);
+export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "realms", "chult"]);
 
 export const LOOT_TIERS = Object.freeze({
   t1: { key: "t1", maxRarity: "uncommon", brandMilestone: 1, brandChance: 0.2, pp: [0, 0], gp: [2, 6, 5], sp: [3, 6, 10] },
@@ -35,8 +35,25 @@ const rarityIdx = (r) => {
 };
 
 const pick = (arr) => arr?.length ? arr[Math.floor(Math.random() * arr.length)] : null;
-function matchesTheme(entry, theme) {
+/** Pólvora: armas de fuego, su munición y las bombas (en Chult no se encuentran). */
+const FIREARM_AMMO = ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball", "grenadeRound", "bellowsCanister"];
+const isGunpowder = (e) => e.book === "lockedLoaded" || e.book === "arcaneArtillery" || e.folder === "bombs"
+  || ["aaLLReload", "aaBlackpowder", "aaMisfire"].some(p => e.props?.has?.(p) || (Array.isArray(e.props) && e.props.includes(p)))
+  || FIREARM_AMMO.includes(e.ammoType) || FIREARM_AMMO.includes(e.ammo);
+/** Materiales que se encuentran en la selva: maderas, escamas de dinosaurio, ámbar, obsidiana y el agua de río encantada. */
+const CHULT_MATERIAL = /wood|timber|lumber|dragonhide|amber|obsidian|riverine/i;
+
+/** ¿Encaja esta entrada del catálogo con la temática del botín? */
+export function lootThemeMatches(entry, theme) {
   if (!theme || theme === "any" || !entry) return true;
+  if (theme === "chult") {
+    if (isGunpowder(entry)) return false;
+    if (entry.kind === "armor") return entry.category === "light";
+    if (["weapon", "shield", "ammo"].includes(entry.kind)) return true;
+    if (entry.folder === "materials") return CHULT_MATERIAL.test(entry.id ?? "");
+    if (entry.kind === "equipment" && entry.rarity && (entry.book === "nybor" || entry.book === "fimr")) return true;
+    return ["poisons", "weaponOils", "potions"].includes(entry.folder) || entry.book === "monsterHunterOils";
+  }
   const txt = `${entry.en ?? ""} ${entry.es ?? ""} ${entry.id ?? ""}`;
   if (theme === "gunpowder") return entry.book === "lockedLoaded" || entry.book === "arcaneArtillery" || entry.folder === "bombs" || entry.folder === "weaponOils" || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(entry.ammoType);
   if (theme === "arcanis") return entry.book === "nybor" || entry.book === "fimr" || entry.folder === "runestones" || entry.book === "enchantedAmmo" || (entry.book === "materialsRealms" && entry.folder === "materials") || ["chardalyn", "jargoon", "jasmal", "malacon", "rogue-stone", "amaratha", "euclase", "astral-driftmetal-ingot", "byeshk-ingot", "hizagkuur-ingot", "aurorum-ingot"].includes(entry.id) || ["rare", "veryRare", "legendary"].includes(entry.rarity);
@@ -51,7 +68,7 @@ function matchesTheme(entry, theme) {
 function pickThemed(arr, theme) {
   if (!arr?.length) return null;
   if (!theme || theme === "any") return pick(arr);
-  const sub = arr.filter(x => matchesTheme(x?.entry ?? x, theme));
+  const sub = arr.filter(x => lootThemeMatches(x?.entry ?? x, theme));
   return sub.length ? pick(sub) : pick(arr);
 }
 const rollDice = (n, d, mult = 1) => {
@@ -71,7 +88,7 @@ function sanitizeItemData(raw) {
 }
 
 /** Aplica marcas progresivas y lore de los Reinos Olvidados a un objeto de arma recién generado. */
-export function imbueWeaponWithBrands(itemData, maxMilestone = 5) {
+export function imbueWeaponWithBrands(itemData, maxMilestone = 5, { region = null } = {}) {
   const targetMilestone = BRAND_MILESTONES.includes(Number(maxMilestone)) ? Number(maxMilestone) : 5;
   const milestones = BRAND_MILESTONES.filter(m => m <= targetMilestone);
   const brands = [];
@@ -117,7 +134,7 @@ export function imbueWeaponWithBrands(itemData, maxMilestone = 5) {
   }
 
   const lang = game?.i18n?.lang ?? "es";
-  const lore = generateWeaponLore(itemData, brands, lang);
+  const lore = generateWeaponLore(itemData, brands, lang, Math.random, { region });
   itemData.flags ??= {};
   itemData.flags[MODULE_ID] ??= {};
   itemData.flags[MODULE_ID].brands = brands;
@@ -276,7 +293,11 @@ function imbueRandomMaterial(itemData, maxRarity) {
   return itemData;
 }
 
-function buildLootEntry(source, entry, opts = {}) {
+/**
+ * Una entrada de botín a partir del catálogo. `opts`: includeMaterials / materialChance (0.25), includeBrands /
+ * brandChance / brandMaxMilestone, maxRarity y `region` (lore de las Marcas; p. ej. "chult").
+ */
+export function buildLootEntry(source, entry, opts = {}) {
   const raw = source === "catalog" ? buildItem(entry) : buildGear(entry);
   const itemData = sanitizeItemData(raw);
 
@@ -284,13 +305,13 @@ function buildLootEntry(source, entry, opts = {}) {
     itemData.system.quantity = Math.max(1, rollDice(1, 5, 1) * (entry.book === "enchantedAmmo" ? 1 : 2));
   }
 
-  if ((itemData.type === "weapon" || itemData.type === "equipment") && opts.includeMaterials && Math.random() < 0.25) {
+  if ((itemData.type === "weapon" || itemData.type === "equipment") && opts.includeMaterials && Math.random() < Number(opts.materialChance ?? 0.25)) {
     imbueRandomMaterial(itemData, opts.maxRarity ?? "rare");
   }
   if (itemData.type === "weapon" && opts.includeBrands) {
     const chance = Number(opts.brandChance ?? 0.35);
     if (Math.random() < chance) {
-      imbueWeaponWithBrands(itemData, opts.brandMaxMilestone ?? 5);
+      imbueWeaponWithBrands(itemData, opts.brandMaxMilestone ?? 5, { region: opts.region ?? null });
     }
   }
 

@@ -4381,7 +4381,8 @@
         "monsterHunter": "Cazador de monstruos (Aceites)",
         "tavern": "Taberna y licores",
         "alchemist": "Laboratorio alquímico",
-        "realms": "Tesoros de Faerûn"
+        "realms": "Tesoros de Faerûn",
+        "chult": "Chult (selva)"
       },
       "ScaleLabel": "Escala de encuentro",
       "AddSearchPlaceholder": "Buscar objeto exacto del compendio para añadir...",

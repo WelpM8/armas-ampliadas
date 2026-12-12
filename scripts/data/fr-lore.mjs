@@ -21,6 +21,34 @@ export const FR_ORIGINS = [
   { id: "luskan", es: "los muelles brumosos de Luskan", en: "the mist-shrouded docks of Luskan", tags: ["firearm", "shadow", "ranged"] }
 ];
 
+/** Chult (Tumba de la Aniquilación): lugares, épocas y gentes para las armas halladas en la selva. */
+export const CHULT_ORIGINS = [
+  { id: "nyanzaru", es: "las fraguas del Gran Zoco de Puerto Nyanzaru", en: "the forges of the Grand Souk in Port Nyanzaru" },
+  { id: "mezro", es: "las ruinas cubiertas de selva de Mezro en Chult", en: "the jungle-choked ruins of Mezro in Chult" },
+  { id: "omu", es: "los templos hundidos de Omu, la ciudad prohibida", en: "the sunken temples of Omu, the Forbidden City" },
+  { id: "kirSabal", es: "el monasterio colgado de la roca de Kir Sabal", en: "the cliffside monastery of Kir Sabal" },
+  { id: "orolunga", es: "las ruinas de Orolunga, custodiadas por una naga", en: "the naga-guarded ruins of Orolunga" },
+  { id: "beluarian", es: "la empalizada del Fuerte Beluarian", en: "the stockade of Fort Beluarian" },
+  { id: "vengeance", es: "las chozas embarradas del Campamento Venganza", en: "the muddy huts of Camp Vengeance" },
+  { id: "firefinger", es: "la vieja atalaya de Dedo de Fuego", en: "the old watchtower of Firefinger" }
+];
+export const CHULT_ERAS = [
+  { es: "en los días en que Ubtao aún caminaba entre su pueblo", en: "in the days when Ubtao still walked among his people" },
+  { es: "en tiempos del antiguo reino de Omu", en: "in the age of the ancient kingdom of Omu" },
+  { es: "cuando los Príncipes Mercaderes alzaron las murallas de Puerto Nyanzaru", en: "when the Merchant Princes raised the walls of Port Nyanzaru" },
+  { es: "cuando el Puño Llameante desembarcó en Chult", en: "when the Flaming Fist first landed in Chult" },
+  { es: "poco antes de que estallara la Maldición de la Muerte", en: "shortly before the death curse took hold" }
+];
+export const CHULT_FACTIONS = [
+  { es: "los herreros de los Príncipes Mercaderes", en: "the smiths of the Merchant Princes" },
+  { es: "los sacerdotes de Ubtao", en: "the priests of Ubtao" },
+  { es: "artesanos yuan-ti al servicio de Ras Nsi", en: "yuan-ti artisans in the service of Ras Nsi" },
+  { es: "un explorador de la Orden del Guantelete", en: "a scout of the Order of the Gauntlet" },
+  { es: "un armero del Puño Llameante", en: "a Flaming Fist armorer" },
+  { es: "los cazadores batiri de la selva", en: "the batiri hunters of the jungle" },
+  { es: "los monjes aarakocra de Kir Sabal", en: "the aarakocra monks of Kir Sabal" }
+];
+
 export const FR_ERAS = [
   { es: "durante la Caída de Myth Drannor", en: "during the Fall of Myth Drannor" },
   { es: "en los días convulsos de la Era de los Trastornos", en: "in the turbulent days of the Time of Troubles" },
@@ -61,7 +89,7 @@ const pick = (arr, rng = Math.random) => arr[Math.floor(rng() * arr.length)];
 /**
  * Genera lore de los Reinos Olvidados coherente con el arma, su material y sus Marcas.
  */
-export function generateWeaponLore(item, brands = [], lang = "es", rng = Math.random) {
+export function generateWeaponLore(item, brands = [], lang = "es", rng = Math.random, { region = null } = {}) {
   const isEs = String(lang).startsWith("es");
   const keys = new Set((brands ?? []).map(b => b.key));
   const id = String(item?.flags?.["armas-ampliadas"]?.id ?? item?.system?.identifier ?? item?.name ?? "").toLowerCase();
@@ -79,10 +107,11 @@ export function generateWeaponLore(item, brands = [], lang = "es", rng = Math.ra
   if (keys.has("dreadful")) tags.add("dreadful");
   if (keys.has("siegeWeapon")) tags.add("siege");
 
-  const matchOrigin = FR_ORIGINS.filter(o => o.tags.some(t => tags.has(t)));
+  const chult = region === "chult";
+  const matchOrigin = chult ? CHULT_ORIGINS : FR_ORIGINS.filter(o => o.tags.some(t => tags.has(t)));
   const origin = pick(matchOrigin.length ? matchOrigin : FR_ORIGINS, rng);
-  const era = pick(FR_ERAS, rng);
-  const matchFact = FR_FACTIONS.filter(f => f.tags.some(t => tags.has(t)));
+  const era = pick(chult ? CHULT_ERAS : FR_ERAS, rng);
+  const matchFact = chult ? CHULT_FACTIONS : FR_FACTIONS.filter(f => f.tags.some(t => tags.has(t)));
   const faction = pick(matchFact.length ? matchFact : FR_FACTIONS, rng);
   const omen = pick(FR_OMENS, rng);
 

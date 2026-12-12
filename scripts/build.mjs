@@ -1,0 +1,1206 @@
+/**
+ * Del catálogo a objetos de dnd5e 6.1 (la forma de los datos sigue a `packs/_source/items` del sistema): armas,
+ * armaduras, escudos, munición y conjuros, con sus actividades y una descripción con las propiedades explicadas.
+ */
+import { propIcon } from "./badges.mjs";
+import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { CATALOG, SPECIAL } from "./data/catalog.mjs";
+import { PROP } from "./data/properties.mjs";
+import { SPELLS } from "./data/spells.mjs";
+import { GEAR } from "./data/gear.mjs";
+import { PACKS, STD_DESC, STD_GEAR } from "./data/packs.mjs";
+import { ITEM_ICONS } from "./data/icons.mjs";
+import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R } from "./data/locked-loaded.mjs";
+import { aeChange } from "./engine/util.mjs";
+import { englishName, itemName } from "./names.mjs";
+
+/* -------------------------------------------- */
+/*  Utilidades                                  */
+/* -------------------------------------------- */
+
+function hash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+/** Id estable de 16 caracteres para un objeto del catálogo. */
+export const stableId = (id) => `aa${hash(id).toString(36)}${hash(`${id}#`).toString(36)}`.padEnd(16, "0").slice(0, 16);
+
+const dice = (s) => { const m = String(s ?? "").match(/(\d+)d(\d+)/); return m ? { number: Number(m[1]), denomination: Number(m[2]) } : null; };
+const damagePart = ({ number, denomination, types, bonus = "" }) => ({
+  number, denomination, bonus, types, custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" }
+});
+const BPS = ["bludgeoning", "piercing", "slashing"];
+
+/** Esqueleto común de una actividad (como las del sistema). */
+function activity(_id, type, { name = "", activation = "action", range = {}, target = {}, extra = {} } = {}) {
+  return foundry.utils.mergeObject({
+    _id, type, name, sort: 0,
+    activation: { type: activation, value: 1, condition: "", override: false },
+    consumption: { targets: [], scaling: { allowed: false, max: "" }, spellSlot: true },
+    description: { chatFlavor: "" },
+    duration: { concentration: false, value: "", units: "inst", special: "", override: false },
+    effects: [],
+    range: { value: null, units: "", special: "", override: false, ...range },
+    target: { template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" },
+      affects: { count: "", type: "", choice: false, special: "" }, prompt: true, override: false, ...target },
+    uses: { spent: 0, recovery: [] }
+  }, extra, { inplace: false });
+}
+const attackActivity = (_id, { name = "", activation = "action", melee = true, ability = "", includeBase = true, parts = [] } = {}) =>
+  activity(_id, "attack", { name, activation, extra: {
+    attack: { ability, bonus: "", critical: { threshold: null }, flat: false, type: { value: melee ? "melee" : "ranged", classification: "weapon" } },
+    damage: { critical: { bonus: "" }, includeBase, parts }
+  } });
+
+/* -------------------------------------------- */
+/*  Descripciones                               */
+/* -------------------------------------------- */
+
+const SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "sil"];
+const propLabel = (key, entry) => {
+  const name = PROP[key] ? loc(`Prop.${key}`) : SYS.includes(key) ? loc(`SysProp.${key}`) : game.i18n.localize(CONFIG.DND5E.itemProperties[key]?.label ?? key);
+  const v = entry.values?.[key];
+  if ((key === "thr" || key === "amm") && entry.range) return `${name} (${loc("Build.Range")} ${entry.range.value}${entry.range.long ? `/${entry.range.long}` : ""})`;
+  if (!v) return name;
+  if (key === "aaScatter") return `${name} (${loc(`Scatter.${v.shape}`)} ${v.size})`;
+  return `${name} (${v})`;
+};
+
+/** Las propiedades de una entrada del catálogo, en texto («Flexible (1d4), Versátil (1d10)»). */
+export const propText = (entry) => [...entry.props].sort((a, b) => propLabel(a, entry).localeCompare(propLabel(b, entry), "es")).map(k => propLabel(k, entry)).join(", ");
+
+function describe(entry) {
+  const refId = entry.baseId ?? entry.id;
+  const parts = [];
+  if (entry.proposed) parts.push(`<p><em>${esc(loc("Build.Proposed"))}</em></p>`);
+  if (SPECIAL.includes(refId)) parts.push(`<p>${esc(loc(`Special.${refId}`))}</p>`);
+  else {
+    const dk = `ItemDesc.${refId}`;
+    const dv = loc(dk);
+    if (dv && dv !== dk && dv !== `AA.${dk}`) parts.push(`<p>${esc(dv)}</p>`);
+    else if (entry.kind === "weapon" && entry.damage) {
+      const dmg = entry.damage.bonus && !entry.damage.die ? String(entry.damage.bonus) : `${entry.damage.number ?? 1}d${entry.damage.die ?? 4}`;
+      const ver = entry.versatile ? ` / ${entry.versatile.number ?? 1}d${entry.versatile.die}` : "";
+      const dType = loc(`DamageType.${entry.damage.types?.[0] ?? "bludgeoning"}`);
+      const cat = loc(`Build.WeaponCat.${entry.category ?? "martialM"}`);
+      const rng = entry.range?.value ? ` (${loc("Build.Range")} ${entry.range.value}${entry.range.long ? `/${entry.range.long}` : ""} ft)` : "";
+      parts.push(`<p>${esc(loc("Build.WeaponAutoDesc", { cat, dmg: `${dmg}${ver}`, type: dType, range: rng }))}</p>`);
+    } else if (entry.kind === "armor" && entry.ac != null) {
+      const cat = loc(`Build.ArmorCat.${entry.category ?? "medium"}`);
+      parts.push(`<p>${esc(loc("Build.ArmorAutoDesc", { cat, ac: entry.ac }))}</p>`);
+    } else if (entry.kind === "shield" && entry.ac != null) {
+      parts.push(`<p>${esc(loc("Build.ShieldAutoDesc", { ac: entry.ac }))}</p>`);
+    }
+  }
+  const keys = [...entry.props].filter(k => PROP[k] || k === "hvy");
+  if (entry.props.size) parts.push(`<p><strong>${esc(loc("Build.Props"))}:</strong> ${esc(propText(entry))}</p>`);
+  if (keys.length) parts.push(`<dl class="aa-props">${keys.map(k => `<dt>${propIcon(k)} ${esc(propLabel(k, entry))}</dt><dd>${esc(loc(`PropDesc.${k}`))}</dd>`).join("")}</dl>`);
+  if (entry.spikes) parts.push(`<p>${esc(loc(entry.kind === "shield" ? "Build.ShieldBash" : "Build.Spikes", { damage: `${entry.spikes.number}d${entry.spikes.die}` }))}</p>`);
+  if (entry.category?.startsWith("advanced")) parts.push(`<p>${esc(loc("Build.Advanced"))}</p>`);
+  if (entry.category?.startsWith("exotic")) parts.push(`<p>${esc(loc("Build.Exotic"))}</p>`);
+  if (entry.adjust) parts.push(`<p><em>${esc(loc(`Adjust.${refId}`))}</em></p>`);
+  const source = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinine", armoury: "Build.SourceArmoury", armoryGear: "Build.SourceArmoryGear", clockwork: "Build.SourceClockwork", exotic: "Build.SourceExotic", fightersManual: "Build.SourceFightersManual", tounzen: "Build.SourceTounzen", merchant: "Build.SourceMerchant", monsterHunter: "Build.SourceMonsterHunter", wristsFists: "Build.SourceWristsFists", armorer: "Build.SourceArmorer", oriental: "Build.SourceOriental", archersArmory: "Build.SourceArchersArmory", enchantedAmmo: "Build.SourceEnchantedAmmo", legendaryLocker: "Build.SourceLegendaryLocker", goblinArsenal: "Build.SourceGoblin", arcaneArtillery: "Build.SourceArtillery", nybor: "Build.SourceNybor", fimr: "Build.SourceFimr", lockedLoaded: "Build.SourceLockedLoaded" }[entry.book] ?? "Build.Source";
+  parts.push(`<p class="aa-source">${esc(loc(source, { name: entry.original ?? englishName(entry.en) }))}</p>`);
+  return parts.join("");
+}
+
+const baseFlags = (entry, extra = {}) => ({ [MODULE_ID]: { id: entry.id, ...(entry.baseId ? { baseId: entry.baseId } : {}), source: entry.en, props: { ...entry.values },
+  ...(entry.proposed ? { proposed: true } : {}), ...(entry.book ? { book: entry.book } : {}), ...(entry.replaceDamage ? { replaceDamage: true } : {}), ...(entry.extraDamage ? { extraDamage: entry.extraDamage } : {}), ...(entry.cursed ? { cursed: true } : {}), ...(entry.available ? { available: entry.available } : {}), ...(entry.llType ? { llType: entry.llType } : {}), ...extra } });
+
+/* -------------------------------------------- */
+/*  Armas                                       */
+/* -------------------------------------------- */
+
+const AMMO_FOR = {
+  arrow: ["shortbow", "longbow", "composite-bow", "greatbow", "bowblade", "horn-bow", "warbow", "nyb-generals-bow", "nyb-godsend", "nyb-snowstorm"],
+  crossbowBolt: ["light-crossbow", "hand-crossbow", "heavy-crossbow", "repeater-crossbow", "wristbow", "repeating-hand-crossbow", "chu-ko-nu", "nyb-false-shot", "nyb-whisper"],
+  slingBullet: ["sling"], blowgunNeedle: ["blowgun"],
+  firearmBullet: ["blackpowder-pistol", "blackpowder-repeater-rifle", "blackpowder-rifle", "blunderbuss"],
+  metalShot: ["arquebus", "four-barrelled-pistol", "carbine", "rifled-musket", "musketoon", "flintlock-pistol"],
+  bellowsCanister: ["flame-bellows", "frost-bellows", "storm-bellows", "dwarven-drakegun", "flame-thrower"],
+  // Asinine
+  rifleRound: ["nock-rifle", "crank-rifle", "turret-rifle"], shotgunShell: ["hydra-shotgun"], grenadeRound: ["grenade-launcher", "gyro-pistol"],
+  cannonball: ["cannon"], ballistaBolt: ["hand-ballista"], harpoonRound: ["harpoon-rifle"]
+};
+// Asinine con munición de antes: pistolas y revólveres (cartuchos de papel), dardos (agujas de cerbatana), tirachinas.
+AMMO_FOR.firearmBullet.push("hydra-pistol", "harmonica-pistol", "chain-revolver", "percussion-revolver");
+AMMO_FOR.blowgunNeedle.push("dart-gun", "fukiya");
+AMMO_FOR.slingBullet.push("slingshot", "staff-sling", "fimr-seeking-sling");
+AMMO_FOR.arrow.push("guarded-shortbow", "scoped-longbow", "heavy-draw-bow", "hunting-bow", "atlatl", "spring-loaded-javelin-thrower");
+AMMO_FOR.crossbowBolt.push("bayonetted-light-crossbow", "mounted-heavy-crossbow", "two-shot-hand-crossbow", "arbalest", "windlass-crossbow", "double-crossbow", "crank-crossbow");
+AMMO_FOR.blowgunNeedle.push("dart-blowpipe", "dart-caster", "fimr-addertongue");
+AMMO_FOR.firearmBullet.push("cane-gun", "palm-pistol", "burst-rifle", "matchlock-musket", "wheel-lock-musket", "flintlock-musket", "duckfoot-pistol", "cavalry-pistol");
+AMMO_FOR.shotgunShell.push("sawed-off-shotgun");
+AMMO_FOR.firearmBullet.push(...LL_FIREARMS_SIMPLE_R.map(w => w[0]), ...LL_FIREARMS_MARTIAL_R.map(w => w[0]));
+AMMO_FOR.crossbowBolt.push("knightly-crossbow", "rogueish-crossbow", "assassins-crossbow", "clockwork-crossbow", "volatic-crossbow", "ghasts-kiss", "lifestealer-crossbow", "venomfang", "quickshot-crossbow", "enforcers-crossbow", "dragonbane-crossbow", "netcaster-crossbow", "handheld-ballista");
+AMMO_FOR.arrow.push("stormcaller-longbow", "phantom-string-longbow", "tricksters-shortbow", "the-imitator", "whisperwind-bow", "snipers-longbow", "volleyshot-shortbow", "bladed-longbow", "boomerang-bow", "excessively-curved-bow");
+AMMO_FOR.arrow.push("goblin-tooth-bow", "fimr-bow-five-peoples", "fimr-silverbow", "fimr-thunderbow", "fimr-silent-death", "fimr-soulshrieker");
+AMMO_FOR.crossbowBolt.push("cackling-cracklebow");
+AMMO_FOR.slingBullet.push("goblins-gambit");
+AMMO_FOR.firearmBullet.push(
+  "goblin-firestick",
+  "aa-flintlock-pistol", "aa-dragoon", "aa-musket", "aa-blunderbuss", "aa-arquebus", "aa-carbine",
+  "aa-break-action-pistol", "aa-break-action-rifle", "aa-shotgun", "aa-double-barrel-shotgun",
+  "aa-lever-action-rifle", "aa-lever-action-shotgun", "aa-pump-action-shotgun", "aa-bolt-action-rifle", "aa-heavy-bolt-action-rifle",
+  "aa-repeater-pistol", "aa-pepperbox", "aa-repeating-rifle", "aa-repeating-carbine", "aa-drum-fed-shotgun",
+  "aa-automatic-pistol", "aa-revolver", "aa-hand-cannon", "aa-automatic-rifle", "aa-pistolblade",
+  "aa-burst-rifle", "aa-anti-material-rifle", "aa-shoulder-cannon", "aa-rifleblade", "aa-nock-gun",
+  "fimr-flintlock-pistol", "fimr-flintlock-rifle", "fimr-althares-gift"
+);
+export const ammoTypeOf = (id) => Object.entries(AMMO_FOR).find(([, ids]) => ids.includes(id))?.[0] ?? null;
+const IMG = (id, fallbackId = null) => ITEM_ICONS[id] ?? (fallbackId && ITEM_ICONS[fallbackId]) ?? "icons/weapons/swords/sword-guard.webp";
+
+function buildWeapon(entry) {
+  const melee = entry.category.endsWith("M");
+  const props = new Set(entry.props);
+  if (entry.id === "whipblade") props.add("ret");
+  const acts = {};
+  const dmg = entry.damage;
+  // Macuahuitl: 1d4 cortante más al impactar. El cañón dracónico no ataca: sólo sus dos salvaciones.
+  const extraParts = entry.id === "macuahuitl" ? [damagePart({ number: 1, denomination: 4, types: ["slashing"] })] : [];
+  if (entry.bonusDamage) {
+    const bm = String(entry.bonusDamage).match(/(\d+)d(\d+)\s+(\w+)/i);
+    if (bm) extraParts.push(damagePart({ number: Number(bm[1]), denomination: Number(bm[2]), types: [bm[3].toLowerCase()] }));
+  }
+  if (entry.id !== "dwarven-drakegun")
+    acts.aaAttack00000000 = attackActivity("aaAttack00000000", { melee, ability: (props.has("aaCumbersome") || props.has("aaLLBulky")) ? "str" : "", includeBase: !!dmg, parts: extraParts });
+  const isGunEntry = !props.has("thr") && (props.has("aaLLReload") || props.has("aaLLReliability") || entry.book === "lockedLoaded" || props.has("aaBlackpowder") || (props.has("aaMisfire") && props.has("amm")) || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(ammoTypeOf(entry.id)));
+  if (props.has("aaLLReload") || isGunEntry) acts.aaReload00000000 = activity("aaReload00000000", "utility", { name: loc("Build.Act.reload"), activation: "action", extra: { activation: { condition: loc("Build.Act.llReloadWhen") } } });
+  if (props.has("aaLLReliability") || isGunEntry) acts.aaMaintain000000 = activity("aaMaintain000000", "utility", { name: loc("Build.Act.maintain"), activation: "special" });
+  Object.assign(acts, galoreActivities(entry, props, melee), asinineActivities(entry, props));
+  if (props.has("aaFlexible")) {
+    const d = dice(entry.values.aaFlexible);
+    acts.aaFlexible000000 = attackActivity("aaFlexible000000", { name: loc("Build.Act.flexible"), activation: "bonus", melee, includeBase: false,
+      parts: [damagePart({ ...d, types: BPS })] });
+  }
+  if (props.has("aaRepeater")) acts.aaRepeater000000 = attackActivity("aaRepeater000000", { name: loc("Build.Act.repeater"), activation: "bonus", melee });
+  if (props.has("aaDisarm")) acts.aaDisarm00000000 = attackActivity("aaDisarm00000000", { name: loc("Build.Act.disarm"), melee: true, includeBase: false });
+  if (props.has("aaDrag")) acts.aaDrag0000000000 = attackActivity("aaDrag0000000000", { name: loc("Build.Act.drag"), melee, includeBase: false });
+  if (props.has("aaDeflect")) acts.aaDeflect0000000 = deflectActivity();
+  if (props.has("aaPopOutKnife")) acts.aaPopOutKnife000 = attackActivity("aaPopOutKnife000", { name: loc("Build.Act.popOutKnife"), melee: true, ability: "dex", includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 4, types: ["piercing"], bonus: "@mod" })] });
+  if (props.has("aaPopOutSpear")) acts.aaPopOutSpear000 = attackActivity("aaPopOutSpear000", { name: loc("Build.Act.popOutSpear"), melee: true, includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 6, types: ["piercing"], bonus: "@mod" })] });
+  if (props.has("aaSecretCompartment")) acts.aaSecretComp0000 = activity("aaSecretComp0000", "utility", { name: loc("Build.Act.secretCompartment"), activation: "bonus", target: { affects: { type: "self" } } });
+  if (props.has("aaScatter")) acts.aaScatter0000000 = scatterActivity(entry, props);
+  if (props.has("aaBasketHilt")) acts.aaBasketHilt0000 = attackActivity("aaBasketHilt0000", { name: loc("Build.Act.basketHilt"), activation: "action", melee: true, includeBase: false, parts: [damagePart({ number: 1, denomination: 4, types: ["bludgeoning"], bonus: "@abilities.str.mod" })] });
+  if (props.has("aaMeleeUse")) acts.aaMeleeUse000000 = attackActivity("aaMeleeUse000000", { name: loc("Build.Act.meleeUse"), activation: "action", melee: true, includeBase: false, parts: [damagePart({ number: 1, denomination: 8, types: ["bludgeoning"], bonus: "@mod" })] });
+  if (entry.id === "bowblade" || entry.id === "bladed-longbow") acts.aaBowblade000000 = attackActivity("aaBowblade000000", { name: loc("Build.Act.bowblade"), melee: true, includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 6, types: ["slashing"], bonus: "@mod" })] });
+  if (entry.archersAct === "stormcaller") acts.aaStormcaller000 = activity("aaStormcaller000", "save", { name: loc("Build.Act.stormcaller"), activation: "special",
+    extra: { save: { ability: ["con"], dc: { calculation: "", formula: "14" } }, damage: { onSave: "half", parts: [damagePart({ number: 1, denomination: 10, types: ["lightning"] })] } } });
+  if (entry.archersAct === "clockwork") acts.aaClockworkChg00 = attackActivity("aaClockworkChg00", { name: loc("Build.Act.clockworkCharged"), melee: false, includeBase: true,
+    parts: [damagePart({ number: 2, denomination: 6, types: ["force"] })] });
+  if (entry.archersAct === "phantom") acts.aaPhantomCover00 = attackActivity("aaPhantomCover00", { name: loc("Build.Act.phantomCover"), melee: false, includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 6, types: ["piercing"], bonus: "@mod" })] });
+  if (entry.archersAct === "volatic") {
+    acts.aaVolaticOver000 = activity("aaVolaticOver000", "save", { name: loc("Build.Act.volaticOvercharge"), activation: "bonus",
+      target: { template: { count: "1", contiguous: false, type: "line", size: "50", width: "5", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "half", parts: [damagePart({ number: 8, denomination: 6, types: ["lightning"] })] } } });
+    acts.aaVolaticOver000.consumption.targets = [{ type: "itemUses", target: "", value: "8", scaling: { mode: "", formula: "" } }];
+  }
+  if (entry.archersAct === "trickster") acts.aaTrickster00000 = activity("aaTrickster00000", "utility", { name: loc("Build.Act.trickster"), activation: "special", extra: { roll: { formula: "1d10", name: loc("Build.Act.trickster"), prompt: false, visible: true } } });
+  if (entry.archersAct === "ghast") {
+    acts.aaGhastKiss00000 = activity("aaGhastKiss00000", "save", { name: loc("Build.Act.ghastKiss"), activation: "special",
+      extra: { save: { ability: ["con"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [] } } });
+    acts.aaGhastKiss00000.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+  }
+  if (entry.archersAct === "lifestealer") {
+    acts.aaLifestealer000 = activity("aaLifestealer000", "heal", { name: loc("Build.Act.lifestealer"), activation: "special",
+      target: { affects: { type: "self" } }, extra: { healing: damagePart({ number: 1, denomination: 10, types: ["temphp"] }) } });
+    acts.aaLifestealer000.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+  }
+  if (entry.archersAct === "imitator") {
+    acts.aaImitator000000 = activity("aaImitator000000", "utility", { name: loc("Build.Act.imitator"), activation: "action", target: { affects: { type: "self" } } });
+    acts.aaImitator000000.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+  }
+  if (entry.archersAct === "venomfang") {
+    acts.aaVenomfang00000 = activity("aaVenomfang00000", "save", { name: loc("Build.Act.venomfang"), activation: "special",
+      extra: { save: { ability: ["con"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [damagePart({ number: 2, denomination: 10, types: ["poison"] })] } } });
+    acts.aaVenomfang00000.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+  }
+  if (entry.id === "aa-shoulder-cannon") acts.aaCannonLine0000 = activity("aaCannonLine0000", "save", { name: loc("Build.Act.cannonLine"), activation: "action",
+    target: { template: { count: "1", contiguous: false, type: "line", size: "60", width: "10", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+    extra: { save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } }, damage: { onSave: "half", parts: [damagePart({ number: 3, denomination: 10, types: ["bludgeoning"] })] } } });
+  if (entry.id === "boomerang-bow") acts.aaBoomerang00000 = attackActivity("aaBoomerang00000", { name: loc("Build.Act.boomerangThrow"), melee: false, includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 6, types: ["bludgeoning"], bonus: "@mod" })],
+    extra: { range: { value: 20, long: 60, units: "ft", reach: null } } });
+  const effects = [];
+  if (entry.archersAct === "ghast") {
+    const eid = stableId("ghast-kiss-eff");
+    effects.push({ _id: eid, name: loc("Build.Act.ghastKiss"), img: "icons/skills/toxins/poison-skull-green.webp", transfer: false, disabled: false,
+      statuses: ["paralyzed", "poisoned"], changes: [], duration: { rounds: 3 }, description: loc("Special.ghasts-kiss"), flags: { [MODULE_ID]: { ghast: true } } });
+    acts.aaGhastKiss00000.effects = [{ _id: eid }];
+  }
+  if (entry.archersAct === "venomfang") {
+    const eid = stableId("venomfang-eff");
+    effects.push({ _id: eid, name: loc("Build.Act.venomfang"), img: "icons/skills/toxins/poison-fangs-green.webp", transfer: false, disabled: false,
+      statuses: ["poisoned"], changes: [], duration: { seconds: 60 }, description: loc("Special.venomfang"), flags: { [MODULE_ID]: { venomfang: true } } });
+    acts.aaVenomfang00000.effects = [{ _id: eid }];
+  }
+  if (props.has("aaLift")) effects.push({ _id: stableId(`${entry.id}-lift`), name: loc("Build.LiftEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false,
+    statuses: ["grappled"], changes: [], description: loc("PropDesc.aaLift"), flags: { [MODULE_ID]: { lift: true } } });
+  if (entry.id === "net" || entry.id === "netcaster-crossbow") {
+    const eid = stableId("net-effect");
+    effects.push({ _id: eid, name: loc("Build.NetEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false, statuses: ["restrained"], changes: [],
+      description: loc("Special.net"), flags: { [MODULE_ID]: { net: true } } });
+    acts.aaAttack00000000.effects = [{ _id: eid }];
+  }
+  const versatile = dice(entry.values.ver);
+  const ammo = props.has("amm") ? ammoTypeOf(entry.id) : null;
+  return {
+    _id: stableId(entry.id), name: itemName(entry), type: "weapon", img: IMG(entry.id),
+    system: {
+      description: { value: describe(entry), chat: "" },
+      identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" }, price: entry.cost,
+      attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true,
+      range: entry.range ? { value: entry.range.value, long: entry.range.long, units: "ft", reach: null }
+        : { value: null, long: null, units: "ft", reach: props.has("rch") ? 10 : null },
+      uses: entry.uses ? { ...entry.uses, spent: 0 } : { max: "", recovery: [], spent: 0 },
+      damage: {
+        base: dmg ? damagePart({ number: dmg.number, denomination: dmg.die, bonus: dmg.bonus ? String(dmg.bonus) : "", types: dmg.types }) : damagePart({ number: null, denomination: 0, types: [] }),
+        versatile: versatile ? damagePart({ ...versatile, types: [] }) : damagePart({ number: null, denomination: 0, types: [] })
+      },
+      properties: [...props],
+      proficient: null,
+      type: { value: entry.category, baseItem: entry.base ?? entry.id },
+      ammunition: ammo ? { type: ammo } : {},
+      magicalBonus: entry.magicalBonus ?? null, mastery: "",
+      activities: acts
+    },
+    effects,
+    flags: baseFlags(entry)
+  };
+}
+
+/** Actividades de las propiedades de Galore (y de sus armas especiales). */
+function galoreActivities(entry, props, melee) {
+  const acts = {};
+  if (props.has("aaSplit")) {
+    const d = dice(entry.values.aaSplit) ?? { number: 1, denomination: 6 };
+    acts.aaSplitOffhand00 = attackActivity("aaSplitOffhand00", {
+      name: loc("Build.Act.splitOffhand"),
+      activation: "bonus",
+      melee: true,
+      includeBase: false,
+      parts: [damagePart({ ...d, types: entry.damage?.types ?? ["slashing"] })]
+    });
+  }
+  if (props.has("aaDouble")) {
+    const d = dice(entry.values.aaDouble);
+    acts.aaDouble00000000 = attackActivity("aaDouble00000000", { name: loc("Build.Act.double"), activation: "bonus", melee, includeBase: !d,
+      parts: d ? [damagePart({ ...d, types: entry.damage?.types ?? [], bonus: "@mod" })] : [] });
+  }
+  if (props.has("aaTrap")) acts.aaTrapSpike00000 = attackActivity("aaTrapSpike00000", { name: loc("Build.Act.trapSpike"), melee: true, includeBase: false,
+    parts: [damagePart({ number: 1, denomination: 4, types: ["piercing"], bonus: "@mod" })] });
+  if (props.has("aaTrap")) acts.aaTrapSpike00000.activation.condition = loc("Build.Act.trapWhen");
+  if (props.has("aaBlock")) acts.aaBlock000000000 = blockActivity();
+  if (props.has("aaSwing")) acts.aaSwing000000000 = activity("aaSwing000000000", "utility", { name: loc("Build.Act.swing"), activation: "special" });
+  if (props.has("aaPolearm")) {
+    acts.aaPolearm0000000 = attackActivity("aaPolearm0000000", { name: loc("Build.Act.polearm"), activation: "bonus", melee: true, includeBase: false,
+      parts: [damagePart({ number: 1, denomination: 4, types: ["bludgeoning"], bonus: "@mod" })] });
+    acts.aaPolearm0000000.activation.condition = loc("Build.Act.polearmWhen");
+  }
+  if (props.has("aaReload")) acts.aaReload00000000 = activity("aaReload00000000", "utility", { name: loc("Build.Act.reload"), activation: "special",
+    extra: { activation: { condition: loc("Build.Act.reloadWhen") } } });
+  if (props.has("aaMisfire")) acts.aaRepair00000000 = activity("aaRepair00000000", "utility", { name: loc("Build.Act.repair"), activation: "action" });
+  if (entry.id === "gladius") acts.aaUnarmed0000000 = attackActivity("aaUnarmed0000000", { name: loc("Build.Act.unarmed"), activation: "bonus", melee: true,
+    includeBase: false, parts: [{ ...damagePart({ number: null, denomination: 0, types: ["bludgeoning"] }), custom: { enabled: true, formula: "1 + @mod" } }] });
+  if (entry.id === "shikomizue") acts.aaScabbard000000 = attackActivity("aaScabbard000000", { name: loc("Build.Act.scabbard"), activation: "bonus", melee: true,
+    includeBase: false, parts: [damagePart({ number: 1, denomination: 6, types: ["bludgeoning"] })] });
+  if (entry.id === "dwarven-drakegun") {
+    const drake = (id, name, template) => activity(id, "save", { name: loc(name), activation: "action",
+      target: { template: { count: "1", contiguous: false, units: "ft", height: "", ...template }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } },
+        damage: { onSave: "half", parts: [damagePart({ number: 2, denomination: 6, types: ["acid"] }), damagePart({ number: 2, denomination: 6, types: ["fire"] })] } } });
+    acts.aaDrakeCone00000 = drake("aaDrakeCone00000", "Build.Act.drakeCone", { type: "cone", size: "15", width: "" });
+    acts.aaDrakeLine00000 = drake("aaDrakeLine00000", "Build.Act.drakeLine", { type: "line", size: "60", width: "5" });
+  }
+  return acts;
+}
+
+/** El modificador del Golpe de vuelta: una actividad de daño no tiene característica (su @mod es 0), así que va escrito. */
+const returnMod = (entry, props) => props.has("fin") ? "max(@abilities.str.mod, @abilities.dex.mod)"
+  : entry.category?.endsWith("R") ? "@abilities.dex.mod" : "@abilities.str.mod";
+
+/** Actividades de las propiedades de Expanded Armoury. */
+function armouryActivities(entry, props, melee) {
+  const acts = {};
+  if (props.has("aaDoubleEnded")) {
+    const d = dice(entry.values.aaDoubleEnded) ?? { number: 1, denomination: 6 };
+    const altType = entry.id === "swordstaff" ? ["bludgeoning"] : (entry.damage?.types ?? ["bludgeoning"]);
+    acts.aaDoubleEnded000 = attackActivity("aaDoubleEnded000", {
+      name: loc("Build.Act.doubleEnded"),
+      activation: "bonus",
+      melee: true,
+      includeBase: false,
+      parts: [damagePart({ ...d, types: altType, bonus: "@mod" })]
+    });
+  }
+  if (props.has("aaBayonetted")) {
+    const d = entry.damage ? { number: entry.damage.number, denomination: entry.damage.die } : { number: 1, denomination: 6 };
+    acts.aaBayonet0000000 = attackActivity("aaBayonet0000000", {
+      name: loc("Build.Act.bayonet"),
+      activation: "action",
+      melee: true,
+      includeBase: false,
+      parts: [damagePart({ ...d, types: ["piercing"], bonus: "@mod" })]
+    });
+  }
+  if (props.has("aaParrying")) {
+    acts.aaParrying000000 = activity("aaParrying000000", "utility", {
+      name: loc("Build.Act.parrying"),
+      activation: "reaction",
+      extra: { activation: { condition: loc("Build.Act.parryingWhen") } }
+    });
+  }
+  return acts;
+}
+
+/** Actividades de las palabras clave de Asinine. */
+function asinineActivities(entry, props) {
+  const acts = {};
+  if (props.has("aaKitted")) acts.aaKitted00000000 = activity("aaKitted00000000", "utility", { name: loc("Build.Act.kitted"), activation: "special",
+    extra: { activation: { condition: loc("Build.Act.kittedWhen") } } });
+  if (props.has("aaCorral")) acts.aaCorral00000000 = activity("aaCorral00000000", "utility", { name: loc("Build.Act.corral"), activation: "bonus",
+    extra: { activation: { condition: loc("Build.Act.corralWhen") } } });
+  if (props.has("aaExplosive")) acts.aaExplode0000000 = activity("aaExplode0000000", "save", { name: loc("Build.Act.explode"), activation: "special",
+    target: { template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+    extra: { activation: { condition: loc("Build.Act.explodeWhen") }, save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } },
+      damage: { onSave: "none", parts: [damagePart({ number: 1, denomination: 8, types: ["fire"] })] } } });
+  if (props.has("aaHook")) acts.aaHook0000000000 = activity("aaHook0000000000", "check", { name: loc("Build.Act.hook"), activation: "bonus",
+    extra: { activation: { condition: loc("Build.Act.hookWhen") }, check: { ability: "", associated: ["ath", "acr"], bonus: "", dc: { calculation: "str", formula: "" }, visible: true } } });
+  if (props.has("aaLift")) {
+    acts.aaLift0000000000 = activity("aaLift0000000000", "save", { name: loc("Build.Act.lift"), activation: "special",
+      extra: { activation: { condition: loc("Build.Act.liftWhen") }, save: { ability: ["str"], dc: { calculation: "dex", formula: "" } }, damage: { onSave: "none", parts: [] } } });
+    acts.aaLift0000000000.effects = [{ _id: stableId(`${entry.id}-lift`) }];
+  }
+  if (props.has("aaReturn") && entry.damage) acts.aaReturn00000000 = activity("aaReturn00000000", "damage", { name: loc("Build.Act.return"), activation: "special",
+    extra: { activation: { condition: loc("Build.Act.returnWhen") }, damage: { critical: { allow: false, bonus: "" },
+      parts: [damagePart({ number: entry.damage.number, denomination: entry.damage.die, types: entry.damage.types, bonus: returnMod(entry, props) })] } } });
+  return acts;
+}
+
+function blockActivity() {
+  return activity("aaBlock000000000", "utility", { name: loc("Build.Act.block"), activation: "reaction",
+    extra: { activation: { condition: loc("Build.Act.blockWhen") } } });
+}
+
+function deflectActivity() {
+  return activity("aaDeflect0000000", "utility", { name: loc("Build.Act.deflect"), activation: "reaction",
+    extra: { activation: { condition: loc("Build.Act.deflectWhen") }, roll: { formula: "1d4 + @prof", name: loc("Build.Act.deflectRoll"), prompt: false, visible: true } } });
+}
+
+function scatterActivity(entry, props) {
+  const v = entry.values.aaScatter ?? { shape: "cone", size: entry.range?.value || 15 };
+  const ability = props.has("aaCumbersome") ? "str" : (props.has("fin") || !entry.category.endsWith("M")) ? "dex" : "str";
+  const shape = v.shape === "square" ? "cube" : v.shape;
+  return activity("aaScatter0000000", "save", { name: loc("Build.Act.scatter"), activation: "special",
+    target: { template: { count: "1", contiguous: false, type: shape, size: String(v.size), width: v.shape === "line" ? "5" : "", height: "", units: "ft" },
+      affects: { count: "", type: "creature", choice: false, special: loc("Build.Act.scatterWho") }, prompt: true },
+    extra: {
+      save: { ability: ["dex"], dc: { calculation: ability, formula: "" } },
+      damage: { onSave: "none", parts: [damagePart({ number: entry.scatterDamage?.number ?? 2, denomination: entry.scatterDamage?.denomination ?? 6, types: entry.scatterDamage?.types ?? entry.damage?.types ?? [] })] }
+    } });
+}
+
+/* -------------------------------------------- */
+/*  Armaduras y escudos                         */
+/* -------------------------------------------- */
+
+function buildArmor(entry) {
+  const acts = {};
+  if (entry.spikes) {
+    const part = damagePart({ number: entry.spikes.number, denomination: entry.spikes.die, types: entry.spikes.types, bonus: entry.spikesNoMod ? "" : "@mod" });
+    const isShield = entry.kind === "shield";
+    acts.aaSpikes00000000 = attackActivity("aaSpikes00000000", { name: loc(isShield ? "Build.Act.bash" : "Build.Act.spikes"), activation: "bonus", ability: "str", includeBase: false, parts: [part] });
+    if (isShield && entry.props.has("thr") && entry.range) {
+      acts.aaThrowShield000 = activity("aaThrowShield000", "attack", {
+        name: loc("Build.Act.throwShield"), activation: "action",
+        range: { value: entry.range.value, long: entry.range.long ?? null, units: "ft", override: true },
+        extra: {
+          attack: { ability: "str", bonus: "", critical: { threshold: null }, flat: false, type: { value: "ranged", classification: "weapon" } },
+          damage: { critical: { bonus: "" }, includeBase: false, parts: [part] }
+        }
+      });
+    }
+    if (entry.props.has("aaReturn")) {
+      acts.aaReturn00000000 = activity("aaReturn00000000", "damage", {
+        name: loc("Build.Act.return"), activation: "special",
+        extra: { activation: { condition: loc("Build.Act.returnWhen") }, damage: { critical: { allow: false, bonus: "" },
+          parts: [damagePart({ number: entry.spikes.number, denomination: entry.spikes.die, types: entry.spikes.types, bonus: "@abilities.str.mod" })] } }
+      });
+    }
+    if (!isShield) acts.aaSpikesGrab0000 = activity("aaSpikesGrab0000", "damage", { name: loc("Build.Act.spikesGrab"), activation: "turnStart",
+      extra: { damage: { critical: { allow: false, bonus: "" }, parts: [damagePart({ ...part, bonus: "@abilities.str.mod" })] } } });
+  }
+  if (entry.props.has("aaDeflect")) acts.aaDeflect0000000 = deflectActivity();
+  if (entry.props.has("aaBlock")) acts.aaBlock000000000 = blockActivity();
+  if (entry.props.has("aaLockable")) acts.aaLockable000000 = activity("aaLockable000000", "utility", { name: loc("Build.Act.lockable"), activation: "action",
+    extra: { activation: { condition: loc("Build.Act.lockableWhen") } } });
+  if (entry.props.has("aaSpikedArmor") && !acts.aaSpikes00000000) acts.aaSpiked00000000 = activity("aaSpiked00000000", "damage", {
+    name: loc("Build.Act.spiked"), activation: "special",
+    extra: { activation: { condition: loc("Build.Act.spikedWhen") }, damage: { critical: { allow: false, bonus: "" }, parts: [damagePart({ number: 1, denomination: 4, types: ["piercing"], bonus: "@abilities.str.mod" })] } }
+  });
+  if (entry.id === "pavise") acts.aaPavise00000000 = activity("aaPavise00000000", "utility", { name: loc("Build.Act.pavise"), activation: "reaction",
+    extra: { activation: { condition: loc("Build.Act.paviseWhen") } } });
+  const effects = [];
+  if (entry.id === "aspis") {
+    const efId = stableId("aspis-cover");
+    acts.aaAspis000000000 = activity("aaAspis000000000", "utility", {
+      name: loc("Build.Act.aspis"), activation: "bonus",
+      target: { affects: { type: "self" } },
+      extra: { activation: { condition: loc("Build.Act.aspisWhen") } }
+    });
+    acts.aaAspis000000000.effects = [{ _id: efId }];
+    effects.push({
+      _id: efId, name: loc("Build.Act.aspisEffect"), img: IMG("aspis"),
+      transfer: false, disabled: false, duration: { rounds: 1 },
+      changes: [
+        aeChange("system.attributes.ac.bonus", "add", "5"),
+        aeChange("system.abilities.dex.bonuses.save", "add", "5"),
+        aeChange("system.attributes.movement.walk", "multiply", "0.5")
+      ],
+      flags: { [MODULE_ID]: { aspisCover: true } }
+    });
+  }
+  if (Array.isArray(entry.resist) && entry.resist.length) {
+    effects.push({
+      _id: stableId(entry.id + ":resist"),
+      name: itemName(entry),
+      img: IMG(entry.id),
+      transfer: true,
+      disabled: false,
+      changes: entry.resist.map(r => aeChange("system.traits.dr.value", "add", r)),
+      flags: { [MODULE_ID]: { id: entry.id } }
+    });
+  }
+  if (entry.swim) {
+    effects.push({
+      _id: stableId(entry.id + ":swim"),
+      name: itemName(entry),
+      img: IMG(entry.id),
+      transfer: true,
+      disabled: false,
+      changes: [aeChange("system.attributes.movement.swim", "upgrade", String(entry.swim))],
+      flags: { [MODULE_ID]: { id: entry.id } }
+    });
+  }
+  if (entry.armorAct) {
+    const a = entry.armorAct;
+    const actId = stableId(`armorAct:${entry.id}`).slice(0, 16);
+    const [shape, size, width] = a.area ?? [];
+    const target = shape
+      ? { template: { count: "1", contiguous: false, type: shape === "square" ? "cube" : shape, size: String(size), width: width ? String(width) : "", height: "", units: "ft" },
+          affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true }
+      : { template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, affects: { count: "", type: "", choice: false, special: "" }, prompt: true };
+    const parts = (a.damage ?? []).map(([number, denomination, type, bonus = ""]) => damagePart({ number, denomination, bonus, types: [type] }));
+    const extra = {};
+    if (a.type === "save") Object.assign(extra, { save: { ability: [a.ability], dc: { calculation: "", formula: String(a.dc) } }, damage: { onSave: a.onSave ?? "half", parts } });
+    const act = activity(actId, a.type, { name: itemName(entry), activation: a.activation ?? "bonus", target, extra });
+    if (entry.uses) act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+    acts[actId] = act;
+  }
+  const props = [...entry.props];
+  if (entry.stealth) props.unshift("stealthDisadvantage");
+  return {
+    _id: stableId(entry.id), name: itemName(entry), type: "equipment", img: IMG(entry.id),
+    system: {
+      description: { value: describe(entry), chat: "" },
+      identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" }, price: entry.cost,
+      attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true,
+      uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] },
+      armor: { value: entry.ac ?? (entry.category === "clothing" ? null : 10), dex: entry.dexMax, magicalBonus: entry.magicalBonus ?? null },
+      strength: entry.str || null, proficient: null,
+      type: { value: entry.category, baseItem: entry.base ?? entry.id },
+      properties: props,
+      activities: acts
+    },
+    effects,
+    flags: baseFlags(entry)
+  };
+}
+
+/* -------------------------------------------- */
+/*  Munición                                    */
+/* -------------------------------------------- */
+
+const CP = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
+function unitPrice(cost, n) {
+  const { value = 0, denomination = "gp" } = typeof cost === "number" ? { value: cost, denomination: "gp" } : (cost ?? {});
+  const cp = value * (CP[denomination] ?? 100) / (n || 1);
+  return cp >= 100 && Number.isInteger(cp / 100) ? { value: cp / 100, denomination: "gp" } : { value: Math.round(cp * 100) / 100, denomination: "cp" };
+}
+
+function draconiteHeal() {
+  return activity("aaHeal0000000000", "heal", { name: loc("Build.Act.heal"), activation: "special",
+    target: { template: { count: "1", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+      affects: { count: "", type: "ally", choice: false, special: loc("Build.Act.healWho") }, prompt: true },
+    extra: { activation: { condition: loc("Build.Act.healWhen") }, healing: damagePart({ number: 2, denomination: 4, types: ["healing"] }) } });
+}
+
+function ammoEffects(entry) {
+  const id = entry.baseId ?? entry.id;
+  if (id === "smoke-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.smokeArrow"), img: "icons/magic/air/wind-weather-snow-gusts.webp",
+    transfer: false, disabled: false, statuses: ["blinded"], changes: [], description: loc("Special.smoke-arrows") }];
+  if (id === "flash-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.flashArrow"), img: "icons/magic/light/explosion-star-glow-orange.webp",
+    transfer: false, disabled: false, statuses: ["blinded"], changes: [], duration: { rounds: 2 }, description: loc("Special.flash-arrows") }];
+  if (id === "suppressing-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.suppressArrow"), img: "icons/magic/control/debuff-chains-ropes-net-white.webp",
+    transfer: false, disabled: false, statuses: ["blinded", "deafened"], changes: [], duration: { rounds: 2 }, description: loc("Special.suppressing-arrows") }];
+  if (id === "cowardice-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.cowardiceArrow"), img: "icons/magic/control/fear-fright-white.webp",
+    transfer: false, disabled: false, statuses: ["frightened"], changes: [], duration: { rounds: 2 }, description: loc("Special.cowardice-arrows") }];
+  if (entry.act?.status) return [{ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id, entry.baseId),
+    transfer: false, disabled: false, statuses: [entry.act.status], changes: [],
+    duration: { seconds: entry.act.seconds ?? 60 }, description: loc(`Special.${id}`) }];
+  return [];
+}
+
+function ammoActivities(entry, effects = []) {
+  const id = entry.baseId ?? entry.id;
+  if (id === "draconite-bolt") return { aaHeal0000000000: draconiteHeal() };
+  if (id === "exploding-bolt") return {
+    aaExplode0000000: activity("aaExplode0000000", "save", {
+      name: loc("Build.Act.explodeBolt"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" },
+        affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "12" } },
+        damage: { onSave: "half", parts: [damagePart({ number: 1, denomination: 6, types: ["fire"] })] } }
+    })
+  };
+  if (id === "shrapnel-bolt") return {
+    aaShrapnel000000: activity("aaShrapnel000000", "save", {
+      name: loc("Build.Act.shrapnelBolt"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "cone", size: "15", width: "", height: "", units: "ft" },
+        affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "12" } },
+        damage: { onSave: "half", parts: [damagePart({ number: 1, denomination: 6, types: ["piercing"] })] } }
+    })
+  };
+  if (id === "bait-bolt") return {
+    aaBait0000000000: activity("aaBait0000000000", "save", {
+      name: loc("Build.Act.baitBolt"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "30", width: "", height: "", units: "ft" },
+        affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "12" } }, damage: { onSave: "none", parts: [] } }
+    })
+  };
+  if (id === "bleeding-bolt") return {
+    aaBleed000000000: activity("aaBleed000000000", "damage", {
+      name: loc("Build.Act.bleedingBolt"), activation: "turnStart",
+      extra: { damage: { critical: { allow: false, bonus: "" }, parts: [damagePart({ number: 1, denomination: 4, types: ["necrotic"] })] } }
+    })
+  };
+  if (id === "thunder-arrows") return {
+    aaThunder0000000: activity("aaThunder0000000", "save", { name: loc("Build.Act.thunderArrow"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [] } } })
+  };
+  if (id === "smoke-arrows") return {
+    aaSmoke000000000: activity("aaSmoke000000000", "utility", { name: loc("Build.Act.smokeArrow"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: effects.length ? { effects: effects.map(e => ({ _id: e._id })) } : {} })
+  };
+  if (id === "charm-arrows") return {
+    aaCharm000000000: activity("aaCharm000000000", "save", { name: loc("Build.Act.charmArrow"), activation: "special",
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [] } } })
+  };
+  if (id === "suppressing-arrows") return {
+    aaSuppress000000: activity("aaSuppress000000", "save", { name: loc("Build.Act.suppressArrow"), activation: "special",
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [] }, ...(effects.length ? { effects: effects.map(e => ({ _id: e._id })) } : {}) } })
+  };
+  if (id === "flash-arrows") return {
+    aaFlash000000000: activity("aaFlash000000000", "save", { name: loc("Build.Act.flashArrow"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "10", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [] }, ...(effects.length ? { effects: effects.map(e => ({ _id: e._id })) } : {}) } })
+  };
+  if (id === "cowardice-arrows") return {
+    aaCowardice00000: activity("aaCowardice00000", "save", { name: loc("Build.Act.cowardiceArrow"), activation: "special",
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [] }, ...(effects.length ? { effects: effects.map(e => ({ _id: e._id })) } : {}) } })
+  };
+  if (id === "polymorph-arrows") return {
+    aaPolymorph00000: activity("aaPolymorph00000", "save", { name: loc("Build.Act.polymorphArrow"), activation: "special",
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [] } } })
+  };
+  if (id === "razor-arrows") return {
+    aaRazor000000000: activity("aaRazor000000000", "damage", { name: loc("Build.Act.razorArrow"), activation: "turnStart",
+      extra: { damage: { critical: { allow: false, bonus: "" }, parts: [damagePart({ number: 1, denomination: 4, bonus: "1", types: ["slashing"] })] } } })
+  };
+  if (id === "explosive-arrows") return {
+    aaExplosiveArr00: activity("aaExplosiveArr00", "save", { name: loc("Build.Act.explosiveArrow"), activation: "special",
+      target: { template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [damagePart({ number: 1, denomination: 4, types: ["force"] })] } } })
+  };
+  if (id === "boxing-arrows") return {
+    aaBoxing00000000: activity("aaBoxing00000000", "save", { name: loc("Build.Act.boxingArrow"), activation: "special",
+      extra: { save: { ability: ["con"], dc: { calculation: "", formula: "15" } }, damage: { onSave: "none", parts: [] } } })
+  };
+  if (entry.act) {
+    const a = entry.act;
+    const actId = stableId(`act:${entry.id}`).slice(0, 16);
+    const [shape, size, width] = a.area ?? [];
+    const target = shape
+      ? { template: { count: "1", contiguous: false, type: shape === "square" ? "cube" : shape, size: String(size), width: width ? String(width) : "", height: shape === "cylinder" && width ? String(width) : "", units: "ft" },
+          affects: { count: "", type: a.type === "heal" ? "ally" : "creature", choice: false, special: "" }, prompt: true }
+      : { template: { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" }, affects: { count: "", type: "", choice: false, special: "" }, prompt: true };
+    const parts = (a.damage ?? []).map(([number, denomination, type, bonus = ""]) => damagePart({ number, denomination, bonus, types: [type] }));
+    const extra = {};
+    if (a.type === "save") Object.assign(extra, { save: { ability: [a.ability], dc: { calculation: "", formula: String(a.dc) } }, damage: { onSave: a.onSave ?? "none", parts } });
+    if (a.type === "damage") Object.assign(extra, { damage: { critical: { allow: false, bonus: "" }, parts } });
+    if (a.type === "heal") Object.assign(extra, { healing: damagePart({ number: a.heal[0], denomination: a.heal[1], bonus: a.heal[2] ?? "", types: ["healing"] }) });
+    if (effects.length) extra.effects = effects.map(e => ({ _id: e._id }));
+    return { [actId]: activity(actId, a.type, { name: itemName(entry), activation: a.activation ?? "special", target, extra }) };
+  }
+  return {};
+}
+
+function buildAmmo(entry) {
+  const effects = ammoEffects(entry);
+  const qty = entry.quantity || 1;
+  return {
+    _id: stableId(entry.id), name: itemName(entry), type: "consumable", img: IMG(entry.id, entry.baseId),
+    system: {
+      description: { value: describe(entry), chat: "" },
+      identifier: entry.id, quantity: qty, weight: { value: Math.round((entry.weight ?? 0) / qty * 1000) / 1000, units: "lb" },
+      price: unitPrice(entry.cost, qty), attunement: "", equipped: false, rarity: entry.rarity ?? "", identified: true,
+      uses: { max: "", spent: 0, recovery: [], autoDestroy: true },
+      damage: {
+        base: entry.damage
+          ? damagePart(entry.damage)
+          : entry.id === "fire-arrows"
+            ? damagePart({ number: 1, denomination: 4, types: ["fire"] })
+            : entry.id === "broadhead-bolt"
+              ? damagePart({ number: 1, denomination: 4, types: ["slashing"] })
+              : entry.id === "blunt-arrows"
+                ? damagePart({ number: null, denomination: 0, types: ["bludgeoning"] })
+                : damagePart({ number: null, denomination: 0, types: [] }),
+        replace: Boolean(entry.replaceDamage)
+      },
+      type: { value: "ammo", subtype: entry.ammoType },
+      properties: [...(entry.props ?? [])], magicalBonus: entry.magicalBonus ?? null, activities: ammoActivities(entry, effects)
+    },
+    effects,
+    flags: baseFlags(entry)
+  };
+}
+
+/* -------------------------------------------- */
+/*  Conjuros                                    */
+/* -------------------------------------------- */
+
+export function buildSpell(spell) {
+  if (spell.descEs) {
+    const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+    const descText = isEs ? spell.descEs : (spell.descEn || spell.descEs);
+    const [shape, size] = spell.area ?? [];
+    const template = shape ? { count: "", contiguous: false, type: shape, size: String(size), width: "", height: "", units: "ft" }
+      : { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
+    const affects = shape ? { type: "creature", count: "", choice: false, special: "" }
+      : spell.range?.units === "self" ? { type: "self", count: "", choice: false, special: "" }
+      : { type: "creature", count: "1", choice: false, special: "" };
+    const parts = (spell.damage ?? []).map(([number, denomination, type]) => damagePart({ number, denomination, bonus: "", types: [type] }));
+    const actType = spell.save ? "save" : parts.length ? "damage" : "utility";
+    const extra = spell.save ? { save: { ability: [spell.save], dc: { calculation: "spellcasting", formula: "" } }, damage: { onSave: "half", parts } }
+      : parts.length ? { damage: { critical: { allow: false, bonus: "" }, parts } } : {};
+    const dur = spell.duration ?? { units: "inst" };
+    const actId = stableId(`${spell.id}:cast`);
+    return {
+      _id: stableId(spell.id), name: itemName(spell), type: "spell", img: ITEM_ICONS[spell.id],
+      system: {
+        description: { value: `<p>${esc(descText)}</p><p class="aa-source">${esc(loc(spell.book === "fimr" ? "Build.SourceFimr" : "Build.SourceArtillery", { name: spell.en }))}</p>`, chat: "" },
+        identifier: spell.id, level: spell.level, school: spell.school,
+        properties: spell.material ? ["vocal", "somatic", "material"] : ["vocal", "somatic"],
+        materials: { value: spell.material || "", consumed: false, cost: 0, supply: 0 },
+        activation: { type: spell.activation ?? "action", value: 1, condition: "" },
+        duration: { value: dur.value ?? "", units: dur.units ?? "inst" },
+        range: { value: spell.range?.value ?? null, units: spell.range?.units ?? "self", special: "" },
+        target: { affects, template },
+        method: "spell", prepared: 0, sourceClass: "",
+        uses: { max: "", recovery: [], spent: 0 },
+        activities: { [actId]: activity(actId, actType, { activation: spell.activation ?? "action", range: { override: false }, target: { prompt: !!shape, affects, template }, extra }) }
+      },
+      effects: [],
+      flags: { [MODULE_ID]: { id: spell.id, source: spell.en, book: spell.book ?? "arcaneArtillery", classes: spell.classes } }
+    };
+  }
+  const radius = typeof spell.target === "object";
+  const affects = spell.target === "self" ? { type: "self", count: "", choice: false, special: "" }
+    : { type: "creature", count: radius ? "" : "1", choice: radius, special: radius ? loc("Spell.WillingInRadius") : loc("Spell.Willing") };
+  const template = radius ? { count: "", contiguous: false, type: "radius", size: String(spell.target.size), width: "", height: "", units: "ft" }
+    : { count: "", contiguous: false, type: "", size: "", width: "", height: "", units: "ft" };
+  return {
+    _id: stableId(spell.id), name: itemName(spell), type: "spell", img: ITEM_ICONS[spell.id],
+    system: {
+      description: { value: `<p>${esc(loc("Spell.Desc"))}</p><p class="aa-source">${esc(loc("Build.Source", { name: spell.en }))}${spell.revised ? ` · ${esc(loc("Spell.Revised"))}` : ""}</p>`, chat: "" },
+      identifier: spell.id, level: spell.level, school: spell.school,
+      properties: ["vocal", "somatic", "material"],
+      materials: { value: spell.material, consumed: false, cost: 0, supply: 0 },
+      activation: { type: "action", value: 1, condition: "" },
+      duration: { value: "8", units: "hour" },
+      range: { value: spell.range.value ?? null, units: spell.range.units, special: "" },
+      target: { affects, template },
+      method: "spell", prepared: 0, sourceClass: "",
+      uses: { max: "", recovery: [], spent: 0 },
+      activities: { aaCast0000000000: activity("aaCast0000000000", "utility", { activation: "action",
+        range: { override: false }, target: { prompt: radius, affects, template }, extra: { duration: { units: "hour", value: "8" } } }) }
+    },
+    effects: [],
+    flags: { [MODULE_ID]: { id: spell.id, source: spell.en, spellAC: true, classes: spell.classes } }
+  };
+}
+
+/* -------------------------------------------- */
+
+/** Un objeto del catálogo como datos de dnd5e. */
+export function buildItem(entry) {
+  if (entry.kind === "weapon") return buildWeapon(entry);
+  if (entry.kind === "armor" || entry.kind === "shield") return buildArmor(entry);
+  if (entry.kind === "ammo") return buildAmmo(entry);
+  throw new Error(`Tipo desconocido: ${entry.kind}`);
+}
+
+/* -------------------------------------------- */
+/*  Equipo de aventura (Galore)                 */
+/* -------------------------------------------- */
+
+const gearActivity = (entry, id, spec, primary) => {
+  const range = spec.range === "self" ? { value: null, units: "self" } : spec.range === "touch" ? { value: null, units: "touch" }
+    : spec.range ? { value: spec.range, units: "ft" } : {};
+  const [shape, size, width] = spec.area ?? [];
+  const target = { template: { count: shape ? "1" : "", contiguous: false, type: shape ?? "", size: size ? String(size) : "", width: width ? String(width) : "", height: "", units: "ft" },
+    affects: { count: "", type: spec.affects ?? (shape ? "creature" : ""), choice: false, special: "" }, prompt: true };
+  const parts = (spec.damage ?? []).map(([number, denomination, type, bonus = ""]) => damagePart({ number, denomination, bonus, types: [type] }));
+  const extra = {};
+  if (spec.type === "save") Object.assign(extra, { save: { ability: [spec.ability], dc: spec.dc === "dex" ? { calculation: "dex", formula: "" } : spec.dc === "grenadier" ? { calculation: "", formula: "8 + @prof + max(@abilities.int.mod, @abilities.wis.mod)" } : { calculation: "", formula: String(spec.dc) } },
+    damage: { onSave: parts.length ? "half" : "none", parts } });
+  if (spec.type === "damage") Object.assign(extra, { damage: { critical: { allow: false, bonus: "" }, parts } });
+  if (spec.type === "heal") Object.assign(extra, { healing: damagePart({ number: spec.heal[0], denomination: spec.heal[1], bonus: spec.heal[2] ?? "", types: ["healing"] }) });
+  const act = activity(id, spec.type, { name: game.i18n?.has?.(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) ? loc(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) : loc(primary ? "Build.Act.use" : "Build.Act.extra"), activation: spec.activation ?? "action", range, target, extra });
+  if (primary && entry.kind === "consumable") act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
+  const stKey = spec.fear ? "fear" : spec.blind ? "blind" : spec.restrain ? "restrain" : spec.stun ? "stun" : spec.poison ? "poison" : spec.paralyze ? "paralyze" : spec.unconscious ? "unconscious" : spec.incapacitated ? "incapacitated" : spec.invisible ? "invisible" : spec.deaf ? "deaf" : null;
+  if (stKey) act.effects = [{ _id: stableId(`${entry.id}-${stKey}`) }];
+  return act;
+};
+
+/** Un objeto de aventura de Galore como datos de dnd5e. */
+export function buildGear(entry) {
+  if (entry.kind === "loot") {
+    const srcKey = entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury";
+    const lootDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
+    const description = `<p>${esc(lootDesc)}</p><p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p>`;
+    const system = {
+      description: { value: description, chat: "" }, identifier: entry.id, quantity: 1,
+      weight: { value: entry.weight, units: "lb" }, price: { value: entry.cost, denomination: "gp" },
+      rarity: entry.rarity ?? "", identified: true, type: { value: "material", subtype: "" }, properties: []
+    };
+    return {
+      _id: stableId(entry.id), name: itemName(entry), type: "loot", img: IMG(entry.id), system, effects: [],
+      flags: {
+        [MODULE_ID]: {
+          id: entry.id, source: entry.en, book: entry.book ?? (entry.forMaterial ? "expanded" : "armoury"),
+          ...(entry.forMaterial ? { forMaterial: entry.forMaterial } : {}),
+          ...(entry.forUpgrade ? { forUpgrade: entry.forUpgrade } : {}),
+          ...(entry.forEnchant ? { forEnchant: entry.forEnchant } : {}),
+          ...(entry.forNybor ? { forNybor: entry.forNybor } : {}),
+          ...(entry.forRunestone ? { forRunestone: entry.forRunestone } : {})
+        }
+      }
+    };
+  }
+  const acts = {};
+  let useSpec = entry.use;
+  if (!useSpec && (entry.book === "materialsRealms" || entry.book === "alcoholDrugs") && (entry.dc || entry.damage || entry.area)) {
+    const dm = String(entry.damage ?? "").match(/^(\d+)d(\d+)(?:\+(\d+))?$/i);
+    const dmgArr = dm ? [dm[3] ? [Number(dm[1]), Number(dm[2]), entry.damageType ?? "poison", dm[3]] : [Number(dm[1]), Number(dm[2]), entry.damageType ?? "poison"]] : [];
+    const statusPatch = {};
+    for (const k of ["paralyze", "unconscious", "blind", "incapacitated", "restrain", "poison", "stun"]) {
+      if (entry[k]) statusPatch[k] = true;
+    }
+    if (!Object.keys(statusPatch).length && entry.subtype === "poison") statusPatch.poison = true;
+    const defRange = entry.range ?? (entry.book === "alcoholDrugs" ? "self" : "touch");
+    const defAffects = entry.book === "alcoholDrugs" ? "self" : "creature";
+    useSpec = entry.dc
+      ? { type: "save", ability: entry.saveAbility ?? "con", dc: entry.dc, range: defRange, ...(entry.area ? { area: entry.area } : {}), affects: defAffects, damage: dmgArr, ...statusPatch }
+      : { type: "damage", range: defRange, ...(entry.area ? { area: entry.area } : {}), affects: defAffects, damage: dmgArr };
+  }
+  if (useSpec) acts.aaGearUse0000000 = gearActivity(entry, "aaGearUse0000000", useSpec, true);
+  if (entry.extra) acts.aaGearExtra00000 = gearActivity(entry, "aaGearExtra00000", entry.extra, false);
+  const stSpec = useSpec?.fear ? { key: "fear", status: "frightened", label: "Gear.Fear", img: "icons/svg/terror.svg", seconds: 60 }
+    : useSpec?.blind ? { key: "blind", status: "blinded", label: "Gear.Blind", img: "icons/svg/blind.svg", seconds: 6 }
+    : useSpec?.restrain ? { key: "restrain", status: "restrained", label: "Gear.Restrain", img: "icons/svg/net.svg", seconds: 60 }
+    : useSpec?.stun ? { key: "stun", status: "stunned", label: "Gear.Stun", img: "icons/svg/daze.svg", seconds: 6 }
+    : useSpec?.poison ? { key: "poison", status: "poisoned", label: "Gear.Poison", img: "icons/svg/poison.svg", seconds: 60 }
+    : useSpec?.paralyze ? { key: "paralyze", status: "paralyzed", label: "Gear.Paralyze", img: "icons/svg/paralysis.svg", seconds: 60 }
+    : useSpec?.unconscious ? { key: "unconscious", status: "unconscious", label: "Gear.Unconscious", img: "icons/svg/unconscious.svg", seconds: 3600 }
+    : useSpec?.incapacitated ? { key: "incapacitated", status: "incapacitated", label: "Gear.Incapacitated", img: "icons/svg/sleep.svg", seconds: 3600 }
+    : useSpec?.invisible ? { key: "invisible", status: "invisible", label: "Gear.Invisible", img: "icons/svg/invisible.svg", seconds: 3600 }
+    : useSpec?.deaf ? { key: "deaf", status: "deafened", label: "Gear.Deaf", img: "icons/svg/deaf.svg", seconds: 12 }
+    : null;
+  const ALL_DR = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
+  const GEAR_BUFFS = {
+    "potion-invulnerability": { seconds: 60, changes: ALL_DR.map(t => aeChange("system.traits.dr.value", "add", t)) },
+    "potion-speed": { seconds: 60, changes: [aeChange("system.attributes.ac.bonus", "add", "+2"), aeChange("system.attributes.movement.walk", "multiply", "2"), aeChange("system.abilities.dex.save.roll.mode", "add", "1")] },
+    "potion-flying": { seconds: 3600, changes: [aeChange("system.attributes.movement.fly", "upgrade", "30")] },
+    "potion-heroism": { seconds: 3600, changes: [aeChange("system.rolls.attack.mwak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.rwak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.msak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.rsak.bonus", "add", "+1d4"), aeChange("system.bonuses.abilities.save", "add", "+1d4")] },
+    "fireproof-oil": { seconds: 3600, changes: [aeChange("system.traits.dr.value", "add", "fire")] },
+    "shadow-oil": { seconds: 3600, changes: [aeChange("system.skills.ste.bonuses.check", "add", "+2"), aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness")] },
+    "whetstone-oil": { seconds: 3600, changes: [aeChange("system.rolls.damage.mwak.bonus", "add", "+1")] },
+    "oil-sharpness": { seconds: 3600, changes: [aeChange("system.rolls.attack.mwak.bonus", "add", "+3"), aeChange("system.rolls.damage.mwak.bonus", "add", "+3"), aeChange("system.rolls.attack.rwak.bonus", "add", "+3"), aeChange("system.rolls.damage.rwak.bonus", "add", "+3")] },
+    "silver-sheen-oil": { seconds: 3600, changes: [aeChange("system.traits.weaponBypass", "add", "sil")] },
+    "drunkards-healing-potion": { seconds: 600, changes: [aeChange("flags.ac5e.advantage.save.all", "override", "effect?.statuses?.has('frightened') || statuses?.frightened")] },
+    "armor-insulation-foam": { seconds: 86400, changes: [aeChange("flags.ac5e.advantage.save.con", "override", "/cold|fr[ií]o/i.test(activity?.name ?? item?.name ?? '')")] },
+    "suregrip": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.ath", "override", "/climb|trep/i.test(activity?.name ?? '')")] },
+    "bluestone": { seconds: 3600, changes: [aeChange("system.traits.dr.value", "add", "poison"), aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison'")] },
+    "greenstone": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.save.wis", "override", "/divin|scry|detect|escudriñ|mente/i.test(activity?.name ?? item?.name ?? '')")] },
+    "irtios": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison' || /disease|enfermedad/i.test(activity?.name ?? item?.name ?? '')")] },
+    "hanseath-rock-stout": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "upgrade", "23")] },
+    "ambrosia-ad": { seconds: 600, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), aeChange("flags.ac5e.advantage.save.cha", "override", "1")] },
+    "still-storm": { seconds: 3600, changes: [aeChange("system.traits.ci.value", "add", "charmed"), aeChange("system.traits.ci.value", "add", "frightened")] },
+    "black-eye": { seconds: 10800, changes: [aeChange("system.attributes.senses.darkvision", "upgrade", "60"), aeChange("flags.ac5e.disadvantage.ability.check.int", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.int", "override", "1")] },
+    "coca-leaf": { seconds: 1800, changes: [aeChange("flags.ac5e.advantage.save.con", "override", "1")] },
+    "mushroom-powder": { seconds: 3600, changes: [aeChange("system.abilities.int.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "2")] },
+    "luhix": { seconds: 3600, changes: ["str", "dex", "con", "int", "wis", "cha"].map(a => aeChange(`system.abilities.${a}.value`, "add", "2")) },
+    "ink-drug": { seconds: 3000, changes: [aeChange("system.abilities.con.value", "add", "4"), aeChange("system.attributes.senses.darkvision", "upgrade", "90")] },
+    "terran-brandy": { seconds: 1800, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), aeChange("system.rolls.attack.msak.bonus", "add", "+1"), aeChange("system.rolls.attack.rsak.bonus", "add", "+1")] },
+    "absinthe": { seconds: 1800, changes: [aeChange("flags.ac5e.disadvantage.ability.check.wis", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.wis", "override", "1")] },
+    "baccaran": { seconds: 1500, changes: [aeChange("system.abilities.wis.value", "add", "3"), aeChange("system.abilities.str.value", "add", "-2")] },
+    "bee-gee": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.prc", "override", "1")] },
+    "cannabis": { seconds: 1440, changes: [aeChange("flags.ac5e.disadvantage.ability.check.int", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.int", "override", "1"), aeChange("system.attributes.init.bonus", "add", "-1")] },
+    "devilweed": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "-1")] },
+    "dream-herb": { seconds: 10800, changes: [aeChange("flags.ac5e.advantage.ability.check.wis", "override", "1"), aeChange("flags.ac5e.advantage.ability.save.wis", "override", "1"), aeChange("system.abilities.con.value", "add", "-2")] },
+    "inebriating-mint": { seconds: 1200, changes: [aeChange("system.abilities.dex.value", "add", "-2"), aeChange("flags.ac5e.disadvantage.initiative", "override", "1")] },
+    "mandrake-root": { seconds: 7200, changes: [aeChange("system.abilities.cha.value", "add", "2"), aeChange("flags.ac5e.disadvantage.ability.check.all", "override", "1")] },
+    "poppy": { seconds: 720, changes: [aeChange("flags.ac5e.disadvantage.initiative", "override", "1"), aeChange("system.traits.ci.value", "add", "frightened")] },
+    "psilocybe": { seconds: 1200, changes: [aeChange("flags.ac5e.disadvantage.ability.check.dex", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.dex", "override", "1")] },
+    "slannish": { seconds: 3600, changes: [aeChange("system.abilities.wis.value", "add", "-1"), aeChange("flags.ac5e.disadvantage.initiative", "override", "1")] },
+    "tobacco": { seconds: 600, changes: [aeChange("system.attributes.init.bonus", "add", "+1")] },
+    "vodare": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.itm", "override", "1"), aeChange("flags.ac5e.disadvantage.skill.per", "override", "1"), aeChange("flags.ac5e.disadvantage.skill.dec", "override", "1")] },
+    "white-magnolia": { seconds: 7200, changes: [aeChange("flags.ac5e.advantage.ability.check.cha", "override", "1"), aeChange("flags.ac5e.advantage.ability.save.cha", "override", "1")] }
+  };
+  const gearDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
+  const buffSpec = GEAR_BUFFS[entry.id] ?? null;
+  const effects = stSpec ? [{ _id: stableId(`${entry.id}-${stSpec.key}`), name: loc(stSpec.label), img: stSpec.img, transfer: false, disabled: false,
+    statuses: [stSpec.status], changes: [], duration: { seconds: stSpec.seconds }, description: (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { [stSpec.key]: true } } }] : [];
+  if (entry.id === "nyb-archfeys-amulet") {
+    effects.push({ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id), transfer: true, disabled: false, statuses: [],
+      changes: [aeChange("system.bonuses.abilities.save", "add", "1")], description: loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { nyborGear: entry.id } } });
+  }
+  if (entry.id === "nyb-fleet-foot-boots") {
+    effects.push({ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id), transfer: true, disabled: false, statuses: [],
+      changes: [aeChange("system.attributes.movement.walk", "add", "10")], description: loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { nyborGear: entry.id } } });
+  }
+  if (entry.id === "nyb-masters-staff") {
+    effects.push({ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id), transfer: true, disabled: false, statuses: [],
+      changes: [aeChange("system.abilities.int.value", "add", "2")], description: loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { nyborGear: entry.id } } });
+  }
+  if (Array.isArray(entry.passiveEffects) && entry.passiveEffects.length) {
+    effects.push({
+      _id: stableId(`${entry.id}-passive`),
+      name: itemName(entry),
+      img: IMG(entry.id),
+      transfer: true,
+      disabled: false,
+      statuses: [],
+      changes: entry.passiveEffects.map(([k, m, v]) => aeChange(k, m, v)),
+      description: gearDesc,
+      flags: { [MODULE_ID]: { passiveGear: entry.id } }
+    });
+  }
+  if (buffSpec) {
+    const buffId = stableId(`${entry.id}-buff`);
+    effects.push({ _id: buffId, name: itemName(entry), img: IMG(entry.id), transfer: false, disabled: false,
+      statuses: [], changes: buffSpec.changes, duration: { seconds: buffSpec.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } });
+    if (acts.aaGearUse0000000) acts.aaGearUse0000000.effects = [...(acts.aaGearUse0000000.effects ?? []), { _id: buffId }];
+  }
+  const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
+  const priceNote = (entry.book === "armoryGear" || entry.book === "merchant" || entry.book === "monsterHunter" || entry.book === "mrhexx" || entry.book === "clockwork" || entry.book === "packs" || entry.book === "armorer" || entry.book === "oriental" || entry.book === "ghesh" || entry.book === "monsterHunterOils" || entry.book === "martialUpgrades" || entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded" || entry.book === "materialsRealms" || entry.book === "alcoholDrugs") ? "" : `<p><em>${esc(loc("Gear.Price"))}</em></p>`;
+  const description = `<p>${esc(gearDesc)}</p>${priceNote}`
+    + `<p class="aa-source">${esc(loc(gSrc, { name: englishName(entry.en) }))}</p>`;
+  const common = { description: { value: description, chat: "" }, identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" },
+    price: { value: entry.cost, denomination: "gp" }, attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true, activities: acts };
+  const system = entry.kind === "consumable"
+    ? { ...common, type: { value: entry.subtype ?? "trinket", subtype: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [], autoDestroy: entry.uses.autoDestroy ?? true } : { max: "1", spent: 0, recovery: [], autoDestroy: true }, properties: [], damage: { base: damagePart({ number: null, denomination: 0, types: [] }), replace: false } }
+    : entry.kind === "tool"
+      ? { ...common, type: { value: entry.subtype ?? "art", baseItem: "" }, ability: "int", proficient: 0, bonus: "", chat: "" }
+      : { ...common, type: { value: "trinket", baseItem: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] }, armor: { value: null, dex: null, magicalBonus: null }, strength: null, proficient: null, properties: entry.props ?? [] };
+  return { _id: stableId(entry.id), name: itemName(entry), type: entry.kind, img: IMG(entry.id), system, effects,
+    flags: { [MODULE_ID]: { id: entry.id, source: entry.en, book: entry.book ?? "galore", ...(entry.book ? {} : { proposedPrice: true }) } } };
+}
+
+/* ---------------- carpetas de los compendios ---------------- */
+
+/**
+ * Carpetas de cada compendio, en el orden de las reglas (orden manual); dentro de cada una, los objetos por orden
+ * alfabético. Las armas van por clase y, dentro, por alcance; las armaduras por tipo; la munición por clase.
+ */
+const FOLDER_TREE = {
+  armas: ["simple", "martial", "advanced", "exotic"].map(key => ({ key, children: [{ key: `${key}M`, label: "melee" }, { key: `${key}R`, label: "ranged" }] })),
+  armaduras: ["clothing", "light", "medium", "heavy", "shield"].map(key => ({ key })),
+  municion: ["arrow", "crossbowBolt", "slingBullet", "blowgunNeedle", "firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound",
+    "cannonball", "ballistaBolt", "harpoonRound", "bellowsCanister"].map(key => ({ key })),
+  equipo: ["bombs", "traps", "potions", "weaponOils", "poisons", "gear"].map(key => ({ key })),
+  materiales: ["ingots", "gems", "upgrades", "enchants", "runestones"].map(key => ({ key })),
+  paquetes: ["starter", "class", "bundles", "racial", "contents"].map(key => ({ key }))
+};
+const folderId = (pack, key) => stableId(`folder:${pack}:${key}`);
+const folderName = (pack, label) => loc(`Folder.${pack}.${label}`);
+
+const isMaterialEntry = (entry) => entry.folder === "materials" || entry.folder === "runestones";
+
+/** La carpeta (clave) de un objeto del catálogo, o null. */
+export function folderKeyOf(entry) {
+  if (isMaterialEntry(entry)) {
+    if (entry.forMaterial) return "ingots";
+    if (entry.forUpgrade) return "upgrades";
+    if (entry.forEnchant) return "enchants";
+    if (entry.forRunestone) return "runestones";
+    return "gems";
+  }
+  if (entry.folder) return entry.folder;
+  if (entry.kind === "weapon") return entry.category;
+  if (entry.kind === "shield") return "shield";
+  if (entry.kind === "armor") return entry.category;
+  if (entry.kind === "ammo") return entry.ammoType;
+  return null;
+}
+
+const PACK_OF = { weapon: "armas", armor: "armaduras", shield: "armaduras", ammo: "municion", consumable: "equipo", equipment: "equipo", loot: "equipo", tool: "equipo" };
+const packOfEntry = (entry) => isMaterialEntry(entry) ? "materiales" : PACK_OF[entry.kind];
+
+/** Las carpetas de cada compendio (las de arriba antes que sus hijas). Sólo las que tienen algo dentro. */
+export function buildFolders() {
+  const used = new Set([...[...CATALOG, ...GEAR].map(e => `${packOfEntry(e)}:${folderKeyOf(e)}`), ...["starter", "class", "bundles", "racial", "contents"].map(k => `paquetes:${k}`)]);
+  const out = {};
+  for (const [pack, tree] of Object.entries(FOLDER_TREE)) {
+    const list = [];
+    tree.forEach((node, i) => {
+      const children = (node.children ?? []).filter(c => used.has(`${pack}:${c.key}`));
+      if (!children.length && !used.has(`${pack}:${node.key}`)) return;
+      const id = folderId(pack, node.key);
+      list.push({ _id: id, name: folderName(pack, node.key), type: "Item", folder: null, sorting: children.length ? "m" : "a", sort: (i + 1) * 100000, color: null });
+      children.forEach((c, j) => list.push({ _id: folderId(pack, c.key), name: folderName(pack, c.label), type: "Item", folder: id, sorting: "a", sort: (j + 1) * 100000, color: null }));
+    });
+    out[pack] = list;
+  }
+  return out;
+}
+
+/** El objeto del compendio: el de la ficha más su carpeta. */
+const inFolder = (entry) => ({ ...buildItem(entry), folder: folderId(PACK_OF[entry.kind], folderKeyOf(entry)) });
+
+/** Todo, repartido por compendio (con su carpeta). */
+function stdItemDoc(key, containerId, contentId) {
+  const def = STD_GEAR[key];
+  if (!def) throw new Error(`STD_GEAR desconocido: ${key}`);
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  const name = isEs ? def.es : def.en;
+  const rawDesc = STD_DESC[key]?.[isEs ? "es" : "en"] ?? (isEs ? `${def.es} (equipo de aventura incluido en paquete).` : `${def.en} (adventuring gear included in pack).`);
+  const desc = `<p>${esc(rawDesc)}</p>`;
+  const base = {
+    _id: contentId,
+    name,
+    type: def.type,
+    img: def.img,
+    folder: folderId("paquetes", "contents"),
+    system: {
+      description: { value: desc, chat: "" },
+      identifier: key,
+      quantity: 1,
+      weight: { value: def.weight ?? 0, units: "lb" },
+      price: { value: def.cost ?? 0, denomination: "gp" },
+      rarity: "",
+      identified: true,
+      container: containerId,
+      properties: []
+    },
+    effects: [],
+    flags: { [MODULE_ID]: { id: key, source: def.en, book: "packs" } }
+  };
+  if (def.type === "consumable") {
+    base.system.type = { value: def.subtype ?? "trinket", subtype: "" };
+    base.system.uses = { max: String(def.uses ?? 1), spent: 0, recovery: [], autoDestroy: def.autoDestroy ?? true };
+  } else if (def.type === "equipment") {
+    base.system.type = { value: "trinket", baseItem: "" };
+    base.system.equipped = false;
+  } else if (def.type === "tool") {
+    base.system.type = { value: def.subtype ?? "art", baseItem: "" };
+  } else if (def.type === "loot") {
+    base.system.type = { value: "gear", subtype: "" };
+  }
+  return base;
+}
+
+export function buildPacks() {
+  const catById = new Map(CATALOG.map(c => [c.id, c]));
+  const gearById = new Map(GEAR.map(g => [g.id, g]));
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  const containers = [];
+  const contents = [];
+
+  for (const pack of PACKS) {
+    const cid = stableId(pack.id);
+    const desc = `<p>${esc(isEs ? pack.descEs : pack.descEn)}</p><p class="aa-source">${esc(loc("Build.SourcePacks", { name: englishName(pack.en) }))}</p>`;
+    containers.push({
+      _id: cid,
+      name: itemName(pack),
+      type: "container",
+      img: pack.img,
+      folder: folderId("paquetes", pack.folder),
+      system: {
+        description: { value: desc, chat: "" },
+        identifier: pack.id,
+        quantity: 1,
+        weight: { value: 0, units: "lb" },
+        price: { value: pack.cost, denomination: "gp" },
+        rarity: "",
+        identified: true,
+        capacity: { count: null, volume: { value: null, units: "cubicFoot" }, weight: { value: 300, units: "lb" } },
+        currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 },
+        properties: []
+      },
+      effects: [],
+      flags: { [MODULE_ID]: { id: pack.id, source: pack.en, book: "packs" } }
+    });
+
+    pack.items.forEach((spec, idx) => {
+      const refKey = spec.cat ?? spec.gear ?? spec.std;
+      const itemId = stableId(`${pack.id}:c:${idx}:${refKey}`);
+      let doc;
+      if (spec.cat) {
+        const entry = catById.get(spec.cat);
+        if (!entry) throw new Error(`Catalog item not found for pack ${pack.id}: ${spec.cat}`);
+        doc = foundry.utils.deepClone(buildItem(entry));
+        doc._id = itemId;
+        doc.folder = folderId("paquetes", "contents");
+        doc.system.container = cid;
+        if (spec.qty) doc.system.quantity = spec.qty;
+      } else if (spec.gear) {
+        const entry = gearById.get(spec.gear);
+        if (!entry) throw new Error(`Gear item not found for pack ${pack.id}: ${spec.gear}`);
+        doc = foundry.utils.deepClone(buildGear(entry));
+        doc._id = itemId;
+        doc.folder = folderId("paquetes", "contents");
+        doc.system.container = cid;
+        if (spec.qty) doc.system.quantity = spec.qty;
+      } else {
+        doc = stdItemDoc(spec.std, cid, itemId);
+        if (spec.qty) doc.system.quantity = spec.qty;
+      }
+      contents.push(doc);
+    });
+  }
+
+  return [...containers, ...contents];
+}
+
+export function buildAll() {
+  return {
+    armas: CATALOG.filter(e => e.kind === "weapon").map(inFolder),
+    armaduras: CATALOG.filter(e => e.kind === "armor" || e.kind === "shield").map(inFolder),
+    municion: CATALOG.filter(e => e.kind === "ammo").map(inFolder),
+    conjuros: SPELLS.map(buildSpell),
+    equipo: GEAR.filter(e => !isMaterialEntry(e)).map(e => ({ ...buildGear(e), folder: folderId("equipo", folderKeyOf(e)) })),
+    materiales: GEAR.filter(isMaterialEntry).map(e => ({ ...buildGear(e), folder: folderId("materiales", folderKeyOf(e)) })),
+    paquetes: buildPacks()
+  };
+}
+
+/** Tablas aleatorias de botín para el compendio `tablas`. */
+export function buildTables() {
+  const byId = new Map(GEAR.map(g => [g.id, g]));
+  const catById = new Map(CATALOG.map(c => [c.id, c]));
+  const mkTable = (id, img, entries, pack = "equipo") => {
+    let cursor = 1;
+    const results = entries.map(({ entry, w = 1 }) => {
+      const start = cursor;
+      const end = cursor + w - 1;
+      cursor = end + 1;
+      return {
+        _id: stableId(`table:${id}:${entry.id}`),
+        type: "document",
+        documentUuid: `Compendium.${MODULE_ID}.${pack}.Item.${stableId(entry.id)}`,
+        name: itemName(entry),
+        img: IMG(entry.id),
+        weight: w,
+        range: [start, end],
+        drawn: false
+      };
+    });
+    return {
+      _id: stableId(`table:${id}`),
+      name: loc(`Table.${id}.Name`),
+      description: loc(`Table.${id}.Desc`),
+      img,
+      formula: `1d${cursor - 1}`,
+      replacement: true,
+      displayRoll: true,
+      results
+    };
+  };
+
+  const smithKits = GEAR.filter(g => g.forUpgrade && !["kit-heated", "kit-frozen", "kit-runic"].includes(g.id)).map(entry => ({ entry, w: 1 }));
+  const arcanistLoot = GEAR.filter(g => g.forEnchant || g.forNybor || ["kit-heated", "kit-frozen", "kit-runic"].includes(g.id)).map(entry => ({ entry, w: 1 }));
+  const ingots = [
+    { entry: byId.get("silver-ingot"), w: 3 },
+    { entry: byId.get("cold-iron-ingot"), w: 2 },
+    { entry: byId.get("masterwork-kit"), w: 2 },
+    { entry: byId.get("adamantine-ingot"), w: 2 },
+    { entry: byId.get("mithral-ingot"), w: 1 },
+    { entry: byId.get("darksteel-ingot"), w: 1 },
+    { entry: byId.get("darkwood-lumber"), w: 2 },
+    { entry: byId.get("ironwood-timber"), w: 2 },
+    { entry: byId.get("shadowsilk-bolt"), w: 2 },
+    { entry: byId.get("deep-crystal-shard"), w: 1 },
+    { entry: byId.get("dragonhide-scales"), w: 1 },
+    { entry: byId.get("tamahagane-ingot"), w: 1 },
+    { entry: byId.get("azurite-ingot"), w: 1 },
+    { entry: byId.get("fervidite-ingot"), w: 1 },
+    { entry: byId.get("glass-steel-ingot"), w: 1 },
+    { entry: byId.get("sarishan-steel-ingot"), w: 2 },
+    { entry: byId.get("tempered-sarishan-ingot"), w: 1 }
+  ].filter(x => x.entry);
+  const gearWeight = (g) => (g.cost <= 5 ? 4 : g.cost <= 25 ? 3 : g.cost <= 75 ? 2 : 1);
+  const potionWeight = (g) => (g.cost <= 60 ? 4 : g.cost <= 300 ? 3 : g.cost <= 1000 ? 2 : 1);
+  const ammoWeight = (c) => {
+    const gp = (c.cost?.value ?? 1) * (CP[c.cost?.denomination ?? "gp"] ?? 100) / 100;
+    return gp <= 5 ? 4 : gp <= 25 ? 3 : gp <= 80 ? 2 : 1;
+  };
+  const advGear = GEAR.filter(g => g.kind !== "loot" && !isMaterialEntry(g) && !["potions", "poisons"].includes(g.folder) && !g.id.endsWith("-pack")).map(entry => ({ entry, w: gearWeight(entry) }));
+  const potionsPoisons = GEAR.filter(g => ["potions", "poisons"].includes(g.folder)).map(entry => ({ entry, w: potionWeight(entry) }));
+  const specAmmo = [
+    "blunt-arrows", "bodkin-arrows", "whistling-arrows", "signal-arrows", "flight-arrows", "broadhead-war-arrows",
+    "fire-arrows", "firecracker-ammo", "broadhead-arrows", "shadow-ammo", "berserk-dart", "sleep-dart",
+    "bodkin-bolts", "barbed-bolts", "grappling-bolts", "draconite-bolt", "bait-bolt", "broadhead-bolt",
+    "exploding-bolt", "piercing-bolt", "precision-bolt", "shrapnel-bolt", "bleeding-bolt",
+    "pellet-bolts", "fukimi-bari", "metsubishi", "needle-cluster", "silvered-shot", "incendiary-shot", "launcher-grenade",
+    "ice-arrows", "lightning-arrows", "poison-arrows", "acid-arrows", "thunder-arrows", "rope-arrows", "smoke-arrows", "armor-piercing-arrows", "holy-arrows", "razor-arrows", "explosive-arrows", "net-canister",
+    "charm-arrows", "mark-hunter-arrows", "suppressing-arrows", "flash-arrows", "corruption-arrows", "life-leeching-arrows", "cowardice-arrows", "polymorph-arrows", "boxing-arrows", "teleportation-arrows", "disruptor-arrows", "seeker-arrows"
+  ].map(id => catById.get(id)).filter(Boolean).map(entry => ({ entry, w: ammoWeight(entry) }));
+
+  const eaWeight = (c) => ({ common: 6, uncommon: 4, rare: 2, veryRare: 1, legendary: 1 }[c.rarity] ?? 2);
+  const ea101 = CATALOG.filter(c => c.kind === "ammo" && c.book === "enchantedAmmo").map(entry => ({ entry, w: eaWeight(entry) }));
+  const eaLeg = CATALOG.filter(c => c.kind === "ammo" && c.book === "legendaryLocker").map(entry => ({ entry, w: 1 }));
+  const fimrRunes = GEAR.filter(g => g.book === "fimr" && g.folder === "runestones").map(entry => ({ entry, w: 1 }));
+  const fimrLootGear = GEAR.filter(g => g.book === "fimr" && g.kind !== "loot").map(entry => ({ entry, w: gearWeight(entry) }));
+  const motrMaterials = GEAR.filter(g => g.book === "materialsRealms" && isMaterialEntry(g)).map(entry => ({ entry, w: gearWeight(entry) }));
+  const motrAlchPoisons = GEAR.filter(g => g.book === "materialsRealms" && !isMaterialEntry(g)).map(entry => ({ entry, w: gearWeight(entry) }));
+  const adTavernDrinks = GEAR.filter(g => g.book === "alcoholDrugs" && !g.addiction).map(entry => ({ entry, w: gearWeight(entry) }));
+
+  return [
+    mkTable("smith-kits", "icons/weapons/hammers/hammer-double-sledge-engraved.webp", smithKits, "materiales"),
+    mkTable("arcanist-runes", "icons/magic/symbols/runes-star-pentagon-magenta.webp", arcanistLoot, "materiales"),
+    mkTable("forge-ingots", "icons/commodities/metal/ingot-stamped-bronze.webp", ingots, "materiales"),
+    mkTable("adventure-gear", "icons/commodities/tech/smoke-bomb-purple.webp", advGear),
+    mkTable("potions-poisons", "icons/commodities/materials/liquid-orange.webp", potionsPoisons),
+    mkTable("special-ammo", "icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp", specAmmo, "municion"),
+    mkTable("runestones", "icons/magic/symbols/runes-star-pentagon-orange-purple.webp", GEAR.filter(g => g.forRunestone).map(entry => ({ entry, w: 1 })), "materiales"),
+    mkTable("ghesh-bombs", "icons/weapons/thrown/bomb-spiked-purple.webp", GEAR.filter(g => g.folder === "bombs" && (g.use?.dc === "grenadier" || ["healing-grenade", "light-shell", "smoke-bomb-ghesh", "spellstoring-shell", "voicebox-bomb", "warding-grenade"].includes(g.id))).map(entry => ({ entry, w: gearWeight(entry) }))),
+    mkTable("enchanted-ammo-101", "icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp", ea101, "municion"),
+    mkTable("legendary-locker", "icons/weapons/ammunition/arrow-broadhead.webp", eaLeg, "municion"),
+    mkTable("fimr-runes", "icons/magic/symbols/runes-star-pentagon-orange-purple.webp", fimrRunes, "materiales"),
+    mkTable("fimr-treasures", "icons/commodities/treasure/chest-wooden-gold.webp", fimrLootGear),
+    mkTable("motr-materials", "icons/commodities/gems/gem-faceted-blue.webp", motrMaterials, "materiales"),
+    mkTable("motr-alchemy-poisons", "icons/commodities/materials/liquid-green.webp", motrAlchPoisons),
+    mkTable("ad-tavern-drinks", "icons/consumables/potions/potion-flask-corked-orange.webp", adTavernDrinks)
+  ];
+}

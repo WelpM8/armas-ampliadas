@@ -1,0 +1,478 @@
+/**
+ * Motor de Intoxicación y Adicción (*Alcohol & Drugs*, Daniel Chivers / Laws of Chaos).
+ * - Acumula puntos/niveles de intoxicación (0–10) con ActiveEffect automático (Midi-QOL + AC5e).
+ * - Anula competencia en habilidades/ataques según nivel y aplica Agotamiento en niveles 7 y 9.
+ * - Registra adicciones por droga y recupera niveles en descansos.
+ * - Emite tarjetas de chat interactivas al consumir bebidas alcohólicas o drogas.
+ */
+import { chatCard } from "../chat-card.mjs";
+import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { AD_GEAR, ADDICTION_RISKS, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
+import { actorLevel as resolveActorLevel } from "../brands.mjs";
+import { aeChange } from "./util.mjs";
+
+export const AD_GEAR_BY_ID = Object.freeze(Object.fromEntries(AD_GEAR.map(g => [g.id, g])));
+export const SECONDS_PER_DAY = 86400;
+
+const WITHDRAWAL_PENALTY_DEFAULTS = {
+  negligible: { dex: -1 },
+  low: { dex: -2 },
+  medium: { dex: -2, wis: -2 },
+  high: { dex: -3, wis: -3, con: -1 },
+  extreme: { str: -3, dex: -3, con: -3, int: -3, wis: -3, cha: -3 },
+  vicious: { str: -3, dex: -3, con: -3, int: -3, wis: -3, cha: -3 }
+};
+
+const CHA_SKILLS = new Set(["dec", "itm", "prf", "per"]);
+const INT_WIS_SKILLS = new Set(["arc", "his", "inv", "nat", "rel", "ani", "ins", "med", "prc", "sur"]);
+const PHY_SKILLS = new Set(["ath", "acr", "slt", "ste"]);
+
+export function hasPoisonTrait(actor, traitKey = "dr") {
+  const raw = actor?.system?.traits?.[traitKey]?.value;
+  if (!raw) return false;
+  if (typeof raw.has === "function") return raw.has("poison");
+  if (Array.isArray(raw)) return raw.includes("poison");
+  return false;
+}
+
+export function isFeyOrElf(actor, includeGnome = false) {
+  const typeVal = String(actor?.system?.details?.type?.value ?? "").toLowerCase();
+  const raceVal = String(actor?.system?.details?.race?.name ?? actor?.system?.details?.race ?? "").toLowerCase();
+  const hay = `${typeVal} ${raceVal}`;
+  if (/\b(fey|elf|elven|half-elf|feéric|elfo|semielfo)\b/i.test(hay)) return true;
+  if (includeGnome && /\b(gnome|gnomo)\b/i.test(hay)) return true;
+  return false;
+}
+
+export function intoxicationPenaltiesFor(level) {
+  const lvl = Math.max(0, Math.min(10, Math.floor(Number(level) || 0)));
+  return INTOXICATION_LEVELS.filter(p => p.level <= lvl);
+}
+
+export function addictionRiskSpec(riskKey) {
+  return ADDICTION_RISKS[riskKey] ?? null;
+}
+
+export function intoxicationEffectChanges(level, actor = null) {
+  const lvl = Math.max(0, Math.min(10, Math.floor(Number(level) || 0)));
+  if (lvl <= 0) return [];
+  const changes = [];
+  const actorLevel = Math.max(1, resolveActorLevel(actor));
+
+  if (lvl >= 3) {
+    changes.push(aeChange("system.attributes.movement.walk", "add", "-5"));
+    changes.push(aeChange("flags.midi-qol.disadvantage.ability.check.cha", "override", "1"));
+    changes.push(aeChange("flags.midi-qol.disadvantage.ability.save.cha", "override", "1"));
+    changes.push(aeChange("flags.ac5e.disadvantage.ability.check.cha", "override", "1"));
+    changes.push(aeChange("flags.ac5e.disadvantage.ability.save.cha", "override", "1"));
+  }
+  if (lvl >= 4) {
+    for (const ab of ["int", "wis"]) {
+      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.check.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.save.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.ac5e.disadvantage.ability.check.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.ac5e.disadvantage.ability.save.${ab}`, "override", "1"));
+    }
+  }
+  if (lvl >= 6) {
+    changes.push(aeChange("system.attributes.hp.tempmax", "add", String(-actorLevel)));
+  }
+  if (lvl >= 7) {
+    for (const ab of ["str", "dex", "con"]) {
+      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.check.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.save.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.ac5e.disadvantage.ability.check.${ab}`, "override", "1"));
+      changes.push(aeChange(`flags.ac5e.disadvantage.ability.save.${ab}`, "override", "1"));
+    }
+  }
+  if (lvl >= 8) {
+    changes.push(aeChange("system.attributes.prof", "override", "0"));
+  }
+  return changes;
+}
+
+export function getIntoxicationState(actor) {
+  const raw = actor?.getFlag?.(MODULE_ID, "intoxication") ?? actor?.flags?.[MODULE_ID]?.intoxication ?? {};
+  const points = Math.max(0, Math.min(10, Number(raw.points) || 0));
+  const level = Math.max(0, Math.min(10, Math.floor(points + 1e-6)));
+  const addictions = raw.addictions && typeof raw.addictions === "object" ? { ...raw.addictions } : {};
+  return { points, level, addictions };
+}
+
+export function computeIntoxicationGain(entry, saved = false) {
+  if (!entry) return 0;
+  const gain = Number(entry.intoxLevel) || 0;
+  if (gain <= 0) return 0;
+  // Alcohol grants 0 intoxication on a successful save; drugs still apply their listed intoxication unless immune.
+  if (saved && !entry.addiction) return 0;
+  return gain;
+}
+
+async function syncIntoxicationEffect(actor, level) {
+  if (!actor?.effects) return;
+  const existing = actor.effects.find(e => e.flags?.[MODULE_ID]?.intoxicationEffect);
+  if (level <= 0) {
+    if (existing) await existing.delete();
+    return;
+  }
+  const lang = game?.i18n?.lang === "en" ? "en" : "es";
+  const summary = intoxicationPenaltiesFor(level)
+    .map(p => `${p.level}. ${lang === "en" ? p.en : p.es}`)
+    .join(" | ");
+  const changes = intoxicationEffectChanges(level, actor);
+  const statuses = level >= 10 ? ["unconscious"] : [];
+  const data = {
+    name: loc("Engine.IntoxEffectName", { level }),
+    img: "icons/consumables/potions/potion-flask-corked-orange.webp",
+    description: summary,
+    changes,
+    statuses,
+    disabled: false,
+    flags: { [MODULE_ID]: { intoxicationEffect: true, level } }
+  };
+  if (existing) {
+    await existing.update(data);
+  } else {
+    await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+  }
+}
+
+export async function setIntoxicationLevel(actor, pointsInput) {
+  if (!actor) return null;
+  const current = getIntoxicationState(actor);
+  const prevLevel = current.level;
+  const points = Math.max(0, Math.min(10, Math.round((Number(pointsInput) || 0) * 100) / 100));
+  const level = Math.max(0, Math.min(10, Math.floor(points + 1e-6)));
+  await actor.setFlag?.(MODULE_ID, "intoxication", { ...current, points, level });
+  await syncIntoxicationEffect(actor, level);
+
+  // Automatic Exhaustion milestones at level 7 and level 9
+  const exhGain = (prevLevel < 7 && level >= 7 ? 1 : 0) + (prevLevel < 9 && level >= 9 ? 1 : 0);
+  if (exhGain > 0 && actor.update) {
+    const curExh = Number(actor.system?.attributes?.exhaustion) || 0;
+    const nextExh = Math.min(6, curExh + exhGain);
+    if (nextExh > curExh) await actor.update({ "system.attributes.exhaustion": nextExh });
+  }
+  if (prevLevel < 9 && level >= 9 && globalThis.ChatMessage?.create) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: chatCard({
+        icon: "fa-person-falling",
+        title: `${actor.name} — ${loc("Engine.IntoxEffectName", { level })}`,
+        body: `<p>${esc(loc("Engine.IntoxLevel9Warn"))} [[/save dex 10]]</p>`
+      })
+    });
+  }
+  return { points, level };
+}
+
+export async function adjustIntoxication(actor, delta) {
+  if (!actor) return null;
+  const current = getIntoxicationState(actor);
+  return setIntoxicationLevel(actor, current.points + (Number(delta) || 0));
+}
+
+export async function recoverIntoxication(actor, levels = 1) {
+  return adjustIntoxication(actor, -Math.abs(Number(levels) || 1));
+}
+
+async function removeWithdrawalEffect(actor, drugId) {
+  const existing = actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.withdrawalEffect && e.flags?.[MODULE_ID]?.drugId === drugId);
+  if (existing?.delete) await existing.delete();
+}
+
+export function withdrawalEffectChanges(riskKey) {
+  const map = WITHDRAWAL_PENALTY_DEFAULTS[riskKey] ?? {};
+  return Object.entries(map).map(([ab, val]) => aeChange(`system.abilities.${ab}.value`, "add", String(val)));
+}
+
+export function expiredAddictions(actor, worldTime = game?.time?.worldTime) {
+  if (worldTime == null) return [];
+  const wt = Number(worldTime);
+  if (!Number.isFinite(wt)) return [];
+  const state = getIntoxicationState(actor);
+  return Object.values(state.addictions ?? {}).filter(a => {
+    if (!a?.addicted || !(Number(a.satiationDays) > 0)) return false;
+    const elapsed = wt - Number(a.updatedAt ?? 0);
+    return elapsed >= Number(a.satiationDays) * SECONDS_PER_DAY;
+  });
+}
+
+export async function applyWithdrawalEffect(actor, drugId) {
+  if (!actor || !drugId) return null;
+  const state = getIntoxicationState(actor);
+  const add = state.addictions?.[drugId];
+  const entry = AD_GEAR_BY_ID[drugId];
+  const risk = add?.risk ?? entry?.addiction;
+  const spec = addictionRiskSpec(risk);
+  if (!spec) return null;
+  const isEs = game?.i18n?.lang !== "en";
+  const drugName = entry ? (isEs ? entry.es : entry.en) : drugId;
+  const changes = withdrawalEffectChanges(risk);
+  const data = {
+    name: loc("Engine.IntoxWithdrawalName", { drug: drugName }),
+    img: "icons/magic/unholy/silhouette-robe-evil-power.webp",
+    description: isEs ? spec.esPenalty : spec.enPenalty,
+    changes,
+    disabled: false,
+    flags: { [MODULE_ID]: { withdrawalEffect: true, drugId, risk } }
+  };
+  const existing = actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.withdrawalEffect && e.flags?.[MODULE_ID]?.drugId === drugId);
+  if (existing?.update) {
+    await existing.update(data);
+    return existing;
+  }
+  if (actor?.createEmbeddedDocuments) {
+    const created = await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    return created?.[0] ?? null;
+  }
+  return null;
+}
+
+export async function recordAddictionState(actor, entry, addicted = true) {
+  if (!actor || !entry?.addiction) return null;
+  const spec = addictionRiskSpec(entry.addiction);
+  if (!spec) return null;
+  const state = getIntoxicationState(actor);
+  const addictions = { ...state.addictions };
+  addictions[entry.id] = {
+    id: entry.id,
+    risk: entry.addiction,
+    dc: spec.dc,
+    satiationDays: spec.satiationDays,
+    addicted: Boolean(addicted),
+    updatedAt: game?.time?.worldTime ?? 0,
+    warnedAt: null
+  };
+  await actor.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+  if (addicted) await removeWithdrawalEffect(actor, entry.id);
+  return addictions[entry.id];
+}
+
+export async function clearAddictionState(actor, drugId) {
+  if (!actor || !drugId) return null;
+  const state = getIntoxicationState(actor);
+  const addictions = { ...state.addictions };
+  delete addictions[drugId];
+  await actor.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+  await removeWithdrawalEffect(actor, drugId);
+  return addictions;
+}
+
+export async function checkAddictionWithdrawals(actor, { worldTime = game?.time?.worldTime, notify = true } = {}) {
+  if (!actor || worldTime == null) return [];
+  const due = expiredAddictions(actor, worldTime).filter(a => !(a.warnedAt != null && Number(a.warnedAt) >= Number(a.updatedAt ?? 0)));
+  if (!due.length) return [];
+  const state = getIntoxicationState(actor);
+  const addictions = { ...state.addictions };
+  for (const a of due) {
+    addictions[a.id] = { ...addictions[a.id], warnedAt: Number(worldTime) };
+  }
+  await actor.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+
+  if (notify && globalThis.ChatMessage?.create) {
+    const isEs = game?.i18n?.lang !== "en";
+    for (const a of due) {
+      const entry = AD_GEAR_BY_ID[a.id];
+      const spec = addictionRiskSpec(a.risk ?? entry?.addiction);
+      const drugName = entry ? (isEs ? entry.es : entry.en) : a.id;
+      const penalty = spec ? (isEs ? spec.esPenalty : spec.enPenalty) : "";
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: chatCard({
+          icon: "fa-pills",
+          title: `${actor.name} — ${loc("Engine.IntoxWithdrawalTitle")}`,
+          body: `<p>${esc(loc("Engine.IntoxWithdrawalBody", { days: a.satiationDays, drug: drugName, dc: a.dc, penalty }))} [[/save con ${esc(a.dc)}]]</p>`
+            + `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">`
+            + `<button type="button" data-aa-intox-act="withdrawal" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxWithdrawalBtn"))}</button>`
+            + `<button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
+            + `</div>`
+        })
+      });
+    }
+  }
+  return due;
+}
+
+function buildConsumptionCard(actor, item, entry) {
+  const isEs = game?.i18n?.lang !== "en";
+  const immunePoison = hasPoisonTrait(actor, "di");
+  const resistPoison = hasPoisonTrait(actor, "dr");
+  const feyImmune = (entry.id === "fey-wine" && isFeyOrElf(actor, true)) || (entry.id === "cannabis" && isFeyOrElf(actor, false));
+  const abl = String(entry.saveAbility || "con").toUpperCase();
+  const dc = Number(entry.dc) || 10;
+  const lines = [];
+
+  if (feyImmune) {
+    lines.push(`<p>${esc(loc("Engine.IntoxFeyImmune"))}</p>`);
+  } else if (immunePoison && !entry.addiction) {
+    lines.push(`<p>${esc(loc("Engine.IntoxImmune"))}</p>`);
+  } else {
+    const saveNote = resistPoison
+      ? loc("Engine.IntoxSaveResist", { abl, dc })
+      : loc("Engine.IntoxSave", { abl, dc });
+    lines.push(`<p>${esc(saveNote)} [[/save ${esc(entry.saveAbility || "con")} ${esc(dc)}]]</p>`);
+  }
+
+  if (!feyImmune && entry.intoxLevel > 0) {
+    lines.push(`<p>${esc(loc("Engine.IntoxGain", { gain: entry.intoxLevel }))}</p>`);
+  }
+  if (!feyImmune && entry.addiction) {
+    const spec = addictionRiskSpec(entry.addiction);
+    const riskLabel = loc(`Engine.AddictionRisk.${entry.addiction}`);
+    const pen = isEs ? spec.esPenalty : spec.enPenalty;
+    lines.push(`<p>${esc(loc("Engine.IntoxAddiction", { risk: riskLabel, dc: spec.dc, days: spec.satiationDays, penalty: pen }))} [[/save con ${esc(spec.dc)}]]</p>`);
+  }
+
+  const intoxBtns = !feyImmune && (!immunePoison || entry.addiction) && entry.intoxLevel > 0
+    ? `<button type="button" data-aa-intox-act="add" data-actor-uuid="${esc(actor.uuid)}" data-delta="${esc(entry.intoxLevel)}" style="flex:1;padding:3px 6px;font-size:12px">+${esc(entry.intoxLevel)} ${esc(loc("Engine.IntoxLevelShort"))}</button>
+       <button type="button" data-aa-intox-act="recover" data-actor-uuid="${esc(actor.uuid)}" data-delta="1" style="flex:1;padding:3px 6px;font-size:12px">-1 ${esc(loc("Engine.IntoxLevelShort"))}</button>`
+    : "";
+  const addictBtns = !feyImmune && entry.addiction
+    ? `<button type="button" data-aa-intox-act="addict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(entry.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxAddictBtn"))}</button>
+       <button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(entry.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
+    : "";
+  const actions = (intoxBtns || addictBtns)
+    ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intoxBtns}${addictBtns}</div>`
+    : "";
+
+  return chatCard({
+    icon: "fa-wine-glass",
+    title: `${item.name} — ${actor.name}`,
+    body: `${lines.join("")}${actions}`
+  });
+}
+
+function bindCardButtons(html) {
+  const root = html?.[0] ?? html;
+  if (!root?.querySelectorAll) return;
+  for (const btn of root.querySelectorAll("[data-aa-intox-act]")) {
+    if (btn.dataset.aaBound) continue;
+    btn.dataset.aaBound = "1";
+    btn.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      const act = btn.dataset.aaIntoxAct;
+      const uuid = btn.dataset.actorUuid;
+      const delta = Number(btn.dataset.delta) || 1;
+      const actor = uuid ? await fromUuid(uuid).catch(() => null) : null;
+      if (!actor) return;
+      const drugId = btn.dataset.drugId;
+      if (act === "addict" && drugId && AD_GEAR_BY_ID[drugId]) {
+        const entry = AD_GEAR_BY_ID[drugId];
+        await recordAddictionState(actor, entry, true);
+        const drugName = game?.i18n?.lang === "en" ? entry.en : entry.es;
+        ui.notifications?.info?.(loc("Engine.IntoxAddictedToast", { name: actor.name, drug: drugName }));
+        return;
+      }
+      if (act === "clearAddict" && drugId) {
+        await clearAddictionState(actor, drugId);
+        const entry = AD_GEAR_BY_ID[drugId];
+        const drugName = entry ? (game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
+        ui.notifications?.info?.(loc("Engine.IntoxClearedAddictToast", { name: actor.name, drug: drugName }));
+        return;
+      }
+      if (act === "withdrawal" && drugId) {
+        await applyWithdrawalEffect(actor, drugId);
+        const entry = AD_GEAR_BY_ID[drugId];
+        const drugName = entry ? (game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
+        ui.notifications?.warn?.(loc("Engine.IntoxWithdrawalApplied", { name: actor.name, drug: drugName }));
+        return;
+      }
+      const next = act === "recover"
+        ? await recoverIntoxication(actor, delta)
+        : await adjustIntoxication(actor, delta);
+      if (next) {
+        ui.notifications?.info?.(loc("Engine.IntoxUpdated", { name: actor.name, level: next.level }));
+      }
+    });
+  }
+}
+
+export function registerIntoxication() {
+  Hooks.on("dnd5e.postUseActivity", async (activity) => {
+    try {
+      const item = activity?.item;
+      const actor = item?.actor;
+      if (!item || !actor) return;
+      const id = item.flags?.[MODULE_ID]?.id;
+      const entry = AD_GEAR_BY_ID[id];
+      if (!entry) return;
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: buildConsumptionCard(actor, item, entry)
+      });
+    } catch (err) {
+      console.error(`${MODULE_ID} | intoxication postUseActivity`, err);
+    }
+  });
+
+  Hooks.on("dnd5e.preRollSkillV2", (config) => {
+    try {
+      const actor = config?.subject;
+      const skill = config?.skill;
+      if (!actor || !skill) return;
+      const { level } = getIntoxicationState(actor);
+      if (level <= 0) return;
+      const loseProf = (level >= 1 && CHA_SKILLS.has(skill))
+        || (level >= 2 && INT_WIS_SKILLS.has(skill))
+        || (level >= 5 && PHY_SKILLS.has(skill))
+        || level >= 8;
+      if (loseProf && config.rolls?.[0]?.options) {
+        config.rolls[0].options.proficiency = 0;
+      }
+      if (loseProf && config.rolls?.[0]?.data) {
+        config.rolls[0].data.prof = 0;
+      }
+    } catch {}
+  });
+
+  Hooks.on("dnd5e.restCompleted", async (actor, result) => {
+    try {
+      if (!actor) return;
+      const state = getIntoxicationState(actor);
+      if (state.points > 0) {
+        if (result?.longRest) {
+          await setIntoxicationLevel(actor, 0);
+        } else {
+          await recoverIntoxication(actor, 1);
+        }
+      }
+      if (result?.longRest) await checkAddictionWithdrawals(actor);
+      const activeAdd = Object.values(state.addictions ?? {}).filter(a => a?.addicted);
+      if (result?.longRest && activeAdd.length && globalThis.ChatMessage?.create) {
+        const list = activeAdd.map(a => {
+          const e = AD_GEAR_BY_ID[a.id];
+          const nm = e ? (game?.i18n?.lang === "en" ? e.en : e.es) : a.id;
+          return `${nm} ([[/save con ${a.dc}]], ${a.satiationDays}d)`;
+        }).join(", ");
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor }),
+          content: chatCard({
+            icon: "fa-pills",
+            title: `${actor.name} — ${loc("Engine.IntoxAddictRestTitle")}`,
+            body: `<p>${loc("Engine.IntoxAddictRestBody", { list })}</p>`
+          })
+        });
+      }
+    } catch (err) {
+      console.error(`${MODULE_ID} | intoxication restCompleted`, err);
+    }
+  });
+
+  Hooks.on("updateWorldTime", async (worldTime) => {
+    try {
+      const isActiveGM = game.users?.activeGM ? game.users.activeGM.isSelf : game.user?.isGM;
+      if (!isActiveGM) return;
+      for (const actor of game.actors ?? []) {
+        if (actor?.flags?.[MODULE_ID]?.intoxication?.addictions) {
+          await checkAddictionWithdrawals(actor, { worldTime });
+        }
+      }
+    } catch (err) {
+      console.error(`${MODULE_ID} | intoxication updateWorldTime`, err);
+    }
+  });
+
+  Hooks.on("renderChatMessageHTML", (_msg, html) => bindCardButtons(html));
+  Hooks.on("renderChatMessage", (_msg, html) => bindCardButtons(html));
+}

@@ -1,0 +1,290 @@
+/**
+ * Tarjetas y botones: motivos y avisos en la tirada, tirada enfrentada de Desarmar y Arrastrar, Luminosa y el aviso
+ * de lluvia fuerte de Expedición por Chult para las armas de pólvora.
+ */
+import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { getSetting, setSetting } from "../settings.mjs";
+import { asGM, isAuthority, register } from "../socket.mjs";
+import { hasProp } from "../registry.mjs";
+import { tokenOf } from "./util.mjs";
+import { actorFromUuid } from "./onhit.mjs";
+import { chatCard, closeCard } from "../chat-card.mjs";
+import { itemFromUuid, repair } from "./guns.mjs";
+import { setWet } from "./attack.mjs";
+import { openForge } from "../apps/forge-app.mjs";
+import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
+
+const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
+const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
+const grippedOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaGripped")) ?? [];
+const basketHiltOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaBasketHilt")) ?? [];
+
+/* ---------------- motivos y avisos ---------------- */
+
+/** Motivos de ventaja/desventaja y avisos guardados en las tiradas del mensaje. */
+export function notesHTML(message) {
+  const lines = [];
+  for (const r of message?.rolls ?? []) for (const k of ["aaReasons", "aaNotes"]) for (const t of r?.options?.[k] ?? []) if (!lines.includes(t)) lines.push(t);
+  return lines.length ? `<div class="aa-notes">${lines.map(t => `<p class="supplement"><i class="fa-solid fa-circle-info" inert></i> ${esc(t)}</p>`).join("")}</div>` : "";
+}
+
+/* ---------------- tirada enfrentada ---------------- */
+
+const contestFace = (f, attacker, target) => ({ img: f.img || undefined, icon: CONTEST_ICON[f.type], title: loc(`Contest.Title.${f.type}`),
+  subtitle: `${attacker?.name ?? "—"} → ${target?.name ?? "—"}` });
+
+/** Tarjeta de Desarmar, Arrastrar o Acorralar (con la imagen del arma, si se sabe). Acorralar: sin ventaja por tamaño. */
+export async function contestCard(type, attacker, target, total, item = null) {
+  const ds = SIZES.indexOf(target.system?.traits?.size ?? "med") - SIZES.indexOf(attacker.system?.traits?.size ?? "med");
+  const mode = type === "corral" ? null : ds > 0 ? "adv" : ds < 0 ? "dis" : null;
+  const gripped = type === "disarm" ? grippedOf(target) : [];
+  const basket = type === "disarm" ? basketHiltOf(target) : [];
+  const effMode = basket.length && !mode ? "adv" : mode;
+  const body = `<p>${esc(loc(`Contest.${type}`, { attacker: attacker.name, target: target.name, total }))}</p>`
+    + (effMode ? `<p class="aa-muted">${esc(loc(effMode === "adv" ? "Contest.Bigger" : "Contest.Smaller"))}</p>` : "")
+    + (type === "disarm" ? `<p class="aa-muted">${esc(loc("Contest.TwoHands"))}</p>` : "")
+    + (gripped.length ? `<p class="aa-muted">${esc(loc("Contest.Gripped", { target: target.name, names: gripped.map(i => i.name).join(", ") }))}</p>` : "")
+    + (basket.length ? `<p class="aa-muted">${esc(loc("Contest.BasketHilt", { target: target.name, names: basket.map(i => i.name).join(", ") }))}</p>` : "");
+  const buttons = [{ action: "aa-contest", icon: "fa-solid fa-dumbbell", label: loc("Contest.Ath"), data: { skill: "ath" } },
+    { action: "aa-contest", icon: "fa-solid fa-person-falling", label: loc("Contest.Acr"), data: { skill: "acr" } }];
+  const img = item?.img ?? null;
+  return ChatMessage.create({ content: chatCard({ ...contestFace({ type, img }, attacker, target), body, buttons }),
+    speaker: ChatMessage.getSpeaker?.({ actor: attacker }) ?? { alias: attacker.name },
+    flags: { [MODULE_ID]: { kind: "contest", type, total, attacker: attacker.uuid, target: target.uuid, mode: effMode, img } } });
+}
+
+/** El objetivo tira su prueba (Atletismo o Acrobacias) y se resuelve la tarjeta. */
+export async function resolveContest(messageId, skill) {
+  const msg = game.messages.get(messageId), f = msg?.flags?.[MODULE_ID];
+  if (!f || f.kind !== "contest" || f.result) return null;
+  const target = actorFromUuid(f.target);
+  if (!target?.isOwner && !game.user.isGM) throw new Error(loc("Errors.notOwner"));
+  const [roll] = await target.rollSkill({ skill, advantage: f.mode === "adv", disadvantage: f.mode === "dis" }, { configure: false });
+  return asGM("contestResult", { messageId, total: roll?.total ?? 0, skill });
+}
+
+async function contestResultImpl({ messageId, total, skill }) {
+  const msg = game.messages.get(messageId), f = msg?.flags?.[MODULE_ID];
+  if (!f || f.result) return null;
+  const attacker = actorFromUuid(f.attacker), target = actorFromUuid(f.target);
+  const win = f.total > total;
+  const text = loc(win ? `Contest.Win.${f.type}` : "Contest.Lose", { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total, skill: loc(`Contest.${skill === "ath" ? "Ath" : "Acr"}`) });
+  const body = `<p>${esc(loc(`Contest.${f.type}`, { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total: f.total }))}</p><p class="aa-result ${win ? "aa-good" : "aa-bad"}"><strong>${esc(text)}</strong></p>`;
+  await msg.update({ content: chatCard({ ...contestFace(f, attacker, target), body }), [`flags.${MODULE_ID}.result`]: { total, win } });
+  return win;
+}
+
+/* ---------------- Luminosa ---------------- */
+
+/** Enciende o apaga la luz del arma en el token de quien la lleva (guarda la que tenía). */
+export async function toggleGlow(item) {
+  const token = tokenOf(item?.actor);
+  const doc = token?.document ?? token;
+  if (!doc) throw new Error(loc("Errors.noToken"));
+  const saved = item.getFlag(MODULE_ID, "glow");
+  if (saved) {
+    await doc.update({ light: { bright: saved.bright ?? 0, dim: saved.dim ?? 0 } });
+    await item.setFlag(MODULE_ID, "glow", null);
+    return false;
+  }
+  await item.setFlag(MODULE_ID, "glow", { bright: doc.light?.bright ?? 0, dim: doc.light?.dim ?? 0 });
+  await doc.update({ light: { bright: 30, dim: 60 } });
+  return true;
+}
+
+/* ---------------- lluvia y pólvora ---------------- */
+
+const playerOwned = (a) => a.hasPlayerOwner ?? Object.entries(a.ownership ?? {}).some(([id, lvl]) => lvl >= 3 && game.users.get(id) && !game.users.get(id).isGM);
+
+/** Expedición por Chult cambió su estado: con lluvia fuerte o tormenta, aviso al DJ (una vez por día). */
+export async function onExpeditionState(state) {
+  if (!isAuthority() || !state) return null;
+  const sky = state.weather?.sky;
+  if (!["heavy", "storm"].includes(sky)) return null;
+  const day = state.day ?? state.startDay ?? null;
+  if (getSetting("rainDay") === `${day}:${sky}` || (getSetting("rainDay") ?? "").startsWith(`${day}:`)) return null;
+  const guns = game.actors.filter(a => a.type === "character" && playerOwned(a))
+    .flatMap(a => a.items.filter(i => i.type === "weapon" && hasProp(i, "aaBlackpowder")).map(i => ({ uuid: i.uuid, actor: a.id, id: i.id, label: `${i.name} (${a.name})` })));
+  await setSetting("rainDay", `${day}:${sky}`);
+  if (!guns.length) return null;
+  const body = `<p>${esc(loc("Rain.Body"))}</p><ul>${guns.map(g => `<li>${esc(g.label)}</li>`).join("")}</ul>`;
+  const buttons = [{ action: "aa-rain-wet", icon: "fa-solid fa-droplet", label: loc("Rain.Wet") }];
+  return ChatMessage.create({ content: chatCard({ icon: "fa-solid fa-cloud-showers-heavy", title: loc("Rain.Title"), subtitle: loc(`Rain.Sky.${sky}`), body, buttons }),
+    whisper: game.users.filter(u => u.isGM).map(u => u.id), flags: { [MODULE_ID]: { kind: "rain", guns } } });
+}
+
+/** Moja todas las armas de pólvora de la tarjeta de lluvia. */
+export async function wetAll(messageId) {
+  const msg = game.messages.get(messageId), f = msg?.flags?.[MODULE_ID];
+  if (!f?.guns || !game.user.isGM) return 0;
+  let n = 0;
+  for (const g of f.guns) { const it = game.actors.get(g.actor)?.items?.get(g.id); if (it) { await setWet(it, true); n++; } }
+  await msg.update({ content: closeCard(msg.content, loc("Rain.Done", { n })) });
+  return n;
+}
+
+/* ---------------- enganches ---------------- */
+
+function onRender(message, html) {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root?.querySelector) return;
+  const extra = notesHTML(message);
+  if (extra && !root.querySelector(".aa-notes")) (root.querySelector(".message-content") ?? root).insertAdjacentHTML("beforeend", extra);
+  for (const b of root.querySelectorAll("[data-aa-action]")) {
+    b.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      try { await onCardAction(message, b.dataset.aaAction, { ...b.dataset }); } catch (err) { ui.notifications.error(err.message); }
+    });
+  }
+}
+
+/** Lo que hace cada botón de las tarjetas del módulo. */
+export async function onCardAction(message, action, data = {}) {
+  if (action === "aa-open-merchant") return openForge(null, data.merchantId);
+  if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);
+  if (action === "aa-contest") return resolveContest(message.id, data.skill);
+  if (action === "aa-rain-wet") return wetAll(message.id);
+  if (action === "aa-repair") {
+    const item = itemFromUuid(data.item);
+    if (!item?.isOwner) throw new Error(loc("Guns.NotYours"));
+    return repair(item.actor, item);
+  }
+  if (action === "aa-berserk-save") {
+    const actor = actorFromUuid(data.actor);
+    if (!actor?.isOwner && !game.user.isGM) throw new Error(loc("Errors.notOwner"));
+    const [roll] = await actor.rollSavingThrow({ ability: "wis", target: 15 }, { configure: false });
+    const total = roll?.total ?? 0;
+    const pass = total >= 15;
+    await asGM("closeNyborCard", { messageId: message.id, text: loc(pass ? "Engine.NyborBerserkPass" : "Engine.NyborBerserkFail", { name: actor.name, total }) });
+    return pass;
+  }
+  if (action === "aa-mh-oil-save") {
+    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    const dc = Number(data.dc) || 10;
+    const ability = data.ability || "con";
+    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) ? total >= dc : false;
+    if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
+    const effectText = loc(`Engine.MHOilEffect.${data.baseKey}.t${Number(data.tier) || 1}`);
+    const text = passed
+      ? loc("Engine.MHOilSavePass", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc })
+      : loc("Engine.MHOilSaveFail", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc, effect: effectText });
+    if (message?.id && game?.messages?.get?.(message.id)) {
+      await asGM("closeNyborCard", { messageId: message.id, text });
+    } else if (message?.update) {
+      await message.update({ content: closeCard(message.content, text) });
+    }
+    ui.notifications?.info?.(text);
+    return passed;
+  }
+  if (action === "aa-ll-save") {
+    const tgt = await fromUuid(data.target);
+    if (!tgt) return;
+    const dc = Number(data.dc) || 10;
+    const ability = data.ability || "con";
+    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) ? total >= dc : false;
+    if (data.kind === "walloping") {
+      if (!passed) await tgt.toggleStatusEffect?.("prone", { active: true });
+      ui.notifications?.info?.(loc(passed ? "Engine.LLSavePass" : "Engine.LLSaveFailWalloping", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc }));
+    } else if (data.kind === "slaying") {
+      const r = await new Roll("2d8").evaluate();
+      const dmg = passed ? Math.floor(r.total / 2) : r.total;
+      await tgt.applyDamage?.([{ value: dmg, type: data.dmgType || "piercing" }]);
+      ui.notifications?.info?.(loc("Engine.LLSaveSlayingResult", { target: tgt.name, dmg, total: Number.isFinite(total) ? total : "—", dc }));
+    }
+    return;
+  }
+  if (action === "aa-explosive") {
+    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    const dc = Number(data.dc) || 10;
+    const rolls = await tgt.rollSavingThrow?.({ ability: "dex", targetValue: dc, target: dc }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) ? total >= dc : false;
+    let text = loc("Engine.ExplosivePass", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc });
+    if (!passed) {
+      const r = await new Roll("1d8").evaluate();
+      const dmg = Number(r.total) || 0;
+      await tgt.applyDamage?.([{ value: dmg, type: "fire" }]);
+      text = loc("Engine.ExplosiveFail", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc, dmg });
+    }
+    if (message?.id && game?.messages?.get?.(message.id)) await asGM("closeNyborCard", { messageId: message.id, text });
+    else if (message?.update) await message.update({ content: closeCard(message.content, text) });
+    ui.notifications?.info?.(text);
+    return passed;
+  }
+  if (action === "aa-rune-death") {
+    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    if (tgt && (tgt.isOwner || game.user?.isGM)) {
+      await tgt.update?.({ "system.attributes.hp.value": 1 });
+    }
+    const text = loc("Engine.RuneDeathRaised", { target: tgt?.name ?? "—", name: data.attacker || "—" });
+    if (message?.id && game?.messages?.get?.(message.id)) await asGM("closeNyborCard", { messageId: message.id, text });
+    else if (message?.update) await message.update({ content: closeCard(message.content, text) });
+    return true;
+  }
+  if (action === "aa-rune-serpent") {
+    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    const item = data.item && typeof fromUuid === "function" ? await fromUuid(data.item) : null;
+    const act = item?.system?.activities?.get?.("aaRuneAct0000000") ?? item?.system?.activities?.aaRuneAct0000000;
+    if (act && item?.update) {
+      await item.update({ "system.activities.aaRuneAct0000000.uses.spent": (Number(act.uses?.spent) || 0) + 1 }).catch(() => {});
+    }
+    const rolls = await tgt.rollSavingThrow?.({ ability: "con", targetValue: 15, target: 15 }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) ? total >= 15 : false;
+    if (!passed) await tgt.toggleStatusEffect?.("poisoned", { active: true });
+    const text = loc(passed ? "Engine.RuneSerpentPass" : "Engine.RuneSerpentFail", { target: tgt.name, total: Number.isFinite(total) ? total : "—" });
+    if (message?.id && game?.messages?.get?.(message.id)) await asGM("closeNyborCard", { messageId: message.id, text });
+    else if (message?.update) await message.update({ content: closeCard(message.content, text) });
+    ui.notifications?.info?.(text);
+    return passed;
+  }
+  if (action === "aa-rune-magebane") {
+    const item = data.item && typeof fromUuid === "function" ? await fromUuid(data.item) : null;
+    const act = item?.system?.activities?.get?.("aaRuneAct0000000") ?? item?.system?.activities?.aaRuneAct0000000;
+    if (act && item?.update) {
+      const nextSpent = Math.min(Number(act.uses?.max) || 3, (Number(act.uses?.spent) || 0) + 1);
+      await item.update({ "system.activities.aaRuneAct0000000.uses.spent": nextSpent }).catch(() => {});
+    }
+    const r = await new Roll("1d20").evaluate();
+    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    const text = loc("Engine.RuneMagebaneDone", { name: data.attacker || "—", target: tgt?.name ?? "—", roll: r.total });
+    if (message?.id && game?.messages?.get?.(message.id)) await asGM("closeNyborCard", { messageId: message.id, text });
+    else if (message?.update) await message.update({ content: closeCard(message.content, text) });
+    return true;
+  }
+  if (action === "aa-troll-regen") {
+    const actor = actorFromUuid(data.actor);
+    if (!actor?.isOwner && !game.user.isGM) throw new Error(loc("Errors.notOwner"));
+    const cur = Number(actor.system?.attributes?.hp?.temp) || 0;
+    const next = Math.max(cur, 5);
+    await actor.update({ "system.attributes.hp.temp": next });
+    await asGM("closeNyborCard", { messageId: message.id, text: loc("Engine.NyborTrollDone", { name: actor.name, temp: next }) });
+    return next;
+  }
+}
+
+export function registerCards() {
+  register("contestResult", contestResultImpl);
+  register("claimLoot", claimLootImpl);
+  register("closeNyborCard", async ({ messageId, text }) => {
+    const msg = game.messages.get(messageId);
+    if (msg) await msg.update({ content: closeCard(msg.content, text) });
+  });
+  Hooks.on("renderChatMessageHTML", onRender);
+  Hooks.on("dnd5e.postUseActivity", (activity) => {
+    if (activity?.id === "aaGlow0000000000") toggleGlow(activity.item).catch(err => ui.notifications.warn(err.message));
+  });
+  Hooks.on("expedicion-chult.state", () => {
+    try { onExpeditionState(game.settings.get("expedicion-chult", "state")); } catch { /* sin Expedición */ }
+  });
+}

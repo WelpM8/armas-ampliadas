@@ -1,0 +1,43 @@
+/** Ajustes del mundo. */
+import { MODULE_ID } from "./constants.mjs";
+
+export function registerSettings() {
+  const reg = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "world", config: true, ...cfg });
+  reg("smallHeavy", { name: "AA.Settings.smallHeavy.Name", hint: "AA.Settings.smallHeavy.Hint", type: Boolean, default: true });
+  reg("rainDay", { config: false, type: String, default: "" });
+  reg("migrated", { config: false, type: String, default: "" });
+  reg("merchants", { config: false, type: Array, default: [] });
+  const client = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "client", config: true, ...cfg, onChange: () => globalThis.ArmasAmpliadas?.renderHud?.() });
+  client("showHud", { name: "AA.Settings.showHud.Name", hint: "AA.Settings.showHud.Hint", type: Boolean, default: true });
+  client("hudMode", {
+    name: "AA.Settings.hudMode.Name",
+    hint: "AA.Settings.hudMode.Hint",
+    type: String,
+    choices: {
+      auto: "AA.Settings.hudMode.auto",
+      compact: "AA.Settings.hudMode.compact",
+      full: "AA.Settings.hudMode.full"
+    },
+    default: "auto"
+  });
+  client("hudCollapsed", { config: false, type: Boolean, default: false });
+  client("hudPos", { config: false, type: Object, default: null });
+  reg("exoticProficiency", { name: "AA.Settings.exoticProficiency.Name", hint: "AA.Settings.exoticProficiency.Hint", type: String,
+    choices: { own: "AA.Settings.exoticProficiency.own", martial: "AA.Settings.exoticProficiency.martial" }, default: "own", requiresReload: true });
+  reg("firearmsCommon", { name: "AA.Settings.firearmsCommon.Name", hint: "AA.Settings.firearmsCommon.Hint", type: Boolean, default: false });
+  reg("firearmRules", {
+    name: "AA.Settings.firearmRules.Name",
+    hint: "AA.Settings.firearmRules.Hint",
+    type: String,
+    choices: {
+      unified: "AA.Settings.firearmRules.unified",
+      lockedLoadedOnly: "AA.Settings.firearmRules.lockedLoadedOnly",
+      classic: "AA.Settings.firearmRules.classic"
+    },
+    default: "unified",
+    onChange: () => globalThis.ArmasAmpliadas?.renderHud?.()
+  });
+}
+
+export const getSetting = (key) => game.settings.get(MODULE_ID, key);
+export const setSetting = (key, value) => game.settings.set(MODULE_ID, key, value);

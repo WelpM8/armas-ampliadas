@@ -1,0 +1,722 @@
+/**
+ * Creador de Forjas y Mercaderes: perfiles por asentamiento y especialidad.
+ * Filtra mejoras, encantamientos, arcanos, runas, materiales y suministros según el nivel del lugar,
+ * gestiona el inventario diario (stock + reroll), compra/carrito y recompra de equipo de jugadores.
+ */
+import { chatCard } from "./chat-card.mjs";
+import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { buildGear, buildItem } from "./build.mjs";
+import { damageTypeLabel, propIcon, propName, propTooltip, propValueText } from "./badges.mjs";
+import { CATALOG } from "./data/catalog.mjs";
+import { GEAR } from "./data/gear.mjs";
+import { ITEM_ICONS } from "./data/icons.mjs";
+import { addGold, payGold, purseCp } from "./money.mjs";
+import { getSetting, setSetting } from "./settings.mjs";
+import { asGM, emit, register } from "./socket.mjs";
+
+export const RARITY_ORDER = ["common", "uncommon", "rare", "veryRare", "legendary"];
+const rarityIdx = (r) => {
+  if (r === "artifact") return RARITY_ORDER.length;
+  const i = RARITY_ORDER.indexOf(r || "common");
+  return i >= 0 ? i : 0;
+};
+
+export const SETTLEMENT_TIERS = {
+  hamlet: {
+    key: "hamlet",
+    maxMartialRank: 0,
+    paths: [],
+    crafts: ["weaponsmith", "armourer", "leatherworker", "bowyer", "alchemist"],
+    maxRarity: "common",
+    allowEnchantE: false,
+    maxArcaneRank: 0,
+    allowArcaneMajor: false,
+    maxRuneRarity: "common",
+    materials: ["silvered", "coldIron", "bronzewood", "bloodGlass", "crysteel"],
+    stockSize: 6
+  },
+  village: {
+    key: "village",
+    maxMartialRank: 1,
+    paths: ["aaPathBrutal", "aaPathSwift"],
+    crafts: ["weaponsmith", "armourer", "leatherworker", "bowyer", "alchemist"],
+    maxRarity: "uncommon",
+    allowEnchantE: false,
+    maxArcaneRank: 1,
+    allowArcaneMajor: false,
+    maxRuneRarity: "uncommon",
+    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar"],
+    stockSize: 10
+  },
+  town: {
+    key: "town",
+    maxMartialRank: 2,
+    paths: ["aaPathArcane", "aaPathBrutal", "aaPathSwift"],
+    crafts: ["weaponsmith", "armourer", "leatherworker", "masterArmourer", "bowyer", "arcanist", "alchemist"],
+    maxRarity: "rare",
+    allowEnchantE: true,
+    maxArcaneRank: 2,
+    allowArcaneMajor: false,
+    maxRuneRarity: "rare",
+    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik"],
+    stockSize: 14
+  },
+  city: {
+    key: "city",
+    maxMartialRank: 3,
+    paths: ["aaPathArcane", "aaPathBrutal", "aaPathSwift"],
+    crafts: ["weaponsmith", "armourer", "leatherworker", "masterArmourer", "bowyer", "arcanist", "alchemist"],
+    maxRarity: "veryRare",
+    allowEnchantE: true,
+    maxArcaneRank: 3,
+    allowArcaneMajor: true,
+    maxRuneRarity: "veryRare",
+    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode"],
+    stockSize: 18
+  },
+  metropolis: {
+    key: "metropolis",
+    maxMartialRank: 3,
+    paths: ["aaPathArcane", "aaPathBrutal", "aaPathSwift"],
+    crafts: ["weaponsmith", "armourer", "leatherworker", "masterArmourer", "bowyer", "arcanist", "alchemist"],
+    maxRarity: "legendary",
+    allowEnchantE: true,
+    maxArcaneRank: 3,
+    allowArcaneMajor: true,
+    maxRuneRarity: "legendary",
+    materials: ["silvered", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "temperedSarishan", "azurite", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "githsilver", "hizagkuur", "thinaun"],
+    stockSize: 24
+  }
+};
+
+export const MERCHANT_SPECIALTIES = {
+  all: { key: "all", tabs: ["upgrades", "enchant", "arcane", "nybor", "runestones", "materials", "rounds", "shop"] },
+  smith: { key: "smith", tabs: ["upgrades", "materials", "rounds", "shop"] },
+  arcanist: { key: "arcanist", tabs: ["upgrades", "enchant", "arcane", "nybor", "runestones", "shop"] },
+  alchemist: { key: "alchemist", tabs: ["rounds", "shop"] },
+  jeweler: { key: "jeweler", tabs: ["shop"] },
+  tavern: { key: "tavern", tabs: ["shop"] },
+  gunsmith: { key: "gunsmith", tabs: ["upgrades", "materials", "rounds", "shop"] },
+  monsterHunter: { key: "monsterHunter", tabs: ["upgrades", "materials", "rounds", "shop"] },
+  blackMarket: { key: "blackMarket", tabs: ["upgrades", "enchant", "nybor", "runestones", "materials", "rounds", "shop"] }
+};
+
+export function tierOf(merchant) {
+  return SETTLEMENT_TIERS[merchant?.settlement] ?? SETTLEMENT_TIERS.town;
+}
+
+export function getMerchants() {
+  try {
+    const raw = getSetting("merchants");
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveMerchants(list) {
+  return setSetting("merchants", Array.isArray(list) ? list : []);
+}
+
+export function getMerchantById(id) {
+  if (!id) return null;
+  return getMerchants().find(m => m.id === id) ?? null;
+}
+
+function normalizeDailyStock(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const r of raw) {
+    if (!r?.id || seen.has(r.id)) continue;
+    seen.add(r.id);
+    out.push({ id: String(r.id), qty: Math.max(0, Math.floor(Number(r.qty) || 0)) });
+  }
+  return out;
+}
+
+export function normalizeMerchant(data = {}) {
+  const settlement = SETTLEMENT_TIERS[data.settlement] ? data.settlement : "town";
+  const specialty = MERCHANT_SPECIALTIES[data.specialty] ? data.specialty : "all";
+  const mult = Number(data.priceMult);
+  const sMult = Number(data.sellMult);
+  return {
+    id: data.id || foundry.utils?.randomID?.() || `m${Date.now().toString(36)}`,
+    name: String(data.name || loc("Merchant.DefaultName")).trim(),
+    settlement,
+    specialty,
+    priceMult: Number.isFinite(mult) && mult > 0 ? Math.round(mult * 100) / 100 : 1,
+    sellMult: Number.isFinite(sMult) && sMult >= 0 && sMult <= 1 ? Math.round(sMult * 100) / 100 : 0.5,
+    allowCraft: data.allowCraft !== false,
+    allowBuy: data.allowBuy !== false,
+    notes: String(data.notes || "").trim(),
+    actorUuid: data.actorUuid ? String(data.actorUuid) : "",
+    dailyStock: normalizeDailyStock(data.dailyStock),
+    stockUpdatedAt: Number(data.stockUpdatedAt) || 0
+  };
+}
+
+function stockQtyFor(entry) {
+  const r = rarityIdx(entry.rarity);
+  if (entry.cat === "ammo") return (1 + Math.floor(Math.random() * 4)) * 5;
+  if (entry.cat === "weapons" || entry.cat === "armor") return r >= 2 ? 1 : (1 + Math.floor(Math.random() * 2));
+  return r >= 2 ? (1 + Math.floor(Math.random() * 2)) : (1 + Math.floor(Math.random() * 4));
+}
+
+function pickRandom(arr, n) {
+  const pool = [...arr];
+  const out = [];
+  while (pool.length && out.length < n) {
+    const i = Math.floor(Math.random() * pool.length);
+    out.push(pool.splice(i, 1)[0]);
+  }
+  return out;
+}
+
+export function rollDailyStock(merchant) {
+  const m = normalizeMerchant(merchant);
+  const catalog = merchantShopItems(m, "all");
+  const size = tierOf(m).stockSize ?? 14;
+  if (!catalog.length) return { dailyStock: [], stockUpdatedAt: Date.now() };
+  const byCat = {};
+  for (const item of catalog) (byCat[item.cat] ??= []).push(item);
+  const cats = Object.keys(byCat);
+  const perCat = Math.max(1, Math.floor(size / Math.max(1, cats.length)));
+  const picked = [];
+  const used = new Set();
+  for (const c of cats) {
+    for (const item of pickRandom(byCat[c], perCat)) {
+      if (!used.has(item.id)) { used.add(item.id); picked.push(item); }
+    }
+  }
+  if (picked.length < size) {
+    const rest = catalog.filter(x => !used.has(x.id));
+    for (const item of pickRandom(rest, size - picked.length)) picked.push(item);
+  }
+  return {
+    dailyStock: picked.slice(0, size).map(x => ({ id: x.id, qty: stockQtyFor(x) })),
+    stockUpdatedAt: Date.now()
+  };
+}
+
+export async function upsertMerchant(data) {
+  let m = normalizeMerchant(data);
+  if (m.allowBuy && !m.dailyStock.length) {
+    m = { ...m, ...rollDailyStock(m) };
+  }
+  const list = [...getMerchants()];
+  const idx = list.findIndex(x => x.id === m.id);
+  if (idx >= 0) list[idx] = m;
+  else list.push(m);
+  await saveMerchants(list);
+  return m;
+}
+
+export async function rerollMerchantStock(merchantOrId) {
+  const m = typeof merchantOrId === "string" ? getMerchantById(merchantOrId) : normalizeMerchant(merchantOrId);
+  if (!m) return null;
+  const updated = await upsertMerchant({ ...m, ...rollDailyStock(m) });
+  try { emit("merchantUpdated", { merchantId: updated.id }, "all"); } catch { /* noop */ }
+  return updated;
+}
+
+export async function deleteMerchant(id) {
+  const list = getMerchants().filter(m => m.id !== id);
+  await saveMerchants(list);
+  return list;
+}
+
+export function resolveMerchant(merchantOrId, npcActor = null) {
+  if (!merchantOrId && npcActor) {
+    const flag = npcActor.getFlag?.(MODULE_ID, "merchant");
+    if (flag?.id) return getMerchantById(flag.id) ?? normalizeMerchant(flag);
+  }
+  if (!merchantOrId) return null;
+  if (typeof merchantOrId === "string") return getMerchantById(merchantOrId);
+  return normalizeMerchant(merchantOrId);
+}
+
+export function merchantTabs(merchant) {
+  if (!merchant) return ["upgrades", "enchant", "arcane", "nybor", "runestones", "brands", "materials", "rounds"];
+  const spec = MERCHANT_SPECIALTIES[merchant.specialty] ?? MERCHANT_SPECIALTIES.all;
+  const tier = tierOf(merchant);
+  return spec.tabs.filter(t => {
+    if (t === "enchant" && !tier.allowEnchantE) return false;
+    if (t === "arcane" && tier.maxArcaneRank <= 0) return false;
+    if (t === "nybor" && tier.maxArcaneRank <= 0) return false;
+    if (t === "shop" && !merchant.allowBuy) return false;
+    return true;
+  });
+}
+
+export function merchantPrice(cost, merchant) {
+  const n = Number(cost) || 0;
+  if (!merchant || n <= 0) return n;
+  return Math.max(1, Math.round(n * (Number(merchant.priceMult) || 1)));
+}
+
+export function filterUpgradeOptions(opts, item, merchant, currentTierFn) {
+  if (!merchant) return opts;
+  const tier = tierOf(merchant);
+  return opts.filter(d => {
+    if (merchant.specialty === "arcanist" && d.craft !== "arcanist" && d.key !== "aaPathArcane") return false;
+    if ((merchant.specialty === "smith" || merchant.specialty === "gunsmith" || merchant.specialty === "monsterHunter") && d.craft === "arcanist") return false;
+    if (merchant.specialty === "gunsmith" && !["weaponsmith", "bowyer", "alchemist"].includes(d.craft)) return false;
+    if (!tier.crafts.includes(d.craft)) return false;
+    if (d.key === "aaMartialImp") {
+      const cur = currentTierFn ? currentTierFn(item, d.key) : 0;
+      if (cur + 1 > tier.maxMartialRank) return false;
+    }
+    if (["aaPathArcane", "aaPathBrutal", "aaPathSwift"].includes(d.key)) {
+      if (!tier.paths.includes(d.key)) return false;
+    }
+    return true;
+  });
+}
+
+export function filterArcaneOptions(opts, merchant) {
+  if (!merchant) return opts;
+  const tier = tierOf(merchant);
+  if (tier.maxArcaneRank <= 0) return [];
+  return opts.filter(d => tier.allowArcaneMajor || d.slot !== "major");
+}
+
+export function maxArcaneTierIndex(merchant) {
+  if (!merchant) return 2;
+  const tier = tierOf(merchant);
+  return Math.max(0, tier.maxArcaneRank - 1);
+}
+
+export function filterNyborOptions(opts, merchant) {
+  if (!merchant) return opts;
+  const tier = tierOf(merchant);
+  if (tier.maxArcaneRank <= 0) return [];
+  const allowRare = tier.allowArcaneMajor || rarityIdx(tier.maxRarity) >= rarityIdx("rare");
+  return opts.filter(d => (!d.forceRare || allowRare) && d.kind !== "curse" && d.kind !== "sentient");
+}
+
+export function maxNyborTier(merchant) {
+  if (!merchant) return "rare";
+  const tier = tierOf(merchant);
+  return (tier.allowArcaneMajor || rarityIdx(tier.maxRarity) >= rarityIdx("rare")) ? "rare" : "uncommon";
+}
+
+export function filterRunestones(opts, merchant) {
+  if (!merchant) return opts;
+  const maxIdx = rarityIdx(tierOf(merchant).maxRuneRarity);
+  return opts.filter(r => rarityIdx(r.rarity) <= maxIdx);
+}
+
+export function filterMaterials(opts, merchant) {
+  if (!merchant) return opts;
+  const allowed = tierOf(merchant).materials;
+  return opts.filter(m => allowed.includes(m));
+}
+
+const DENOM_GP = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 };
+function entryCostGp(cost) {
+  if (typeof cost === "number") return cost;
+  if (cost && typeof cost === "object") {
+    const gp = (Number(cost.value) || 0) * (DENOM_GP[cost.denomination] ?? 1);
+    return gp > 0 ? Math.max(1, Math.round(gp)) : 0;
+  }
+  return 0;
+}
+
+const DEFAULT_IMG = {
+  weapons: "icons/weapons/swords/sword-guard-steel.webp",
+  armor: "icons/equipment/chest/breastplate-collared-steel.webp",
+  oils: "icons/consumables/potions/bottle-round-corked-green.webp",
+  bombs: "icons/weapons/thrown/bomb-spiked-purple.webp",
+  potions: "icons/consumables/potions/bottle-round-corked-green.webp",
+  ammo: "icons/weapons/ammunition/arrow-broadhead.webp",
+  materials: "icons/commodities/metal/ingot-stamped-steel.webp",
+  wondrous: "icons/equipment/neck/pendant-gem-white.webp"
+};
+
+export function merchantShopItems(merchant, category = "all") {
+  if (!merchant) return [];
+  const tier = tierOf(merchant);
+  const maxR = rarityIdx(tier.maxRarity);
+  const items = [];
+  const imgOf = (id, cat, baseId = null) => ITEM_ICONS[id] ?? (baseId && ITEM_ICONS[baseId]) ?? DEFAULT_IMG[cat];
+  const sp = merchant.specialty;
+  const isFirearmWeapon = (c) => c.book === "lockedLoaded" || c.book === "arcaneArtillery" || c.props?.has?.("aaLLReload") || c.props?.has?.("aaBlackpowder") || c.props?.has?.("aaMisfire");
+  if ((category === "all" || category === "weapons") && ["all", "smith", "arcanist", "gunsmith", "monsterHunter", "blackMarket"].includes(sp)) {
+    for (const c of CATALOG) {
+      if (c.kind !== "weapon") continue;
+      if (sp === "arcanist" && !c.rarity && !c.props?.has?.("mgc")) continue;
+      if (sp === "gunsmith" && !isFirearmWeapon(c)) continue;
+      if (sp === "blackMarket" && !(c.props?.has?.("lgt") || c.props?.has?.("fin") || c.props?.has?.("aaConcealable") || c.book === "nybor" || c.book === "exotic" || c.book === "lockedLoaded")) continue;
+      if (rarityIdx(c.rarity) > maxR) continue;
+      const gp = entryCostGp(c.cost);
+      if (gp <= 0) continue;
+      items.push({ id: c.id, source: "catalog", cat: "weapons", en: c.en, es: c.es, img: imgOf(c.id, "weapons"), rarity: c.rarity || "common", cost: merchantPrice(gp, merchant), entry: c });
+    }
+  }
+  if ((category === "all" || category === "armor") && ["all", "smith", "arcanist", "monsterHunter", "blackMarket"].includes(sp)) {
+    for (const c of CATALOG) {
+      if (c.kind !== "armor" && c.kind !== "shield") continue;
+      if (sp === "arcanist" && !c.rarity && !c.props?.has?.("mgc")) continue;
+      if (sp === "blackMarket" && c.category === "heavy") continue;
+      if (rarityIdx(c.rarity) > maxR) continue;
+      const gp = entryCostGp(c.cost);
+      if (gp <= 0) continue;
+      items.push({ id: c.id, source: "catalog", cat: "armor", en: c.en, es: c.es, img: imgOf(c.id, "armor"), rarity: c.rarity || "common", cost: merchantPrice(gp, merchant), entry: c });
+    }
+  }
+  if ((category === "all" || category === "oils") && !["smith", "jeweler", "tavern"].includes(sp)) {
+    for (const g of GEAR) {
+      const isOil = g.book === "monsterHunterOils" || g.folder === "weaponOils";
+      if (!isOil) continue;
+      if (sp === "gunsmith" && g.folder !== "weaponOils") continue;
+      if (rarityIdx(g.rarity) > maxR) continue;
+      items.push({ id: g.id, source: "gear", cat: "oils", en: g.en, es: g.es, img: imgOf(g.id, "oils"), rarity: g.rarity || "common", cost: merchantPrice(g.cost, merchant), entry: g });
+    }
+  }
+  if ((category === "all" || category === "bombs") && !["arcanist", "jeweler", "tavern"].includes(sp)) {
+    for (const g of GEAR) {
+      const isTrap = g.folder === "traps" && ["all", "smith", "monsterHunter", "blackMarket"].includes(sp);
+      if (g.folder !== "bombs" && !isTrap) continue;
+      if (rarityIdx(g.rarity) > maxR) continue;
+      items.push({ id: g.id, source: "gear", cat: "bombs", en: g.en, es: g.es, img: imgOf(g.id, "bombs"), rarity: g.rarity || "common", cost: merchantPrice(g.cost, merchant), entry: g });
+    }
+  }
+  if ((category === "all" || category === "potions") && !["smith", "jeweler", "gunsmith"].includes(sp)) {
+    for (const g of GEAR) {
+      const isMotrAlchGear = g.book === "materialsRealms" && g.kind === "consumable" && g.folder === "gear";
+      if (g.folder !== "potions" && g.folder !== "poisons" && !isMotrAlchGear) continue;
+      if (sp === "tavern" && (g.book !== "alcoholDrugs" || g.addiction)) continue;
+      if (sp === "monsterHunter" && g.book === "alcoholDrugs") continue;
+      if (sp === "blackMarket" && g.folder !== "poisons" && g.book !== "alcoholDrugs") continue;
+      if (rarityIdx(g.rarity) > maxR) continue;
+      items.push({ id: g.id, source: "gear", cat: "potions", en: g.en, es: g.es, img: imgOf(g.id, "potions"), rarity: g.rarity || "common", cost: merchantPrice(g.cost, merchant), entry: g });
+    }
+  }
+  if ((category === "all" || category === "ammo") && !["alchemist", "jeweler", "tavern"].includes(sp)) {
+    for (const c of CATALOG) {
+      if (c.kind !== "ammo") continue;
+      if (sp === "smith" && c.book === "enchantedAmmo") continue;
+      if (sp === "arcanist" && c.book !== "enchantedAmmo") continue;
+      if (sp === "gunsmith" && !["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound", "cannonball"].includes(c.ammoType)) continue;
+      if (rarityIdx(c.rarity) > maxR) continue;
+      const gp = entryCostGp(c.cost);
+      if (gp <= 0) continue;
+      items.push({ id: c.id, source: "catalog", cat: "ammo", ammoType: c.ammoType, en: c.en, es: c.es, img: imgOf(c.id, "ammo", c.baseId), rarity: c.rarity || "common", cost: merchantPrice(gp, merchant), entry: c });
+    }
+  }
+  if ((category === "all" || category === "materials") && !["alchemist", "tavern"].includes(sp)) {
+    for (const g of GEAR) {
+      if (g.folder !== "materials") continue;
+      if (sp === "jeweler" && g.book !== "materialsRealms") continue;
+      if (sp === "gunsmith" && g.book !== "lockedLoaded" && g.forMaterial !== "coldIron" && g.forMaterial !== "silver") continue;
+      if (rarityIdx(g.rarity) > maxR) continue;
+      const gp = entryCostGp(g.cost);
+      if (gp <= 0) continue;
+      items.push({ id: g.id, source: "gear", cat: "materials", en: g.en, es: g.es, img: imgOf(g.id, "materials"), rarity: g.rarity || "common", cost: merchantPrice(gp, merchant), entry: g });
+    }
+  }
+  if ((category === "all" || category === "wondrous") && ["all", "arcanist", "jeweler", "monsterHunter", "blackMarket"].includes(sp)) {
+    for (const g of GEAR) {
+      if (!["nybor", "fimr", "lockedLoaded"].includes(g.book) || g.kind !== "equipment") continue;
+      if (sp === "jeweler" && g.book === "lockedLoaded") continue;
+      if (rarityIdx(g.rarity) > maxR) continue;
+      const gp = entryCostGp(g.cost);
+      if (gp <= 0) continue;
+      items.push({ id: g.id, source: "gear", cat: "wondrous", en: g.en, es: g.es, img: imgOf(g.id, "wondrous"), rarity: g.rarity || "uncommon", cost: merchantPrice(gp, merchant), entry: g });
+    }
+  }
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  return items.sort((a, b) => (isEs ? a.es : a.en).localeCompare(isEs ? b.es : b.en, isEs ? "es" : "en"));
+}
+
+export function merchantDailyItems(merchant, category = "all") {
+  if (!merchant) return [];
+  const all = merchantShopItems(merchant, "all");
+  const byId = new Map(all.map(x => [x.id, x]));
+  const stockList = merchant.dailyStock?.length ? merchant.dailyStock : rollDailyStock(merchant).dailyStock;
+  const out = [];
+  for (const s of stockList) {
+    const entry = byId.get(s.id);
+    if (!entry) continue;
+    if (category !== "all" && entry.cat !== category) continue;
+    out.push({ ...entry, stock: s.qty });
+  }
+  return out;
+}
+
+async function consumeStockOnWorld(merchantId, itemId, qty) {
+  const list = [...getMerchants()];
+  const idx = list.findIndex(m => m.id === merchantId);
+  if (idx < 0) return { ok: true };
+  const m = normalizeMerchant(list[idx]);
+  if (!m.dailyStock?.length) return { ok: true };
+  const row = m.dailyStock.find(x => x.id === itemId);
+  if (!row) return { ok: true };
+  if (row.qty < qty) throw new Error(loc("Merchant.OutOfStock", { stock: row.qty }));
+  row.qty -= qty;
+  list[idx] = m;
+  await saveMerchants(list);
+  try { emit("merchantUpdated", { merchantId: m.id }, "all"); } catch { /* noop */ }
+  return { ok: true, remaining: row.qty };
+}
+
+
+export function inspectShopEntry(shopEntry) {
+  if (!shopEntry?.entry && !shopEntry?.built) return null;
+  const built = shopEntry.built ?? (shopEntry.source === "catalog" ? buildItem(shopEntry.entry) : buildGear(shopEntry.entry));
+  const sys = built.system ?? {};
+  const stats = [];
+  const baseDmg = sys.damage?.base;
+  if (baseDmg?.number && baseDmg?.denomination) {
+    const types = [...(baseDmg.types ?? [])].map(damageTypeLabel).join("/");
+    stats.push(`${baseDmg.number}d${baseDmg.denomination}${types ? ` ${types}` : ""}`);
+  }
+  if (sys.magicalBonus) stats.push(`+${sys.magicalBonus}`);
+  if (shopEntry.entry?.extraDamage?.formula) {
+    const dt = damageTypeLabel(shopEntry.entry.extraDamage.type);
+    stats.push(`+${shopEntry.entry.extraDamage.formula}${dt ? ` ${dt}` : ""}`);
+  }
+  if (built.type === "consumable" && sys.type?.value === "ammo" && sys.type?.subtype) {
+    const sub = sys.type.subtype;
+    const subLabel = CONFIG?.DND5E?.consumableTypes?.ammo?.subtypes?.[sub]?.label ?? loc(`AmmoType.${sub}`);
+    if (subLabel && subLabel !== `AA.AmmoType.${sub}`) stats.push(subLabel);
+  }
+  if (sys.quantity > 1) stats.push(loc("Merchant.InspPackQty", { n: sys.quantity }));
+  if (sys.armor?.value) {
+    const dex = sys.armor.dex === 0 ? "" : (sys.armor.dex ? loc("Merchant.InspMaxDex", { n: sys.armor.dex }) : loc("Merchant.InspPlusDex"));
+    const mb = sys.armor.magicalBonus ? ` (+${sys.armor.magicalBonus})` : "";
+    stats.push((built.type === "equipment" && sys.type?.value === "shield" ? loc("Merchant.InspShieldAC", { ac: sys.armor.value }) : `${loc("Merchant.InspAC", { ac: sys.armor.value })}${dex}`) + mb);
+  }
+  if (sys.attunement === "required") stats.push(loc("Merchant.InspAttune"));
+  if (sys.uses?.max) stats.push(loc("Merchant.InspCharges", { n: sys.uses.max }));
+  if (sys.range?.value) {
+    const long = sys.range.long ? `/${sys.range.long}` : "";
+    stats.push(`${sys.range.value}${long} ${sys.range.units || "ft"}`);
+  }
+  if (sys.mastery) {
+    const mLabel = CONFIG?.DND5E?.weaponMasteries?.[sys.mastery]?.label ?? sys.mastery;
+    stats.push(`${loc("Merchant.InspMastery")}: ${mLabel}`);
+  }
+  if (sys.weight?.value) stats.push(`${sys.weight.value} lb`);
+
+  const rawProps = [...(sys.properties ?? [])];
+  const vals = shopEntry.entry?.values ?? {};
+  const props = rawProps.map(key => {
+    const val = vals[key] !== undefined ? propValueText(key, vals[key]) : "";
+    const label = val ? `${propName(key)} (${val})` : propName(key);
+    const tip = propTooltip(key);
+    const rule = tip && tip.includes(": ") ? tip.split(": ").slice(1).join(": ") : "";
+    return { key, icon: propIcon(key), label, rule };
+  });
+
+  return {
+    id: shopEntry.id,
+    name: built.name,
+    img: built.img,
+    rarity: shopEntry.rarity || "common",
+    stats,
+    props,
+    description: sys.description?.value || ""
+  };
+}
+
+export async function buyShopItem(actor, merchant, shopEntry, qty = 1, pay = true, useStock = true) {
+  if (!actor) throw new Error(loc("Forge.NoActor"));
+  if (!shopEntry?.entry) throw new Error(loc("Merchant.ItemNotFound"));
+  const amount = Math.max(1, Math.floor(Number(qty) || 1));
+  const totalCost = shopEntry.cost * amount;
+  const trackStock = Boolean(useStock && merchant?.id && merchant?.dailyStock?.length && shopEntry.stock !== undefined);
+  if (trackStock && amount > shopEntry.stock) {
+    throw new Error(loc("Merchant.OutOfStock", { stock: shopEntry.stock }));
+  }
+  if (pay && purseCp(actor) < Math.round(totalCost * 100)) {
+    throw new Error(loc("Enchant.Err.gold", { cost: totalCost }));
+  }
+  const paid = Boolean(pay && totalCost > 0);
+  if (paid && !(await payGold(actor, totalCost))) {
+    throw new Error(loc("Enchant.Err.gold", { cost: totalCost }));
+  }
+  if (trackStock) {
+    try {
+      await asGM("consumeMerchantStock", { merchantId: merchant.id, items: [{ id: shopEntry.id, qty: amount }] });
+    } catch (err) {
+      if (paid) await addGold(actor, totalCost);
+      throw err;
+    }
+  }
+  const built = shopEntry.source === "catalog" ? buildItem(shopEntry.entry) : buildGear(shopEntry.entry);
+  delete built._id;
+  built.system ??= {};
+  built.system.quantity = amount;
+  const [created] = await actor.createEmbeddedDocuments("Item", [built]);
+  return created;
+}
+
+export async function buyCartItems(actor, merchant, cartEntries, pay = true, useStock = true) {
+  if (!actor) throw new Error(loc("Forge.NoActor"));
+  const valid = (cartEntries || []).filter(c => c?.entry && c.qty > 0);
+  if (!valid.length) throw new Error(loc("Merchant.CartEmpty"));
+  const totalCost = valid.reduce((s, c) => s + c.cost * c.qty, 0);
+  const tracked = (useStock && merchant?.id && merchant?.dailyStock?.length)
+    ? valid.filter(c => c.stock !== undefined)
+    : [];
+  for (const c of tracked) {
+    if (c.qty > c.stock) throw new Error(loc("Merchant.OutOfStock", { stock: c.stock }));
+  }
+  if (pay && purseCp(actor) < Math.round(totalCost * 100)) {
+    throw new Error(loc("Enchant.Err.gold", { cost: totalCost }));
+  }
+  const paid = Boolean(pay && totalCost > 0);
+  if (paid && !(await payGold(actor, totalCost))) {
+    throw new Error(loc("Enchant.Err.gold", { cost: totalCost }));
+  }
+  if (tracked.length) {
+    try {
+      await asGM("consumeMerchantStock", { merchantId: merchant.id, items: tracked.map(c => ({ id: c.id, qty: c.qty })) });
+    } catch (err) {
+      if (paid) await addGold(actor, totalCost);
+      throw err;
+    }
+  }
+  const docs = valid.map(c => {
+    const built = c.source === "catalog" ? buildItem(c.entry) : buildGear(c.entry);
+    delete built._id;
+    built.system ??= {};
+    built.system.quantity = c.qty;
+    return built;
+  });
+  return actor.createEmbeddedDocuments("Item", docs);
+}
+
+const SELLABLE_TYPES = new Set(["weapon", "equipment", "consumable", "tool", "loot"]);
+
+export function sellableItems(actor, merchant = null) {
+  if (!actor?.items) return [];
+  const mult = merchant?.sellMult ?? 0.5;
+  const out = [];
+  for (const item of actor.items) {
+    if (!SELLABLE_TYPES.has(item.type)) continue;
+    const price = item.system?.price;
+    const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
+    if (baseGp <= 0) continue;
+    const qty = Math.max(1, Math.floor(Number(item.system?.quantity) || 1));
+    const unitGp = Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+    out.push({
+      id: item.id,
+      name: item.name,
+      img: item.img || "icons/containers/bags/coinpouch-simple-leather-brown.webp",
+      qty,
+      equipped: !!item.system?.equipped,
+      baseGp: Math.round(baseGp * 100) / 100,
+      unitGp,
+      item
+    });
+  }
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  return out.sort((a, b) => a.name.localeCompare(b.name, isEs ? "es" : "en"));
+}
+
+export async function sellActorItem(actor, item, qty = 1, merchant = null) {
+  if (!actor) throw new Error(loc("Forge.NoActor"));
+  if (!item) throw new Error(loc("Merchant.ItemNotFound"));
+  const curQty = Math.max(1, Math.floor(Number(item.system?.quantity) || 1));
+  const amount = Math.max(1, Math.min(curQty, Math.floor(Number(qty) || 1)));
+  const price = item.system?.price;
+  const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
+  if (baseGp <= 0) throw new Error(loc("Merchant.NoSellValue"));
+  const mult = merchant?.sellMult ?? 0.5;
+  const unitGp = Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+  const totalGp = Math.round(unitGp * amount * 100) / 100;
+  if (amount >= curQty) await item.delete();
+  else await item.update({ "system.quantity": curQty - amount });
+  await addGold(actor, totalGp);
+  return { name: item.name, qty: amount, gp: totalGp };
+}
+
+export async function sellAllLootItems(actor, merchant = null) {
+  if (!actor) throw new Error(loc("Forge.NoActor"));
+  const candidates = sellableItems(actor, merchant).filter(x => x.item.type === "loot" && !x.equipped);
+  if (!candidates.length) return { count: 0, gp: 0 };
+  const totalGp = Math.round(candidates.reduce((s, x) => s + x.unitGp * x.qty, 0) * 100) / 100;
+  await actor.deleteEmbeddedDocuments("Item", candidates.map(x => x.id));
+  await addGold(actor, totalGp);
+  return { count: candidates.length, gp: totalGp };
+}
+
+export async function logShopTransaction(text) {
+  if (!text || !globalThis.ChatMessage?.create) return null;
+  const gms = (game.users?.contents ?? [...(game.users ?? [])]).filter(u => u.isGM).map(u => u.id);
+  const whisper = [...new Set([...gms, game.user?.id].filter(Boolean))];
+  return ChatMessage.create({
+    content: `<p class="aa-shop-chat-log"><i class="fa-solid fa-coins" inert></i> ${esc(text)}</p>`,
+    whisper
+  });
+}
+
+export async function openMerchantForAll(merchantOrId) {
+  const m = typeof merchantOrId === "string" ? getMerchantById(merchantOrId) : await upsertMerchant(merchantOrId);
+  if (!m) return null;
+  emit("openMerchantWindow", { merchantId: m.id }, "all");
+  return m;
+}
+
+export function registerMerchantSockets(onOpenWindow, onMerchantUpdated) {
+  register("consumeMerchantStock", async ({ merchantId, items }) => {
+    const list = [...getMerchants()];
+    const idx = list.findIndex(m => m.id === merchantId);
+    if (idx < 0) return { ok: true };
+    const m = normalizeMerchant(list[idx]);
+    if (!m.dailyStock?.length) return { ok: true };
+    for (const req of items || []) {
+      const row = m.dailyStock.find(x => x.id === req.id);
+      if (!row) continue;
+      if (row.qty < req.qty) throw new Error(loc("Merchant.OutOfStock", { stock: row.qty }));
+    }
+    for (const req of items || []) {
+      const row = m.dailyStock.find(x => x.id === req.id);
+      if (row) row.qty -= req.qty;
+    }
+    list[idx] = m;
+    await saveMerchants(list);
+    emit("merchantUpdated", { merchantId: m.id }, "all");
+    return { ok: true };
+  });
+  register("openMerchantWindow", async ({ merchantId }) => {
+    const m = getMerchantById(merchantId);
+    if (m && onOpenWindow) onOpenWindow(m);
+  });
+  register("merchantUpdated", async ({ merchantId }) => {
+    if (onMerchantUpdated) onMerchantUpdated(merchantId);
+  });
+}
+
+export async function sendMerchantToChat(merchant) {
+  const m = await upsertMerchant(merchant);
+  const sub = `${loc(`Merchant.Settlement.${m.settlement}`)} · ${loc(`Merchant.Specialty.${m.specialty}`)}`;
+  const multNote = m.priceMult !== 1 ? `<p class="aa-muted">${esc(loc("Merchant.PriceMultInfo", { mult: m.priceMult }))}</p>` : "";
+  const notesHtml = m.notes ? `<p>${esc(m.notes)}</p>` : "";
+  return ChatMessage.create({
+    content: chatCard({
+      icon: "fa-solid fa-store",
+      title: m.name,
+      subtitle: sub,
+      body: `${notesHtml}${multNote}<p class="aa-muted">${esc(loc("Merchant.ChatHint"))}</p>`,
+      buttons: [{ action: "aa-open-merchant", icon: "fa-solid fa-store", label: loc("Merchant.OpenBtn"), data: { merchantId: m.id } }]
+    }),
+    flags: { [MODULE_ID]: { kind: "merchant", merchantId: m.id } }
+  });
+}
+
+export async function linkMerchantToActor(merchant, actor) {
+  if (!actor) throw new Error(loc("Merchant.SelectNpc"));
+  const m = normalizeMerchant(merchant);
+  await actor.setFlag(MODULE_ID, "merchant", m);
+  await upsertMerchant({ ...m, actorUuid: actor.uuid });
+  return m;
+}
+
+export async function unlinkMerchantFromActor(actor) {
+  if (!actor) return;
+  await actor.unsetFlag(MODULE_ID, "merchant");
+}

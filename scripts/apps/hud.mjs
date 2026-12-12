@@ -1,0 +1,1770 @@
+/**
+ * Panel de armas del token: encima de la barra de macros, las armas que lleva equipadas el token seleccionado, con su
+ * daño, sus propiedades (icono y regla al pasar el ratón), un botón por modo de ataque (una mano, dos manos, impulso,
+ * montado…), sus acciones (flexible, desarmar, desviar…) y su estado (mojada, luz, ventaja de Veloz, ya usada este
+ * turno, material). La cabecera lleva la CA con la Guardia y la Forja.
+ */
+import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { chatCard } from "../chat-card.mjs";
+import { PROP, PROP_ICONS } from "../data/properties.mjs";
+import { damageTypeLabel, propChip, propIcon, propName } from "../badges.mjs";
+import { hasProp, propValue } from "../registry.mjs";
+import { getSetting, setSetting } from "../settings.mjs";
+import { guardBonus } from "../engine/ac.mjs";
+import { setWet, unwieldyUsed } from "../engine/attack.mjs";
+import { activeBrands, brandsOf } from "../brands.mjs";
+import { WEAPON_OIL_BY_ID } from "../data/weapon-oils.mjs";
+import { isOilActive, llOilsOf } from "../engine/oils.mjs";
+import { syncWeaponBane } from "../bane-bridge.mjs";
+import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
+import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
+import { appliedUpgrades } from "../upgrades.mjs";
+import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf } from "../engine/guns.mjs";
+import { toggleGlow } from "../engine/cards.mjs";
+import { AD_GEAR_BY_ID, SECONDS_PER_DAY, clearAddictionState, getIntoxicationState, intoxicationPenaltiesFor, recoverIntoxication } from "../engine/intoxication.mjs";
+import { targetsOf, unsetPath } from "../engine/util.mjs";
+import { getMerchants } from "../merchants.mjs";
+import { openForge, openForgeManual } from "./forge-app.mjs";
+import { openLoot } from "./loot-app.mjs";
+
+const SHOWN_SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "mgc", "sil", "ada"];
+const SMALL = ["tiny", "sm"];
+const SECONDARY_ACTS = new Set([
+  "aaSplitOffhand00", "aaDouble00000000", "aaDoubleEnded000", "aaBayonet0000000", "aaModBayonet0000",
+  "aaPopOutKnife000", "aaPopOutSpear000", "aaUnderFlamer000", "aaUnderShotgun00", "aaBurstFire00000",
+  "aaDeflect0000000", "aaParrying000000", "aaPolearm0000000", "aaTrapSpike00000", "aaSwing000000000"
+]);
+const MODE_ICONS = {
+  oneHanded: "fa-solid fa-hand", twoHanded: "fa-solid fa-hands", offhand: "fa-solid fa-hand-back-fist",
+  thrown: "fa-solid fa-share", "thrown-offhand": "fa-solid fa-share-from-square", ranged: "fa-solid fa-bullseye",
+  aaMomentum: PROP_ICONS.aaMomentum, aaMounted: PROP_ICONS.aaMount, aaOpportunity: PROP_ICONS.aaAdaptable, aaUnderwater: PROP_ICONS.aaLiquidate,
+  aaVolley: PROP_ICONS.aaVolley, aaSteady: PROP_ICONS.aaSteady, aaKi: PROP_ICONS.aaKi, aaSplit: PROP_ICONS.aaSplit, aaJunk: PROP_ICONS.aaJunk, aaDoubleDecked: PROP_ICONS.aaDoubleDecked, twinNock: "fa-solid fa-angles-right"
+};
+const ACTION_ICONS = {
+  aaFlexible000000: PROP_ICONS.aaFlexible, aaRepeater000000: PROP_ICONS.aaRepeater, aaDisarm00000000: PROP_ICONS.aaDisarm,
+  aaDrag0000000000: PROP_ICONS.aaDrag, aaDeflect0000000: PROP_ICONS.aaDeflect, aaScatter0000000: PROP_ICONS.aaScatter,
+  aaBowblade000000: "fa-solid fa-khanda", aaSpikes00000000: "fa-solid fa-burst", aaSpikesGrab0000: "fa-solid fa-hand-back-fist",
+  aaCast0000000000: "fa-solid fa-wand-sparkles",
+  // Galore
+  aaSplitOffhand00: PROP_ICONS.aaSplit, aaDouble00000000: PROP_ICONS.aaDouble, aaTrapSpike00000: PROP_ICONS.aaTrap, aaBlock000000000: PROP_ICONS.aaBlock, aaSwing000000000: PROP_ICONS.aaSwing,
+  aaPolearm0000000: PROP_ICONS.aaPolearm, aaReload00000000: PROP_ICONS.aaReload, aaRepair00000000: "fa-solid fa-screwdriver-wrench", aaMaintain000000: "fa-solid fa-oil-can", aaModBayonet0000: "fa-solid fa-khanda",
+  aaUnarmed0000000: "fa-solid fa-hand-fist", aaScabbard000000: "fa-solid fa-grip-lines", aaDrakeCone00000: "fa-solid fa-fire-flame-curved",
+  aaDrakeLine00000: "fa-solid fa-arrows-left-right-to-line", aaPavise00000000: "fa-solid fa-shield", aaAspis000000000: "fa-solid fa-shield-halved", aaThrowShield000: "fa-solid fa-shield-halved",
+  // Asinine
+  aaKitted00000000: PROP_ICONS.aaKitted, aaCorral00000000: PROP_ICONS.aaCorral, aaExplode0000000: PROP_ICONS.aaExplosive,
+  aaHook0000000000: PROP_ICONS.aaHook, aaLift0000000000: PROP_ICONS.aaLift, aaReturn00000000: PROP_ICONS.aaReturn,
+  aaDoubleEnded000: PROP_ICONS.aaDoubleEnded, aaBayonet0000000: PROP_ICONS.aaBayonetted, aaParrying000000: PROP_ICONS.aaParrying, aaLockable000000: PROP_ICONS.aaLockable, aaSpiked00000000: PROP_ICONS.aaSpikedArmor,
+  aaPopOutKnife000: PROP_ICONS.aaPopOutKnife, aaPopOutSpear000: PROP_ICONS.aaPopOutSpear, aaUnderFlamer000: PROP_ICONS.aaUnderslungFlamer, aaUnderShotgun00: PROP_ICONS.aaUnderslungShotgun,
+  aaDeflect0000000: PROP_ICONS.aaDeflect, aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
+  aaQuickRel000000: PROP_ICONS.aaQuickRelease,
+  // Runas y Nybor
+  aaRuneAct0000000: "fa-solid fa-scroll",
+  aaNybGlam0000000: "fa-solid fa-mask", aaNybBeacon00000: "fa-solid fa-sun", aaNybLuck0000000: "fa-solid fa-clover",
+  aaNybHaste000000: "fa-solid fa-bolt", aaNybThunder0000: "fa-solid fa-cloud-bolt", aaNybShadow00000: "fa-solid fa-moon",
+  aaNybBashing0000: "fa-solid fa-shield", aaNybProtect0000: "fa-solid fa-shield-halved", aaNybVeng0000000: "fa-solid fa-burst",
+  aaNybTroll000000: "fa-solid fa-heart-pulse", aaNybSentient000: "fa-solid fa-comments"
+};
+const POLEARM_MASTER = /polearm master|maestr[oa] (de|en|con) (las )?armas de asta/i;
+/** ¿Tiene la dote Maestro de armas de asta? */
+export const hasPolearmMaster = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .some(i => i.type === "feat" && (POLEARM_MASTER.test(i.name ?? "") || i.system?.identifier === "polearm-master"));
+const ACTIVATION = { bonus: "Hud.Bonus", reaction: "Hud.Reaction" };
+
+/* ---------------- modelo ---------------- */
+
+const activitiesOf = (item) => {
+  const a = item?.system?.activities;
+  if (!a) return [];
+  if (Array.isArray(a.contents)) return a.contents;
+  if (typeof a.values === "function" && !(a.constructor === Object)) return [...a.values()];
+  return Object.values(a);
+};
+const actId = (act) => act?.id ?? act?._id;
+const findActivity = (item, id) => item?.system?.activities?.get?.(id) ?? item?.system?.activities?.[id] ?? activitiesOf(item).find(a => actId(a) === id) ?? null;
+const dice = (d) => d?.number && d?.denomination ? `${d.number}d${d.denomination}${d.bonus ? ` + ${d.bonus}` : ""}` : "";
+
+function armorText(item) {
+  const v = Number(item.system?.armor?.value);
+  const mb = Number(item.system?.armor?.magicalBonus) || 0;
+  if (!Number.isFinite(v)) return "";
+  const isSh = item.system?.type?.value === "shield";
+  return loc("Hud.ACShort", { ac: isSh ? `+${v + mb}` : String(v + mb) });
+}
+
+function attackSummaryOf(actor, item, activity) {
+  if (!actor || item?.type !== "weapon") return null;
+  const act = activity ? findActivity(item, activity) : (findActivity(item, "aaAttack00000000") ?? activitiesOf(item).find(a => a?.type === "attack"));
+  const wType = item.system?.type?.value ?? "";
+  const isRanged = CONFIG.DND5E?.weaponTypeMap?.[wType] === "ranged" || wType.endsWith("R");
+  let ab = act?.attack?.ability;
+  if (!ab) {
+    if (isRanged && !hasProp(item, "thr")) ab = "dex";
+    else if (hasProp(item, "fin")) {
+      const strM = Number(actor.system?.abilities?.str?.mod) || 0;
+      const dexM = Number(actor.system?.abilities?.dex?.mod) || 0;
+      ab = dexM > strM ? "dex" : "str";
+    } else ab = "str";
+  }
+  const abMod = Number(actor.system?.abilities?.[ab]?.mod) || 0;
+  const prof = (item.system?.proficient !== 0 && item.system?.proficient !== false) ? (Number(actor.system?.attributes?.prof) || 0) : 0;
+  const magic = Number(item.system?.magicalBonus) || 0;
+  const rawActBonus = Number(act?.attack?.bonus);
+  const actBonus = Number.isFinite(rawActBonus) ? rawActBonus : 0;
+  const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;
+  const runeBonus = rsKey === "fimr:accuracy" ? 1 : 0;
+  const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) + (hasProp(item, "aaModMasterworkBuild") ? 1 : 0);
+  const itemsList = actor.items?.contents ?? [...(actor.items ?? [])];
+  const hasArchery = isRanged && itemsList.some(i => i.type === "feat" && /archery|arquer[ií]a/i.test(i.name ?? ""));
+  const styleBonus = hasArchery ? 2 : 0;
+  const atkCat = isRanged ? "rwak" : "mwak";
+  const rollsAtk = actor.system?.rolls?.attack?.[atkCat];
+  const rawSysBonus = Number(rollsAtk !== undefined ? (rollsAtk?.bonus ?? 0) : (actor.system?.bonuses?.[atkCat]?.attack ?? 0));
+  const sysBonus = Number.isFinite(rawSysBonus) ? rawSysBonus : 0;
+  const actB = activeBrands(item, actor);
+  const brandBonus = actB.some(b => b.key === "magicalPlus1") ? 1 : 0;
+  const total = abMod + prof + magic + actBonus + runeBonus + upgBonus + styleBonus + sysBonus + brandBonus;
+  const bonusText = total >= 0 ? `+${total}` : String(total);
+  let crit = Number(act?.attack?.critical?.threshold) || 20;
+  const hasImpCrit = Array.isArray(item.flags?.[MODULE_ID]?.arcane) && item.flags[MODULE_ID].arcane.some(e => e.key === "improvedCritical");
+  if (hasProp(item, "aaKeen") || hasImpCrit) crit = Math.min(crit, 19);
+  if (actB.some(b => b.key === "keen")) crit = Math.min(crit, 18);
+  const critText = crit < 20 ? loc("Hud.CritRange", { range: `${crit}–20` }) : null;
+  return { bonusText, critText };
+}
+
+function damageText(item) {
+  const base = item.system?.damage?.base;
+  const d = dice(base);
+  const types = [...(base?.types ?? [])].map(damageTypeLabel).join("/");
+  const dmg = [d, types].filter(Boolean).join(" ");
+  const r = item.system?.range;
+  const rng = r?.value ? `${r.value}${r.long ? `/${r.long}` : ""} ${r.units || "ft"}` : "";
+  const mast = item.system?.mastery ? (CONFIG.DND5E?.weaponMasteries?.[item.system.mastery]?.label ?? item.system.mastery) : "";
+  return [dmg, rng, mast].filter(Boolean).join(" · ");
+}
+
+function propsOf(item) {
+  return [...(item.system?.properties ?? [])].filter(k => PROP[k] || SHOWN_SYS.includes(k))
+    .map(key => ({ key, value: propValue(item, key) ?? (key === "ver" ? dice(item.system?.damage?.versatile) || null : key === "aaMomentum" && item.system?.damage?.base?.denomination ? `${(Number(item.system.damage.base.number) || 1) + 1}d${item.system.damage.base.denomination}` : null) }))
+    .sort((a, b) => Number(!PROP[a.key]) - Number(!PROP[b.key]));
+}
+
+function modesOf(item) {
+  const attack = findActivity(item, "aaAttack00000000") ?? activitiesOf(item).find(a => a?.type === "attack");
+  if (!attack) return [];
+  const id = actId(attack);
+  let list = (item.system?.attackModes ?? []).filter(m => m?.value);
+  if (hasProp(item, "two") && !hasProp(item, "aaSplit")) {
+    list = list.filter(m => m.value !== "oneHanded" && m.value !== "offhand");
+  }
+  if (!list.length) return [{ activity: id, mode: "", label: loc("Hud.Attack"), icon: "fa-solid fa-khanda" }];
+  return list.map(m => ({ activity: id, mode: m.value, label: game.i18n.localize(m.label ?? CONFIG.DND5E.attackModes?.[m.value]?.label ?? m.value),
+    icon: MODE_ICONS[m.value] ?? "fa-solid fa-khanda" }));
+}
+
+function actionsOf(item, mainId, actor = item.actor ?? item.parent) {
+  return activitiesOf(item).filter(a => actId(a) !== mainId && actId(a) !== "aaGlow0000000000")
+    // Reparar, sólo si está rota; el golpe con el asta, sólo con la dote.
+    .filter(a => actId(a) !== "aaRepair00000000" || isBroken(item))
+    .filter(a => actId(a) !== "aaMaintain000000" || llMaxRel(item) > 0)
+    .filter(a => actId(a) !== "aaReload00000000" || capacityOf(item) > 0 || llMaxReload(item) > 0 || hasProp(item, "aaReload"))
+    .filter(a => actId(a) !== "aaPolearm0000000" || hasPolearmMaster(actor))
+    .map(a => {
+      const id = actId(a);
+      const cost = ACTIVATION[a.activation?.type] ? loc(ACTIVATION[a.activation.type]) : "";
+      const locked = id === "aaLockable000000" && actor?.effects?.some?.(e => e.flags?.[MODULE_ID]?.armorLocked);
+      const urgent = (id === "aaReload00000000" && ((capacityOf(item) && loadedOf(item) === 0) || (llMaxReload(item) && llReloadOf(item) === 0)))
+        || (id === "aaMaintain000000" && llMaxRel(item) && llRelOf(item) <= 2)
+        || (id === "aaRepair00000000" && isBroken(item));
+      const gunOilQty = id === "aaMaintain000000"
+        ? (actor?.items?.contents ?? [...(actor?.items ?? [])]).filter(i => i.flags?.[MODULE_ID]?.id === "ll-gun-oil").reduce((s, i) => s + (Number(i.system?.quantity) || 0), 0)
+        : null;
+      const tip = id === "aaMaintain000000" && llMaxRel(item)
+        ? loc("Hud.MaintainTip", { r: llRelOf(item), max: llMaxRel(item), oils: gunOilQty ?? 0 })
+        : "";
+      const maxU = Number(a.uses?.max);
+      const remU = Number.isFinite(maxU) && maxU > 0 ? Math.max(0, maxU - (Number(a.uses?.spent) || 0)) : null;
+      return {
+        activity: id,
+        label: locked ? loc("Hud.UnlockArmor") : withoutCost(a.name || loc("Hud.Use"), cost),
+        icon: locked ? "fa-solid fa-lock-open" : (ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : "fa-solid fa-circle-play")),
+        cost,
+        costType: a.activation?.type || "",
+        usesText: remU !== null ? `${remU}/${maxU}` : "",
+        remU,
+        maxU: Number.isFinite(maxU) && maxU > 0 ? maxU : null,
+        spent: remU === 0,
+        secondary: SECONDARY_ACTS.has(id),
+        urgent,
+        tip
+      };
+    });
+}
+
+/** «Acorralar (acción adicional)» con coste «acción adicional» → «Acorralar»: el panel ya enseña el coste aparte. */
+function withoutCost(label, cost) {
+  if (!cost) return label;
+  const tail = ` (${cost})`;
+  return label.toLowerCase().endsWith(tail.toLowerCase()) ? label.slice(0, -tail.length) : label;
+}
+
+function statesOf(actor, item) {
+  const out = [], f = item.flags?.[MODULE_ID] ?? {};
+  for (const a of activitiesOf(item)) {
+    const id = actId(a);
+    if (id === "aaReload00000000" || id === "aaMaintain000000" || id === "aaRepair00000000" || id === "aaGlow0000000000") continue;
+    const maxU = Number(a.uses?.max);
+    if (!Number.isFinite(maxU) || maxU <= 0) continue;
+    const remU = Math.max(0, maxU - (Number(a.uses?.spent) || 0));
+    const icon = ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : "fa-solid fa-bolt");
+    out.push({ key: `charges-${id}`, icon, label: loc("Hud.ChargesState", { name: a.name || loc("Hud.Use"), rem: remU, max: maxU }), css: remU > 0 ? "good" : "bad" });
+  }
+  if (hasProp(item, "aaBlackpowder") && f.wet) out.push({ key: "wet", icon: "fa-solid fa-droplet", label: loc("Hud.Wet"), css: "bad" });
+  const tgt = targetsOf()[0]?.actor;
+  const swift = actor.getFlag?.(MODULE_ID, "swift");
+  if (hasProp(item, "aaSwift") && tgt && swift?.item === item.id && swift?.target === tgt.uuid)
+    out.push({ key: "swift", icon: PROP_ICONS.aaSwift, label: loc("Hud.Swift", { target: tgt.name }), css: "good" });
+  if (hasProp(item, "aaUnwieldy") && unwieldyUsed(item)) out.push({ key: "unwieldy", icon: PROP_ICONS.aaUnwieldy, label: loc("Hud.Unwieldy"), css: "bad" });
+  if (hasProp(item, "hvy") && getSetting("smallHeavy") && SMALL.includes(actor.system?.traits?.size) && !f.small)
+    out.push({ key: "small", icon: PROP_ICONS.hvy, label: loc("Hud.SmallHeavy"), css: "bad" });
+  if (capacityOf(item)) { const n = loadedOf(item), max = capacityOf(item); out.push({ key: "loaded", icon: PROP_ICONS.aaCapacity, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" }); }
+  if (isBroken(item)) out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad" });
+  if (llMaxReload(item)) {
+    const n = llReloadOf(item), max = llMaxReload(item);
+    out.push({ key: "llLoaded", icon: PROP_ICONS.aaLLReload, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" });
+  }
+  if (llMaxRel(item)) {
+    const r = llRelOf(item), rmax = llMaxRel(item);
+    out.push({ key: "llRel", icon: PROP_ICONS.aaLLReliability, label: loc("Hud.LLRel", { n: r, max: rmax }), css: r <= 1 ? "bad" : (r === 2 ? "warn" : "") });
+  }
+  if (isLLFirearm(item)) {
+    const q = llQualityOf(item);
+    if (q !== "average") {
+      out.push({ key: "llQuality", icon: "fa-solid fa-award", label: loc(`LLQuality.${q}`), css: q === "broken" ? "bad" : q === "poor" ? "warn" : "good", tip: loc(`LLQuality.Desc.${q}`) });
+    }
+    if (isLLMalfunctioned(item)) {
+      out.push({ key: "llMalfunction", icon: "fa-solid fa-triangle-exclamation", label: loc("Hud.LLMalfunction"), css: "bad" });
+    }
+  }
+  const llBr = llBrandOf(item);
+  if (llBr && LL_BRAND_BY_KEY[llBr]) {
+    out.push({ key: "llBrand", icon: "fa-solid fa-industry", label: LL_BRAND_BY_KEY[llBr].en, css: "good", tip: loc(`LLBrand.Desc.${llBr}`) });
+    if (llBr === "hummingbird") {
+      out.push({ key: "hummingbird", icon: "fa-solid fa-bolt", label: loc(f.hummingbirdUsed ? "Hud.HummingbirdUsed" : "Hud.HummingbirdReady"), css: f.hummingbirdUsed ? "warn" : "good" });
+    }
+  }
+  for (const lo of llOilsOf(item)) {
+    const now = Number(game?.time?.worldTime ?? 0);
+    const remH = lo.expiresAt && now ? Math.max(1, Math.ceil((lo.expiresAt - now) / 3600)) : 24;
+    const oilDef = LL_OIL_BY_ID[lo.id];
+    const oilDesc = oilDef ? loc(oilDef.descKey) : "";
+    const tip = [loc("Hud.LLOilRemaining", { h: remH }), oilDesc].filter(Boolean).join(" · ");
+    out.push({ key: "llOil", icon: "fa-solid fa-flask", label: lo.name, css: "good", tip });
+  }
+  if (hasProp(item, "aaModHexBreakerRifling")) {
+    out.push({ key: "hexBreaker", icon: "fa-solid fa-ban", label: loc(f.hexBreakerUsed ? "Hud.HexBreakerUsed" : "Hud.HexBreakerReady"), css: f.hexBreakerUsed ? "warn" : "good" });
+  }
+  if (hasProp(item, "aaModIlluminator") && f.illuminatorOn) {
+    out.push({ key: "illuminator", icon: "fa-solid fa-lightbulb", label: loc("Hud.IlluminatorOn"), css: "good" });
+  }
+  if (hasProp(item, "aaModPrismaticFocuser") && f.prismaticType) {
+    out.push({ key: "prismatic", icon: "fa-solid fa-gem", label: `${loc("Hud.PrismaticShort")}: ${loc(`Damage.${f.prismaticType}`)}`, css: "good" });
+  }
+  if (isLLFirearm(item)) {
+    const mods = [...(item.system?.properties ?? [])].filter(k => k.startsWith("aaMod"));
+    if (mods.length) {
+      const loud = llLoudDistance(item);
+      const modNames = mods.map(k => loc(`Prop.${k}`)).join(", ");
+      const tip = `${modNames} · ${loc("Hud.LoudFt", { ft: loud })}`;
+      out.push({ key: "llMods", icon: "fa-solid fa-gears", label: loc("Hud.LLModsCount", { n: mods.length }), css: "", tip });
+    }
+  }
+
+  if (f.material) {
+    const matTip = loc(`MaterialDesc.${f.material}`);
+    out.push({ key: "material", icon: "fa-solid fa-gem", label: loc(`Material.${f.material}`), css: "", tip: matTip !== `AA.MaterialDesc.${f.material}` ? matTip : "" });
+  }
+  if (f.glow) out.push({ key: "glow", icon: PROP_ICONS.aaGlowing, label: loc("Hud.GlowOn"), css: "good" });
+  if (hasProp(item, "aaLockable") && actor.effects?.some?.(e => e.flags?.[MODULE_ID]?.armorLocked))
+    out.push({ key: "locked", icon: "fa-solid fa-lock", label: loc("Hud.ArmorLocked"), css: "good" });
+  if (f.id === "aspis" && actor.effects?.some?.(e => e.flags?.[MODULE_ID]?.aspisCover))
+    out.push({ key: "aspisCover", icon: "fa-solid fa-shield-halved", label: loc("Hud.AspisCover"), css: "good" });
+  if (hasProp(item, "aaBalanced")) {
+    const str = Number(actor.system?.abilities?.str?.value) || 0;
+    const dex = Number(actor.system?.abilities?.dex?.value) || 0;
+    if (Math.abs(str - dex) > 4) out.push({ key: "balancedOff", icon: PROP_ICONS.aaBalanced, label: loc("Hud.BalancedOff"), css: "bad" });
+  }
+  const ammoType = item.system?.ammunition?.type;
+  if (ammoType && item.type === "weapon") {
+    const compat = (actor.items?.contents ?? [...(actor.items ?? [])]).filter(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoType && (Number(i.system?.quantity) || 0) > 0);
+    const totalAmmo = compat.reduce((s, i) => s + (Number(i.system?.quantity) || 0), 0);
+    const tip = compat.map(i => `${i.name} ×${i.system.quantity}`).join(" · ");
+    const ammoCss = totalAmmo === 0 ? "bad" : (totalAmmo <= 5 ? "warn" : "");
+    out.push({ key: "ammoCount", icon: "fa-solid fa-bullseye", label: loc("Hud.AmmoCount", { n: totalAmmo }), css: ammoCss, tip });
+  }
+  const allB = brandsOf(item), actB = activeBrands(item, actor);
+  if (actB.length) {
+    const tip = actB.map(b => `${loc(`Brand.Name.${b.key}`)}: ${loc(`Brand.Desc.${b.key}`)}`).join(" | ");
+    out.push({ key: "brands", icon: "fa-solid fa-fire-flame-curved", label: loc("Hud.Brands", { list: actB.map(b => loc(`Brand.Name.${b.key}`)).join(", ") }), css: "good", tip });
+  }
+  if (allB.length > actB.length) out.push({ key: "brandsDormant", icon: "fa-solid fa-hourglass-half", label: loc("Hud.BrandsDormant", { n: allB.length - actB.length }), css: "" });
+  if (Array.isArray(f.arcane) && f.arcane.length) {
+    const tip = f.arcane.map(e => `${loc(`Arcane.Name.${e.key}`)}: ${loc(`Arcane.Desc.${e.key}`)}`).join(" | ");
+    out.push({ key: "arcane", icon: "fa-solid fa-hat-wizard", label: loc("Hud.Arcane", { list: f.arcane.map(e => loc(`Arcane.Name.${e.key}`)).join(", ") }), css: "good", tip });
+  }
+  if (Array.isArray(f.nybor) && f.nybor.length) {
+    const tip = f.nybor.map(e => `${loc(`Nybor.Name.${e.key}`)}: ${loc(`Nybor.Desc.${e.key}`)}`).join(" | ");
+    out.push({ key: "nybor", icon: "fa-solid fa-wand-sparkles", label: loc("Hud.Nybor", { list: f.nybor.map(e => loc(`Nybor.Name.${e.key}`)).join(", ") }), css: "good", tip });
+  }
+  const oilRemMin = (oil) => {
+    if (oil.appliedWorldTime != null && game.time?.worldTime != null) {
+      const dur = oil.prep === "condensed" ? 600 : 3600;
+      const remSec = Math.max(0, dur - (game.time.worldTime - oil.appliedWorldTime));
+      return Math.max(1, Math.ceil(remSec / 60));
+    }
+    return oil.expiresAt ? Math.max(1, Math.ceil((oil.expiresAt - Date.now()) / 60000)) : null;
+  };
+  if (f.coatedOil?.name && isOilActive(f.coatedOil)) {
+    const remMin = oilRemMin(f.coatedOil);
+    const oilTip = remMin ? loc("Hud.OilRemaining", { min: remMin }) : "";
+    out.push({ key: "oil", icon: "fa-solid fa-flask", label: f.coatedOil.name, css: "good", tip: oilTip });
+  } else if (ammoType && item.type === "weapon") {
+    const oiledAmmo = (actor.items?.contents ?? [...(actor.items ?? [])]).find(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoType && (Number(i.system?.quantity) || 0) > 0 && isOilActive(i.flags?.[MODULE_ID]?.coatedOil));
+    if (oiledAmmo) {
+      const ao = oiledAmmo.flags[MODULE_ID].coatedOil;
+      const remMin = oilRemMin(ao);
+      const oilTip = `${oiledAmmo.name}${remMin ? ` · ${loc("Hud.OilRemaining", { min: remMin })}` : ""}`;
+      out.push({ key: "oil", icon: "fa-solid fa-flask", label: ao.name, css: "good", tip: oilTip });
+    }
+  }
+  if (f.coatedPoison?.name) {
+    const cp = f.coatedPoison;
+    const pTip = `${String(cp.ability || "con").toUpperCase()} ${loc("Poison.DC")} ${cp.dc}${cp.damage ? ` · ${cp.damage} ${loc(`Damage.${cp.damageType || "poison"}`)}` : ""} (×${cp.hitsRemaining ?? 1})`;
+    out.push({ key: "poison", icon: "fa-solid fa-skull-crossbones", label: `${cp.name} (×${cp.hitsRemaining ?? 1})`, css: "good", tip: pTip });
+  } else if (ammoType && item.type === "weapon" && actor) {
+    const poisonedAmmo = (actor.items?.contents ?? [...(actor.items ?? [])]).find(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoType && (Number(i.system?.quantity) || 0) > 0 && i.flags?.[MODULE_ID]?.coatedPoison?.name);
+    if (poisonedAmmo) {
+      const ap = poisonedAmmo.flags[MODULE_ID].coatedPoison;
+      const pTip = `${poisonedAmmo.name} · ${String(ap.ability || "con").toUpperCase()} ${loc("Poison.DC")} ${ap.dc}${ap.damage ? ` · ${ap.damage}` : ""} (×${ap.hitsRemaining ?? 1})`;
+      out.push({ key: "poison", icon: "fa-solid fa-skull-crossbones", label: `${ap.name} (×${ap.hitsRemaining ?? 1})`, css: "good", tip: pTip });
+    }
+  }
+  return out;
+}
+
+function toolsOf(item) {
+  const out = [], f = item.flags?.[MODULE_ID] ?? {};
+  if (isLLMalfunctioned(item)) out.push({ action: "fixMalfunction", icon: "fa-solid fa-wrench", label: loc("Hud.FixMalfunction"), on: true });
+  if (llBrandOf(item) === "hummingbird" && !f.hummingbirdUsed && llMaxReload(item) && llReloadOf(item) < llMaxReload(item)) {
+    out.push({ action: "hummingbirdReload", icon: "fa-solid fa-bolt", label: loc("Hud.HummingbirdReload") });
+  }
+  if (hasProp(item, "aaModHexBreakerRifling") && !f.hexBreakerUsed) {
+    out.push({ action: "hexBreakerUse", icon: "fa-solid fa-ban", label: loc("Hud.HexBreakerBtn") });
+  }
+  if (hasProp(item, "aaModDoubleBarrel") && llReloadOf(item) > 0) {
+    out.push({ action: "doubleBarrel", icon: "fa-solid fa-equals", label: loc("Hud.DoubleBarrelBtn") });
+  }
+  if (hasProp(item, "aaModIlluminator")) {
+    out.push({ action: "illuminator", icon: "fa-solid fa-lightbulb", label: loc("Hud.IlluminatorBtn"), on: !!f.illuminatorOn });
+  }
+  if (hasProp(item, "aaModPrismaticFocuser")) {
+    out.push({ action: "prismaticType", icon: "fa-solid fa-gem", label: f.prismaticType ? loc(`Damage.${f.prismaticType}`) : loc("Hud.PrismaticBtn"), on: !!f.prismaticType });
+  }
+  if (hasProp(item, "aaBlackpowder") && f.wet) out.push({ action: "dry", icon: "fa-solid fa-sun", label: loc("Hud.Dry") });
+  if (hasProp(item, "aaGlowing")) out.push({ action: "glow", icon: PROP_ICONS.aaGlowing, label: loc(f.glow ? "Hud.GlowOff" : "Hud.GlowOnAction"), on: !!f.glow });
+  const hasActiveOil = (f.coatedOil?.name && isOilActive(f.coatedOil)) || llOilsOf(item).length > 0;
+  if (f.coatedPoison?.name) out.push({ action: "cleanPoison", icon: "fa-solid fa-skull-crossbones", label: loc("Hud.CleanPoison") });
+  if (hasActiveOil) out.push({ action: "cleanOil", icon: "fa-solid fa-droplet-slash", label: loc("Hud.CleanOil") });
+  else if (item.type === "weapon" && (item.actor ?? item.parent) && inventoryOilsOf(item.actor ?? item.parent).length > 0) {
+    out.push({ action: "applyOilWeapon", icon: "fa-solid fa-flask", label: loc("Hud.ApplyOilWeapon") });
+  }
+  const actor = item.actor ?? item.parent;
+  if (actor && activeBrands(item, actor).some(b => b.key === "instantSwitch") && unequippedArmaments(actor).length > 0) {
+    out.push({ action: "instantSwitch", icon: "fa-solid fa-shuffle", label: loc("Hud.InstantSwitch"), on: instantSwitchAvailable(actor) });
+  }
+  return out;
+}
+
+const instantSwitchTurnKey = () => game?.combat ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : null;
+const instantSwitchAvailable = (actor) => {
+  const k = instantSwitchTurnKey();
+  return !k || actor?.getFlag?.(MODULE_ID, "instantSwitchTurn") !== k;
+};
+
+async function performInstantSwitch(actor, item) {
+  if (!actor || !item) return null;
+  if (!instantSwitchAvailable(actor)) {
+    ui.notifications?.warn?.(loc("Hud.InstantSwitchUsed"));
+    return null;
+  }
+  const candidates = item.system?.equipped ? unequippedArmaments(actor) : equippedWeapons(actor);
+  if (!candidates.length) {
+    ui.notifications?.warn?.(loc("Hud.InstantSwitchNone"));
+    return null;
+  }
+  let target = candidates[0];
+  if (candidates.length > 1 && foundry?.applications?.api?.DialogV2?.wait) {
+    const opts = candidates.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.wait({
+      window: { title: loc("Hud.InstantSwitch"), icon: "fa-solid fa-shuffle" },
+      content: `<div class="aa-dialog-body"><p>${esc(loc("Hud.InstantSwitchPick", { name: item.name }))}</p><select name="targetId" style="width:100%">${opts}</select></div>`,
+      buttons: [{
+        action: "ok", label: loc("Hud.InstantSwitch"), icon: "fa-solid fa-shuffle", default: true,
+        callback: (_ev, btn) => btn.form?.elements?.targetId?.value ?? null
+      }, { action: "cancel", label: game.i18n.localize("Cancel") }]
+    });
+    if (!picked || picked === "cancel") return null;
+    target = candidates.find(c => c.id === picked) ?? target;
+  }
+  const toEquip = item.system?.equipped ? target : item;
+  const toStow = item.system?.equipped ? item : target;
+  if (actor.updateEmbeddedDocuments) {
+    await actor.updateEmbeddedDocuments("Item", [
+      { _id: toStow.id, "system.equipped": false },
+      { _id: toEquip.id, "system.equipped": true }
+    ]);
+  } else {
+    await toStow.update?.({ "system.equipped": false });
+    await toEquip.update?.({ "system.equipped": true });
+  }
+  const turnKey = instantSwitchTurnKey();
+  if (turnKey) await actor.setFlag?.(MODULE_ID, "instantSwitchTurn", turnKey)?.catch?.(() => {});
+  ChatMessage.create?.({
+    speaker: { alias: actor.name },
+    content: chatCard({
+      icon: "fa-solid fa-shuffle",
+      title: loc("Hud.InstantSwitch"),
+      subtitle: actor.name,
+      body: `<p>${esc(loc("Engine.InstantSwitchChat", { name: actor.name, from: toStow.name, to: toEquip.name }))}</p>`
+    }),
+    flags: { [MODULE_ID]: { kind: "brand", brand: "instantSwitch" } }
+  });
+  return { stowed: toStow.id, equipped: toEquip.id };
+}
+
+const isShieldItem = (i) => i?.type === "equipment" && i.system?.type?.value === "shield";
+const isTwoHandedItem = (i) => i?.type === "weapon" && hasProp(i, "two");
+const isEquipableArmament = (i) => i?.type === "weapon" || isShieldItem(i);
+
+const equippedWeapons = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .filter(i => i.system?.equipped && (i.type === "weapon" || (i.type === "equipment" && (activitiesOf(i).some(a => ACTION_ICONS[actId(a)] || actId(a)?.startsWith("aaNyb") || actId(a)?.startsWith("aaRune")) || isOilActive(i.flags?.[MODULE_ID]?.coatedOil)))))
+  .sort((a, b) => (Number(Boolean(b.flags?.[MODULE_ID]?.hudPinned)) - Number(Boolean(a.flags?.[MODULE_ID]?.hudPinned))) || ((a.sort ?? 0) - (b.sort ?? 0)));
+
+const unequippedArmaments = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .filter(i => !i.system?.equipped && isEquipableArmament(i))
+  .sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
+
+export async function toggleEquipItem(actor, item) {
+  if (!actor || !item) return false;
+  if (item.system?.equipped) {
+    await item.update?.({ "system.equipped": false });
+    renderHud();
+    return false;
+  }
+  const items = actor.items?.contents ?? [...(actor.items ?? [])];
+  const isWorn = hasProp(item, "aaWorn");
+  const equipped = isWorn ? [] : items.filter(i => i.id !== item.id && i.system?.equipped && isEquipableArmament(i) && !hasProp(i, "aaWorn"));
+  const toUnequip = [];
+  if (isWorn) {
+    // aaWorn no ocupa mano ni desarma otras armas
+  } else if (isTwoHandedItem(item)) {
+    toUnequip.push(...equipped);
+  } else if (isShieldItem(item)) {
+    toUnequip.push(...equipped.filter(i => isTwoHandedItem(i) || isShieldItem(i)));
+  } else {
+    for (const eq of equipped) {
+      if (isTwoHandedItem(eq)) toUnequip.push(eq);
+    }
+    const remaining = equipped.filter(i => !toUnequip.includes(i));
+    if (remaining.length >= 2) {
+      const drop = remaining.find(i => !isShieldItem(i) && i !== remaining[0]) ?? remaining[remaining.length - 1];
+      if (drop) toUnequip.push(drop);
+    }
+  }
+  if (actor.updateEmbeddedDocuments && toUnequip.length) {
+    await actor.updateEmbeddedDocuments("Item", [
+      { _id: item.id, "system.equipped": true },
+      ...toUnequip.map(i => ({ _id: i.id, "system.equipped": false }))
+    ]);
+  } else {
+    for (const u of toUnequip) await u.update?.({ "system.equipped": false });
+    await item.update?.({ "system.equipped": true });
+  }
+  if (toUnequip.length) {
+    ui.notifications?.info?.(loc("Hud.EquippedStowedNotice", { name: item.name, stowed: toUnequip.map(i => i.name).join(", ") }));
+  } else {
+    ui.notifications?.info?.(loc("Hud.EquippedNotice", { name: item.name }));
+  }
+  renderHud();
+  return true;
+}
+
+function compatAmmoOf(actor, item, attackId) {
+  const ammoType = item.system?.ammunition?.type;
+  if (!ammoType || item.type !== "weapon") return [];
+  const chosenId = (attackId && item.getFlag?.("dnd5e", `last.${attackId}.ammunition`)) || item.system?.ammunition?.value || null;
+  return (actor?.items?.contents ?? [...(actor?.items ?? [])])
+    .filter(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoType && (Number(i.system?.quantity) || 0) > 0)
+    .map(i => ({ id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 0, selected: i.id === chosenId }));
+}
+
+function inventoryOilsOf(actor) {
+  return (actor?.items?.contents ?? [...(actor?.items ?? [])])
+    .filter(i => i.type === "consumable" && (WEAPON_OIL_BY_ID[i.flags?.[MODULE_ID]?.id] || LL_OIL_BY_ID[i.flags?.[MODULE_ID]?.id]) && (Number(i.system?.quantity) || 0) > 0)
+    .map(i => ({ id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 0 }));
+}
+
+
+const LL_PROP_BY_KEY = Object.fromEntries(LL_PROPERTIES.map(p => [p.key, p]));
+const expandedUpgrades = new Set();
+const expandedFirearms = new Set();
+const cleanTip = (key) => { const v = loc(key); return v !== `AA.${key}` ? v : ""; };
+
+function upgradesOf(actor, item) {
+  const out = [], f = item.flags?.[MODULE_ID] ?? {};
+  const seenUpgrades = new Set();
+  for (const k of appliedUpgrades(item)) {
+    seenUpgrades.add(k);
+    const rk = Number(f.props?.[k]);
+    const label = `${loc(`Prop.${k}`)}${rk > 1 ? ` +${rk}` : ""}`;
+    const slot = LL_PROP_BY_KEY[k]?.modSlot ?? "";
+    const desc = cleanTip(`PropDesc.${k}`);
+    out.push({
+      kind: slot ? "mod" : "upgrade",
+      icon: PROP_ICONS[k] ?? "fa-solid fa-wrench",
+      label,
+      slot: slot ? loc(`ModSlot.${slot}`) : "",
+      badge: slot ? loc(`ModSlot.${slot}`) : loc("Hud.UpgKindUpgrade"),
+      desc,
+      tip: desc
+    });
+  }
+  if (f.enchanted && !seenUpgrades.has(f.enchanted)) {
+    const desc = cleanTip(`PropDesc.${f.enchanted}`);
+    out.push({
+      kind: "magic",
+      icon: PROP_ICONS[f.enchanted] ?? "fa-solid fa-wand-magic-sparkles",
+      label: loc(`Prop.${f.enchanted}`),
+      slot: "",
+      badge: loc("Hud.UpgKindEnchant"),
+      desc,
+      tip: desc
+    });
+  }
+  if (f.masterwork && !seenUpgrades.has("aaMasterwork")) {
+    const desc = cleanTip("PropDesc.aaMasterwork");
+    out.push({
+      kind: "material",
+      icon: PROP_ICONS.aaMasterwork ?? "fa-solid fa-hammer",
+      label: loc("Material.masterwork"),
+      slot: "",
+      badge: loc("Hud.UpgKindMaterial"),
+      desc,
+      tip: desc
+    });
+  }
+  if (f.material) {
+    const desc = cleanTip(`MaterialDesc.${f.material}`);
+    out.push({
+      kind: "material",
+      icon: "fa-solid fa-gem",
+      label: loc(`Material.${f.material}`),
+      slot: "",
+      badge: loc("Hud.UpgKindMaterial"),
+      desc,
+      tip: desc
+    });
+  }
+  if (f.runestone?.key) {
+    const desc = cleanTip(`Rune.Desc.${f.runestone.key}`);
+    out.push({
+      kind: "magic",
+      icon: "fa-solid fa-scroll",
+      label: loc(`Rune.Name.${f.runestone.key}`),
+      slot: "",
+      badge: loc("Hud.UpgKindMagic"),
+      desc,
+      tip: desc
+    });
+  }
+  for (const e of (Array.isArray(f.arcane) ? f.arcane : [])) {
+    const desc = cleanTip(`Arcane.Desc.${e.key}`);
+    out.push({
+      kind: "magic",
+      icon: "fa-solid fa-hat-wizard",
+      label: loc(`Arcane.Name.${e.key}`),
+      slot: "",
+      badge: loc("Hud.UpgKindMagic"),
+      desc,
+      tip: desc
+    });
+  }
+  for (const e of (Array.isArray(f.nybor) ? f.nybor : [])) {
+    const desc = cleanTip(`Nybor.Desc.${e.key}`);
+    out.push({
+      kind: "magic",
+      icon: "fa-solid fa-wand-sparkles",
+      label: loc(`Nybor.Name.${e.key}`),
+      slot: "",
+      badge: loc("Hud.UpgKindMagic"),
+      desc,
+      tip: desc
+    });
+  }
+  const activeBrandKeys = new Set(activeBrands(item, actor).map(b => `${b.key}:${b.level}`));
+  for (const b of brandsOf(item)) {
+    const isAct = activeBrandKeys.has(`${b.key}:${b.level}`);
+    const desc = cleanTip(`Brand.Desc.${b.key}`);
+    out.push({
+      kind: isAct ? "brand" : "brand-dormant",
+      icon: isAct ? "fa-solid fa-fire-flame-curved" : "fa-solid fa-hourglass-half",
+      label: `${loc(`Brand.Name.${b.key}`)} (${b.level})`,
+      slot: "",
+      badge: loc(isAct ? "Hud.UpgKindBrand" : "Hud.UpgKindDormant"),
+      desc,
+      tip: desc
+    });
+  }
+  const llBr = llBrandOf(item);
+  if (llBr && LL_BRAND_BY_KEY[llBr]) {
+    const desc = cleanTip(`LLBrand.Desc.${llBr}`);
+    out.push({
+      kind: "brand",
+      icon: "fa-solid fa-industry",
+      label: LL_BRAND_BY_KEY[llBr].en,
+      slot: "",
+      badge: loc("Hud.UpgKindMaker"),
+      desc,
+      tip: desc
+    });
+  }
+  if (isLLFirearm(item)) {
+    const q = llQualityOf(item);
+    if (q !== "average") {
+      const desc = cleanTip(`LLQuality.Desc.${q}`);
+      out.push({
+        kind: q === "broken" ? "bad" : q === "poor" ? "warn" : "upgrade",
+        icon: "fa-solid fa-award",
+        label: loc(`LLQuality.${q}`),
+        slot: "",
+        badge: loc("Hud.UpgKindQuality"),
+        desc,
+        tip: desc
+      });
+    }
+  }
+  if (f.coatedPoison?.name) {
+    const cp = f.coatedPoison;
+    const pDesc = `${String(cp.ability || "con").toUpperCase()} ${loc("Poison.DC")} ${cp.dc}${cp.damage ? ` · ${cp.damage} ${loc(`Damage.${cp.damageType || "poison"}`)}` : ""} · ×${cp.hitsRemaining ?? 1}`;
+    out.push({
+      kind: "oil",
+      icon: "fa-solid fa-skull-crossbones",
+      label: cp.name,
+      slot: "",
+      badge: loc("Hud.UpgKindPoison"),
+      desc: pDesc,
+      tip: pDesc
+    });
+  }
+  if (f.coatedOil?.name && isOilActive(f.coatedOil)) {
+    let remMin = null;
+    if (f.coatedOil.appliedWorldTime != null && game.time?.worldTime != null) {
+      const dur = f.coatedOil.prep === "condensed" ? 600 : 3600;
+      remMin = Math.max(1, Math.ceil(Math.max(0, dur - (game.time.worldTime - f.coatedOil.appliedWorldTime)) / 60));
+    } else if (f.coatedOil.expiresAt) {
+      remMin = Math.max(1, Math.ceil((f.coatedOil.expiresAt - Date.now()) / 60000));
+    }
+    const desc = remMin ? loc("Hud.OilRemaining", { min: remMin }) : "";
+    out.push({
+      kind: "oil",
+      icon: "fa-solid fa-flask",
+      label: f.coatedOil.name,
+      slot: "",
+      badge: loc("Hud.UpgKindOil"),
+      desc,
+      tip: desc
+    });
+  }
+  for (const lo of llOilsOf(item)) {
+    const now = Number(game?.time?.worldTime ?? 0);
+    const remH = lo.expiresAt && now ? Math.max(1, Math.ceil((lo.expiresAt - now) / 3600)) : 24;
+    const oilDef = LL_OIL_BY_ID[lo.id];
+    const oilDesc = oilDef ? cleanTip(oilDef.descKey) : "";
+    const desc = [loc("Hud.LLOilRemaining", { h: remH }), oilDesc].filter(Boolean).join(" · ");
+    out.push({
+      kind: "oil",
+      icon: "fa-solid fa-flask",
+      label: lo.name,
+      slot: "",
+      badge: loc("Hud.UpgKindOil"),
+      desc,
+      tip: desc
+    });
+  }
+  return out;
+}
+
+function firearmInfoOf(actor, item) {
+  const isLL = isLLFirearm(item);
+  const galCap = capacityOf(item);
+  if (!isLL && !galCap) return null;
+  const f = item.flags?.[MODULE_ID] ?? {};
+  const reloadMax = isLL ? llMaxReload(item) : galCap;
+  const reloadCur = isLL ? llReloadOf(item) : loadedOf(item);
+  const relMax = isLL ? llMaxRel(item) : 0;
+  const relCur = isLL ? llRelOf(item) : 0;
+  const quality = isLL ? llQualityOf(item) : "average";
+  const llBr = llBrandOf(item);
+  const gunOilsQty = (actor?.items?.contents ?? [...(actor?.items ?? [])])
+    .filter(i => i.flags?.[MODULE_ID]?.id === "ll-gun-oil")
+    .reduce((s, i) => s + (Number(i.system?.quantity) || 0), 0);
+  const oils = llOilsOf(item).map(lo => {
+    const now = Number(game?.time?.worldTime ?? 0);
+    const remH = lo.expiresAt && now ? Math.max(1, Math.ceil((lo.expiresAt - now) / 3600)) : 24;
+    const oilDef = LL_OIL_BY_ID[lo.id];
+    const oilDesc = oilDef ? loc(oilDef.descKey) : "";
+    return { name: lo.name, tip: [loc("Hud.LLOilRemaining", { h: remH }), oilDesc].filter(Boolean).join(" · ") };
+  });
+  const relExempt = llBr === "shootersStock" || hasProp(item, "aaModMasterworkBuild");
+  const relRule = relMax ? {
+    css: relCur <= 1 ? "bad" : relCur === 2 ? (relExempt ? "good" : "warn") : "good",
+    text: relCur <= 2 && relExempt
+      ? loc("Hud.RelRuleExempt")
+      : relCur <= 1 ? loc("Hud.RelRuleCrit")
+      : relCur === 2 ? loc("Hud.RelRuleWarn")
+      : loc("Hud.RelRuleOk"),
+    short: relCur <= 2 && relExempt
+      ? loc("Hud.LLRel", { n: relCur, max: relMax })
+      : relCur <= 1 ? loc("Hud.RelBadgeCrit", { n: relCur, max: relMax })
+      : relCur === 2 ? loc("Hud.RelBadgeWarn", { n: relCur, max: relMax })
+      : loc("Hud.LLRel", { n: relCur, max: relMax })
+  } : null;
+  return {
+    isLL,
+    reload: reloadMax ? { n: reloadCur, max: reloadMax, css: reloadCur > 0 ? "good" : "bad" } : null,
+    rel: relMax ? { n: relCur, max: relMax, css: relCur <= 1 ? "bad" : relCur === 2 ? (relExempt ? "good" : "warn") : "good" } : null,
+    relRule,
+    quality: quality !== "average" ? { key: quality, label: loc(`LLQuality.${quality}`), css: quality === "broken" ? "bad" : quality === "poor" ? "warn" : "good", tip: loc(`LLQuality.Desc.${quality}`) } : null,
+    malfunctioned: isLLMalfunctioned(item),
+    loudFt: isLL ? llLoudDistance(item) : null,
+    brand: llBr && LL_BRAND_BY_KEY[llBr] ? { key: llBr, label: LL_BRAND_BY_KEY[llBr].en, tip: loc(`LLBrand.Desc.${llBr}`) } : null,
+    oils,
+    gunOilsQty,
+    maintainUrgent: relMax > 0 && relCur <= 2,
+    reloadUrgent: reloadMax > 0 && reloadCur === 0
+  };
+}
+
+/** Lo que enseña el panel para un personaje (o null). */
+const HUD_PREFS_KEY = "aa-hud-prefs";
+function loadHudPrefs() {
+  try {
+    const raw = globalThis.localStorage?.getItem?.(HUD_PREFS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch { return {}; }
+}
+function saveHudPrefs() {
+  try {
+    globalThis.localStorage?.setItem?.(HUD_PREFS_KEY, JSON.stringify({ compactMode, hudScale, hudLocked }));
+  } catch { /* sin localStorage */ }
+}
+const _initPrefs = loadHudPrefs();
+let arsenalOpen = false;
+let compactMode = Boolean(_initPrefs.compactMode);
+let hudScale = [0.85, 1, 1.15].includes(Number(_initPrefs.hudScale)) ? Number(_initPrefs.hudScale) : 1;
+let hudLocked = Boolean(_initPrefs.hudLocked);
+let arsenalSearch = "";
+let arsenalCat = "all";
+let arsenalProp = "all";
+
+export function hudModel(actor) {
+  if (!actor) return null;
+  const items = actor.items?.contents ?? [...(actor.items ?? [])];
+  const equippedArmor = items
+    .filter(i => i.system?.equipped && i.type === "equipment" && ["light", "medium", "heavy", "shield"].includes(i.system?.type?.value))
+    .map(i => i.name);
+  return {
+    id: actor.id, name: actor.name, img: actor.img,
+    ac: actor.system?.attributes?.ac?.value ?? null, guard: guardBonus(actor) || 0,
+    acTip: equippedArmor.length ? loc("Hud.ArmorTip", { ac: actor.system?.attributes?.ac?.value ?? "—", list: equippedArmor.join(", ") }) : loc("Hud.AC"),
+    target: targetsOf()[0]?.actor?.name ?? null,
+    retribution: actor.getFlag?.(MODULE_ID, "retribution")?.type ?? null,
+    intoxication: (() => {
+      const st = getIntoxicationState(actor);
+      if (!st.level) return null;
+      const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+      const summary = intoxicationPenaltiesFor(st.level).map(p => `${p.level}. ${isEs ? p.es : p.en}`).join(" | ");
+      return { level: st.level, summary };
+    })(),
+    addictions: (() => {
+      const st = getIntoxicationState(actor);
+      const active = Object.values(st.addictions ?? {}).filter(a => a?.addicted);
+      if (!active.length) return null;
+      const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+      const list = active.map(a => {
+        const e = AD_GEAR_BY_ID[a.id];
+        const nm = e ? (isEs ? e.es : e.en) : a.id;
+        return `${nm} (CD ${a.dc}, ${a.satiationDays}d)`;
+      }).join(", ");
+      return { count: active.length, firstId: active[0].id, list };
+    })(),
+    oils: inventoryOilsOf(actor),
+    handConflict: (() => {
+      const eq = items.filter(i => i.system?.equipped && isEquipableArmament(i));
+      return eq.some(isTwoHandedItem) && eq.length > 1;
+    })(),
+    unequipped: unequippedArmaments(actor).map(item => ({
+      id: item.id,
+      name: item.name,
+      img: item.img,
+      damage: item.type === "weapon" ? damageText(item) : armorText(item),
+      twoHanded: isTwoHandedItem(item),
+      versatile: item.type === "weapon" && hasProp(item, "ver"),
+      shield: isShieldItem(item),
+      cat: isShieldItem(item) ? "shield" : (CONFIG.DND5E?.weaponTypeMap?.[item.system?.type?.value] === "ranged" ? "ranged" : "melee"),
+      props: ["mgc", "fin", "thr", "rch"].filter(k => hasProp(item, k)),
+      isFirearm: isFirearmWeapon(item),
+      instantSwitch: activeBrands(item, actor).some(b => b.key === "instantSwitch"),
+      firearm: item.type === "weapon" ? firearmInfoOf(actor, item) : null
+    })),
+    weapons: equippedWeapons(actor).map(item => {
+      const modes = item.type === "weapon" ? modesOf(item) : [];
+      const compatAmmo = compatAmmoOf(actor, item, modes[0]?.activity);
+      const baseDice = item.type === "weapon" ? dice(item.system?.damage?.base) : "";
+      return { id: item.id, name: item.name, img: item.img, pinned: Boolean(item.flags?.[MODULE_ID]?.hudPinned), baseDice, attackSummary: attackSummaryOf(actor, item, modes[0]?.activity), damage: item.type === "weapon" ? damageText(item) : armorText(item),
+        twoHanded: isTwoHandedItem(item), versatile: item.type === "weapon" && hasProp(item, "ver"),
+        props: propsOf(item), upgrades: item.type === "weapon" || item.type === "equipment" ? upgradesOf(actor, item) : [],
+        firearm: item.type === "weapon" ? firearmInfoOf(actor, item) : null,
+        modes, actions: actionsOf(item, modes[0]?.activity, actor), states: statesOf(actor, item), tools: toolsOf(item), compatAmmo };
+    })
+  };
+}
+
+/* ---------------- HTML ---------------- */
+
+const btn = (action, data, icon, label, extra = "") => `<button type="button" data-aa-hud="${action}"`
+  + Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")
+  + `${extra}><i class="${esc(icon)}" inert></i><span>${esc(label)}</span></button>`;
+
+function weaponHTML(w) {
+  const modes = w.modes.map(m => btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ' class="aa-hud-mode"')).join("");
+  const actions = w.actions.map(a => {
+    const usesPill = a.usesText ? `<em class="aa-hud-uses-pill${a.spent ? " is-spent" : ""}">${esc(a.usesText)}</em>` : "";
+    const costSpan = a.cost ? `<em class="aa-hud-cost-tag">${esc(a.cost)}</em>` : "";
+    return `<button type="button" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="${esc(a.activity)}" class="aa-hud-action${a.secondary ? " is-secondary" : ""}${a.urgent ? " aa-hud-urgent" : ""}${a.spent ? " aa-hud-spent" : ""}${a.costType === "bonus" ? " is-bonus" : a.costType === "reaction" ? " is-reaction" : ""}"${a.tip ? ` data-tooltip="${esc(a.tip)}"` : ""}><i class="${esc(a.icon)}" inert></i><span>${esc(a.label)}</span>${usesPill}${costSpan}</button>`;
+  }).join("");
+  const tools = w.tools.map(t => btn(t.action, { item: w.id }, t.icon, t.label, ` class="aa-hud-tool${t.on ? " active" : ""}"`)).join("");
+  const skipInStates = w.firearm ? new Set(["llLoaded", "llRel", "llBrand", "llOil", "llQuality", "llMalfunction", "llMods"]) : new Set();
+  const states = w.states.filter(s => !skipInStates.has(s.key)).map(s => s.key === "ammoCount" && w.compatAmmo?.length ? `<button type="button" class="aa-hud-state aa-hud-ammo-btn ${s.css}" data-aa-hud="pickAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}"><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</button>` : `<span class="aa-hud-state ${s.css}"${s.tip ? ` data-tooltip="${esc(s.tip)}"` : ""}><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</span>`).join("");
+  const hasGood = w.states.some(s => s.css === "good") || w.upgrades.length > 0;
+  const upgOpen = expandedUpgrades.has(w.id);
+  const fwOpen = expandedFirearms.has(w.id);
+  const hasBrand = w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant");
+  const upgBtnLabel = loc(hasBrand ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length });
+  const upgToggle = w.upgrades.length
+    ? `<button type="button" class="aa-hud-upg-toggle${upgOpen ? " active" : ""}" data-aa-hud="toggleUpgrades" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.UpgradesToggleTip"))}"><i class="fa-solid fa-wrench" inert></i><span>${esc(upgBtnLabel)}</span></button>`
+    : "";
+  const fwUrgent = Boolean(w.firearm && (w.firearm.malfunctioned || w.firearm.maintainUrgent || w.firearm.reloadUrgent));
+  const fwToggle = w.firearm
+    ? `<button type="button" class="aa-hud-upg-toggle aa-hud-fw-toggle${fwOpen ? " active" : ""}${fwUrgent ? " aa-hud-urgent" : ""}" data-aa-hud="toggleFirearm" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.FirearmHudTip"))}"><i class="fa-solid fa-oil-can" inert></i><span>${esc(loc("Hud.FirearmHudBtn"))}</span></button>`
+    : "";
+  const handBadge = w.twoHanded ? `<span class="aa-hud-hand-tag" data-tooltip="${esc(loc("Hud.TwoHandedTip"))}">${esc(loc("Hud.TwoHandedTag"))}</span>` : "";
+  const inlineTags = w.upgrades
+    .filter(u => u.kind === "runestone" || u.kind === "brand")
+    .slice(0, 2)
+    .map(u => `<span class="aa-hud-inline-tag is-${esc(u.kind)}" data-tooltip="${esc(u.desc || u.label)}"><i class="${esc(u.icon)}" inert></i> ${esc(u.label)}</span>`)
+    .join("");
+  const renameBtn = `${handBadge}<button type="button" class="aa-hud-rename-btn${w.pinned ? " is-pinned" : ""}" data-aa-hud="pinWeapon" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.PinTip"))}" aria-label="${esc(loc("Hud.PinTip"))}"><i class="fa-${w.pinned ? "solid" : "regular"} fa-star" inert></i></button><button type="button" class="aa-hud-rename-btn" data-aa-hud="rename" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.RenameTip"))}" aria-label="${esc(loc("Hud.RenameTip"))}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="aa-hud-rename-btn" data-aa-hud="toggleEquip" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.UnequipBtn"))}" aria-label="${esc(loc("Hud.UnequipBtn"))}"><i class="fa-solid fa-box-archive" inert></i></button>`;
+  const upgSection = w.upgrades.length && upgOpen
+    ? `<div class="aa-hud-upgrades">${w.upgrades.map(u => `<div class="aa-hud-upg-row is-${esc(u.kind)}"><div class="aa-hud-upg-head"><i class="${esc(u.icon)}" inert></i><strong>${esc(u.label)}</strong>${u.badge ? `<em class="aa-hud-slot-tag">${esc(u.badge)}</em>` : ""}</div>${u.desc ? `<p class="aa-hud-upg-desc">${esc(u.desc)}</p>` : ""}</div>`).join("")}</div>`
+    : "";
+  let firearmSection = "";
+  if (w.firearm) {
+    const fw = w.firearm;
+    const fStats = [];
+    if (fw.reload) fStats.push(`<span class="aa-hud-firearm-stat ${fw.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
+    if (fw.rel) fStats.push(`<span class="aa-hud-firearm-stat ${fw.rel.css}"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Hud.LLRel", { n: fw.rel.n, max: fw.rel.max }))}</span>`);
+    if (fw.quality) fStats.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
+    if (fw.malfunctioned) fStats.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
+    if (fw.loudFt !== null) fStats.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);
+    if (fw.isLL) fStats.push(`<span class="aa-hud-firearm-stat ${fw.gunOilsQty === 0 && fw.maintainUrgent ? "warn" : ""}"><i class="fa-solid fa-oil-can" inert></i> ${esc(loc("Hud.GunOilsBag", { n: fw.gunOilsQty }))}</span>`);
+    for (const lo of fw.oils) fStats.push(`<span class="aa-hud-firearm-stat good" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
+    let fwDrawer = "";
+    if (fwOpen) {
+      const notes = [];
+      if (fw.brand) notes.push(`<div class="aa-hud-upg-row is-brand"><div class="aa-hud-upg-head"><i class="fa-solid fa-industry" inert></i><strong>${esc(fw.brand.label)}</strong><em class="aa-hud-slot-tag">${esc(loc("Hud.UpgKindMaker"))}</em></div>${fw.brand.tip ? `<p class="aa-hud-upg-desc">${esc(fw.brand.tip)}</p>` : ""}</div>`);
+      if (fw.quality) notes.push(`<div class="aa-hud-upg-row"><div class="aa-hud-upg-head"><i class="fa-solid fa-award" inert></i><strong>${esc(fw.quality.label)}</strong><em class="aa-hud-slot-tag">${esc(loc("Hud.UpgKindQuality"))}</em></div>${fw.quality.tip ? `<p class="aa-hud-upg-desc">${esc(fw.quality.tip)}</p>` : ""}</div>`);
+      for (const lo of fw.oils) notes.push(`<div class="aa-hud-upg-row is-oil"><div class="aa-hud-upg-head"><i class="fa-solid fa-flask" inert></i><strong>${esc(lo.name)}</strong><em class="aa-hud-slot-tag">${esc(loc("Hud.UpgKindOil"))}</em></div>${lo.tip ? `<p class="aa-hud-upg-desc">${esc(lo.tip)}</p>` : ""}</div>`);
+      const ruleBox = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
+      const oilApplyBtn = fw.isLL ? `<button type="button" class="aa-hud-tool" data-aa-hud="useOil"><i class="fa-solid fa-flask" inert></i><span>${esc(loc("Hud.OilBtn"))}</span></button>` : "";
+      fwDrawer = `<div class="aa-hud-firearm-drawer">${ruleBox}${notes.join("")}${oilApplyBtn ? `<div class="aa-hud-buttons">${oilApplyBtn}</div>` : ""}</div>`;
+    }
+    firearmSection = `<div class="aa-hud-firearm"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${fwDrawer}</div>`;
+  }
+  return `<article class="aa-hud-weapon${hasGood ? " is-buffed" : ""}" data-item="${esc(w.id)}">`
+    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}" style="cursor:pointer;">`
+    + `<div class="aa-hud-body"><div class="aa-hud-title"><span class="aa-hud-wname" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}" style="cursor:pointer;">${esc(w.name)}</span>${renameBtn}${inlineTags}${w.attackSummary ? `<span class="aa-hud-atk-badge" data-tooltip="${esc(loc("Hud.AtkTip"))}">${esc(w.attackSummary.bonusText)}</span>` : ""}${w.attackSummary?.critText ? `<span class="aa-hud-crit-badge">${esc(w.attackSummary.critText)}</span>` : ""}${w.damage ? `<span class="aa-hud-dmg">${esc(w.damage)}</span>` : ""}<span class="aa-hud-title-actions">${upgToggle}${fwToggle}</span></div>`
+    + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propChip(p.key, p.value)).join("")}</div>` : "")
+    + upgSection
+    + firearmSection
+    + (modes || actions || tools ? `<div class="aa-hud-buttons">${[modes, actions, tools].filter(Boolean).join('<span class="aa-hud-btn-sep" aria-hidden="true"></span>')}</div>` : "")
+    + (() => {
+      const ammoSel = w.compatAmmo?.length
+        ? `<select class="aa-hud-ammo-select" data-aa-hud-select="setAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}">${w.compatAmmo.map(a => `<option value="${esc(a.id)}"${a.selected ? " selected" : ""}>${esc(a.name)} (×${a.qty})</option>`).join("")}</select>`
+        : "";
+      return (states || ammoSel) ? `<div class="aa-hud-states">${ammoSel}${states}</div>` : "";
+    })()
+    + `</div></article>`;
+}
+
+function bg3SlotTooltip(w, extra = "") {
+  const props = w.props.map(p => propName(p.key) + (p.value ? ` (${p.value})` : "")).join(", ");
+  const states = w.states.map(s => s.label).join(" · ");
+  return [w.name, w.damage, props, states, extra].filter(Boolean).join(" — ");
+}
+
+/** Barra con estética idéntica a BG3 Inspired HUD para Armas Ampliadas (montada dentro de .bg3-hud-region-center). */
+export function bg3BarHTML(m) {
+  if (!m) return "";
+  const guard = m.guard ? ` <span class="aa-hud-guard">+${m.guard}</span>` : "";
+  const groups = [];
+  for (const w of m.weapons) {
+    const slots = [];
+    const baseTip = bg3SlotTooltip(w);
+    const fwReload = w.firearm?.reload;
+    const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
+    const hasBad = w.states.some(s => s.css === "bad") || Boolean(fwReload && fwReload.n === 0);
+    const hasGood = w.states.some(s => s.css === "good");
+    for (const mode of w.modes) {
+      const tip = bg3SlotTooltip(w, mode.label);
+      const modeProp = mode.mode === "aaMomentum" ? w.props.find(p => p.key === "aaMomentum")?.value
+        : mode.mode === "twoHanded" ? w.props.find(p => p.key === "ver")?.value
+        : mode.mode === "aaSplit" ? w.props.find(p => p.key === "aaSplit")?.value
+        : mode.mode === "aaSteady" ? w.props.find(p => p.key === "aaSteady")?.value
+        : mode.mode === "aaJunk" ? w.props.find(p => p.key === "aaJunk")?.value : null;
+      const topNum = fwReload ? `${fwReload.n}/${fwReload.max}`
+        : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "")
+        : (modeProp || w.baseDice || "");
+      const isDmgBadge = !fwReload && !ammoState && Boolean(topNum);
+      const numCls = fwReload?.n === 0 ? " is-bad" : (isDmgBadge ? " is-dmg" : "");
+      slots.push(`<button type="button" class="aa-bg3-slot${hasBad ? " is-bad" : hasGood ? " is-good" : ""}" data-aa-hud="attack" data-item="${esc(w.id)}" data-activity="${esc(mode.activity)}" data-mode="${esc(mode.mode)}" data-tooltip="${esc(tip)}">`
+        + `<img src="${esc(w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge"><i class="${esc(mode.icon)}" inert></i></span>`
+        + (w.attackSummary ? `<span class="aa-bg3-slot-atk">${esc(w.attackSummary.bonusText)}</span>` : "")
+        + (topNum ? `<span class="aa-bg3-slot-num${numCls}">${esc(topNum)}</span>` : "")
+        + `<span class="aa-bg3-slot-label">${esc(w.modes.length > 1 ? mode.label : w.name)}</span>`
+        + `</button>`);
+    }
+    for (const act of w.actions) {
+      const isRelAct = act.activity === "aaMaintain000000" && w.firearm?.rel;
+      const isReloadAct = act.activity === "aaReload00000000" && w.firearm?.reload;
+      const actNum = isReloadAct ? `${w.firearm.reload.n}/${w.firearm.reload.max}`
+        : isRelAct ? `${w.firearm.rel.n}/${w.firearm.rel.max}`
+        : act.usesText;
+      const actNumCls = isReloadAct && w.firearm.reload.n === 0 ? " is-bad"
+        : isRelAct ? ` is-${w.firearm.rel.css}`
+        : act.spent ? " is-bad"
+        : "";
+      const actExtra = isRelAct && w.firearm.relRule ? ` — ${w.firearm.relRule.text}` : "";
+      const tip = `${w.name}: ${act.label}${actNum ? ` (${actNum})` : ""}${act.cost ? ` · ${act.cost}` : ""}${actExtra}`;
+      const costCls = act.costType === "bonus" ? " is-bonus" : act.costType === "reaction" ? " is-reaction" : "";
+      const relSlotCls = isRelAct && w.firearm.rel.css === "warn" ? " is-warn" : "";
+      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-act${act.secondary ? " is-secondary" : ""}${act.urgent ? " is-urgent" : ""}${relSlotCls}${act.spent ? " is-spent" : ""}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="${esc(act.activity)}" data-tooltip="${esc(tip)}">`
+        + `<img src="${esc(w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge${costCls}"><i class="${esc(act.icon)}" inert></i></span>`
+        + (actNum ? `<span class="aa-bg3-slot-num${actNumCls}">${esc(actNum)}</span>` : "")
+        + `<span class="aa-bg3-slot-label">${esc(act.label)}</span>`
+        + `</button>`);
+    }
+    for (const tool of w.tools) {
+      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-tool${tool.on ? " is-good" : ""}" data-aa-hud="${esc(tool.action)}" data-item="${esc(w.id)}" data-tooltip="${esc(`${w.name}: ${tool.label}`)}">`
+        + `<img src="${esc(w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge"><i class="${esc(tool.icon)}" inert></i></span>`
+        + `<span class="aa-bg3-slot-label">${esc(tool.label)}</span>`
+        + `</button>`);
+    }
+    {
+      const upgCount = w.upgrades.length;
+      const fwWarn = Boolean(w.firearm && (w.firearm.malfunctioned || w.firearm.maintainUrgent || w.firearm.reloadUrgent));
+      const upgLabel = upgCount ? loc("Hud.UpgradesBtn", { n: upgCount }) : loc("Hud.DetailsBtn");
+      const upgTip = `${w.name}: ${upgCount ? loc(w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant") ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: upgCount }) : loc("Hud.DetailsBtn")}${w.firearm ? ` · ${loc("Hud.FirearmHudBtn")}` : ""}`;
+      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-upg${fwWarn ? " is-urgent" : upgCount ? " is-good" : ""}" data-aa-hud="weaponDetails" data-item="${esc(w.id)}" data-tooltip="${esc(upgTip)}">`
+        + `<img src="${esc(w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-wrench" inert></i></span>`
+        + (upgCount ? `<span class="aa-bg3-slot-num">${upgCount}</span>` : "")
+        + `<span class="aa-bg3-slot-label">${esc(upgLabel)}</span>`
+        + `</button>`);
+    }
+    if (w.compatAmmo?.length) {
+      const selAmmo = w.compatAmmo.find(a => a.selected) ?? w.compatAmmo[0];
+      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-ammo" data-aa-hud="pickAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}: ${esc(selAmmo.name)} (×${selAmmo.qty})">`
+        + `<img src="${esc(selAmmo.img ?? w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-bullseye" inert></i></span>`
+        + `<span class="aa-bg3-slot-num">×${selAmmo.qty}</span>`
+        + `<span class="aa-bg3-slot-label">${esc(selAmmo.name)}</span>`
+        + `</button>`);
+    }
+    if (!w.modes.length && !w.actions.length && !w.tools.length) {
+      slots.push(`<button type="button" class="aa-bg3-slot" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(baseTip)}">`
+        + `<img src="${esc(w.img ?? "")}" alt="">`
+        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-shield-halved" inert></i></span>`
+        + `<span class="aa-bg3-slot-label">${esc(w.name)}</span>`
+        + `</button>`);
+    }
+    if (slots.length) groups.push(slots);
+  }
+  const rail = `<div class="aa-bg3-rail">`
+    + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(String(m.ac ?? "—"))}${guard}</span>`
+    + `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="forge" data-tooltip="${esc(loc("Forge.Title"))}"><i class="fa-solid fa-hammer" inert></i></button>`
+    + (m.unequipped?.length ? `<button type="button" class="aa-bg3-mini-btn${arsenalOpen ? " is-active" : ""}" data-aa-hud="toggleArsenal" data-tooltip="${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}"><i class="fa-solid fa-suitcase" inert></i></button>` : "")
+    + (m.oils?.length ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="useOil" data-tooltip="${esc(loc("Hud.OilBtn"))} (${m.oils.length})"><i class="fa-solid fa-flask" inert></i></button>` : "")
+    + (game.user?.isGM ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="loot" data-tooltip="${esc(loc("Hud.LootBtn"))}"><i class="fa-solid fa-treasure-chest" inert></i></button>` : "")
+    + (getMerchants().length ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="shop" data-tooltip="${esc(loc("Merchant.OpenStoreBtn"))}"><i class="fa-solid fa-store" inert></i></button>` : "")
+    + `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="manual" data-tooltip="${esc(loc("Hud.ManualBtn"))}"><i class="fa-solid fa-book-open" inert></i></button>`
+    + `<button type="button" class="aa-bg3-mini-btn is-back" data-aa-hud="bg3Back" data-tooltip="${esc(loc("Hud.Bg3BackTip"))}"><i class="fa-solid fa-rotate-left" inert></i></button>`
+    + `</div>`;
+  const allSlots = groups.flatMap((g, idx) => idx > 0 ? [`<span class="aa-bg3-sep" aria-hidden="true"></span>`, ...g] : g);
+  // Rellena hasta completar múltiplos de 3 filas (mínimo 33 casillas = 11 columnas × 3 filas) para evitar scroll innecesario
+  const slotCount = allSlots.filter(s => !s.includes("aa-bg3-sep")).length;
+  const targetCells = Math.max(33, Math.ceil(slotCount / 3) * 3);
+  const empties = Array.from({ length: Math.max(0, targetCells - slotCount) }, () => `<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`);
+  const stripRows = [];
+  if (m.handConflict) {
+    stripRows.push(`<div class="aa-bg3-fw-row"><span class="aa-bg3-pill bad"><i class="fa-solid fa-hands" inert></i> ${esc(loc("Hud.TwoHandConflict"))}</span></div>`);
+  }
+  if (m.retribution) {
+    stripRows.push(`<div class="aa-bg3-fw-row"><span class="aa-bg3-pill good" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-crosshairs" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span></div>`);
+  }
+  if (m.intoxication?.level || m.addictions?.count) {
+    const statusPills = [];
+    if (m.intoxication?.level) {
+      statusPills.push(`<button type="button" class="aa-bg3-pill is-act bad" data-aa-hud="recoverIntox" data-tooltip="${esc(loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }))}"><i class="fa-solid fa-wine-glass" inert></i> ${esc(loc("Hud.IntoxChip", { level: m.intoxication.level }))}</button>`);
+    }
+    if (m.addictions?.count) {
+      statusPills.push(`<button type="button" class="aa-bg3-pill is-act warn" data-aa-hud="clearAddiction" data-tooltip="${esc(loc("Hud.AddictTip", { list: m.addictions.list }))}"><i class="fa-solid fa-pills" inert></i> ${esc(loc("Hud.AddictChip", { n: m.addictions.count }))}</button>`);
+    }
+    stripRows.push(`<div class="aa-bg3-fw-row">${statusPills.join("")}</div>`);
+  }
+  const showArsenalStrip = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
+  if (showArsenalStrip) {
+    const arPills = m.unequipped.map(u => {
+      const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
+      const fwTag = u.firearm?.reload ? ` · ${u.firearm.reload.n}/${u.firearm.reload.max}` : "";
+      const tip = [u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "", loc("Hud.EquipBtn")].filter(Boolean).join(" — ");
+      return `<button type="button" class="aa-bg3-pill is-act is-equip" data-aa-hud="toggleEquip" data-item="${esc(u.id)}" data-tooltip="${esc(tip)}"><img src="${esc(u.img ?? "")}" alt=""><span>${esc(u.name)}</span>${tag ? `<em class="aa-bg3-hand-tag">${esc(tag)}</em>` : ""}${fwTag ? `<em class="aa-bg3-hand-tag">${esc(fwTag)}</em>` : ""}</button>`;
+    }).join("");
+    stripRows.push(`<div class="aa-bg3-fw-row is-arsenal"><span class="aa-bg3-arsenal-lbl"><i class="fa-solid fa-suitcase" inert></i> ${esc(loc("Hud.EquipBtn"))}:</span>${arPills}</div>`);
+  }
+  for (const w of m.weapons) {
+    const coatStates = w.states.filter(s => s.key === "coatedPoison" || s.key === "coatedOil");
+    if (!w.firearm && !w.upgrades.length && !coatStates.length) continue;
+    const pills = [];
+    pills.push(`<button type="button" class="aa-bg3-pill is-name" data-aa-hud="weaponDetails" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.WeaponDetailsTitle", { weapon: w.name }))}"><img src="${esc(w.img ?? "")}" alt=""><span>${esc(w.name)}</span></button>`);
+    if (w.firearm) {
+      const fw = w.firearm;
+      if (fw.reload) {
+        const canReload = fw.reload.n < fw.reload.max && w.actions.some(a => a.activity === "aaReload00000000");
+        pills.push(canReload
+          ? `<button type="button" class="aa-bg3-pill is-act ${fw.reload.css}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="aaReload00000000" data-tooltip="${esc(loc("Guns.Loaded", { n: fw.reload.n, max: fw.reload.max }))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</button>`
+          : `<span class="aa-bg3-pill ${fw.reload.css}" data-tooltip="${esc(loc("Guns.Loaded", { n: fw.reload.n, max: fw.reload.max }))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
+      }
+      if (fw.rel && fw.relRule) {
+        const canMaint = fw.rel.n < fw.rel.max && w.actions.some(a => a.activity === "aaMaintain000000");
+        pills.push(canMaint
+          ? `<button type="button" class="aa-bg3-pill is-act ${fw.relRule.css}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="aaMaintain000000" data-tooltip="${esc(fw.relRule.text)}"><i class="fa-solid fa-wrench" inert></i> ${esc(fw.relRule.short)}</button>`
+          : `<span class="aa-bg3-pill ${fw.relRule.css}" data-tooltip="${esc(fw.relRule.text)}"><i class="fa-solid fa-wrench" inert></i> ${esc(fw.relRule.short)}</span>`);
+      }
+      if (fw.malfunctioned) {
+        pills.push(`<button type="button" class="aa-bg3-pill is-act bad" data-aa-hud="fixMalfunction" data-item="${esc(w.id)}"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</button>`);
+      }
+      if (fw.quality) {
+        pills.push(`<span class="aa-bg3-pill ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
+      }
+      if (fw.brand) {
+        pills.push(`<span class="aa-bg3-pill brand" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
+      }
+      for (const lo of fw.oils) {
+        pills.push(`<span class="aa-bg3-pill oil" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
+      }
+    }
+    for (const ch of w.states.filter(s => s.key.startsWith("charges-"))) {
+      pills.push(`<span class="aa-bg3-pill ${ch.css}"><i class="${esc(ch.icon)}" inert></i> ${esc(ch.label)}</span>`);
+    }
+    for (const cs of coatStates) {
+      const act = cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil";
+      pills.push(`<button type="button" class="aa-bg3-pill is-act ${cs.css}" data-aa-hud="${act}" data-item="${esc(w.id)}" data-tooltip="${esc(cs.tip || cs.label)}"><i class="${esc(cs.icon)}" inert></i> ${esc(cs.label)}</button>`);
+    }
+    if (w.upgrades.length) {
+      pills.push(`<button type="button" class="aa-bg3-pill is-upg" data-aa-hud="weaponDetails" data-item="${esc(w.id)}"><i class="fa-solid fa-sparkles" inert></i> ${esc(loc(w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant") ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length }))}</button>`);
+    }
+    stripRows.push(`<div class="aa-bg3-fw-row">${pills.join("")}</div>`);
+  }
+  const statusStrip = stripRows.length ? `<div class="aa-bg3-status-strip">${stripRows.join("")}</div>` : "";
+  const grid = `<div class="aa-bg3-grid">${groups.length ? `${allSlots.join("")}${empties.join("")}` : `${empties.join("")}<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`}</div>`;
+  return `${rail}<div class="aa-bg3-main">${statusStrip}${grid}</div>`;
+}
+
+/** HTML del panel. */
+export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
+  if (!m) return "";
+  const guard = m.guard ? ` <span class="aa-hud-guard" data-tooltip="${esc(loc("Hud.GuardTip", { n: m.guard }))}">+${m.guard}</span>` : "";
+  const alerts = m.weapons.reduce((n, w) => n + w.states.filter(s => s.css === "bad").length + (w.firearm?.malfunctioned ? 1 : 0) + (w.firearm?.reloadUrgent ? 1 : 0) + (w.firearm?.maintainUrgent ? 1 : 0), 0);
+  const compactInfo = collapsed && m.weapons.length
+    ? `<span class="aa-hud-count">${m.weapons.length} ⚔️${alerts ? ` <strong class="aa-hud-alert">!${alerts}</strong>` : ""}</span>`
+    : "";
+  const toggleBtn = bg3Deck
+    ? `<button type="button" class="aa-bg3-back-btn" data-aa-hud="bg3Back" data-tooltip="${esc(loc("Hud.Bg3BackTip"))}" aria-label="${esc(loc("Hud.Bg3BackTip"))}"><i class="fa-solid fa-arrow-left" inert></i><span>${esc(loc("Hud.Bg3Back"))}</span></button>`
+    : `<button type="button" data-aa-hud="collapse" data-tooltip="${esc(loc(collapsed ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(collapsed ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid fa-chevron-${collapsed ? "up" : "down"}" inert></i></button>`;
+  const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
+    + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
+    + compactInfo
+    + (m.target && !collapsed ? `<span class="aa-hud-target"><i class="fa-solid fa-crosshairs" inert></i> ${esc(m.target)}</span>` : "")
+    + (m.retribution && !collapsed ? `<span class="aa-hud-retribution" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-bolt" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span>` : "")
+    + (m.intoxication?.level ? `<button type="button" class="aa-hud-retribution aa-hud-intox" data-aa-hud="recoverIntox" data-tooltip="${esc(loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }))}"><i class="fa-solid fa-wine-glass" inert></i> ${esc(loc("Hud.IntoxChip", { level: m.intoxication.level }))}</button>` : "")
+    + (m.addictions?.count ? `<button type="button" class="aa-hud-retribution aa-hud-addict" data-aa-hud="clearAddiction" data-tooltip="${esc(loc("Hud.AddictTip", { list: m.addictions.list }))}"><i class="fa-solid fa-pills" inert></i> ${esc(loc("Hud.AddictChip", { n: m.addictions.count }))}</button>` : "")
+    + `<span class="aa-hud-spacer"></span>`
+    + (m.oils?.length && !collapsed ? `<button type="button" data-aa-hud="useOil" data-tooltip="${esc(loc("Hud.OilBtn"))}" aria-label="${esc(loc("Hud.OilBtn"))}"><i class="fa-solid fa-flask" inert></i></button>` : "")
+    + (game.user?.isGM ? `<button type="button" data-aa-hud="loot" data-tooltip="${esc(loc("Hud.LootBtn"))}" aria-label="${esc(loc("Hud.LootBtn"))}"><i class="fa-solid fa-treasure-chest" inert></i></button>` : "")
+    + (getMerchants().length ? `<button type="button" data-aa-hud="shop" data-tooltip="${esc(loc("Merchant.OpenStoreBtn"))}" aria-label="${esc(loc("Merchant.OpenStoreBtn"))}"><i class="fa-solid fa-store" inert></i></button>` : "")
+    + (!collapsed && m.unequipped?.length ? `<button type="button"${arsenalOpen ? ' class="active"' : ""} data-aa-hud="toggleArsenal" data-tooltip="${esc(loc("Hud.ArsenalTip"))}" aria-label="${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}"><i class="fa-solid fa-suitcase" inert></i></button>` : "")
+    + (!collapsed ? `<button type="button" data-aa-hud="manual" data-tooltip="${esc(loc("Hud.ManualBtn"))}" aria-label="${esc(loc("Hud.ManualBtn"))}"><i class="fa-solid fa-book-open" inert></i></button>` : "")
+    + `<button type="button" data-aa-hud="forge" data-tooltip="${esc(loc("Forge.Title"))}" aria-label="${esc(loc("Forge.Title"))}"><i class="fa-solid fa-hammer" inert></i></button>`
+    + (!collapsed && !bg3Deck ? `<button type="button"${compactMode ? ' class="active"' : ""} data-aa-hud="toggleCompact" data-tooltip="${esc(loc("Hud.CompactTip"))}" aria-label="${esc(loc("Hud.CompactTip"))}"><i class="fa-solid fa-${compactMode ? "expand" : "compress"}" inert></i></button>` : "")
+    + (!collapsed && !bg3Deck ? `<button type="button" data-aa-hud="cycleScale" data-tooltip="${esc(loc("Hud.ScaleTip", { pct: Math.round(hudScale * 100) }))}" aria-label="${esc(loc("Hud.ScaleTip", { pct: Math.round(hudScale * 100) }))}"><i class="fa-solid fa-magnifying-glass-plus" inert></i></button>` : "")
+    + (!collapsed && !bg3Deck ? `<button type="button"${hudLocked ? ' class="active"' : ""} data-aa-hud="toggleLock" data-tooltip="${esc(loc("Hud.LockTip"))}" aria-label="${esc(loc("Hud.LockTip"))}"><i class="fa-solid fa-${hudLocked ? "lock" : "lock-open"}" inert></i></button>` : "")
+    + toggleBtn + `</header>`;
+  const conflictWarn = m.handConflict ? `<div class="aa-fw-rule-callout bad" style="margin:4px 6px 0;"><i class="fa-solid fa-hands" inert></i><span>${esc(loc("Hud.TwoHandConflict"))}</span></div>` : "";
+  const showArsenal = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
+  const arsFiltered = showArsenal ? m.unequipped.filter(u => {
+    if (arsenalCat !== "all" && u.cat !== arsenalCat) return false;
+    if (arsenalProp !== "all" && !u.props?.includes(arsenalProp)) return false;
+    if (arsenalSearch && !u.name.toLowerCase().includes(arsenalSearch.toLowerCase())) return false;
+    return true;
+  }) : [];
+  const hasActiveFilter = arsenalCat !== "all" || arsenalProp !== "all" || Boolean(arsenalSearch);
+  const arsFilterBar = showArsenal && (m.unequipped.length > 2 || hasActiveFilter)
+    ? `<div class="aa-hud-arsenal-filter"><input type="search" class="aa-hud-arsenal-search" data-aa-hud-search value="${esc(arsenalSearch)}" placeholder="${esc(loc("Hud.ArsenalSearch"))}">${[["all", "Hud.ArsenalAll"], ["melee", "Hud.ArsenalMelee"], ["ranged", "Hud.ArsenalRanged"], ["shield", "Hud.ArsenalShield"]].map(([k, lk]) => `<button type="button" class="aa-hud-tool${arsenalCat === k ? " active" : ""}" data-aa-hud="arsenalCat" data-cat="${k}"><span>${esc(loc(lk))}</span></button>`).join("")}<span class="aa-hud-btn-sep" aria-hidden="true"></span>${[["all", "Hud.ArsenalPropAll"], ["mgc", "Hud.ArsenalPropMagic"], ["fin", "Hud.ArsenalPropFinesse"], ["thr", "Hud.ArsenalPropThrown"], ["rch", "Hud.ArsenalPropReach"]].map(([k, lk]) => `<button type="button" class="aa-hud-tool${arsenalProp === k ? " active" : ""}" data-aa-hud="arsenalProp" data-prop="${k}"><span>${esc(loc(lk))}</span></button>`).join("")}</div>`
+    : "";
+  const arsEmptyRow = arsFiltered.length ? "" : `<div class="aa-hud-arsenal-row"><span class="aa-hud-arsenal-name aa-muted">${esc(loc("Hud.ArsenalNoMatch"))}</span><button type="button" class="aa-hud-tool" data-aa-hud="arsenalReset"><i class="fa-solid fa-rotate-left" inert></i><span>${esc(loc("Hud.ArsenalReset"))}</span></button></div>`;
+  const arsenalDrawer = showArsenal
+    ? `<div class="aa-hud-arsenal">${arsFilterBar}${arsEmptyRow}${arsFiltered.map(u => {
+      const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
+      const fwBadge = u.firearm?.reload ? `<span class="aa-hud-state ${u.firearm.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${u.firearm.reload.n}/${u.firearm.reload.max}</span>` : "";
+      const swBtn = u.instantSwitch ? `<button type="button" class="aa-hud-tool active" data-aa-hud="instantSwitch" data-item="${esc(u.id)}" data-tooltip="${esc(loc("Hud.InstantSwitchTip"))}"><i class="fa-solid fa-shuffle" inert></i><span>${esc(loc("Hud.InstantSwitch"))}</span></button>` : "";
+      return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}<button type="button" class="aa-hud-tool" data-aa-hud="toggleEquip" data-item="${esc(u.id)}"><i class="fa-solid fa-hand" inert></i><span>${esc(loc("Hud.EquipBtn"))}</span></button></div>`;
+    }).join("")}</div>`
+    : "";
+  const body = m.weapons.length ? m.weapons.map(weaponHTML).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
+  return `${head}${collapsed ? "" : `${conflictWarn}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
+}
+
+/* ---------------- acciones ---------------- */
+
+/** Ataca con el modo elegido: lo deja como «último modo» de la actividad (así sale elegido en el diálogo) y la usa. */
+export async function attackWith(item, activityId, mode, event = null, extra = {}) {
+  const act = findActivity(item, activityId);
+  if (!act) throw new Error(loc("Hud.NoActivity"));
+  if (mode) await item.setFlag("dnd5e", `last.${activityId}.attackMode`, mode);
+  const ammoId = item.getFlag?.("dnd5e", `last.${activityId}.ammunition`);
+  const ammoItem = ammoId ? (item.actor?.items?.get?.(ammoId) ?? (item.actor?.items?.contents ?? [...(item.actor?.items ?? [])]).find(i => i.id === ammoId)) : null;
+  const hasAmmo = (Number(ammoItem?.system?.quantity) || 0) > 0;
+  const cfg = { event };
+  if (mode) cfg.attackMode = mode;
+  if (hasAmmo) cfg.ammunition = ammoId;
+  if (extra.disadvantage) cfg.disadvantage = true;
+  return act.use?.(cfg);
+}
+
+
+async function pickFromList(DialogV2, title, promptText, entries, confirmLabel) {
+  if (entries.length <= 4) {
+    return DialogV2.wait({
+      window: { title },
+      content: `<p>${esc(promptText)}</p>`,
+      buttons: entries.map((e, i) => ({
+        action: e.id,
+        label: e.label,
+        default: e.selected ?? i === 0,
+        callback: () => e.id
+      })),
+      rejectClose: false
+    });
+  }
+  const opts = entries.map(e => `<option value="${esc(e.id)}"${e.selected ? " selected" : ""}>${esc(e.label)}</option>`).join("");
+  return DialogV2.wait({
+    window: { title },
+    content: `<form class="aa-picker-form"><p>${esc(promptText)}</p><select name="pick" style="width:100%;">${opts}</select></form>`,
+    buttons: [{
+      action: "ok",
+      label: confirmLabel,
+      default: true,
+      callback: (_ev, button) => button.form?.elements?.pick?.value ?? null
+    }],
+    rejectClose: false
+  });
+}
+
+async function pickWeaponAmmo(actor, weapon) {
+  if (!actor || !weapon) return null;
+  const attacks = activitiesOf(weapon).filter(a => a?.type === "attack");
+  const ammoList = compatAmmoOf(actor, weapon, actId(attacks[0]));
+  if (!ammoList.length) return null;
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (!DialogV2) {
+    for (const a of attacks) await weapon.setFlag?.("dnd5e", `last.${actId(a)}.ammunition`, ammoList[0].id);
+    return ammoList[0].id;
+  }
+  const chosenId = await pickFromList(
+    DialogV2,
+    loc("Hud.PickAmmoTitle", { weapon: weapon.name }),
+    loc("Hud.AmmoSelectTip", { weapon: weapon.name }),
+    ammoList.map(a => ({ id: a.id, label: `${a.name} (×${a.qty})${a.selected ? " ✓" : ""}`, selected: a.selected })),
+    loc("Hud.Use")
+  );
+  if (!chosenId) return null;
+  for (const a of attacks) await weapon.setFlag?.("dnd5e", `last.${actId(a)}.ammunition`, chosenId);
+  renderHud();
+  return chosenId;
+}
+
+async function pickAndUseOil(actor, event = null) {
+  const oils = inventoryOilsOf(actor);
+  if (!oils.length) return null;
+  if (oils.length === 1) return actor.items.get(oils[0].id)?.use?.({ event });
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (!DialogV2) return actor.items.get(oils[0].id)?.use?.({ event });
+  const chosenId = await pickFromList(
+    DialogV2,
+    loc("Hud.PickOilTitle"),
+    loc("Hud.OilBtn"),
+    oils.map((o, i) => ({ id: o.id, label: `${o.name} (×${o.qty})`, selected: i === 0 })),
+    loc("Hud.Use")
+  );
+  if (!chosenId) return null;
+  return actor.items.get(chosenId)?.use?.({ event });
+}
+
+/** Lo que hace cada botón del panel. */
+export async function hudAction(actor, action, data = {}, event = null) {
+  const item = data.item ? (actor?.items?.get?.(data.item) ?? (actor?.items?.contents ?? [...(actor?.items ?? [])]).find(i => i.id === data.item) ?? null) : null;
+  switch (action) {
+    case "attack": return attackWith(item, data.activity, data.mode, event);
+    case "use": return findActivity(item, data.activity)?.use?.({ event });
+    case "dry": return setWet(item, false);
+    case "glow": return toggleGlow(item);
+    case "recoverIntox": return recoverIntoxication(actor, 1);
+    case "clearAddiction": {
+      const st = getIntoxicationState(actor);
+      const active = Object.values(st.addictions ?? {}).filter(a => a?.addicted);
+      if (!active.length) return null;
+      const DialogV2 = foundry?.applications?.api?.DialogV2;
+      if (active.length === 1 || !DialogV2?.prompt) {
+        return clearAddictionState(actor, active[0].id);
+      }
+      const isEs = (game?.i18n?.lang ?? "es").startsWith("es");
+      const wt = game?.time?.worldTime;
+      const opts = active.map(a => {
+        const e = AD_GEAR_BY_ID[a.id];
+        const nm = e ? (isEs ? e.es : e.en) : a.id;
+        const due = wt != null && a.satiationDays > 0 && (Number(wt) - Number(a.updatedAt ?? 0)) >= Number(a.satiationDays) * SECONDS_PER_DAY;
+        return `<option value="${esc(a.id)}">${esc(nm)} (CD ${esc(a.dc)}, ${esc(a.satiationDays)}d${due ? ` — ${esc(loc("Hud.AddictDueTag"))}` : ""})</option>`;
+      }).join("");
+      return DialogV2.prompt({
+        window: { title: loc("Hud.AddictSelectTitle") },
+        content: `<p>${esc(loc("Hud.AddictSelectPrompt"))}</p><select name="drugId" style="width:100%;">${opts}</select>`,
+        ok: {
+          label: loc("Hud.AddictClearBtn"),
+          callback: async (_ev, button) => {
+            const chosen = button.form?.elements?.drugId?.value ?? active[0].id;
+            return clearAddictionState(actor, chosen);
+          }
+        },
+        rejectClose: false
+      });
+    }
+    case "cleanPoison": return cleanWeaponPoison(item);
+    case "cleanOil": {
+      if (!item?.update) return null;
+      const f = item.flags?.[MODULE_ID] ?? {};
+      const oil = f.coatedOil;
+      const p = {};
+      unsetPath(p, `flags.${MODULE_ID}.coatedOil`);
+      unsetPath(p, `flags.${MODULE_ID}.llOils`);
+      const hasOtherMagic = f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone;
+      if (oil?.addedMgc && !hasOtherMagic) {
+        const props = new Set(item.system?.properties ?? []);
+        if (props.delete("mgc")) p["system.properties"] = [...props];
+      }
+      await item.update(p);
+      await syncWeaponBane(item).catch(() => {});
+      return item;
+    }
+    case "fixMalfunction": return llFixMalfunction(item);
+    case "hummingbirdReload": return llHummingbirdReload(item);
+    case "hexBreakerUse": return llUseHexBreaker(item);
+    case "doubleBarrel": { const m = modesOf(item)[0]; return m ? attackWith(item, m.activity, m.mode, event, { disadvantage: true }) : null; }
+    case "illuminator": return toggleIlluminator(actor, item);
+    case "prismaticType": return pickPrismaticType(item);
+    case "inspect": return item?.sheet?.render?.({ force: true });
+    case "shop": { const m = getMerchants()[0]; return m ? openForge(actor, m) : openForge(actor); }
+    case "forge": return openForge(actor);
+    case "loot": return openLoot();
+    case "manual": return openForgeManual();
+    case "useOil": return pickAndUseOil(actor, event);
+    case "pickAmmo": return pickWeaponAmmo(actor, item);
+    case "rename": return renameWeapon(item);
+    case "weaponDetails": return showWeaponDetailsDialog(actor, item);
+    case "instantSwitch": return performInstantSwitch(actor, item);
+    case "toggleEquip": return toggleEquipItem(actor, item);
+    case "setAmmo": {
+      if (!item || !data.ammoId) return null;
+      const actIdMain = modesOf(item)[0]?.activity;
+      if (actIdMain) await item.setFlag?.("dnd5e", `last.${actIdMain}.ammunition`, data.ammoId);
+      renderHud();
+      return data.ammoId;
+    }
+    case "toggleCompact": { compactMode = !compactMode; saveHudPrefs(); renderHud(); return false; }
+    case "cycleScale": { hudScale = hudScale === 1 ? 1.15 : hudScale === 1.15 ? 0.85 : 1; saveHudPrefs(); renderHud(); return false; }
+    case "toggleLock": { hudLocked = !hudLocked; saveHudPrefs(); renderHud(); return false; }
+    case "pinWeapon": {
+      if (!item) return null;
+      await item.setFlag?.(MODULE_ID, "hudPinned", !item.flags?.[MODULE_ID]?.hudPinned);
+      renderHud();
+      return item.id;
+    }
+    case "applyOilWeapon": return pickAndUseOil(actor, event);
+    case "arsenalCat": { arsenalCat = data.cat || "all"; renderHud(); return false; }
+    case "arsenalProp": { arsenalProp = data.prop || "all"; renderHud(); return false; }
+    case "arsenalReset": { arsenalCat = "all"; arsenalProp = "all"; arsenalSearch = ""; renderHud(); return false; }
+    case "toggleArsenal": {
+      arsenalOpen = !arsenalOpen;
+      renderHud();
+      return false;
+    }
+    case "toggleUpgrades": {
+      if (item?.id) {
+        if (expandedUpgrades.has(item.id)) expandedUpgrades.delete(item.id);
+        else expandedUpgrades.add(item.id);
+        renderHud();
+      }
+      return false;
+    }
+    case "toggleFirearm": {
+      if (item?.id) {
+        if (expandedFirearms.has(item.id)) expandedFirearms.delete(item.id);
+        else expandedFirearms.add(item.id);
+        renderHud();
+      }
+      return false;
+    }
+    case "collapse": {
+      const cur = elCollapsedState();
+      return setSetting("hudCollapsed", !cur);
+    }
+    case "bg3Back": {
+      bg3DeckOpen = false;
+      renderHud();
+      return false;
+    }
+  }
+  return null;
+}
+
+/** ¿Se enseña el panel para este personaje? */
+export const shouldShow = (actor) => !!actor && !!actor.isOwner && getSetting("showHud") !== false;
+
+/* ---------------- montaje ---------------- */
+
+const HUD_ID = "aa-weapon-hud";
+const BG3_TAB_ID = "aa-bg3-tab";
+let bg3DeckOpen = false;
+const currentActor = () => globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? null;
+
+function isBg3HudActive() {
+  try {
+    return Boolean(game.modules?.get("bg3-hud-core")?.active && game.settings.get("bg3-hud-core", "uiEnabled"));
+  } catch {
+    return false;
+  }
+}
+
+function getBg3Regions() {
+  if (!isBg3HudActive()) return null;
+  const bg3 = document.getElementById("bg3-hotbar-container");
+  const center = bg3?.querySelector?.(".bg3-hud-region-center");
+  const restCol = bg3?.querySelector?.(".bg3-restturn-container");
+  if (!bg3 || !center || !restCol) return null;
+  const cr = center.getBoundingClientRect?.();
+  if (!cr || cr.width <= 0 || cr.height <= 0) return null;
+  return { bg3, center, restCol, cr };
+}
+
+function restoreBg3Center() {
+  const center = document.querySelector("#bg3-hotbar-container .bg3-hud-region-center");
+  if (!center) return;
+  delete center.dataset.aaOrigWidth;
+  for (const child of center.children) {
+    if (child.id !== HUD_ID && child.dataset.aaHiddenByDeck === "1") {
+      child.style.display = "";
+      delete child.dataset.aaHiddenByDeck;
+    }
+  }
+}
+
+function elCollapsedState() {
+  const stored = getSetting("hudCollapsed");
+  const mode = getSetting("hudMode") || "auto";
+  if (mode === "compact") return stored !== false;
+  if (mode === "full") return stored === true;
+  // Modo auto: con BG3 HUD activo arranca compacto hasta que el jugador lo despliegue
+  if (isBg3HudActive() && stored === false && !document.getElementById(HUD_ID)?.dataset.userToggled) {
+    return true;
+  }
+  return !!stored;
+}
+
+function setBottomAnchored(el, left, bottom, maxWidth) {
+  const z = el.classList.contains("aa-bg3-deck") ? 1 : (hudScale || 1);
+  const safeBottom = Math.max(8, Math.min(window.innerHeight - 44, Math.round(bottom)));
+  const safeLeft = Math.max(8, Math.min(window.innerWidth - Math.round(220 * z), Math.round(left)));
+  el.style.left = `${Math.round(safeLeft / z)}px`;
+  el.style.top = "auto";
+  el.style.bottom = `${Math.round(safeBottom / z)}px`;
+  if (maxWidth) el.style.maxWidth = maxWidth;
+  el.style.maxHeight = `min(${Math.round(46 / z)}vh, ${Math.max(140, Math.round((window.innerHeight - safeBottom - 12) / z))}px)`;
+}
+
+function enableDrag(el) {
+  let drag = null;
+  el.addEventListener("pointerdown", (ev) => {
+    if (hudLocked || el.classList.contains("aa-bg3-deck")) return;
+    const head = ev.target.closest?.(".aa-hud-head");
+    if (!head || ev.target.closest?.("button")) return;
+    const rect = el.getBoundingClientRect();
+    drag = { dx: ev.clientX - rect.left, startClientY: ev.clientY, startBottom: window.innerHeight - rect.bottom, moved: false };
+    el.setPointerCapture?.(ev.pointerId);
+  });
+  el.addEventListener("pointermove", (ev) => {
+    if (!drag) return;
+    drag.moved = true;
+    const left = ev.clientX - drag.dx;
+    const bottom = drag.startBottom + (drag.startClientY - ev.clientY);
+    setBottomAnchored(el, left, bottom);
+  });
+  el.addEventListener("pointerup", async () => {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    if (moved) {
+      const rect = el.getBoundingClientRect();
+      await setSetting("hudPos", { left: Math.round(rect.left), bottom: Math.max(8, Math.round(window.innerHeight - rect.bottom)) });
+    }
+  });
+  el.addEventListener("dblclick", async (ev) => {
+    if (el.classList.contains("aa-bg3-deck")) return;
+    if (!ev.target.closest?.(".aa-hud-head") || ev.target.closest?.("button")) return;
+    await setSetting("hudPos", null);
+    place(el);
+  });
+}
+
+function place(el) {
+  const saved = getSetting("hudPos");
+  if (saved && Number.isFinite(saved.left) && (Number.isFinite(saved.bottom) || Number.isFinite(saved.top))) {
+    const rawBottom = Number.isFinite(saved.bottom)
+      ? saved.bottom
+      : Math.max(8, Math.round(window.innerHeight - saved.top - 36));
+    setBottomAnchored(el, saved.left, rawBottom, "520px");
+    return;
+  }
+
+  if (isBg3HudActive()) {
+    const bg3 = document.getElementById("bg3-hotbar-container") ?? document.getElementById("bg3-hotbar");
+    const br = bg3?.getBoundingClientRect?.();
+    if (br && br.width > 0 && br.height > 0) {
+      setBottomAnchored(el, Math.max(12, br.left), Math.max(12, window.innerHeight - br.top + 8), `${Math.min(540, Math.max(280, Math.round(br.width)))}px`);
+      return;
+    }
+  }
+
+  const bar = document.getElementById("hotbar");
+  const r = bar?.getBoundingClientRect?.();
+  if (r && r.width) {
+    setBottomAnchored(el, r.left, window.innerHeight - r.top + 6, `${Math.max(320, Math.round(r.width))}px`);
+  } else {
+    setBottomAnchored(el, 120, 80);
+  }
+}
+
+function renderBg3RestButton(m, restCol) {
+  let btnEl = document.getElementById(BG3_TAB_ID);
+  if (!btnEl) {
+    btnEl = document.createElement("div");
+    btnEl.id = BG3_TAB_ID;
+    btnEl.className = "rest-turn-button aa-bg3-rest-btn-wrap";
+    btnEl.dataset.bg3Ui = "true";
+    btnEl.dataset.key = "aa-weapons";
+    btnEl.dataset.tooltipDirection = "LEFT";
+    btnEl.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      bg3DeckOpen = !bg3DeckOpen;
+      renderHud();
+    });
+  }
+  const alerts = m.weapons.reduce((n, w) => n + w.states.filter(s => s.css === "bad").length, 0);
+  btnEl.classList.toggle("active", bg3DeckOpen);
+  btnEl.dataset.tooltip = loc(bg3DeckOpen ? "Hud.Bg3BackTip" : "Hud.Bg3SwitchTip");
+  btnEl.innerHTML = `<span class="rest-turn-label">${esc(loc(bg3DeckOpen ? "Hud.Bg3Back" : "Hud.Bg3Switch"))}</span>`
+    + `<i class="fas ${bg3DeckOpen ? "fa-rotate-left" : "fa-swords"}" inert></i>`
+    + (alerts && !bg3DeckOpen ? `<strong class="aa-hud-alert aa-bg3-rest-alert">!${alerts}</strong>` : "");
+  const caret = restCol.querySelector(":scope > .btn-toggle");
+  if (btnEl.parentElement !== restCol) {
+    if (caret) restCol.insertBefore(btnEl, caret);
+    else restCol.appendChild(btnEl);
+  }
+}
+
+/** Dibuja (o quita) el panel para el token seleccionado. */
+export function renderHud() {
+  if (typeof document === "undefined") return;
+  const actor = currentActor();
+  let el = document.getElementById(HUD_ID);
+  const bg3Tab = document.getElementById(BG3_TAB_ID);
+  if (!shouldShow(actor)) {
+    el?.remove();
+    bg3Tab?.remove();
+    restoreBg3Center();
+    return;
+  }
+
+  const mode = getSetting("hudMode") || "auto";
+  const bg3Reg = mode === "auto" ? getBg3Regions() : null;
+  if (bg3Reg) {
+    const model = hudModel(actor);
+    renderBg3RestButton(model, bg3Reg.restCol);
+    if (!bg3DeckOpen) {
+      el?.remove();
+      restoreBg3Center();
+      return;
+    }
+    const { center, cr } = bg3Reg;
+    if (!center.dataset.aaOrigWidth && cr.width > 360) {
+      center.dataset.aaOrigWidth = String(Math.round(cr.width));
+    }
+    for (const child of center.children) {
+      if (child.id !== HUD_ID && child.style.display !== "none") {
+        if (!center.dataset.aaOrigWidth) {
+          const cw = child.getBoundingClientRect?.().width;
+          if (cw > 360) center.dataset.aaOrigWidth = String(Math.round(cw));
+        }
+        child.dataset.aaHiddenByDeck = "1";
+        child.style.display = "none";
+      }
+    }
+    if (!el) {
+      el = document.createElement("section");
+      el.id = HUD_ID;
+      el.className = "aa-hud";
+      el.addEventListener("click", async (ev) => {
+        const b = ev.target.closest?.("[data-aa-hud]");
+        if (!b) return;
+        ev.preventDefault();
+        try { await hudAction(currentActor(), b.dataset.aaHud, { ...b.dataset }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+      });
+      el.addEventListener("contextmenu", async (ev) => {
+        const slot = ev.target.closest?.(".aa-bg3-slot[data-item]");
+        if (!slot) return;
+        ev.preventDefault();
+        try { await hudAction(currentActor(), "inspect", { item: slot.dataset.item }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+      });
+      enableDrag(el);
+    }
+    if (el.parentElement !== center) center.appendChild(el);
+    el.classList.remove("collapsed", "aa-bg3-compact");
+    el.classList.add("aa-bg3-deck");
+    el.dataset.actor = actor.id;
+    el.innerHTML = bg3BarHTML(model);
+    el.style.position = "static";
+    el.style.left = "";
+    el.style.top = "";
+    el.style.bottom = "";
+    const origW = Number(center.dataset.aaOrigWidth) || Math.round(cr.width);
+    const targetW = Math.min(window.innerWidth - 380, Math.max(580, origW));
+    el.style.width = `${targetW}px`;
+    el.style.maxWidth = "100%";
+    el.style.minHeight = "";
+    el.style.maxHeight = "";
+    return;
+  }
+
+  bg3DeckOpen = false;
+  bg3Tab?.remove();
+  restoreBg3Center();
+
+  if (!el) {
+    el = document.createElement("section");
+    el.id = HUD_ID; el.className = "aa-hud";
+    el.addEventListener("click", async (ev) => {
+      const b = ev.target.closest?.("[data-aa-hud]");
+      if (!b) return;
+      ev.preventDefault();
+      if (b.dataset.aaHud === "collapse") el.dataset.userToggled = "1";
+      try { await hudAction(currentActor(), b.dataset.aaHud, { ...b.dataset }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+    });
+    el.addEventListener("change", async (ev) => {
+      const sel = ev.target.closest?.("[data-aa-hud-select]");
+      if (!sel) return;
+      try { await hudAction(currentActor(), sel.dataset.aaHudSelect, { item: sel.dataset.item, ammoId: sel.value }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+    });
+    el.addEventListener("input", (ev) => {
+      const inp = ev.target.closest?.("[data-aa-hud-search]");
+      if (!inp) return;
+      const pos = inp.selectionStart ?? inp.value.length;
+      arsenalSearch = inp.value;
+      renderHud();
+      const next = document.getElementById(HUD_ID)?.querySelector?.("[data-aa-hud-search]");
+      if (next) { next.focus(); next.setSelectionRange?.(pos, pos); }
+    });
+    enableDrag(el);
+  }
+  if (el.parentElement !== document.body) document.body.append(el);
+  el.classList.remove("aa-bg3-deck");
+  el.style.position = "";
+  el.style.width = "";
+  el.style.minHeight = "";
+  el.style.zoom = hudScale === 1 ? "" : String(hudScale);
+  const collapsed = elCollapsedState();
+  el.classList.toggle("collapsed", collapsed);
+  el.classList.toggle("is-compact", compactMode && !collapsed);
+  el.classList.toggle("is-locked", hudLocked);
+  el.classList.toggle("aa-bg3-compact", isBg3HudActive());
+  el.dataset.actor = actor.id;
+  el.innerHTML = hudHTML(hudModel(actor), { collapsed });
+  place(el);
+}
+
+export function registerHud() {
+  const refresh = foundry.utils.debounce(renderHud, 60);
+  const mine = (doc) => { const a = currentActor(); return !!a && (doc === a || doc?.parent === a || doc?.actor === a || doc?.parent?.parent === a); };
+  Hooks.on("controlToken", refresh);
+  Hooks.on("canvasReady", refresh);
+  Hooks.on("targetToken", refresh);
+  Hooks.on("updateCombat", refresh);
+  Hooks.on("renderHotbar", refresh);
+  Hooks.on("bg3HudReady", refresh);
+  Hooks.on("bg3HudRegistrationComplete", refresh);
+  Hooks.on("renderBG3Hotbar", refresh);
+  for (const h of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateActor"])
+    Hooks.on(h, (doc) => { if (mine(doc)) refresh(); });
+  Hooks.on("updateToken", (doc) => { if (doc?.actor && doc.actor === currentActor()) refresh(); });
+  globalThis.addEventListener?.("resize", refresh);
+  globalThis.addEventListener?.("keydown", (ev) => {
+    if (ev.key === "Escape" && bg3DeckOpen) { bg3DeckOpen = false; renderHud(); }
+  });
+  refresh();
+}
+
+async function pickPrismaticType(item) {
+  if (!item) return;
+  const types = ["", "acid", "cold", "fire", "lightning", "necrotic", "poison", "radiant"];
+  const cur = item.flags?.[MODULE_ID]?.prismaticType ?? "";
+  const opts = types.map(t => `<option value="${t}"${t === cur ? " selected" : ""}>${esc(t ? loc(`Damage.${t}`) : loc("Hud.PrismaticOriginal"))}</option>`).join("");
+  const content = `<form class="aa-dialog-form"><p>${esc(loc("PropDesc.aaModPrismaticFocuser"))}</p><div class="form-group"><label>${esc(loc("Forge.Damage"))}</label><select name="ptype">${opts}</select></div></form>`;
+  const picked = await foundry.applications.api.DialogV2.prompt({
+    window: { title: `${item.name} — ${loc("Prop.aaModPrismaticFocuser")}` },
+    content,
+    ok: { label: loc("Hud.PrismaticBtn"), callback: (_ev, btn) => btn.form?.elements?.ptype?.value ?? "" }
+  }).catch(() => null);
+  if (picked === null) return;
+  if (!picked) return item.update(unsetPath({}, `flags.${MODULE_ID}.prismaticType`));
+  return item.update({ [`flags.${MODULE_ID}.prismaticType`]: picked });
+}
+
+async function toggleIlluminator(actor, item) {
+  if (!item) return;
+  const next = !item.flags?.[MODULE_ID]?.illuminatorOn;
+  await item.setFlag(MODULE_ID, "illuminatorOn", next);
+  const tok = actor?.getActiveTokens?.()?.[0] ?? globalThis.canvas?.tokens?.controlled?.find?.(t => t.actor?.id === actor?.id);
+  if (tok?.document?.update) {
+    await tok.document.update({ light: next ? { bright: 60, dim: 120, angle: 60 } : { bright: 0, dim: 0, angle: 360 } });
+  }
+}
+
+
+async function renameWeapon(item) {
+  if (!item) return null;
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (!DialogV2) return null;
+  const content = `<form class="aa-dialog-form"><div class="form-group"><label>${esc(loc("Hud.RenamePrompt", { weapon: item.name }))}</label><input type="text" name="wname" value="${esc(item.name)}" autofocus style="width:100%;"></div></form>`;
+  const next = await DialogV2.prompt({
+    window: { title: `${item.name} — ${loc("Hud.RenameBtn")}` },
+    content,
+    ok: { label: loc("Hud.RenameBtn"), callback: (_ev, btn) => btn.form?.elements?.wname?.value?.trim() ?? "" }
+  }).catch(() => null);
+  if (!next || next === item.name) return null;
+  await item.update({ name: next });
+  renderHud();
+  return next;
+}
+
+async function showWeaponDetailsDialog(actor, item) {
+  if (!actor || !item) return null;
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (!DialogV2) return null;
+  const upgs = upgradesOf(actor, item);
+  const fw = item.type === "weapon" ? firearmInfoOf(actor, item) : null;
+  const dmgLine = item.type === "weapon" ? damageText(item) : armorText(item);
+  const props = propsOf(item);
+  const headerBlock = `<div class="aa-dlg-weapon-head"><img src="${esc(item.img ?? "")}" alt="" width="40" height="40"><div class="aa-dlg-weapon-meta"><div class="aa-dlg-weapon-title">${esc(item.name)}</div>${dmgLine ? `<div class="aa-dlg-weapon-dmg">${esc(dmgLine)}</div>` : ""}${props.length ? `<div class="aa-hud-props">${props.map(p => propChip(p.key, p.value)).join("")}</div>` : ""}</div></div>`;
+  const upgRows = upgs.length
+    ? `<div class="aa-hud-upgrades">${upgs.map(u => `<div class="aa-hud-upg-row is-${esc(u.kind)}"><div class="aa-hud-upg-head"><i class="${esc(u.icon)}" inert></i><strong>${esc(u.label)}</strong>${u.badge ? `<em class="aa-hud-slot-tag">${esc(u.badge)}</em>` : ""}</div>${u.desc ? `<p class="aa-hud-upg-desc">${esc(u.desc)}</p>` : ""}</div>`).join("")}</div>`
+    : `<p class="aa-dlg-empty">${esc(loc("Hud.NoUpgrades"))}</p>`;
+  let fwBlock = "";
+  if (fw) {
+    const fStats = [];
+    if (fw.reload) fStats.push(`<span class="aa-hud-firearm-stat ${fw.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
+    if (fw.rel) fStats.push(`<span class="aa-hud-firearm-stat ${fw.rel.css}"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Hud.LLRel", { n: fw.rel.n, max: fw.rel.max }))}</span>`);
+    if (fw.quality) fStats.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
+    if (fw.malfunctioned) fStats.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
+    if (fw.brand) fStats.push(`<span class="aa-hud-firearm-stat" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
+    if (fw.loudFt !== null) fStats.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);
+    if (fw.isLL) fStats.push(`<span class="aa-hud-firearm-stat ${fw.gunOilsQty === 0 && fw.maintainUrgent ? "warn" : ""}"><i class="fa-solid fa-oil-can" inert></i> ${esc(loc("Hud.GunOilsBag", { n: fw.gunOilsQty }))}</span>`);
+    for (const lo of fw.oils) fStats.push(`<span class="aa-hud-firearm-stat good" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
+    const ruleCallout = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
+    fwBlock = `<div class="aa-hud-firearm" style="margin-top:8px;"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${ruleCallout}</div>`;
+  }
+  const dlgBtns = [];
+  const reloadAct = findActivity(item, "aaReload00000000");
+  if (fw?.reload && fw.reload.n < fw.reload.max && reloadAct) {
+    dlgBtns.push({ action: "reload", label: reloadAct.name || loc("Prop.aaReload"), icon: "fa-solid fa-rotate", callback: () => "reload" });
+  }
+  const maintAct = findActivity(item, "aaMaintain000000");
+  if (fw?.rel && fw.rel.n < fw.rel.max && maintAct) {
+    dlgBtns.push({ action: "maintain", label: maintAct.name || loc("Hud.FirearmHudBtn"), icon: "fa-solid fa-oil-can", callback: () => "maintain" });
+  }
+  if (isEquipableArmament(item)) {
+    dlgBtns.push({
+      action: "equip",
+      label: item.system?.equipped ? loc("Hud.UnequipBtn") : loc("Hud.EquipBtn"),
+      icon: item.system?.equipped ? "fa-solid fa-box-archive" : "fa-solid fa-hand",
+      callback: () => "equip"
+    });
+  }
+  dlgBtns.push(
+    { action: "rename", label: loc("Hud.RenameBtn"), icon: "fa-solid fa-pen", callback: () => "rename" },
+    { action: "inspect", label: loc("Forge.InspectItem"), icon: "fa-solid fa-up-right-from-square", callback: () => "inspect" }
+  );
+  const res = await DialogV2.wait({
+    window: { title: loc("Hud.WeaponDetailsTitle", { weapon: item.name }) },
+    content: `${headerBlock}${upgRows}${fwBlock}`,
+    buttons: dlgBtns,
+    rejectClose: false
+  }).catch(() => null);
+  if (res === "reload" && reloadAct) { await reloadAct.use?.({}); renderHud(); return "reload"; }
+  if (res === "maintain" && maintAct) { await maintAct.use?.({}); renderHud(); return "maintain"; }
+  if (res === "equip") return toggleEquipItem(actor, item);
+  if (res === "rename") return renameWeapon(item);
+  if (res === "inspect") return item.sheet?.render?.({ force: true });
+  return null;
+}

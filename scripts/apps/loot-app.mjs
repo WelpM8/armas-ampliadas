@@ -1,0 +1,367 @@
+/**
+ * Ventana «Creador de Loot» (sólo DJ).
+ * Genera botín rápido para enemigos derrotados y encuentros: equipo de los compendios,
+ * materiales de forja, consumibles, monedas y Marcas de Arma con Lore de los Reinos Olvidados.
+ */
+import { esc, loc } from "../constants.mjs";
+import { BRAND_MILESTONES } from "../data/brands.mjs";
+import { RARITY_ORDER } from "../merchants.mjs";
+import {
+  LOOT_THEMES,
+  LOOT_TIERS,
+  addSpecificLootEntry,
+  awardLootToActor,
+  formatCoins,
+  generateLoot,
+  addLootEntry,
+  inspectLootEntry,
+  lootTotalValueGp,
+  rerollLootEntry,
+  rollCoins,
+  searchLootCatalog,
+  sendLootToChat,
+  splitCoinsToParty
+} from "../loot.mjs";
+
+const LOOT_PRESETS = {
+  minion: { tier: "t1", maxRarity: "uncommon", theme: "any", equipmentCount: 1, equipmentScope: "all", materialsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.25, brandMaxMilestone: 1 },
+  boss: { tier: "t2", maxRarity: "rare", theme: "any", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 1, consumablesCount: 2, includeCoins: true, coinMult: 1.5, includeMaterials: true, includeBrands: true, brandChance: 0.6, brandMaxMilestone: 5 },
+  hoard: { tier: "t4", maxRarity: "legendary", theme: "any", equipmentCount: 3, equipmentScope: "all", materialsCount: 2, consumablesCount: 2, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.8, brandMaxMilestone: 17 },
+  tavernBrawl: { tier: "t1", maxRarity: "uncommon", theme: "tavern", equipmentCount: 1, equipmentScope: "weapon", materialsCount: 0, consumablesCount: 3, includeCoins: true, coinMult: 0.75, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  alchemistStash: { tier: "t2", maxRarity: "rare", theme: "alchemist", equipmentCount: 0, equipmentScope: "all", materialsCount: 2, consumablesCount: 4, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  gunpowderCache: { tier: "t2", maxRarity: "rare", theme: "gunpowder", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 1, consumablesCount: 3, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 },
+  hunterPack: { tier: "t2", maxRarity: "rare", theme: "monsterHunter", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, consumablesCount: 3, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.4, brandMaxMilestone: 5 },
+  relicVault: { tier: "t3", maxRarity: "veryRare", theme: "realms", equipmentCount: 2, equipmentScope: "wondrous", materialsCount: 3, consumablesCount: 2, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.5, brandMaxMilestone: 11 }
+};
+
+const { ApplicationV2 } = foundry.applications.api;
+const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(l)}</option>`;
+const field = (label, input) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
+
+export class LootCreatorApp extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "armas-ampliadas-loot",
+    classes: ["armas-ampliadas", "aa-loot-app"],
+    tag: "form",
+    window: { title: "AA.Loot.Title", icon: "fa-solid fa-treasure-chest", resizable: true },
+    position: { width: 580, height: "auto" },
+    actions: {
+      filterCat: function (_ev, target) { this.catFilter = target?.dataset?.cat || "all"; this.render(); },
+      filterRarity: function (_ev, target) { this.rarityFilter = target?.dataset?.rarity || "all"; this.render(); },
+      filterBook: function (_ev, target) { this.bookFilter = target?.dataset?.book || "all"; this.render(); },
+      resetLootFilters: function () { this.catFilter = "all"; this.rarityFilter = "all"; this.bookFilter = "all"; this.render(); },
+      rollLoot: function () { this.doGenerate(); },
+      rerollCoins: function () {
+        if (!this.loot) this.doGenerate(false);
+        this.loot.coins = rollCoins(this.cfg.tier, this.cfg.coinMult);
+        this.render();
+      },
+      splitCoins: async function () {
+        try {
+          if (!this.loot) return;
+          const res = await splitCoinsToParty(this.loot);
+          if (!res.count) ui.notifications?.warn?.(loc("Loot.SplitCoinsNoParty"));
+          else if (res.eachGp <= 0) ui.notifications?.warn?.(loc("Loot.SplitCoinsTooSmall"));
+          else ui.notifications?.info?.(loc("Loot.SplitCoinsDone", { total: res.totalGp, count: res.count, each: res.eachGp }));
+        } catch (err) { ui.notifications?.error?.(err.message); }
+        this.render();
+      },
+      applyPreset: function (_ev, target) {
+        const p = LOOT_PRESETS[target?.dataset?.preset];
+        if (!p) return;
+        this.cfg = { ...this.cfg, ...p };
+        this.doGenerate();
+      },
+      addExtra: function (_ev, target) {
+        if (!this.loot) this.doGenerate(false);
+        addLootEntry(this.loot, target?.dataset?.cat ?? "equipment", this.cfg);
+        this.render();
+      },
+      addSpecific: function (_ev, target) {
+        if (!this.loot) this.doGenerate(false);
+        const src = target?.dataset?.source;
+        const id = target?.dataset?.id;
+        if (src && id) addSpecificLootEntry(this.loot, src, id, this.cfg);
+        this.render();
+      },
+      inspectItem: function (_ev, target) {
+        const uid = target?.dataset?.uid;
+        this.inspectUid = this.inspectUid === uid ? null : uid;
+        this.render();
+      },
+      clearLoot: function () {
+        if (!this.loot) return;
+        this.loot.items = [];
+        this.inspectUid = null;
+        this.render();
+      },
+      incQty: function (_ev, target) {
+        const entry = this.loot?.items?.find(x => x.uid === target?.dataset?.uid);
+        if (!entry) return;
+        entry.quantity = Math.min(99, (Number(entry.quantity) || 1) + 1);
+        if (entry.itemData?.system) entry.itemData.system.quantity = entry.quantity;
+        this.render();
+      },
+      decQty: function (_ev, target) {
+        const entry = this.loot?.items?.find(x => x.uid === target?.dataset?.uid);
+        if (!entry) return;
+        entry.quantity = Math.max(1, (Number(entry.quantity) || 1) - 1);
+        if (entry.itemData?.system) entry.itemData.system.quantity = entry.quantity;
+        this.render();
+      },
+      rerollItem: function (_ev, target) {
+        const uid = target?.dataset?.uid;
+        if (!this.loot || !uid) return;
+        rerollLootEntry(this.loot, uid, this.cfg);
+        this.render();
+      },
+      removeItem: function (_ev, target) {
+        const uid = target?.dataset?.uid;
+        if (!this.loot || !uid) return;
+        this.loot.items = this.loot.items.filter(x => x.uid !== uid);
+        this.render();
+      },
+      sendChat: async function () {
+        try {
+          if (!this.loot) this.doGenerate(false);
+          await sendLootToChat(this.loot);
+          ui.notifications?.info?.(loc("Loot.SentChat"));
+        } catch (err) { ui.notifications?.error?.(err.message); }
+      },
+      awardActor: async function () {
+        try {
+          if (!this.loot) this.doGenerate(false);
+          const chars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
+          const selActor = this.cfg.targetActorId ? game.actors?.get?.(this.cfg.targetActorId) : null;
+          const actor = selActor ?? globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? chars[0] ?? game.user?.character ?? null;
+          const res = await awardLootToActor(actor, this.loot);
+          ui.notifications?.info?.(loc("Loot.Awarded", { name: res.actor.name, count: res.count }));
+        } catch (err) { ui.notifications?.error?.(err.message); }
+      }
+    }
+  };
+
+  cfg = {
+    sourceName: "",
+    tier: "t2",
+    maxRarity: "rare",
+    equipmentCount: 1,
+    equipmentScope: "all",
+    materialsCount: 1,
+    consumablesCount: 1,
+    includeCoins: true,
+    coinMult: 1,
+    includeMaterials: true,
+    includeBrands: true,
+    brandChance: 0.4,
+    brandMaxMilestone: 5,
+    theme: "any",
+    scale: 1
+  };
+
+  loot = null;
+  addSearch = "";
+  catFilter = "all";
+  rarityFilter = "all";
+
+  doGenerate(render = true) {
+    this.catFilter = "all";
+    this.rarityFilter = "all";
+    this.bookFilter = "all";
+    this.loot = generateLoot(this.cfg);
+    if (render) this.render();
+  }
+
+  async _renderHTML() {
+    if (!game.user?.isGM) return `<p class="aa-empty"><i class="fa-solid fa-lock" inert></i> ${esc(loc("Merchant.GmOnly"))}</p>`;
+    const c = this.cfg;
+    const tierOpts = Object.keys(LOOT_TIERS).map(k => opt(k, loc(`Loot.Tier.${k}`), c.tier)).join("");
+    const themeOpts = LOOT_THEMES.map(k => opt(k, loc(`Loot.Theme.${k}`), c.theme)).join("");
+    const scaleOpts = [1, 2, 3, 4].map(n => opt(String(n), `${n}×`, String(c.scale || 1))).join("");
+    const rarityOpts = RARITY_ORDER.map(r => opt(r, loc(`Rarity.${r}`), c.maxRarity)).join("");
+    const scopeOpts = ["all", "weapon", "armor", "wondrous"].map(s => opt(s, loc(`Loot.Scope.${s}`), c.equipmentScope)).join("");
+    const mstoneOpts = BRAND_MILESTONES.map(m => opt(m, loc("Brand.Milestone", { level: m }), c.brandMaxMilestone)).join("");
+    const chanceOpts = [
+      opt("0.25", "25%", c.brandChance),
+      opt("0.4", "40%", c.brandChance),
+      opt("0.6", "60%", c.brandChance),
+      opt("0.8", "80%", c.brandChance),
+      opt("1", "100%", c.brandChance)
+    ].join("");
+
+    const configHTML = `<fieldset class="aa-forge-section">
+      <legend><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Loot.ConfigLegend"))}</legend>
+      <div class="aa-preset-row">
+        <span class="aa-muted">${esc(loc("Loot.PresetsLabel"))}:</span>
+        ${Object.keys(LOOT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}
+      </div>
+      ${field(loc("Loot.SourceLabel"), `<input type="text" name="sourceName" value="${esc(c.sourceName)}" placeholder="${esc(loc("Loot.SourcePlaceholder"))}">`)}
+      ${field(loc("Loot.TierLabel"), `<div class="aa-loot-pair"><select name="tier">${tierOpts}</select><select name="scale" data-tooltip="${esc(loc("Loot.ScaleLabel"))}">${scaleOpts}</select></div>`)}
+      ${field(loc("Loot.ThemeLabel"), `<select name="theme">${themeOpts}</select>`)}
+      ${field(loc("Loot.RarityLabel"), `<select name="maxRarity">${rarityOpts}</select>`)}
+      ${field(loc("Loot.EquipmentCount"), `<div class="aa-loot-pair"><input type="number" name="equipmentCount" min="0" max="10" step="1" value="${c.equipmentCount}"><select name="equipmentScope">${scopeOpts}</select></div>`)}
+      ${field(loc("Loot.MaterialsCount"), `<input type="number" name="materialsCount" min="0" max="10" step="1" value="${c.materialsCount}">`)}
+      ${field(loc("Loot.ConsumablesCount"), `<input type="number" name="consumablesCount" min="0" max="10" step="1" value="${c.consumablesCount}">`)}
+      <div class="aa-merchant-checks">
+        <label class="aa-check"><input type="checkbox" name="includeCoins"${c.includeCoins ? " checked" : ""}> ${esc(loc("Loot.IncludeCoins"))}</label>
+        <label class="aa-check"><input type="checkbox" name="includeMaterials"${c.includeMaterials ? " checked" : ""}> ${esc(loc("Loot.IncludeMaterials"))}</label>
+        <label class="aa-check"><input type="checkbox" name="includeBrands"${c.includeBrands ? " checked" : ""}> ${esc(loc("Loot.IncludeBrands"))}</label>
+      </div>
+      ${c.includeCoins ? field(loc("Loot.CoinMult"), `<input type="number" name="coinMult" min="0.25" max="10" step="0.25" value="${c.coinMult}">`) : ""}
+      ${c.includeBrands ? field(loc("Loot.BrandSettings"), `<div class="aa-loot-pair"><select name="brandChance">${chanceOpts}</select><select name="brandMaxMilestone">${mstoneOpts}</select></div>`) : ""}
+      <button type="button" class="aa-forge-cta" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc("Loot.RollBtn"))}</button>
+    </fieldset>`;
+
+    let resultHTML = "";
+    if (this.loot) {
+      const coinsTxt = formatCoins(this.loot.coins);
+      const catOf = (x) => {
+        if (x.category === "material" || x.itemData?.system?.type?.value === "material") return "material";
+        if (x.itemData?.type === "consumable" && x.itemData?.system?.type?.value === "ammo") return "ammo";
+        if (x.itemData?.type === "consumable" || x.category === "consumable") return "consumable";
+        return "equipment";
+      };
+      const bookOf = (x) => {
+        const b = x.book ?? x.itemData?.flags?.[MODULE_ID]?.book ?? "expanded";
+        return ["materialsRealms", "alcoholDrugs", "lockedLoaded", "fimr", "nybor"].includes(b) ? b : "other";
+      };
+      const visibleItems = this.loot.items.filter(x =>
+        (this.catFilter === "all" || catOf(x) === this.catFilter)
+        && (this.rarityFilter === "all" || (x.rarity || "common") === this.rarityFilter)
+        && (this.bookFilter === "all" || bookOf(x) === this.bookFilter)
+      );
+      const bookChips = [["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["other", "Loot.Book.other"]]
+        .map(([b, lk]) => `<button type="button" class="aa-filter-chip${this.bookFilter === b ? " is-active" : ""}" data-action="filterBook" data-book="${b}">${esc(loc(lk))}</button>`).join("");
+      const filterBar = this.loot.items.length > 1 ? `<div class="aa-filter-bar">${[["all","Loot.FilterAll"],["equipment","Loot.FilterEquip"],["material","Loot.FilterMat"],["consumable","Loot.FilterCons"],["ammo","Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-filter-chip${this.catFilter === k ? " is-active" : ""}" data-action="filterCat" data-cat="${k}">${esc(loc(lk))}</button>`).join("")}<span style="opacity:.4;">|</span>${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => `<button type="button" class="aa-filter-chip${this.rarityFilter === r ? " is-active" : ""}" data-action="filterRarity" data-rarity="${r}">${esc(lbl)}</button>`).join("")}<span style="opacity:.4;">|</span>${bookChips}</div>` : "";
+      const rows = visibleItems.map(x => {
+        const qty = x.quantity > 1 ? ` ×${x.quantity}` : "";
+        const brandPills = (x.brands ?? []).map(b => `<span class="aa-forge-pill is-brand">${esc(loc("Brand.Pill", { name: loc(`Brand.Name.${b.key}`), level: b.level }))}</span>`).join("");
+        const loreHtml = x.lore ? `<div class="aa-muted" style="font-size:0.8em; font-style:italic;">${esc(x.lore)}</div>` : "";
+        const isOpen = this.inspectUid === x.uid;
+        let detHtml = "";
+        if (isOpen) {
+          const det = inspectLootEntry(x);
+          if (det) {
+            const statChips = det.stats.map(s => `<span class="aa-forge-pill">${esc(s)}</span>`).join("");
+            const propList = det.props.length
+              ? `<ul class="aa-shop-prop-list">${det.props.map(pr => `<li>${pr.icon} <strong>${esc(pr.label)}</strong>${pr.rule ? ` — <span class="aa-muted">${esc(pr.rule)}</span>` : ""}</li>`).join("")}</ul>`
+              : "";
+            detHtml = `<div class="aa-shop-detail">${statChips ? `<div class="aa-forge-pills">${statChips}</div>` : ""}${propList}${det.description ? `<div class="aa-shop-detail-desc">${det.description}</div>` : ""}</div>`;
+          }
+        }
+        return `<div class="aa-shop-entry">
+          <div class="aa-forge-item-card">
+            <img src="${esc(x.img || "icons/commodities/treasure/chest-wooden-gold.webp")}" alt="" width="34" height="34" onerror="this.onerror=null;this.src='icons/commodities/treasure/chest-wooden-gold.webp'">
+            <div class="aa-forge-item-info">
+              <div class="aa-forge-item-title"><button type="button" class="aa-link-btn" data-action="inspectItem" data-uid="${esc(x.uid)}"><strong>${esc(x.name)}${esc(qty)}</strong></button></div>
+              <div class="aa-forge-item-meta"><span>${esc(loc(`Rarity.${x.rarity}`))}</span>${x.priceGp ? `<span>${x.priceGp.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>` : ""}</div>
+              ${brandPills ? `<div class="aa-forge-pills">${brandPills}</div>` : ""}
+              ${loreHtml}
+            </div>
+            <button type="button" class="aa-forge-inspect-btn" data-action="decQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.DecQty"))}">-</button>
+            <button type="button" class="aa-forge-inspect-btn" data-action="incQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.IncQty"))}">+</button>
+            <button type="button" class="aa-forge-inspect-btn${isOpen ? " is-active" : ""}" data-action="inspectItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Merchant.InspectItem"))}"><i class="fa-solid fa-eye" inert></i></button>
+            <button type="button" class="aa-forge-inspect-btn" data-action="rerollItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RerollItem"))}"><i class="fa-solid fa-rotate" inert></i></button>
+            <button type="button" class="aa-forge-inspect-btn" data-action="removeItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RemoveItem"))}"><i class="fa-solid fa-xmark" inert></i></button>
+          </div>
+          ${detHtml}
+        </div>`;
+      }).join("");
+
+      resultHTML = `<fieldset class="aa-forge-section">
+        <legend><i class="fa-solid fa-gem" inert></i> ${esc(loc("Loot.PreviewLegend"))} (${this.loot.items.length})${this.loot.scale > 1 ? ` · ${this.loot.scale}×` : ""}${this.loot.theme && this.loot.theme !== "any" ? ` · ${esc(loc(`Loot.Theme.${this.loot.theme}`))}` : ""}</legend>
+        ${coinsTxt ? `<p class="aa-preview" style="display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-coins" inert></i> <span style="flex:1;"><strong>${esc(loc("Loot.CoinsLabel"))}:</strong> ${esc(coinsTxt)}</span><button type="button" class="aa-forge-inspect-btn" data-action="splitCoins" data-tooltip="${esc(loc("Loot.SplitCoinsBtn"))}"><i class="fa-solid fa-people-arrows" inert></i></button><button type="button" class="aa-forge-inspect-btn" data-action="rerollCoins" data-tooltip="${esc(loc("Loot.RerollCoins"))}"><i class="fa-solid fa-rotate" inert></i></button></p>` : ""}
+        ${filterBar}<div class="aa-loot-list">${rows || `<p class="aa-muted">${esc(loc("Loot.NoItems"))}${(this.catFilter !== "all" || this.rarityFilter !== "all" || this.bookFilter !== "all") ? ` <button type="button" class="aa-filter-chip" data-action="resetLootFilters">${esc(loc("Loot.ResetFilters"))}</button>` : ""}</p>`}</div>
+        <div class="aa-preset-row">
+          <button type="button" data-action="addExtra" data-cat="equipment"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Loot.AddEquip"))}</button>
+          <button type="button" data-action="addExtra" data-cat="brandedWeapon"><i class="fa-solid fa-fire-flame-curved" inert></i> ${esc(loc("Loot.AddBranded"))}</button>
+          <button type="button" data-action="addExtra" data-cat="material"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Loot.AddMat"))}</button>
+          <button type="button" data-action="addExtra" data-cat="consumable"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Loot.AddCons"))}</button>
+          <button type="button" data-action="addExtra" data-cat="ammo"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Loot.AddAmmo"))}</button>
+          ${this.loot.items.length ? `<button type="button" data-action="clearLoot"><i class="fa-solid fa-trash" inert></i> ${esc(loc("Merchant.ClearCart"))}</button>` : ""}
+          <span class="aa-muted" style="margin-left:auto;">${esc(loc("Loot.TotalValue"))}: <strong>${lootTotalValueGp(this.loot).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</strong></span>
+        </div>
+        <div class="aa-loot-add-search">
+          <input type="text" name="addSearch" value="${esc(this.addSearch)}" placeholder="${esc(loc("Loot.AddSearchPlaceholder"))}">
+          ${this.addSearch.trim().length >= 2 ? `<div class="aa-loot-search-hits">${searchLootCatalog(this.addSearch, 8).map(h => `<button type="button" class="aa-filter-chip" data-action="addSpecific" data-source="${esc(h.source)}" data-id="${esc(h.id)}"><i class="fa-solid fa-plus" inert></i> ${esc(h.name)} <small>(${esc(loc(`Rarity.${h.rarity}`))})</small></button>`).join("") || `<span class="aa-muted">${esc(loc("Loot.NoItems"))}</span>`}</div>` : ""}
+        </div>
+        ${(() => {
+          const chars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
+          const defActor = this.cfg.targetActorId || globalThis.canvas?.tokens?.controlled?.[0]?.actor?.id || chars[0]?.id || "";
+          const actorSel = chars.length ? `<select name="targetActorId" style="max-width:190px;">${chars.map(a => opt(a.id, a.name, defActor)).join("")}</select>` : "";
+          return `<div class="aa-merchant-actions">
+            <button type="button" class="aa-forge-cta" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Loot.SendChatBtn"))}</button>
+            ${actorSel}
+            <button type="button" class="aa-forge-cta" data-action="awardActor"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AwardBtn"))}</button>
+          </div>`;
+        })()}
+      </fieldset>`;
+    }
+
+    return `<div class="aa-scroll">${configHTML}${resultHTML}</div>`;
+  }
+
+  _replaceHTML(result, content) {
+    const active = document.activeElement;
+    const focusName = (active && this.element?.contains(active) && ["sourceName", "addSearch"].includes(active.name)) ? active.name : null;
+    const s1 = focusName ? active.selectionStart : null;
+    const s2 = focusName ? active.selectionEnd : null;
+    content.innerHTML = result;
+    if (focusName) {
+      const next = content.querySelector(`[name="${focusName}"]`);
+      if (next) {
+        next.focus();
+        if (s1 !== null && next.setSelectionRange) next.setSelectionRange(s1, s2);
+      }
+    }
+  }
+
+  _onFirstRender(context, options) {
+    super._onFirstRender?.(context, options);
+    this.element?.addEventListener?.("change", (ev) => {
+      const t = ev.target;
+      if (!t?.name) return;
+      if (t.name === "addSearch") { this.addSearch = t.value; this.render(); return; }
+      if (t.type === "checkbox") this.cfg[t.name] = t.checked;
+      else if (["equipmentCount", "materialsCount", "consumablesCount", "coinMult", "brandChance", "brandMaxMilestone", "scale"].includes(t.name)) {
+        this.cfg[t.name] = Number(t.value) || 0;
+      } else {
+        this.cfg[t.name] = t.value;
+      }
+      if (t.name === "tier" && LOOT_TIERS[t.value]) {
+        const td = LOOT_TIERS[t.value];
+        this.cfg.maxRarity = td.maxRarity;
+        this.cfg.brandChance = td.brandChance;
+        this.cfg.brandMaxMilestone = td.brandMilestone;
+      }
+      this.render();
+    });
+    let addTimer = null;
+    this.element?.addEventListener?.("input", (ev) => {
+      const t = ev.target;
+      if (t?.name !== "addSearch") return;
+      this.addSearch = t.value;
+      clearTimeout(addTimer);
+      addTimer = setTimeout(() => this.render(), 140);
+    });
+  }
+}
+
+export function openLoot() {
+  LootCreatorApp._active ??= null;
+  if (LootCreatorApp._active?.rendered) return LootCreatorApp._active.render({ force: true });
+  const app = new LootCreatorApp();
+  LootCreatorApp._active = app;
+  return app.render({ force: true });
+}
+
+export function registerLootMenu() {
+  game.settings.registerMenu("armas-ampliadas", "lootMenu", {
+    name: "AA.Loot.MenuName",
+    label: "AA.Loot.MenuLabel",
+    hint: "AA.Loot.MenuHint",
+    icon: "fa-solid fa-treasure-chest",
+    type: LootCreatorApp,
+    restricted: true
+  });
+}

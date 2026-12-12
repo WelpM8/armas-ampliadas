@@ -1,0 +1,23 @@
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const SUITES = [
+  "static.test.mjs",
+  "nybor-properties.test.mjs",
+  "forge-hud.test.mjs",
+  "loot-merchants.test.mjs",
+  "systems-extra.test.mjs",
+  "fimr.test.mjs",
+  "locked-loaded.test.mjs",
+  "motr.test.mjs",
+  "alcohol-drugs.test.mjs",
+  "fixes-poisons-brands.test.mjs"
+];
+
+for (const file of SUITES) {
+  execFileSync(process.execPath, [path.join(DIR, file)], { stdio: "inherit" });
+}
+
+console.log(`ALL ${SUITES.length} TEST SUITES PASSED`);

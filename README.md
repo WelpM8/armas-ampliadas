@@ -1,0 +1,72 @@
+# Armas y Armaduras Ampliadas
+
+Módulo de Foundry VTT (v13–14) para **dnd5e 6.1** (reglas 2014) que trae todas las armas, armaduras, escudos,
+munición y propiedades de **Expanded Weapons & Armor [5E]** (GM Binder), también las armas del manual con sus
+propiedades nuevas, y las de **Armour, Items, and Weapons Galore** (Michael Williams) y **The Asinine Armory**
+(Christopher Zito) adaptadas sobre esa base, con sus reglas funcionando solas. Los objetos se llaman en español si Foundry está en español, y en inglés si no.
+
+## Instalación
+
+1. Descomprime `armas-ampliadas.zip` en `Data/modules/` (tiene que quedar `Data/modules/armas-ampliadas/module.json`).
+2. Activa el módulo en el mundo. Al entrar el DJ, los compendios se llenan solos (carpeta «Armas y Armaduras Ampliadas»).
+3. Abre **Ajustes del módulo → Actualizar armas de las fichas** para pasar las armas que ya llevan los personajes
+   (una casilla por objeto, con lo que cambia en reglas).
+
+## Qué trae
+
+- **Compendios completos (v1.51.0)**: **590 armas** (simples, marciales, avanzadas y exóticas), **134 armaduras y escudos**, **401 municiones**, **574 objetos y consumibles**, **202 materiales, kits y runas**, **557 paquetes de equipo**, **43 conjuros**, **12 tablas aleatorias** y un **Manual interactivo** con páginas divididas por categoría y *enrichers* nativos de `dnd5e` (`&Reference[...]`, `[[/damage]]`, `[[/save]]`, `[[/check]]`, `[[/tool]]`, `[[/heal]]`). Incluye *Forged in Magic: REFORGED (Arcanis 5E)*.
+- **La Forja, Mercaderes y Botín**: taller de **9 pestañas** (Mejoras, Encantar, Arcanos, Nybor, Piedras rúnicas, Marcas de Arma, Materiales, Munición especial y Tienda) con buscadores, filtros «Solo lo que puedo pagar» y reversión individual; además de generadores de **Mercaderes** y **Botín** por grado de encuentro.
+- **Barra integrada estilo BG3**: con *BG3 Inspired HUD* activo, un botón lateral estilo BG3 reemplaza la barra en su mismo sitio por una réplica visual con casillas cuadradas para tus armas, modos, acciones y La Forja (o funciona de forma independiente sobre la barra de macros).
+- **Galore**: 60 armas más (14 **exóticas**, variantes con nombre propio de las que ya traía Expanded), 4 armaduras,
+  3 escudos, Balas de metal y el Virote de draconita, y un compendio **Equipo** con bombas, trampas, el silbato de la
+  muerte y las placas de acero (con sus salvaciones y plantillas).
+- **Asinine**: 56 armas más (11 exóticas, 13 armas de fuego, el cañón, la balista de mano, naipes, bumerán, ancla…),
+  6 municiones nuevas (cartuchos de fusil y de escopeta, granadas de lanzador, balas de cañón, virotes de balista,
+  arpones) y la **munición especial** (12 tipos que cambian el tipo de daño, hecha en la Forja).
+- **70 propiedades** registradas en dnd5e (41 de Expanded, 16 de Galore y 13 de Asinine; salen en la hoja y en las
+  tarjetas como las oficiales), la **categoría Avanzada** (la competencia marcial la incluye) y la **categoría Exótica** (competencia
+  propia «Armas exóticas», o la marcial con un ajuste).
+- **Armas de fuego de Galore y Asinine**: capacidad (disparos cargados), fallo (la pifia la encasquilla y saca una
+  tarjeta con Reparar; las de Asinine se arreglan sin prueba), Recargar y Reparar desde la ficha, el panel o el chat.
+- **Palabras clave de Asinine** automatizadas: A medida (Reconfigurar pregunta el tipo de daño), Acorralar (tirada
+  enfrentada), Sujeta (desventaja en Juego de manos, no te desarman), Escudo (+n CA), Explosiva, Gancho, Elevar y
+  Retorno como actividades, Chatarra como modo de ataque y Retroceso como aviso.
+- **Arma de monje** (competencia, Destreza y dado de Artes marciales), **Asta** (golpe con el otro extremo con
+  Maestro de armas de asta), **Obra maestra** en la Forja, Exigente, Bloquear, Ráfaga, Afianzado, Ki y Separada.
+- **Motor de propiedades** enganchado a las tiradas de dnd5e (vale con Midi-QOL y AC5e):
+  - Modos de ataque nuevos, como «a dos manos»: **Con impulso** (dados de Impulso), **Montado**, **Ataque de
+    oportunidad** (Adaptable) y **Bajo el agua** (Liquidadora).
+  - Ventajas y desventajas (Perforadora, Voluminosa, Veloz, pesadas en manos pequeñas), Sortea escudos, Ágil,
+    Engorrosa, Difícil de manejar (un ataque por turno), pólvora mojada.
+  - Dados extra (Ejecutora, Montada, y en crítico Brutal, Aplastante, Desgarradora, Penetrante, Liquidadora), Diestra,
+    Demoledora, daño de Elemental/Exótica/Matadora, mayal cuádruple, armadura de adamantina contra críticos.
+  - Efectos al impactar (Bendita, Cegadora, Entorpecedora, Distractora), Defensiva y Parada (efecto «Guardia»),
+    tirada enfrentada de Desarmar y Arrastrar, Luminosa en el token.
+  - Motivos y avisos al pie de cada tirada.
+- **Panel de armas del token**, encima de la barra de macros: las armas equipadas del token seleccionado con su daño,
+  sus propiedades (icono y regla al pasar el ratón), un botón por modo de ataque (una mano, dos manos, **Con
+  impulso**, Montado…), sus acciones (flexible, desarmar, desviar…) y su estado (mojada, luz, ventaja de Veloz, ya
+  usada este turno, material). La cabecera lleva la CA con la Guardia y la Forja. Se puede ocultar (ajuste de cada
+  jugador).
+- **Icono propio** para cada arma, armadura, escudo, munición y conjuro, y **propiedades con icono y regla** en las
+  descripciones, en la hoja del objeto y en las tarjetas.
+- **Tarjetas de chat al estilo dnd5e** (Desarmar y Arrastrar con la imagen del arma, lluvia, encantamiento) y los
+  avisos de las tiradas como suplementos.
+- **Forja** (martillo en la cabecera de la hoja): encantamientos (E), versiones de adamantina, plata, mithral y obra
+  maestra, y munición especial; enseña la bolsa, el coste y cómo quedará el objeto antes de pulsar.
+- **Conjuros revisados**: Piel de corteza, Armadura de mago, Semblante inspirador y Favor de otro mundo.
+- **Regla opcional** de armas de fuego comunes (ajuste).
+- Con **Expedición por Chult**: la lluvia fuerte avisa al DJ de las armas de pólvora del grupo para mojarlas.
+
+## API
+
+`ArmasAmpliadas.openForge(actor)`, `openUpdate()`, `enchant(actor, objeto, propiedad, tipo)`,
+`applyMaterial(objeto, material)`, `setWet(objeto, true|false)`, `toggleGlow(objeto)`, `syncPacks({ force: true })`,
+`renderHud()`, `reload(objeto)`, `repair(actor, objeto)`.
+
+## Créditos
+
+Contenido de *Expanded Weapons & Armor [5E]* (GM Binder) de u/haimurashoichi, con arte de portada de Kyle van Wyk y
+créditos a Ghostfire Gaming; el autor permite usarlo en homebrew propio. *Armour, Items, and Weapons Galore* de Michael
+Williams y *The Asinine Armory* de Christopher Zito, adaptados sobre esa base. Traducción y automatización para esta mesa.
+Módulo para uso privado de la mesa.

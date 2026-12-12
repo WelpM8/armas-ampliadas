@@ -1,0 +1,1051 @@
+import { LL_BRANDS, LL_MOD_ITEMS, LL_OILS, LL_PROPERTIES } from "./data/locked-loaded.mjs";
+/**
+ * Manual del módulo (compendio «Manual»): se genera desde el catálogo y las propiedades, así siempre dice lo mismo que
+ * los objetos.
+ */
+import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { CATALOG, SPECIAL } from "./data/catalog.mjs";
+import { GEAR } from "./data/gear.mjs";
+import { PROPERTIES } from "./data/properties.mjs";
+import { SPELLS } from "./data/spells.mjs";
+import { ROUNDS } from "./data/rounds.mjs";
+import { ROUND_AMMO } from "./rounds.mjs";
+import { propText } from "./build.mjs";
+import { ENCHANT_COST } from "./enchant.mjs";
+import { UPGRADE_DEFS } from "./upgrades.mjs";
+import { ARCANE_ENCHANTS, DISENCHANT_COST } from "./data/arcane.mjs";
+import { RUNESTONES } from "./data/runestones.mjs";
+import { WEAPON_OILS } from "./data/weapon-oils.mjs";
+import { BRANDS } from "./data/brands.mjs";
+import { NYBOR_ENCHANTS, NYBOR_WEAPONS, NYBOR_ARMORS, NYBOR_WONDROUS } from "./data/nybor.mjs";
+import { GHESH_BOMBS } from "./data/ghesh.mjs";
+import { FIMR_MAGIC_WEAPONS, FIMR_ARMORS, FIMR_AMMO } from "./data/fimr-weapons.mjs";
+import { FIMR_FETISHES, FIMR_RINGS } from "./data/fimr-gear.mjs";
+import { FIMR_SPELLS } from "./data/fimr-spells.mjs";
+import { AA_SPELLS } from "./data/arcane-artillery.mjs";
+import { PACKS } from "./data/packs.mjs";
+import { MOTR_PROPERTIES, MOTR_POISONS, MOTR_GEMS, MOTR_ALCHEMIST, MOTR_INGOTS } from "./data/motr.mjs";
+import { INTOXICATION_LEVELS, ADDICTION_RISKS, AD_ALCOHOL, AD_DRUGS } from "./data/alcohol-drugs.mjs";
+
+const P = (t) => `<p>${t}</p>`;
+const B = (t) => `<strong>${esc(t)}</strong>`;
+const UL = (items) => `<ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+const T = (head, rows) => `<div class="aa-manual-table-wrap"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const BADGE_CLS = { auto: "is-auto", mode: "is-mode", activity: "is-act", effect: "is-fx", info: "is-info" };
+const BADGE = (how) => `<span class="aa-manual-badge ${BADGE_CLS[how] ?? ""}">${esc(HOW[how] ?? how)}</span>`;
+const H2 = (icon, text) => `<h2><i class="fa-solid ${icon}"></i> ${esc(text)}</h2>`;
+const H3 = (icon, text) => `<h3><i class="fa-solid ${icon}"></i> ${esc(text)}</h3>`;
+const CALLOUT = (icon, body, cls = "") => `<div class="aa-manual-callout ${cls}"><i class="fa-solid ${icon}"></i><div>${body}</div></div>`;
+const CARD = (icon, title, body) => `<div class="aa-manual-card"><h4><i class="fa-solid ${icon}"></i> ${esc(title)}</h4>${body}</div>`;
+const GRID = (cards) => `<div class="aa-manual-grid">${cards.join("")}</div>`;
+const STAT = (icon, text) => `<span class="aa-manual-stat"><i class="fa-solid ${icon}"></i> ${text}</span>`;
+const pageId = (k) => `aaMan${k}`.padEnd(16, "0").slice(0, 16);
+const GEAR_DESC_MAP = new Map(GEAR.filter(g => g.esDesc || g.enDesc).map(g => [g.id, (game?.i18n?.lang ?? "es").startsWith("es") ? (g.esDesc || g.enDesc) : (g.enDesc || g.esDesc)]));
+const descOf = (id, fb = "—") => { if (GEAR_DESC_MAP.has(id)) return GEAR_DESC_MAP.get(id); for (const ns of ["ItemDesc", "Gear", "Special"]) { const k = `AA.${ns}.${id}`; const v = game?.i18n?.localize?.(k); if (v && v !== k) return v; } return fb; };
+const tocLink = (k, label) => `@UUID[.${pageId(k)}]{${label}}`;
+const cost = (c) => c.value ? `${c.value} ${c.denomination === "gp" ? "po" : c.denomination === "sp" ? "pp" : c.denomination === "cp" ? "pc" : c.denomination}` : "—";
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const lb = (w) => w ? `${w} lb` : "—";
+const HOW = { auto: "Sola, al tirar", mode: "Modo de ataque al tirar", activity: "Actividad en el objeto", effect: "Efecto en la ficha", info: "Descripción y aviso en la tirada" };
+const CAT = { simpleM: "Armas simples cuerpo a cuerpo", martialM: "Armas marciales cuerpo a cuerpo", simpleR: "Armas simples a distancia",
+  martialR: "Armas marciales a distancia", advancedM: "Armas avanzadas cuerpo a cuerpo", advancedR: "Armas avanzadas a distancia (de fuego)",
+  exoticM: "Armas exóticas cuerpo a cuerpo (Galore y Asinine)", exoticR: "Armas exóticas a distancia (Galore y Asinine)" };
+const BOOK = {
+  galore: "Galore", asinine: "Asinine", armoury: "Expanded Armoury", armoryGear: "Armory & Gear",
+  clockwork: "Clockwork Dragon", exotic: "Heath Harris", fightersManual: "Fighter's Manual",
+  tounzen: "Zachary Tounzen", merchant: "Travelling Merchant", monsterHunter: "Monster Hunter's Armory",
+  wristsFists: "From Wrists to Fists",
+  packs: "40+ Equipment Packs",
+  oriental: "Oriental Campaigns", archersArmory: "The Archer's Armory", ghesh: "Ghesh's Guide to Making Things",
+  enchantedAmmo: "Enchanted Ammunition 101", legendaryLocker: "The Legendary Locker",
+  monsterHunterOils: "Monster Hunter's Weapon Oils", martialUpgrades: "Martial Weapon Upgrades", goblinArsenal: "Goblin Arsenal", arcaneArtillery: "Arcane Artillery", nybor: "Nybor's Tome of Enchantments", fimr: "Forged in Magic: REFORGED", lockedLoaded: "Locked & Loaded", materialsRealms: "Materials of the Realms", alcoholDrugs: "Alcohol & Drugs"
+};
+const tag = (e) => BOOK[e.book] ? ` · <em>${BOOK[e.book]}</em>${e.adjust ? " (ajustada)" : ""}` : "";
+const adjustList = (book) => UL(CATALOG.filter(e => e.adjust && e.book === book).map(e => `${B(e.es)}: ${esc(loc(`Adjust.${e.id}`)).replace(/^Ajuste del módulo: /, "")}`));
+
+const dmgEnrich = (d) => !d ? "—" : (d.number == null && d.bonus != null)
+  ? `[[/damage ${d.bonus} ${d.types[0]}]]`
+  : d.types.length === 1
+    ? `[[/damage ${d.number}d${d.die} ${d.types[0]}]]`
+    : `${d.number}d${d.die} ${d.types.map(t => `&Reference[${t}]`).join("/")}`;
+
+function weaponTable(category) {
+  return T(["Arma", "Coste", "Daño", "Peso", "Propiedades"], CATALOG.filter(e => e.category === category).map(e => [
+    `${B(e.es)}${e.proposed ? " *" : ""}<br><small>${esc(e.en)}${tag(e)}</small>`, cost(e.cost),
+    dmgEnrich(e.damage), lb(e.weight), esc(propText(e)) || "—"]));
+}
+
+function armorTable(category) {
+  return T(["Armadura", "Coste", "CA", "Fuerza", "Sigilo", "Daño", "Peso"], CATALOG.filter(e => e.category === category).map(e => [
+    `${B(e.es)}<br><small>${esc(e.en)}${tag(e)}</small>`, cost(e.cost),
+    e.kind === "shield" ? `+${e.ac}` : e.ac === null ? "—" : `${e.ac}${e.dexMax === null ? " + Des" : e.dexMax ? ` + Des (máx. ${e.dexMax})` : ""}`,
+    e.str ? `Fue ${e.str}` : "—", e.stealth ? "Desventaja" : "—",
+    e.spikes ? `[[/damage ${e.spikes.number}d${e.spikes.die} ${e.spikes.types[0]}]]` : "—", lb(e.weight)]));
+}
+
+export function manualPages() {
+  const pages = [];
+  const page = (key, name, html) => pages.push({ _id: pageId(key), name, type: "text", title: { show: true, level: 1 }, text: { format: 1, content: `<div class="aa-manual">${html}</div>` }, sort: pages.length * 100 });
+
+  const weaponCount = CATALOG.filter(e => e.kind === "weapon").length;
+  const armorCount = CATALOG.filter(e => e.kind === "armor" || e.kind === "shield").length;
+  const ammoCount = CATALOG.filter(e => e.kind === "ammo").length;
+  const matCount = GEAR.filter(g => g.kind === "loot").length;
+  const gearCount = GEAR.filter(g => g.kind !== "loot").length;
+  const TABLE_IDS = ["smith-kits", "arcanist-runes", "forge-ingots", "adventure-gear", "potions-poisons", "special-ammo", "runestones", "ghesh-bombs", "enchanted-ammo-101", "legendary-locker", "fimr-runes", "fimr-treasures", "motr-materials", "motr-alchemy-poisons", "ad-tavern-drinks"];
+
+  page("intro", "Bienvenida",
+    `<div class="aa-manual-hero"><div class="aa-manual-kicker">Foundry VTT · dnd5e 6.1+ · Midi-QOL &amp; AC5e</div>`
+    + P(`${B("Armas y Armaduras Ampliadas")} unifica y automatiza en Foundry VTT (<code>dnd5e</code>, Midi-QOL y AC5e) el arsenal completo de ${B("Expanded Weapons & Armor [5E]")}, ${B("Galore")}, ${B("Asinine Armory")}, ${B("Expanded Armoury")}, ${B("Armory & Gear Vol. 1 & 2")}, ${B("Clockwork Dragon")}, ${B("Exotic Weapons")} (Harris / Tounzen / Fighter's Manual), ${B("Travelling Merchant")}, ${B("Monster Hunter's Armory & Weapon Oils")}, ${B("From Wrists to Fists 2.0")}, ${B("The Complete Armorer's Handbook")}, ${B("Oriental Campaigns")}, ${B("The Archer's Armory")}, ${B("Ghesh's Guide to Making Things")}, ${B("Enchanted Ammunition 101 & The Legendary Locker")}, ${B("Martial Weapon Upgrades")}, ${B("Goblin Arsenal")}, ${B("Arcane Artillery")}, ${B("What They Don't Tell You About Magic Items")} (MrRhexx), ${B("Weapon Brands")} ${B("Nybor's Tome of Enchantments")} ${B("Forged in Magic: REFORGED (Arcanis 5E)")} ${B("Locked &amp; Loaded: A Guide to Firearms &amp; The Gunslinger")} ${B("Materials of the Realms")} y ${B("Alcohol &amp; Drugs")}. Todo se muestra automáticamente en español si Foundry está en español, o en inglés en caso contrario.`)
+    + `<div class="aa-manual-stats">${[
+        STAT("fa-khanda", `${weaponCount} armas`),
+        STAT("fa-shield-halved", `${armorCount} armaduras y escudos`),
+        STAT("fa-bullseye", `${ammoCount} municiones`),
+        STAT("fa-suitcase", `${gearCount} objetos y consumibles`),
+        STAT("fa-gem", `${matCount} materiales, kits y runas`),
+        STAT("fa-tags", `${PROPERTIES.length} propiedades nuevas`),
+        STAT("fa-wand-magic-sparkles", `${SPELLS.length} conjuros revisados`),
+        STAT("fa-fire-flame-curved", `${BRANDS.length} marcas de arma`),
+        STAT("fa-industry", `${LL_BRANDS.length} marcas de fuego`),
+        STAT("fa-flask", `${LL_OILS.length} aceites de fuego`),
+        STAT("fa-flask-vial", `${MOTR_POISONS.length} venenos nuevos`),
+        STAT("fa-gem", `${MOTR_GEMS.length} gemas alquímicas`),
+        STAT("fa-wine-glass", `${AD_ALCOHOL.length + AD_DRUGS.length} bebidas y drogas`),
+        STAT("fa-dice", `${TABLE_IDS.length} tablas aleatorias`)
+      ].join("")}</div>`
+    + `</div>`
+    + GRID([
+        CARD("fa-user-shield", "Guía rápida para Jugadores", UL([
+          `${B("Panel de armas")}: al seleccionar tu token aparece sobre la barra de macros con modos de ataque, acciones y estado (pólvora mojada, carga, luz).`,
+          `${B("La Forja")}: pulsa el icono del martillo en tu ficha o en el panel para aplicar materiales, mejoras, encantamientos, runas, marcas o munición especial.`,
+          `${B("Aceites y consumibles")}: usa cualquier aceite o bomba desde tu inventario; las plantillas, salvaciones interactivas en chat y efectos se aplican solos.`,
+          `${B("Armas avanzadas y exóticas")}: si eres competente con todas las armas marciales, lo eres con las avanzadas.`
+        ])),
+        CARD("fa-crown", "Guía rápida para el DJ", UL([
+          `${B("Actualizar fichas")}: en Ajustes del módulo (o botón en La Forja), convierte armas existentes de los PJs a su versión ampliada conservando bonificadores mágicos.`,
+          `${B("Mercaderes y Tiendas")}: genera herrerías, arcanistas, alquimistas, joyeros y tabernas por tamaño de asentamiento con stock diario editable, carrito y venta/recompra.`,
+          `${B("Creador de Botín")}: genera tesoros por grado de encuentro (1–4), afinidad temática y filtro por suplemento con equipo, materiales, monedas y armas con Marcas + Lore.`,
+          `${B("Tablas aleatorias")}: ${TABLE_IDS.length} tablas listas en el compendio correspondiente para botín, bebidas, bombas, aceites y munición.`
+        ]))
+      ])
+    + CALLOUT("fa-dice-d20", P(`Este manual usa ${B("enrichers interactivos de dnd5e")}: pasa el cursor sobre estados, tipos de daño, habilidades o coberturas para ver su regla y pulsa cualquier tirada de daño, curación, salvación, prueba o herramienta para lanzarla directamente desde el diario.`), "is-tip")
+    + H2("fa-compass", "Índice rápido del manual")
+    + `<div class="aa-manual-toc">
+        <div class="aa-manual-toc-item"><strong>Combate e Interfaz</strong>${UL([tocLink("hud", "Panel de armas (HUD)"), tocLink("props", "Propiedades"), tocLink("modes", "Modos de ataque"), tocLink("spells", "Conjuros revisados")])}</div>
+        <div class="aa-manual-toc-item"><strong>Forja y Sistemas</strong>${UL([tocLink("forja", "La Forja y Precios"), tocLink("armorer", "Piedras rúnicas"), tocLink("brands", "Marcas de Arma"), tocLink("nybor", "Nybor"), tocLink("oils", "Aceites de arma")])}</div>
+        <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora")])}</div>
+        <div class="aa-manual-toc-item"><strong>Suplementos y DJ</strong>${UL([tocLink("lockedLoaded", "Locked & Loaded"), tocLink("fimr", "Forged in Magic (Arcanis)"), tocLink("ghesh", "Ghesh y Azurita"), tocLink("materialsRealms", "Materials of the Realms"), tocLink("alcoholDrugs", "Alcohol & Drugs"), tocLink("goblinArtillery", "Goblin y Arcane Artillery"), tocLink("packsTables", "Paquetes y Tablas"), tocLink("combatGuide", "Combate, Economía e Integraciones"), tocLink("tools", "Herramientas y API")])}</div>
+      </div>`
+    + H2("fa-book", "Compendios incluidos")
+    + UL([
+      `${B("Armas")}: ordenadas por competencia y alcance (<em>Simples</em>, <em>Marciales</em>, <em>Avanzadas</em> y <em>Exóticas</em>, cuerpo a cuerpo y a distancia).`,
+      `${B("Armaduras y escudos")}: Ropa, Armaduras ligeras, medias, pesadas y Escudos.`,
+      `${B("Munición")}: 13 carpetas por tipo (Flechas, Virotes, Balas de honda, Agujas, Cartuchos de pólvora, Balas de metal, Fusil/Escopeta, Granadas, Cañón, Balista, Arpones, Bombonas).`,
+      `${B("Equipo")}: Bombas y granadas, Trampas, Pociones, Aceites de arma, Venenos y Equipo maravilloso/de aventura (incluidos los objetos maravillosos de Nybor).`,
+      `${B("Materiales y runas")}: Lingotes y maderas especiales, Kits de mejora de Forja, Polvo de gemas (Nybor), Runas de encantamiento y Piedras rúnicas.`,
+      `${B("Paquetes de equipo y Conjuros revisados")}: Paquetes iniciales, de clase, raciales y conjuros de armadura/protección revisados.`,
+      `${B("Tablas aleatorias y Manual")}: ${TABLE_IDS.length} tablas de botín/taberna/munición/aceites/runas/tesoros y este manual interactivo.`
+    ])
+  );
+
+  page("hud", "Panel de armas del token",
+    CALLOUT("fa-crosshairs", P(`Al seleccionar un token tuyo aparece, ${B("encima de la barra de macros")}, el ${B("Panel de armas")}: todas tus armas, escudos y armaduras equipadas (con su CA y habilidades activables de Nybor o piedras rúnicas) listas para usar sin abrir la ficha. Puedes arrastrarlo desde la cabecera, plegarlo en una píldora compacta o desactivarlo por jugador en Ajustes del módulo. Si usas ${B("BG3 Inspired HUD")} en modo ${B("Automático")}, un botón propio con estilo BG3 al lado de la barra de BG3 te permite ${B("reemplazarla en su mismo sitio")} por una barra idéntica en estética BG3 con casillas cuadradas para todas tus armas, modos, acciones y La Forja, sin nada suelto (y volver con ${B("← BG3")} o ${B("Esc")}).`))
+    + GRID([
+      CARD("fa-id-badge", "Cabecera y preferencias", UL([
+        `${B("Retrato, CA y Guardia")}: identifica al actor activo, muestra tu CA actual y resalta en verde el +1/+2 de Guardia si está activo.`,
+        `${B("Controles rápidos")}: ${B("Modo compacto")} (oculta píldoras secundarias), ${B("Escala")} (${B("0.85× / 1× / 1.15×")}) y ${B("Bloquear posición")} (candado). Todas tus preferencias se guardan automáticamente entre sesiones.`,
+        `${B("Objetivo, Intoxicación, Adicciones, Venenos, Arsenal, Forja y Manual")}: indica el token marcado, muestra la píldora <code>Intox X/10</code> y las adicciones activas (clic para ajustar/superar), el estado de venenos o aceites aplicados (con botón para limpiarlos) y abre el Arsenal, La Forja o este Manual.`,
+        `${B("Fijar favorita (★)")}: pulsa la estrella de cualquier arma equipada para mantenerla fijada en lo más alto del HUD.`
+      ])),
+      CARD("fa-khanda", "Ataque, munición y cargas", UL([
+        `${B("Bono de ataque y crítico en vivo")}: cada arma muestra su modificador real (${B("+X")}) incluyendo habilidad, competencia, magia, Arquería, ${B("Precisa")}, ${B("Obra maestra")}, ${B("Runa de precisión")} y bonificadores globales, además de su rango de crítico (${B("Crit 19–20")}).`,
+        `${B("Selector rápido de munición")}: en armas con munición compatible, cambia la munición activa en ${B("1 clic")} desde el desplegable sin abrir diálogos.`,
+        `${B("Modos y actividades")}: modos tácticos (${B("Con impulso")}, Montado, Ráfaga, Ki, Separada, Doble carga…), actividades secundarias (bayoneta, lanza oculta, lanzallamas/escopeta acoplados, desviar, extremo doble, ráfaga mecánica) y ${B("cargas restantes (N/M)")}.`,
+        `${B("Aceite rápido y estado")}: botón de aceite por arma cuando llevas aceites en el inventario, además de estado en vivo (aceite activo, pólvora mojada, encasquillada, luz y material).`
+      ])),
+      CARD("fa-wrench", "Mejoras, Arsenal y BG3 HUD", UL([
+        `${B("Nombres siempre limpios")}: aplicar mejoras, materiales, runas, arcanos, Nybor o marcas no ensucia el nombre del arma; puedes renombrarla con ${B("Renombrar (✏️)")}.`,
+        `${B("Arsenal filtrable y dos manos (2M/2H)")}: el cajón de ${B("Arsenal")} incluye buscador por texto y filtros (${B("Todas / C/C / Distancia / Escudo")}). Al equipar un arma a dos manos guarda automáticamente el escudo u otras armas incompatibles.`,
+        `${B("Botón de Mejoras y Mantenimiento")}: despliega la ficha completa de mejoras, mods, runas, marcas (activas o latentes), cargador, fiabilidad, calidad, alcance audible y regla activa de fiabilidad.`,
+        `${B("Modo BG3 HUD profesional")}: muestra el bono ${B("+X")} en cada casilla de ataque, una franja superior interactiva (recargar, mantener, desencasquillar) y una casilla de ${B("Detalles / Mejoras")} para inspeccionar, equipar o renombrar.`
+      ]))
+    ])
+  );
+
+  const fmtCost = (u) => {
+    if (u.tierCosts?.length) return u.tierCosts.map((c, i) => `R${i + 1}: ${c.toLocaleString("es-ES")} po`).join(" · ");
+    const base = `${u.cost.toLocaleString("es-ES")} po${u.perUnit ? "/pieza" : ""}`;
+    if (u.maxLevel > 1) return `${base} × rango (máx. R${u.maxLevel})`;
+    return base;
+  };
+  const tierCostText = (a) => a.tiers
+    ? a.tiers.map((t, i) => `R${i + 1} (${t.label}): ${t.cost.toLocaleString("es-ES")} po`).join(" · ")
+    : `${a.cost.toLocaleString("es-ES")} po`;
+
+  page("forja", "La Forja: reglas, rangos y precios",
+    CALLOUT("fa-hammer", P(`La ${B("Forja")} (botón del martillo en la cabecera de la ficha, en el Panel de armas o mediante <code>ArmasAmpliadas.openForge(actor)</code>) centraliza todo el sistema de mejora y fabricación en ${B("9 pestañas")}: ${B("Mejoras")}, ${B("Encantar (E)")}, ${B("Arcanos")}, ${B("Nybor")}, ${B("Runas")}, ${B("Marcas")}, ${B("Materiales")}, ${B("Munición especial")} y ${B("Tienda")} (más accesos directos a ${B("Mercaderes")} y ${B("Botín")} para el DJ).`)
+      + P(`${B("Buscadores, filtros y reversión")}: todas las pestañas de mejora y Tienda incluyen buscador por texto y filtro ${B("«Solo lo que puedo pagar»")}; además puedes ${B("retirar mejoras físicas, materiales, obra maestra, piedras rúnicas, encantamientos de Nybor o desencantar arcanos")} individualmente si los aplicaste por error.`)
+      + P(`${B("Consumo de materiales del inventario")}: si llevas el lingote, kit de mejora, runa, piedra rúnica o polvo de gemas correspondiente del compendio ${B("Materiales y runas")}, La Forja lo detecta (${B("×N")}) y lo consume para descontar su valor o aplicarlo gratis.`)
+      + P(`${B("Vista previa de impacto")}: antes de confirmar cualquier mejora, runa, encantamiento o material, La Forja calcula el saldo restante, la diferencia de peso y los bonificadores de ataque, daño o CA.`))
+    + H2("fa-layer-group", "Compatibilidad y flujo paso a paso")
+    + T(["Capa / Sistema", "Límite por objeto", "Compatibilidad y requisitos", "Coste / Materiales"], [
+      [B("1. Material especial"), "1 por objeto", "Compatible con todo (armas, armaduras, escudos, munición cada 10 piezas).", "Precio fijo (descuenta lingote del inventario)."],
+      [B("2. Obra maestra"), "1 por arma", "Compatible con material y cualquier capa mágica; repite los 1 en daño.", "4× precio base del arma."],
+      [B("3. Mejoras de Forja"), "Sin conflicto", "No mezcla Reforzada + Aligerada/Sutil, ni más de 1 Senda marcial.", "Oro + días (descuenta kit de forja)."],
+      [B("4. Mods arma de fuego"), "1 por ranura (5)", "Ranuras: Cañón, Armazón, Equipo, Receptor, Mira (Armazón ligero bloquea miras).", "Coste del mod + marca (25% coste)."],
+      [B("5. Encantamientos (E)"), "1 por objeto / 5 mun.", "Incompatible con Marcas de Arma. Fabricar pide Herrero + lanzador.", "2.000 po arma / 100 po lote de 5 (gratis con runa)."],
+      [B("6. Arcanos (MrRhexx)"), "2 men. ó 1 men.+1 may.", "Incompatible con Marcas de Arma. Subir rango paga solo la diferencia.", "Fabricar: 100–300 po/día; desencantar 3.000 po."],
+      [B("7. Piedras rúnicas"), "1 por objeto", "Armorer's Handbook pide mejora Rúnico; las de Arcanis no la exigen.", "Fabricar 50% / Comprar 100% (gratis con piedra)."],
+      [B("8. Nybor"), "3 princ. + 2 com.", "Compatible con capas físicas; admite maldición y sentiencia (DJ).", "Polvo de gemas descuenta su valor en oro."],
+      [B("9. Marcas de Arma"), "Hitos 1, 5, 11, 17", "Sistema propio: incompatible con Encantamientos (E) y Arcanos.", "Despierta por nivel; crónica de Faerûn opcional."],
+      [B("10. Aceites de arma"), "1 activo (2 Oil Tank)", "Temporal (1 h en armas/munición; 24 h en armas de fuego).", "Consumible desde inventario o HUD."]
+    ])
+    + H2("fa-layer-group", "Resumen rápido: qué admite cada objeto")
+    + GRID([
+      CARD("fa-gem", "Base física y Mejoras", UL([
+        `${B("1 Material especial")} (Plata, Hierro frío, Adamantina, Mithral, Azurita, etc.) + ${B("Obra maestra")} en cualquier arma.`,
+        `${B("Mejoras de Forja")} no conflictivas entre sí, incluyendo ${B("Templado marcial R1–R3")} y ${B("1 Senda marcial")} excluyente.`,
+        `${B("1 Aceite de arma")} temporal activo a la vez (1 hora, armas o munición cortante/perforante).`
+      ])),
+      CARD("fa-sparkles", "Magia, Runas y Marcas", UL([
+        `${B("1 Encantamiento (E)")} por arma o lote de 5 municiones (añade <code>mgc</code>).`,
+        `${B("Hasta 2 Arcanos menores")} o ${B("1 menor y 1 mayor")} (MrRhexx).`,
+        `${B("1 Piedra rúnica")} si el objeto tiene la mejora ${B("Rúnico")} (sintonizable y extraíble).`,
+        `${B("Marcas de Arma")}: sistema independiente por hitos (1, 5, 11, 17). No se combina con Encantamientos (E) ni Arcanos.`,
+        `${B("Encantamientos de Nybor")}: hasta 3 principales (Infrecuente/Raro) + 2 comunes + sentiencia/maldición opcional.`
+      ]))
+    ])
+    + H2("fa-hammer", "1. Materiales especiales y Obra maestra")
+    + P(`Cada objeto admite ${B("1 material especial")} (más la mejora de ${B("Obra maestra")} en cualquier arma, que cuesta 4 veces su precio base para dejar el valor final en 5×). En munición, el coste del material se aplica por cada 10 piezas o fracción. Además de los materiales clásicos listados abajo, La Forja integra los ${B("52 materiales")} de ${tocLink("materialsRealms", "Materials of the Realms")}.`)
+    + T(["Material", "Aplica a", "Regla principal", "Coste"], [
+      [B("Plata"), "Armas cuerpo a cuerpo y munición", "Supera inmunidad y resistencia al daño no mágico de armas no plateadas.", "100 po"],
+      [B("Hierro frío"), "Armas cuerpo a cuerpo y munición", "+[[/damage 1d4]] adicional contra feéricos; aviso en tirada contra feéricos e infernales.", "200 po"],
+      [B("Tamahagane"), "Armas cortantes y perforantes", "Amplía el rango de golpe crítico a 19–20.", "400 po"],
+      [B("Madera oscura"), "Arcos, ballestas y escudos de madera", "Reduce el peso a la mitad y elimina la propiedad Pesada.", "500 po"],
+      [B("Seda sombría"), "Armaduras ligeras y ropa", "Tejido ligero pensado para sigilo y movilidad.", "600 po"],
+      [B("Maderaférrea"), "Armas, armaduras y escudos de madera", "Dureza y resistencia equivalentes al acero.", "800 po"],
+      [B("Mithral"), "Armaduras ligeras, medias, pesadas y ropa", "Elimina desventaja en &Reference[stealth] y requisito de Fuerza (y habilita Tejida con mithral).", "1.000 po"],
+      [B("Cristal profundo"), "Cualquier arma", "Canaliza energía psiónica o cristalina.", "1.000 po"],
+      [B("Acero oscuro"), "Armaduras", "Otorga resistencia al daño de &Reference[lightning] mientras se lleva equipada.", "1.500 po"],
+      [B("Piel de dragón"), "Armaduras ligeras y medias", "Otorga resistencia al tipo elemental elegido (&Reference[acid], &Reference[cold], &Reference[fire], &Reference[lightning] o &Reference[poison]).", "2.000 po"],
+      [B("Azurita"), "Armas y armaduras", "Armaduras: ventaja en salvaciones contra conjuros (AC5e). Armas: penetra Armadura de mago y Escudo.", "3.000 po"],
+      [B("Adamantina"), "Armas cuerpo a cuerpo, munición y armaduras", "Armas y munición: críticos automáticos contra objetos. Armaduras: convierte los críticos recibidos en golpes normales.", "500 po (arma) / 10.000 po (armadura)"],
+      [B("Fervidita (Arcanis)"), "Armas y armaduras", "Armas: cuentan como adamantina y plata. Armaduras: sin desventaja en &Reference[stealth] ni requisito de Fuerza.", "1.000 po (arma) / 2.000 po (armadura)"],
+      [B("Acero vítreo (Arcanis)"), "Armas y escudos", "Reduce el peso a la mitad (escudos 3 lb) y funciona como foco arcano (+1 a salvaciones de Concentración).", "1.000 po"],
+      [B("Acero sarishano (Arcanis)"), "Armas, armaduras y escudos", "Armas: mágicas contra infernales. Armaduras: −1 al daño de infernales. Escudos: +CA a salvaciones contra infernales.", "200 po (arma) / 1.000 po (armadura/escudo)"],
+      [B("Acero sarishano templado"), "Armas", "Inflige +[[/damage 1d6 radiant]] adicional contra infernales (+[[/damage 1d10 radiant]] al usar Castigo).", "2.000 po"],
+      [B("Obra maestra"), "Cualquier arma (compatible con material)", "Los dados de daño del arma repiten los resultados de 1 una vez.", "4× precio base del arma"]
+    ])
+    + H2("fa-wrench", "2. Mejoras de Forja, rangos y precios")
+    + UL([
+      `${B("Rangos progresivos (R1–R4)")}: las mejoras escalables se aplican de forma progresiva desde R1 hasta su rango máximo: ${B("R1–R2")} en <em>Detectora</em>, <em>Filo elemental</em>, <em>Mejorada</em>, <em>Afinidad elemental</em> y <em>Escudo protector</em>; ${B("R1–R3")} en <em>Reforzada</em>, <em>Aligerada</em>, <em>Protegida</em>, <em>Tejida con mithral</em>, <em>Ágil</em>, <em>Escudada</em>, <em>Precisa</em> y <em>Templado marcial</em> (Mayor 250 po, Superior 500 po, Maestro marcial 1.000 po); y ${B("R1–R4")} en <em>Vengativa</em>. En <em>Protegida</em>, el máximo depende de la armadura: ${B("R1")} ligera, ${B("R2")} media y ${B("R3")} pesada.`,
+      `${B("Incompatibilidades")}: no se pueden combinar <em>Reforzada</em> con <em>Aligerada</em> ni con <em>Conversión sutil</em>; <em>Transpirable</em> con <em>Aislante</em>; <em>Doble</em> con <em>Cuchilla oculta</em> o <em>Lanza oculta</em> (incompatibles entre sí); ni las tres <em>Sendas marciales</em> (<em>Senda arcana</em>, <em>Senda brutal</em> y <em>Senda veloz</em>, 250 po, 1 día) entre sí.`,
+      `${B("Selectores")}: mejoras como <em>Camuflada</em> (terreno), <em>Aptitud rúnica</em> (habilidad), <em>Resistente</em> (tipo de daño), <em>Filo/Afinidad elemental</em> (ácido, frío, fuego o relámpago) y <em>Detectora/Atrayente/Vengativa/Maravillosa</em> (tipo de criatura) guardan tu elección al forjarse.`
+    ])
+    + T(["Mejora", "Oficio", "Tiempo", "Rangos / Coste"], UPGRADE_DEFS.map(u => [
+      `${B(loc(`Prop.${u.key}`))}<br><small>${esc(loc(`PropDesc.${u.key}`))}</small>`,
+      esc(loc(`Upgrade.Craft.${u.craft}`)),
+      esc(loc(`Upgrade.Time.${u.time}`)),
+      esc(fmtCost(u))
+    ]))
+    + H3("fa-route", "Sendas marciales (Martial Weapon Upgrades)")
+    + P(`Además del ${B("Templado marcial")} (${B("R1 Mayor")} 250 po: +1 daño crítico · ${B("R2 Superior")} 500 po: +1 daño · ${B("R3 Maestro marcial")} 1.000 po: +1 ataque; 1 día por rango), puedes forjar ${B("1 Senda marcial")} excluyente (250 po, 1 día). Sus rasgos se desbloquean según el arquetipo del arma y el rango de Templado marcial:`)
+    + T(["Senda y arquetipo", "Base (250 po)", "Mayor (R1)", "Superior (R2)", "Maestro (R3)"], [
+      [B("Arcana · Sutil (c/c)"), "Cuenta como mágica.", "&Reference[invisible] hasta tu sig. turno / atacar / conjurar (1/d, acción adicional).", "Teletransporte de regreso a 60 pies (1/d).", "Al lanzar un conjuro de nivel 1+, ganas [[/heal 1d4 temp]] PG temporales."],
+      [B("Brutal · Sutil (c/c)"), "+1 al daño.", "Crítico inflige 1 nivel de &Reference[exhaustion].", "Al reducir a 0 PG, ataque adicional con acción adicional.", "+[[/damage 2d4]] al daño contra una criatura a la que ya hayas dañado con esta arma."],
+      [B("Veloz · Sutil (c/c)"), "Desenvaine/envaine gratis.", "+15 pies de velocidad al impactar hasta fin de turno.", "+[[/r 1d4]] a las tiradas de Iniciativa (automático).", "Ataques de oportunidad contra ti tienen desventaja hasta tu sig. turno tras impactar."],
+      [B("Arcana · A distancia"), "Cuenta como mágica.", "Proyectil ígneo: +[[/damage 1d4 fire]] (1/d).", "Proyectil gélido: −10 pies velocidad (1/d).", "Proyectil eléctrico: sin reacciones hasta tu sig. turno (1/d)."],
+      [B("Brutal · A distancia"), "+1 al daño.", "Crítico da desventaja en la sig. tirada de ataque del objetivo.", "Línea de 15 pies tras el objetivo: +[[/damage 1d4 piercing]] si impacta.", "Objetivo sangra [[/damage 1d4]] al inicio de su turno ([[/save con 12]])."],
+      [B("Veloz · A distancia"), "Desenvaine/envaine gratis.", "Ignora bonificadores de reacción a la CA (Escudo, Parada).", "Reacción: −[[/r 1d4]] al daño de un ataque a distancia recibido.", "Ataque de oportunidad si un enemigo sale de tu línea de visión."],
+      [B("Arcana · No sutil (c/c)"), "Cuenta como mágica.", "Aura de luz brillante 15 pies / tenue +15 pies.", "Reacción: +[[/r 1d4]] a tu CA contra un conjuro.", "Reacción: +[[/r 1d4]] a una tirada de salvación contra magia."],
+      [B("Brutal · No sutil (c/c)"), "+1 al daño.", "+[[/damage 1d4]] al daño en golpes críticos (automático).", "Reacción: al recibir golpe c/c, infliges [[/damage 1d4]] al atacante.", "Puedes aceptar −[[/r 1d4]] al ataque para sumar +[[/damage 1d4]] al daño."],
+      [B("Veloz · No sutil (c/c)"), "Desenvaine/envaine gratis.", "+[[/damage 1d4]] al daño en ataques de oportunidad (automático).", "Reacción: +[[/r 1d4]] a tu CA contra un ataque c/c.", "Sustituye un ataque por Destrabarse o Correr."]
+    ])
+    + H3("fa-city", "Disponibilidad recomendada por asentamiento (Martial Weapon Upgrades)")
+    + T(["Mejora / Senda", "Aldea (100 hab.)", "Villa (1.000 hab.)", "Pueblo (5.000 hab.)", "Ciudad (25.000 hab.)", "Metrópolis (100.000 hab.)"], [
+      [B("Senda arcana"), "No", "No", "Tal vez", "Sí", "Sí"],
+      [B("Senda brutal"), "No", "Tal vez", "Sí", "Sí", "Sí"],
+      [B("Senda veloz"), "No", "Tal vez", "Sí", "Sí", "Sí"],
+      [B("Mayor (R1)"), "No", "Tal vez", "Sí", "Sí", "Sí"],
+      [B("Superior (R2)"), "No", "No", "Tal vez", "Sí", "Sí"],
+      [B("Maestro marcial (R3)"), "No", "No", "No", "Tal vez", "Sí"]
+    ])
+    + H2("fa-wand-magic-sparkles", "3. Encantamientos (E) y Encantamientos Arcanos")
+    + UL([
+      `${B("Encantamientos (E)")}: cada objeto admite ${B("1 encantamiento (E)")} y pasa a contar como mágico (<code>mgc</code>). Cuesta ${B(`${ENCHANT_COST.weapon.toLocaleString("es-ES")} po`)} en un arma (cuerpo a cuerpo, o cualquier arma para <em>Voltaica</em> y <em>Buscadora</em>) o ${B(`${ENCHANT_COST.ammo} po`)} por lote de ${B("5 piezas de munición")} (si el montón es mayor, se separa automáticamente un lote de 5). En modo ${B("Comprar")} no pide requisitos; en modo ${B("Fabricar")} requiere competencia con [[/tool smith]] y capacidad de lanzar conjuros (10 minutos, realizable en descanso corto o largo). Con su runa en inventario se aplica gratis. Los daños adicionales fijos (<em>Elemental</em> +[[/damage 2d4]], <em>Exótica</em> +[[/damage 1d8]], <em>Voltaica</em> +[[/damage 1d4 lightning]]) se graban directamente en las actividades de ataque del arma para funcionar de forma nativa con <code>dnd5e</code> y <code>Midi-QOL</code>; <em>Matadora</em> añade +[[/damage 2d6]] contra el tipo de criatura elegido; <em>Luminosa</em> añade una actividad para encender y apagar la luz.`,
+      `${B("Encantamientos Arcanos (MrRhexx)")}: cada arma, armadura, escudo o munición admite ${B("hasta 2 encantamientos menores")} o ${B("1 menor y 1 mayor")}. En los encantamientos por rangos (+1/+2/+3, 2d6/4d8/6d10, 1d4/2d6/3d8, RD 3/4/5) puedes subir a un rango superior más adelante pagando ${B("únicamente la diferencia de oro")}. Ritmo al fabricar: 100 po/día sin competencia en [[/skill arc]], 200 po/día con competencia y 300 po/día con pericia (o al comprar). ${B("Desencantar")} un objeto cuesta ${B(`${DISENCHANT_COST.toLocaleString("es-ES")} po`)}.`
+    ])
+    + T(["Encantamiento arcano", "Objeto", "Ranura", "Sintonización", "Rangos y precios"], ARCANE_ENCHANTS.map(a => [
+      `${B(loc(`Arcane.Name.${a.key}`))}<br><small>${esc(loc(`Arcane.Desc.${a.key}`))}</small>`,
+      esc(a.target === "weapon" ? "Arma" : a.target === "armor" ? "Armadura" : a.target === "shield" ? "Escudo" : "Munición"),
+      a.slot === "major" ? "Mayor" : "Menor",
+      a.attunement ? "Sí" : "No",
+      esc(tierCostText(a))
+    ]))
+    + H2("fa-gem", "4. Piedras rúnicas y Munición especial")
+    + UL([
+      `${B("Piedras rúnicas (The Complete Armorer's Handbook)")}: primero debes grabar la mejora ${B("Rúnico")} (${B("400 po")}, 5 días) en el arma, armadura o escudo. Cada objeto rúnico admite ${B("1 piedra rúnica")} (requiere sintonización y se puede extraer libremente en cualquier momento). En modo ${B("Fabricar")} cuesta la mitad de su precio (o gratis si llevas la piedra en el inventario); en modo ${B("Comprar")} cuesta el precio completo: ${B("Común 100 po")} · ${B("Poco común 400 po")} · ${B("Rara 1.500 po")} · ${B("Muy rara 5.000 po")} · ${B("Legendaria 15.000 po")} (${RUNESTONES.length} piedras disponibles).`,
+      `${B("Munición especial (Asinine)")}: convierte lotes completos o parciales de munición compatible (${ROUND_AMMO.map(k => esc(loc(`Folder.municion.${k}`)).toLowerCase()).join(", ")}) al tipo de daño elegido (&Reference[acid], &Reference[cold], &Reference[fire], &Reference[lightning], &Reference[poison], &Reference[thunder], &Reference[force], &Reference[necrotic], &Reference[psychic] o &Reference[radiant]). El coste se cobra ${B("por caja empezada")} según la tabla de la página «Asinine»; si conviertes parte de un montón, se separa automáticamente. Las bombonas de lanzallamas solo admiten los tipos marcados como compatibles con él.`
+    ])
+  );
+
+  const howCounts = ["auto", "mode", "activity", "effect", "info"].map(k => STAT("fa-circle-check", `${HOW[k]}: ${PROPERTIES.filter(p => p.how === k).length}`)).join("");
+  page("props", "Propiedades",
+    CALLOUT("fa-tags", P(`Las propiedades base del manual (munición, sutil, ligera, carga, alcance, especial, arrojadiza, a dos manos y versátil) siguen funcionando como en <code>dnd5e</code>, y ${B("Pesada")} añade la regla de las criaturas pequeñas. Aquí tienes las ${B(`${PROPERTIES.length} propiedades ampliadas`)} y cómo las automatiza el módulo:`) + `<div class="aa-manual-stats">${howCounts}</div>`)
+    + T(["Propiedad", "Qué hace", "En el módulo"], PROPERTIES.map(p => [`${B(loc(`Prop.${p.key}`))}<br><small>${esc(p.en)}</small>`, esc(loc(`PropDesc.${p.key}`)), BADGE(p.how)]))
+    + CALLOUT("fa-weight-hanging", P(`${B(loc("SysProp.hvy"))}: ${esc(loc("PropDesc.hvy"))} El ajuste «Armas pesadas y criaturas pequeñas» la apaga; un arma con la marca «versión pequeña» no la sufre.`), "is-tip")
+  );
+
+  page("modes", "Modos de ataque",
+    CALLOUT("fa-crosshairs", P("Lo que <code>dnd5e</code> no puede adivinar por sí solo (si cargaste 20 pies en línea recta, si vas montado o si lanzas varias armas a la vez) se elige al atacar —tanto en la ficha como desde el Panel de armas— igual que «a una mano» o «a dos manos» en las armas versátiles:"))
+    + T(["Modo", "Armas", "Qué cambia"], [
+      [B("Con impulso"), "Impulso (Gran hacha, Mandoble, Mazo, Pica, Ultramandoble, Zweihänder)", "El daño usa los dados entre paréntesis."],
+      [B("Montado"), "Montada (Lanza de caballería, Martillo de jinete, Sable)", "Un dado de daño más."],
+      [B("Ataque de oportunidad"), "Adaptable (Espada corta)", "Ventaja en la tirada de ataque."],
+      [B("Bajo el agua"), "Liquidadora (Arpón, Tridente)", "En crítico, un dado de daño más."],
+      [B("Lanzar varias (ráfaga)"), "Ráfaga (Kunai, Shuriken)", "Un dado de daño más por cada arma de más que lanzas a la vez."],
+      [B("Afianzado"), "Afianzada (Arco de guerra)", "El daño usa los dados entre paréntesis (con la acción adicional de afianzarte, sin moverte)."],
+      [B("A dos manos con ki"), "Ki (Bastón del dragón)", "A dos manos y un dado de daño más (gasta el punto de ki en la hoja)."],
+      [B("Separada"), "Desmontable (Hacha abanico, Cadena con pinchos)", "El daño usa los dados entre paréntesis, sin alcance; incluye la actividad adicional Mano torpe (separada) para combatir con dos armas (suma el modificador con Lucha con dos armas o Diestra)."],
+      [B("Con chatarra"), "Chatarra (Tirachinas, Cañón)", "Con munición improvisada, el daño usa los dados entre paréntesis y el objeto se destruye."],
+      [B("Doble carga"), "Doble carga (Ballesta de mano doble)", "Dispara 2 municiones a la vez con −2 al ataque (gasta 2 proyectiles si tiene capacidad)."]
+    ])
+    + UL([
+      `${B("Ágil")}: deja elegir Fuerza o Destreza; si atacas a una mano con Destreza, el módulo usa Fuerza (la regla sólo vale a dos manos).`,
+      `${B("Engorrosa")}: siempre Fuerza. ${B("Sutil a una mano")}: lo contrario que Ágil, Destreza a una mano y Fuerza a dos.`,
+      `${B("Exigente")}: con menos Fuerza de la que pide (Claymore 15, Kanabō 17, Cimitarra pesada 13), desventaja.`,
+      "Los motivos (ventaja por Perforadora, desventaja por Voluminosa, +2 por Sortea escudos…) y los avisos (Pendenciera, Sigilosa, el estampido de la pólvora) salen al pie de la tarjeta de la tirada."
+    ]));
+
+  const countCat = (c) => CATALOG.filter(e => e.category === c).length;
+  page("weaponsSimp", "Armas: Simples",
+    CALLOUT("fa-khanda", P(`Armas de uso general para cualquier aventurero, divididas en cuerpo a cuerpo y a distancia.`)
+      + `<div class="aa-manual-stats">${STAT("fa-hand-fist", `Cuerpo a cuerpo: ${countCat("simpleM")}`)}${STAT("fa-bullseye", `A distancia: ${countCat("simpleR")}`)}</div>`)
+    + H2("fa-hand-fist", CAT.simpleM) + weaponTable("simpleM")
+    + H2("fa-bullseye", CAT.simpleR) + weaponTable("simpleR")
+  );
+
+  page("weaponsMart", "Armas: Marciales",
+    CALLOUT("fa-khanda", P(`Armamento estándar de combatientes entrenados, con mayor variedad de alcances, dados de daño y propiedades tácticas.`)
+      + `<div class="aa-manual-stats">${STAT("fa-khanda", `Cuerpo a cuerpo: ${countCat("martialM")}`)}${STAT("fa-bullseye", `A distancia: ${countCat("martialR")}`)}</div>`)
+    + H2("fa-khanda", CAT.martialM) + weaponTable("martialM")
+    + H2("fa-bullseye", CAT.martialR) + weaponTable("martialR")
+  );
+
+  page("weaponsAdv", "Armas: Avanzadas",
+    CALLOUT("fa-gun", P(`Armamento complejo y armas de fuego. ${B("Regla de competencia")}: si eres competente con todas las armas marciales, lo eres también con las avanzadas (y la dote ${B("Artillero")} / Gunner otorga competencia con armas avanzadas a distancia).`)
+      + `<div class="aa-manual-stats">${STAT("fa-khanda", `Cuerpo a cuerpo: ${countCat("advancedM")}`)}${STAT("fa-gun", `A distancia (de fuego): ${countCat("advancedR")}`)}</div>`, "is-tip")
+    + H2("fa-khanda", CAT.advancedM) + weaponTable("advancedM")
+    + H2("fa-gun", CAT.advancedR) + weaponTable("advancedR")
+  );
+
+  page("weaponsExot", "Armas: Exóticas y Especiales",
+    CALLOUT("fa-dragon", P(`Variantes únicas con nombre propio de ${B("Galore")} y ${B("Asinine")}, además de reglas para armas especiales e improvisadas. Piden la competencia ${B("Armas exóticas")} (o marciales si activas el ajuste del mundo).`)
+      + `<div class="aa-manual-stats">${STAT("fa-dragon", `Exóticas c/c: ${countCat("exoticM")}`)}${STAT("fa-crosshairs", `Exóticas a distancia: ${countCat("exoticR")}`)}</div>`, "is-brand")
+    + H2("fa-dragon", CAT.exoticM) + weaponTable("exoticM")
+    + H2("fa-crosshairs", CAT.exoticR) + weaponTable("exoticR")
+    + CALLOUT("fa-star", P("* Zweihänder: el PDF lo nombra en sus novedades pero no da sus datos; las estadísticas son una propuesta para que las ajustes."))
+    + GRID([
+      CARD("fa-star", "Armas especiales", UL(SPECIAL.map(id => CATALOG.find(e => e.id === id)).filter(e => e?.kind === "weapon").map(e => `${B(e.es)}: ${esc(loc(`Special.${e.id}`))}`))),
+      CARD("fa-chair", "Armas improvisadas", P("Un objeto que se parece a un arma puede tratarse como ella (una pata de mesa es una clava). Si no se parece a ninguna, hace [[/damage 1d4]] (tipo a elección del DJ). Usar un arma a distancia cuerpo a cuerpo, o arrojar un arma sin la propiedad arrojadiza, también hace [[/damage 1d4]]. Alcance al arrojarla: 20/60."))
+    ])
+  );
+
+  page("armor", "Armaduras y escudos",
+    CALLOUT("fa-shield-halved", P(`Listado completo de las ${B(`${armorCount} armaduras, ropas y escudos`)} disponibles, con sus bonificadores de CA, límites de Destreza, requisitos de Fuerza, penalizadores de Sigilo y daño de pinchos.`))
+    + H2("fa-shirt", "Ropa") + armorTable("clothing")
+    + H2("fa-shield", "Armaduras ligeras") + armorTable("light")
+    + H2("fa-shield-halved", "Armaduras medias") + armorTable("medium")
+    + H2("fa-shield", "Armaduras pesadas") + armorTable("heavy")
+    + H2("fa-shield-halved", "Escudos") + armorTable("shield")
+    + GRID([
+      CARD("fa-book-open", "Reglas básicas y Guardia", UL([
+        "CA base sin armadura: 10 + Des; Bárbaro: + Con; Monje: + Sab.",
+        `${B("Pinchos y escudos")}: con una acción adicional, un ataque cuerpo a cuerpo con los pinchos o el escudo (actividad en el objeto, con Fuerza). Con armadura de pinchos, al empezar cada turno puedes hacer ese daño a quien tengas &Reference[grappled].`,
+        `${B("Competencia")}: sin competencia con la armadura, desventaja en pruebas, salvaciones y ataques de Fuerza o Destreza, y no puedes lanzar conjuros. No te pueden desarmar de tu armadura.`,
+        `${B("Fuerza y Sigilo")}: si tu Fuerza es menor que la de la tabla, la armadura te quita 10 pies de velocidad (lo lleva dnd5e); &Reference[stealth] aplica desventaja.`,
+        `${B("Guardia y Furia del Batallador")}: Defensiva (+1 CA sin escudo torre) y Parada (+1 CA con otra arma sutil a una mano) se gestionan solas con el efecto «Guardia».`
+      ])),
+      CARD("fa-star", "Piezas y escudos especiales", UL([
+        `${B("Escudos")}: sólo cuenta un escudo a la vez. Un personaje que empieza con escudo lleva un Escudo redondo.`,
+        ...["plated-chainmail", "spiked-shield", "steel-buckler", "pavise", "aspis"].map(id => `${B(CATALOG.find(e => e.id === id).es)}: ${esc(loc(`Special.${id}`))}`),
+        `${B("Placas de acero")} (compendio Equipo): +1 a la CA sin armadura o con ligera, y sin escudo; también con un efecto del módulo.`
+      ]))
+    ])
+  );
+
+  page("ammo", "Munición y armas de fuego",
+    CALLOUT("fa-bullseye", P(`Resumen de las ${B(`${ammoCount} municiones`)} del módulo, sus reglas de recuperación, pólvora mojada, capacidad de cargador, encasquillado y armas de fuego.`))
+    + T(["Munición", "Coste", "Peso"], CATALOG.filter(e => e.kind === "ammo").map(e => [`${B(e.es)}<br><small>${esc(e.en)}</small>`, cost(e.cost), lb(e.weight)]))
+    + CARD("fa-gun", "Reglas de munición y pólvora", UL([
+      "Al final del combate puedes recuperar la mitad de la munición gastada buscando un minuto. Las balas y granadas de pólvora se destruyen al usarse.",
+      `${B("Pólvora")}: el estampido se oye a 300 pies (aviso en la tirada). Mojada (lluvia fuerte, sumergida o empapada) no dispara hasta un descanso corto en seco: el módulo la bloquea y la seca sola al descansar. Con ${B("Expedición por Chult")}, cuando llueve fuerte o hay tormenta el DJ recibe la lista de armas de pólvora del grupo con un botón para mojarlas (si iban a cubierto, no lo pulses).`,
+      `${B("Dispersión")}: al impactar, actividad «Dispersión» con su plantilla (línea, cono o cuadrado) desde el objetivo: [[/save dex]] contra 8 + competencia + el modificador del daño, [[/damage 2d6]] del tipo del arma.`,
+      `${B("Armas de fuego de Galore")} (arcabuz, carabina, mosquete estriado, pistolas de chispa, mosquetón, cañón dracónico) y ballestas de repetición (Chu-ko-nu, ballesta de mano de repetición): ${B("Capacidad")} — disparos cargados; el panel enseña «Cargada 2/3» y vacía no dispara hasta «Recargar» (actividad del arma, en la ficha o en el panel; sustituye a un ataque o una acción). ${B("Fallo")} — con ese número o menos en el d20 la tirada es una pifia: no impacta, se pierde la munición y el arma queda ${B("Encasquillada")}; sale una tarjeta con «Reparar», que tira [[/tool tinker]] (CD 10 + el fallo), también desde la ficha o el panel. Usan ${B("Balas de metal")} (el cañón dracónico, bombonas de fuelle; al dispararlo tira el d20 del fallo). También son de pólvora: se mojan.`,
+      `${B("Virote de draconita")}: al impactar un objeto, su actividad cura [[/heal 2d4]] a los aliados a 30 pies del objetivo.`,
+      `${B("Armas de fuego de Asinine")} (pistolas hidra y armónica, revólveres, lanzagranadas, fusiles, escopeta hidra, lanzallamas, cañón): igual, pero «Reparar» las arregla sin prueba. Usan cartuchos de pólvora, de fusil o de escopeta, granadas de lanzador, balas de cañón, arpones o bombonas de fuelle (el lanzallamas). Las que tienen «Munición especial» admiten la ${B("munición especial")} (página «Asinine»); los fusiles no.`,
+      `${B("Regla opcional: armas de fuego comunes")} (ajuste): cuestan 1/100 de su precio (al crearlas desde el compendio) y hacen un dado de daño más en vez de sumar el modificador. Con la dote ${B("Artillero")} (Gunner) eres competente con las armas avanzadas a distancia y, al atacar con un arma a una mano, puedes usar una acción adicional para disparar una pistola de pólvora.`
+    ]))
+  );
+
+  page("galore", "Galore: exóticas, monje, asta y equipo",
+    CALLOUT("fa-dragon", P(`De ${B("Armour, Items, and Weapons Galore")} vienen 60 armas, 4 armaduras, 3 escudos, 2 municiones y el equipo de aventura, pasados sobre la base de Expanded: sus propiedades son de Expanded y las 16 nuevas de Galore (página «Propiedades»). Cada objeto dice en la descripción su nombre original y el libro.`))
+    + GRID([
+      CARD("fa-dragon", "Armas exóticas", P(`Galore repite armas que ya trae Expanded (katana, jopesh, espada bastarda, arco compuesto…). En vez de duplicarlas, entran como ${B("Armas exóticas")}: variantes únicas con nombre propio (Espada ropera, Uchigatana, Sapara, Arco de guerra, Chu-ko-nu, Mosquetón…) y las propiedades de Galore. Piden su propia competencia, «Armas exóticas», que se marca en los rasgos del personaje; con el ajuste del mundo ${B("Competencia con armas exóticas")} pueden contar como marciales.`)),
+      CARD("fa-sliders", "Ajustes del módulo", adjustList("galore") + P("Cada uno lo dice su descripción («Ajuste del módulo: …»)."))
+    ])
+    + H2("fa-gears", "Lo que hace el módulo solo") + UL([
+      `${B("Arma de monje")}: el monje es competente con ella, elige Fuerza o Destreza y, si su dado de ${B("Artes marciales")} es mayor que el del arma, lo usa.`,
+      `${B("Asta")}: con la dote ${B("Maestro de armas de asta")}, el golpe con el otro extremo ([[/damage 1d4 bludgeoning]], acción adicional) sale como actividad y en el panel. También en la Guja, la Alabarda, el Bastón y la Lanza corta de Expanded.`,
+      `${B("Doble")}, ${B("Trampa")}, ${B("Bloqueo")}, ${B("Volteo")}: actividades del arma. Bloquear pone +bonificador por competencia a la CA hasta el siguiente ataque (con DAE) o el inicio de tu turno.`,
+      `${B("Afianzado")}, ${B("Ráfaga")}, ${B("Ki")} y ${B("Separada")}: modos de ataque (página «Modos de ataque»).`,
+      `${B("Obra maestra")}: en la Forja; los dados del arma repiten los 1.`
+    ])
+    + H2("fa-suitcase", "Equipo, bombas, pociones y materiales") + T(["Objeto", "Precio propuesto", "Qué hace"], GEAR.filter(g => g.book !== "monsterHunterOils" && g.book !== "materialsRealms" && g.book !== "alcoholDrugs").map(g => [`${B(g.es)}<br><small>${esc(g.en)}</small>`, `${g.cost} po`, esc(loc(`Gear.${g.id}`))]))
+    + P("Galore deja el precio y la rareza al DJ: los de la tabla son una propuesta. Las bombas y trampas traen su salvación, su plantilla y su segunda actividad (las llamas que quedan, el daño necrótico, la curación del limpiador)."));
+
+  const asinine = CATALOG.filter(e => e.book === "asinine");
+  page("asinine", "Asinine: armas de fuego, palabras clave y munición especial",
+    CALLOUT("fa-gun", P(`De ${B("The Asinine Armory")} vienen ${asinine.filter(e => e.kind === "weapon").length} armas y ${asinine.filter(e => e.kind === "ammo").length} municiones, pasadas sobre la base de Expanded igual que las de Galore: sus palabras clave son ${PROPERTIES.filter(p => p.book === "asinine").length} propiedades nuevas (página «Propiedades») y reutiliza las que ya había (Fallo, Capacidad y Recarga, Arma de monje, Bloqueo, Trampa, Doble, Oculta, Guante). Cada objeto dice en la descripción su nombre original y el libro.`))
+    + CARD("fa-dragon", "Armas exóticas", P(`Las que ya estaban en Expanded o en Galore entran como ${B("Armas exóticas")} con nombre propio: ${asinine.filter(e => e.category?.startsWith("exotic")).map(e => `${B(e.es)}${e.original ? ` (${esc(e.original)})` : ""}`).join(", ")}.`))
+    + H2("fa-gears", "Lo que hace el módulo solo") + UL([
+      `${B("A medida")}: el arma sale con un tipo de daño; la actividad ${B("Reconfigurar")} (descanso largo, [[/tool smith]]) pregunta contundente, perforante o cortante y lo cambia.`,
+      `${B("Acorralar")}: actividad (acción adicional) con el objetivo marcado, Mediano o más pequeño: tira tu [[/check ath]] y sale la tarjeta enfrentada para que el objetivo tire [[/check acr/ath]].`,
+      `${B("Sujeta")}: mientras la llevas equipada, un efecto del módulo te da desventaja en &Reference[slt]; si intentan desarmarte, la tarjeta recuerda que no te la pueden quitar.`,
+      `${B("Escudo")} (n): +n a la CA con el arma equipada, con un efecto del módulo (no si llevas un escudo de verdad; con varias, cuenta la mayor).`,
+      `${B("Explosiva")}, ${B("Gancho")}, ${B("Elevar")} y ${B("Retorno")}: actividades del arma — [[/save dex]] con plantilla de 5 pies y [[/damage 1d8 fire]]; prueba de [[/check acr/ath]] contra 8 + competencia + Fuerza; [[/save str]] que deja &Reference[grappled]; y el daño del arma otra vez al volver.`,
+      `${B("Chatarra")}: modo de ataque ${B("Con chatarra")} con los dados del paréntesis. ${B("Retroceso")}: aviso en la tirada con los pies que te desplazas.`,
+      `${B("Armas de fuego")} (${asinine.filter(e => e.props.has("aaMisfire")).map(e => esc(e.es)).join(", ")}): como las de Galore (Capacidad, Recarga, Fallo, Encasquillada), pero el libro las arregla con ${B("una acción y [[/tool tinker]] o [[/tool smith]], sin prueba")}: «Reparar» lo hace directamente.`,
+      `${B("Munición viva")}, ${B("Subacuática")}: van en la descripción (el DJ decide).`
+    ])
+    + H2("fa-bullseye", "Munición especial") + P(`Las armas con ${B("Munición especial")} hacen el daño del tipo de la munición cargada. Se hace en la ${B("Forja")} sobre un montón de la munición que usan esas armas (${ROUND_AMMO.map(k => esc(loc(`Folder.municion.${k}`)).toLowerCase()).join(", ")}): eliges el tipo y cuántas piezas; se paga por caja empezada y, si conviertes parte del montón, se separa. Al tirar el daño con esa munición, el tipo cambia solo y lo dice la tarjeta. Las marcadas «No» no valen para el lanzallamas: con ellas hace su daño de fuego de siempre.`)
+    + T(["Munición", "Daño", "Precio", "Lanzallamas"], ROUNDS.map(r => [B(cap(loc("Rounds.Name", { name: "", round: loc(`Round.${r.key}`) }).replace(/^\s*\(|\)\s*$/g, ""))), esc(loc(`DamageType.${r.type}`)), `+${r.cost} po por caja de ${r.box}`, r.flame ? "Sí" : "No"]))
+    + H2("fa-sliders", "Ajustes del módulo") + P("El libro es muy desigual (nudilleras simples de 2d6, espada ligera de 1d12). Lo que rompe la escala del manual y de Expanded se ajusta y lo dice su descripción («Ajuste del módulo: …»); las armas de fuego quedan como el libro (su precio, la carga y el fallo son el contrapeso).") + adjustList("asinine")
+    + P(`Fuera del módulo: la dote ${B("Firearm Proficiency")} y la subclase de explorador ${B("Linebreaker")}, que no son armas.`));
+
+  const armoury = CATALOG.filter(e => e.source === "Armoury");
+  page("armoury", "Expanded Armoury: armas, armaduras y propiedades",
+    CALLOUT("fa-shield-halved", P(`De ${B("Expanded Armoury")} vienen ${B(`${armoury.filter(e => e.kind === "weapon").length} armas`)} adaptadas (incluyendo variantes únicas y exóticas/avanzadas) y ${B(`${armoury.filter(e => e.kind === "armor").length} armaduras especiales`)}, junto con ${B(`${PROPERTIES.filter(p => p.book === "armoury").length} propiedades nuevas`)} y sus mejoras de forja.`))
+    + GRID([
+      CARD("fa-gears", "Propiedades de armadura automatizadas", UL([
+        `${B("Equilibrada")}: usa Destreza en ataque y daño cuerpo a cuerpo si |FUE − DES| ≤ 4 (incluso con armas estándar).`,
+        `${B("Liberación rápida")}: añade una actividad para desequipar la armadura en 1 acción.`,
+        `${B("Decorada")}: convierte la armadura en canalizador mágico (<code>foc</code>).`,
+        `${B("Palas curvas")}: +1/+3 adicional a la CA en &Reference[Half Cover] / &Reference[Three-Quarters Cover].`,
+        `${B("Reforzada / Aligerada / Enchapada / Eslabonada / Encuerada / Arraigada")}: efectos de CA, iniciativa, resistencias y salvaciones gestionados en tiempo real.`
+      ])),
+      CARD("fa-eye-slash", "Avisos y habilidades en tirada", UL([
+        `${B("Sigilosa")}: avisa al fallar por ≤ 5 para ocultar tu ataque.`,
+        `${B("Arnés de escalada")}: aviso automático en tiradas de [[/check ath]] al trepar.`,
+        `${B("Con bolsillos")}: aviso automático en tiradas de [[/check slt]].`,
+        `${B("Transpirable y Aislada")}: aviso en salvaciones de [[/save con]] frente a calor o frío extremo.`
+      ]))
+    ])
+  );
+
+  page("armorer", "The Complete Armorer's Handbook y Piedras rúnicas",
+    CALLOUT("fa-scroll", P(`De ${B("The Complete Armorer's Handbook")} llegan dos escudos nuevos (${B("Escudo cometa")} y ${B("Escudo torre")}), las ${B("Herramientas de herrero rúnico")}, ${B("5 materiales especiales")}, ${B("12 mejoras de Forja")} y el sistema completo de ${B(`${RUNESTONES.length} Piedras rúnicas`)}.`), "is-magic")
+    + GRID([
+      CARD("fa-gem", "Engarce y extracción", UL([
+        `Graba primero la mejora ${B("Rúnico")} (400 po, 5 días) en la pestaña ${B("Mejoras")} de La Forja.`,
+        `Abre ${B("Runas")} para engarzar hasta ${B("1 piedra rúnica")} (requiere sintonización).`,
+        `Puedes extraer la piedra en cualquier momento desde La Forja y usar sus cargas directamente desde el ${B("Panel de armas")}.`
+      ])),
+      CARD("fa-bolt", "Automatización y materiales", UL([
+        `${B("Materiales")}: Madera oscura, Cristal profundo (canalizador), Piel de dragón, Maderaférrea y Seda sombría (ventaja en &Reference[stealth] en penumbra/oscuridad vía AC5e).`,
+        `${B("Runas activas y reactivas")}: <em>Bastión</em>, <em>Fénix</em>, <em>Sacudetierras</em>, <em>Azote de magos</em>, <em>Mago de guerra</em>, <em>Atrapaalmas</em>, <em>Superconductor</em>, <em>Arma sangrienta</em>, <em>Caos</em>, <em>Muerte</em>, <em>Serpiente</em>, <em>Sobreescudo</em> y <em>Retribución</em> crean actividades automáticas con sus cargas y salvaciones.`,
+        `${B("Runas de combate y Bane")}: <em>Matadragones</em>, <em>Matagigantes</em>, <em>Matalobos</em> y <em>Tempestad</em> automatizan su daño adicional y se sincronizan automáticamente con ${B("bane-weapons-5e")} y Midi-QOL.`
+      ]))
+    ])
+    + H2("fa-gem", `Catálogo completo de Piedras rúnicas (${RUNESTONES.length})`)
+    + T(["Piedra rúnica", "Ranura", "Rareza y Coste", "Efecto"], RUNESTONES.map(r => [
+      `${B(r.es)}<br><small>${esc(r.en)}</small>`,
+      esc(r.slot === "weapon" ? "Arma" : r.slot === "armor" ? "Armadura" : r.slot === "shield" ? "Escudo" : "Armadura / Escudo"),
+      `${esc(loc(`Rarity.${r.rarity}`) || r.rarity)} · ${r.cost.toLocaleString("es-ES")} po`,
+      esc(loc(`Gear.${r.itemId}`))
+    ]))
+  );
+
+  page("oriental", "Oriental Campaigns: armas orientales, tamahagane y equipo",
+    CALLOUT("fa-fan", P(`De ${B("Arms and Equipment Guide for Oriental Campaigns")} llegan armas tradicionales y exóticas orientales (katana, wakizashi, naginata, kusari-gama, tetsubo, shuriken…), propiedades combinadas y el acero ${B("Tamahagane")}.`))
+    + CARD("fa-hammer", "Forja y acero oriental", UL([
+      `${B("Tamahagane")}: material especial en La Forja para armas cortantes y perforantes (+400 po) que amplía el rango de crítico a 19–20.`,
+      `${B("Modificaciones ocultas")}: ${B("Cuchilla oculta")}, ${B("Lanza oculta")} y ${B("Compartimento secreto")} aplicables desde la pestaña ${B("Mejoras")} de La Forja con sus propias actividades en la ficha.`
+    ]))
+    + H2("fa-khanda", "Armas y equipo de Oriental Campaigns")
+    + T(["Arma", "Daño", "Coste", "Propiedades"], CATALOG.filter(e => e.book === "oriental").map(e => [
+      `${B(e.es)}<br><small>${esc(e.en)}</small>`,
+      dmgEnrich(e.damage),
+      cost(e.cost ?? {}),
+      esc(propText(e)) || "—"
+    ]))
+  );
+
+  page("archers", "The Archer's Armory: arcos, munición especial y runas",
+    CALLOUT("fa-bullseye", P(`De ${B("The Archer's Armory")} se integran arcos y ballestas especializados (como el ${B("Arco boomerang")} o la ${B("Ballesta de mano balista")}), decenas de flechas y virotes especiales automatizados y la tabla aleatoria ${B("AA · Munición especial")} (54 resultados).`), "is-tip")
+    + CARD("fa-bullseye", "Mejoras, runas y efectos de arquería", UL([
+      `${B("Mejoras y runas")}: ${B("Cuerda silenciosa")} y ${B("Palas curvas")} en ${B("Mejoras")}, más las runas ${B("Voltaica")} (+[[/damage 1d4 lightning]]) y ${B("Buscadora")} (+1 ataque y crítico 19-20) en ${B("Encantamientos")}.`,
+      `${B("Flechas especiales")}: <em>Beso de ghast</em>, <em>Colmillo de veneno</em>, <em>Supresoras</em>, <em>Cegadoras</em>, <em>Humo</em>, <em>Cobardía</em> y <em>Explosivas</em> con sus salvaciones y efectos.`,
+      `${B("Automatización")}: dispersión en cono de 15 pies (${B("Dispersión")}), ${B("Demolición")} y daño adicional contra dragones ([[/damage 2d10 piercing]] en la ballesta matadragones).`
+    ]))
+    + H2("fa-bullseye", "Catálogo de The Archer's Armory")
+    + T(["Objeto", "Tipo", "Daño / Coste", "Propiedades"], CATALOG.filter(e => e.book === "archersArmory").map(e => [
+      `${B(e.es)}<br><small>${esc(e.en)}</small>`,
+      e.kind === "ammo" ? "Munición" : "Arma",
+      `${e.damage ? dmgEnrich(e.damage) : "—"} · ${cost(e.cost ?? {})}`,
+      esc(propText(e)) || "—"
+    ]))
+  );
+
+  page("ghesh", "Ghesh's Guide to Making Things: azurita, forja y bombas",
+    CALLOUT("fa-hammer", P(`De ${B("Ghesh's Guide to Making Things")} llegan el material ${B("Azurita")}, ${B("69 modificaciones permanentes")} de Forja con sus kits en ${B("Materiales y runas")} y ${B("20 bombas y granadas")} con su tabla aleatoria ${B("AA · Bombas y granadas (Ghesh)")}.`))
+    + GRID([
+      CARD("fa-gem", "Azurita y mejoras escalables", UL([
+        `${B("Azurita (3.000 po)")}: en armaduras otorga ventaja en salvaciones contra conjuros (AC5e); en armas penetra <em>Armadura de mago</em> y <em>Escudo</em>.`,
+        `${B("Rangos y selectores")}: mejoras escalables (${B("Ágil")}, ${B("Escudada")}, ${B("Tejida con mithral")}, ${B("Precisa")}, ${B("Vengativa")}, ${B("Mejorada")}, ${B("Filo elemental")}, ${B("Afinidad elemental")}, ${B("Detectora")}, ${B("Escudo protector")}) y selectores de habilidad, daño o criatura.`
+      ])),
+      CARD("fa-bomb", "Bombas y granadas", UL([
+        `${B("CD de granadero")}: calculada automáticamente como <code>8 + competencia + máx(INT, SAB)</code>.`,
+        `${B("Plantillas y estados")}: área de efecto, daño simultáneo (como la <em>Mina de tropiezo</em>) y aplicación directa de estados.`
+      ]))
+    ])
+    + H2("fa-bomb", `Bombas y granadas de Ghesh (${GHESH_BOMBS.length})`)
+    + T(["Bomba / Granada", "Rareza y Coste", "Alcance", "Efecto"], GHESH_BOMBS.map(b => [
+      `${B(b.es)}<br><small>${esc(b.en)}</small>`,
+      `${esc(loc(`Rarity.${b.rarity ?? "common"}`))} · ${b.cost} po`,
+      b.use?.range ? `${b.use.range} pies` : "—",
+      esc(loc(`Gear.${b.id}`))
+    ]))
+  );
+
+  page("enchantedAmmo", "Munición encantada 101 y Casillero legendario",
+    CALLOUT("fa-wand-magic-sparkles", P(`De ${B("Thieves' Cant Games")} se integran ${B("Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts")} (114 variantes) y ${B("The Legendary Locker")} (24 municiones legendarias), junto con las tablas ${B("AA · Munición encantada 101")} y ${B("AA · El casillero legendario")}.`), "is-magic")
+    + GRID([
+      CARD("fa-tags", "Propiedades de munición", UL([
+        `${B("Alquímica")}: fabricable sin lanzador de conjuros.`,
+        `${B("Pesada")}: −20 % al alcance normal y largo.`,
+        `${B("Impacto")}: detona también contra terreno a CA 10.`,
+        `${B("Desequilibrada")}: −2 a la tirada de ataque.`
+      ])),
+      CARD("fa-bolt", "Automatización en combate", UL([
+        `Bonificadores mágicos (+1/+2/+3) y sustitución de daño base (<em>Bulbo ácido</em>, <em>Pólvora negra</em>, <em>Auxilio</em>, <em>Niebla sanadora</em>).`,
+        `Paso de dado (<em>Espina de druida</em>), crítico 19–20 (<em>Hemorragia</em>), ventaja contra armadura metálica (<em>Descarga</em>) y daño adicional por tipo de criatura.`
+      ]))
+    ])
+    + H2("fa-star", "Munición de The Legendary Locker (24 legendarias)")
+    + T(["Munición legendaria", "Rareza y Coste", "Regla"], CATALOG.filter(e => e.book === "legendaryLocker").map(e => [
+      `${B(e.es)}<br><small>${esc(e.en)}</small>`,
+      `${esc(loc(`Rarity.${e.rarity ?? "legendary"}`))} · ${cost(e.cost ?? {})}`,
+      esc(descOf(e.id, propText(e) || "—"))
+    ]))
+  );
+
+  const OIL_TARGET_EXTRA = {
+    shapechanger: "cambiaformas",
+    incorporeal: "criaturas incorpóreas",
+    wolf: "lobos y licántropos",
+    spellcaster: "lanzadores de conjuros"
+  };
+  const oilTarget = (c) => {
+    if (!c) return "Genérico";
+    const s = OIL_TARGET_EXTRA[c] ?? loc(`Creature.${c}`);
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  const baseOils = WEAPON_OILS.filter(o => o.tier === 1);
+  page("oils", "Aceites de arma (Monster Hunter)",
+    CALLOUT("fa-flask", P(`De ${B("Monster Hunter's Weapon Oils")} (Jani Hietikko) llegan ${B(`${WEAPON_OILS.length} aceites de arma`)} (${B(`${baseOils.length} tipos`)} en 3 grados: ${B("Base 50 po")} · ${B("Mejorado 200 po")} · ${B("Perfeccionado 800 po")}), guardados en el compendio ${B("Equipo")} → ${B("Aceites de arma (Monster Hunter)")} y en la tabla aleatoria ${B("AA · Aceites de arma (Monster Hunter)")}.`), "is-tip")
+    + UL([
+      `${B("Aplicación")}: 1 minuto sobre 1 arma cortante o perforante (o hasta 5 municiones cortantes/perforantes). Dura ${B("1 hora")}, hace que el arma cuente como ${B("mágica")} y sólo puede haber ${B("1 aceite activo a la vez")} por arma. Al usar el objeto en Foundry, se abre el selector de arma y el motor aplica automáticamente sus bonificadores al ataque, crítico y daño.`,
+      `${B("Fabricación y recolección")}: en un descanso corto (1 aceite) o largo (varios) con [[/tool alchemist]], [[/tool herbalism]] o [[/tool poisoner]], usando ${B("1 pieza de monstruo")} (VD 2+ Base, 6+ Mejorado, 12+ Perfeccionado) + ${B("1 material recolectado")} (CD 10/15/20, valor 10/25/50 po). Coste de fabricación: ${B("25 po")} (Base), ${B("100 po")} (Mejorado) o ${B("400 po")} (Perfeccionado; requiere pericia o CD 20).`,
+      `${B("Preparaciones especiales")}: ${B("Aceite condensado")} (dura 10 min, CD +4), ${B("Aceite de enjambre")} (Núcleo de cieno; ignora resistencia a cortante/perforante de enjambres) y ${B("Aceite látigo")} (Esencia de elemental de agua; ataques especiales a 15 pies aplicando sólo el daño y efecto del aceite).`
+    ])
+    + T(["Aceite", "Objetivo", "Efecto (Base / Mejorado / Perfeccionado)"], baseOils.map(b => {
+      const imp = WEAPON_OILS.find(o => o.baseKey === b.baseKey && o.tier === 2);
+      const perf = WEAPON_OILS.find(o => o.baseKey === b.baseKey && o.tier === 3);
+      return [
+        `${B(b.es)}<br><small>${esc(b.en)}</small>`,
+        esc(oilTarget(b.creature)),
+        `<strong>Base:</strong> ${esc(b.esDesc)}<br><strong>Mej.:</strong> ${esc(imp.esDesc)}<br><strong>Perf.:</strong> ${esc(perf.esDesc)}`
+      ];
+    }))
+  );
+
+
+  const styleLabel = (s) => ({ beer: "Cerveza", cider: "Sidra", wine: "Vino", champagne: "Champán", liquor: "Licor" }[s] ?? "Mágico");
+  const riskLabel = (r) => ({ negligible: "Insignificante", low: "Bajo", medium: "Medio", high: "Alto", extreme: "Extremo", vicious: "Atroz" }[r] ?? r);
+
+  page("alcoholDrugs", "Alcohol & Drugs",
+    CALLOUT("fa-wine-glass", P(`${B("Alcohol & Drugs (Daniel Chivers / Laws of Chaos)")}: sistema completo de niveles de intoxicación (1–10), adicción, 59 bebidas alcohólicas y licores mágicos, y 25 drogas naturales o maravillosas integradas en La Taberna, Alquimistas, Botín y compendios.`)
+      + `<div class="aa-manual-stats">${[
+          STAT("fa-beer-mug-empty", `${AD_ALCOHOL.length} bebidas alcohólicas`),
+          STAT("fa-pills", `${AD_DRUGS.length} drogas y sustancias`),
+          STAT("fa-triangle-exclamation", `${INTOXICATION_LEVELS.length} niveles de intoxicación`),
+          STAT("fa-heart-crack", `${Object.keys(ADDICTION_RISKS).length} grados de adicción`)
+        ].join("")}</div>`)
+    + H2("fa-triangle-exclamation", "Niveles de Intoxicación (acumulativos)")
+    + P("La resistencia al veneno otorga ventaja en salvaciones de Intoxicación; la inmunidad al veneno vuelve inmune a la embriaguez alcohólica. Al consumir bebidas o drogas se publica una tarjeta con tirada <code>[[/save]]</code>, botones para ajustar Intoxicación y botones para registrar/superar Adicciones (con recordatorio automático en descansos largos). Se recupera 1 nivel tras cada descanso corto y todos al completar un descanso largo.")
+    + T(["Nivel", "Penalización acumulada"], INTOXICATION_LEVELS.map(l => [B(String(l.level)), `${esc(l.es)} <small>(${esc(l.en)})</small>`]))
+    + H2("fa-heart-crack", "Tabla de Riesgo de Adicción")
+    + T(["Riesgo", "Salvación CON", "Saciedad", "Penalización por abstinencia"], Object.entries(ADDICTION_RISKS).map(([k, v]) => [
+        B(riskLabel(k)),
+        `[[/save con ${v.dc}]]`,
+        `${v.satiationDays} días`,
+        esc(v.esPenalty)
+      ]))
+    + H2("fa-beer-mug-empty", `Bebidas alcohólicas y brebajes mágicos (${AD_ALCOHOL.length})`)
+    + T(["Bebida", "Tipo · Coste", "Salvación", "Descripción"], AD_ALCOHOL.map(a => [
+        `${B(a.es)}<br><small>${esc(a.en)}</small>`,
+        `${styleLabel(a.alcoholStyle)} · ${a.cost} po`,
+        `[[/save con ${a.dc}]]`,
+        esc(a.esDesc)
+      ]))
+    + H2("fa-pills", `Drogas naturales y maravillosas (${AD_DRUGS.length})`)
+    + T(["Droga", "Rareza · Coste", "Salvación / Adicción", "Efectos y sobredosis"], AD_DRUGS.map(d => [
+        `${B(d.es)}<br><small>${esc(d.en)}</small>`,
+        `${esc(loc(`Rarity.${d.rarity ?? "common"}`))} · ${d.cost} po`,
+        `[[/save ${d.saveAbility} ${d.dc}]] · ${riskLabel(d.addiction)} (+${d.intoxLevel} intox.)`,
+        esc(d.esDesc)
+      ]))
+  );
+
+  page("goblinArtillery", "Arsenal Goblin y Arcane Artillery",
+    CALLOUT("fa-gun", P(`Dos suplementos dedicados a la pólvora y al caos: ${B("20 armas goblin")} de ${B("Goblin Arsenal")} y ${B("30 armas de fuego, 6 municiones, 18 conjuros balísticos y 23 accesorios")} de ${B("Arcane Artillery: Grit N' Glory Edition")}.`))
+    + GRID([
+      CARD("fa-skull-crossbones", "Arsenal Goblin", P(`Armas diseñadas específicamente para manos goblin (${B("Ajuste goblin")}: cualquier criatura no goblin ataca con desventaja), incluyendo la ${B("Escopeta chatarra goblin")} ([[/damage 1d4 piercing]] + [[/damage 1d4 fire]], explota al sacar 1 natural), la ${B("Red cazarratas")} y la ${B("Bomba pegajosa")}.`)),
+      CARD("fa-crosshairs", "Accesorios de Arcane Artillery (La Forja)", UL([
+        `${B("Miras y rieles")}: Riel de accesorios (100 po), Mira de punto luminoso (+1 ataque, 450 po), Mira telescópica (500 po), Mira de largo alcance (700 po), Culata (250 po) y Empuñadura de pistola (250 po).`,
+        `${B("Cañón y mecanismos")}: Bípode, Empuñaduras, Freno de boca (+2 daño), Cañón estriado (+30/+10 pies), Cañón pesado/ligero, Choke cerrado/abierto, Cargador ampliado (máx. ×3), Cerrojo recto, Compensador de retroceso, Ráfaga/Automático y Armazón ligero.`,
+        `${B("Acoples bajo cañón")}: Escopeta acoplada (línea 15 pies, 1d8, 800 po) y Lanzallamas acoplado (cono 15 pies, [[/damage 6d6 fire]] 1/DL, 900 po).`
+      ]))
+    ])
+    + H2("fa-gun", `Armas de fuego de Arcane Artillery (${CATALOG.filter(e => e.book === "arcaneArtillery" && e.kind === "weapon").length})`)
+    + T(["Arma de fuego", "Daño", "Alcance", "Coste", "Propiedades"], CATALOG.filter(e => e.book === "arcaneArtillery" && e.kind === "weapon").map(w => [
+      `${B(w.es)}<br><small>${esc(w.en)}</small>`,
+      dmgEnrich(w.damage),
+      w.range?.value ? `${w.range.value}/${w.range.long ?? w.range.value} pies` : "—",
+      cost(w.cost ?? {}),
+      esc(propText(w)) || "—"
+    ]))
+    + H2("fa-wand-magic-sparkles", `Conjuros balísticos de Arcane Artillery (${AA_SPELLS.length})`)
+    + T(["Conjuro", "Nivel", "Alcance", "Efecto"], AA_SPELLS.map(s => [
+      `${B(s.es)}<br><small>${esc(s.en)}</small>`,
+      s.level === 0 ? "Truco" : `Nv. ${s.level}`,
+      esc(s.range || "—"),
+      esc(s.descEs || s.descEn || "")
+    ]))
+    + H2("fa-skull-crossbones", "Armas del Arsenal Goblin")
+    + T(["Arma goblin", "Daño", "Coste", "Propiedades"], CATALOG.filter(e => e.book === "goblinArsenal").map(w => [
+      `${B(w.es)}<br><small>${esc(w.en)}</small>`,
+      dmgEnrich(w.damage),
+      cost(w.cost ?? {}),
+      esc(propText(w)) || "—"
+    ]))
+  );
+
+  page("brands", "Marcas de Arma y Lore",
+    CALLOUT("fa-fire-flame-curved", P(`De ${B("Weapon Brands")} (Owl Preservation Society) llega un sistema ${B("totalmente independiente")} de las mejoras y encantamientos: las ${B("Marcas de Arma")} se graban en la pestaña ${B("Marcas")} de La Forja y despiertan progresivamente según el nivel de personaje del portador en los hitos de ${B("nivel 1, 5, 11 y 17")}.`), "is-brand")
+    + UL([
+      `${B("Despertar por hitos")}: el hito de nivel 1 siempre es ${B("Mágica +1")}. Si un arma posee una marca de un hito superior al nivel actual del portador, permanece ${B("latente")} hasta alcanzar ese nivel (aviso automático en la tirada).`,
+      `${B("Tirada aleatoria o elección")}: puedes elegir una marca elegible o tirar directamente en las tablas del libro (${B("1d8 / 2d8 / 1d20")} cuerpo a cuerpo · ${B("1d10 / 2d8 / 1d20")} a distancia).`,
+      `${B("Crónica de los Reinos Olvidados")}: cada arma marcada puede recibir automáticamente una crónica única ambientada en Faerûn (forjas históricas, eras, facciones como los Arpistas o la Orden del Guantelete y presagios vinculados a sus marcas).`,
+      `${B("Compatibilidad")}: las armas con Marcas de Arma admiten mejoras físicas de forja, materiales especiales y aceites, pero no pueden recibir Encantamientos (E) ni Encantamientos arcanos (y viceversa).`
+    ])
+    + T(["Marca", "Hitos", "Tipo de arma", "Efecto"], BRANDS.map(b => [
+      `${B(loc(`Brand.Name.${b.key}`))}<br><small>${esc(b.en)}</small>`,
+      b.levels.join(", "),
+      b.mode === "melee" ? "Cuerpo a cuerpo" : b.mode === "ranged" ? "A distancia" : "Cualquier arma",
+      esc(loc(`Brand.Desc.${b.key}`))
+    ]))
+  );
+
+  page("nybor", "Encantamientos y Objetos de Nybor",
+    CALLOUT("fa-book-open", P(`De ${B("Nybor's Tome of Enchantments")} (J. A. Valeur) se integran ${B("99 objetos mágicos únicos")} (33 armaduras y escudos en ${B("Armaduras")}, 33 armas en ${B("Armas")} y 33 objetos maravillosos en ${B("Equipo")}), los 3 grados de ${B("Polvo de gemas")} (10 po, 100 po y 1.000 po en ${B("Materiales y runas")}) y el sistema completo de ${B("Encantamientos de Nybor")} en la pestaña ${B("Nybor")} de La Forja.`), "is-magic")
+    + GRID([
+      CARD("fa-gem", "Ranuras, Polvo y Requisitos", UL([
+        `${B("Ranuras por objeto")}: hasta ${B("3 encantamientos principales")} (prefijos, sufijos o de clase, en grado ${B("Infrecuente")} o ${B("Mayor/Raro")}), hasta ${B("2 encantamientos comunes")} y maldiciones o sentiencia opcionales (DJ).`,
+        `${B("Polvo de gemas")}: llevar <em>Polvo común</em> (10 po), <em>Polvo fino</em> (100 po) o <em>Polvo arcano</em> (1.000 po) descuenta automáticamente su valor al forjar en la pestaña Nybor.`,
+        `${B("Fabricación")}: requiere competencia en [[/skill arc]]; también disponible en mercaderes ${B("Arcanistas")} o ${B("Generales")}.`
+      ])),
+      CARD("fa-bolt", "Automatización en combate", UL([
+        `${B("Ataque, crítico y clase")}: <em>Afilada</em> (19–20), <em>Del bárbaro</em> y <em>Del berserker</em> (+daño cuerpo a cuerpo en furia), <em>Del monje</em> (desarmado mágico de fuerza), <em>Del explorador</em> (+[[/damage 1d4]] a presa marcada y ventaja en &Reference[survival]) y <em>Del cazador</em>.`,
+        `${B("Daño elemental y especial")}: <em>Llameante</em>, <em>Gélida</em>, <em>Electrizante</em>, <em>Corrosiva</em>, <em>Atronadora</em>, <em>Sagrada</em>, <em>Profana</em>, <em>Vampírica</em>, <em>Del verdugo</em> y <em>Matadora de enemigos</em>.`,
+        `${B("Defensas, habilidades y maldiciones")}: <em>Del djinn</em>, <em>Del efreet</em>, <em>Del marid</em>, <em>Del ilícido</em>, <em>Escamas de dragón</em> (ventaja vs aliento), <em>Cima sombría</em> (Sigilo), <em>Del trol</em> (regeneración/tarjeta), <em>De suerte</em>, <em>De vuelo</em>, <em>De velocidad</em>, <em>Atrapaflechas</em>, <em>Desplazadora</em> y maldiciones interactivas (<em>De torpeza</em>, <em>Furia berserker</em>).`
+      ]))
+    ])
+    + T(["Ranura / Grado", "Comprar", "Fabricar", "Días de trabajo"], [
+      ["Común (Baliza, Etéreo, Templada, Leal...)", "75 po", "60 po", "5 días"],
+      ["1.er encantamiento Infrecuente", "250 po", "200 po", "10 días"],
+      ["1.er encantamiento Mayor (Raro)", "2.500 po", "2.000 po", "50 días"],
+      ["2.º encantamiento Infrecuente", "1.500 po", "1.200 po", "25 días"],
+      ["2.º encantamiento Mayor (Raro)", "5.000 po", "4.000 po", "75 días"],
+      ["3.er encantamiento Infrecuente", "5.000 po", "4.000 po", "50 días"],
+      ["3.er encantamiento Mayor (Raro)", "10.000 po", "8.000 po", "100 días"]
+    ])
+    + H2("fa-wand-magic-sparkles", `Catálogo de Encantamientos de Nybor (${NYBOR_ENCHANTS.length})`)
+    + T(["Encantamiento", "Tipo", "Aplica a", "Efecto"], NYBOR_ENCHANTS.map(e => {
+      const kLbl = ({ prefix: "Prefijo", suffix: "Sufijo", common: "Común", curse: "Maldición", class: "De clase", sentient: "Sentiencia" })[e.kind] ?? e.kind;
+      const tgt = (e.targets ?? []).map(t => t === "weapon" ? "Armas" : t === "armor" ? "Armaduras" : t === "shield" ? "Escudos" : t).join(", ");
+      return [
+        B(loc(`Nybor.Name.${e.key}`)),
+        esc(kLbl + (e.hasGreater ? " (+Mayor)" : "")),
+        esc(tgt || "Cualquiera"),
+        esc(loc(`Nybor.Desc.${e.key}`))
+      ];
+    }))
+    + H2("fa-crown", `Objetos únicos de Nybor (${NYBOR_WEAPONS.length + NYBOR_ARMORS.length + NYBOR_WONDROUS.length})`)
+    + T(["Objeto", "Categoría", "Rareza y Coste", "Descripción"], [...NYBOR_WEAPONS.map(i => ({ ...i, _cat: "Arma" })), ...NYBOR_ARMORS.map(i => ({ ...i, _cat: "Armadura / Escudo" })), ...NYBOR_WONDROUS.map(i => ({ ...i, _cat: "Maravilloso" }))].map(i => [
+      `${B(i.es)}<br><small>${esc(i.en)}</small>`,
+      esc(i._cat),
+      `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
+      esc(descOf(i.id))
+    ]))
+  );
+
+  const fimrCatCount = CATALOG.filter(e => e.book === "fimr").length;
+  const fimrGearCount = GEAR.filter(g => g.book === "fimr").length;
+  const fimrSpellsCount = SPELLS.filter(s => s.book === "fimr").length;
+  const fimrTotal = fimrCatCount + fimrGearCount + fimrSpellsCount;
+  const fimrRunes = GEAR.filter(g => g.book === "fimr" && g.forRunestone?.startsWith("fimr-"));
+  page("fimr", "Forged in Magic: REFORGED (Arcanis 5E)",
+    CALLOUT("fa-dragon", P(`De ${B("Forged in Magic: REFORGED")} (Paradigm Concepts / Arcanis 5E) se integran ${B(`${fimrTotal} entradas oficiales`)}, 100% traducidas al español e integradas en La Forja, Mercaderes y Botín:`)
+      + `<div class="aa-manual-stats">${[
+          STAT("fa-khanda", `${fimrCatCount} armas, armaduras y municiones`),
+          STAT("fa-suitcase", `${fimrGearCount} objetos, fetiches, anillos y runas`),
+          STAT("fa-wand-magic-sparkles", `${fimrSpellsCount} conjuros de Arcanis`),
+          STAT("fa-gem", `${fimrRunes.length} runas de Arcanis`)
+        ].join("")}</div>`, "is-magic")
+    + GRID([
+      CARD("fa-hammer", "Materiales Especiales de Arcanis", UL([
+        `${B("Fervidita")} (+1.000 po arma / +2.000 po armadura): las armas cuentan como adamantina y plata; las armaduras eliminan la desventaja en &Reference[stealth] y el requisito de Fuerza.`,
+        `${B("Acero vítreo (Glass Steel)")} (+1.000 po arma/escudo): peso reducido a la mitad (escudos 3 lb) y sirve como foco arcano (+1 a salvaciones de Concentración).`,
+        `${B("Acero sarishano")} (+200 po arma / +1.000 po armadura/escudo): arma mágica contra infernales; la armadura reduce en 1 el daño de infernales; el escudo añade su CA a salvaciones contra conjuros/rasgos infernales.`,
+        `${B("Acero sarishano templado")} (+2.000 po arma): inflige +[[/damage 1d6 radiant]] adicional contra infernales (+[[/damage 1d10 radiant]] al usar Castigo).`
+      ])),
+      CARD("fa-tags", "Nuevas Cualidades y Automatizaciones", UL([
+        `${B("Penetrante (Penetrating)")}: ventaja en ataques contra oponentes con armadura a 15 pies o menos.`,
+        `${B("Empuñadura de cesta / Uso cuerpo a cuerpo / Daño versátil")}: actividades y modos de ataque nativos.`,
+        `${B("Armaduras, anillos y fetiches")}: resistencias nativas (<em>Loriga del Sol Negro</em>, <em>Armadura de esquirlas de hielo</em>, <em>Cazador de sombras</em>), velocidad de nado (<em>Escamas de Yarris</em>), inmunidad a hechizado/aturdido (<em>Anillos de lucidez</em>), bonificadores de fetiches y actividades de <em>Basilisco</em>, <em>Behir</em> y <em>Remorhaz</em>.`,
+        `${B("Armas únicas y munición de asedio")}: daño radiante de <em>Beso de Beltine</em> (+[[/damage 2d6 radiant]] vs no muertos), avisos de crítico de <em>La Hoja de Natüs</em> y <em>Rompetierras</em>, y las 10 municiones de asedio con sus áreas, salvaciones y conjuros reales.`
+      ]))
+    ])
+    + H2("fa-gem", "Runas de Arcanis y Tablas Aleatorias")
+    + P(`Las 25 ${B("Runas de Arcanis")} están disponibles en la pestaña ${B("Piedras rúnicas")} de La Forja (con filtro ${B("REFORGE")}, sin exigir la mejora Rúnico), así como sus propiedades (${B("Emboscada")}, ${B("Empuñadura de cesta")}, ${B("Uso cuerpo a cuerpo")}, ${B("Penetrante")}, ${B("Vestida")}) en ${B("Mejoras")}. Si usas ${B("bane-weapons-5e")}, los bonos de daño contra tipos de criatura se sincronizan automáticamente con Midi-QOL:`)
+    + T(["Runa de Arcanis", "Rareza", "Efecto"], fimrRunes.map(r => [
+      `${B(r.es)}<br><small>${esc(r.en)}</small>`,
+      esc(loc(`Rarity.${r.rarity}`) || r.rarity),
+      esc(loc(`Gear.${r.id}`))
+    ]))
+    + H2("fa-khanda", `Armas y Armaduras Mágicas de Arcanis (${FIMR_MAGIC_WEAPONS.length + FIMR_ARMORS.length})`)
+    + T(["Objeto", "Tipo", "Rareza y Coste", "Descripción"], [...FIMR_MAGIC_WEAPONS.map(i => ({ ...i, _cat: "Arma" })), ...FIMR_ARMORS.map(i => ({ ...i, _cat: "Armadura / Escudo" }))].map(i => [
+      `${B(i.es)}<br><small>${esc(i.en)}</small>`,
+      esc(i._cat),
+      `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
+      esc(descOf(i.id))
+    ]))
+    + H2("fa-ring", `Fetiches y Anillos de Arcanis (${FIMR_FETISHES.length + FIMR_RINGS.length})`)
+    + T(["Objeto", "Tipo", "Rareza y Coste", "Descripción"], [...FIMR_FETISHES.map(i => ({ ...i, _cat: "Fetiche" })), ...FIMR_RINGS.map(i => ({ ...i, _cat: "Anillo" }))].map(i => [
+      `${B(i.es)}<br><small>${esc(i.en)}</small>`,
+      esc(i._cat),
+      `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
+      esc(descOf(i.id))
+    ]))
+    + H2("fa-bullseye", `Munición de asedio de Arcanis (${FIMR_AMMO.length})`)
+    + T(["Munición", "Coste", "Descripción"], FIMR_AMMO.map(a => [
+      `${B(a.es)}<br><small>${esc(a.en)}</small>`,
+      cost(a.cost ?? {}),
+      esc(descOf(a.id))
+    ]))
+    + H2("fa-wand-magic-sparkles", `Conjuros de Arcanis (${FIMR_SPELLS.length})`)
+    + T(["Conjuro", "Nivel", "Alcance", "Descripción"], FIMR_SPELLS.map(s => [
+      `${B(s.es)}<br><small>${esc(s.en)}</small>`,
+      s.level === 0 ? "Truco" : `Nv. ${s.level}`,
+      esc(s.range || "—"),
+      esc(s.descEs || s.descEn || "")
+    ]))
+  )
+
+
+  const llCatCount = CATALOG.filter(e => e.book === "lockedLoaded").length;
+  const llGearCount = GEAR.filter(g => g.book === "lockedLoaded").length;
+  const llModsCount = GEAR.filter(g => g.book === "lockedLoaded" && g.forUpgrade).length;
+  page("lockedLoaded", "Locked & Loaded: Armas de Fuego",
+    CALLOUT("fa-crosshairs", P(`De ${B("Locked & Loaded: A Guide to Firearms & The Gunslinger")} (Drev) se integran ${B(`${llCatCount + llGearCount} entradas`)}, con recarga numérica, dado de fiabilidad, mantenimiento con aceite de armero, 11 marcas de fabricante, 26 mods en 5 ranuras y 21 aceites de arma de fuego:`)
+      + `<div class="aa-manual-stats">${[
+          STAT("fa-crosshairs", `${llCatCount} armas de fuego y munición`),
+          STAT("fa-industry", `${LL_BRANDS.length} marcas de fabricante`),
+          STAT("fa-wrench", `${llModsCount} mods en 5 ranuras`),
+          STAT("fa-flask", `${LL_OILS.length} aceites de arma de fuego`)
+        ].join("")}</div>`, "is-tip")
+    + GRID([
+      CARD("fa-rotate", "Recarga, Fiabilidad y Mantenimiento", UL([
+        `${B("Recarga (N)")}: cada arma lleva su contador de munición cargada (${B("Reload")}); al llegar a 0 requiere usar la actividad ${B("Recargar")}.`,
+        `${B("Fiabilidad (d4/d6/d8/d10)")}: comienza al máximo y baja 1 punto con cada recarga. Con ${B("2 o menos")}, falla automáticamente más allá del alcance normal y sufre desventaja; con ${B("1")} no se puede recargar (salvo ${B("The Young Junker")}).`,
+        `${B("Mantenimiento")}: usa ${B("Aceite de mantenimiento")} (1 po) con un ${B("Kit de armero de fuego")} para restaurar la fiabilidad al máximo.`,
+        `${B("Ajuste del mundo")}: en Ajustes del módulo puedes elegir si estas reglas se aplican a ${B("todas las armas de fuego")} (por defecto, asignando recarga y fiabilidad d4/d6/d8 automáticas a las clásicas), ${B("solo a las de Locked & Loaded")} o en ${B("modo clásico")}.`
+      ])),
+      CARD("fa-wrench", "5 Ranuras de Mods y Aceites", UL([
+        `${B("Ranuras exclusivas")}: ${B("Cañón (Barrel)")}, ${B("Armazón (Frame)")}, ${B("Equipo (Gear)")}, ${B("Receptor (Receiver)")} y ${B("Mira (Sight)")} (máximo 1 por ranura en La Forja; ${B("Armazón ligero")} bloquea miras).`,
+        `${B("Depósito de aceite (Oil Tank)")}: permite aplicar ${B("2 aceites distintos")} a la vez.`,
+        `${B("Aceites de arma de fuego")}: duran ${B("24 horas")} o hasta que la fiabilidad baje a ${B("1")}.`
+      ]))
+    ])
+    + GRID([
+      CARD("fa-award", "Calidad y Distancia Audible", UL([
+        `${B("Calidad")}: ${B("Rota")} (¼ valor, inutilizable), ${B("Pobre")} (½ valor, se encasquilla con 1 natural), ${B("Estándar")} (×1) y ${B("Superior")} (×2, el 1 natural no falla automáticamente).`,
+        `${B("Ruido (Loud)")}: se oye a ${B("daño máximo × 100 pies")} (p. ej. 2d6 → 1.200 pies). El ${B("Supresor")} lo reduce a ${B("30 pies")} y el ${B("Aceite de silencio")} a ${B("0 pies")}.`
+      ])),
+      CARD("fa-hammer", "Servicios de Armería y Ballestas", UL([
+        `${B("Armadura antibalas (100 po)")}: mejora de La Forja para armadura ligera; inmunidad a daño perforante/cortante de proyectiles inferior a 5.`,
+        `${B("Ballestas de repetición (+50% coste)")}: mejora de La Forja que elimina Carga lenta y añade Recarga (8/6/4) y Repetición.`,
+        `${B("Grabado de marca (25% coste)")}: aplica o cambia la marca de fabricante desde La Forja.`
+      ]))
+    ])
+    + H2("fa-industry", "Marcas de Fabricante (Firearm Brands)")
+    + T(["Marca", "Coste", "Lema y Beneficios"], LL_BRANDS.map(b => [
+      `${B(b.en)}<br><small><em>"${esc(b.motto)}"</em></small>`,
+      `×${b.costMult}`,
+      esc(loc(`LLBrand.Desc.${b.key}`))
+    ]))
+    + H2("fa-wrench", `Modificaciones de Armas de Fuego (${LL_MOD_ITEMS.length} Mods)`)
+    + T(["Modificación", "Ranura", "Rareza y Coste", "Efecto"], LL_MOD_ITEMS.map(m => {
+      const pDef = LL_PROPERTIES.find(x => x.key === m.forUpgrade);
+      return [
+        `${B(m.es)}<br><small>${esc(m.en)}</small>`,
+        esc(pDef?.modSlot ? loc(`ModSlot.${pDef.modSlot}`) : "—"),
+        `${esc(loc(`Rarity.${m.rarity ?? "common"}`))} · ${m.cost} po`,
+        esc(loc(`PropDesc.${m.forUpgrade}`))
+      ];
+    }))
+    + H2("fa-crosshairs", "Armas de Fuego y Munición (Locked & Loaded)")
+    + T(["Nombre", "Tipo", "Daño / Munición", "Alcance", "Recarga / Fiab.", "Coste"], CATALOG.filter(e => e.book === "lockedLoaded").map(e => [
+      `${B(e.es)}<br><small>${esc(e.en)}</small>`,
+      e.kind === "ammo" ? "Munición" : esc(e.category === "simpleR" ? "Simple a distancia" : "Marcial a distancia"),
+      e.damage ? dmgEnrich(e.damage) : (e.quantity ? `×${e.quantity}` : "—"),
+      e.range?.value ? `${e.range.value}/${e.range.long ?? e.range.value} pies` : "—",
+      e.values?.aaLLReload ? `Rec. ${e.values.aaLLReload}${e.values.aaLLReliability ? ` · Fiab. d${e.values.aaLLReliability}` : ""}` : "—",
+      cost(e.cost ?? {})
+    ]))
+    + H2("fa-flask", `Aceites de Armas de Fuego (${LL_OILS.length} Aceites)`)
+    + T(["Aceite", "Rareza y Coste", "Efecto (24 h o Fiabilidad 1)"], LL_OILS.map(o => [
+      `${B(o.es)}<br><small>${esc(o.en)}</small>`,
+      `${esc(loc(`Rarity.${o.rarity ?? "common"}`))} · ${o.cost} po`,
+      esc(o.esDesc ?? "")
+    ]))
+  );
+
+  page("spells", "Conjuros revisados",
+    CALLOUT("fa-wand-magic-sparkles", P(esc(loc("Spell.Desc"))), "is-magic")
+    + T(["Conjuro", "Clases", "Nivel", "Alcance", "Material"], SPELLS.map(s => [
+      `${B(s.es)}<br><small>${esc(s.en)}</small>`, s.classes.map(c => loc(`Class.${c}`)).join(", "), s.level,
+      s.range.units === "self" ? (typeof s.target === "object" ? "Personal (radio de 10 pies)" : "Personal") : s.range.units === "touch" ? "Toque" : `${s.range.value} pies`, esc(s.material)]))
+    + CALLOUT("fa-shield", P("Al lanzarlos, el módulo pone a cada objetivo marcado (o a ti) el efecto de CA durante 8 horas con tu modificador de lanzamiento, salvo que lleve armadura o ya tenga la CA base más alta. Se quita automáticamente al ponerse armadura."), "is-tip")
+  );
+
+  const PACK_FOLDERS = ["starter", "class", "bundles", "racial"];
+  page("packsTables", "Paquetes de equipo y Tablas aleatorias",
+    CALLOUT("fa-box-open", P(`El módulo incluye ${B(`${PACKS.length} paquetes de equipo`)} completos (con ${B("557 entradas")} listas en el compendio ${B("Paquetes")}) y ${B(`${TABLE_IDS.length} tablas aleatorias`)} para generar recompensas, munición y materiales en un clic.`))
+    + H2("fa-suitcase", "Paquetes de equipo por categoría")
+    + T(["Paquete", "Categoría", "Coste"], PACKS.map(p => [
+      `${B(p.es)}<br><small>${esc(p.en)}</small>`,
+      esc(loc(`Folder.paquetes.${p.folder ?? "starter"}`)),
+      `${p.cost ?? 0} po`
+    ]))
+    + H2("fa-dice", `Tablas aleatorias incluidas (${TABLE_IDS.length})`)
+    + T(["Tabla aleatoria", "Para qué sirve"], TABLE_IDS.map(id => [
+      B(loc(`Table.${id}.Name`)),
+      esc(loc(`Table.${id}.Desc`))
+    ]))
+  );
+
+  page("combatGuide", "Flujo de combate, Economía e Integraciones",
+    CALLOUT("fa-gears", P(`Guía práctica para entender qué automatiza el módulo sin intervención, qué se activa desde el HUD y cómo configurar ${B("Mercaderes")}, ${B("Botín")} e integraciones con otros módulos.`))
+    + H2("fa-bolt", "Cómo funciona la automatización en combate")
+    + GRID([
+      CARD("fa-wand-magic-sparkles", "Automático al tirar (dnd5e / AC5e / Midi-QOL)", UL([
+        `${B("Modificadores y ventaja/desventaja")}: <em>Perforadora</em>, <em>Voluminosa</em>, <em>Sortea escudos</em>, <em>Exigente</em>, <em>Penetrante</em>, <em>Sigilosa</em>, <em>Seda sombría</em>, <em>Azurita</em> y <em>Fiabilidad baja</em> actúan solos al tirar.`,
+        `${B("Daños adicionales y tipos")}: <em>Hierro frío</em> (+1d4 feéricos), <em>Acero sarishano templado</em>, <em>Encantamientos (E)</em>, <em>Arcanos</em>, <em>Marcas</em>, <em>Aceites</em> y <em>Munición especial</em> aplican o cambian el daño al impactar.`,
+        `${B("Bono de ataque y crítico en HUD")}: el panel calcula en vivo Arquería, <em>Precisa</em>, <em>Obra maestra</em>, <em>Runa de precisión</em> y <em>Crítico 19–20</em>.`
+      ])),
+      CARD("fa-hand-pointer", "Actividades del HUD y tarjetas en chat", UL([
+        `${B("Botones secundarios")}: <em>Cuchilla/Lanza oculta</em>, <em>Acoples bajo cañón</em> (Escopeta y Lanzallamas), <em>Ráfaga mecánica</em> (cubo 10 pies), <em>Desviar</em> (reacción [[/r 1d4]] + comp.), <em>Extremo doble</em> ([[/damage 1d4 bludgeoning]]) y <em>Dispersión</em>.`,
+        `${B("Tarjetas de salvación interactivas")}: <em>Explosiva</em> ([[/save dex]] [[/damage 1d8 fire]]), bombas de Ghesh/Galore, <em>Acorralar</em>, <em>Elevar</em>, <em>Gancho</em> y <em>Maldición berserker</em> lanzan tarjetas clicables en el chat.`,
+        `${B("Pólvora y recarga")}: el HUD bloquea armas descargadas o mojadas y ofrece recarga, secado o reparación en 1 clic.`
+      ]))
+    ])
+    + H2("fa-coins", "Economía del DJ: Mercaderes y Botín")
+    + GRID([
+      CARD("fa-store", "Mercaderes y Tienda", UL([
+        `${B("Asentamientos")}: Aldea (stock reducido), Villa, Pueblo, Ciudad y Metrópolis controlan rareza máxima y cantidad disponible.`,
+        `${B("Especialidades")}: Herrería, Arcanista, Alquimista y Forja completa.`,
+        `${B("Stock y recompra")}: puedes fijar multiplicador de precios, refrescar stock diario, vender equipo del PJ y enviar ofertas al chat.`
+      ])),
+      CARD("fa-treasure-chest", "Creador de Botín (Grados 1–4)", UL([
+        `${B("Tesoros escalados")}: combina monedas repartibles al grupo, materiales/lingotes, aceites, bombas, objetos de Nybor y armas con Marcas + Lore.`,
+        `${B("Recogida en chat")}: los jugadores reclaman piezas o monedas directamente desde la tarjeta del chat sin editar inventario a mano.`
+      ]))
+    ])
+    + H2("fa-puzzle-piece", "Configuración recomendada por módulo")
+    + UL([
+      `${B("Midi-QOL + AC5e + DAE")}: activa el manejo automático de efectos y tarjetas; las salvaciones de bombas, propiedades y runas se resuelven directamente en el flujo de Midi-QOL.`,
+      `${B("BG3 Inspired HUD")}: deja el ajuste del Panel de armas en modo ${B("Automático")} para integrarlo dentro de su barra con casilla de ataque, mejoras y franja de fiabilidad.`,
+      `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
+      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas.`
+    ])
+  );
+
+  const motrIngotByMat = new Map(MOTR_INGOTS.map(i => [i.forMaterial, i]));
+  const rarLabel = (r) => loc(`Rarity.${r ?? "common"}`);
+  const poisonEnrich = (p) => {
+    const bits = [`[[/save con ${p.dc}]]`];
+    if (p.damage) bits.push(`[[/damage ${p.damage} ${p.damageType ?? "poison"}]]`);
+    return bits.join(" · ");
+  };
+
+  page("materialsRealms", "Materials of the Realms",
+    CALLOUT("fa-gem", P(`${B("Materials of the Realms (Bryan Holmes)")}: expansión completa de materiales especiales, venenos, gemas arcanas y alquimia integrada en La Forja, Mercaderes, Botín y compendios.`)
+      + `<div class="aa-manual-stats">${[
+          STAT("fa-hammer", `${MOTR_PROPERTIES.length} materiales de forja`),
+          STAT("fa-flask-vial", `${MOTR_POISONS.length} venenos nuevos`),
+          STAT("fa-gem", `${MOTR_GEMS.length} gemas`),
+          STAT("fa-mortar-pestle", `${MOTR_ALCHEMIST.length} objetos de laboratorio`),
+          STAT("fa-cubes", `${MOTR_INGOTS.length} lingotes y núcleos`)
+        ].join("")}</div>`)
+    + H2("fa-hammer", `Materiales de forja y propiedades (${MOTR_PROPERTIES.length})`)
+    + T(["Material", "Uso", "Regla y automatización"], MOTR_PROPERTIES.map(p => [
+        `${B(loc(`Prop.${p.key}`))} <small>(${esc(p.en)})</small>`,
+        p.on?.includes("equipment") && !p.on?.includes("weapon") ? "Armadura / Escudo" : p.on?.includes("equipment") ? "Arma / Armadura" : "Arma / Munición",
+        `${esc(loc(`PropDesc.${p.key}`))} ${BADGE(p.how)}`
+      ]))
+    + H2("fa-cubes", `Lingotes y núcleos de materia prima (${MOTR_INGOTS.length})`)
+    + P(`Cualquier lingote o núcleo en el inventario del personaje se detecta automáticamente en ${tocLink("forja", "La Forja")} y reduce en su valor el coste de forjar el material correspondiente.`)
+    + T(["Materia prima", "Rareza · Valor", "Material compatible"], MOTR_INGOTS.map(i => [
+        `${B(i.es)}<br><small>${esc(i.en)}</small>`,
+        `${esc(rarLabel(i.rarity))} · ${i.cost.toLocaleString("es-ES")} po`,
+        esc(loc(`Material.${i.forMaterial}`))
+      ]))
+    + H2("fa-flask-vial", `The Poisoners Table (${MOTR_POISONS.length} venenos nuevos)`)
+    + P(`${B("Automatización de venenos")}: al usar cualquier veneno de hoja, contacto o herida (tanto de <em>MrRhexx</em> como de <em>Materials of the Realms</em>), se abre un selector para recubrir un arma (<code>1</code> impacto) o munición (<code>3</code> impactos). Al atacar, el módulo recuerda automáticamente la tirada <code>[[/save]]</code> y <code>[[/damage]]</code> en el chat, descuenta usos y permite limpiar el veneno desde el HUD.`)
+    + T(["Veneno", "Tirada y Daño", "Rareza · Coste", "Efecto"], MOTR_POISONS.map(p => [
+        `${B(p.es)}<br><small>${esc(p.en)}</small>`,
+        poisonEnrich(p),
+        `${esc(rarLabel(p.rarity))} · ${p.cost.toLocaleString("es-ES")} po`,
+        esc(p.esDesc)
+      ]))
+    + H2("fa-gem", `The Gemcutters Workshop (${MOTR_GEMS.length} gemas)`)
+    + T(["Gema", "Rareza · Coste", "Efecto"], MOTR_GEMS.map(g => [
+        `${B(g.es)}<br><small>${esc(g.en)}</small>`,
+        `${esc(rarLabel(g.rarity))} · ${g.cost.toLocaleString("es-ES")} po`,
+        esc(g.esDesc)
+      ]))
+    + H2("fa-mortar-pestle", `The Alchemist Laboratory (${MOTR_ALCHEMIST.length} objetos)`)
+    + T(["Objeto", "Rareza · Coste", "Efecto"], MOTR_ALCHEMIST.map(a => [
+        `${B(a.es)}<br><small>${esc(a.en)}</small>`,
+        `${esc(rarLabel(a.rarity))} · ${a.cost.toLocaleString("es-ES")} po`,
+        esc(a.esDesc)
+      ]))
+    + H2("fa-compass", "Apéndice A: Dónde encontrar estos materiales")
+    + T(["Región / Bioma", "Materiales, lingotes y gemas habituales"], [
+        [`${B("Costa de la Espada, Cormyr y el Norte")}`, "Plata pandémica, acero verdadero solariano, madera azul, madera densa, cuarzo azul, espatoflúor, aceite luzsombría."],
+        [`${B("Infraoscuridad (Underdark)")}`, "Byeshk, arandur, hizagkuur, materia sombría, madera crepuscular, quitina, piedra pícara, obsidiana arcoíris, polvo de sepulcro."],
+        [`${B("Espina del Mundo y Tierras Heladas")}`, "Hielo azul, hielo escarchafuego, hielo estigio, cristalina fría, obsidiana nevada, espuma aislante de armadura."],
+        [`${B("Planos Exteriores y Extraplanares")}`, "Hierro sangriento abisal (Abismo), acero verde baatoriano y carbón sangriento (Baator), morghuth (Gehena), plata gith y metal astral (Plano Astral), metal estelar verde (espacio salvaje/cráteres), riberina (Plano del Agua), thinaun (Carceri), hilocorazón ysgardiano (Ysgard)."],
+        [`${B("Selvas, Desiertos y Océanos")}`, "Coral profundo, acero perlado, arcilla elukiana, madera viva, hoja oscura, kheferu, oricalco, firita, zardazik, ámbar matadragones."]
+      ])
+  );
+
+  page("tools", "Herramientas, ajustes y compatibilidad",
+    GRID([
+      CARD("fa-arrows-rotate", "Actualizar armas de las fichas", P(`En Ajustes del módulo → Abrir, o mediante <code>ArmasAmpliadas.openUpdate()</code>. Lista por personaje todo lo que tiene versión ampliada con el resumen de cambios («1d4 → 1d6 · +Sutil»). Reconoce objetos del sistema, de Plutonium y en inglés o español, conservando bonificadores mágicos, rareza, imagen, equipamiento, cantidad y actividades no ofensivas.`)),
+      CARD("fa-store", "Creador de Mercaderes y Tienda", P(`Sólo DJ (Ajustes del módulo o botón <em>Mercaderes</em> de La Forja). Genera herrerías, arcanistas, alquimistas, joyeros/gemólogos, tabernas o forjas completas por tamaño de asentamiento (<em>Aldea</em> a <em>Metrópolis</em>), con editor colapsable de stock diario, verificación previa al cobro, carrito, venta/recompra y envío al chat.`)),
+      CARD("fa-coins", "Creador de Botín (Loot)", P(`Sólo DJ (Ajustes del módulo o botón <em>Botín</em> de La Forja). Genera botín para encuentros (grados 1–4), afinidad temática, rareza máxima y filtro por suplemento (<code>MotR</code>, <code>AyD</code>, <code>L&amp;L</code>, <code>FiMR</code>, <code>Nybor</code>) combinando armas, armaduras, objetos maravillosos, materiales/lingotes/runas, aceites/bombas/bebidas y reparto de monedas al grupo, con botón de <em>Recoger botín</em> en el chat.`)),
+      CARD("fa-puzzle-piece", "Ajustes y compatibilidad", UL([
+        `${B("Ajustes del mundo")}: armas pesadas en criaturas pequeñas, regla opcional de armas de fuego comunes, competencia con armas exóticas y panel de armas del token (por jugador).`,
+        `${B("Foundry v14 · dnd5e 6.1+ · Midi-QOL y AC5e")}: trabaja sobre las tiradas nativas de <code>dnd5e</code>, usa el esquema moderno de <code>ActiveEffect</code> de v14, genera tarjetas interactivas de salvación en el chat y aplica efectos vía socket del DJ y DAE.`,
+        `${B("BG3 Inspired HUD y Tidy 5e")}: en Tidy 5e el botón de La Forja aparece en la cabecera; con BG3 HUD el Panel de armas se integra en su barra con bono de ataque, casilla de mejoras, marcas y mantenimiento.`,
+        `${B("bane-weapons-5e")}: sincroniza automáticamente los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites con Midi-QOL (protegiendo los compendios bloqueados).`
+      ]))
+    ])
+    + H2("fa-code", "API de macros y objetos propios")
+    + UL([
+      `${B("API disponible en <code>ArmasAmpliadas</code>")}: <code>openForge(actor, merchant?)</code>, <code>openMerchants()</code>, <code>openLoot()</code>, <code>openManual()</code>, <code>openUpdate()</code>, <code>enchant(actor, objeto, propiedad, tipo)</code>, <code>applyMaterial(objeto, material)</code>, <code>applyBrand(objeto, marca)</code>, <code>removeBrand(objeto, marca)</code>, <code>inscribeLore(objeto)</code>, <code>syncWeaponBane(objeto)</code>, <code>setWet(objeto, true|false)</code>, <code>toggleGlow(objeto)</code>, <code>syncPacks({force: true})</code>, <code>renderHud()</code>, <code>reload(objeto)</code>, <code>repair(actor, objeto)</code>, <code>applyFirearmQuality(objeto, calidad)</code>, <code>llFixMalfunction(objeto)</code>, <code>llHummingbirdReload(objeto)</code>, <code>llUseHexBreaker(objeto)</code>, <code>setIntoxicationLevel(actor, nivel)</code>, <code>adjustIntoxication(actor, delta)</code>, <code>recoverIntoxication(actor, niveles)</code>, <code>refreshImportedItems({dryRun})</code>.`,
+      `${B("Para tus propias armas")}: marca en la hoja del arma las propiedades del módulo (Impulso, Ejecutora…) y funcionarán automáticamente. Las que llevan valor entre paréntesis (Flexible, Impulso, Dispersión, Elemental…) lo guardan en <code>flags.${MODULE_ID}.props</code>.`
+    ])
+  );
+  const introId = pages[0]?._id;
+  for (let i = 0; i < pages.length; i++) {
+    const prev = i > 0 ? pages[i - 1] : null;
+    const next = i < pages.length - 1 ? pages[i + 1] : null;
+    const nav = `<nav class="aa-manual-nav">`
+      + `<span>${prev ? `@UUID[.${prev._id}]{← ${esc(prev.name)}}` : ""}</span>`
+      + `<span class="aa-manual-nav-center">${i > 0 && introId ? `@UUID[.${introId}]{Índice}` : ""}</span>`
+      + `<span>${next ? `@UUID[.${next._id}]{${esc(next.name)} →}` : ""}</span>`
+      + `</nav>`;
+    pages[i].text.content = pages[i].text.content.replace(/<\/div>$/, `${nav}</div>`);
+  }
+  return pages;
+}
+
+
+function enhanceManualDom(html) {
+  const root = html?.[0] ?? html;
+  if (!root?.querySelectorAll) return;
+  for (const container of root.querySelectorAll(".aa-manual")) {
+    if (container.dataset.aaManualEnhanced) continue;
+    container.dataset.aaManualEnhanced = "1";
+
+    const headings = [...container.querySelectorAll("h2")];
+    if (headings.length >= 2) {
+      const jump = document.createElement("div");
+      jump.className = "aa-manual-jump";
+      headings.forEach((h, idx) => {
+        if (!h.id) h.id = `aa-man-h2-${idx}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "aa-manual-jump-btn";
+        btn.textContent = h.textContent.trim();
+        btn.addEventListener("click", () => h.scrollIntoView({ behavior: "smooth", block: "start" }));
+        jump.appendChild(btn);
+      });
+      const firstNav = container.querySelector(".aa-manual-hero, .aa-manual-callout");
+      if (firstNav?.nextSibling) container.insertBefore(jump, firstNav.nextSibling);
+      else container.prepend(jump);
+    }
+
+    for (const wrap of container.querySelectorAll(".aa-manual-table-wrap")) {
+      const rows = [...wrap.querySelectorAll("tbody tr")];
+      if (rows.length < 8) continue;
+      const bar = document.createElement("div");
+      bar.className = "aa-manual-search";
+      const icon = document.createElement("i");
+      icon.className = "fa-solid fa-magnifying-glass";
+      const input = document.createElement("input");
+      input.type = "search";
+      input.placeholder = loc("Manual.FilterPlaceholder");
+      const count = document.createElement("span");
+      count.className = "aa-manual-search-count";
+      count.textContent = `${rows.length}/${rows.length}`;
+      input.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        for (const tr of rows) {
+          const hit = !q || tr.textContent.toLowerCase().includes(q);
+          tr.style.display = hit ? "" : "none";
+          if (hit) shown++;
+        }
+        count.textContent = `${shown}/${rows.length}`;
+      });
+      bar.append(icon, input, count);
+      wrap.parentNode.insertBefore(bar, wrap);
+    }
+  }
+}
+
+export function registerManual() {
+  for (const hook of ["renderJournalEntrySheet", "renderJournalEntryPageSheet", "renderJournalTextPageSheet", "renderJournalSheet"]) {
+    Hooks.on(hook, (_app, html) => enhanceManualDom(html));
+  }
+}
+
+export function manualDoc() {
+  return { _id: "aaManual00000000", name: "Armas y Armaduras Ampliadas — Manual", pages: manualPages(), flags: { [MODULE_ID]: { manual: true } } };
+}

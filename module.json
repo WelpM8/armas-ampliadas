@@ -1,0 +1,183 @@
+{
+  "id": "armas-ampliadas",
+  "title": "Armas y Armaduras Ampliadas",
+  "description": "Las armas, armaduras, escudos y propiedades de Expanded Weapons & Armor [5E], Armour, Items, and Weapons Galore y The Asinine Armory para dnd5e, con sus reglas automáticas, compendios en español o inglés y herramientas para actualizar, encantar y cambiar de material.",
+  "version": "1.57.0",
+  "authors": [
+    {
+      "name": "Mesa de Tumba de la Aniquilación"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "midi-qol",
+        "type": "module",
+        "reason": "Automatiza las tiradas y aplica los efectos al impactar."
+      },
+      {
+        "id": "dae",
+        "type": "module",
+        "reason": "Duraciones especiales de los efectos."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/armas.css"
+  ],
+  "socket": true,
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "packs": [
+    {
+      "name": "armas",
+      "label": "Armas Ampliadas · Armas",
+      "path": "packs/armas",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "armaduras",
+      "label": "Armas Ampliadas · Armaduras y escudos",
+      "path": "packs/armaduras",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "municion",
+      "label": "Armas Ampliadas · Munición",
+      "path": "packs/municion",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "conjuros",
+      "label": "Armas Ampliadas · Conjuros revisados",
+      "path": "packs/conjuros",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "equipo",
+      "label": "Armas Ampliadas · Equipo",
+      "path": "packs/equipo",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "materiales",
+      "label": "Armas Ampliadas · Materiales y runas",
+      "path": "packs/materiales",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "manual",
+      "label": "Armas Ampliadas · Manual",
+      "path": "packs/manual",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "paquetes",
+      "label": "Armas Ampliadas · Paquetes de equipo",
+      "path": "packs/paquetes",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "tablas",
+      "label": "Armas Ampliadas · Tablas de botín",
+      "path": "packs/tablas",
+      "type": "RollTable",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Armas y Armaduras Ampliadas",
+      "sorting": "m",
+      "packs": [
+        "armas",
+        "armaduras",
+        "municion",
+        "conjuros",
+        "equipo",
+        "materiales",
+        "paquetes",
+        "tablas",
+        "manual"
+      ]
+    }
+  ]
+}

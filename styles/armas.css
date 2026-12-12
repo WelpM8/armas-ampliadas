@@ -1,0 +1,1363 @@
+/* Armas y Armaduras Ampliadas */
+/* Tarjetas de chat: estructura de dnd5e (.chat-card); aquí sólo lo propio */
+.aa-chat-card .aa-fa-icon { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 4px; color: var(--dnd5e-color-gold, #9f9275); font-size: 12px; }
+.aa-chat-card .card-description ul { margin: 4px 0 8px 1rem; padding: 0; }
+.aa-chat-card .card-buttons button i { margin-inline-end: 4px; }
+.aa-chat-card .aa-done { padding: 2px 4px; font-style: italic; }
+.aa-muted { color: var(--color-text-secondary, #6b6b6b); font-size: 0.92em; }
+.aa-result.aa-good { color: var(--dnd5e-color-success, #2f6b3a); }
+.aa-result.aa-bad { color: var(--dnd5e-color-failure, #8a2f24); }
+/* Motivos y avisos añadidos a las tiradas de dnd5e */
+.aa-notes { display: flex; flex-direction: column; gap: 2px; margin-block-start: 4px; }
+.aa-notes .supplement i { color: var(--dnd5e-color-gold, #9f9275); margin-inline-end: 2px; }
+/* Descripción de las propiedades en la hoja del objeto */
+.aa-props { margin: 4px 0; }
+.aa-props dt { font-weight: 700; margin-top: 4px; }
+.aa-props dd { margin: 0 0 2px 0.75rem; }
+.aa-source { opacity: 0.7; font-size: 0.85em; font-style: italic; }
+/* Propiedades con icono */
+.aa-props dt i { width: 1.1em; text-align: center; margin-right: 2px; color: var(--dnd5e-color-gold, #9f9275); }
+.aa-prop { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 999px; font-size: 0.85em; line-height: 1.6; white-space: nowrap; cursor: help; }
+.aa-prop i { font-size: 0.85em; color: var(--dnd5e-color-gold, #9f9275); }
+.aa-prop-icon { margin-right: 2px; font-size: 0.85em; color: var(--dnd5e-color-gold, #9f9275); }
+[data-aa-prop][data-tooltip] { cursor: help; }
+/* Forja */
+.aa-forge-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--color-border, #7a7971); }
+.aa-forge-head img { border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 4px; object-fit: cover; }
+.aa-forge-who { display: flex; flex-direction: column; gap: 2px; }
+.aa-forge-who strong { font-size: 1.1em; }
+.aa-purse { color: var(--color-text-secondary, #6b6b6b); }
+.aa-purse i, .aa-preview i, .aa-prop-rule i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-forge-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.aa-forge-tab { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; border: 1px solid var(--color-border, #7a7971); border-radius: 4px; background: rgb(0 0 0 / 12%); cursor: pointer; font-size: 0.9em; }
+.aa-forge-tab.is-active { border-color: var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 22%); font-weight: 600; }
+.aa-forge-section { display: flex; flex-direction: column; gap: 6px; }
+.aa-forge-section legend i { margin-right: 4px; }
+.aa-hint, .aa-prop-rule { margin: 0; color: var(--color-text-secondary, #6b6b6b); font-size: 0.9em; }
+.aa-preview { margin: 2px 0; padding: 4px 8px; border-left: 3px solid var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 10%); }
+.aa-preview.aa-bad { border-left-color: var(--dnd5e-color-failure, #8a2f24); color: var(--dnd5e-color-failure, #8a2f24); background: rgb(138 47 36 / 8%); }
+.aa-preview.aa-bad i { color: inherit; }
+.aa-check { display: flex; align-items: center; gap: 6px; }
+.aa-empty { display: flex; align-items: center; gap: 6px; padding: 12px; color: var(--color-text-secondary, #6b6b6b); }
+/* Actualizar */
+.aa-update-actor legend label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.aa-update-actor legend img { border-radius: 3px; border: none; }
+.aa-update-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.aa-update-row { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 4px; }
+.aa-update-row:hover { background: rgb(159 146 117 / 10%); }
+.aa-update-row label { display: flex; align-items: center; gap: 8px; }
+.aa-update-row img { border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 3px; flex: none; }
+.aa-arrow { color: var(--color-text-secondary, #6b6b6b); }
+.aa-diff { padding-left: 62px; font-size: 0.88em; color: var(--color-text-secondary, #6b6b6b); }
+.aa-diff-part i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-diff-part.aa-gain { color: var(--dnd5e-color-success, #2f6b3a); }
+.aa-diff-part.aa-lose { color: var(--dnd5e-color-failure, #8a2f24); }
+.aa-update-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aa-update-count { color: var(--color-text-secondary, #6b6b6b); font-size: 0.9em; }
+/* Panel de armas del token (encima de la barra de macros) */
+.aa-hud { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 4px; min-width: 320px; max-height: 46vh; padding: 6px; border: 1px solid rgb(159 146 117 / 55%); border-radius: 8px; background: rgb(16 14 22 / 90%); box-shadow: 0 4px 16px rgb(0 0 0 / 45%); color: #e8e4d8; font-size: 12px; pointer-events: auto; }
+.aa-hud button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid rgb(159 146 117 / 45%); border-radius: 4px; background: rgb(255 255 255 / 6%); color: inherit; font-size: 11px; line-height: 1; cursor: pointer; white-space: nowrap; }
+.aa-hud button:hover, .aa-hud button:focus-visible { border-color: #c9aa71; background: rgb(201 170 113 / 18%); box-shadow: none; outline: none; }
+.aa-hud button i { color: #c9aa71; font-size: 11px; }
+.aa-hud-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px 4px; border-bottom: 1px solid rgb(159 146 117 / 30%); }
+.aa-hud.collapsed .aa-hud-head { border-bottom: none; padding-bottom: 0; }
+.aa-hud-head img { border: 1px solid #c9aa71; border-radius: 50%; object-fit: cover; flex: none; }
+.aa-hud-name { font-family: var(--dnd5e-font-roboto-slab, serif); font-size: 13px; font-weight: 700; }
+.aa-hud-ac, .aa-hud-target { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 8%); }
+.aa-hud-ac i, .aa-hud-target i { color: #c9aa71; }
+.aa-hud-guard { color: #8fd18f; font-weight: 700; }
+.aa-hud-spacer { flex: 1; }
+.aa-hud-head button { width: 24px; padding: 0; justify-content: center; }
+.aa-hud-weapons { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #c9aa71 transparent; }
+.aa-hud-weapons::-webkit-scrollbar { width: 6px; }
+.aa-hud-weapons::-webkit-scrollbar-thumb { background: rgb(201 170 113 / 75%); border-radius: 3px; }
+.aa-hud-weapons::-webkit-scrollbar-track { background: transparent; }
+.aa-hud-weapon { display: flex; gap: 8px; padding: 5px; border-radius: 6px; background: rgb(255 255 255 / 4%); }
+.aa-hud-img { border: 1px solid rgb(201 170 113 / 70%); border-radius: 4px; object-fit: cover; flex: none; }
+.aa-hud-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.aa-hud-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.aa-hud-wname { font-weight: 700; font-size: 12.5px; }
+.aa-hud-dmg { color: #b9b3a3; font-size: 11px; }
+.aa-hud-props { display: flex; flex-wrap: wrap; gap: 3px; }
+.aa-chip { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgb(201 170 113 / 45%); border-radius: 50%; color: #c9aa71; font-size: 10px; cursor: help; }
+.aa-chip:hover { background: rgb(201 170 113 / 20%); }
+.aa-hud-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-hud-mode { border-color: rgb(201 170 113 / 70%); }
+.aa-hud-tool.active { background: rgb(201 170 113 / 25%); }
+.aa-hud-states { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-hud-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 7%); font-size: 11px; }
+.aa-hud-state.good { color: #8fd18f; }
+.aa-hud-state.warn { color: #f2c96d; background: rgb(242 201 109 / 14%); }
+.aa-hud-state.bad { color: #f08f7f; }
+.aa-hud-empty { margin: 4px; color: #b9b3a3; }
+@media (prefers-reduced-motion: no-preference) { .aa-hud button { transition: background-color 120ms ease, border-color 120ms ease; } }
+/* Ventanas del módulo: nunca más altas que la pantalla; lo largo se desplaza con su barra y lo de arriba y abajo queda fijo */
+.armas-ampliadas .window-content { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 90px); overflow: hidden; }
+.armas-ampliadas .window-content > :not(.aa-scroll) { flex: none; }
+.armas-ampliadas .aa-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--dnd5e-color-gold, #9f9275) transparent; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar { width: 8px; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar-thumb { background: var(--dnd5e-color-gold, #9f9275); border-radius: 4px; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar-track { background: transparent; }
+.aa-update-footer { padding-top: 6px; border-top: 1px solid var(--color-border, #7a7971); }
+
+.aa-momentum-damage[hidden] { display: none !important; }
+.aa-momentum-damage .form-fields { display: flex; gap: 6px; align-items: center; }
+.aa-momentum-damage .aa-mom-num { max-width: 64px; }
+.aa-momentum-damage .aa-mom-die { max-width: 82px; }
+
+/* Modo compacto y compatibilidad visual con BG3 Inspired HUD */
+.aa-hud {
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+.aa-hud.collapsed {
+  width: auto !important;
+  min-width: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.aa-hud.collapsed .aa-hud-head {
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.aa-hud-head {
+  cursor: grab;
+  user-select: none;
+}
+.aa-hud-head:active {
+  cursor: grabbing;
+}
+.aa-hud-count {
+  font-size: 11px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.aa-hud-alert {
+  color: #f87171;
+  margin-left: 3px;
+}
+.aa-hud.aa-bg3-compact:not(.collapsed) {
+  max-height: 260px;
+}
+
+fieldset.aa-momentum-damage {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+fieldset.aa-momentum-damage legend {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 0 6px;
+}
+
+/* Propiedades ampliadas plegables en ficha de objeto (Tidy 5e / dnd5e) */
+.aa-props-collapse { grid-column: 1 / -1; width: 100%; margin-top: 6px; border: 1px solid var(--color-border, #7a7971); border-radius: 5px; background: rgb(0 0 0 / 8%); padding: 4px 8px; }
+.aa-props-collapse > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9em; user-select: none; padding: 2px 0; list-style: none; }
+.aa-props-collapse > summary i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-props-collapse > summary::after { content: "▾"; margin-left: auto; opacity: 0.75; transition: transform 0.15s ease; }
+.aa-props-collapse[open] > summary::after { transform: rotate(180deg); }
+.aa-props-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 4px 8px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(122 121 113 / 30%); }
+
+.aa-forge-head { display: flex; align-items: center; gap: 10px; }
+.aa-forge-manual-btn { margin-left: auto; width: auto; flex: 0 0 auto; white-space: nowrap; font-size: 12px; padding: 4px 8px; }
+
+/* Forja profesional */
+.aa-forge-tab .aa-forge-count { font-size: 0.78em; opacity: 0.75; padding: 0 5px; border-radius: 999px; background: rgb(0 0 0 / 18%); }
+.aa-forge-tab:hover:not(.is-active) { border-color: var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 12%); }
+.aa-forge-item-card { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 1px solid rgb(159 146 117 / 45%); border-radius: 6px; background: rgb(0 0 0 / 10%); }
+.aa-forge-item-card img { border-radius: 4px; border: 1px solid var(--dnd5e-color-gold, #9f9275); object-fit: cover; flex: 0 0 auto; }
+.aa-forge-item-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.aa-forge-item-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aa-forge-item-title strong { font-size: 0.98em; }
+.aa-forge-item-meta { font-size: 0.82em; color: var(--color-text-secondary, #6b6b6b); display: flex; gap: 8px; flex-wrap: wrap; }
+.aa-forge-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-forge-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; font-size: 0.78em; border: 1px solid rgb(159 146 117 / 55%); background: rgb(159 146 117 / 14%); }
+.aa-forge-pill.is-magic { border-color: #7c6fd6; background: rgb(124 111 214 / 15%); }
+.aa-forge-pill.is-oil { border-color: #4f9a65; background: rgb(79 154 101 / 15%); }
+.aa-forge-inspect-btn { flex: 0 0 auto; width: auto; padding: 3px 7px; font-size: 0.8em; }
+.aa-forge-cta { margin-top: 4px; font-weight: 600; }
+
+.aa-merchant-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; margin: 0 0 8px;
+  border-radius: 6px; border: 1px solid rgba(190, 145, 70, 0.35);
+  background: rgba(190, 145, 70, 0.08);
+}
+.aa-merchant-banner > i { margin-top: 3px; color: #c79a4b; }
+.aa-merchant-list { margin-bottom: 10px; }
+.aa-merchant-list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.aa-merchant-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.aa-merchant-chip {
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+  padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(140,140,140,0.3);
+  background: rgba(128,128,128,0.06); cursor: pointer;
+}
+.aa-merchant-chip.is-active {
+  border-color: #c79a4b; background: rgba(190, 145, 70, 0.14);
+}
+.aa-merchant-chip small { opacity: 0.75; font-size: 0.8em; }
+.aa-merchant-checks { display: flex; gap: 14px; margin: 6px 0; }
+.aa-merchant-summary {
+  padding: 8px 10px; margin: 8px 0; border-radius: 6px;
+  background: rgba(128,128,128,0.08); font-size: 0.86em; line-height: 1.45;
+}
+.aa-merchant-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* Marcas de Arma y Lore de los Reinos Olvidados */
+.aa-forge-pill.is-brand { border-color: #d97a2b; background: rgb(217 122 43 / 16%); color: #f6cfa4; }
+.aa-brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.aa-brand-slot { padding: 6px 8px; border-radius: 6px; border: 1px solid rgb(140 140 140 / 35%); background: rgb(0 0 0 / 8%); font-size: 0.84em; }
+.aa-brand-slot.is-active { border-color: #d97a2b; background: rgb(217 122 43 / 12%); }
+.aa-brand-slot.is-dormant { border-style: dashed; opacity: 0.78; }
+.aa-brand-slot-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.aa-brand-status { margin-left: auto; font-size: 0.82em; opacity: 0.85; }
+.aa-brand-del { width: auto; flex: 0 0 auto; padding: 0 5px; line-height: 1.4; font-size: 0.82em; }
+.aa-brand-slot-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aa-brand-actions { display: flex; gap: 6px; margin-top: 4px; }
+.aa-brand-actions > button { flex: 1 1 0; }
+.aa-lore-box { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgb(159 146 117 / 35%); display: flex; flex-direction: column; gap: 6px; }
+.aa-brands-block { margin-top: 8px; padding: 8px 10px; border-left: 3px solid #d97a2b; background: rgb(217 122 43 / 7%); border-radius: 0 6px 6px 0; }
+.aa-brands-block h4 { margin: 0 0 4px; font-size: 0.96em; }
+.aa-brands-block ul { margin: 0; padding-left: 18px; }
+.aa-lore { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 9%); font-style: italic; font-size: 0.92em; border-radius: 0 4px 4px 0; }
+/* Creador de Loot */
+.aa-loot-pair { display: flex; gap: 6px; width: 100%; }
+.aa-loot-pair > input, .aa-loot-pair > select { flex: 1 1 0; min-width: 0; }
+.aa-loot-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.aa-preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.aa-preset-row > button { width: auto; flex: 0 0 auto; font-size: 0.82em; padding: 3px 8px; }
+/* Tienda visual, carrito y recompra */
+.aa-actor-select { max-width: 200px; font-weight: 700; }
+.aa-merchant-banner { display: flex; align-items: center; gap: 10px; }
+.aa-merchant-banner-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.aa-merchant-banner-acts > button { width: auto; flex: 0 0 auto; font-size: 0.8em; padding: 3px 8px; }
+.aa-shop-subtabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.aa-shop-subtabs > button { flex: 1 1 0; padding: 5px 8px; border-radius: 6px; border: 1px solid rgb(140 140 140 / 35%); background: rgb(0 0 0 / 10%); font-weight: 600; }
+.aa-shop-subtabs > button.is-active { border-color: #c79a4b; background: rgba(190, 145, 70, 0.22); }
+.aa-shop-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 310px; overflow-y: auto; padding-right: 4px; }
+.aa-shop-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; border: 1px solid rgb(140 140 140 / 28%); background: rgb(0 0 0 / 8%); }
+.aa-shop-row.is-soldout { opacity: 0.55; }
+.aa-shop-row img { border-radius: 4px; flex: 0 0 auto; }
+.aa-shop-info { flex: 1 1 auto; min-width: 0; }
+.aa-shop-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.92em; }
+.aa-shop-desc { font-size: 0.78em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aa-shop-buy { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.aa-shop-price { font-weight: 700; font-size: 0.88em; white-space: nowrap; }
+.aa-shop-qty { width: 46px !important; text-align: center; padding: 2px 4px; }
+.aa-shop-buy > button { width: auto; flex: 0 0 auto; padding: 3px 8px; font-size: 0.82em; }
+.aa-shop-stock { font-size: 0.76em; padding: 1px 6px; border-radius: 999px; background: rgba(70, 160, 90, 0.18); border: 1px solid rgba(70, 160, 90, 0.45); }
+.aa-shop-stock.is-empty { background: rgba(200, 60, 60, 0.18); border-color: rgba(200, 60, 60, 0.45); }
+.aa-shop-cart { margin: 8px 0; padding: 8px 10px; border-radius: 6px; border: 1px solid #c79a4b; background: rgba(190, 145, 70, 0.10); display: flex; flex-direction: column; gap: 6px; }
+.aa-shop-cart-head { display: flex; justify-content: space-between; align-items: center; }
+.aa-shop-cart-head > button { width: auto; flex: 0 0 auto; font-size: 0.78em; padding: 2px 6px; }
+.aa-shop-cart-list { display: flex; flex-direction: column; gap: 3px; font-size: 0.85em; }
+.aa-shop-cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.aa-shop-cart-row button { width: auto; flex: 0 0 auto; padding: 0 5px; font-size: 0.8em; }
+.aa-shop-budget { display: flex; justify-content: space-between; align-items: center; font-size: 0.88em; padding-top: 4px; border-top: 1px solid rgb(140 140 140 / 25%); }
+.aa-shop-budget.is-ok { color: #7cd992; }
+.aa-shop-budget.is-short { color: #f08080; }
+/* Inspección inline en Tienda y Creador de Loot */
+.aa-shop-entry { display: flex; flex-direction: column; }
+.aa-shop-detail { margin: 2px 0 4px 12px; padding: 8px 10px; border-left: 3px solid #c79a4b; border-radius: 0 6px 6px 0; background: rgba(0, 0, 0, 0.14); font-size: 0.85em; display: flex; flex-direction: column; gap: 6px; }
+.aa-shop-prop-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+.aa-shop-detail-desc { border-top: 1px solid rgb(140 140 140 / 25%); padding-top: 5px; line-height: 1.4; }
+.aa-shop-detail-desc p { margin: 0 0 4px; }
+.aa-shop-buy > button.is-active, .aa-forge-inspect-btn.is-active { border-color: #c79a4b; background: rgba(190, 145, 70, 0.25); }
+
+.aa-hud-action.aa-hud-urgent { border-color: #e06c53 !important; background: rgba(224, 108, 83, 0.24) !important; color: #ffd4cc !important; font-weight: 700; }
+
+/* Manual del módulo (Journal Entry) */
+.aa-manual { line-height: 1.55; font-size: 0.96em; }
+.aa-manual h2 { margin: 1.25em 0 0.55em; padding-bottom: 4px; border-bottom: 2px solid rgb(159 146 117 / 45%); display: flex; align-items: center; gap: 8px; }
+.aa-manual h2 i, .aa-manual h3 i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-manual h3 { margin: 1em 0 0.45em; display: flex; align-items: center; gap: 6px; }
+.aa-manual-hero { padding: 14px 16px; margin-bottom: 14px; border: 1px solid rgb(159 146 117 / 55%); border-radius: 8px; background: linear-gradient(135deg, rgb(159 146 117 / 14%), rgb(159 146 117 / 4%)); }
+.aa-manual-hero p { margin: 0 0 10px; }
+.aa-manual-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.aa-manual-stat { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgb(159 146 117 / 55%); background: rgb(0 0 0 / 10%); font-size: 0.85em; font-weight: 600; }
+.aa-manual-stat i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.aa-manual-card { padding: 10px 12px; border: 1px solid rgb(159 146 117 / 40%); border-radius: 7px; background: rgb(128 128 128 / 7%); }
+.aa-manual-card h4 { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; font-size: 1em; border-bottom: 1px solid rgb(159 146 117 / 25%); padding-bottom: 4px; }
+.aa-manual-card h4 i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-manual-card ul { margin: 0; padding-left: 18px; }
+.aa-manual-card li { margin-bottom: 3px; }
+.aa-manual-callout { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 10px 0 14px; border-left: 4px solid var(--dnd5e-color-gold, #9f9275); border-radius: 0 6px 6px 0; background: rgb(159 146 117 / 10%); }
+.aa-manual-callout.is-magic { border-left-color: #7c6fd6; background: rgb(124 111 214 / 10%); }
+.aa-manual-callout.is-brand { border-left-color: #d97a2b; background: rgb(217 122 43 / 10%); }
+.aa-manual-callout.is-tip { border-left-color: #4f9a65; background: rgb(79 154 101 / 10%); }
+.aa-manual-callout > i { margin-top: 3px; font-size: 1.05em; color: var(--dnd5e-color-gold, #9f9275); }
+.aa-manual-callout.is-magic > i { color: #7c6fd6; }
+.aa-manual-callout.is-brand > i { color: #d97a2b; }
+.aa-manual-callout.is-tip > i { color: #4f9a65; }
+.aa-manual-callout > div > p:last-child, .aa-manual-callout > div > ul:last-child { margin-bottom: 0; }
+.aa-manual table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 0.91em; }
+.aa-manual thead th { position: sticky; top: 0; z-index: 1; text-align: left; padding: 7px 9px; border-bottom: 2px solid rgb(159 146 117 / 65%); background: rgb(159 146 117 / 22%); font-weight: 700; letter-spacing: 0.02em; }
+.aa-manual tbody td { padding: 6px 9px; border-bottom: 1px solid rgb(128 128 128 / 20%); vertical-align: top; }
+.aa-manual tbody tr:nth-child(even) { background: rgb(128 128 128 / 5%); }
+.aa-manual tbody tr:hover { background: rgb(159 146 117 / 10%); }
+.aa-manual-kicker { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--dnd5e-color-gold, #9f9275); margin-bottom: 4px; }
+.aa-manual code { padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 14%); font-size: 0.9em; }
+
+.aa-link-btn { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.aa-link-btn:hover { text-decoration: underline; }
+.aa-forge-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.aa-forge-filters input[type="search"] { flex: 1 1 180px; }
+.aa-hud-spent { opacity: 0.55; }
+.aa-manual-table-wrap { overflow-x: auto; margin: 8px 0 14px; border: 1px solid rgb(159 146 117 / 32%); border-radius: 6px; }
+.aa-manual-table-wrap table { margin: 0; }
+.aa-manual-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.8em; font-weight: 600; border: 1px solid rgb(159 146 117 / 45%); background: rgb(159 146 117 / 14%); white-space: nowrap; }
+.aa-manual-badge.is-auto { border-color: rgb(79 154 101 / 55%); background: rgb(79 154 101 / 16%); }
+.aa-manual-badge.is-mode { border-color: rgb(217 122 43 / 55%); background: rgb(217 122 43 / 16%); }
+.aa-manual-badge.is-act { border-color: rgb(124 111 214 / 55%); background: rgb(124 111 214 / 16%); }
+.aa-manual-badge.is-fx { border-color: rgb(66 135 245 / 55%); background: rgb(66 135 245 / 16%); }
+.aa-manual-badge.is-info { border-color: rgb(159 146 117 / 45%); background: rgb(128 128 128 / 12%); }
+.aa-manual blockquote { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--dnd5e-color-gold, #9f9275); background: rgb(128 128 128 / 7%); border-radius: 0 6px 6px 0; }
+
+/* Integración nativa dentro de BG3 Inspired HUD (.bg3-restturn-container + .bg3-hud-region-center) */
+#bg3-hotbar-container .aa-bg3-rest-btn-wrap .aa-bg3-rest-alert {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+}
+.aa-hud.aa-bg3-deck {
+  position: static;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  max-height: none;
+  border: var(--bg3-container-border-size, 2px) solid var(--bg3-border-color, #786442);
+  border-radius: var(--bg3-container-border-radius, 8px);
+  background: var(--bg3-background-color, linear-gradient(180deg, rgb(24 22 28 / 97%), rgb(12 11 16 / 98%)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 4px 16px rgb(0 0 0 / 50%);
+}
+.aa-bg3-rail {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, 28px);
+  grid-auto-rows: 28px;
+  gap: 4px;
+  align-content: center;
+  justify-content: center;
+  padding: 2px 8px 2px 2px;
+  border-right: 1px solid rgb(159 146 117 / 30%);
+}
+.aa-bg3-rail-ac {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.aa-bg3-rail-ac {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 1px solid #8b7449;
+  border-radius: 999px;
+  background: #141318;
+  color: #f3ead8;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.aa-bg3-rail-ac i { color: #c9aa71; }
+.aa-bg3-mini-btn {
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 1px solid rgb(159 146 117 / 45%);
+  border-radius: 4px;
+  background: rgb(255 255 255 / 6%);
+  color: #c9aa71;
+  font-size: 11px;
+}
+.aa-bg3-mini-btn.is-back { border-color: #c9aa71; background: rgb(201 170 113 / 18%); }
+.aa-bg3-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: repeat(3, var(--bg3-hotbar-cell-size, 44px));
+  grid-auto-flow: column;
+  gap: var(--bg3-grid-gap, 4px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  align-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: #c9aa71 transparent;
+}
+.aa-bg3-slot-empty {
+  width: var(--bg3-hotbar-cell-size, 44px);
+  height: var(--bg3-hotbar-cell-size, 44px);
+  border: var(--bg3-cell-border-width, 1px) solid var(--bg3-cell-border-color, rgb(70 62 50 / 70%));
+  border-radius: var(--bg3-cell-border-radius, 6px);
+  background: var(--bg3-cell-background, rgb(18 17 22 / 72%));
+  box-shadow: inset 0 0 8px rgb(0 0 0 / 55%);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.aa-bg3-empty-msg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #b9b3a3;
+  font-size: 12px;
+  pointer-events: none;
+}
+.aa-bg3-grid::-webkit-scrollbar { width: 6px; }
+.aa-bg3-grid::-webkit-scrollbar-thumb { background: rgb(201 170 113 / 75%); border-radius: 3px; }
+.aa-bg3-grid::-webkit-scrollbar-track { background: transparent; }
+
+.aa-bg3-slot {
+  position: relative !important;
+  width: var(--bg3-hotbar-cell-size, 44px) !important;
+  height: var(--bg3-hotbar-cell-size, 44px) !important;
+  padding: 0 !important;
+  border: 1px solid var(--bg3-cell-border-color, #4d4537) !important;
+  border-radius: var(--bg3-cell-border-radius, 6px) !important;
+  box-sizing: border-box;
+  background: var(--bg3-cell-background-color, #151419) !important;
+  overflow: hidden;
+  flex: none;
+  display: block !important;
+}
+.aa-bg3-slot:hover {
+  border-color: #d4b16a !important;
+  box-shadow: 0 0 8px rgb(201 170 113 / 35%) !important;
+}
+.aa-bg3-slot.is-good { border-color: #5ca36c !important; }
+.aa-bg3-slot.is-bad { border-color: #b95346 !important; }
+.aa-bg3-slot.is-bad .aa-bg3-slot-badge { border: 1px solid rgb(224 108 83 / 80%); }
+.aa-bg3-slot.is-bad .aa-bg3-slot-badge i { color: #f08f7f !important; }
+.aa-bg3-slot.is-urgent { border-color: #e06c53 !important; box-shadow: 0 0 8px rgb(224 108 83 / 45%) !important; }
+.aa-bg3-slot.is-spent { opacity: 0.45; }
+.aa-bg3-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aa-bg3-slot-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: rgb(14 13 18 / 85%);
+  display: grid;
+  place-items: center;
+}
+.aa-bg3-slot-badge i { font-size: 9.5px !important; color: #d8ba7d !important; }
+.aa-bg3-slot-num {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgb(14 13 18 / 82%);
+  color: #f4efe4;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.aa-bg3-slot-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 7px 2px 2px;
+  background: linear-gradient(180deg, transparent, rgb(10 9 14 / 92%) 55%);
+  color: #f3ede0;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.05;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aa-bg3-sep {
+  grid-row: 1 / -1;
+  align-self: center;
+  width: 8px;
+  height: 75%;
+  background-image: radial-gradient(circle, rgb(201 170 113 / 60%) 1.2px, transparent 1.3px);
+  background-size: 4px 8px;
+  background-position: center;
+  opacity: 0.8;
+}
+.aa-hud-ammo-btn { height: auto !important; padding: 1px 6px !important; border-radius: 999px !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .aa-bg3-slot { transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+}
+#bg3-hotbar-container .bg3-restturn-container:has(#aa-bg3-tab) .rest-turn-button {
+  gap: 1px;
+  padding: 2px 6px;
+}
+#bg3-hotbar-container .bg3-restturn-container:has(#aa-bg3-tab) .rest-turn-button i {
+  font-size: calc(var(--bg3-hotbar-cell-size, 44px) / 3);
+}
+.aa-bg3-slot-num.is-dmg { color: #e2c892; font-size: 9.5px; }
+.aa-bg3-slot-badge.is-bonus { border: 1px solid rgb(74 222 128 / 65%); }
+.aa-bg3-slot-badge.is-bonus i { color: #6ee7b7 !important; }
+.aa-bg3-slot-badge.is-reaction { border: 1px solid rgb(192 132 252 / 65%); }
+.aa-bg3-slot-badge.is-reaction i { color: #d8b4fe !important; }
+.aa-hud-action.is-bonus { border-color: rgb(74 222 128 / 50%); }
+.aa-hud-action.is-reaction { border-color: rgb(192 132 252 / 50%); }
+.aa-hud-weapon.is-buffed { border-left: 2px solid #5ca36c; }
+
+/* HUD organizado de mejoras, marcas y mantenimiento de armas de fuego */
+.aa-hud-title-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.aa-hud-rename-btn { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 4px; border: 1px solid transparent; background: transparent; color: rgb(201 170 113 / 65%); font-size: 10px; cursor: pointer; }
+.aa-hud-rename-btn:hover { color: #e2c892; background: rgb(201 170 113 / 14%); border-color: rgb(201 170 113 / 40%); }
+.aa-hud-upg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; border: 1px solid rgb(201 170 113 / 45%); background: rgb(201 170 113 / 10%); color: #c9aa71; font-size: 10.5px; cursor: pointer; }
+.aa-hud-upg-toggle.active { background: rgb(201 170 113 / 24%); border-color: rgb(201 170 113 / 75%); color: #f2e2be; }
+.aa-hud-fw-toggle { border-color: rgb(224 140 70 / 45%); color: #f4be89; background: rgb(224 140 70 / 10%); }
+.aa-hud-fw-toggle.active { background: rgb(224 140 70 / 24%); border-color: rgb(224 140 70 / 80%); }
+.aa-hud-upgrades { display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; border-radius: 6px; background: rgb(0 0 0 / 26%); border-left: 2px solid rgb(201 170 113 / 65%); }
+.aa-hud-upg-row { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 4px; background: rgb(255 255 255 / 5%); border-left: 2px solid rgb(201 170 113 / 35%); }
+.aa-hud-upg-row.is-mod { border-left-color: rgb(120 175 225 / 70%); }
+.aa-hud-upg-row.is-magic { border-left-color: rgb(180 130 240 / 70%); }
+.aa-hud-upg-row.is-brand { border-left-color: rgb(224 140 70 / 80%); }
+.aa-hud-upg-row.is-brand-dormant { border-left-color: rgb(160 150 135 / 45%); opacity: 0.8; }
+.aa-hud-upg-row.is-oil { border-left-color: rgb(92 163 108 / 80%); }
+.aa-hud-upg-head { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #f0e8d8; }
+.aa-hud-upg-head i { color: #d8ba7d; font-size: 10.5px; }
+.aa-hud-upg-desc { margin: 0; font-size: 10.5px; line-height: 1.3; color: #cfc6b4; opacity: 0.92; }
+.aa-hud-slot-tag { margin-left: auto; font-style: normal; font-size: 9.5px; opacity: 0.82; padding: 0 5px; border-radius: 3px; background: rgb(255 255 255 / 10%); }
+.aa-hud-firearm { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; border-radius: 6px; background: rgb(201 170 113 / 8%); border-left: 2px solid rgb(224 140 70 / 70%); }
+.aa-hud-firearm-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-hud-firearm-drawer { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px dashed rgb(224 140 70 / 30%); }
+.aa-hud-firearm-stat { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 8%); font-size: 10.5px; }
+.aa-hud-firearm-stat.good { color: #8fd18f; }
+.aa-hud-firearm-stat.warn { color: #f2c96d; background: rgb(242 201 109 / 16%); }
+.aa-hud-firearm-stat.bad { color: #f08f7f; background: rgb(224 108 83 / 18%); }
+
+/* Barra de estado profesional para armas de fuego y fiabilidad en BG3 HUD y detalles */
+.aa-bg3-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.aa-bg3-status-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgb(12 11 16 / 78%);
+  border: 1px solid rgb(201 170 113 / 28%);
+}
+.aa-bg3-fw-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.aa-bg3-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 6%);
+  color: #ede6d6;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.aa-bg3-pill i { font-size: 10px; opacity: 0.9; }
+.aa-bg3-pill.is-name {
+  cursor: pointer;
+  background: rgb(201 170 113 / 14%);
+  border-color: rgb(201 170 113 / 45%);
+  color: #f4e6c8;
+  padding: 2px 8px 2px 3px;
+}
+.aa-bg3-pill.is-name:hover { background: rgb(201 170 113 / 26%); border-color: #d8ba7d; }
+.aa-bg3-pill.is-name img { width: 15px; height: 15px; border-radius: 3px; object-fit: cover; }
+.aa-bg3-pill.is-upg {
+  cursor: pointer;
+  background: rgb(120 175 225 / 12%);
+  border-color: rgb(120 175 225 / 40%);
+  color: #bfe0ff;
+}
+.aa-bg3-pill.is-upg:hover { background: rgb(120 175 225 / 24%); }
+.aa-bg3-pill.good { color: #9ce0a8; border-color: rgb(92 163 108 / 48%); background: rgb(92 163 108 / 14%); }
+.aa-bg3-pill.warn { color: #ffd479; border-color: rgb(242 201 109 / 55%); background: rgb(242 201 109 / 16%); }
+.aa-bg3-pill.bad { color: #ff9c8f; border-color: rgb(224 108 83 / 65%); background: rgb(224 108 83 / 20%); }
+.aa-bg3-pill.brand { color: #f6c78e; border-color: rgb(224 140 70 / 48%); background: rgb(224 140 70 / 13%); }
+.aa-bg3-pill.oil { color: #a7e6b8; border-color: rgb(92 163 108 / 45%); background: rgb(92 163 108 / 14%); }
+
+.aa-bg3-slot.is-warn { border-color: #e6b44c !important; box-shadow: 0 0 7px rgb(242 201 109 / 35%) !important; }
+.aa-bg3-slot-num.is-good { color: #9ce0a8; }
+.aa-bg3-slot-num.is-warn { color: #ffd479; background: rgb(42 32 10 / 90%); }
+.aa-bg3-slot-num.is-bad { color: #ff9c8f; background: rgb(52 16 14 / 92%); }
+
+.aa-fw-rule-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1.35;
+  border-left: 3px solid transparent;
+}
+.aa-fw-rule-callout i { margin-top: 2px; flex: none; }
+.aa-fw-rule-callout.good { background: rgb(92 163 108 / 12%); border-left-color: #5ca36c; color: #b7ebc0; }
+.aa-fw-rule-callout.warn { background: rgb(242 201 109 / 14%); border-left-color: #e6b44c; color: #ffe099; }
+.aa-fw-rule-callout.bad { background: rgb(224 108 83 / 16%); border-left-color: #e06c53; color: #ffb3a7; }
+
+/* Pulido visual de píldoras interactivas, etiquetas de casillas BG3 y cabecera de detalles */
+.aa-bg3-pill.is-act {
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+.aa-bg3-pill.is-act:hover {
+  filter: brightness(1.18);
+  transform: translateY(-0.5px);
+}
+.aa-bg3-slot-label {
+  font-size: 9px;
+  letter-spacing: -0.01em;
+  padding: 8px 3px 2px;
+  text-shadow: 0 1px 2px #000;
+}
+.aa-bg3-slot-num {
+  padding: 1px 4px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  text-shadow: 0 1px 1px #000;
+}
+.aa-dlg-weapon-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 4%);
+  border: 1px solid rgb(201 170 113 / 28%);
+}
+.aa-dlg-weapon-head img {
+  flex: none;
+  border-radius: 5px;
+  border: 1px solid rgb(201 170 113 / 40%);
+  object-fit: cover;
+}
+.aa-dlg-weapon-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.aa-dlg-weapon-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4e6c8;
+  line-height: 1.2;
+}
+.aa-dlg-weapon-dmg {
+  font-size: 11.5px;
+  color: #cfc6b4;
+}
+.aa-dlg-empty {
+  margin: 0 0 4px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 3%);
+  color: #a89f8d;
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+/* Arsenal de armas sin equipar y etiquetas de dos manos (2M/2H) */
+.aa-bg3-mini-btn.is-active {
+  border-color: #d8ba7d;
+  background: rgb(201 170 113 / 24%);
+  color: #fff3d6;
+}
+.aa-bg3-fw-row.is-arsenal {
+  padding-top: 3px;
+  border-top: 1px dashed rgb(201 170 113 / 22%);
+}
+.aa-bg3-arsenal-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #c9aa71;
+  margin-right: 2px;
+}
+.aa-bg3-pill.is-equip {
+  background: rgb(255 255 255 / 7%);
+  border-color: rgb(201 170 113 / 36%);
+  color: #f0e8d8;
+  padding: 2px 7px 2px 3px;
+}
+.aa-bg3-pill.is-equip img {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.aa-bg3-hand-tag,
+.aa-hud-hand-tag {
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(201 170 113 / 20%);
+  color: #e8cf97;
+  border: 1px solid rgb(201 170 113 / 35%);
+}
+.aa-hud-arsenal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 6px 2px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 28%);
+  border-left: 2px solid rgb(201 170 113 / 65%);
+}
+.aa-hud-arsenal-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 4%);
+}
+.aa-hud-arsenal-row img {
+  border-radius: 4px;
+  object-fit: cover;
+  flex: none;
+}
+.aa-hud-arsenal-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #f3ead8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.aa-hud-arsenal-row .aa-hud-tool {
+  margin-left: auto;
+  flex: none;
+}
+
+/* Pulido visual profesional para Panel Clásico y BG3 HUD */
+.aa-hud {
+  border-color: rgb(180 153 102 / 55%);
+  background: linear-gradient(180deg, rgb(22 20 29 / 95%), rgb(12 11 16 / 96%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 24px rgb(0 0 0 / 58%);
+}
+.aa-hud-head button.active {
+  border-color: #d8ba7d;
+  background: rgb(201 170 113 / 24%);
+}
+.aa-hud-head button.active i {
+  color: #fff3d6;
+}
+.aa-hud-weapon {
+  gap: 10px;
+  padding: 7px 8px;
+  border: 1px solid rgb(201 170 113 / 16%);
+  background: rgb(255 255 255 / 3.5%);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.aa-hud-weapon:hover {
+  border-color: rgb(201 170 113 / 34%);
+  background: rgb(255 255 255 / 5.5%);
+}
+.aa-hud-mode {
+  background: linear-gradient(180deg, rgb(201 170 113 / 18%), rgb(201 170 113 / 8%)) !important;
+  border-color: rgb(201 170 113 / 68%) !important;
+  font-weight: 600;
+}
+.aa-hud-action.aa-hud-urgent,
+.aa-hud-upg-toggle.aa-hud-urgent {
+  border-color: #e06c53 !important;
+  background: rgb(224 108 83 / 18%) !important;
+  color: #ffd3cb !important;
+  box-shadow: 0 0 8px rgb(224 108 83 / 28%);
+}
+.aa-hud-action.aa-hud-spent {
+  opacity: 0.45;
+}
+.aa-bg3-fw-row + .aa-bg3-fw-row {
+  padding-top: 3px;
+  border-top: 1px dashed rgb(201 170 113 / 18%);
+}
+.aa-bg3-mini-btn:hover {
+  border-color: #d8ba7d;
+  background: rgb(201 170 113 / 20%);
+  color: #fff3d6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aa-bg3-slot:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Vista previa de deltas en la Forja */
+.aa-preview-main { margin: 0; }
+.aa-preview-deltas { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.aa-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.82em;
+  font-weight: 600;
+  border: 1px solid rgb(159 146 117 / 45%);
+  background: rgb(0 0 0 / 18%);
+  color: inherit;
+}
+.aa-delta-pill.is-good { border-color: rgb(74 222 128 / 55%); background: rgb(34 197 94 / 14%); color: #a7f3d0; }
+.aa-delta-pill.is-bad { border-color: rgb(248 113 113 / 65%); background: rgb(239 68 68 / 16%); color: #fecaca; }
+
+/* Badges de usos y modos secundarios en HUD y BG3 */
+.aa-hud-uses-pill {
+  font-style: normal;
+  font-size: 0.82em;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgb(34 197 94 / 20%);
+  border: 1px solid rgb(74 222 128 / 50%);
+  color: #bbf7d0;
+}
+.aa-hud-uses-pill.is-spent {
+  background: rgb(239 68 68 / 22%);
+  border-color: rgb(248 113 113 / 60%);
+  color: #fecaca;
+}
+.aa-hud-cost-tag {
+  font-style: normal;
+  font-size: 0.8em;
+  opacity: 0.78;
+}
+.aa-hud-action.is-secondary {
+  border-style: dashed;
+  border-color: rgb(226 200 146 / 55%);
+}
+.aa-bg3-slot.is-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 5px;
+  border: 1px dashed rgb(226 200 146 / 45%);
+  pointer-events: none;
+}
+
+/* Pulido visual del HUD principal y tarjetas de arma */
+.aa-hud {
+  background: linear-gradient(180deg, rgb(24 21 34 / 94%), rgb(13 12 19 / 96%));
+  backdrop-filter: blur(8px);
+  border-color: rgb(201 170 113 / 50%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.aa-hud-weapon {
+  border: 1px solid rgb(159 146 117 / 20%);
+  background: linear-gradient(90deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.aa-hud-weapon:hover {
+  border-color: rgb(201 170 113 / 42%);
+  background: linear-gradient(90deg, rgb(201 170 113 / 8%), rgb(255 255 255 / 3%));
+}
+.aa-hud-weapon.is-buffed {
+  border-left: 3px solid #6ee7b7;
+}
+.aa-hud-mode {
+  background: linear-gradient(180deg, rgb(201 170 113 / 16%), rgb(201 170 113 / 6%)) !important;
+  border-color: rgb(201 170 113 / 75%) !important;
+  font-weight: 600;
+}
+.aa-hud-retribution {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgb(251 191 36 / 60%);
+  background: rgb(245 158 11 / 18%);
+  color: #fde68a;
+}
+.aa-hud-intox {
+  cursor: pointer;
+  border-color: rgb(249 115 22 / 60%);
+  background: rgb(234 88 12 / 22%);
+  color: #fed7aa;
+}
+.aa-hud-addict {
+  cursor: pointer;
+  border-color: rgb(244 63 94 / 60%);
+  background: rgb(225 29 72 / 22%);
+  color: #fecdd3;
+}
+.aa-hud-inline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  height: 18px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  border: 1px solid rgb(159 146 117 / 45%);
+  background: rgb(159 146 117 / 14%);
+  color: #e8dcc2;
+}
+.aa-hud-inline-tag.is-runestone { border-color: rgb(167 139 250 / 55%); background: rgb(139 92 246 / 16%); color: #ddd6fe; }
+.aa-hud-inline-tag.is-brand { border-color: rgb(245 158 11 / 55%); background: rgb(217 119 6 / 16%); color: #fde68a; }
+
+/* Separador de grupos de botones en el HUD */
+.aa-hud-btn-sep {
+  display: inline-block;
+  width: 1px;
+  height: 18px;
+  margin: 3px 2px;
+  background: rgb(159 146 117 / 32%);
+  align-self: center;
+}
+
+/* Pulido visual del panel de La Forja */
+.aa-forge-head {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border: 1px solid rgb(201 170 113 / 32%);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgb(201 170 113 / 12%), rgb(0 0 0 / 18%));
+}
+.aa-forge-head img { border-radius: 6px; border: 1px solid #c9aa71; }
+.aa-forge-head-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aa-forge-head-actions .aa-forge-manual-btn { margin-left: 0; }
+.aa-forge-tabs {
+  gap: 5px;
+  padding: 4px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 16%);
+  border: 1px solid rgb(159 146 117 / 22%);
+}
+.aa-forge-tab {
+  border-radius: 6px;
+  transition: border-color 140ms ease, background 140ms ease, transform 100ms ease;
+}
+.aa-forge-tab.is-active {
+  border-color: #c9aa71;
+  background: linear-gradient(180deg, rgb(201 170 113 / 26%), rgb(201 170 113 / 12%));
+  box-shadow: inset 0 -2px 0 #c9aa71;
+}
+.aa-forge-tab.is-active .aa-forge-count {
+  background: rgb(201 170 113 / 32%);
+  color: #f4e6c8;
+  opacity: 1;
+}
+.aa-forge-section fieldset {
+  border: 1px solid rgb(159 146 117 / 32%);
+  border-radius: 8px;
+  background: rgb(0 0 0 / 10%);
+  padding: 10px 12px;
+}
+.aa-forge-section legend {
+  padding: 0 6px;
+  font-weight: 700;
+  color: #e6d5b2;
+}
+.aa-forge-item-card {
+  background: linear-gradient(90deg, rgb(201 170 113 / 10%), rgb(0 0 0 / 14%));
+  border-color: rgb(201 170 113 / 42%);
+  border-radius: 8px;
+}
+.aa-forge-pill.is-runestone {
+  border-color: rgb(167 139 250 / 55%);
+  background: rgb(139 92 246 / 16%);
+  color: #ddd6fe;
+}
+.aa-forge-cta {
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid #c9aa71;
+  background: linear-gradient(180deg, rgb(201 170 113 / 28%), rgb(159 146 117 / 16%));
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.aa-forge-cta:hover {
+  background: linear-gradient(180deg, rgb(201 170 113 / 40%), rgb(159 146 117 / 24%));
+  border-color: #e2c892;
+}
+.aa-preview {
+  border-radius: 0 6px 6px 0;
+  padding: 7px 10px;
+}
+
+/* Pulido visual unificado: Tienda, Mercaderes, Creador de Botín y Actualizar */
+.aa-shop-subtabs {
+  padding: 4px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 18%);
+  border: 1px solid rgb(159 146 117 / 22%);
+}
+.aa-shop-subtabs > button {
+  border-color: transparent;
+  background: transparent;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.aa-shop-subtabs > button.is-active {
+  border-color: #c9aa71;
+  background: linear-gradient(180deg, rgb(201 170 113 / 26%), rgb(201 170 113 / 12%));
+  box-shadow: inset 0 -2px 0 #c9aa71;
+}
+.aa-shop-row {
+  border-color: rgb(159 146 117 / 28%);
+  background: linear-gradient(90deg, rgb(255 255 255 / 4%), rgb(0 0 0 / 12%));
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.aa-shop-row:hover:not(.is-soldout) {
+  border-color: rgb(201 170 113 / 52%);
+  background: linear-gradient(90deg, rgb(201 170 113 / 10%), rgb(0 0 0 / 12%));
+}
+.aa-shop-row img { border: 1px solid rgb(201 170 113 / 45%); }
+.aa-shop-price { color: #e2c892; }
+.aa-shop-buy > button.aa-forge-cta { margin-top: 0; padding: 3px 9px; font-size: 0.82em; }
+.aa-shop-detail {
+  margin: 4px 0 2px;
+  padding: 8px 10px;
+  border-radius: 0 6px 6px 0;
+  border-left: 3px solid #c9aa71;
+  background: rgb(0 0 0 / 18%);
+}
+.aa-shop-cart {
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgb(201 170 113 / 14%), rgb(0 0 0 / 18%));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 28%);
+}
+.aa-shop-budget {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  background: rgb(0 0 0 / 16%);
+}
+.aa-shop-budget.is-ok { color: #a7f3d0; }
+.aa-shop-budget.is-short { color: #fecaca; background: rgb(239 68 68 / 14%); }
+
+.aa-merchant-banner {
+  border-radius: 8px;
+  border-color: rgb(201 170 113 / 42%);
+  background: linear-gradient(135deg, rgb(201 170 113 / 14%), rgb(0 0 0 / 14%));
+}
+.aa-merchant-chip {
+  border-radius: 8px;
+  border-color: rgb(159 146 117 / 32%);
+  background: rgb(0 0 0 / 14%);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.aa-merchant-chip:hover { border-color: rgb(201 170 113 / 55%); }
+.aa-merchant-chip.is-active {
+  border-color: #c9aa71;
+  background: linear-gradient(180deg, rgb(201 170 113 / 24%), rgb(201 170 113 / 10%));
+  box-shadow: 0 2px 8px rgb(0 0 0 / 28%);
+}
+.aa-merchant-summary {
+  border-radius: 0 6px 6px 0;
+  border-left: 3px solid #c9aa71;
+  background: rgb(0 0 0 / 14%);
+}
+.aa-merchant-actions > button {
+  border-radius: 6px;
+  border: 1px solid rgb(159 146 117 / 42%);
+  padding: 5px 10px;
+}
+
+.aa-preset-row > button {
+  border-radius: 999px;
+  border: 1px solid rgb(159 146 117 / 42%);
+  background: rgb(159 146 117 / 12%);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.aa-preset-row > button:hover {
+  border-color: #c9aa71;
+  background: rgb(201 170 113 / 22%);
+}
+.aa-update-row {
+  border: 1px solid rgb(159 146 117 / 20%);
+  background: rgb(0 0 0 / 10%);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+/* HUD Profesional: Modo compacto, badges de ataque/crítico, selector rápido de munición, filtro arsenal y BG3 */
+.aa-hud-atk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgb(201 170 113 / 22%);
+  border: 1px solid rgb(201 170 113 / 65%);
+  color: #f4e6c8;
+}
+.aa-hud-crit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgb(239 68 68 / 18%);
+  border: 1px solid rgb(248 113 113 / 55%);
+  color: #fecaca;
+}
+.aa-hud-ammo-select {
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgb(201 170 113 / 45%);
+  background: rgb(16 14 22 / 85%);
+  color: #e8e4d8;
+  font-size: 11px;
+  max-width: 190px;
+}
+.aa-hud.is-compact .aa-hud-props,
+.aa-hud.is-compact .aa-hud-states,
+.aa-hud.is-compact .aa-hud-firearm,
+.aa-hud.is-compact .aa-hud-upgrades {
+  display: none !important;
+}
+.aa-hud.is-compact .aa-hud-weapon {
+  padding: 3px 6px;
+  align-items: center;
+}
+.aa-hud.is-compact .aa-hud-img {
+  width: 28px;
+  height: 28px;
+}
+.aa-hud-arsenal-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+  align-items: center;
+}
+.aa-hud-arsenal-search {
+  flex: 1 1 120px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgb(159 146 117 / 42%);
+  background: rgb(0 0 0 / 28%);
+  color: #e8e4d8;
+  font-size: 11px;
+}
+.aa-bg3-status-strip {
+  max-height: 62px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.aa-bg3-slot {
+  transition: transform 110ms ease, border-color 110ms ease;
+}
+.aa-bg3-slot:hover {
+  transform: translateY(-1px);
+}
+.aa-bg3-slot-atk {
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgb(201 170 113 / 88%);
+  color: #15121d;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Pin de arma favorita */
+.aa-hud-rename-btn.is-pinned i { color: #fbbf24 !important; }
+/* Pulido de interacción, bloqueo, foco accesible y botón volver BG3 */
+.aa-hud.is-locked .aa-hud-head {
+  cursor: default;
+}
+.aa-hud-ammo-select:hover,
+.aa-hud-ammo-select:focus,
+.aa-hud-arsenal-search:focus {
+  border-color: #c9aa71;
+  outline: none;
+}
+.aa-hud-arsenal-search::placeholder {
+  color: rgb(232 228 216 / 52%);
+}
+.aa-hud-btn:focus-visible,
+.aa-hud-tool:focus-visible,
+.aa-hud-rename-btn:focus-visible,
+.aa-hud-ammo-select:focus-visible,
+.aa-hud-arsenal-search:focus-visible,
+.aa-bg3-back-btn:focus-visible {
+  outline: 1.5px solid #c9aa71;
+  outline-offset: 1px;
+}
+.aa-bg3-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgb(201 170 113 / 50%);
+  background: rgb(201 170 113 / 14%);
+  color: #f4e6c8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.aa-bg3-back-btn:hover {
+  border-color: #c9aa71;
+  background: rgb(201 170 113 / 28%);
+}
+.aa-manual-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 8px;
+  margin: 10px 0 16px;
+}
+.aa-manual-toc-item {
+  padding: 8px 10px;
+  border: 1px solid rgb(159 146 117 / 38%);
+  border-radius: 6px;
+  background: rgb(159 146 117 / 8%);
+  font-size: 0.9em;
+}
+.aa-manual-toc-item strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--dnd5e-color-gold, #c9aa71);
+}
+.aa-manual-toc-item ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.aa-manual-toc-item li {
+  margin-bottom: 2px;
+}
+.aa-manual-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(159 146 117 / 38%);
+  font-size: 0.9em;
+}
+.aa-manual-nav-center {
+  font-weight: 600;
+}
+.aa-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0 8px;
+  align-items: center;
+}
+.aa-filter-chip {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(159 146 117 / 38%);
+  background: rgb(0 0 0 / 18%);
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.aa-filter-chip.is-active,
+.aa-filter-chip:hover {
+  border-color: #c9aa71;
+  background: rgb(201 170 113 / 24%);
+}
+
+.aa-sell-check {
+  flex: 0 0 auto;
+  margin: 0 4px 0 0;
+  cursor: pointer;
+}
+.aa-merchant-stock-box {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px solid rgb(159 146 117 / 35%);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 16%);
+}
+.aa-merchant-stock-box > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+.aa-merchant-stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.aa-merchant-stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 4%);
+  font-size: 0.88em;
+}
+.aa-merchant-stock-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.aa-loot-add-search {
+  margin: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.aa-loot-search-hits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.aa-manual-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; padding: 8px 10px; border: 1px solid rgb(159 146 117 / 35%); border-radius: 7px; background: rgb(159 146 117 / 8%); }
+.aa-manual-jump-btn { padding: 3px 9px; font-size: 0.84em; border-radius: 999px; border: 1px solid rgb(159 146 117 / 50%); background: rgb(0 0 0 / 12%); color: inherit; cursor: pointer; transition: background 0.15s ease; }
+.aa-manual-jump-btn:hover { background: rgb(159 146 117 / 28%); }
+.aa-manual-search { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; padding: 4px 10px; border: 1px solid rgb(159 146 117 / 40%); border-radius: 6px; background: rgb(0 0 0 / 10%); }
+.aa-manual-search i { color: var(--dnd5e-color-gold, #9f9275); font-size: 0.9em; }
+.aa-manual-search input { flex: 1; border: none; background: transparent; color: inherit; font-size: 0.9em; outline: none; }
+.aa-manual-search-count { font-size: 0.8em; opacity: 0.75; font-variant-numeric: tabular-nums; }

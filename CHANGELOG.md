@@ -1,0 +1,951 @@
+## 1.57.0 — Integración completa de Alcohol & Drugs
+
+- **Alcohol & Drugs (`scripts/data/alcohol-drugs.mjs`, `scripts/data/gear.mjs`, `scripts/data/icons.mjs`, `scripts/build.mjs`)**:
+  - **84 nuevos consumibles en el compendio de Equipo y 1 tabla aleatoria (`tablas: 15`)**: 50 bebidas alcohólicas de taberna (cervezas, sidras, vinos, champanes y licores), 9 alcoholes mágicos (*Hanseath Rock Stout*, *Glitter Mead*, *Ambrosía*, *La sangre es victoria*, *Vino feérico*, *Futureen*, *Champán Hielo Ocho*, *Tormenta quieta*, *Vino de la eternidad*) y 25 drogas naturales y maravillosas (*Absenta*, *Ayahuasca*, *Luhix*, *Brandy terrano*, *Raíz de mandrágora*, *Tabaco*, etc.), con actividades de salvación/daño/curación, `ActiveEffect`s de beneficio/penalización y la tabla aleatoria `ad-tavern-drinks`.
+- **Motor de Intoxicación y Adicción (`scripts/engine/intoxication.mjs`, `scripts/main.mjs`)**:
+  - Seguimiento automático de niveles de intoxicación (0–10) con `ActiveEffect` acumulativo (pérdida de competencia en habilidades, `-5` pies de velocidad, desventajas en características/salvaciones, reducción de PG máximos y pérdida de competencia en ataques/conjuros), recuperación en descansos cortos y largos, soporte de ventaja/inmunidad por resistencia o inmunidad al veneno, registro de adicciones y tarjetas interactivas en chat.
+- **Tabernas, Alquimistas, Botín, Manual y Pruebas (`scripts/merchants.mjs`, `scripts/apps/merchant-app.mjs`, `scripts/apps/loot-app.mjs`, `scripts/manual.mjs`, `tests/alcohol-drugs.test.mjs`)**:
+  - Nueva especialidad de mercader *Taberna* (`tavern`, preset `tavernShop`) con bebidas alcohólicas, soporte de drogas en *Alquimistas*, filtro `AyD` / `A&D` en el Generador de Botín, capítulo completo de *Alcohol & Drugs* en el Manual y nueva suite unitaria dedicada `tests/alcohol-drugs.test.mjs` (9 suites en total).
+
+## 1.56.0 — Integración completa de Materials of the Realms, mejoras de La Forja y pulido general
+
+- **Materials of the Realms (`scripts/data/motr.mjs`, `scripts/data/properties.mjs`, `scripts/data/gear.mjs`, `scripts/build.mjs`)**:
+  - **52 materiales especiales** integrados en La Forja (metales, maderas, cueros/pieles y tejidos/cristales de los Reinos y Planos: *Abyssal Bloodiron*, *Adamantine*, *Aurorum*, *Baatorian Green Steel*, *Bluewood*, *Byeshk*, *Darkleaf*, *Dlarun*, *Duskwood*, *Fever Iron*, *Flametouched Iron*, *Gehennan Morghuth-Iron*, *Githsilver*, *Green Starmetal*, *Hizagkuur*, *Kheferu*, *Mithral*, *Mournlode*, *Pandemonic Silver*, *Serren*, *Shadowsilk*, *Solanian Truesteel*, *Sussur*, *Thinaun*, *Ysgardian Heartwire*, *Zardazik* y más), con sus costes por arma/armadura/escudo/munición y propiedades automáticas.
+  - **112 objetos nuevos en el compendio de Equipo y 2 tablas aleatorias (`tablas: 14`)**: 29 venenos (incluidos venenos inhalados en área de 5 pies y estados automáticos), 46 gemas y piedras preciosas (26 de ellas con actividades nativas y buffs como *Piedra azul*, *Piedra verde*, *Irtios*, *Boakhar*, *Euclasa* y *Variscita*), 16/16 objetos alquímicos (*Flashpellet*, *Stonefire*, *Espuma aislante*, *Agarre firme*, *Aguanegra*, *Fuego de embalsamar*, etc. con actividades, áreas y `ActiveEffect`s de duración real) y 21 lingotes/núcleos para forja, además de las tablas `motr-materials` y `motr-alchemy-poisons`.
+- **Automatización en La Forja y Motor de Combate (`scripts/materials.mjs`, `scripts/engine/attack.mjs`, `scripts/engine/damage.mjs`, `scripts/engine/ac.mjs`)**:
+  - Aplicados automáticamente escalados de peso, eliminación de desventaja en Sigilo, reducción de requisitos de Fuerza, destreza máxima `+1` (*Darkleaf*), canalizador arcano/mágico (`foc`/`mgc`), bonificadores `+1` a CA, resistencias y reducciones de daño (`ac5e` / `midi-qol.DR.all`) y actividades nativas (*Dlarun*, *Fever Iron*, *Mournlode*, *Zardazik*) con limpieza completa al retirar el material.
+  - Automatizados en combate bonificadores `+1`/`+3`/`-1` al ataque y daño, críticos en `19–20` (*Abyssal Bloodiron*, *Green Starmetal*, *Kheferu* vs elementales), `+1/dado` necrótico (*Baatorian Green Steel*), `+3d10` psíquico (*Githsilver*), conversión a veneno (*Gehennan Morghuth-Iron*), superación de resistencias de infernales/celestiales (*Byeshk*), ventaja vs etéreos/no muertos (*Serren*) CA `floor(prof/2)` (*Chitin*) en `syncGuard`, actividad *Recomponer piezas* (*Aurorum*), ventaja al nadar (*Soarwood*), protección anti-escudriñamiento (*Urdukar*), repetición de 1s en curación de conjuros (*Frystalline*) y avisos de durabilidad/críticos (*Densewood*, *Bronzewood*, *Pearlsteel*), logrando 52/52 materiales automatizados (`0` de solo nota).
+- **Botín, Mercaderes y Manual (`scripts/loot.mjs`, `scripts/merchants.mjs`, `scripts/manual.mjs`)**:
+  - Integrados los 52 materiales en `MATERIAL_RARITY`, `MATERIAL_PROP`, `SETTLEMENT_TIERS` y `imbueRandomMaterial`, con soporte temático.
+  - Nuevo capítulo dedicado a *Materials of the Realms* en el Manual (52 materiales, 21 lingotes/núcleos, 29 venenos con enrichers `dnd5e`, 46 gemas, 16 objetos alquímicos y Apéndice A de localizaciones), más actualización de índices y contadores (`14 tablas`).
+- **Mejoras de UX en La Forja, Mercaderes, Generador de Botín y Actualizador (`scripts/apps/forge-app.mjs`, `scripts/apps/merchant-app.mjs`, `scripts/apps/loot-app.mjs`, `scripts/apps/update-app.mjs`)**:
+  - **La Forja**: persistencia de última pestaña (`_lastTab`), filtro por rareza en tienda (`shopRarity`), venta múltiple por lotes, selección rápida (`selectAllSell`), reinicio de filtros, accesos rápidos de GM cuando no hay actor seleccionado, filtros de materiales por tipo/efecto (`mCat`, `mEff`) y casilla opcional para consumir lingote del inventario (`mUseIngot`).
+  - **Mercaderes**: nueva especialidad *Joyero / Gemólogo* (`jeweler`, preset `jewelerShop`) con las 46 gemas de MotR, soporte de alquimia MotR en `alchemist` y editor colapsable de stock diario (incrementar/decrementar, eliminar, buscador en catálogo, añadir objeto específico y vaciar stock).
+  - **Generador de Botín**: selector de escala de encuentro (`1`–`4`), afinidad temática (`LOOT_THEMES`), filtro por suplemento (`MotR`, `L&L`, `FiMR`, `Nybor`, `Otros`), buscador de catálogo para añadir entradas concretas y reinicio de filtros.
+  - **Actualizador y Pulido de Iconos (`scripts/data/icons.mjs`, `lang/es.json`, `lang/en.json`)**: desactivado el botón de actualizar sin selección, mapeados 78 iconos que faltaban (*azurite-ingot*, 20 bombas Ghesh, 57 kits) y los 112 nuevos objetos de *Materials of the Realms*, alcanzando `4.364` claves i18n con paridad 100% ES/EN, más la nueva suite unitaria dedicada `tests/motr.test.mjs` (8 suites en total).
+
+## 1.55.0 — Integración completa de Locked & Loaded (Armas de Fuego, Marcas, Mods y Aceites)
+
+- **Armas de fuego, equipo y Apéndice A (`scripts/data/locked-loaded.mjs`, `scripts/build.mjs`)**: Añadidas las 26 armas de fuego simples y marciales (*Heavy*, *Long*, *Scatter*, *Small*), munición (`ll-firearm-ammo`), equipo y herramientas (*Bandolier*, *Gun Oil*, *Gunsmith's Kit*, *Gunner's Pack*) y los 5 objetos mágicos del Apéndice A (*Duergar Gunner Hat*, *Efficient Bandolier*, *Holster of Holding*, *Pocket Dragon*, *Scabbard of Holding*).
+- **Fiabilidad, Recarga y Mantenimiento (`scripts/engine/guns.mjs`, `scripts/apps/hud.mjs`)**: Automatizado el contador numérico de `Reload (N)`, el dado de `Reliability` (baja al recargar, impone desventaja y fallo a larga distancia con 2 o menos, bloquea recarga en 1) y la actividad *Mantener arma* con *Aceite de mantenimiento*.
+- **11 Marcas de Fabricante (`scripts/upgrades.mjs`, `scripts/apps/forge-app.mjs`)**: Selector de Marca de Fabricante en La Forja para armas de fuego (*Awe & Sons*, *Big Brain Inc.*, *Bunker Breaker*, *Harrion Arms*, *Hummingbird*, *Hunter-Killer*, *The Progress Company*, *The Shooter's Stock*, *Vortex*, *Whisper* y *The Young Junker*).
+- **26 Mods en 5 ranuras y 21 Aceites de arma de fuego (`scripts/upgrades.mjs`, `scripts/engine/oils.mjs`, `scripts/engine/attack.mjs`, `scripts/engine/damage.mjs`)**: Mods exclusivos por ranura (*Barrel*, *Frame*, *Gear*, *Receiver*, *Sight*), aceites de 24 h con soporte doble vía *Depósito de aceite* (*Oil Tank*), nuevo capítulo en el Manual (`scripts/manual.mjs`) y suite `tests/locked-loaded.test.mjs`.
+## 1.54.1 — Renovación profesional del Manual del módulo
+
+- **Diseño y tipografía del Manual (`styles/armas.css`, `scripts/manual.mjs`)**: Añadidas cabeceras fijas (`sticky`) en tablas, resaltado al pasar el cursor, kicker editorial en la portada y reemplazo de iconos Pro por iconos FontAwesome 6 Free válidos en todas las páginas.
+- **Contenido actualizado (`scripts/manual.mjs`)**: Incorporados los 4 materiales de Arcanis (*Fervidita*, *Acero vítreo*, *Acero sarishano* y *Acero sarishano templado*) en la tabla de La Forja, contadores dinámicos para *Forged in Magic: Reforged*, resumen de automatizaciones v1.54 y tabla completa de las 25 *Runas de Arcanis*.
+## 1.54.0 — Automatización integral de objetos, fetiches, armaduras y munición de FiMR
+
+- **Armaduras y escudos FiMR (`scripts/build.mjs`, `scripts/data/fimr-weapons.mjs`)**: Añadido soporte nativo para velocidad de nado (`swim`) y actividades de armadura (`armorAct`), automatizando *Armadura de esquirlas de hielo* (resistencia al frío), *Escamas de Yarris* (velocidad de nado 30 pies), *Cazador de sombras* (resistencia necrótica y aura radiante `4d6` CD 16 Carisma) y *Escudo del Defensor* (`+2` CA).
+- **Munición de asedio FiMR (`scripts/data/fimr-weapons.mjs`)**: Añadidas actividades reales de área, salvación, condición y daño a las 10 municiones de asedio (incluyendo *Enredar* CD 13, *Telaraña* CD 14, *Nube apestosa* CD 15, *Bola de fuego* `8d6` CD 15, *Muro de fuego* `5d8` CD 16, *Nube aniquiladora* `5d8` CD 16 y *Nube incendiaria* `10d8` CD 17).
+- **Anillos y fetiches FiMR (`scripts/build.mjs`, `scripts/data/fimr-gear.mjs`)**: Añadido soporte genérico de efectos pasivos (`passiveEffects`) en `buildGear()` para *Anillo de lucidez menor/mayor* (inmunidad a `charmed`/`stunned`), fetiches animales (*caballo*, *hiena*, *mono*, *búho*, *pantera*, *rinoceronte*, *lobo*) y fetiches monstruosos (*lobo invernal* resistencia al frío; *basilisco*, *behir* `9d6` rayo y *remorhaz* `3d6` fuego con actividades).
+- **Motor de combate y tiradas (`scripts/engine/damage.mjs`, `scripts/engine/attack.mjs`)**: Añadido `+2d6` radiante automático de *Beso de Beltine* contra muertos vivientes, más recordatorios contextuales en críticos, salvaciones y habilidades para *La Hoja de Natüs*, *Rompetierras*, *Brazalete de cola*, *Atavío de los forestales* y *Armadura de esquirlas de hielo*.
+## 1.53.0 — Traducción y pulido integral de FiMR al 100% en español
+
+- **Cobertura 100% en español para FiMR (`lang/es.json`, `lang/en.json`)**: Traducidas al español y limpiadas las 327 descripciones restantes de *Forged in Magic: Reforged* (89 `ItemDesc` de armas, armaduras, escudos y munición + 238 `Gear` de equipo, pociones, fetiches, anillos, varas, bastones, varitas, artefactos y objetos maravillosos), eliminando cualquier resto de créditos, tablas o texto en inglés.
+- **Bala zumbadora (`scripts/data/fimr-weapons.mjs`)**: Añadido el daño adicional de `2d6` de trueno (`thunder`) en `fimr-humming-shot`.
+## 1.52.1 — Pulido de ítems FiMR (descripciones limpias y resistencia de Loriga del Sol Negro)
+
+- **Descripciones FiMR (`lang/es.json`, `lang/en.json`)**: Limpiadas más de 130 entradas de *Forged in Magic: Reforged* que conservaban placeholders (`Objeto raro.`, `Objeto común.`), restos de tablas de botín d100 o marcadores `=== PAGE`, incluidas las 10 municiones de asedio (con su conjuro exacto), armaduras, armas legendarias, objetos alquímicos y maravillosos.
+- **Armaduras con resistencia (`scripts/build.mjs`, `scripts/data/fimr-weapons.mjs`)**: Añadido soporte `entry.resist` en `buildArmor()` y resistencia nativa al daño de fuego (`fire`) en `fimr-lorica-black-sun`.
+## 1.52.0 — Sincronización automática de Marcas de Arma y Botín FiMR completo
+
+- **Marcas de Arma (`scripts/brands.mjs`, `scripts/engine/damage.mjs`)**:
+  - Añadida sincronización automática `syncAllBrandEffects()` en `Hooks.once("ready")` para hornear las `damage.parts` de armas con Marcas de Arma que ya estuvieran en fichas de personaje antes de `v1.51.1` y actualizar sus `ActiveEffect` según el nivel actual.
+  - Blindado `onBuildDamage` frente a la reconstrucción de `config.parts` en `Midi-QOL` mediante `_aaBrandTokens`, asegurando que `magicalPlus1` nunca se pierda.
+- **Generador de Botín (`scripts/loot.mjs`)**:
+  - Integrados los objetos maravillosos y consumibles de *Forged in Magic: Reforged* en `equipmentPool("wondrous")` y `consumablesPool()`.
+  - Añadidos los 4 materiales FiMR (`fervidite`, `glassSteel`, `sarishanSteel`, `temperedSarishan`) a `MATERIAL_RARITY` y `MATERIAL_PROP` (con sus ajustes de peso/sigilo/canalizador).
+  - `imbueWeaponWithBrands()` ahora hornea directamente las `damage.parts` de las marcas en las actividades del arma generada.
+- **Pruebas (`tests/fimr.test.mjs`)**: Añadidas pruebas para pools FiMR en `loot.mjs` y recuperación de `magicalPlus1` en `onBuildDamage`.
+## 1.51.2 — Corrección de esquema en Munición de asedio (dnd5e 6.1.1)
+
+- **Munición de asedio (`scripts/data/fimr-weapons.mjs`, `scripts/build.mjs`)**: Añadido `quantity: 1` a las 10 entradas de munición de asedio (y sus 10 variantes de virote) y blindado `buildAmmo()` / `unitPrice()` para garantizar `system.weight.value`, `system.price.value` y `system.quantity` numéricos finitos en Foundry v14 / `dnd5e 6.1.1`, eliminando los 20 `DataModelValidationError` al sincronizar `armas-ampliadas.municion`.
+- **Enrichers del Manual (`scripts/manual.mjs`)**: Corregidos `[[/check acr/ath]]` y `&Reference[slt]`.
+- **Pruebas (`tests/fimr.test.mjs`)**: Añadida verificación automática de esquema numérico de peso, precio y cantidad para los 1.901 objetos de `CATALOG` y `GEAR`.
+## 1.51.1 — Marcas de Arma en Midi-QOL y corrección de icono 404
+- **Marcas de Arma (`scripts/brands.mjs`, `scripts/engine/damage.mjs`)**:
+  - Horneado automático de dados extra de Marcas activas (*Golpe elemental*, *Dardo de fuerza*, *Herida mental*, *Golpe drenante*, *Potencia de daño*) en las actividades de ataque según el nivel del portador (al equipar/recibir botín o subir de nivel), compatible con **Midi-QOL**, **AC5e** y `dnd5e 6.1.1`.
+  - Respaldo en `onBuildDamage` para que `+1` (*Mágica +1*), *Pavorosa* y *Golpe etéreo* se apliquen siempre en Midi-QOL sin duplicarse.
+- **Iconos (`scripts/build.mjs`, `scripts/data/ghesh.mjs`, `scripts/data/enchanted-ammo.mjs`, `scripts/migrate.mjs`)**:
+  - Sustituido el icono inexistente `fog-envelope-smoke-blue.webp` (404) por `wind-weather-snow-gusts.webp` con migración automática.
+
+## 1.51.0 — Forged in Magic: REFORGED (Arcanis 5E)
+- **Nuevo suplemento integrado (`fimr-properties.mjs`, `fimr-weapons.mjs`, `fimr-gear.mjs`, `fimr-spells.mjs`)**:
+  - **6 cualidades nuevas de arma**: *Emboscada* (`aaAmbush`), *Empuñadura de cesta* (`aaBasketHilt`, golpe desarmado `1d4 + FUE`), *Uso cuerpo a cuerpo* (`aaMeleeUse`), *Penetrante* (`aaPenetrating`, ventaja vs armadura a ≤ 15 pies), *Daño versátil* (`aaVersatileDamage`, modo alternativo de daño) y *Vestida* (`aaWorn`).
+  - **4 materiales especiales de Arcanis** (en La Forja, lingotes y mercaderes): *Fervidita* (arma adamantina + plata; armadura sin desventaja de Sigilo ni requisito de FUE), *Acero vítreo* (mitad de peso, foco arcano +1 Concentración), *Acero de Sarish* (arma mágica vs infernales; armadura −1 daño de infernales; escudo suma su CA a salvaciones vs infernales) y *Acero de Sarish templado* (+1d6 radiante vs infernales, +1d10 con Castigo).
+  - **Catálogo completo**: 12 armas base, 3 armaduras base (incluyendo *Armadura de escamas ss'ressen* con +1 CA si tienes Armadura natural), 14 municiones (con 10 tipos de asedio), 21 armaduras y 7 escudos mágicos, 73 armas mágicas, 12 artefactos, 29 fetiches, 30 anillos, 24 varas/bastones/varitas, ~130 objetos maravillosos, 10 objetos alquímicos, 28 elixires/aceites/pociones, 21 conjuros y 25 Runas de Arcanis.
+  - **Tablas aleatorias y Manual**: Añadidas *Runas de Arcanis* (`fimr-runes`) y *Tesoros de Arcanis* (`fimr-treasures`), además de sección dedicada en el Manual y suite de pruebas `tests/fimr.test.mjs`.
+
+## 1.50.3 — Acabado visual profesional en HUD y barra BG3
+- **HUD y Barra BG3 (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Mostrado el dado de daño (incluido el dado de *Impulso* o *Versátil*) en la esquina superior derecha de las casillas BG3 cuerpo a cuerpo.
+  - Diferenciación cromática de **Acción adicional** (verde esmeralda) y **Reacción** (violeta) en botones e insignias del HUD y la barra BG3.
+  - Resaltado lateral sutil en armas con mejoras temporales activas (`is-buffed`) y relleno de 42 casillas (14×3) en la rejilla BG3.
+
+## 1.50.2 — Anchura completa, columna lateral 2×N y espaciado en barra BG3
+- **Barra BG3 (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Guardada la anchura original de `.bg3-hud-region-center` (`aaOrigWidth`) antes de ocultar la rejilla de BG3, evitando que el panel se encoja.
+  - Convertido `.aa-bg3-rail` en una cuadrícula ordenada de 2 columnas (`28×28 px`) para eliminar solapamientos sobre las primeras casillas de armas.
+  - Eliminado el recorte inferior de la 3.ª fila y ajustado el tamaño de icono en `.bg3-restturn-container` cuando hay 3 botones (*Short Rest*, *Long Rest* y *Armas/BG3*).
+
+## 1.50.1 — Rejilla 3×N estilo BG3, tooltips y corrección de armas a dos manos
+- **Estilo BG3 real (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Rejilla de 3 filas (`grid-template-rows: repeat(3, var(--bg3-hotbar-cell-size))`) con casillas vacías empotradas (`.aa-bg3-slot-empty`), separadores de altura completa (`.aa-bg3-sep`) y variables exactas de `bg3-hud-core`.
+- **Correcciones (`apps/hud.mjs`, `engine/damage.mjs`)**:
+  - Corregido el tooltip de casillas BG3 para usar `propLabel(p.key)` en propiedades del sistema (`hvy`, `mgc`, `two`, `ver`) en lugar de `AA.Prop.*`.
+  - Filtrados `oneHanded` y `offhand` en armas con propiedad `two` (como el Mazo / Maul), y bloqueado el escalado versátil `1d12 → 1d20` cuando el arma es `two`.
+
+## 1.50.0 — Botón nativo en .bg3-restturn-container e intercambio de rejilla central
+- **Integración nativa con `bg3-hud-core` (`apps/hud.mjs`, `styles/armas.css`)**:
+  - El botón **Armas / BG3** se inyecta directamente dentro de `.bg3-restturn-container` (junto a *Short Rest* y *Long Rest*, usando `rest-turn-button` y sus variables CSS), evitando cualquier colisión con el chat de Foundry.
+  - Al activarlo, intercambia únicamente `.bg3-hud-region-center` por la rejilla estilo BG3 de **Armas Ampliadas** (usando `--bg3-hotbar-cell-size` y variables de color de `bg3-hud-core`), conservando el retrato, sets de armas y botones de descanso reales de BG3.
+
+## 1.49.1 — Pulido de munición rápida y selectores del HUD
+- **HUD y Barra BG3 (`apps/hud.mjs`, `tests/forge-hud.test.mjs`)**:
+  - `attackWith` reenvía ahora la munición seleccionada (`last.<activityId>.ammunition`) directamente a `act.use(...)` para garantizar su uso también en tiradas rápidas (Shift+clic).
+  - `pickWeaponAmmo` y `pickAndUseOil` usan botones directos hasta 4 opciones y un selector desplegable limpio cuando hay más de 4.
+  - Reinicio automático de `bg3DeckOpen` al cambiar de modo o desactivar `bg3-hud-core`.
+
+## 1.49.0 — Selector de munición, aceites y Manual desde el HUD / barra BG3
+- **Panel de armas y barra BG3 (`apps/hud.mjs`, `styles/armas.css`, `lang/*.json`, `tests/forge-hud.test.mjs`)**:
+  - **Selector rápido de munición (`pickAmmo`)**: las armas a distancia muestran su munición activa y permiten cambiar entre las municiones compatibles del inventario con un clic (`dnd5e.last.<activityId>.ammunition`).
+  - **Aplicar aceites (`useOil`)**: botón rápido en la barra BG3 y en el HUD cuando llevas aceites de arma en el inventario.
+  - **Acceso directo al Manual (`manual`)**: botón para abrir el Manual directamente desde la barra BG3 o la cabecera del HUD.
+
+## 1.48.0 — Separadores visuales estilo BG3 y documentación actualizada
+- **Barra BG3 (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Añadidos separadores verticales de puntos (`aa-bg3-sep`, al estilo de los divisores de *Baldur's Gate 3*) entre los grupos de casillas de cada arma o equipo.
+- **Documentación (`README.md`)**:
+  - Actualizado el resumen de compendios (502 armas, 103 armaduras/escudos, 375 municiones, 221 objetos, 173 materiales/runas, 10 tablas), La Forja, Mercaderes/Botín, Manual con enrichers de `dnd5e` y barra clonada de BG3.
+
+## 1.47.2 — Pulido fino de la barra BG3 y auditoría general
+- **Barra BG3 (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Bloqueado el arrastre accidental y doble clic sobre `.aa-bg3-deck` para que la barra de reemplazo nunca se descuadre de su posición.
+  - Añadido `box-sizing: border-box`, altura mínima de `96 px`, transiciones suaves y resaltado en rojo de insignias en casillas con alertas (`is-bad`).
+
+## 1.47.1 — Barra clonada con estilo Baldur's Gate 3
+- **Estética nativa BG3 (`apps/hud.mjs`, `styles/armas.css`, `tests/forge-hud.test.mjs`)**:
+  - Botón lateral con estética BG3 junto a la barra de descanso; al pulsarlo, reemplaza la barra de BG3 por una réplica visual en su mismo lugar con retrato circular con CA, cuadrícula de casillas cuadradas (`aa-bg3-slot`) para ataques, modos, acciones y utilidades (clic derecho para abrir la ficha del objeto) y botones apilados de **La Forja** y **BG3** para volver.
+
+## 1.47.0 — Barra integrada intercambiable con BG3 Inspired HUD
+- **Integración nativa con BG3 Inspired HUD (`apps/hud.mjs`, `styles/armas.css`, `lang/*.json`, `scripts/manual.mjs`)**:
+  - En modo **Automático** (`hudMode: "auto"`), cuando `bg3-hud-core` está activo, el panel flotante desaparece y se reemplaza por una pestaña acoplada al borde de la barra de BG3 (`Armas (N)` + botón de La Forja).
+  - Al pulsarla, la barra de BG3 se intercambia **en su mismo sitio y anchura** por una cuadrícula estilo Baldur's Gate 3 con todas las armas, modos de ataque, acciones de Nybor/runas/armadura, estados y accesos rápidos, pudiendo volver a la barra normal con `← BG3` o `Esc`.
+
+## 1.46.1 — Expansión hacia arriba y pulido visual del HUD
+- **Panel de armas (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Cambiado el anclaje al arrastrar y posicionar (`hudPos`) de `top` a `bottom`, con límite dinámico de `maxHeight` respecto al borde superior, para que al pulsar la flecha de desplegar se extienda **hacia arriba** sin invadir la barra de macros.
+  - Añadida barra de desplazamiento dorada fina en `.aa-hud-weapons` y cabecera fija en `.aa-hud.aa-bg3-compact`.
+- **Propiedades (`data/properties.mjs`)**:
+  - Diferenciado el icono de *Sutil* (`fa-wind`) del de *Ligera* (`fa-feather-pointed`) para evitar iconos duplicados en dagas y armas sutiles/ligeras.
+
+## 1.46.0 — Manual organizado por categorías y Enrichers de dnd5e
+- **Armas en 4 páginas (`scripts/manual.mjs`, `packs/manual`)**:
+  - Dividida la página única de *Armas* en **Armas: Simples**, **Armas: Marciales**, **Armas: Avanzadas** (con nota de competencia y dote *Artillero*) y **Armas: Exóticas y Especiales** (incluyendo *Armas especiales* e *Improvisadas*), con contadores de cuerpo a cuerpo y a distancia.
+- **Enrichers interactivos de `dnd5e` (`scripts/manual.mjs`)**:
+  - Integrados `&Reference[...]` (estados, tipos de daño, habilidades y coberturas), `[[/damage ...]]`, `[[/heal ...]]`, `[[/save ...]]`, `[[/check ...]]` y `[[/tool ...]]` en las tablas de armas, pinchos de armaduras, mejoras, sendas marciales, encantamientos, munición, aceites y suplementos para ofrecer tooltips y tiradas clicables desde el diario.
+
+## 1.45.1 — Limpieza de aceites, Foundry v14 y Manual
+- **Aceites (`engine/oils.mjs`)**: Al caducar un aceite en descanso, limpia `mgc` si fue añadido temporalmente por el aceite y no hay otros encantamientos/runas/marcas.
+- **API (`main.mjs`)**: `ArmasAmpliadas.openUpdate()` usa `render({ force: true })` (Foundry v14).
+- **Manual (`manual.mjs`)**: Unificadas las páginas *Galore* y *Asinine* con `CALLOUT` y `CARD`.
+
+## 1.45.0 — Rediseño y actualización completa del Manual
+- **Diseño visual (`styles/armas.css`, `scripts/manual.mjs`)**:
+  - Añadidos `.aa-manual-table-wrap` y `.aa-manual-badge` (insignias diferenciadas para `auto`, `mode`, `activity`, `effect`, `info`).
+  - Unificadas las páginas de **Propiedades**, **Modos de ataque**, **Armas**, **Armaduras**, **Munición**, **Expanded Armoury**, **Armorer's Handbook**, **Oriental**, **Archer's Armory**, **Ghesh**, **Munición encantada**, **Goblin/Artillery** y **Conjuros** con `CALLOUT`, `GRID`/`CARD` y resúmenes de cifras.
+- **Contenido al día (`packs/manual`)**:
+  - Documentados los buscadores y filtros «Solo lo que puedo pagar», la reversión individual de mejoras y materiales, las armaduras/escudos con cargas y aceites en el HUD, las nuevas automatizaciones de Nybor y Propiedades, y los *Objetos maravillosos* en Botín y Tienda.
+
+## 1.44.3 — Pulido de filtro en Encantamientos arcanos
+- **La Forja (`apps/forge-app.mjs`)**: `aAffordable` descarta correctamente grados arcanos cuyo siguiente escalón supera `maxArcIdx` del mercader.
+
+## 1.44.2 — Buscadores y filtros en Arcanos, Materiales y Marcas
+- **La Forja (`apps/forge-app.mjs`, `lang/*.json`)**: Añadidos buscadores por texto (`aSearch`, `mSearch`, `bSearch`) y filtro «Solo lo que puedo pagar» (`aAffordable`, `mAffordable`) en las pestañas **Encantamientos arcanos**, **Materiales** y **Marcas**, conservando foco y cursor al escribir.
+
+## 1.44.1 — Pulido de Tienda y ampliación de cobertura de pruebas
+- **Tienda (`apps/forge-app.mjs`)**: Corregido el fallback de descripción en inglés para objetos `gear` usando `Gear.<id>`.
+- **Pruebas (`tests/systems-extra.test.mjs`)**: Añadida suite permanente para `ac.mjs` (`guardBonus`, `steelBonus`, `platedBonus`, `weaponShieldBonus`, `isBalancedActive`, `syncGuard`), `runestones.mjs`, `arcane.mjs` y `brands.mjs`.
+
+## 1.44.0 — Suite de pruebas de regresión automatizada (Punto 5)
+- **Pruebas integradas (`package.json`, `tests/`)**:
+  - Añadido `tests/run-all.mjs` (`npm test`) con 4 suites permanentes: `static.test.mjs` (paridad ES/EN, claves `loc()`, versión y regresiones de UI), `nybor-properties.test.mjs`, `forge-hud.test.mjs` y `loot-merchants.test.mjs`.
+
+## 1.43.1 — Pulido de valor en botín y sincronización de carrito
+- **Botín (`loot.mjs`)**: `buildLootEntry` convierte correctamente `price.denomination` (`pp`/`gp`/`ep`/`sp`/`cp`) a `priceGp`.
+- **Tienda (`apps/forge-app.mjs`)**: `submitBuyRow` ajusta o retira del carrito el artículo comprado directamente cuando queda menos stock.
+
+## 1.43.0 — Pulido de Botín y Mercaderes (Punto 4)
+- **Botín y objetos maravillosos (`loot.mjs`, `apps/loot-app.mjs`)**:
+  - `equipmentPool` devuelve `{ source, entry }` para construir correctamente tanto equipo del catálogo (`catalog`) como objetos maravillosos de Nybor (`gear`), y `generateLoot` acepta `equipmentScope: "wondrous"`.
+  - `buildLootEntry` y `rerollLootEntry` asignan y respetan la categoría `"wondrous"` al relanzar objetos maravillosos.
+  - `splitCoinsToParty` evita vaciar las monedas si el monto repartido por personaje sería `0`, mostrando `Loot.SplitCoinsTooSmall`.
+- **Mercaderes y Tienda (`merchants.mjs`, `apps/forge-app.mjs`, `apps/merchant-app.mjs`)**:
+  - `buyShopItem` y `buyCartItems` validan existencias antes de cobrar, ejecutan `payGold` antes de `consumeMerchantStock` y reembolsan con `addGold` si el consumo de stock falla.
+  - Añadida la categoría `wondrous` (*Objetos maravillosos*) en el desplegable de la pestaña Tienda de `ForgeApp`.
+  - Preservado el foco seguro en `priceMult` y `sellMult` en `MerchantCreatorApp` sin llamar `setSelectionRange` sobre inputs numéricos.
+
+## 1.42.1 — Pulido de reversión de mejoras, filtros y HUD
+- **Reversión exacta (`upgrades.mjs`)**: `removeUpgrade` restaura con precisión `denBefore`/`vdenBefore`, capacidad de cargador (`aaMagCapacity`) y plantilla de dispersión (`aaTightChoke`/`aaWideChoke`).
+- **La Forja y HUD (`apps/forge-app.mjs`, `apps/hud.mjs`)**: `uAffordable` multiplica el coste por unidad en munición; todas las hojas se abren con `render({ force: true })`; y el HUD muestra la CA de armaduras/escudos equipados usando `Hud.ACShort`.
+
+## 1.42.0 — Calidad de vida en La Forja y el HUD (Punto 3)
+- **Buscadores y filtros en La Forja (`apps/forge-app.mjs`)**:
+  - Añadidos buscadores por texto y filtro «Solo lo que puedo pagar» en las pestañas de **Mejoras**, **Nybor** y **Piedras rúnicas**, conservando el foco y el cursor al escribir.
+- **Revertir mejoras y materiales individuales (`upgrades.mjs`, `materials.mjs`, `apps/forge-app.mjs`)**:
+  - Implementadas `removeUpgrade` y `removeMaterial` con historial de cambios (`upgradeHistory` / `materialOrig`) para retirar mejoras físicas o materiales/obra maestra concretos limpiando propiedades, precio, CA, alcance, peso, actividades y Active Effects.
+- **Vista previa sin abrir navegador (`apps/forge-app.mjs`, `apps/loot-app.mjs`, `styles/armas.css`)**:
+  - Sustituidos los `<a href="#">` de inspección rápida en Tienda y Botín por `<button type="button" class="aa-link-btn">`, evitando que la app de escritorio de Foundry abra el navegador del sistema al hacer clic.
+- **HUD del token (`apps/hud.mjs`)**:
+  - Añadido soporte para armaduras y escudos equipados con actividades de Nybor (`aaNyb*`), piedras rúnicas (`aaRuneAct0000000`) o aceites activos.
+  - Los botones de acción ahora muestran cargas restantes `(restantes/máx)` y atenúan acciones agotadas; las armas a distancia también muestran el aceite activo en munición compatible.
+
+## 1.41.2 — Correcciones de estabilidad, armadura equilibrada y tarjetas Nybor
+- **Corrección crítica (`engine/damage.mjs`)**:
+  - Definido el helper `isMelee(item)` en `damage.mjs` para evitar `ReferenceError` al usar encantamientos Nybor `berserker` o `barbarian`.
+- **Armadura equilibrada y mejoras desarmadas (`engine/attack.mjs`, `engine/damage.mjs`)**:
+  - `aaBalanced`, `aaFingerblades` y `aaSparkBracers` ahora se detectan en la armadura equipada del atacante aunque ataque con un arma o ataque desarmado estándar.
+  - Eliminada la nota duplicada de `aaCurvedLimbs` en `onBuildAttack` y restringido `aaCovert` a `actor?.isOwner`.
+- **Nybor, habilidades y tarjetas (`engine/attack.mjs`, `engine/cards.mjs`, `lang/*.json`)**:
+  - `originNameOf()` resuelve `origin` por `fromUuidSync` cuando `dnd5e 6.x` / Midi-QOL pasa un UUID como cadena en `dragonscale`.
+  - `onBuildSkill` aplica ventaja nativa en Supervivencia para `ranger` (`Engine.NyborRangerSkill`) y aviso en Sigilo para `shadowtop` (`Engine.NyborShadowtop`).
+  - Los botones `aa-berserk-save` y `aa-troll-regen` usan `asGM("closeNyborCard", ...)` para que los jugadores puedan cerrar tarjetas creadas por el DJ sin errores de permisos.
+
+## 1.41.1 — Pulido para dnd5e 6.1.1, Midi-QOL y AC5e
+- **Tarjetas de salvaciones y habilidades (`engine/attack.mjs`)**:
+  - Migradas las notas (`aaNotes`) a `dnd5e.postBuildSavingThrowRollConfig` y `dnd5e.postBuildSkillRollConfig` para garantizar que se muestren en `roll.options.aaNotes` en las tarjetas de chat.
+- **AC5e y Midi-QOL (`nybor.mjs`, `engine/damage.mjs`)**:
+  - `dragonscale` añade Active Effect de `flags.ac5e.advantage.save.all` condicional frente a dragones, alientos y presencia pavorosa.
+  - `monk` reemplaza `[bludgeoning]` por `[force]` en las fórmulas de `base.parts` para compatibilidad con Midi-QOL.
+
+## 1.41.0 — Automatización de propiedades informativas (Punto 2)
+- **Actividades y propiedades nativas (`upgrades.mjs`, `materials.mjs`, `engine/ac.mjs`)**:
+  - `aaQuickRelease`: genera actividad en armadura para desequiparla al instante con una acción.
+  - `aaDecorated` y `aaDeepCrystal`: añaden automáticamente la propiedad nativa `foc` (canalizador) en `dnd5e`.
+- **Combate, habilidades y salvaciones (`engine/attack.mjs`, `engine/damage.mjs`)**:
+  - `aaBalanced`: permite usar Destreza automáticamente en ataque y daño cuando `|FUE - DES| <= 4` y `DES > FUE`.
+  - `aaCurvedLimbs`: recordatorio automático de reducción de cobertura (+1/+3 CA) al atacar.
+  - `aaCovert`: aviso en chat al fallar mientras se está oculto/invisible de que no delata posición.
+  - `aaClimbingHarness` (Atletismo), `aaPocketed` (Juego de manos), `aaBreathable` y `aaInsulated` (salvaciones de CON).
+- **Manual (`data/properties.mjs`)**: actualizado el campo `how` de 24 propiedades para reflejar su automatización real en el módulo (solo 7 quedan como puramente informativas).
+
+## 1.40.1 — Pulido de Nybor y compatibilidad con Midi-QOL / AC5e
+- **Correcciones en `engine/damage.mjs`**:
+  - `onPreDamage` ya no sale temprano cuando el actor lleva un encantamiento de clase de Nybor equipado en otro objeto (anillo, guantes, armadura) y ataca con un arma estándar o ataque desarmado oficial.
+  - `monk` fija tanto `options.type = "force"` como `options.types = ["force"]` para compatibilidad total con `dnd5e` y `Midi-QOL`.
+  - Limpieza automática de `trollBurned` al finalizar/eliminar un combate (`deleteCombat`).
+- **Mejoras interactivas (`engine/attack.mjs`, `engine/cards.mjs`)**:
+  - `dragonscale` otorga ventaja real en `preRollSavingThrowV2` cuando el origen corresponde a un dragón, aliento o presencia pavorosa.
+  - Tarjetas interactivas en chat con botones para **Tirar Sabiduría CD 15** (`cursedBerserk`) y **Aplicar +5 PG temporales** (`troll`).
+
+## 1.40.0 — Automatización de encantamientos, maldiciones y sentiencia de Nybor
+- **Actividades y Active Effects en `nybor.mjs`**:
+  - `shadowtop` (ventaja en Sigilo en penumbra/oscuridad), `ranger` (ventaja en Supervivencia), `cursedVulnerability` (vulnerabilidad a contundente), `cursedSluggish` (desventaja en iniciativa y salvaciones de DES).
+  - Actividades en ficha para `bashing` (golpe con escudo 1d6 contundente), `protective` (reacción protectora), `ofVengeance` (reacción 1d6 psíquico, SAB CD 13), `troll` (5 PG temporales) y los 4 encantamientos de sentiencia (`sentient*`).
+- **Motor de ataque, salvaciones e iniciativa (`engine/attack.mjs`)**:
+  - Avisos de `loyal` y detección de `cursedMagnet` a ≤10 pies ante ataques a distancia.
+  - Hooks `preRollSavingThrowV2` / `preRollInitiative` para `cursedSluggish`, `darksteel` y `dragonscale`.
+- **Motor de daño y combate (`engine/damage.mjs`)**:
+  - `barbarian` (+2 daño cuerpo a cuerpo en Furia), `ranger` (+1d4 vs presa marcada), `monk` (ataques desarmados mágicos de fuerza) y `rogue` (aviso PG temporales en Ataque Furtivo).
+  - Seguimiento de daño ácido/fuego para `troll` con aviso al inicio del turno (`updateCombat`), y alerta de salvación SAB CD 15 para `cursedBerserk` al recibir daño.
+
+## 1.39.0 — Pulido de descripciones de materiales/botín y rediseño del Manual
+- **Materiales, kits y polvo de gemas (`lang/es.json`, `lang/en.json`, `build.mjs`)**:
+  - Añadida la descripción faltante de `nyb-gemdust-common` (*Polvo de gemas común*) en español e inglés.
+  - Corregida la atribución de fuente (`Build.SourceNybor`, `Build.SourceGhesh`, `Build.SourceMartialUpgrades`) para los objetos `loot` en `buildGear()`.
+  - Enriquecidas las descripciones de los 12 kits de *The Complete Armorer's Handbook*, los 3 kits de *Sendas marciales*, los 3 grados de *Polvo de gemas* (indicando su descuento de 10 / 100 / 1.000 po en La Forja → Nybor) y las piedras rúnicas con su regla mecánica exacta.
+- **Manual del módulo (`manual.mjs`, `styles/armas.css`)**:
+  - Rediseño visual con estilos `.aa-manual` (cabecera hero con conteos dinámicos, tarjetas para Jugadores y DJ, bloques callout por sistema, iconos y tablas estilizadas).
+  - Actualizada la documentación de La Forja (9 pestañas, consumo automático de materiales `×N`), *Nybor's Tome of Enchantments*, *Weapon Brands*, *Panel de armas* y *API / herramientas de DJ*.
+
+## 1.38.1 — Corrección crítica al abrir La Forja desde el HUD
+- **Tienda y Venta (`merchants.mjs`)**:
+  - Eliminado un bloque duplicado accidental dentro de `sellableItems()` que hacía referencia a `category` (no definida en esa función) y lanzaba `Failed to render Application "armas-ampliadas-forge": category is not defined` al abrir La Forja desde el HUD.
+
+## 1.38.0 — Auditoría de materiales, polvo de gemas y nuevos encantamientos de Nybor
+- **Materiales y botín (`data/oriental.mjs`, `data/ghesh.mjs`, `loot.mjs`)**:
+  - Corregido `tamahagane-ingot` (`forMaterial: "tamahagane"`) para que `findMaterialIngot` lo detecte y consuma en La Forja.
+  - Normalizado el nombre español de `azurite-ingot` (*Piedra marina de Azurita*).
+  - `imbueRandomMaterial` en `loot.mjs` ahora aplica también las propiedades físicas de *Mithral* (mitad de peso, sin desventaja en Sigilo ni requisito de Fuerza).
+- **Polvo de gemas en La Forja (`nybor.mjs`, `data/nybor.mjs`, `build.mjs`)**:
+  - Añadido `nyb-gemdust-common` (10 po) junto a Infrecuente (100 po) y Raro (1.000 po), incluidos en las tablas de arcanista.
+  - Al forjar encantamientos de Nybor, si el actor lleva polvo de gemas del rango adecuado, `nyborPlan` muestra el ahorro y `applyNybor` lo consume descontando su valor en oro.
+- **6 nuevos encantamientos de Nybor (`data/nybor.mjs`, `nybor.mjs`, `engine/attack.mjs`, `engine/damage.mjs`)**:
+  - *De desplazador* (`displacer`, armadura): impone desventaja automática en ataques contra el portador.
+  - *Glamurosa* (`glamoured`, armadura): acción adicional ilusoria y +1 a la CA en versión Mayor.
+  - *De sombra arbórea* (`shadowtop`, armadura), *Contundente* (`bashing`, escudo) y *Saludable* (`healthy`, armadura, inmunidad a enfermedades).
+  - *Vampírica* (`vampiric`, arma): añade automáticamente `+1d4` o `+1d8` de daño necrótico con nota de robo de vida.
+
+## 1.37.1 — Correcciones de combate y limpieza de flags (Nybor)
+- **Motor de daño (`engine/damage.mjs`)**:
+  - *De adamantina* (Nybor) y *Construct's Armor* ahora anulan mecánicamente `isCritical = false` además de mostrar la nota, y *De adamantina (Mayor)* reduce en `2` el daño de arma físico recibido en `onCalculateDamage`.
+  - *Sañuda* (`vicious`) añade automáticamente `+1d6` (o `+2d6` en Mayor) a la tirada de daño cuando el impacto es crítico.
+- **Limpieza de flags (`nybor.mjs`)**:
+  - Al retirar el último encantamiento de Nybor, se eliminan limpiamente `nybor`, `nyborBaseName` y `nyborOrig` mediante `-=`.
+
+## 1.37.0 — Pulido general: Manual de Nybor, HUD y Creador de Loot
+- **Manual de la Forja (`manual.mjs`)**:
+  - Añadida la página completa **Encantamientos y Objetos de Nybor** con el resumen de los 99 objetos únicos, tabla de costes/días del Capítulo 1 y automatizaciones de combate.
+- **HUD de armas (`apps/hud.mjs`)**:
+  - Muestra ahora insignias con tooltip detallado para armas con encantamientos de **Nybor** (`Hud.Nybor`) y **Arcanos** (`Hud.Arcane`).
+- **Creador de Loot (`apps/loot-app.mjs`)**:
+  - Añadida la opción **Objetos maravillosos** (`wondrous`) al selector de alcance de equipo para generar tesoros centrados en anillos, amuletos, varas, botas y artefactos maravillosos de Nybor.
+
+## 1.36.1 — Pulido de Nybor, Tienda e Inspección
+- **Tienda (`merchants.mjs`, `apps/forge-app.mjs`)**:
+  - Nueva categoría **Objetos maravillosos** (`wondrous`) en arcanistas y tiendas generales; los arcanistas ahora también venden armas y armaduras mágicas.
+  - `inspectShopEntry` muestra sintonización requerida, cargas diarias y bonificador mágico de armadura/escudo.
+- **Encantamientos de Nybor (`nybor.mjs`)**:
+  - `syncNyborUpdate` guarda los valores originales del objeto (`nyborOrig`) para aplicar correctamente reducciones de peso (*Etéreo* 1/10, *Mithral* 1/2) y restaurar peso, fuerza, alcance, desventaja en Sigilo y umbral crítico al retirar encantamientos.
+- **Generador de Loot (`loot.mjs`)**:
+  - `equipmentPool` incluye objetos maravillosos de Nybor cuando el botín es de rareza compatible.
+
+## 1.36.0 — Nybor Parte 2: Objetos Maravillosos, Clase, Sentiencia y Polvo de Gemas
+- **33 Objetos Maravillosos del Capítulo 4 (`data/nybor.mjs`, `data/gear.mjs`, `build.mjs`)**:
+  - Añadidos al compendio `equipo` (con sus ActiveEffects pasivos en *Archfey's Amulet*, *Fleet-Foot Boots* y *Master's Staff*, cargas diarias y traducciones ES/EN).
+- **Polvo de Gemas (`data/nybor.mjs`, `data/gear.mjs`)**:
+  - Añadidos **Polvo de gemas fino (Infrecuente, 100 po)** y **Polvo de gemas arcano (Raro, 1.000 po)** al compendio `materiales`, tiendas y botín.
+- **12 Encantamientos de Clase + 4 de Sentiencia (`nybor.mjs`, `apps/forge-app.mjs`)**:
+  - Nuevas categorías **De clase** y **Sentiencia** en la pestaña **Nybor** de la Forja para imbuir rasgos de clase (Bárbaro a Mago) o convertir cualquier arma, armadura o escudo en un objeto consciente.
+
+## 1.35.0 — Gran Expansión: Nybor's Tome of Enchantments
+- **66 Objetos Mágicos Únicos (`data/nybor.mjs`, `data/catalog.mjs`, `build.mjs`, `data/icons.mjs`)**:
+  - Añadidas las **33 armaduras y escudos mágicos** del Capítulo 2 (*Abyssal Plate*, *Battlemage's Armor*, *Feyguard*, *Ghostscale*, *Plate of the Savior*, *Quicksilver Cuirass*, *Mirror Shield*, etc.) al compendio `armaduras`.
+  - Añadidas las **33 armas mágicas únicas** del Capítulo 3 (*Brightcheer*, *Damnation*, *False Shot*, *Grudgebearer*, *Imp Sting*, *Mindshear*, *Nullify*, *Nybor*, *Phaseblade*, *Rapier of Haste*, *Whisper*, etc.) al compendio `armas`.
+  - Traducción y descripción completa bilingüe (ES/EN) con bonificadores mágicos de ataque/daño/CA y cargas diarias.
+- **Sistema de Encantamientos de Nybor (`nybor.mjs`, `apps/forge-app.mjs`, `merchants.mjs`)**:
+  - Nueva pestaña **Nybor** en la Forja para imbuir **prefijos**, **sufijos**, **encantamientos comunes (75 po)** y **maldiciones opcionales** siguiendo la escala de costes exponenciales y días de trabajo del Capítulo 1 (en grado *Infrecuente* y *Mayor/Raro*).
+  - Integrado en mercaderes arcanistas y generales según el nivel del asentamiento.
+- **Automatización en Combate (`engine/attack.mjs`, `engine/damage.mjs`)**:
+  - Soporte automático para *Afilada* (crítico 19–20 / 18–20), *Sañuda*, daños elementales y especiales (*Llameante*, *Gélida*, *Electrizante*, *Corrosiva*, *Atronadora*, *Sagrada*, *Profana*, *Del verdugo*, *Matadora de enemigos*, *Del berserker*), *Atrapaflechas*, *Guardia contra enemigos*, *De adamantina* y las propiedades de armas únicas de Nybor.
+
+## 1.34.0 — Materiales en tienda, filtro de venta, registro en chat y reparto de monedas
+- **Tienda (`merchants.mjs`, `apps/forge-app.mjs`)**:
+  - Añadida categoría **Materiales de forja** (`materials`) en las tiendas (disponible en herrerías, arcanistas y tiendas generales según el asentamiento).
+  - Añadido filtro por tipo (**Todo el equipo**, **Botín y tesoros**, **Armas**, **Armaduras y escudos**, **Consumibles y munición**) en la pestaña **Vender equipo**.
+  - Registro automático en susurro de chat (`logShopTransaction`) al comprar o vender en la tienda.
+- **Creador de Loot (`loot.mjs`, `apps/loot-app.mjs`)**:
+  - Añadido botón **Repartir monedas al grupo** (`splitCoinsToParty`) para dividir equitativamente todas las monedas del botín entre los personajes jugadores y publicarlo en el chat.
+- **HUD (`styles/armas.css`)**:
+  - Ajuste de línea (`flex-wrap: wrap`) en `.aa-hud-title` para que armas con daño, alcance y maestría largos no desborden el panel.
+
+## 1.33.0 — Pulido integral de HUD, Tienda y Generador de Loot
+- **HUD de armas (`apps/hud.mjs`, `styles/armas.css`)**:
+  - Muestra ahora el **alcance** (`80/320 ft`) y la **maestría de arma** localizada junto al daño de cada arma equipada.
+  - El indicador de **CA** detalla en su tooltip la armadura y el escudo equipados.
+  - Aviso visual en ámbar (`.aa-hud-state.warn`) cuando quedan `5` o menos unidades de munición compatible.
+  - Acceso directo al **Creador de Loot** en la cabecera del HUD para el DJ.
+- **Tienda y Mercaderes (`apps/forge-app.mjs`, `apps/merchant-app.mjs`)**:
+  - Añadidos botones `-` / `+` por fila dentro del **carrito de compra** para ajustar cantidades directamente.
+  - `MerchantCreatorApp` sincroniza los campos del formulario antes de guardar, rerollear o abrir tienda, y preserva el foco/cursor al editar nombre o notas.
+- **Creador de Loot (`loot.mjs`, `apps/loot-app.mjs`)**:
+  - Añadido botón **`+ Munición`** (incluidas todas las flechas y los 179 virotes) al botín generado.
+  - Corregido `awardActor` para coincidir siempre con el personaje mostrado en el selector y añadida reutilización de ventana activa en `openLoot()`.
+
+## 1.32.1 — Filtro de munición, munición completa en tienda e inspección enriquecida
+- **Tienda (`apps/forge-app.mjs`, `merchants.mjs`, `lang/*.json`)**:
+  - Ampliado `merchantShopItems` para incluir toda la munición del catálogo (flechas, virotes, balas y proyectiles según la especialidad: herrero, arcanista o general), no solo `enchantedAmmo`.
+  - Añadido selector **Tipo de munición** (*Toda la munición*, *Flechas*, *Virotes de ballesta*, *Balas, agujas y otros*) al filtrar por **Munición** en la tienda.
+  - Enriquecido `inspectShopEntry` (usado tanto en la *Tienda* como en el *Creador de Loot*) para mostrar subtipo de munición traducido, cantidad del lote (`Lote ×20`), bonificador mágico (`+1/+2`), daño extra elemental, nombre localizado de maestría de arma y etiquetas ES/EN para CA y límite de DES.
+  - Corregido el cambio de pestaña en `openForge()` al alternar entre abrir una tienda y abrir la forja sin mercader.
+- **Migración (`migrate.mjs`)**:
+  - `migrateIcons()` ahora usa `baseId` como respaldo para reparar iconos de variantes de virotes existentes.
+
+## 1.32.0 — Variantes de virotes para toda la munición de flechas
+- **Catálogo de munición (`data/catalog.mjs`)**:
+  - Generadas automáticamente **164 variantes de virote (`crossbowBolt`)** a partir de todas las flechas y municiones compatibles del catálogo (`arrow`, excluyendo las variantes de virote ya existentes), con concordancia de género en español (*Virotes romos*, *Virote seductor*, etc.) e inglés (*Blunt bolts*, *Beguiling Bolt*, etc.).
+- **Construcción, motor y tiendas (`build.mjs`, `engine/attack.mjs`, `engine/damage.mjs`, `merchants.mjs`)**:
+  - Propagado `baseId` en los flags del objeto para que cada virote herede exactamente el icono, la descripción, las reglas especiales, las actividades/efectos (como *Humo*, *Destello*, *Trueno*, *Hechizo*, *Explosiva*, *Dentada*) y las automatizaciones de ataque y daño de su flecha original, además de aparecer en las tiendas con su icono correspondiente.
+
+## 1.28.0 — Tiendas con catálogo completo, buscador y plantillas de Botín y Mercaderes
+- **Tiendas y Mercaderes (`merchants.mjs`, `apps/merchant-app.mjs`, `apps/forge-app.mjs`)**:
+  - La pestaña **Suministros** de los mercaderes incluye ahora también las categorías **Armas** y **Armaduras y escudos** (disponibles en herrerías y tiendas generales), junto con un **buscador por nombre** para filtrar al instante entre cientos de objetos.
+  - Añadidas **4 plantillas rápidas** en el *Creador de Forjas y Mercaderes* (*Herrería de aldea*, *Armería real*, *Torre arcanista* y *Botica*).
+- **Creador de Loot (`loot.mjs`, `apps/loot-app.mjs`)**:
+  - Añadidas **3 plantillas de encuentro** en 1 clic (*Esbirro*, *Jefe / Élite* y *Tesoro legendario*), botones para **añadir piezas sueltas** (+Equipo, +Material, +Consumible) al botín ya generado y cálculo del **valor total estimado en po** tanto en la vista previa como en la tarjeta del chat.
+
+## 1.27.3 — Corrección crítica de daño de Marcas de Arma e iconos 404
+- **Motor de daño (`engine/damage.mjs`)**:
+  - Corregido `ReferenceError: die is not defined` al calcular *Potencia de daño (Menor/Mayor)*, que interrumpía `onPreDamage` e impedía que se aplicaran los dados y bonificadores de las Marcas de Arma (*Potencia de daño*, *Golpe elemental*, *Dardo de fuerza*, *Herida mental*, *Golpe drenante*, *Pavorosa*, *Golpe etéreo* y *Metralla*).
+  - Añadido respaldo `item.parent` en `actorOf(config)` para calcular siempre correctamente el nivel del portador.
+- **Marcas de Arma (`brands.mjs`, `loot.mjs`, `engine/attack.mjs`)**:
+  - *Alcance de fuerza* suma ahora `+5` pies sobre el alcance actual del arma (`reach`), *Retornante* añade la propiedad `ret`, y *Redirigir (Menor/Mayor)* muestran aviso automático en el chat al fallar un ataque.
+- **Iconos (`build.mjs`, `archers.mjs`, `ghesh.mjs`, `enchanted-ammo.mjs`)**:
+  - Sustituidas 4 rutas `.webp` inexistentes en Foundry v14 (`bomb-fire-orange.webp`, `shortbow-recurve-brown.webp`, `arrow-broadhead-glowing-blue.webp`, `arrows-barbed-brown.webp`) por iconos válidos del núcleo.
+
+## 1.27.2 — Panel de token (HUD) y correcciones en armas de fuego
+- **Panel de armas del token (`apps/hud.mjs`)**:
+  - Muestra ahora las **Marcas de Arma** activas y latentes del arma equipada, así como el **Aceite de arma** activo.
+- **Armas de fuego (`engine/guns.mjs`)**:
+  - Corregida posible excepción `subject.actor` en `onGunRolled` cuando `subject` es nulo, y pasada la referencia del actor a `misfireOf(item, actor)` al calcular la CD de reparación con *Frasco de pólvora fina*.
+
+## 1.27.1 — Pulido de automatizaciones, tiendas y Creador de Loot
+- **Marcas de Arma (`brands.mjs`, `attack.mjs`, `main.mjs`)**:
+  - Sincronización automática de `ActiveEffect` de *Sagrada* e *Impía* según el nivel del portador (`updateActor` / `createItem`): permanecen desactivados mientras la marca esté latente (< nivel 17).
+  - Tirada automática de `1d20` al atacar con la marca *Frugal* (con 11+ conserva la munición).
+- **Tiendas y Forja (`merchants.mjs`, `forge-app.mjs`)**:
+  - Añadida la categoría **Pociones y venenos** en la pestaña *Suministros* (para alquimistas, arcanistas y tiendas generales), oculta la pestaña *Suministros* si el mercader tiene desactivada la venta, y alineados los precios con `priceMult` en los selectores de Arcanos, Runas y Munición especial.
+- **Creador de Loot (`loot.mjs`, `loot-app.mjs`, `cards.mjs`)**:
+  - Ampliados los fondos de botín para incluir **pociones**, **venenos** y **piedras rúnicas**, añadida la opción de **materiales especiales aleatorios** en armas y armaduras, y corregida la recogida desde tarjetas de chat mediante socket (`asGM("claimLoot")`) para que cualquier jugador pueda reclamar el botín sin errores de permisos.
+
+## 1.27.0 — Creador de Loot y equilibrio de Marcas
+- **Creador de Loot (`loot.mjs`, `apps/loot-app.mjs`, `engine/cards.mjs`, `forge-app.mjs`, `main.mjs`)**:
+  - Nueva herramienta para el DJ (accesible desde *Ajustes del módulo → Abrir Creador de Loot*, el botón *Botín* en la cabecera de La Forja o `ArmasAmpliadas.openLoot()`) para generar botín rápido de enemigos derrotados y encuentros.
+  - Filtra por **grado del encuentro** (1–4) y **rareza máxima** (`common` a `legendary`), combinando equipo de los compendios, materiales/lingotes/runas, aceites/bombas/munición, monedas con multiplicador y probabilidad configurable de generar armas con **Marcas de Arma** (por hito máx.) y **Crónica de los Reinos Olvidados**.
+  - Vista previa interactiva con **re-tirada** y **eliminación individual** por objeto, entrega directa al token/personaje seleccionado o envío al chat con botón **Recoger botín** de un solo uso.
+- **Exclusión mutua Marcas ↔ Encantamientos (`enchant.mjs`, `arcane.mjs`, `brands.mjs`)**:
+  - Las armas con **Marcas de Arma** ya no pueden recibir **Encantamientos (E)** ni **Encantamientos arcanos** (y viceversa), manteniendo compatibilidad total con mejoras físicas de forja, materiales especiales y aceites.
+
+## 1.26.0 — Marcas de Arma y Crónicas de los Reinos Olvidados
+- **Marcas de Arma (`data/brands.mjs`, `brands.mjs`, `forge-app.mjs`, `attack.mjs`, `damage.mjs`)**:
+  - Nueva pestaña independiente **Marcas** en La Forja (separada de mejoras y encantamientos, sin coste de oro ni ranuras) con las **28 marcas** de *Weapon Brands* y los 4 hitos de nivel de personaje (**1, 5, 11 y 17**).
+  - Control automático de marcas activas vs. **latentes** según el nivel del portador, tirada en las tablas aleatorias del libro (1d8/2d8/1d20 c/c y 1d10/2d8/1d20 a distancia), efectos activos de resistencia radiante/necrótica (*Sagrada* / *Impía*) y automatización de combate (*Mágica +1*, *Golpe constante*, *Afilada* 18–20, *Potencia de daño*, *Golpe elemental*, *Dardo de fuerza*, *Alcance de fuerza*, *Herida mental*, *Golpe drenante*, *Pavorosa*, *Golpe etéreo* y *Arma de asedio*).
+- **Crónicas de los Reinos Olvidados (`data/fr-lore.mjs`, `brands.mjs`, `forge-app.mjs`)**:
+  - Generador de lore ambientado en Faerûn (forjas legendarias, eras históricas, facciones y presagios ligados a las marcas del arma) con botón directo para inscribir o reescribir la crónica en la ficha del arma.
+
+## 1.25.0 — Arsenal Goblin y Arcane Artillery
+- **Arsenal Goblin (`goblin.mjs`, `attack.mjs`, `build.mjs`)**:
+  - Añadidas **20 armas goblin** (simples, marciales, a distancia y exóticas) con la propiedad automatizada **Ajuste goblin** (`aaGoblinFit`: impone desventaja al atacar a cualquier criatura que no sea goblin).
+  - Soporte de daño elemental adicional (`bonusDamage`: `1d4` perforante + `1d4` fuego en la *Escopeta chatarra goblin*, con aviso automático de explosión por `1d4` fuego al sacar 1 natural).
+- **Arcane Artillery: Grit N' Glory Edition (`arcane-artillery.mjs`, `upgrades.mjs`, `attack.mjs`, `damage.mjs`, `spells.mjs`)**:
+  - Añadidas **30 armas de fuego** (Primitivas, Acción, Repetición y Especiales), **6 tipos de munición mundana** (incluyendo *Flechete* con *Desgarradora* y *Rompecobertura*) y **18 conjuros balísticos** en el compendio de conjuros.
+  - Añadidos **23 accesorios y piezas de forja** para armas de fuego en La Forja (`aaRail`, `aaTelescopicSight`, `aaLongshotSight` +`hvy`, `aaGlowingDot` +1 ataque, `aaForegrip`, `aaMuzzleBrake` +2 daño, `aaUnderslungFlamer` cono 15 pies `6d6` fuego, `aaUnderslungShotgun` línea 15 pies `1d8` contundente, `aaRifledBarrel` +30/+10 pies de alcance y `aaRecoilComp`).
+- **Correcciones de estabilidad (`catalog.mjs`, `build.mjs`, `properties.mjs`)**:
+  - Corregido `ammoEntry` para conservar `Set` en propiedades de munición, añadido `"tower shield"` al analizador de propiedades, valor por defecto en `scatterActivity` y nuevos iconos `PROP_ICONS` para todas las propiedades nuevas.
+
+## 1.24.0 — Creador de Forjas y Mercaderes
+- **Creador de Forjas y Mercaderes (`merchants.mjs`, `merchant-app.mjs`, `forge-app.mjs`, `cards.mjs`, `settings.mjs`)**:
+  - Nueva herramienta para el DJ (accesible desde *Ajustes del módulo → Abrir Creador de Forjas*, el botón *Mercaderes* en La Forja o `ArmasAmpliadas.openMerchants()`) para crear y guardar herrerías, arcanistas, alquimistas o forjas completas según el **tamaño del asentamiento** (*Aldea*, *Villa*, *Pueblo*, *Ciudad* o *Metrópolis*) y un **multiplicador de precios**.
+  - Filtra automáticamente pestañas, rangos de Templado marcial, Sendas marciales, Encantamientos (E), Arcanos (Menor/Mayor y rango máx.), Piedras rúnicas y Materiales disponibles en `ForgeApp`.
+  - Nueva pestaña **Suministros** dentro de La Forja de mercader para comprar directamente **Aceites de arma**, **Bombas de Ghesh** y **Munición encantada** acordes al nivel del asentamiento.
+  - Dos formas de compartir con la mesa: **Enviar al chat** (tarjeta con botón directo para que cada jugador abra esa forja con su personaje) o **Vincular al token NPC** (añade el botón *Forja del mercader* a la cabecera de ese NPC).
+
+## 1.23.5 — Preparaciones especiales de aceites y tabla de asentamientos
+- **Preparaciones especiales de aceites (`oils.mjs`, `damage.mjs`, `es.json`, `en.json`)**:
+  - Al aplicar cualquier aceite de *Monster Hunter's Weapon Oils*, ahora puedes elegir la preparación especial (*Estándar*, *Aceite condensado* de 10 min con CD +4, *Aceite de enjambre* o *Aceite látigo* a 15 pies), guardando la duración/CD y mostrándola en la tarjeta de chat y notas de daño.
+- **Manual (`manual.mjs`)**:
+  - Añadida la tabla de disponibilidad por tamaño de asentamiento de *Martial Weapon Upgrades* (Aldea a Metrópolis) y corregido el texto de *Brutal · Sutil (R3)* (*Asesinato brutal* contra criaturas ya dañadas con el arma).
+
+## 1.23.4 — Interfaz profesional de La Forja
+- **Tarjetas de objeto y contadores en `ForgeApp` (`forge-app.mjs`, `armas.css`, `es.json`, `en.json`)**:
+  - Cada pestaña muestra ahora una tarjeta visual del objeto seleccionado (miniatura, estado equipado/mágico, valor en po, píldoras de color para material, encantamiento, arcanos, runas y aceites) y un botón directo **Ver objeto** para abrir su ficha.
+  - Sincronización inteligente de selección entre pestañas (al cambiar de pestaña conserva el mismo objeto si es compatible) y contadores de objetos disponibles en las 6 pestañas.
+
+## 1.23.3 — Pulido integral de Forja, iconos, aceites y Manual
+- **Corrección de icono 404 (`oriental.mjs`, `ac.mjs`)**: sustituido el icono inexistente `icons/weapons/swords/sword-guard-steel.webp` por rutas `.webp` válidas de Foundry v14 (`sword-guard.webp`, `spear-flared-steel.webp`, `dagger-straight-steel.webp`, `trident-curved-steel.webp`).
+- **Usabilidad de La Forja (`forge-app.mjs`, `es.json`, `en.json`)**: añadido el resumen de estado actual (`Forjado actualmente: ...`) bajo el selector de objeto en las pestañas *Mejoras*, *Encantar (E)*, *Arcanos*, *Runas* y *Materiales*.
+- **Motor de combate y arcanos (`attack.mjs`, `damage.mjs`, `arcane.mjs`)**: soporte de aceites aplicados también sobre munición en ataque y daño, lectura de `config.options.isCritical` en *Atronadora*, respaldo de `data.ammunition` en `onAttackRolled` y umbral crítico `19` grabado en las actividades de ataque con *Crítico mejorado*.
+- **Manual (`manual.mjs`)**: añadido el resumen rápido de límites y apilamiento por objeto al inicio de *La Forja: reglas, rangos y precios*.
+
+## 1.23.2 — Daño elemental/arcano nativo en actividades y mejoras de La Forja
+- **Automatización nativa en `dnd5e 6.1.1` + `Midi-QOL 14.7.2` (`util.mjs`, `enchant.mjs`, `arcane.mjs`, `runestones.mjs`, `upgrades.mjs`, `damage.mjs`)**:
+  - Los encantamientos y mejoras con daño elemental o adicional fijo (*Elemental* +2d4, *Exótica* +1d8, *Voltaica* +1d4 relámpago, *Poder mágico* +1d4/2d6/3d8, *Runa de la tempestad* +1d10 relámpago, *Abrasadora* +1d_arma fuego y *Filo elemental* +1d4/1d6) ahora se graban directamente en `damage.parts` de las actividades de ataque del arma (`bakedParts`), evitando que *Midi-QOL* omita los dados adicionales y evitando duplicados en `damage.mjs`.
+  - **Encantamientos (E) (`enchant.mjs`)**: ahora añaden la propiedad `mgc` al arma/munición, conservan los sufijos de material o encantamientos arcanos en el nombre al encantar, graban el umbral de crítico `19` en *Buscadora* y reconocen `attributes.spellcasting` en `canEnchant()`.
+  - **Correcciones adicionales**: corregido el `ReferenceError` de `isCrit` en *Atronadora* (`aaThundering`) dentro de `damage.mjs`, preservada la propiedad `mgc` en `disenchant()` si el objeto conserva otro encantamiento/runa, y corregida la notificación de `submitMaterial()` en `ForgeApp`.
+- **Manual (`manual.mjs`)**: actualizada la guía de *La Forja* con la mecánica nativa de daños adicionales, requisitos de fabricación y compatibilidad con *Midi-QOL*.
+
+## 1.23.1 — Pulido de Aceites de arma y Sendas marciales
+- **Motor de aceites (`oils.mjs`, `attack.mjs`, `damage.mjs`)**:
+  - Añadido selector de **tipo de criatura** (`SLAYING_CREATURES`) al aplicar *Aceite matador* y verificación contra el objetivo en ataque y daño.
+  - Control de **caducidad de 1 hora** (`isOilActive` por `worldTime` + limpieza automática en `dnd5e.restCompleted`) para evitar bonificadores permanentes tras expirar el aceite.
+  - Aviso automático (`Oil.MoonSteelWarn`) al aplicar *Aceite lunar* sobre un arma no plateada.
+- **Sendas marciales (`upgrades.mjs`)**: añadido `ActiveEffect` automático de `+1d4` a la Iniciativa (`system.attributes.init.bonus`) al combinar *Senda veloz* con *Templado marcial R2+* en armas cuerpo a cuerpo sutiles.
+- **Manual (`manual.mjs`)**: traducida al español la columna *Objetivo* de la tabla de Aceites de arma y añadida la tabla completa de progresión de **Sendas marciales** (Base / Mayor / Superior / Maestro) en *La Forja: reglas, rangos y precios*.
+
+## 1.23.0 — *Monster Hunter's Weapon Oils* y *Martial Weapon Upgrades*
+- **75 Aceites de arma (*Monster Hunter's Weapon Oils*)**:
+  - Integrados los 25 aceites en sus 3 grados (**Base** 50 po, **Mejorado** 200 po, **Perfeccionado** 800 po) dentro de `equipo` (carpeta *Aceites de arma (Monster Hunter)*) y la tabla aleatoria `AA · Aceites de arma (Monster Hunter)` en `tablas`.
+  - Nuevo motor en `scripts/engine/oils.mjs`: al usar un aceite en la ficha, permite recubrir cualquier arma o munición cortante/perforante durante 1 hora (marcándola como mágica) y automatiza en `attack.mjs` / `damage.mjs` los bonificadores de *Aceite matador* (`+3/+6/+9`), *Aceite de verdugo* (crítico `+1/+2/+4`), *Aceite lunar* y los 20 aceites de criatura.
+- **Mejoras Marciales (*Martial Weapon Upgrades*) en La Forja**:
+  - Añadido **Templado marcial** (`aaMartialImp`, `R1` Mayor `+1` daño crítico `250 po` · `R2` Superior `+1` daño `500 po` · `R3` Maestro marcial `+1` ataque `1.000 po`) y las 3 **Sendas marciales** mutuamente excluyentes (`aaPathArcane`, `aaPathBrutal`, `aaPathSwift`, `250 po`, `1 día`) con sus 4 kits físicos en `materiales` y automatización en combate.
+- **Manual actualizado**: añadida la página *Aceites de arma (Monster Hunter)* y documentado el sistema de Templado y Sendas marciales en *La Forja*.
+
+## 1.22.6
+- **Auditoría de claves i18n y scripts**: añadida la clave faltante `AA.Build.Act.venomousWhen` en `es.json` y `en.json` para la actividad *Inyectar veneno* (`aaVenomous`) y verificados los 46 módulos `.mjs` sin referencias rotas.
+
+## 1.22.5
+- **Acceso directo al Manual de La Forja**: añadido el botón **Reglas** en la cabecera de la ventana de **La Forja** (`ForgeApp`) y el método público `ArmasAmpliadas.openManual("forja")` para abrir directamente la página *La Forja: reglas, rangos y precios* del compendio `manual`; además, `placePacks()` asegura la ubicación de `manual` en la carpeta del módulo.
+
+## 1.22.4
+- **Corrección crítica en La Forja (`ForgeApp`)**: añadidos los imports faltantes de `upgrades.mjs` (`VENGEFUL_CREATURES`, `DETECT_CREATURES`, `ATTRACT_CREATURES`, `GHESH_RESIST_DAMAGE`, `GHESH_ELEM_DAMAGE`, `GHESH_SKILLS`) y devueltos en `state()` para que la pestaña **Mejoras** renderice sin errores.
+
+## 1.22.3
+- **Lógica y coherencia de La Forja**:
+  - El desplegable de **Mejoras** ahora muestra el coste real del siguiente rango (`nextUpgradeCost`) y el nivel a aplicar (`R2`, `R3`, `R4`) en lugar de mostrar siempre el coste base de R1.
+  - Añadida la casilla **Cobrar oro al personaje** (`epay`) a la pestaña **Encantar (E)** para que todas las pestañas de la Forja tengan el mismo control de DJ.
+  - Corregida la vista previa de cantidad en inventario (`×N`) al usar piedras rúnicas físicas.
+  - Actualizados los avisos de **Encantar (E)**, **Materiales** y selectores de daño/criatura en `es.json`/`en.json`, y documentado en el manual el tope de rango de *Protegida* (`R1` ligera / `R2` media / `R3` pesada) y el conteo dinámico de piedras rúnicas.
+
+## 1.22.2
+- **Manual de La Forja**: Corregida la interpolación de texto en materiales, actualizados los rangos reales de todas las mejoras (`R1–R2`, `R1–R3`, `R1–R4`) e incompatibilidades, documentadas las 6 pestañas de la Forja (incluyendo Encantamientos Arcanos, ritmo diario, desencantamiento y extracción/fabricación de Piedras Rúnicas), actualizada la bienvenida y eliminada la página duplicada antigua de la Forja.
+
+# Cambios
+
+## 1.22.1 — Iconos de paquetes y guía completa de la Forja en el Manual
+
+- **Iconos de `paquetes` corregidos**: sustituidos todos los iconos SVG en blanco y negro de `PACKS` y `STD_GEAR` en `scripts/data/packs.mjs` por iconos `.webp` a color de Foundry VTT (`0` SVG restantes en `paquetes`).
+- **Nueva página de Journal en el Manual (`La Forja: reglas, rangos y precios`)**: guía completa generada dinámicamente con las reglas de uso de la Forja, tabla de los 12 materiales especiales y Obra maestra, todas las mejoras de Forja con sus oficios, tiempos, conflictos, rangos (R1–R4) y precios, encantamientos (E), encantamientos arcanos (MrRhexx) con sus ranuras y rangos, piedras rúnicas y munición especial.
+- **Claves de tiempo de Forja completas**: añadidas las 17 claves `AA.Upgrade.Time.*` faltantes (de `6d` a `150d`) en `lang/es.json` y `lang/en.json`.
+
+## 1.22.0 — *Enchanted Ammunition 101* y *The Legendary Locker* (Thieves' Cant Games)
+
+- **138 nuevas municiones en `municion`**:
+  - **Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts (114 variantes)**: todas las municiones A–Z y sus niveles/variantes (*Auxilio* en 4 niveles, *Pólvora negra* estándar y tronadora, *Matanubes* 10'/20', *Elemental* 1d6/2d6, *Cegadora* 1/10', *Control mental* bestia/humanoide/monstruo, *Ligada a conjuro* Truco/Menor/Mayor/Arcanus Maximus, *Piedra de trueno* piedra/cristalina, *Traición*, *Espina de druida*, *Rompetrama*, etc.).
+  - **Enchanted Ammunition: The Legendary Locker (24 variantes legendarias)**: *Caída de ceniza*, *Fragmento negro*, *Tormenta del caos*, *Devastación* (Aire, Tierra, Fuego, Agua), *Desintegración* y *Desintegración en masa*, *Estrella fugaz*, *Hemorragia*, *Garra de hierro*, *Virote nocturno de Mabar*, *Virote ratón*, *Aliento del caminante nocturno*, *Histeria fantasmal*, *Desterradora planar*, *Nana de Randyll*, *Garra de cuervo de Rictavio*, *Desgarradora de fisuras*, *Disparo solar*, *Sumidero de conjuros*, *Visión verdadera* y *Torbellino de Wyllow*.
+- **4 nuevas propiedades de munición**: *Alquímica* (`aaAlchemical`), *Pesada (munición)* (`aaHeavyAmmo`, −20 % de alcance), *Impacto* (`aaImpact`, terreno CA 10) y *Desequilibrada (munición)* (`aaUnwieldyAmmo`, −2 al ataque).
+- **Automatización completa y tablas aleatorias**:
+  - `buildAmmo` ahora soporta `rarity`, `magicalBonus`, sustitución de daño base (`damage.replace`), actividades de salvación/curación/área y efectos de estado automáticos.
+  - `engine/attack.mjs` y `engine/damage.mjs` automatizan penalizadores, alcances reducidos, crítico 19–20, ventaja contra armaduras metálicas, subida de dado en *Espina de druida*, +1 dado en *Traición*, y daño elemental/radiante/necrótico/fuerza condicional.
+  - Nuevas tablas en `tablas`: `AA · Munición encantada 101` (`enchanted-ammo-101`) y `AA · El casillero legendario` (`legendary-locker`).
+
+## 1.21.2 — Pulido y completitud de *Ghesh's Guide to Making Things*
+
+- **Túnicas con mithral y *Tejida con mithral***: habilitado el forjado de **mithral** sobre túnicas (`clothing`) en `scripts/materials.mjs` y corregido el requisito de `aaMithralWeaved` en `scripts/upgrades.mjs` para que detecte `flags["armas-ampliadas"].material === "mithral"`.
+- **Azurita en armas a distancia**: ampliado el soporte del material **azurita** a cualquier arma (incluidos arcos y ballestas) además de armaduras.
+- **Automatización nativa de *Protegida* (`aaProtected`)**: implementada directamente en `scripts/engine/attack.mjs` (desventaja para aberraciones, celestiales, elementales, feéricos, infernales y muertos vivientes con motivo visible en la tarjeta).
+- **Auditoría integral**: verificados todos los documentos generados por `buildAll()` (`0` actividades rotas, `0` efectos colgantes, `0` valores `undefined`).
+
+## 1.21.1 — Modificaciones completas de *Ghesh's Guide to Making Things*
+
+- **33 modificaciones nuevas de Forja (69 en total de Ghesh) + 33 kits en `materiales`**:
+  - **17 de armadura y escudo**: *Disfrazada*, *Aptitud rúnica* (selector de habilidad `+1d4`), *Irrompible*, *Atrayente*, *Escudo protector*, *Disfrazarse*, *Tejida con mithral* (`+1..+3 CA`), *Bolsillo de contención*, *Resistente* (selector de 8 tipos de daño), *Escaldante*, *Afinidad elemental* (resistencia/inmunidad), *Glamourosa*, *Transfusión arcana*, *Réplica ilusoria*, *Etérea*, *Invulnerable* y *Protegida*.
+  - **16 de arma**: *Iluminadora*, *Irrompible*, *De salto*, *Amansabestias*, *Detectora*, *Mejorada* (sube el dado de daño hasta `1d12`), *Paralizante*, *Soporífera*, *Doble engarce*, *Gancho aturdidor*, *Barrido amplio*, *Filo elemental* (`+1d4/+1d6` automático en `damage.mjs`), *Arpón arcano*, *Prodigiosa*, *Danzante* y *Permutadora*.
+- **Correcciones en Azurita y Bombas**: corregido el flag de AC5e de azurita (`flags.ac5e.advantage.save.all`), añadida la fuente oficial `Build.SourceGhesh` sin aviso de precio propuesto, unificada la salvación simultánea de la *Mina de tropiezo* (`4d8` fuego + `4d8` perforante) y completados los estados automáticos en bombas (`incapacitated`, `restrained`, `blinded`, `unconscious`, `stunned` y `deafened`).
+
+## 1.21.0 — Integración inicial de *Ghesh's Guide to Making Things*
+
+- **Nuevo material: Azurita** (`Piedra marina de azurita` en `materiales` y en `forge-ingots`): ventaja en salvaciones contra conjuros en armaduras y penetración de barreras mágicas en armas.
+- **20 Bombas y granadas alquímicas / arcanas** en `equipo` con CD de granadero automática (`8 + @prof + max(@abilities.int.mod, @abilities.wis.mod)`) y nueva tabla aleatoria `AA · Bombas y granadas (Ghesh)` en `tablas`.
+- **Primer lote de 36 modificaciones de Forja** y sus selectores en `ForgeApp`.
+
+## 1.20.0 — 1.20.2 — *The Archer's Armory*
+
+- **Nuevo catálogo de arquería**: arcos exóticos y compuestos (*Arco boomerang*, *Ballesta de mano balista*, *Arco de descarga*, etc.), munición especial (*Flechas de beso de ghast*, *Colmillo de veneno*, *Supresoras*, *Cegadoras*, *Humo*, *Cobardía*, *Mata-dragones*, *Voltaicas*, *Buscadoras*, etc.) y tabla aleatoria `special-ammo` (54 entradas).
+- **Nuevas mejoras y runas de Forja**: *Cuerda silenciosa* (`aaWhisperString`), *Palas curvas* (`aaCurvedLimbs`), *Runa voltaica* (`aaVoltaic`) y *Runa buscadora* (`aaSeeker`).
+- **Automatización**: dispersión en cono de 15 pies (`aaScatter`), demolición (`aaDemolish`), `2d10` perforante contra dragones en `dragonbane-crossbow` y efectos activos en flechas especiales.
+
+## 1.18.0 — 1.19.0 — *Oriental Campaigns* y pulido de pociones/aceites
+
+- **Compendio oriental**: armas orientales, propiedades combinadas (*Doble*, *Oculta*, *Desarmar*, *Gancho*, *Cuchilla oculta*, *Lanza oculta*, *Compartimento secreto*), material *Tamahagane* y equipo oriental.
+- **Pulido de botín, aceites y pociones**: mejoras en descripciones, curación ajustada de la *Poción de curación del borracho* (`4d4 + 6`) y efectos AC5e/Midi-QOL actualizados.
+
+## 1.17.1
+
+- **Pulido y ampliación de *The Complete Armorer's Handbook***:
+  - **Las 39 piedras rúnicas completas**: añadidas las 17 runas restantes del capítulo 2 (*Caos*, *Paso ligero*, *Indetectabilidad*, *Berserker*, *Cáliz*, *Muerte*, *Caza*, *Atrapaalmas*, *Superconductor*, *Arma sangrienta*, *Sacudetierras*, *Mimo*, *Caminadiurno*, *Apertura*, *Bastión*, *Fénix*, *Desplazamiento*, *Marca y retorno* y *Represalia*), junto con filtros exactos por tipo de arma/armadura/escudo.
+  - **Correcciones fieles al reglamento**: ajustadas raridades, costes, cargas/usos diarios y efectos de las 20 runas iniciales (*Serpiente* y *Escudo elemental* Poco comunes; *Sobreescudo* Muy rara; *Fuerza de voluntad* Legendaria; *Matalobos* +2d6 radiante contra cambiaformas; *Tempestad* +1d10 relámpago; *Guerrero* inmunidad a desarmar; *Gato* visión en la oscuridad 120 pies; *Alquimista* +2 PG al beber pociones; *Volante* vuelo 60 pies).
+  - **Munición especial (Cap. 1)**: añadidas *Flechas petardo*, *Flechas sombrías*, *Flechas de punta ancha* (+1d6 perforante contra objetivos sin armadura), *Dardos frenéticos* y *Dardos soporíferos*, y automatizado *Flechas bodkin* (+1 ataque contra armadura).
+
+## 1.17.0
+
+- **Integración de *The Complete Armorer's Handbook***:
+  - **Sistema de Piedras rúnicas (*Runestones*)**: nueva pestaña **Runas** en la ventana de la Forja (`ForgeApp`), con las 20 piedras rúnicas (10 para armas y 10 para armaduras/escudos), requisito previo de la mejora *Rúnico*, sintonización automática, efectos activos/actividades en la ficha, opción de extracción, automatización en combate (daño elemental/por tipo de criatura y repetición de 1 y 2 en *Guerrero*), carpeta *Piedras rúnicas* en `equipo` y tabla aleatoria `Piedras rúnicas` en `tablas`.
+  - **5 materiales especiales nuevos**: *Madera oscura* (quita Pesada y reduce el peso a la mitad), *Cristal profundo* (canalizador), *Piel de dragón* (selector de resistencia elemental), *Maderaférrea* (inmune al fuego y conjuros de metal) y *Seda sombría* (ventaja en Sigilo en luz tenue u oscuridad), con sus respectivos recursos en `equipo` y en la tabla `Lingotes de forja`.
+  - **12 mejoras de Forja nuevas (sin duplicar las existentes)**: *Templada* (3 niveles escalables por categoría de armadura), *Transpirable*, *Aislada*, *Arnés de escalada*, *Decorada*, *Silenciada* (elimina desventaja en Sigilo), *Liberación rápida*, *Reforzada*, *Rúnico*, *Con aletas*, *Dentada* (+1d4 cortante automático salvo constructos/no muertos) y *Superior* (aumenta en 1 tamaño el dado de daño del arma hasta 1d12), todas con sus kits de taller en `equipo`.
+  - **Nuevos escudos y herramientas**: *Escudo cometa* (+2 CA, Fue 13), *Escudo torre* (+3 CA, Fue 15, aviso al intentar ataques de oportunidad) y *Herramientas de herrero rúnico*.
+
+## 1.16.1 — Pulido de contenedores y compatibilidad dnd5e 6.1 en `paquetes`
+
+- **Creación ordenada en `syncPack` (`scripts/packs.mjs`)**: Crea primero los documentos raíz (contenedores) y después los documentos con `system.container`, garantizando el enlazado limpio al sincronizar el compendio.
+- **Esquema nativo `ContainerData` (`scripts/build.mjs`)**: Actualizado `system.capacity` al formato nativo de `dnd5e 6.x` (`weight: { value: 300, units: "lb" }`).
+- **Correcciones en objetos de paquetes (`scripts/data/packs.mjs`)**: 10 usos en `healer-kit` (`autoDestroy: false`), subtipos de herramienta (`game`, `music`, `""`), `throwing-rock` como consumible estándar y `moonrod` sin plantilla de área al activarse.
+
+## 1.16.0 — 40+ Equipment Packs (nuevo compendio `paquetes`)
+
+- **Nuevo compendio `paquetes` (`Armas Ampliadas · Paquetes de equipo`)**:
+  - **43 paquetes en contenedores reales (`type: "container"`)**: 5 paquetes iniciales alternativos, 23 paquetes de clase/trasfondo, 8 lotes de armas y armaduras y 7 lotes raciales, cada uno con todos sus objetos enlazados mediante `system.container`.
+  - **Integración con el catálogo del módulo**: Reemplaza armas, armaduras, escudos y equipo táctico por las versiones automatizadas del módulo (*Rodela*, *Escudo con pinchos*, *Escudo de embestida*, *Malla con placas*, *Cueros de claro*, *Daga de parada*, *Bastón herrado*, *Arco de caza*, *Ballesta picaresca*, *Abrojos dentados*, *Cepo de hierro*, *Aceite de brillo argénteo*, *Aceite de piedra de afilar*, *Kit de reparación de armero*, etc.).
+- **4 objetos nuevos en `equipo`**: *Vara lunar* (`moonrod`), *Ropa de invierno* (`winter-clothing`), *Equipo de monta completo* (`horse-kit`) y *Kit de cuerdas* (`rope-kit`).
+
+## 1.15.1 — Pulido profundo de la Forja y motor de daño
+
+- **Pestaña *Materiales* (`scripts/apps/forge-app.mjs`)**: Añadido el recuadro informativo con las reglas de cada material (*Adamantina*, *Plata*, *Hierro frío*, *Mithral*, *Acero oscuro*, *Obra maestra*) antes de forjar.
+- **Deduplicación de *Hierro frío* (`scripts/engine/damage.mjs`)**: Si tanto el arma como la munición poseen `aaColdIron`, el `+1d4` adicional contra feéricos se aplica una sola vez.
+- **Conflictos en mejoras de armas (`scripts/upgrades.mjs`)**: Declarada incompatibilidad mutua entre `aaStrengthened` y `aaLightened` / `aaFinesseConv` en armas para evitar que se anulen propiedades al forjar.
+
+## 1.15.0 — Refuerzo de la Forja: materiales, mejoras de maestro armero y consumibles de taller
+
+- **2 nuevos materiales especiales (`scripts/materials.mjs`, `FORGE_LOOT`)**:
+  - **Hierro frío** (`coldIron`, `+200 po` en armas cuerpo a cuerpo y cada 10 piezas de munición): propiedad `aaColdIron`, supera resistencias de feéricos e infernales e inflige `+1d4` adicional contra feéricos en `damage.mjs`.
+  - **Acero oscuro** (`darksteel`, `+1.500 po` en armaduras): propiedad `aaDarksteel` con efecto activo nativo (`transfer: true`) de resistencia al daño de rayo.
+- **5 nuevas mejoras de maestro armero (`scripts/upgrades.mjs`, *A Travelling Merchant's Account*)**:
+  - *Equilibrio afilado* (`aaKeenBalance`, `+1` ataque), *Impacto pesado* (`aaHeavyStriking`, `+1` daño), *Filo perforacorazas* (`aaArmorSetEdge`, `+2` daño contra enemigos con armadura equipada), *Vuelo certero* (`aaTrueFlight`, ignora desventaja a largo alcance) y *Conversión sutil* (`aaFinesseConv`, añade `fin` a armas ligeras), todas con sus respectivos kits en `FORGE_LOOT`.
+- **4 consumibles/herramientas de taller y nueva tabla de botín (`scripts/data/gear.mjs`, `scripts/build.mjs`)**:
+  - Añadidos *Aceite de brillo argénteo*, *Aceite de piedra de afilar*, *Bolsa de cargas de pólvora* y *Kit de reparación de armero*.
+  - Añadida la tabla `potions-poisons` (*Pociones, aceites y venenos*) en `buildTables()` e incluidos `cold-iron-ingot` y `darksteel-ingot` en `forge-ingots`.
+
+## 1.14.0 — What They Don't Tell You About Magic Items (MrRhexx Games)
+
+- **Nueva pestaña *Arcano* en la Forja (`scripts/data/arcane.mjs`, `scripts/arcane.mjs`, `scripts/apps/forge-app.mjs`)**:
+  - **28 encantamientos permanentes**: 15 para armas (10 menores y 5 mayores), 5 para armaduras, 6 para escudos y 2 para munición, respetando el límite de `2 menores` o `1 menor + 1 mayor` por objeto.
+  - **Mejora por niveles**: permite subir de nivel (por ejemplo `+1` → `+2` → `+3`, `1d4` → `2d6` → `3d8`, `RD 3` → `4` → `5`) pagando únicamente la diferencia de oro.
+  - **Tiempo de encantamiento y Desencantar**: calcula los días necesarios (`100 po/día` base, `200 po/día` con competencia en Arcano, `300 po/día` con experiencia o encargo) e incluye la acción **Desencantar (`3.000 po`)** para restaurar el objeto a su estado mundano.
+- **Automatización en combate (`attack.mjs`, `damage.mjs`, `util.mjs`)**:
+  - *Mejora de arma / escudo / munición*, *Vínculo con arma* (`ret` + actividad), *Foco de arma*, *Extender* (`+5 pies`), *Crítico mejorado* (`19-20` y aviso al superar CA en `10+`), *Crítico brutal* (acumulable), *Poder mágico* (`1d4/2d6/3d8`), *Azote de criaturas* (`+3d8`), *Hiriente*, *Armadura endurecida* (convierte críticos en impactos normales), *Reducción de daño* e *Invulnerabilidad*.
+- **33 consumibles nuevos en `Equipo` (carpetas *Pociones y aceites* y *Venenos*)**:
+  - Pociones de curación, **Pociones de maná** (`1d4+1`, `2d4+2`, `4d4+4`), pociones y aceites mágicos (*Invisibilidad*, *Velocidad*, *Vuelo*, *Heroísmo*, *Agudeza*, etc.) y 14 venenos (herida, contacto, inhalación e ingestión) con sus salvaciones, daños y estados automáticos.
+
+## 1.13.1 — Pulido y automatización de virotes y ballestas (Monster Hunter's Armory)
+
+- **Automatización en combate**:
+  - *Virote perforante* (`piercing-bolt`): suma `+1` al ataque contra objetivos con armadura en `onBuildAttack`.
+  - *Virote de precisión* (`precision-bolt`): reduce en 1 el umbral de golpe crítico en `onBuildAttack`.
+  - *Virote de punta ancha* (`broadhead-bolt`): añade `1d4` cortante en `system.damage.base` (`replace: false`).
+  - *Ballesta de asesino* (`assassins-crossbow`): suma `+1d6` perforante contra objetivos sorprendidos (`surprised`) en `onPreDamage`.
+- **Actividades nativas en munición**: Añadidas actividades dnd5e a *Virote explosivo* (radio 5 pies, DES CD 12, `1d6` fuego), *Virote de metralla* (cono 15 pies, DES CD 12, `1d6` perforante), *Virote de cebo* (radio 30 pies, SAB CD 12) y *Virote sangrante* (`1d4` necrótico al inicio del turno).
+- **Manual y Equipo**: Añadidas las etiquetas de origen de todos los suplementos a `BOOK` en `manual.mjs` y `affects: "creature"` en *Bomba aturdidora*.
+
+## 1.13.0 — Monster Hunter's Armory & From Wrists to Fists 2.0
+
+- **31 objetos nuevos sin duplicar el catálogo previo**:
+  - *Monster Hunter's Armory (Anniversary Edition)* (Jani Hietikko): 4 armas marciales c/c (*Messer de plata caballeresco*, *Langmesser de acero caballeresco*, *Katzbalger de plata picaresco*, *Sable largo de plata hechicero*), 3 ballestas especializadas (*Ballesta caballeresca*, *Ballesta picaresca*, *Ballesta de asesino*), 7 virotes especiales, 2 armaduras (*Casaca corta de cazador*, *Jubón acuchillado picaresco*), 9 bombas alquímicas y el *Kit de conservación*.
+  - *From Wrists to Fists 2.0*: 5 armas simples c/c (*Puño americano con hoja*, *Puño americano con púas*, *Vendas de combate*, *Cesto con púas*, *Abanico de acero*).
+- **Nuevas propiedades**:
+  - *Desgarradora* (`aaCrippling`): suma automáticamente el modificador secundario de Fuerza o Destreza a las tiradas de daño en `onPreDamage` y `onBuildDamage` (idempotente frente a `rebuild()`).
+  - *A quemarropa* (`aaPointBlank`): aviso en `onBuildAttack` indicando que no sufre desventaja al atacar a 5 pies de un enemigo.
+- **Estados en `buildGear()`**: Soporte nativo para efectos `stunned` (`icons/svg/daze.svg`) y `poisoned` (`icons/svg/poison.svg`) en bombas y equipo consumible.
+
+## 1.12.2 — Corrección de ID de actividad en Escudo arrojadizo
+
+- **ID de 16 caracteres exactos (`aaThrowShield000`)**: Corregido `DataModelValidationError` en *Escudo arrojadizo* al sincronizar el compendio `armaduras` en Foundry v14.
+
+## 1.12.1 — Tipos de munición completos y automatizaciones de Arco de gran tensión / Frasco de pólvora
+
+- **Munición asignada al 100% de las armas con `amm`**: Añadidas las 25 armas a distancia y de fuego recientes a `AMMO_FOR` en `scripts/build.mjs` (`arrow`, `crossbowBolt`, `blowgunNeedle`, `slingBullet`, `firearmBullet`, `shotgunShell`).
+- **Automatización de *Arco de gran tensión* (`heavy-draw-bow`)**: Suma automáticamente `@abilities.str.mod` a las tiradas de ataque y daño (de forma idempotente frente a `rebuild()` de AC5e).
+- **Automatización de *Frasco de pólvora de precisión* (`fine-powder-flask`)**: Reduce en 1 (mínimo 0) la puntuación de pifia (`aaMisfire`) en `guns.mjs` mientras el personaje lo lleve en su inventario.
+
+## 1.12.0 — The Fighter's Manual, Zachary Tounzen & A Travelling Merchant's Account
+
+- **78 objetos nuevos sin duplicar el catálogo previo**:
+  - *The Fighter's Manual of Exotic Weapons* (3 armas exóticas): *Mayal funesto*, *Drakkar* y *Espada de doble filo*.
+  - *Exotic Weapons — Zachary Tounzen* (7 armas exóticas): *Guantelete con hoja*, *Godendag*, *Gythka*, *Pico de cuervo* (contundente/perforante), *Hoja de resorte*, *Chakcha* y *Arco de gran tensión*.
+  - *A Travelling Merchant's Account of Traditional & Exotic Weapons* (54 armas simples, marciales, exóticas y de fuego tempranas, 11 municiones especializadas y 3 accesorios de pólvora).
+- **Propiedad *Letal* (`aaLethal`) automatizada**: Amplía el rango de crítico a `19-20` (o `18-20` si ya estaba ampliado) directamente en `onBuildAttack()`.
+- **Citas de fuente exactas**: Añadidas etiquetas de origen para los 5 suplementos recientes en `build.mjs` y actualizado el *Manual* del compendio.
+
+## 1.11.2 — Pulido de Escudo arrojadizo y compatibilidad v14 de Aspis
+
+- **Actividades completas en *Escudo arrojadizo***: Añadida la actividad *Lanzar escudo* (`aaThrowShield00000`, acción, alcance `20/60 pies`, `1d6` cortante + FUE) y *Golpe de vuelta* (`aaReturn00000000`) en `buildArmor()`, además de su icono en el HUD.
+- **Efecto de cobertura de *Aspis* nativo para Foundry v14**: Sustituido `mode` por `aeChange` (`type` en v14 / `mode` en v13) en `buildArmor()`.
+
+## 1.11.1 — Nuevas mejoras de forja y kits físicos (Clockwork Dragon)
+
+- **3 nuevas mejoras permanentes en la Forja (`scripts/upgrades.mjs`)**:
+  - *Sigilosa* (`aaCovert`, 35 po, 3 días): silenciador para armas a distancia y de pólvora.
+  - *Retorno* (`aaReturn`, 25 po, 2 días): cadena de agarre para armas arrojadizas (`thr`), añadiendo automáticamente la actividad *Golpe de vuelta* (`aaReturn00000000`) al aplicarse.
+  - *Brutal* (`aaBrutal`, 50 po, 5 días): contrapeso cuerpo a cuerpo que suma +1 dado en críticos.
+- **Kits físicos en `Equipo` y tabla `Botín de Herrero y Armero`**: Añadidos *Silenciador de cañón* (`kit-covert`), *Cadena de agarre* (`kit-return`) y *Contrapeso brutal* (`kit-brutal`) con iconos verificados del núcleo de Foundry.
+
+## 1.11.0 — Clockwork Dragon's Expanded Armory & Exotic Weapons (Heath Harris)
+
+- **41 armas nuevas** (sin duplicar las ya presentes en el catálogo):
+  - *Clockwork Dragon*: *Cuchilla de carnicero*, *Garras de combate*, *Machete* (+1 dado automático contra criaturas planta), *Daga de puño*, *Garfio de escalada*, *Porra*, *Bastón-hoja*, *Bastón-espada* (doble tipo cortante/contundente), *Kpinga*, *Garrote*, *Urumi*, *Yo-yo de combate*; armas avanzadas (*Puño de batalla*, *Hacha sierra*, *Cortadora rotatoria*, *Espada sierra*, *Martillo balístico*, *Mandíbula mecánica*, *Porra eléctrica*, *Bastón-pistola*, *Pistola de palma*, *Rifle de ráfaga*, *Escopeta recortada*, *Aturdidor eléctrico*) y etéricas (*Puño arcano*, *Látigo de maná*, *Sable de conjuros*).
+  - *Exotic Weapons (Heath Harris)*: *Akanabo*, *Daga doble*, *Urgosh enano*, *Espadas gancho*, *Garra de hierro*, *Látigo de nueve secciones*, *Dardo con cuerda*, *Taiaha*, *Hojas asta de ciervo*, *Punzones Emei*, *Ikwa*, *Espada ancha de nueve anillos*, *Hacha de petos* y *Ruedas de viento y fuego*.
+- **6 armaduras y 3 escudos nuevos**: *Tejido sombrío*, *Seda drow*, *Piel mimética*, *Láminas de madera*, *Tejido explosivo*, *Placas de quitina*, *Escudo de embestida*, *Escudo plegable* y *Escudo arrojadizo*.
+- **Manual e iconos**: Actualizado el *Manual* con los 7 suplementos del módulo y asignados iconos verificados del núcleo de Foundry a los 50 objetos nuevos.
+
+## 1.10.11 — Aviso de alcance en Desmontable y Manual actualizado
+
+- **Aviso en tarjeta de ataque para *Desmontable* (`aaSplit`)**: Tanto el modo *Separada* como la actividad *Mano torpe (separada)* muestran en la tarjeta el recordatorio de que el arma pierde *Alcance* (5 pies) mientras está separada.
+- **Manual del compendio**: Actualizada la fila de *Separada* con la explicación del ataque adicional *Mano torpe (separada)* y *Lucha con dos armas*.
+
+## 1.10.10 — Combate con dos armas en Desmontable (Split)
+
+- **Actividad de mano torpe para *Desmontable* (`aaSplit`)**: Añadida la actividad adicional `aaSplitOffhand00` (*Mano torpe (separada)*, acción adicional) a *Hacha abanico* y *Cadena con pinchos* con el dado de separación (`1d6`) sin `@mod` por defecto, sumando `@mod` automáticamente con el estilo *Lucha con dos armas* o la propiedad *Diestra* (`aaNimble`).
+- **HUD**: Añadido icono propio para `aaSplitOffhand00` en el panel de armas.
+
+## 1.10.9 — Seguimiento de modo en armas versátiles puras
+
+- **Respaldo de `Versátil` (`twoHanded`) en armas sin propiedades `aa*`**: `onBuildAttack` registra el `attackMode` seleccionado antes de filtrar por `touched(item)`, reforzando el cambio al dado versátil en diálogos con `Midi-QOL` / `AC5e`.
+
+## 1.10.8 — Pulido general de modos de daño, salvaciones y ApplicationV2 en v14
+
+- **Todos los modos de daño resistentes a AC5e / `rebuild()`**: *Ráfaga* (`aaVolley`), *Afianzado* (`aaSteady`), *Separada* (`aaSplit`), *Chatarra* (`aaJunk`) y *Con ki* (`aaKi`) ahora usan la misma lógica idempotente que *Con impulso* y *Versátil* en `onPreDamage` y `onBuildDamage`.
+- **Resolución de actor en `rollSavingThrow` (`aaDistracting`)**: `onSaveRolled` admite tanto `subject` directo como `subject.actor`.
+- **`ApplicationV2.render({ force: true })` en la Forja**: Actualizada la apertura de `ForgeApp` a la firma estándar de `ApplicationV2` en Foundry v13/v14.
+
+## 1.10.7 — Efectos activos nativos de Foundry v14 y diálogos de armas de pólvora
+
+- **Efectos activos sin avisos de obsolescencia en v14**: Añadido `aeChange` / `aeTypeOf` en `scripts/engine/util.mjs` y actualizado `ac.mjs`, `onhit.mjs` y `spells.mjs` para usar `type` (`"add"`, `"override"`) en Foundry v14 manteniendo `mode` numérico en Foundry v13.
+- **Armas de pólvora en diálogos de `dnd5e 6.1`**: `guns.mjs` ahora resuelve `process.config.subject` en `onGunBuildAttack` y `rolls[0].options.attackMode` en `onGunRolled` para asegurar el rango de pifia y el gasto de 2 disparos en *Doble carga* (`aaDoubleDecked`).
+
+## 1.10.6 — Corrección definitiva de Con impulso (Momentum) en v14 + Midi-QOL + AC5e
+
+- **Lectura de `process.config.subject` en diálogos de dnd5e 6.1**: `onBuildAttack` y `onBuildDamage` ahora resuelven el arma y el actor tanto desde `process.subject` como desde `process.config.subject` (estructura de `RollConfigurationDialog` en dnd5e 6.1 / Foundry v14).
+- **Prioridad del modo elegido frente al modo por defecto**: En armas a dos manos con *Con impulso* (como *Gran hacha* o *Mazo*), si `Midi-QOL` pasa `twoHanded` por defecto al daño, prevalece el modo `aaMomentum` recién tirado o guardado en la bandera `dnd5e.last.<actividad>.attackMode`.
+- **Aplicación idempotente en `postBuildDamageRollConfig`**: El aumento de dados de *Con impulso* (p. ej. `1d12` → `2d12`) y *Versátil* se aplica también en `onBuildDamage` de forma idempotente, resistiendo reconstrucciones del diálogo por parte de `AC5e` (`rebuild()`) y `_finalizeRolls()` sin duplicar dados.
+
+## 1.10.5 — Iconos verificados del núcleo de Foundry VTT
+
+- **Eliminados todos los 404 de imágenes**: Sustituidos los 87 iconos con rutas no existentes de *Expanded Armoury*, materiales/runas/kits de forja, equipo táctico, *Expanded Armory and Gear* y *Tablas de botín* por iconos reales y verificados del núcleo de Foundry VTT.
+
+## 1.10.4 — Corrección de pestañas de la Forja en Foundry v14
+
+- **Cambio de pestañas sin errores**: Renombrada la acción de las pestañas de la Forja de `tab` a `switchTab` para evitar el conflicto con la acción nativa `tab` de `ApplicationV2` en Foundry v14 (*You must pass both the tab and tab group identifier*).
+
+## 1.10.3 — Corrección de Con impulso (Momentum) en Midi-QOL y dnd5e 6.1
+
+- **Modo final al tirar ataque (`rollAttackV2`)**: Al cambiar el selector de modo en el diálogo de ataque a *Con impulso* (`aaMomentum`) o *Versátil* (`twoHanded`), el modo elegido queda registrado al completarse la tirada de ataque y prevalece en la tirada de daño aunque Midi-QOL pase el modo inicial por defecto (`oneHanded`).
+- **Sustitución de dado en fórmulas combinadas**: `onPreDamage` ahora reemplaza el dado inicial tanto si `parts` viene separado (`["1d12", "@mod"]`) como si viene combinado (`["1d12 + @mod"]`) o sin la marca `r.base`.
+
+## 1.10.2 — Aspis en HUD y avisos de ataque
+
+- **HUD del token**: Añadido icono y etiqueta de estado activa (*Cobertura ¾ (+5 CA)*) para el escudo *Aspis*.
+- **Motor de ataque**: Añadidos avisos automáticos al atacar a un objetivo cubierto tras un *Aspis* o al atacar mientras estás cubierto tras él.
+
+## 1.10.1 — Automatización de Aspis y doble tipo de daño en Jian / Brazalete
+
+- **Escudo *Aspis* automatizado**: Añadida la actividad *Cubrirse tras el Aspis (¾)* (acción adicional) con efecto automático (`+5 CA`, `+5` salvaciones de Destreza y mitad de velocidad durante 1 asalto).
+- **Doble tipo de daño nativo**: *Brazalete con garras* y *Jian* ahora ofrecen directamente la elección entre daño perforante y cortante en la tirada de dnd5e.
+- **Manual**: Añadido *Aspis* a la lista de escudos especiales de la página *Armaduras y escudos*.
+
+## 1.10.0 — Expanded Armory and Gear Vol. 1 & 2
+
+- **10 armas nuevas** (sin duplicar las ya presentes en el catálogo): *Brazalete con garras*, *Mandoble colosal* (`2d8`, requiere FUE 20), *Jitte*, *Kama*, *Nekode*, *Jian*, *Kopis*, *Hacha doble orca*, *Hoja anular* y *Boleadoras*.
+- **1 escudo nuevo**: *Aspis* (`+3 CA`, Pesado, cobertura de tres cuartos como acción adicional).
+- **6 objetos de equipo y paquetes nuevos en *Equipo***: *Cuchillas de armadura* (con actividad de daño `3` cortante al apresar), *Alambre metálico flexible* y 4 paquetes de equipo (*Cazarrecompensas*, *Detective*, *Ninja* y *Explorador de campo*).
+- **Botín y Manual**: Actualizada la tabla *Equipo de Aventura y Bombas* (`1d16`) y el listado de libros en el *Manual*.
+
+## 1.9.1 — Aceite de armero automático y Manual al día
+
+- **Reparación automática con *Aceite de armero***: Al reparar un arma de fuego encasquillada (desde el HUD o la tarjeta del chat), si llevas *Aceite de armero* en el inventario, consume 1 unidad y limpia el fallo automáticamente sin pedir prueba de herramientas.
+- **Manual del módulo actualizado**: Añadida la documentación del botín físico de forja, las 5 *Tablas de botín* y el desplegable *Propiedades ampliadas* en Tidy 5e y dnd5e.
+
+## 1.9.0 — Nuevo equipo táctico, munición especializada e iconos de forja
+
+- **6 nuevos objetos en el compendio *Equipo*** (con actividades y efectos automáticos):
+  - *Bomba cegadora* (salvación de CON o Cegado), *Frasco de escarcha* (`4d4` frío y `-10` pies), *Cepo de hierro* (`1d8` perforante y Apresado), *Abrojos dentados* (`1d4` perforante), *Cuerno de pólvora negra* y *Aceite de armero*.
+- **Kit de templado maestro (`masterwork-kit`)**: Nuevo material de forja en *Materiales y kits de forja* que descuenta `100 po` al convertir un arma en *Obra maestra*.
+- **3 nuevas municiones en el compendio *Munición***: *Flechas romas (20)* (contundente), *Flechas incendiarias (10)* (`+1d4` fuego) y *Virotes de agarre (5)*.
+- **Iconos dedicados para toda la forja**: Asignados iconos propios del núcleo de Foundry a los 34 materiales, runas y kits de forja y a los 9 objetos nuevos.
+- **Tablas de botín ampliadas**: Añadida la 5.ª tabla *Munición Especializada y Táctica* (`1d5`) y actualizadas *Lingotes y Materiales* (`1d8`) y *Equipo de Aventura y Bombas* (`1d14`).
+
+## 1.8.0 — Tablas de botín (RollTables)
+
+- **Nuevo compendio `Tablas de botín` (`packs/tablas`)**: Añadidas 4 tablas aleatorias enlazadas por UUID a los objetos del compendio *Equipo*:
+  - *Botín de Herrero y Armero* (`1d18`)
+  - *Botín de Arcanista: Núcleos y Runas (E)* (`1d12`)
+  - *Lingotes de Materiales Especiales* (`1d6` ponderada: Plata 1–3, Adamantina 4–5, Mithral 6)
+  - *Equipo de Aventura y Bombas* (`1d8`)
+
+## 1.7.4 — HUD dinámico de Desbloquear y detalles en Munición
+
+- **Botón dinámico en el HUD**: Cuando una armadura *Bloqueable* está cerrada (`armorLocked`), el botón del HUD cambia a *Desbloquear armadura*.
+- **Detalles en la pestaña Munición de la Forja**: Muestra el tipo de daño y compatibilidad con lanzallamas antes de fabricar munición especial.
+
+## 1.7.3 — Seguridad en armadura Bloqueable y stock en Forja
+
+- **Limpieza automática al desequipar**: Si desequipas o retiras una armadura *Bloqueable* mientras estaba cerrada, el efecto de bloqueo (`+5 CA`, velocidad `0`, incapacitado) se retira automáticamente.
+- **Stock visible en la Forja**: La vista previa indica cuántas unidades de kits, lingotes o runas tienes en el inventario (`×N`).
+
+## 1.7.2 — Púas de armadura directas y selectores de Forja
+
+- **Púas de armadura (`aaSpikedArmor`)**: La actividad pasa a ser una tirada de daño directa (`1d4 + FUE` perforante) al empujar o agarrar, sin pedir tirada de ataque.
+- **Selectores de la Forja**: Muestran `(equipada)` junto a las piezas equipadas y ocultan el selector *Modo* al consumir una Runa de encantamiento del inventario.
+
+## 1.7.1 — Runas de encantamiento (E) como botín
+
+- **10 Runas de encantamiento (E)** añadidas a *Materiales y kits de forja* en el compendio *Equipo*: si el personaje tiene la runa en su inventario, la Forja la consume automáticamente sin cobrar oro ni exigir conjuros o herramientas de herrero.
+- **Caparazón blindado (`Shellskin`)**: Configurado con `aaBolstered: 2` automático.
+
+## 1.7.0 — Materiales y kits de forja en el compendio Equipo
+
+- **23 objetos físicos de forja** añadidos a la carpeta *Materiales y kits de forja* del compendio *Equipo* (3 lingotes especiales + 20 kits de mejora de *Expanded Armoury*) listos para botín o tiendas.
+- **Consumo automático en la Forja**: Detecta y consume lingotes o kits del inventario en lugar de cobrar oro.
+
+## 1.6.4 — Propiedades plegables en Tidy 5e y dnd5e
+
+- **Sección plegable en hojas de objeto**: Las propiedades adicionales no marcadas de *Armas Ampliadas* se agrupan en un desplegable (*Propiedades ampliadas*), manteniendo visibles arriba las que ya están activas (compatible con Tidy 5e Sheets y la hoja estándar).
+
+## 1.6.3 — Manual del compendio actualizado
+
+- **Guía interna ampliada**: La página de *Manual* documenta *Expanded Armoury*, el modo *Doble carga* y las mejoras de los 6 oficios en la pestaña *Mejoras* de la Forja.
+
+## 1.6.2 — Etiquetas de nivel, HUD y consumo en Doble carga
+
+- **Etiquetas legibles y HUD**: *Reforzada (+1/+2/+3)*, *Aligerada (-1/-2/-3)*, *Camuflada* (con terreno) y *Elemental/Exótica* muestran sus valores; el HUD muestra *Con pinchos*, *Bloqueada* y *Equilibrada inactiva*.
+- **Doble carga**: Disparar en modo *Doble carga* consume 2 proyectiles cuando hay capacidad registrada.
+
+## 1.6.1 — Pulido de automatización y lógica de Forja
+
+- **Automatización en combate**: *Parada reactiva* aplica `+2 CA` hasta el inicio de tu próximo turno; *De precisión (Mira)* aplica `-1 CA` tras disparar; *Sangrante* expira al inicio del turno del objetivo; sacar 1 natural con *Incandescente* o *Gélida* avisa en el chat.
+- **Lógica de Forja**: *Reforzada* en arma añade *Pesada* y retira *Sutil/Ligera*; *Aligerada* y *Parada reactiva* reducen un paso el dado de daño; *Incandescente* y *Gélida* pasan a la pestaña *Mejoras* (Arcanista).
+
+## 1.6.0 — Forjadora y Encantamientos (4 pestañas) y armaduras automatizadas
+
+- **Pestaña *Mejoras* en la Forja**: Permite aplicar propiedades de *Expanded Armoury* (Herrero, Arquero/Flechero, Arcanista, Armero, Peletero y Maestro armero) con costes, días de trabajo, niveles (`+1/+2/+3`) y selector de terreno.
+- **Automatización de armaduras**: *Reforzada*, *Aligerada*, *Enchapada*, *Eslabonada*, *Encuerada*, *Camuflada*, *Con bolsillos*, *Equilibrada* (`FUE`/`DES`), *Con pinchos*, *Bloqueable* y *Arraigada* aplican sus efectos y actividades al equiparse.
+
+## 1.5.0 — Expanded Armoury
+
+- **17 armas adaptadas de Expanded Armoury** al estándar de *Expanded Weapons & Armor* (evitando colisiones con el catálogo previo):
+  - **Simples c/c y distancia**: Facón (*Shiv*), Pernach, Pica de lezna (*Awl pike*), Chakram (con Retorno y Sangrante), Arco corto protegido y Ballesta ligera con bayoneta.
+  - **Marciales y Avanzadas**: Bastón espada (*Swordstaff*, doble extremo `1d8` cortante / `1d6` contundente), Partesana, Espada de parada, Arco largo con mira, Ballesta pesada con bípode y la avanzada **Ballesta de mano doble** (`Double-decked`).
+  - **5 Exóticas únicas**: Tantō, Katana dentada, Espada de caballero, Guadaña dentada y Cerbatana de dardos.
+- **15 armaduras nuevas**: 4 ligeras, 4 medias, 4 pesadas y 3 especiales (*Piel de medianoche*, *Piel de centinela* y *Caparazón blindado* con acción de Bloqueo `+5 CA`).
+- **20 propiedades nuevas automatizadas**: *Sangrante*, *Gélida* (sin reacciones y `-5` pies al impactar), *Incandescente* (`+1` dado de fuego), *Reforzada* (`+1` daño), *Aligerada*, *Parada reactiva*, *Doble extremo*, *De precisión* (`+1` ataque), *Con bayoneta*, *Doble carga* (`-2` ataque, 2 disparos) y las 10 propiedades de armadura (*Acorazada*, *Enchapada*, *Eslabonada*, *Encuerada*, *Camuflada*, *Con bolsillos*, *Equilibrada*, *Con pinchos*, *Bloqueable*, *Arraigada*).
+- **Forja**: Añadidos los encantamientos arcanos *Incandescente* (`40 po`) y *Gélida* (`30 po`).
+
+## 1.4.5 — Registro de novedades al actualizar
+
+- **Aviso automático de actualización**: Al entrar el DJ por primera vez tras instalar una nueva versión, el módulo muestra un resumen discreto en el chat (susurrado al DJ) con los cambios de esa versión.
+- **Sincronización de versión**: `VERSION` en `constants.mjs` sincronizado con `module.json` para que las migraciones y avisos de actualización detecten cada cambio de versión.
+
+## 1.4.4 — Soporte completo para Tidy 5e Sheets y respaldo de modo
+
+- **Momentum en Tidy 5e Sheets**: El bloque **Daño con impulso (Momentum)** (`Number / Die / Bonus`) ahora se inyecta también en hojas de **Tidy 5e Sheets** (`renderApplicationV2`, `tidy5e-sheet.renderItemSheet` y campos `data-tidy-field`), con el mismo estilo de sección `<fieldset>` que `VERSATILE`.
+- **Memoria de modo entre ataque y daño (`lastAttackMode`)**: Si atacas en modo **Con impulso (`aaMomentum`)** o **Versátil (`twoHanded`)** y el diálogo o Midi-QOL omite `attackMode` en `preRollDamageV2`, el motor recuerda el último modo elegido en ese arma y aplica el dado correcto.
+
+## 1.4.3 — Respaldo de Versátil y paso directo de modo
+
+- **Respaldo de Versátil (`twoHanded`)**: Si usas un arma con `Versátil` en modo a dos manos y el dado no cambió automáticamente en la tirada de daño, el motor aplica `system.damage.versatile`.
+- **Tiradas rápidas desde el HUD**: `attackWith()` pasa `attackMode` directamente a `activity.use({ event, attackMode })`.
+
+## 1.4.2 — HUD compacto y compatible con BG3 Inspired HUD
+
+- **Compatibilidad con BG3 Inspired HUD (`bg3-hud-core` + `bg3-hud-dnd5e`)**: El panel de armas detecta la barra de BG3 y se posiciona automáticamente encima de `#bg3-hotbar-container` sin tapar botones.
+- **Modo compacto en pastilla**: Nuevo ajuste **Estilo del panel de armas (`hudMode`)** (`Automático`, `Siempre compacto`, `Siempre desplegado`) que arranca colapsado como una barra mínima con retrato, CA, contador/alertas de armas y acceso a la Forja.
+- **Arrastrable y reanclable**: Arrastra la cabecera del HUD para moverlo donde prefieras y haz doble clic para devolverlo a su posición automática.
+
+## 1.4.1 — Daño con impulso (Momentum) editable como Versátil
+
+- **Campo de daño en la hoja del arma**: Al activar la propiedad **Con impulso (`aaMomentum`)**, aparece un selector de dados (`Dados / Dado / Bonus`) que guarda `flags.armas-ampliadas.props.aaMomentum` (con pre-relleno automático de `+1 dado` si estaba vacío).
+- **Respaldo automático en daño**: Si atacas en modo `Con impulso` con un arma personalizada sin fórmula manual, añade automáticamente `+1 dado` sobre el daño base.
+
+## 1.4.0 — The Asinine Armory
+
+- **56 armas nuevas** de Asinine sobre la base de Expanded: 8 simples y 12 marciales cuerpo a cuerpo, 2 avanzadas
+  cuerpo a cuerpo (Bola y cadena, Rueda de cuchillas), 5 simples y 4 marciales a distancia (naipes, bumerán,
+  tirachinas, lanzagarfios, pistola de dardos, garra extractora, pistola de corcho) y 14 avanzadas a distancia: la
+  Balista de mano y 13 armas de fuego (pistolas hidra y armónica, revólveres de cadena y de percusión, lanzagranadas,
+  fusil arponero, escopeta hidra, pistola giro, fusiles Nock, de manivela y de torreta, lanzallamas y cañón).
+- **11 exóticas más** con nombre propio, de las que ya estaban en Expanded o Galore: Guadaña de mies, Porra de mango
+  lateral, Tekko, Cuchilla de muñeca, Guadaña de batalla, Shuang gou, Wakizashi, Berdysh, Huitzauhqui, Hira-shuriken y
+  Fukiya.
+- **13 palabras clave** como propiedades, con icono, regla y automatización: A medida (actividad Reconfigurar que pide
+  el tipo de daño), Sujeta (desventaja en Juego de manos con un efecto; la tarjeta de Desarmar avisa de que no se la
+  pueden quitar), Escudo (+n a la CA con un efecto, si no llevas escudo), Acorralar (tu Atletismo y tarjeta enfrentada),
+  Explosiva, Gancho, Elevar y Retorno (actividades), Chatarra (modo «Con chatarra»), Retroceso (aviso en la tirada),
+  Munición viva, Munición especial y Subacuática.
+- **Munición nueva** (subtipos propios y carpetas): cartuchos de fusil, cartuchos de escopeta, granadas de lanzador,
+  balas de cañón, virotes de balista y arpones.
+- **Munición especial**: 12 tipos (de asedio, de aguja, trituradora, explosiva, criogénica, de choque, de eco, ácida,
+  psiónica, silbante, consagrada, de entropía) que cambian el tipo de daño de las armas con «Munición especial». Se
+  hacen en la Forja, al precio del libro por caja; el lanzallamas sólo admite las que valen para él.
+- Las armas de fuego de Asinine se arreglan como dice su libro: una acción con herramientas, sin prueba.
+- Armas de monje: las de la lista sugerida del libro.
+- **Ajustes del módulo** a Asinine, marcados en cada descripción y en la página «Asinine» del manual: lo que rompía la
+  escala (nudilleras de 2d6, espada ligera de 1d12, katar de 2d6…) baja de dado, sube de categoría o pierde algo; las
+  armas de fuego quedan como el libro.
+- Manual: página «Asinine», modo «Con chatarra», munición especial en la Forja.
+
+## 1.3.0 — Armour, Items, and Weapons Galore
+
+- **60 armas nuevas** de Galore sobre la base de Expanded: 4 simples, 30 marciales cuerpo a cuerpo, 5 avanzadas cuerpo
+  a cuerpo (Claymore, Hacha abanico, Kanabō, Hacha masakari, Cadena con pinchos), 2 marciales a distancia (Ballesta de
+  mano de repetición, Kunai) y 5 armas de fuego avanzadas (Arcabuz, Cañón dracónico enano, Pistola de chispa de cuatro
+  cañones, Carabina, Mosquete estriado).
+- **Categoría Exótica** con su competencia «Armas exóticas» (o la marcial, con el ajuste del mundo): las 14 armas de
+  Galore que ya estaban en Expanded entran como variantes únicas con nombre propio (Puño americano, Guadaña de
+  segador, Espada ropera, Espada de mano y media, Espada de cazoleta, Uchigatana, Sapara, Hacha de doble hoja, Arco de
+  cuerno, Arco de guerra, Chu-ko-nu, Mosquetón, Pistola de chispa, Shuriken), y los escudos como Rodela de acero y Pavés.
+- **16 propiedades de Galore**: Arma de monje, Capacidad, Fallo, Recarga, Exigente, Asta, Obra maestra, Ráfaga,
+  Afianzada, Ki, Desmontable, Sutil a una mano, Doble, Trampa, Bloqueo y Volteo, con icono, regla y automatización.
+- **Armas de fuego**: disparos cargados, pifia que las encasquilla con tarjeta de Reparar (herramientas de hojalatero,
+  CD 10 + fallo), Recargar y Reparar como actividades del arma (ficha, panel o chat). El cañón dracónico tira su fallo
+  al dispararse y gasta bombonas de fuelle.
+- **Armaduras y escudos**: Coraza de madera, Placas segmentadas, Coraza de metal, Malla con placas (Des máx. 1, con un
+  efecto), Escudo con pinchos, Rodela de acero, Pavés. **Munición**: Balas de metal (subtipo nuevo) y Virote de draconita.
+- **Compendio Equipo**: silbato de la muerte, limpiador de draconita, frasco de fuego, trampa de fuego, bomba de
+  clavos, Pugno Mortis, bomba de humo y placas de acero (+1 CA, con un efecto). Precios propuestos.
+- **Obra maestra** en la Forja (Materiales): cualquier arma, 4 × su precio, repite los 1 del daño.
+- **Asta** también en Guja, Alabarda, Bastón y Lanza corta de Expanded; el golpe con el asta sólo sale en el panel con
+  la dote Maestro de armas de asta.
+- **Nombres en el idioma de Foundry**: español si está en español; si no, inglés (los compendios se rehacen solos).
+- Ágil y Sutil a una mano también pasan el daño a Fuerza cuando toca.
+- Carpetas: Armas exóticas, Balas de metal y las del compendio Equipo (Bombas y frascos, Trampas, Accesorios).
+- Ajustes del módulo a Galore, marcados en cada descripción: Martillo meteoro 1d8; Ballesta de mano de repetición
+  3 lb; Naginata 6 lb; y una propiedad de Galore para las exóticas que no traían nada propio.
+
+## 1.2.0
+
+- **Compendios en carpetas**: las armas en Armas simples, Armas marciales y Armas avanzadas, cada una con Cuerpo a
+  cuerpo y A distancia; las armaduras en Ropa, Armaduras ligeras, Armaduras medias, Armaduras pesadas y Escudos; la
+  munición por clase (Flechas, Virotes, Balas de honda, Agujas de cerbatana, Cartuchos de pólvora, Bombonas de fuelle).
+  Las carpetas siguen el orden de las reglas y dentro de cada una los objetos van por orden alfabético. Se crean solas
+  al entrar el DJ y, si alguien borra o cambia una, se rehacen.
+- **Actualizar armas de las fichas** y la **Forja** caben siempre en pantalla: lo largo se recorre con una barra de
+  desplazamiento y el aviso de arriba y el botón de abajo quedan fijos (también al redimensionar la ventana).
+
+## 1.1.0
+
+- **Panel de armas del token** encima de la barra de macros: armas equipadas con daño, propiedades, un botón por modo
+  de ataque (deja elegido el modo, p. ej. Con impulso, y lanza el ataque), acciones con su coste, estado (mojada con
+  botón Secar, luz, ventaja de Veloz, ya usada este turno, pesada para su tamaño, material), CA con la Guardia,
+  objetivo y Forja. Plegable; ajuste de cada jugador para ocultarlo.
+- **Iconos**: uno propio para cada arma, armadura, escudo, munición y conjuro (todos del núcleo de Foundry; los de la
+  1.0 que no existían quedan corregidos). Cada propiedad tiene su icono.
+- **Propiedades con icono y regla al pasar el ratón** en la descripción, en las pastillas y casillas de la hoja del
+  objeto, en las tarjetas y en el panel.
+- **Tarjetas al estilo dnd5e**: Desarmar y Arrastrar (con la imagen del arma y «atacante → objetivo»), lluvia y
+  pólvora, encantamiento; botones con icono; los motivos y avisos de las tiradas van como suplementos de dnd5e.
+- **Forja**: bolsa en po, coste y nombre final antes de pulsar, avisos de lo que falta (oro, herramientas, tipo de
+  daño), sólo los materiales que valen para el objeto y el botón desactivado si no se puede.
+- **Actualizar armas de las fichas**: casilla por objeto (la del personaje marca o desmarca todo lo suyo), contador de
+  marcados y lo que cambia en reglas («1d4 → 1d6 perforante · +Sutil · Precio 5 pp → 1 po»).
+- Manual: página «Panel de armas del token» y lo nuevo de la Forja y de Actualizar.
+
+## 1.0.0
+
+- Primera versión: catálogo completo de *Expanded Weapons & Armor* en español (armas, armaduras, escudos, munición y
+  conjuros revisados) en compendios que se llenan solos.
+- 41 propiedades nuevas registradas en dnd5e, categoría Avanzada y modos de ataque nuevos (Con impulso, Montado,
+  Ataque de oportunidad, Bajo el agua).
+- Motor de propiedades en las tiradas de ataque y daño de dnd5e (compatible con Midi-QOL y AC5e): ventajas,
+  desventajas, dados extra, efectos al impactar, Guardia (Defensiva y Parada), Desarmar y Arrastrar, Luminosa, pólvora
+  mojada (y aviso de lluvia con Expedición por Chult).
+- Herramientas: actualizar las armas de las fichas (conservando lo mágico) y la Forja (encantamientos y materiales).
+- Regla opcional de armas de fuego comunes; manual en el compendio.## [1.31.0] - 2026-12-10
+### Mejorado
+- **HUD de Armas del Token**:
+  - Conteo automático de **munición compatible** en armas a distancia (`×N`, en rojo si llega a 0).
+  - Tooltips detallados en estados de **Marcas de Arma**, **Materiales especiales** y **Aceites** (con minutos restantes y botón rápido **Limpiar aceite**).
+  - Resaltado visual urgente (`aa-hud-urgent`) en los botones de **Recargar** (si cargador = 0) y **Reparar** (si está rota).
+  - Clic en la imagen o nombre del arma para abrir su ficha, y botón rápido de **Tienda** en la cabecera si hay mercaderes guardados.
+- **Descripciones completas en todo el catálogo (`72` ítems)**: Añadidas descripciones en español e inglés (`ItemDesc.*`) a todas las armas, armaduras, escudos y municiones que solo mostraban la etiqueta de fuente.
+
+## [1.30.1] - 2026-12-10
+### Mejorado
+- **Venta rápida de botín**: Botón **Vender todo el botín** en *Vender equipo* que liquida en una sola operación atómica todos los objetos de tipo `loot` no equipados con valor en monedas.
+- **Reutilización limpia de ventana en Tienda**: `openForge()` actualiza la ventana activa si ya estaba abierta (en lugar de conservar la tienda o pestaña anterior).
+- **Creador de Loot**: Botones `-` / `+` para ajustar cantidades por fila en la vista previa y preservación de foco en el campo de origen.
+
+## [1.30.0] - 2026-12-10
+### Añadido
+- **Inspección inline de objetos en Tienda y Creador de Loot**: Al hacer clic en el nombre o el icono de ojo de cualquier arma, armadura, munición, aceite, bomba o poción en la tienda o en el generador de botín, se despliega su ficha técnica completa (daño/CA, alcance, maestría, peso, propiedades con su regla explicada y descripción completa). En *Vender equipo*, el botón de ojo abre la ficha real del objeto en tu inventario.
+- **Ordenación y filtro de presupuesto en Tienda**: Selector de orden (Nombre, Precio ↑, Precio ↓, Rareza) y casilla **Solo lo que puedo pagar** respecto al oro del personaje activo.
+- **Botón `+ Arma con Marca` y `Vaciar` en Creador de Loot**: Permite añadir al instante un arma con Marca de Arma y Lore de Faerûn al botín generado.
+
+## [1.29.1] - 2026-12-10
+### Mejorado
+- **Tiendas y Forja**: Búsqueda instantánea en vivo (`input` con debounce de 140 ms) sin perder el foco ni el cursor en `shopSearch` y `sellSearch`, y botón rápido para vender todo el lote (`×N`) en `Vender equipo`.
+- **Gestor de Tiendas**: Botón **Duplicar** para clonar tiendas guardadas y etiqueta con fecha/hora del último reroll del stock diario.
+- **Creador de Loot**: Botón **Re-tirar monedas** en la vista previa y selector de personaje destinatario junto a **Entregar** para asignar el botín sin necesidad de tener un token seleccionado.
+
+## [1.29.0] - 2026-12-10
+### Mejorado
+- **Tiendas renovadas (Stock del día, Carrito, Presupuesto y Venta de equipo)**:
+  - **Inventario diario y Reroll**: Cada tienda guardada genera y conserva su `dailyStock` según su asentamiento y especialidad (6 a 24 artículos con cantidades limitadas que se descuentan al comprar). Incluye botón **Reroll día** para el DJ y opción de ver todo el catálogo si hace falta.
+  - **Abrir para toda la mesa**: Botones **Abrir tienda** y **Abrir para la mesa** (envía la ventana de la tienda por socket a todos los jugadores conectados sin depender de vincular a un NPC).
+  - **Selector de personaje y vista directa**: `ForgeApp` permite cambiar de personaje desde la cabecera y abre directamente en la pestaña **Tienda** cuando se accede desde un mercader, manteniendo las pestañas de **Mejoras, Encantar, Arcanos, Runas y Materiales** al lado.
+  - **Escaparate visual, carrito y presupuesto**: Lista visual con icono, rareza, stock y precio en po; carrito interactivo que calcula el **total en po** frente al **oro disponible** del personaje y permite comprar todo de golpe.
+  - **Vender equipo**: Nueva sub-pestaña para vender armas, armaduras, consumibles, herramientas o botín del inventario por monedas de oro según el porcentaje de recompra de la tienda (`sellMult`, 50 % por defecto).
+
+## [1.28.1] - 2026-12-10
+### Corregido
+- **Iconos 404 en Foundry v14**: Reemplazadas 63 rutas de iconos inexistentes en munición encantada/alquímica, arsenal goblin, armaduras orientales, aceites, accesorios arcanos y efectos activos por iconos verificados del núcleo de Foundry.
+- **Migración automática activa**: Actualizado `VERSION` en `scripts/constants.mjs` a `1.28.1` y ampliado `migrateIcons()` en `scripts/migrate.mjs` con `BROKEN_ICON_MAP` para corregir automáticamente iconos rotos en objetos y efectos ya existentes en actores y en el mundo.
+
+

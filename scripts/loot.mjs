@@ -1,0 +1,580 @@
+/**
+ * Generador de Botín (*Creador de Loot*):
+ * Genera tesoros para encuentros y enemigos derrotados usando los compendios de Armas Ampliadas,
+ * materiales/lingotes/runas, consumibles (aceites, bombas, munición), monedas y Marcas de Arma + Lore.
+ */
+import { chatCard, closeCard } from "./chat-card.mjs";
+import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { buildGear, buildItem } from "./build.mjs";
+import { BRAND_BY_KEY, BRAND_ELEMENTS, BRAND_MILESTONES } from "./data/brands.mjs";
+import { CATALOG } from "./data/catalog.mjs";
+import { generateWeaponLore } from "./data/fr-lore.mjs";
+import { GEAR } from "./data/gear.mjs";
+import { brandEligible, buildBrandPartsPatch, buildDescriptionWithBrandsAndLore, rollBrandForMilestone } from "./brands.mjs";
+import { RARITY_ORDER, inspectShopEntry } from "./merchants.mjs";
+import { addGold } from "./money.mjs";
+import { asGM } from "./socket.mjs";
+import { actorFromUuid } from "./engine/onhit.mjs";
+import { materialOptions } from "./materials.mjs";
+import { aeChange } from "./engine/util.mjs";
+
+export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "realms"]);
+
+export const LOOT_TIERS = Object.freeze({
+  t1: { key: "t1", maxRarity: "uncommon", brandMilestone: 1, brandChance: 0.2, pp: [0, 0], gp: [2, 6, 5], sp: [3, 6, 10] },
+  t2: { key: "t2", maxRarity: "rare", brandMilestone: 5, brandChance: 0.4, pp: [1, 4, 5], gp: [4, 6, 25], sp: [0, 0] },
+  t3: { key: "t3", maxRarity: "veryRare", brandMilestone: 11, brandChance: 0.6, pp: [2, 6, 20], gp: [4, 6, 100], sp: [0, 0] },
+  t4: { key: "t4", maxRarity: "legendary", brandMilestone: 17, brandChance: 0.8, pp: [3, 6, 50], gp: [4, 6, 500], sp: [0, 0] }
+});
+
+const DENOM_GP = { pp: 10, gp: 1, ep: 0.5, sp: 0.1, cp: 0.01 };
+const rarityIdx = (r) => {
+  if (r === "artifact") return RARITY_ORDER.length;
+  const i = RARITY_ORDER.indexOf(r || "common");
+  return i >= 0 ? i : 0;
+};
+
+const pick = (arr) => arr?.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+function matchesTheme(entry, theme) {
+  if (!theme || theme === "any" || !entry) return true;
+  const txt = `${entry.en ?? ""} ${entry.es ?? ""} ${entry.id ?? ""}`;
+  if (theme === "gunpowder") return entry.book === "lockedLoaded" || entry.book === "arcaneArtillery" || entry.folder === "bombs" || entry.folder === "weaponOils" || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(entry.ammoType);
+  if (theme === "arcanis") return entry.book === "nybor" || entry.book === "fimr" || entry.folder === "runestones" || entry.book === "enchantedAmmo" || (entry.book === "materialsRealms" && entry.folder === "materials") || ["chardalyn", "jargoon", "jasmal", "malacon", "rogue-stone", "amaratha", "euclase", "astral-driftmetal-ingot", "byeshk-ingot", "hizagkuur-ingot", "aurorum-ingot"].includes(entry.id) || ["rare", "veryRare", "legendary"].includes(entry.rarity);
+  if (theme === "underdark") return ["aaShadowsilk", "aaDarksteel", "aaDeepCrystal", "aaDarkwood", "aaUrdukar", "aaShadowstuff", "aaDuskwood"].includes(entry.material) || entry.folder === "poisons" || (entry.book === "alcoholDrugs" && entry.addiction) || ["byeshk-ingot", "arandur-ingot", "hizagkuur-ingot", "rogue-stone", "rainbow-obsidian", "shadowlight-oil"].includes(entry.id) || /drow|shadow|sombra|veneno|poison|oscuro|dark|underdark/i.test(txt);
+  if (theme === "undead") return entry.book === "monsterHunterOils" || ["boneshard-paste", "celestial-essence", "gravedust", "hsskala", "lichbane", "liquid-mortality", "sunlight-oil", "embalming-fire", "ghostwall-shellac", "epidote", "samarskite", "purple-mournlode-ingot", "thinaun-ingot"].includes(entry.id) || /silver|plata|sun|sol|radiant|radiante|holy|sagrado|undead|muerto|blood|sangre|necro/i.test(txt);
+  if (theme === "monsterHunter") return entry.book === "monsterHunterOils" || entry.book === "monsterHunter" || entry.folder === "traps" || entry.folder === "bombs" || (entry.book === "materialsRealms" && (entry.folder === "poisons" || entry.folder === "gear")) || ["silver-stake-gas-bombs", "dragonsbane-amber", "variscite", "stone-salve", "scentbreaker", "dwarfbane", "belladonna"].includes(entry.id) || /silver|plata|coldIron|hierro fr[ií]o|hunter|cazador|slay|matar/i.test(txt);
+  if (theme === "tavern") return entry.book === "alcoholDrugs" || entry.folder === "potions" || (entry.kind === "weapon" && (entry.props?.has?.("lgt") || entry.props?.has?.("fin") || entry.props?.has?.("thr") || entry.category === "simpleM"));
+  if (theme === "alchemist") return entry.folder === "potions" || entry.folder === "poisons" || entry.folder === "bombs" || entry.folder === "weaponOils" || entry.book === "monsterHunterOils" || (entry.book === "materialsRealms" && (entry.folder === "materials" || entry.folder === "gear")) || entry.book === "alcoholDrugs";
+  if (theme === "realms") return entry.book === "materialsRealms" || entry.book === "fimr" || entry.folder === "runestones" || entry.folder === "materials";
+  return true;
+}
+function pickThemed(arr, theme) {
+  if (!arr?.length) return null;
+  if (!theme || theme === "any") return pick(arr);
+  const sub = arr.filter(x => matchesTheme(x?.entry ?? x, theme));
+  return sub.length ? pick(sub) : pick(arr);
+}
+const rollDice = (n, d, mult = 1) => {
+  if (!n || !d) return 0;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += 1 + Math.floor(Math.random() * d);
+  return Math.round(sum * mult);
+};
+
+function sanitizeItemData(raw) {
+  const data = foundry?.utils?.deepClone ? foundry.utils.deepClone(raw) : JSON.parse(JSON.stringify(raw, (_k, v) => v instanceof Set ? [...v] : v));
+  delete data._id;
+  if (data.system?.properties instanceof Set) data.system.properties = [...data.system.properties];
+  else if (Array.isArray(raw?.system?.properties)) data.system.properties = [...raw.system.properties];
+  else if (raw?.system?.properties instanceof Set) data.system.properties = [...raw.system.properties];
+  return data;
+}
+
+/** Aplica marcas progresivas y lore de los Reinos Olvidados a un objeto de arma recién generado. */
+export function imbueWeaponWithBrands(itemData, maxMilestone = 5) {
+  const targetMilestone = BRAND_MILESTONES.includes(Number(maxMilestone)) ? Number(maxMilestone) : 5;
+  const milestones = BRAND_MILESTONES.filter(m => m <= targetMilestone);
+  const brands = [];
+  const fakeItem = {
+    name: itemData.name,
+    type: itemData.type,
+    system: itemData.system,
+    flags: { [MODULE_ID]: { ...(itemData.flags?.[MODULE_ID] ?? {}), brands } }
+  };
+
+  for (const m of milestones) {
+    fakeItem.flags[MODULE_ID].brands = brands;
+    let key = m === 1 ? "magicalPlus1" : rollBrandForMilestone(fakeItem, m);
+    if (!key || !brandEligible(fakeItem, key, m)) continue;
+    const def = BRAND_BY_KEY[key];
+    const choice = def?.choice === "element" ? pick(BRAND_ELEMENTS) : null;
+    brands.push({ key, level: m, ...(choice ? { choice } : {}) });
+  }
+
+  if (!brands.length) return itemData;
+
+  const props = new Set(itemData.system?.properties ?? []);
+  props.add("mgc");
+  if (brands.some(b => b.key === "thrown")) props.add("thr");
+  if (brands.some(b => b.key === "returning")) props.add("ret");
+  if (brands.some(b => b.key === "forceReach")) props.add("rch");
+
+  itemData.system ??= {};
+  itemData.system.properties = [...props];
+  if (brands.some(b => b.key === "thrown") && !itemData.system.range?.value) {
+    itemData.system.range = { ...(itemData.system.range ?? {}), value: 20, long: 30, units: "ft" };
+  }
+  if (brands.some(b => b.key === "forceReach")) {
+    itemData.system.range = { ...(itemData.system.range ?? {}), reach: (Number(itemData.system?.range?.reach) || 5) + 5 };
+  }
+  const brandPatch = buildBrandPartsPatch(itemData, { system: { details: { level: 20 } } }, brands);
+  for (const [pathKey, partsVal] of Object.entries(brandPatch)) {
+    const m = /^system\.activities\.([^.]+)\.damage\.parts$/.exec(pathKey);
+    if (m && itemData.system?.activities?.[m[1]]) {
+      itemData.system.activities[m[1]].damage ??= {};
+      itemData.system.activities[m[1]].damage.parts = partsVal;
+    }
+  }
+
+  const lang = game?.i18n?.lang ?? "es";
+  const lore = generateWeaponLore(itemData, brands, lang);
+  itemData.flags ??= {};
+  itemData.flags[MODULE_ID] ??= {};
+  itemData.flags[MODULE_ID].brands = brands;
+  itemData.flags[MODULE_ID].lore = lore;
+  itemData.system.description ??= {};
+  itemData.system.description.value = buildDescriptionWithBrandsAndLore(itemData.system.description.value ?? "", brands, lore);
+
+  for (const b of brands) {
+    if (b.key === "holy" || b.key === "unholy") {
+      const dmgType = b.key === "holy" ? "radiant" : "necrotic";
+      itemData.effects ??= [];
+      itemData.effects.push({
+        name: `${loc(`Brand.Name.${b.key}`)} (${loc("Brand.Milestone", { level: b.level })})`,
+        img: itemData.img, transfer: true, disabled: false,
+        changes: [aeChange("system.traits.dr.value", "add", dmgType)],
+        flags: { [MODULE_ID]: { brandKey: b.key, brandLevel: b.level } }
+      });
+    }
+  }
+
+  const maxLvl = brands[brands.length - 1].level;
+  const rarityByLvl = { 1: "uncommon", 5: "rare", 11: "veryRare", 17: "legendary" };
+  if (rarityIdx(rarityByLvl[maxLvl]) > rarityIdx(itemData.system.rarity)) {
+    itemData.system.rarity = rarityByLvl[maxLvl];
+  }
+
+  return itemData;
+}
+
+export function equipmentPool(maxRarity = "rare", scope = "all") {
+  const maxR = rarityIdx(maxRarity);
+  const mapGear = (g) => ({ source: "gear", entry: g });
+  const mapCat = (e) => ({ source: "catalog", entry: e });
+  if (scope === "wondrous") {
+    return GEAR.filter(g => (g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.kind === "equipment" && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
+  }
+  const kinds = scope === "weapon" ? ["weapon"] : scope === "armor" ? ["armor", "shield"] : ["weapon", "armor", "shield"];
+  const catItems = CATALOG.filter(e => kinds.includes(e.kind) && rarityIdx(e.rarity) <= maxR).map(mapCat);
+  if (scope !== "all") return catItems;
+  const wondrous = GEAR.filter(g => (g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.kind === "equipment" && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
+  return [...catItems, ...wondrous];
+}
+
+export function materialsPool(maxRarity = "rare") {
+  const maxR = rarityIdx(maxRarity);
+  return GEAR.filter(g => (g.folder === "materials" || g.folder === "runestones") && rarityIdx(g.rarity) <= maxR);
+}
+
+export function consumablesPool(maxRarity = "rare") {
+  const maxR = rarityIdx(maxRarity);
+  const gearCons = GEAR
+    .filter(g => (g.book === "monsterHunterOils" || g.folder === "bombs" || g.folder === "traps" || g.folder === "potions" || g.folder === "poisons" || g.folder === "weaponOils" || (g.book === "fimr" && g.kind === "consumable") || (g.book === "lockedLoaded" && g.kind === "consumable") || (g.book === "materialsRealms" && g.kind === "consumable")) && rarityIdx(g.rarity) <= maxR)
+    .map(g => ({ source: "gear", entry: g }));
+  const ammoCons = CATALOG
+    .filter(c => c.kind === "ammo" && rarityIdx(c.rarity) <= maxR)
+    .map(c => ({ source: "catalog", entry: c }));
+  return [...gearCons, ...ammoCons];
+}
+
+
+const MATERIAL_RARITY = {
+  silver: "common", coldIron: "uncommon", masterwork: "uncommon", darkwood: "uncommon", shadowsilk: "uncommon",
+  tamahagane: "rare", ironwood: "rare", mithral: "rare",
+  deepCrystal: "veryRare", darksteel: "veryRare", dragonhide: "veryRare", adamantine: "veryRare", azurite: "legendary",
+  fervidite: "rare", glassSteel: "veryRare", sarishanSteel: "rare", temperedSarishan: "veryRare",
+  bloodGlass: "common", bronzewood: "common", crysteel: "common",
+  blueIce: "uncommon", bluewood: "uncommon", calomel: "uncommon", densewood: "uncommon", dlarun: "uncommon",
+  duskwood: "uncommon", feverIron: "uncommon", firebrass: "uncommon", kheferu: "uncommon", orichalcum: "uncommon",
+  pearlsteel: "uncommon", serren: "uncommon", soarwood: "uncommon", solarianTruesteel: "uncommon", urdukar: "uncommon",
+  abyssalBloodiron: "rare", arandur: "rare", aurorum: "rare", baatorianGreenSteel: "rare", blendedQuartz: "rare",
+  byeshk: "rare", chitin: "rare", darkleaf: "rare", deepCoral: "rare", dendritic: "rare", elukianClay: "rare",
+  entropium: "rare", flametouchedIron: "rare", frystalline: "rare", fyrite: "rare", gehennanMorghuth: "rare",
+  greenStarmetal: "rare", livewood: "rare", pandemicSilver: "rare", rimefireIce: "rare", riverine: "rare",
+  shadowstuff: "rare", stygianIce: "rare", susalianChainweave: "rare", targath: "rare", ysgardianHeartwire: "rare", zardazik: "rare",
+  arambarium: "veryRare", astralDriftmetal: "veryRare", bloodMetal: "veryRare", purpleMournlode: "veryRare",
+  githsilver: "legendary", hizagkuur: "legendary", thinaun: "legendary"
+};
+const MATERIAL_PROP = {
+  adamantine: "ada", silver: "sil", coldIron: "aaColdIron", darksteel: "aaDarksteel", darkwood: "aaDarkwood",
+  deepCrystal: "aaDeepCrystal", dragonhide: "aaDragonhide", ironwood: "aaIronwood", shadowsilk: "aaShadowsilk",
+  tamahagane: "aaTamahagane", azurite: "aaAzurite",
+  fervidite: "aaFervidite", glassSteel: "aaGlassSteel", sarishanSteel: "aaSarishanSteel", temperedSarishan: "aaTemperedSarishan",
+  abyssalBloodiron: "aaAbyssalBloodiron", arambarium: "aaArambarium", arandur: "aaArandur", astralDriftmetal: "aaAstralDriftmetal",
+  aurorum: "aaAurorum", baatorianGreenSteel: "aaBaatorianSteel", blendedQuartz: "aaBlendedQuartz", bloodGlass: "aaBloodGlass",
+  bloodMetal: "aaBloodMetal", blueIce: "aaBlueIce", bluewood: "aaBluewood", bronzewood: "aaBronzewood", byeshk: "aaByeshk",
+  calomel: "aaCalomel", chitin: "aaChitin", crysteel: "aaCrysteel", darkleaf: "aaDarkleaf", deepCoral: "aaDeepCoral",
+  dendritic: "aaDendritic", densewood: "aaDensewood", dlarun: "aaDlarun", duskwood: "aaDuskwood", elukianClay: "aaElukianClay",
+  entropium: "aaEntropium", feverIron: "aaFeverIron", firebrass: "aaFirebrass", flametouchedIron: "aaFlametouched",
+  frystalline: "aaFrystalline", fyrite: "aaFyrite", gehennanMorghuth: "aaGehennanMorghuth", githsilver: "aaGithsilver",
+  greenStarmetal: "aaGreenStarmetal", hizagkuur: "aaHizagkuur", kheferu: "aaKheferu", livewood: "aaLivewood",
+  orichalcum: "aaOrichalcum", pandemicSilver: "aaPandemicSilver", pearlsteel: "aaPearlsteel", purpleMournlode: "aaPurpleMournlode",
+  rimefireIce: "aaRimefireIce", riverine: "aaRiverine", serren: "aaSerren", shadowstuff: "aaShadowstuff", soarwood: "aaSoarwood",
+  solarianTruesteel: "aaSolarianTruesteel", stygianIce: "aaStygianIce", susalianChainweave: "aaSusalian", targath: "aaTargath",
+  thinaun: "aaThinaun", urdukar: "aaUrdukar", ysgardianHeartwire: "aaYsgardian", zardazik: "aaZardazik"
+};
+
+function imbueRandomMaterial(itemData, maxRarity) {
+  const fake = { ...itemData, system: { ...itemData.system, properties: new Set(itemData.system?.properties ?? []) } };
+  const maxR = rarityIdx(maxRarity);
+  const elig = materialOptions(fake).filter(m => rarityIdx(MATERIAL_RARITY[m] || "rare") <= maxR);
+  if (!elig.length) return itemData;
+  const mat = pick(elig);
+  const props = new Set(itemData.system?.properties ?? []);
+  if (MATERIAL_PROP[mat]) props.add(MATERIAL_PROP[mat]);
+  if (mat === "mithral" || mat === "fervidite") {
+    props.delete("stealthDisadvantage");
+    if (mat === "mithral" && itemData.system?.weight?.value) itemData.system.weight.value = Math.max(0.5, Math.round(itemData.system.weight.value * 50) / 100);
+    if (itemData.type === "equipment" && itemData.system) itemData.system.strength = null;
+  }
+  if (mat === "glassSteel" || mat === "deepCrystal" || mat === "flametouchedIron") props.add("foc");
+  if (mat === "githsilver" || mat === "thinaun") props.add("mgc");
+  const scaleLootW = (pct) => { if (itemData.system?.weight?.value) itemData.system.weight.value = Math.max(0.25, Math.round(itemData.system.weight.value * pct) / 100); };
+  if (["bloodGlass", "bronzewood"].includes(mat)) scaleLootW(90);
+  if (["chitin", "entropium", "duskwood"].includes(mat)) scaleLootW(75);
+  if (["bluewood", "soarwood", "darkwood"].includes(mat)) scaleLootW(50);
+  if (mat === "densewood") scaleLootW(150);
+  if (["blueIce", "chitin", "entropium", "firebrass"].includes(mat)) props.delete("stealthDisadvantage");
+  if (mat === "elukianClay") props.add("stealthDisadvantage");
+  if (["entropium", "firebrass"].includes(mat) && itemData.type === "equipment" && itemData.system) itemData.system.strength = null;
+  if (mat === "blueIce" && Number(itemData.system?.strength) > 0) itemData.system.strength = Math.max(0, Number(itemData.system.strength) - 2) || null;
+  if (mat === "darkleaf" && itemData.type === "equipment" && itemData.system) {
+    itemData.system.armor ??= {};
+    itemData.system.armor.dex = (itemData.system.armor.dex ?? (itemData.system.type?.value === "medium" ? 2 : 0)) + 1;
+  }
+  const MOTR_AC_LOOT = new Set(["darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "fyrite", "hizagkuur", "livewood", "susalianChainweave"]);
+  const motrLootChanges = [];
+  if (MOTR_AC_LOOT.has(mat) || (mat === "duskwood" && itemData.type === "equipment")) motrLootChanges.push(aeChange("system.attributes.ac.bonus", "add", "+1"));
+  if (mat === "arambarium") for (const d of ["acid", "cold", "fire"]) motrLootChanges.push(aeChange("system.traits.dr.value", "add", d));
+  if (mat === "fyrite") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "cold"));
+  if (mat === "livewood") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire"));
+  if (mat === "riverine") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire")); motrLootChanges.push(aeChange("system.traits.dr.value", "add", "force")); }
+  if (mat === "targath") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "poison")); motrLootChanges.push(aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison'")); }
+  if (mat === "shadowstuff") motrLootChanges.push(aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness"));
+  if (mat === "calomel") motrLootChanges.push(aeChange("flags.ac5e.disadvantage.skill.ste", "override", "brightLight"));
+  if (mat === "flametouchedIron" || mat === "purpleMournlode") {
+    motrLootChanges.push(aeChange("system.rolls.attack.msak.bonus", "add", "+1"));
+    motrLootChanges.push(aeChange("system.rolls.attack.rsak.bonus", "add", "+1"));
+  }
+  if (mat === "elukianClay") motrLootChanges.push(aeChange("flags.midi-qol.DR.all", "add", "1"));
+  if (motrLootChanges.length) {
+    itemData.effects ??= [];
+    itemData.effects.push({
+      name: loc(`Material.${mat}`), img: itemData.img || "icons/commodities/metal/ingot-stamped-bronze.webp",
+      transfer: true, disabled: false, changes: motrLootChanges, flags: { [MODULE_ID]: { motrEffect: mat } }
+    });
+  }
+  itemData.system.properties = [...props];
+  itemData.flags ??= {};
+  itemData.flags[MODULE_ID] ??= {};
+  if (mat === "masterwork") itemData.flags[MODULE_ID].masterwork = true;
+  else itemData.flags[MODULE_ID].material = mat;
+  itemData.name = `${itemData.name} (${loc(`Material.${mat}`)})`;
+  if (rarityIdx(MATERIAL_RARITY[mat]) > rarityIdx(itemData.system?.rarity)) {
+    itemData.system.rarity = MATERIAL_RARITY[mat];
+  }
+  return itemData;
+}
+
+function buildLootEntry(source, entry, opts = {}) {
+  const raw = source === "catalog" ? buildItem(entry) : buildGear(entry);
+  const itemData = sanitizeItemData(raw);
+
+  if (source === "catalog" && entry.kind === "ammo") {
+    itemData.system.quantity = Math.max(1, rollDice(1, 5, 1) * (entry.book === "enchantedAmmo" ? 1 : 2));
+  }
+
+  if ((itemData.type === "weapon" || itemData.type === "equipment") && opts.includeMaterials && Math.random() < 0.25) {
+    imbueRandomMaterial(itemData, opts.maxRarity ?? "rare");
+  }
+  if (itemData.type === "weapon" && opts.includeBrands) {
+    const chance = Number(opts.brandChance ?? 0.35);
+    if (Math.random() < chance) {
+      imbueWeaponWithBrands(itemData, opts.brandMaxMilestone ?? 5);
+    }
+  }
+
+  const brands = itemData.flags?.[MODULE_ID]?.brands ?? [];
+  const lore = itemData.flags?.[MODULE_ID]?.lore ?? "";
+  return {
+    uid: foundry?.utils?.randomID?.() ?? `l${Math.random().toString(36).slice(2, 10)}`,
+    source,
+    book: entry.book ?? itemData.flags?.[MODULE_ID]?.book ?? "expanded",
+    category: entry.kind === "weapon" ? "weapon"
+      : (entry.kind === "armor" || entry.kind === "shield") ? "armor"
+      : ((entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded") && entry.kind === "equipment" && entry.rarity) ? "wondrous"
+      : entry.folder === "materials" ? "material"
+      : "consumable",
+    name: itemData.name,
+    img: itemData.img,
+    rarity: itemData.system?.rarity || entry.rarity || "common",
+    quantity: Number(itemData.system?.quantity) || 1,
+    priceGp: itemData.system?.price?.value != null
+      ? Math.round((Number(itemData.system.price.value) || 0) * (DENOM_GP[itemData.system.price.denomination] ?? 1) * 100) / 100
+      : (Number(entry.cost) || 0),
+    brands,
+    lore,
+    itemData
+  };
+}
+
+export function rollCoins(tierKey = "t2", mult = 1) {
+  const t = LOOT_TIERS[tierKey] ?? LOOT_TIERS.t2;
+  const m = Math.max(0.25, Number(mult) || 1);
+  return {
+    pp: t.pp[0] ? rollDice(t.pp[0], t.pp[1], (t.pp[2] ?? 1) * m) : 0,
+    gp: t.gp[0] ? rollDice(t.gp[0], t.gp[1], (t.gp[2] ?? 1) * m) : 0,
+    sp: t.sp[0] ? rollDice(t.sp[0], t.sp[1], (t.sp[2] ?? 1) * m) : 0,
+    cp: 0
+  };
+}
+
+export function generateLoot(opts = {}) {
+  const tierKey = LOOT_TIERS[opts.tier] ? opts.tier : "t2";
+  const tier = LOOT_TIERS[tierKey];
+  const maxRarity = RARITY_ORDER.includes(opts.maxRarity) ? opts.maxRarity : tier.maxRarity;
+  const scale = Math.max(1, Math.min(4, Math.floor(Number(opts.scale ?? 1)) || 1));
+  const theme = LOOT_THEMES.includes(opts.theme) ? opts.theme : "any";
+  const eqCount = Math.max(0, Math.min(24, Math.floor(Number(opts.equipmentCount ?? 1)) * scale));
+  const matCount = Math.max(0, Math.min(24, Math.floor(Number(opts.materialsCount ?? 1)) * scale));
+  const conCount = Math.max(0, Math.min(24, Math.floor(Number(opts.consumablesCount ?? 1)) * scale));
+  const includeCoins = opts.includeCoins !== false;
+  const coinMult = (Number(opts.coinMult ?? 1) || 1) * scale;
+  const includeBrands = opts.includeBrands !== false;
+  const includeMaterials = opts.includeMaterials !== false;
+  const brandChance = Math.max(0, Math.min(1, Number(opts.brandChance ?? tier.brandChance)));
+  const brandMaxMilestone = BRAND_MILESTONES.includes(Number(opts.brandMaxMilestone)) ? Number(opts.brandMaxMilestone) : tier.brandMilestone;
+  const equipmentScope = ["all", "weapon", "armor", "wondrous"].includes(opts.equipmentScope) ? opts.equipmentScope : "all";
+
+  const items = [];
+  const eqPool = equipmentPool(maxRarity, equipmentScope);
+  const matPool = materialsPool(maxRarity);
+  const conPool = consumablesPool(maxRarity);
+
+  for (let i = 0; i < eqCount && eqPool.length; i++) {
+    const c = pickThemed(eqPool, theme);
+    items.push(buildLootEntry(c.source, c.entry, { includeBrands, includeMaterials, maxRarity, brandChance, brandMaxMilestone }));
+  }
+  for (let i = 0; i < matCount && matPool.length; i++) {
+    items.push(buildLootEntry("gear", pickThemed(matPool, theme)));
+  }
+  for (let i = 0; i < conCount && conPool.length; i++) {
+    const c = pickThemed(conPool, theme);
+    items.push(buildLootEntry(c.source, c.entry));
+  }
+
+  return {
+    id: foundry?.utils?.randomID?.() ?? `loot${Date.now().toString(36)}`,
+    tier: tierKey,
+    maxRarity,
+    theme,
+    scale,
+    sourceName: String(opts.sourceName || "").trim(),
+    coins: includeCoins ? rollCoins(tierKey, coinMult) : { pp: 0, gp: 0, sp: 0, cp: 0 },
+    items
+  };
+}
+
+
+export function addLootEntry(loot, category = "equipment", opts = {}) {
+  if (!loot) return loot;
+  loot.items ??= [];
+  const maxRarity = opts.maxRarity ?? loot.maxRarity ?? "rare";
+  const theme = opts.theme ?? loot.theme ?? "any";
+  if (category === "material") {
+    const pool = materialsPool(maxRarity);
+    if (pool.length) loot.items.push(buildLootEntry("gear", pickThemed(pool, theme)));
+  } else if (category === "ammo") {
+    const pool = CATALOG.filter(c => c.kind === "ammo" && rarityIdx(c.rarity) <= rarityIdx(maxRarity));
+    if (pool.length) loot.items.push(buildLootEntry("catalog", pickThemed(pool, theme)));
+  } else if (category === "consumable") {
+    const pool = consumablesPool(maxRarity);
+    if (pool.length) { const c = pickThemed(pool, theme); loot.items.push(buildLootEntry(c.source, c.entry)); }
+  } else if (category === "brandedWeapon") {
+    const pool = equipmentPool(maxRarity, "weapon");
+    if (pool.length) {
+      const c = pickThemed(pool, theme);
+      loot.items.push(buildLootEntry(c.source, c.entry, { ...opts, maxRarity, includeBrands: true, brandChance: 1 }));
+    }
+  } else {
+    const pool = equipmentPool(maxRarity, opts.equipmentScope ?? "all");
+    if (pool.length) {
+      const c = pickThemed(pool, theme);
+      loot.items.push(buildLootEntry(c.source, c.entry, { ...opts, maxRarity }));
+    }
+  }
+  return loot;
+}
+
+export function searchLootCatalog(query, limit = 10) {
+  const q = String(query || "").trim().toLowerCase();
+  if (q.length < 2) return [];
+  const isEs = (game?.i18n?.lang ?? "es").startsWith("es");
+  const out = [];
+  for (const c of CATALOG) {
+    if (`${c.es ?? ""} ${c.en ?? ""} ${c.id ?? ""}`.toLowerCase().includes(q)) {
+      out.push({ source: "catalog", id: c.id, name: (isEs ? c.es : c.en) || c.id, rarity: c.rarity || "common" });
+      if (out.length >= limit) return out;
+    }
+  }
+  for (const g of GEAR) {
+    if (`${g.es ?? ""} ${g.en ?? ""} ${g.id ?? ""}`.toLowerCase().includes(q)) {
+      out.push({ source: "gear", id: g.id, name: (isEs ? g.es : g.en) || g.id, rarity: g.rarity || "common" });
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+export function addSpecificLootEntry(loot, source, id, opts = {}) {
+  if (!loot || !id) return null;
+  loot.items ??= [];
+  const entry = source === "catalog" ? CATALOG.find(c => c.id === id) : GEAR.find(g => g.id === id);
+  if (!entry) return null;
+  const built = buildLootEntry(source, entry, { ...opts, includeBrands: false, includeMaterials: false });
+  loot.items.push(built);
+  return built;
+}
+
+export function lootTotalValueGp(loot) {
+  if (!loot) return 0;
+  const c = loot.coins ?? {};
+  let gp = (Number(c.pp) || 0) * 10 + (Number(c.gp) || 0) + (Number(c.sp) || 0) * 0.1 + (Number(c.cp) || 0) * 0.01;
+  for (const x of (loot.items ?? [])) gp += (Number(x.priceGp) || 0) * (Number(x.quantity) || 1);
+  return Math.round(gp);
+}
+
+export function rerollLootEntry(loot, uid, opts = {}) {
+  if (!loot?.items) return loot;
+  const idx = loot.items.findIndex(x => x.uid === uid);
+  if (idx < 0) return loot;
+  const old = loot.items[idx];
+  let next = null;
+  const theme = opts.theme ?? loot.theme ?? "any";
+  if (old.category === "weapon" || old.category === "armor" || old.category === "wondrous") {
+    const scope = old.category === "wondrous" ? "wondrous" : (opts.equipmentScope ?? "all");
+    const pool = equipmentPool(loot.maxRarity, scope);
+    if (pool.length) {
+      const c = pickThemed(pool, theme);
+      next = buildLootEntry(c.source, c.entry, opts);
+    }
+  } else if (old.category === "material") {
+    const pool = materialsPool(loot.maxRarity);
+    if (pool.length) next = buildLootEntry("gear", pickThemed(pool, theme));
+  } else {
+    const pool = consumablesPool(loot.maxRarity);
+    if (pool.length) { const c = pickThemed(pool, theme); next = buildLootEntry(c.source, c.entry); }
+  }
+  if (next) loot.items[idx] = next;
+  return loot;
+}
+
+export async function awardLootToActor(actor, loot) {
+  if (!actor) throw new Error(loc("Loot.Err.noActor"));
+  if (!loot) throw new Error(loc("Loot.Err.empty"));
+  const c = loot.coins ?? {};
+  const hasCoins = (c.pp || 0) + (c.gp || 0) + (c.sp || 0) + (c.cp || 0) > 0;
+  if (hasCoins) {
+    const cur = actor.system?.currency ?? {};
+    await actor.update({
+      "system.currency.pp": (Number(cur.pp) || 0) + (Number(c.pp) || 0),
+      "system.currency.gp": (Number(cur.gp) || 0) + (Number(c.gp) || 0),
+      "system.currency.sp": (Number(cur.sp) || 0) + (Number(c.sp) || 0),
+      "system.currency.cp": (Number(cur.cp) || 0) + (Number(c.cp) || 0)
+    });
+  }
+  const docs = (loot.items ?? []).map(x => sanitizeItemData(x.itemData));
+  if (docs.length) await actor.createEmbeddedDocuments("Item", docs);
+  return { actor, count: docs.length, coins: c };
+}
+
+export function formatCoins(coins = {}) {
+  return ["pp", "gp", "sp", "cp"]
+    .filter(k => Number(coins[k]) > 0)
+    .map(k => `${Number(coins[k]).toLocaleString(game?.i18n?.lang ?? "es")} ${loc(`Coin.${k}`)}`)
+    .join(", ");
+}
+
+function lootCardBody(loot) {
+  const coinsStr = formatCoins(loot.coins);
+  const coinLine = coinsStr ? `<p><strong>${esc(loc("Loot.CoinsLabel"))}:</strong> ${esc(coinsStr)}</p>` : "";
+  const itemRows = (loot.items ?? []).map(x => {
+    const qty = x.quantity > 1 ? ` ×${x.quantity}` : "";
+    const brandTag = x.brands?.length
+      ? ` <span class="aa-forge-pill is-brand">${esc(x.brands.map(b => `${loc(`Brand.Name.${b.key}`)} (${b.level})`).join(" · "))}</span>`
+      : "";
+    const loreLine = x.lore ? `<br><small class="aa-muted"><em>${esc(x.lore)}</em></small>` : "";
+    return `<li><strong>${esc(x.name)}${esc(qty)}</strong> <em>(${esc(loc(`Rarity.${x.rarity}`))})</em>${brandTag}${loreLine}</li>`;
+  }).join("");
+  const listHtml = itemRows ? `<ul>${itemRows}</ul>` : `<p class="aa-muted">${esc(loc("Loot.NoItems"))}</p>`;
+  const totalGp = lootTotalValueGp(loot);
+  const valLine = totalGp > 0 ? `<p class="aa-muted"><strong>${esc(loc("Loot.TotalValue"))}:</strong> ${totalGp.toLocaleString(game?.i18n?.lang ?? "es")} ${esc(loc("Coin.gp"))}</p>` : "";
+  return `${coinLine}${listHtml}${valLine}`;
+}
+
+export async function sendLootToChat(loot) {
+  if (!loot || (!loot.items?.length && !formatCoins(loot.coins))) throw new Error(loc("Loot.Err.empty"));
+  const sub = loot.sourceName
+    ? `${loot.sourceName} · ${loc(`Rarity.${loot.maxRarity}`)}`
+    : `${loc(`Loot.Tier.${loot.tier}`)} · ${loc(`Rarity.${loot.maxRarity}`)}`;
+  const serial = JSON.parse(JSON.stringify(loot));
+  return ChatMessage.create({
+    content: chatCard({
+      icon: "fa-solid fa-treasure-chest",
+      title: loc("Loot.CardTitle"),
+      subtitle: sub,
+      body: lootCardBody(loot),
+      buttons: [{ action: "aa-claim-loot", icon: "fa-solid fa-hand-holding-hand", label: loc("Loot.ClaimBtn") }]
+    }),
+    flags: { [MODULE_ID]: { kind: "loot", loot: serial, claimedBy: null } }
+  });
+}
+
+export async function claimLootImpl({ messageId, actorUuid }) {
+  const msg = game.messages.get(messageId);
+  const f = msg?.flags?.[MODULE_ID];
+  if (!f || f.kind !== "loot" || !f.loot) return null;
+  if (f.claimedBy) throw new Error(loc("Loot.Err.alreadyClaimed", { name: f.claimedBy }));
+  const actor = actorFromUuid(actorUuid);
+  if (!actor) throw new Error(loc("Loot.Err.noActor"));
+  await awardLootToActor(actor, f.loot);
+  const note = loc("Loot.ClaimedBy", { name: actor.name });
+  await msg.update({
+    content: closeCard(msg.content, note),
+    [`flags.${MODULE_ID}.claimedBy`]: actor.name
+  });
+  return actor.name;
+}
+
+export async function claimLootFromMessage(messageId, actor) {
+  const msg = game.messages.get(messageId);
+  const f = msg?.flags?.[MODULE_ID];
+  if (!f || f.kind !== "loot" || !f.loot) return null;
+  if (f.claimedBy) throw new Error(loc("Loot.Err.alreadyClaimed", { name: f.claimedBy }));
+  if (!actor) throw new Error(loc("Loot.Err.noActor"));
+  if (!actor.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+  return asGM("claimLoot", { messageId, actorUuid: actor.uuid });
+}
+
+export async function splitCoinsToParty(loot) {
+  if (!loot?.coins) return { count: 0, totalGp: 0, eachGp: 0 };
+  const c = loot.coins;
+  const totalGp = Math.round(((Number(c.pp) || 0) * 10 + (Number(c.gp) || 0) + (Number(c.sp) || 0) * 0.1 + (Number(c.cp) || 0) * 0.01) * 100) / 100;
+  const allChars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
+  const party = allChars.filter(a => a.hasPlayerOwner);
+  const targets = party.length ? party : allChars;
+  if (!targets.length || totalGp <= 0) return { count: targets.length, totalGp, eachGp: 0 };
+  const eachGp = Math.floor((totalGp / targets.length) * 100) / 100;
+  if (eachGp <= 0) return { count: targets.length, totalGp, eachGp: 0 };
+  for (const a of targets) await addGold(a, eachGp);
+  loot.coins = { pp: 0, gp: 0, sp: 0, cp: 0 };
+  if (globalThis.ChatMessage?.create) {
+    await ChatMessage.create({ content: `<p>${loc("Loot.SplitCoinsChat", { total: totalGp.toLocaleString(game.i18n.lang), count: targets.length, each: eachGp.toLocaleString(game.i18n.lang) })}</p>` });
+  }
+  return { count: targets.length, totalGp, eachGp };
+}
+
+export function inspectLootEntry(entry) {
+  if (!entry?.itemData) return null;
+  return inspectShopEntry({ id: entry.uid, rarity: entry.rarity, built: entry.itemData });
+}

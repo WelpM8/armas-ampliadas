@@ -1,0 +1,1407 @@
+/**
+ * Motor de daño. Dos momentos de la tirada de dnd5e (los mismos con Midi-QOL):
+ * - `onPreDamage` (dnd5e.preRollDamageV2): lo que no depende del crítico — Impulso, Montado, Ejecutora, Diestra,
+ *   Demoledora, regla de armas de fuego, mayal cuádruple y el daño extra de Elemental, Exótica y Matadora.
+ * - `onBuildDamage` (dnd5e.postBuildDamageRollConfig): con el crítico ya decidido — dados extra de Brutal,
+ *   Aplastante, Desgarradora, Penetrante y Liquidadora, y la armadura de adamantina del objetivo.
+ */
+import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { chatCard } from "../chat-card.mjs";
+import { getSetting } from "../settings.mjs";
+import { hasProp, isMonk, propValue } from "../registry.mjs";
+import { roundOf } from "../data/rounds.mjs";
+import { ARCANE_BY_KEY } from "../data/arcane.mjs";
+import { armorOf, creatureTypesOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
+import { lastAttackMode } from "./attack.mjs";
+import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
+import { llBrandOf } from "./guns.mjs";
+import { activeBrands, actorLevel } from "../brands.mjs";
+import { isBaneHandled } from "../bane-bridge.mjs";
+
+const TWF_FEAT = /two-weapon fighting|lucha con dos armas/i;
+const hasTWF = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .some(i => i.type === "feat" && (TWF_FEAT.test(i.name ?? "") || i.system?.identifier === "two-weapon-fighting"));
+
+const EXECUTE = ["incapacitated", "paralyzed", "restrained", "surprised", "unconscious"];
+const isMelee = (i) => i?.type === "weapon" && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
+const DICE = /^(\d+)d(\d+)$/;
+const DICE_LEAD = /^(\d+)d(\d+)\b/;
+
+const subjectOf = (c) => c?.subject ?? c?.config?.subject ?? null;
+const itemOf = (c) => subjectOf(c)?.item ?? null;
+const actorOf = (c) => subjectOf(c)?.actor ?? itemOf(c)?.actor ?? itemOf(c)?.parent ?? null;
+
+function resolveAttackMode(item, subject, rawMode) {
+  const isCustom = (m) => typeof m === "string" && m.startsWith("aa");
+  if (isCustom(rawMode)) return rawMode;
+  const saved = item?.uuid ? lastAttackMode.get(item.uuid) : null;
+  const freshRolled = saved?.rolled && (Date.now() - saved.ts < 60000) ? saved.mode : null;
+  if (freshRolled) return freshRolled;
+  const actId = subject?.id;
+  const flagMode = actId ? item?.getFlag?.("dnd5e", `last.${actId}.attackMode`) : null;
+  if (isCustom(saved?.mode)) return saved.mode;
+  if (isCustom(flagMode)) return flagMode;
+  return rawMode ?? saved?.mode ?? flagMode ?? null;
+}
+
+function applyModeDice(item, rollConfig, mode) {
+  if (!item || !rollConfig || !Array.isArray(rollConfig.parts)) return;
+  const b = item.system?.damage?.base;
+  const baseDieStr = b?.denomination ? `${Number(b.number) || 1}d${b.denomination}` : null;
+
+  // Si un arma a dos manos (two) tiene marcada por error 'ver', dnd5e sube 1d12→1d20: restaurar el dado base.
+  if (hasProp(item, "two") && hasProp(item, "ver") && baseDieStr) {
+    const i = rollConfig.parts.findIndex(p => DICE_LEAD.test(String(p).trim()));
+    const curLead = i >= 0 ? String(rollConfig.parts[i]).trim().match(DICE_LEAD)?.[0] : null;
+    if (i >= 0 && curLead && curLead !== baseDieStr) {
+      rollConfig.parts[i] = String(rollConfig.parts[i]).trim().replace(DICE_LEAD, baseDieStr);
+    }
+  }
+  // Versátil (twoHanded): respaldo por si el diálogo o Midi-QOL mantuvo el dado de una mano.
+  if (mode === "twoHanded" && hasProp(item, "ver") && !hasProp(item, "two")) {
+    const v = item.system?.damage?.versatile;
+    if (v?.denomination) {
+      const vDice = `${Number(v.number) || 1}d${v.denomination}`;
+      const i = rollConfig.parts.findIndex(p => DICE_LEAD.test(String(p).trim()));
+      const curLead = i >= 0 ? String(rollConfig.parts[i]).trim().match(DICE_LEAD)?.[0] : null;
+      if (i >= 0 && curLead !== vDice && (!baseDieStr || curLead === baseDieStr)) {
+        rollConfig.parts[i] = String(rollConfig.parts[i]).trim().replace(DICE_LEAD, vDice);
+        if (v.bonus && !rollConfig.parts.includes(String(v.bonus))) rollConfig.parts.push(String(v.bonus));
+      }
+    }
+  }
+
+  const swapLeadDice = (targetDice, bonus = null) => {
+    if (!targetDice) return;
+    const i = rollConfig.parts.findIndex(p => DICE_LEAD.test(String(p).trim()));
+    const curLead = i >= 0 ? String(rollConfig.parts[i]).trim().match(DICE_LEAD)?.[0] : null;
+    if (i >= 0 && curLead !== targetDice && (!baseDieStr || curLead === baseDieStr)) {
+      rollConfig.parts[i] = String(rollConfig.parts[i]).trim().replace(DICE_LEAD, targetDice);
+    }
+    if (bonus && !rollConfig.parts.includes(bonus)) rollConfig.parts.push(bonus);
+  };
+
+  // Impulso (Momentum): como Versátil — usa los dados configurados o +1 dado al daño base si está vacío.
+  if (mode === "aaMomentum" && (hasProp(item, "aaMomentum") || propValue(item, "aaMomentum"))) {
+    const fallbackMom = b?.denomination ? `${(Number(b.number) || 1) + 1}d${b.denomination}` : null;
+    const mom = String(propValue(item, "aaMomentum") ?? "").trim() || fallbackMom;
+    if (mom) {
+      const m = mom.match(/^(\d+d\d+)(?:\s*([+-]\s*.+))?$/i);
+      swapLeadDice(m ? m[1] : mom, m?.[2] ? m[2].replace(/^\+\s*/, "").trim() : null);
+    }
+  }
+
+  // Modos de Galore y Asinine: Ráfaga, Afianzado, Separada, Chatarra y Con ki.
+  if (mode === "aaVolley" && propValue(item, "aaVolley") && b?.denomination) {
+    swapLeadDice(`${(Number(b.number) || 1) + Math.max(0, Number(propValue(item, "aaVolley")) - 1)}d${b.denomination}`);
+  }
+  if (mode === "aaSteady" && propValue(item, "aaSteady")) swapLeadDice(String(propValue(item, "aaSteady")).trim());
+  if (mode === "aaSplit" && propValue(item, "aaSplit")) swapLeadDice(String(propValue(item, "aaSplit")).trim());
+  if (mode === "aaJunk" && propValue(item, "aaJunk")) swapLeadDice(String(propValue(item, "aaJunk")).trim());
+  if (mode === "aaKi") {
+    const v = item.system?.damage?.versatile;
+    const kiDice = v?.denomination ? `${(Number(v.number) || 1) + 1}d${v.denomination}` : (b?.denomination ? `${(Number(b.number) || 1) + 1}d${b.denomination}` : null);
+    swapLeadDice(kiDice);
+  }
+  if (mode === "aaVersatileDamage") {
+    const vType = propValue(item, "aaVersatileDamage");
+    if (vType) {
+      rollConfig.options ??= {};
+      rollConfig.options.type = vType;
+      rollConfig.options.types = [vType];
+      notes(rollConfig, loc("Engine.VersatileDamage", { type: loc(`DamageType.${vType}`) }));
+    }
+  }
+}
+const notes = (roll, text) => { roll.options ??= {}; (roll.options.aaNotes ??= []).push(text); };
+const baseRoll = (c) => c.rolls?.find(r => r.base) ?? c.rolls?.[0] ?? null;
+const weaponDie = (item) => {
+  const b = item?.system?.damage?.base;
+  return b?.denomination ? `1d${b.denomination}` : null;
+};
+const typeOf = (item, roll) => roll?.options?.type ?? item?.system?.damage?.base?.types?.[0] ?? "bludgeoning";
+const statusesOf = (actor) => actor?.statuses ?? new Set();
+const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
+
+/** Antes del diálogo de daño. */
+export function onPreDamage(config) {
+  const item = itemOf(config);
+  if (!item || !Array.isArray(config.rolls)) return;
+  if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "drunkards-healing-potion") {
+    const drinker = targetsOf(config)[0]?.actor ?? actorOf(config);
+    const base = baseRoll(config);
+    if (base && drinker?.statuses?.has?.("poisoned")) {
+      const i = base.parts.findIndex(p => DICE.test(String(p)));
+      if (i >= 0) base.parts[i] = "6d4";
+      const bi = base.parts.indexOf("6");
+      if (bi >= 0) base.parts[bi] = "10";
+      notes(base, loc("Engine.DrunkardsBonus"));
+    }
+    return;
+  }
+  if (item.type === "spell") {
+    const hTarget = targetsOf(config)[0]?.actor ?? actorOf(config);
+    if (hTarget?.items?.some?.(i => i.system?.equipped && hasProp(i, "aaFrystalline"))) {
+      for (const r of config.rolls) {
+        const isHeal = r?.options?.type === "healing" || (Array.isArray(r?.options?.types) && r.options.types.includes("healing")) || (r?.options?.types instanceof Set && r.options.types.has("healing"));
+        if (isHeal && Array.isArray(r.parts)) {
+          r.parts = r.parts.map(pt => DICE.test(String(pt)) && !String(pt).endsWith("r1") ? `${pt}r1` : pt);
+          notes(r, loc("Engine.FrystallineHeal"));
+        }
+      }
+    }
+    return;
+  }
+  if (item.type !== "weapon") return;
+  const ammo = config.ammunition && typeof config.ammunition === "object" ? config.ammunition : null;
+  const subject = subjectOf(config);
+  const rawMode = config.attackMode ?? config.options?.attackMode ?? subject?.attackMode ?? null;
+  const mode = resolveAttackMode(item, subject, rawMode);
+  const atkActor = actorOf(config);
+  const eqItems = atkActor?.items ? [...atkActor.items].filter(eq => eq.system?.equipped) : [];
+  const hasEqNyb = eqItems.some(eq => Array.isArray(eq.flags?.[MODULE_ID]?.nybor) && eq.flags[MODULE_ID].nybor.length);
+  const hasEqBalanced = isMelee(item) && eqItems.some(eq => hasProp(eq, "aaBalanced"));
+  const hasEqUnarmedMod = eqItems.some(eq => hasProp(eq, "aaFingerblades") || hasProp(eq, "aaSparkBracers"));
+  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
+  const tActor = targetsOf(config)[0]?.actor ?? null;
+  const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
+
+  if (base) {
+    const die = weaponDie(item);
+    applyModeDice(item, base, mode);
+    // Mayal cuádruple: 1d4 cabezas; dado y modificador tantas veces.
+    if (item.flags?.[MODULE_ID]?.id === "quadflail" || item.system?.identifier === "quadflail") {
+      const heads = 1 + Math.floor((CONFIG.Dice?.randomUniform ?? Math.random)() * 4);
+      const i = base.parts.findIndex(p => DICE.test(String(p)));
+      if (i >= 0) base.parts[i] = `${heads}d${String(base.parts[i]).match(DICE)[2]}`;
+      const m = base.parts.indexOf("@mod");
+      if (m >= 0) base.parts[m] = `${heads} * @mod`;
+      notes(base, loc("Engine.Quadflail", { n: heads }));
+    }
+    // Regla opcional: armas de fuego comunes → un dado más en vez del modificador.
+    if (getSetting("firearmsCommon") && hasProp(item, "aaBlackpowder")) {
+      const i = base.parts.findIndex(p => DICE.test(String(p)));
+      if (i >= 0) { const [, n, d] = String(base.parts[i]).match(DICE); base.parts[i] = `${Number(n) + 1}d${d}`; }
+      base.parts = base.parts.filter(p => p !== "@mod");
+    }
+    // Arma de monje: el dado de Artes marciales si es mayor.
+    const at = base.parts.findIndex(p => DICE.test(String(p)));
+    if (at >= 0) {
+      const faces = Number(actorOf(config)?.system?.scale?.monk?.die?.faces ?? actorOf(config)?.system?.scale?.monk?.["martial-arts"]?.faces) || 0;
+      const cur = String(base.parts[at]).match(DICE);
+      if (hasProp(item, "aaMonk") && isMonk(actorOf(config)) && cur && cur[1] === "1" && faces > Number(cur[2])) {
+        base.parts[at] = `1d${faces}`; notes(base, loc("Engine.MartialArts", { die: `1d${faces}` }));
+      }
+    }
+    // Ágil (a una mano) y Sutil a una mano (a dos manos): el daño, con Fuerza.
+    const needStr = (hasProp(item, "aaAgile") && mode !== "twoHanded") || (hasProp(item, "aaOneHandFinesse") && mode === "twoHanded");
+    if (needStr && (base.options?.ability ?? config.subject?.ability) === "dex" && base.data) base.data.mod = Number(actorOf(config)?.system?.abilities?.str?.mod) || 0;
+    if ((hasEqBalanced || (hasProp(item, "aaBalanced") && isMelee(item))) && atkActor) {
+      const strV = Number(atkActor.system?.abilities?.str?.value) || 10;
+      const dexV = Number(atkActor.system?.abilities?.dex?.value) || 10;
+      const strM = Number(atkActor.system?.abilities?.str?.mod) || 0;
+      const dexM = Number(atkActor.system?.abilities?.dex?.mod) || 0;
+      if (Math.abs(strV - dexV) <= 4 && dexM > strM && (base.options?.ability ?? config.subject?.ability) !== "dex" && base.data) {
+        base.data.mod = dexM;
+        notes(base, loc("Engine.Balanced"));
+      }
+    }
+    // Diestra o Lucha con dos armas: en mano torpe o ataque secundario de Desmontable, suma @mod.
+    const offhandSplit = subject?.id === "aaSplitOffhand00";
+    if ((hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || offhandSplit)) || (offhandSplit && hasTWF(actorOf(config)))) {
+      if (!base.parts.includes("@mod")) base.parts.push("@mod");
+    }
+    // Montado y Ejecutora: un dado más.
+    if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
+    if (die && hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) { base.parts.push(die); notes(base, loc("Engine.ChargeBreaker")); }
+    if (die && hasProp(item, "aaExecute") && EXECUTE.some(s => statusesOf(tActor).has(s))) { base.parts.push(die); notes(base, loc("Engine.Execute")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "machete" || item.system?.identifier === "machete") && matchesCreatureType(tActor, "plant")) { base.parts.push(die); notes(base, loc("Engine.Machete")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "assassins-crossbow" || item.system?.identifier === "assassins-crossbow") && statusesOf(tActor).has("surprised")) { base.parts.push(die); notes(base, loc("Engine.AssassinsCrossbow")); }
+    if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && !base.parts.includes("@abilities.str.mod")) {
+      const strMod = Number(actorOf(config)?.system?.abilities?.str?.mod) || 0;
+      if (strMod !== 0) base.parts.push("@abilities.str.mod");
+      notes(base, loc("Engine.HeavyDrawBow", { n: strMod >= 0 ? `+${strMod}` : String(strMod) }));
+    }
+    if (hasProp(item, "aaCrippling")) {
+      const used = base.options?.ability ?? config.subject?.ability ?? item.abilityMod ?? "str";
+      const extraAb = used === "dex" ? "str" : "dex";
+      const token = `@abilities.${extraAb}.mod`;
+      if (!base.parts.includes(token)) {
+        const mod = Number(actorOf(config)?.system?.abilities?.[extraAb]?.mod) || 0;
+        if (mod !== 0) base.parts.push(token);
+        notes(base, loc("Engine.Crippling", { ab: extraAb.toUpperCase(), n: mod >= 0 ? `+${mod}` : String(mod) }));
+      }
+    }
+    // Demoledora: doble contra objetos y estructuras.
+    // Obra maestra: los dados del arma repiten los 1 una vez.
+    if (hasProp(item, "aaMasterwork")) base.parts = base.parts.map(p => DICE.test(String(p)) ? `${p}r1` : p);
+
+    if (hasProp(item, "aaDemolish") && isObject(tActor)) { base.parts = [`(${base.parts.join(" + ")}) * 2`]; notes(base, loc("Engine.Demolish")); }
+    // Munición especial (Asinine): el tipo de daño lo pone la munición cargada; el lanzallamas sólo admite algunas.
+    const round = hasProp(item, "aaRounds") ? roundOf(ammo?.flags?.[MODULE_ID]?.round) : null;
+    if (round) {
+      const flame = item.flags?.[MODULE_ID]?.id === "flame-thrower" || item.system?.ammunition?.type === "bellowsCanister";
+      if (flame && !round.flame) notes(base, loc("Engine.RoundNoFlame", { round: loc(`Round.${round.key}`) }));
+      else {
+        base.options ??= {}; base.options.type = round.type; base.options.types = [round.type];
+        notes(base, loc("Engine.Round", { round: loc(`Round.${round.key}`), type: loc(`DamageType.${round.type}`) }));
+      }
+    }
+  }
+
+  const splitRoll = subject?.id === "aaSplitOffhand00" ? (base ?? config.rolls[0]) : null;
+  if (splitRoll && (hasProp(item, "aaNimble") || hasTWF(actorOf(config))) && Array.isArray(splitRoll.parts) && !splitRoll.parts.includes("@mod")) {
+    splitRoll.parts.push("@mod");
+  }
+  if (base && hasProp(item, "aaStrengthened")) {
+    base.parts.push("1");
+    notes(base, loc("Engine.Strengthened"));
+  }
+  if (base && hasProp(item, "aaHeavyStriking")) {
+    base.parts.push("1");
+    notes(base, loc("Engine.HeavyStriking"));
+  }
+  if (base && hasProp(item, "aaMuzzleBrake")) {
+    base.parts.push("2");
+    notes(base, loc("Engine.MuzzleBrake"));
+  }
+  if (base && hasProp(item, "aaMartialImp")) {
+    const mRank = Number(propValue(item, "aaMartialImp")) || 1;
+    base.options ??= {};
+    base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1` : "1";
+    if (mRank >= 2) {
+      base.parts.push("1");
+      notes(base, loc("Engine.MartialImpDmg"));
+    }
+  }
+  if (base && hasProp(item, "aaPathBrutal")) {
+    base.parts.push("1");
+    notes(base, loc("Engine.PathBrutal"));
+    const isMeleeNonFin = CONFIG.DND5E.weaponTypeMap?.[item.system?.type?.value] === "melee" && !hasProp(item, "fin");
+    if (isMeleeNonFin && hasProp(item, "aaMartialImp")) {
+      base.options ??= {};
+      base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1d4` : "1d4";
+    }
+  }
+  if (base && hasProp(item, "aaPathSwift") && mode === "oa") {
+    const isMeleeNonFin = CONFIG.DND5E.weaponTypeMap?.[item.system?.type?.value] === "melee" && !hasProp(item, "fin");
+    if (isMeleeNonFin && hasProp(item, "aaMartialImp")) {
+      base.parts.push("1d4");
+      notes(base, loc("Engine.PathSwiftOA"));
+    }
+  }
+  if (base && hasProp(item, "aaArmorSetEdge") && tActor && armorOf(tActor) === "armor") {
+    base.parts.push("2");
+    notes(base, loc("Engine.ArmorSetEdge"));
+  }
+  if (base && mode === "aaDoubleDecked" && hasProp(item, "aaDoubleDecked")) {
+    notes(base, loc("Engine.DoubleDeckedDmg"));
+  }
+  // Encantamientos arcanos de MrRhexx en el arma
+  const arcane = Array.isArray(item.flags?.[MODULE_ID]?.arcane) ? item.flags[MODULE_ID].arcane : [];
+  if (base && arcane.some(e => e.key === "wounding")) notes(base, loc("Engine.Wounding"));
+  if (base && arcane.some(e => e.key === "weaponFocus")) {
+    const sc = actorOf(config)?.system?.attributes?.spellcasting;
+    const scMod = sc ? (Number(actorOf(config)?.system?.abilities?.[sc]?.mod) || 0) : null;
+    const curAb = base.options?.ability ?? config.subject?.ability ?? "str";
+    const curMod = Number(actorOf(config)?.system?.abilities?.[curAb]?.mod) || 0;
+    if (sc && scMod > curMod && base.data) base.data.mod = scMod;
+  }
+  // Daño extra de los encantamientos (arma o munición), en tiradas aparte con su tipo.
+  const ref = base ?? config.rolls[0];
+  const extra = (formula, type) => {
+    if (base && Array.isArray(base.parts) && game?.modules?.get?.("midi-qol")?.active) {
+      const t = type || typeOf(item, ref);
+      base.parts.push(t === typeOf(item, ref) ? String(formula) : `${formula}[${t}]`);
+      return;
+    }
+    config.rolls.push({
+    parts: [formula],
+    data: foundry.utils?.deepClone ? foundry.utils.deepClone(ref?.data ?? {}) : { ...(ref?.data ?? {}) },
+    options: { type, types: [type], properties: [...(ref?.options?.properties ?? [])] }
+  });
+  };
+  const baked = item.flags?.[MODULE_ID]?.bakedParts ?? {};
+  const isBaked = (k) => subject?.type === "attack" && !!baked[k];
+  const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
+  if (coatedOil && isOilActive(coatedOil)) {
+    if (base && coatedOil.prep === "swarm") notes(base, loc("Engine.OilSwarm"));
+    if (base && coatedOil.prep === "whipping") notes(base, loc("Engine.OilWhipping"));
+    const allT = creatureTypesOf(tActor);
+    if (coatedOil.baseKey === "slaying" && coatedOil.slayBonus && base) {
+      const matches = !tActor || !coatedOil.creature || allT.includes(String(coatedOil.creature).toLowerCase());
+      if (matches) {
+        base.parts.push(String(coatedOil.slayBonus));
+        notes(base, `${coatedOil.name} (+${coatedOil.slayBonus})`);
+      }
+    } else if (coatedOil.baseKey === "moon" && coatedOil.dmg && hasProp(item, "sil")) {
+      if (base) {
+        base.parts.push(String(coatedOil.dmg));
+        notes(base, `${coatedOil.name} (+${coatedOil.dmg})`);
+      } else {
+        extra(coatedOil.dmg, typeOf(item, ref));
+      }
+    } else if (coatedOil.dmg && coatedOil.creature && tActor && !isBaneHandled(item, `oil:${coatedOil.id ?? coatedOil.baseKey}`)) {
+      if (allT.includes(String(coatedOil.creature).toLowerCase())) {
+        if (base) {
+          base.parts.push(String(coatedOil.dmg));
+          notes(base, `${coatedOil.name} (+${coatedOil.dmg})`);
+        } else {
+          extra(coatedOil.dmg, typeOf(item, ref));
+        }
+      }
+    }
+  }
+
+  // Locked & Loaded: propiedades, marcas de fabricante, mods y aceites de arma de fuego
+  const llArBonus = hasProp(item, "aaModArcaneReceiver3") ? 3 : hasProp(item, "aaModArcaneReceiver2") ? 2 : hasProp(item, "aaModArcaneReceiver1") ? 1 : 0;
+  if (llArBonus && base) {
+    base.parts.push(String(llArBonus));
+    notes(base, `${loc(`Prop.aaModArcaneReceiver${llArBonus}`)} (+${llArBonus})`);
+  }
+  if (hasProp(item, "aaLLExplosive")) {
+    const ev = String(propValue(item, "aaLLExplosive") || "1d4 fire");
+    const em = ev.match(/^(\d+)d(\d+)\s*([a-z]+)?/i);
+    if (em) {
+      const diceN = Number(em[1]) + (hasProp(item, "aaModVolcanicRifling") ? 2 : 0);
+      extra(`${diceN}d${em[2]}`, (em[3] || "fire").toLowerCase());
+    }
+    if (base) notes(base, loc("Engine.LLExplosive"));
+  } else if (hasProp(item, "aaModVolcanicRifling")) {
+    extra("2d6", "fire");
+    if (base) notes(base, loc("Engine.LLExplosive"));
+  }
+  if (hasProp(item, "aaLLAuto") && base) notes(base, loc("Engine.LLAuto", { n: propValue(item, "aaLLAuto") || 2 }));
+  if (hasProp(item, "aaLLScatter") && base) notes(base, loc(hasProp(item, "aaModHammerheadChoke") ? "Engine.LLScatterChoke" : "Engine.LLScatter"));
+  if (hasProp(item, "aaModHexBreakerRifling") && base) notes(base, loc("Engine.LLModHexBreaker"));
+  if (hasProp(item, "aaModKnockOutBarrel") && base) notes(base, loc("Engine.LLNonlethal"));
+  if (llBrandOf(item) === "bunkerBreaker" && base) {
+    const bbProf = item.system?.proficient !== 0 && (!item.system?.prof || Number(item.system.prof.multiplier) > 0);
+    if (tActor && isObject(tActor) && bbProf) {
+      const prof = Number(actorOf(config)?.system?.attributes?.prof) || 0;
+      if (prof > 0) base.parts.push(String(prof));
+    }
+    notes(base, loc("Engine.LLBrandBunker"));
+  }
+  if (hasProp(item, "aaLLSiege") && base) {
+    if (tActor && isObject(tActor)) base.parts = [`(${base.parts.join(" + ")}) * 2`];
+    notes(base, loc("Engine.LLSiege"));
+  }
+  if (llBrandOf(item) === "progressCo" && base?.options) {
+    if (Array.isArray(base.options.properties) && !base.options.properties.includes("mgc")) base.options.properties.push("mgc");
+    else if (base.options.properties instanceof Set) base.options.properties.add("mgc");
+  }
+  const prismaticType = hasProp(item, "aaModPrismaticFocuser") ? item.flags?.[MODULE_ID]?.prismaticType : null;
+  if (prismaticType && base?.options && ["acid", "cold", "fire", "lightning", "necrotic", "poison", "radiant"].includes(prismaticType)) {
+    base.options.type = prismaticType;
+    base.options.types = [prismaticType];
+    notes(base, `${loc("Prop.aaModPrismaticFocuser")}: ${loc(`Damage.${prismaticType}`)}`);
+  }
+  for (const lo of llOilsOf(item)) {
+    if (lo.bonus && base) {
+      base.parts.push(String(lo.bonus));
+      notes(base, `${lo.name} (+${lo.bonus})`);
+    }
+    const t = tActor?.system?.details?.type ?? {};
+    const allT = `${t.value ?? ""} ${t.subtype ?? ""} ${t.custom ?? ""}`.toLowerCase();
+    if (lo.baseKey === "elemental" && lo.dmg) extra(lo.dmg, lo.dmgType || "fire");
+    else if (lo.baseKey === "desecrated" && (!tActor || allT.includes("celestial"))) extra(lo.dmg || "1d6", "necrotic");
+    else if (lo.baseKey === "hallowed" && (!tActor || allT.includes("fiend") || allT.includes("undead"))) extra(lo.dmg || "1d6", "radiant");
+    else if (lo.baseKey === "slaying" && base && (!tActor || !lo.creature || allT.includes(String(lo.creature).toLowerCase()))) notes(base, loc("Engine.LLOilSlaying", { name: lo.name }));
+    else if (lo.baseKey === "blessed" && base) notes(base, loc("Engine.LLOilBlessed"));
+    else if (lo.baseKey === "cursed" && base) notes(base, loc("Engine.LLOilCursed"));
+    else if (lo.baseKey === "tracer" && base) notes(base, loc("Engine.LLOilTracer"));
+    else if (lo.baseKey === "walloping" && base) notes(base, loc("Engine.LLOilWalloping"));
+    else if (lo.baseKey === "peacemaker" && base) notes(base, loc("Engine.LLNonlethal"));
+  }
+
+  // Nybor's Tome of Enchantments: daño de encantamientos y armas únicas
+  const nybor = Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : [];
+  const nybId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  const NYB_ELEM = { flaming: "fire", freezing: "cold", shocking: "lightning", corrosive: "acid", booming: "thunder" };
+  for (const ne of nybor) {
+    const isRare = ne.tier === "rare";
+    if (NYB_ELEM[ne.key]) {
+      extra(isRare ? "1d6" : "1d4", NYB_ELEM[ne.key]);
+      if (base && ne.key === "freezing") notes(base, loc("Engine.NyborFreezing"));
+      if (base && ne.key === "booming" && isRare) notes(base, loc("Engine.NyborBooming"));
+    }
+    if (ne.key === "sacred" && tActor && !isBaneHandled(item, "nybor:sacred")) {
+      if (matchesCreatureType(tActor, ["fiend", "undead"])) extra(isRare ? "2d6" : "1d6", "radiant");
+    }
+    if (ne.key === "vampiric") {
+      extra(isRare ? "1d8" : "1d4", "necrotic");
+      if (base) notes(base, loc("Engine.NyborVampiric"));
+    }
+    if (ne.key === "profane") {
+      if (isRare) extra("1d6", "necrotic");
+      if (base) notes(base, loc("Engine.NyborProfane"));
+    }
+    if (ne.key === "foeSlayer" && ne.choice && tActor && !isBaneHandled(item, "nybor:foeSlayer")) {
+      if (matchesCreatureType(tActor, ne.choice)) extra(isRare ? "2d6" : "1d6", typeOf(item, ref));
+    }
+    if (ne.key === "executioner") {
+      const hp = tActor?.system?.attributes?.hp;
+      if (hp && Number(hp.max) > 0 && Number(hp.value) < Number(hp.max) / 2) {
+        extra(isRare ? "2d6" : "1d6", typeOf(item, ref));
+      } else if (base && !tActor) {
+        notes(base, loc("Engine.NyborExecutioner"));
+      }
+    }
+    if (ne.key === "berserker" && isMelee(item)) {
+      extra(isRare ? "4" : "2", typeOf(item, ref));
+    }
+    if (ne.key === "momentous" && base) notes(base, loc("Engine.NyborMomentous"));
+    if (ne.key === "avenger" && base) notes(base, loc("Engine.NyborAvenger"));
+    if (ne.key === "warMage" && base) notes(base, loc("Engine.NyborWarMage"));
+    if (ne.key === "disruptive" && base) notes(base, loc("Engine.NyborDisruptive"));
+    if (ne.key === "mageSlayer" && base) notes(base, loc("Engine.NyborMageSlayer", { dc: isRare ? 15 : 13 }));
+    if (ne.key === "blinding" && base) notes(base, loc("Engine.NyborBlinding", { dc: isRare ? 15 : 13 }));
+    if (ne.key === "petrifying" && base) notes(base, loc("Engine.NyborPetrifying", { dc: isRare ? 15 : 13 }));
+  }
+  // Encantamientos de clase de Nybor en cualquier objeto equipado del atacante
+  const eqNyb = new Set();
+  for (const eq of atkActor?.items ?? []) {
+    if (!eq.system?.equipped || !Array.isArray(eq.flags?.[MODULE_ID]?.nybor)) continue;
+    for (const ne of eq.flags[MODULE_ID].nybor) eqNyb.add(ne.key);
+  }
+  if (eqNyb.has("barbarian") && isMelee(item)) {
+    const raging = atkActor?.statuses?.has?.("rage") || (atkActor?.effects ?? []).some(e => !e.disabled && /\b(rage|furia)\b/i.test(e.name ?? ""));
+    if (raging) {
+      extra("2", typeOf(item, ref));
+      if (base) notes(base, loc("Engine.NyborBarbarian"));
+    }
+  }
+  if (eqNyb.has("ranger") && tActor) {
+    const marked = (tActor.effects ?? []).some(e => !e.disabled && /(hunter'?s mark|marca del cazador|favored foe|enemigo predilecto)/i.test(e.name ?? ""));
+    if (marked) {
+      extra("1d4", typeOf(item, ref));
+      if (base) notes(base, loc("Engine.NyborRanger"));
+    }
+  }
+  if (eqNyb.has("monk") && (/unarmed|desarmad|sin armas/i.test(item.name ?? "") || item.system?.type?.value === "natural")) {
+    if (base) {
+      base.options ??= {};
+      base.options.type = "force";
+      base.options.types = ["force"];
+      if (Array.isArray(base.parts)) base.parts = base.parts.map(pt => typeof pt === "string" ? pt.replace(/\[bludgeoning\]/gi, "[force]") : pt);
+      if (Array.isArray(base.options.properties)) {
+        if (!base.options.properties.includes("mgc")) base.options.properties.push("mgc");
+      } else if (base.options.properties instanceof Set) {
+        base.options.properties.add("mgc");
+      }
+      notes(base, loc("Engine.NyborMonk"));
+    }
+  }
+  if (eqNyb.has("rogue") && /sneak|furtivo/i.test(`${config?.activity?.name ?? ""} ${item.name ?? ""}`)) {
+    const rogueLvl = Number(atkActor?.classes?.rogue?.system?.levels) || 1;
+    if (base) notes(base, loc("Engine.NyborRogue", { hp: Math.max(1, Math.floor(rogueLvl / 2)) }));
+  }
+  if (nybId === "nyb-scourge-phlegethos") extra("1d4", "fire");
+  if (nybId === "nyb-imp-sting") { extra("1d6", "poison"); if (base) notes(base, loc("Engine.NyborImpSting")); }
+  if (nybId === "nyb-false-shot") { extra("1d6", "psychic"); if (base) notes(base, loc("Engine.NyborFalseShot")); }
+  if (nybId === "nyb-nybor") { extra("1d6", "force"); if (base) notes(base, loc("Engine.NyborArcaneIgnore")); }
+  if (nybId === "nyb-thunderous-maul") { extra("1d6", "thunder"); if (base) notes(base, loc("Engine.NyborBooming")); }
+  if (nybId === "nyb-executioners-axe") {
+    const hp = tActor?.system?.attributes?.hp;
+    if (hp && Number(hp.max) > 0 && Number(hp.value) < Number(hp.max) / 2) extra("1d6", "slashing");
+  }
+  if ((nybId === "nyb-godsend" || nybId === "nyb-sacred-mace") && tActor && !isBaneHandled(item, `item:${nybId}`)) {
+    if (matchesCreatureType(tActor, nybId === "nyb-godsend" ? "fiend" : ["fiend", "undead"])) extra("1d6", nybId === "nyb-godsend" ? "piercing" : "radiant");
+  }
+  for (const arc of arcane) {
+    if (arc.key === "magicalPower" && !isBaked("magicalPower")) {
+      const formula = ARCANE_BY_KEY.magicalPower?.tiers?.[arc.tier ?? 0]?.value ?? "1d4";
+      extra(formula, arc.choice ?? "fire");
+    }
+    if (arc.key === "creatureSlaying" && tActor && !isBaneHandled(item, "arcane:creatureSlaying")) {
+      if (matchesCreatureType(tActor, arc.choice)) extra("3d8", typeOf(item, ref));
+    }
+  }
+  for (const src of [item, ammo].filter(Boolean)) {
+    if (hasProp(src, "aaHeated") && (src !== item || !isBaked("aaHeated"))) {
+      const b = item.system?.damage?.base;
+      if (b?.denomination) extra(`1d${b.denomination}`, "fire");
+    }
+    if (hasProp(src, "aaElemental") && propValue(src, "aaElemental") && (src !== item || !isBaked("aaElemental"))) extra("2d4", propValue(src, "aaElemental"));
+    if (hasProp(src, "aaExotic") && propValue(src, "aaExotic") && (src !== item || !isBaked("aaExotic"))) extra("1d8", propValue(src, "aaExotic"));
+    if (hasProp(src, "aaSlaying") && tActor && !(src === item && isBaneHandled(item, "prop:aaSlaying"))) {
+      const kinds = [propValue(src, "aaSlaying")].flat().filter(Boolean);
+      if (matchesCreatureType(tActor, kinds)) {
+        const isDragonbane = (src.flags?.[MODULE_ID]?.id ?? src.system?.identifier) === "dragonbane-crossbow" && matchesCreatureType(tActor, "dragon");
+        extra(isDragonbane ? "2d10" : "2d6", isDragonbane ? "piercing" : typeOf(item, ref));
+      }
+    }
+  }
+  const ciFromWeapon = hasProp(item, "aaColdIron") && !isBaneHandled(item, "material:aaColdIron");
+  const ciFromAmmo = hasProp(ammo, "aaColdIron");
+  if ((ciFromWeapon || ciFromAmmo) && tActor) {
+    const isFey = matchesCreatureType(tActor, "fey");
+    const isFiend = matchesCreatureType(tActor, "fiend");
+    if (isFey) extra("1d4", typeOf(item, ref));
+    if (isFey || isFiend) notes(ref, loc("Engine.ColdIron"));
+  }
+  if (hasProp(item, "aaSawToothed")) {
+    if (!matchesCreatureType(tActor, ["construct", "undead"])) {
+      extra("1d4", "slashing");
+      notes(ref, loc("Engine.SawToothed"));
+    }
+  }
+  if (hasProp(item, "aaFlanged") && tActor && armorOf(tActor) === "armor") {
+    notes(ref, loc("Engine.Flanged"));
+  }
+  const ammoId = ammo?.flags?.[MODULE_ID]?.baseId ?? ammo?.flags?.[MODULE_ID]?.id ?? ammo?.system?.identifier;
+  if (ammo?.flags?.[MODULE_ID]?.replaceDamage && base) {
+    base.parts = [];
+    notes(base, loc("Engine.ReplaceDamage"));
+  } else if (ammoId === "druidthorn-ammo" && base) {
+    const STEP = { 4: 6, 6: 8, 8: 10, 10: 12 };
+    base.parts = base.parts.map(p => {
+      const m = String(p).match(/^(\d+)d(\d+)$/);
+      return m && STEP[Number(m[2])] ? `${m[1]}d${STEP[Number(m[2])]}` : p;
+    });
+    notes(base, loc("Engine.DruidthornAmmo"));
+  } else if (ammoId === "backbiting-ammo" && base) {
+    const bDie = weaponDie(item);
+    if (bDie) base.parts.push(bDie);
+    notes(base, loc("Engine.BackbitingDmg"));
+  }
+  if (ammoId === "aa-mini-bullet" && base && base.parts.length) {
+    base.parts = [`floor((${base.parts.join(" + ")}) / 2)`];
+    notes(base, loc("Engine.MiniBullet"));
+  }
+  if (ammoId === "aa-slug" && base && hasProp(item, "aaScatter")) {
+    const idx = base.parts.findIndex(p => DICE.test(String(p)));
+    if (idx >= 0) base.parts[idx] = "1d12";
+    base.options ??= {};
+    base.options.type = "piercing";
+    base.options.types = ["piercing"];
+    notes(base, loc("Engine.Slug"));
+  }
+  if (ammoId === "armor-piercing-arrows") {
+    ref.parts.push("-4");
+    notes(ref, loc("Engine.ArmorPiercingArrowsDmg"));
+  }
+  const elemMap = { "ice-arrows": "cold", "lightning-arrows": "lightning", "poison-arrows": "poison", "acid-arrows": "acid" };
+  if (elemMap[ammoId] && ref?.options) {
+    ref.options.type = elemMap[ammoId];
+    if (Array.isArray(ref.options.types)) ref.options.types = [elemMap[ammoId]];
+    notes(ref, loc("Engine.ElementalArrow", { type: loc(`DamageType.${elemMap[ammoId]}`) }));
+  }
+  if (ammoId === "holy-arrows") extra("1d6", "radiant");
+  if (ammoId === "corruption-arrows") extra("1d6", "necrotic");
+  if (ammoId === "life-leeching-arrows") extra("2d6", "necrotic");
+  if (ammoId === "explosive-arrows") extra("2d6", "force");
+  const eaExtra = ammo?.flags?.[MODULE_ID]?.extraDamage;
+  if (eaExtra) {
+    const tType = String(tActor?.system?.details?.type?.value ?? "").toLowerCase();
+    if (ammoId === "hemmorhaging-ammo") {
+      extra(eaExtra.formula, typeOf(item, ref));
+    } else if (ammoId === "blackshard" && matchesCreatureType(tActor, "undead")) {
+      notes(ref, loc("Engine.BlackshardUndead"));
+    } else if (eaExtra.dragonFormula) {
+      if (matchesCreatureType(tActor, "dragon")) {
+        extra(eaExtra.dragonFormula, eaExtra.type);
+        ref?.parts?.push?.("1");
+        notes(ref, loc("Engine.DragontoothDragon"));
+      } else {
+        extra(eaExtra.formula, eaExtra.type);
+      }
+    } else if (eaExtra.smiteVs) {
+      extra(matchesCreatureType(tActor, eaExtra.smiteVs) ? "3d8" : eaExtra.formula, eaExtra.type);
+    } else if (eaExtra.vs === "metal") {
+      if (tActor && (armorOf(tActor) === "armor" || matchesCreatureType(tActor, "construct"))) extra(eaExtra.formula, eaExtra.type);
+    } else if (Array.isArray(eaExtra.vs)) {
+      if (tActor && matchesCreatureType(tActor, eaExtra.vs)) {
+        extra(eaExtra.formula, eaExtra.type);
+        if (ammoId === "rusting-ammo" || ammoId === "splashshot") ref?.parts?.push?.("1");
+      }
+    } else {
+      extra(eaExtra.formula, eaExtra.type);
+      if (ammoId === "vampiric-ammo") notes(ref, loc("Engine.VampiricAmmo"));
+    }
+  }
+  if ((hasProp(item, "aaVoltaic") && !isBaked("aaVoltaic")) || hasProp(ammo, "aaVoltaic")) extra("1d4", "lightning");
+  if (ref && (hasProp(item, "aaShredding") || hasProp(ammo, "aaShredding"))) notes(ref, loc("Engine.Shredding"));
+  if (ref && (hasProp(item, "aaCoverBreaking") || hasProp(ammo, "aaCoverBreaking"))) notes(ref, loc("Engine.CoverBreaking"));
+  if (hasProp(item, "aaPrecise")) {
+    const t = Math.min(3, Math.max(1, Number(propValue(item, "aaPrecise")) || 1));
+    ref?.parts?.push?.(String(t));
+    notes(ref, loc("Engine.Precise", { n: t }));
+  }
+  if (hasProp(item, "aaCompositeDraw")) {
+    const strMod = Number(item.parent?.system?.abilities?.str?.mod) || 0;
+    if (strMod > 0) ref?.parts?.push?.("@abilities.str.mod");
+  }
+  if (hasProp(item, "aaVengeful") && tActor && !isBaneHandled(item, "prop:aaVengeful")) {
+    const vc = String(item.flags?.[MODULE_ID]?.vengefulCreature ?? "").toLowerCase();
+    if (vc && matchesCreatureType(tActor, vc)) {
+      const dice = { 1: "1d4", 2: "1d6", 3: "1d8", 4: "1d12" }[Number(propValue(item, "aaVengeful")) || 1] ?? "1d4";
+      extra(dice, typeOf(item, ref));
+    }
+  }
+  if (hasProp(item, "aaBlessedMod") && tActor && !isBaneHandled(item, "prop:aaBlessedMod")) {
+    if (matchesCreatureType(tActor, ["fiend", "undead"])) extra("2d10", "radiant");
+  }
+  const isCritPre = !!(config.isCritical ?? config.options?.isCritical ?? ref?.options?.isCritical);
+  if (hasProp(item, "aaThundering") && isCritPre) {
+    extra("1d8", "thunder");
+  }
+  if (hasProp(item, "aaElementalEdge") && !isBaked("aaElementalEdge")) {
+    const lvl = Math.min(2, Math.max(1, Number(propValue(item, "aaElementalEdge")) || 1));
+    const dmgType = item.flags?.[MODULE_ID]?.elementalEdgeType || "fire";
+    extra(lvl >= 2 ? "1d6" : "1d4", dmgType);
+  }
+  const actorArmor = item.parent?.items?.filter?.(i => i.type === "equipment" && i.system?.equipped) ?? [];
+  const itemId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  const isUnarmed = itemId === "unarmed-strike" || item.system?.type?.value === "natural" || /unarmed|desarmad/i.test(item.name ?? "");
+  if (isUnarmed && actorArmor.some(a => hasProp(a, "aaFingerblades"))) {
+    extra("1", "slashing");
+  }
+  if ((isUnarmed || hasProp(item, "thr")) && actorArmor.some(a => hasProp(a, "aaSparkBracers"))) {
+    extra("1d4", "lightning");
+  }
+  if (ammoId === "broadhead-arrows" && tActor && armorOf(tActor) === "none") {
+    extra("1d6", "piercing");
+    notes(ref, loc("Engine.BroadheadArrows"));
+  }
+  const cPoison = item.flags?.[MODULE_ID]?.coatedPoison ?? ammo?.flags?.[MODULE_ID]?.coatedPoison ?? null;
+  if (cPoison && ref) {
+    notes(ref, `${cPoison.name}: ${String(cPoison.ability || "con").toUpperCase()} CD ${cPoison.dc}${cPoison.damage ? ` (${cPoison.damage})` : ""}`);
+  }
+  const aBrands = activeBrands(item, actorOf(config));
+  if (aBrands.length) {
+    const aLvl = actorLevel(actorOf(config));
+    if (base) {
+      base.options ??= {};
+      base.options._aaBrandsApplied = true;
+      base.options._aaBrandTokens = [];
+    }
+    if (base && aBrands.some(b => b.key === "magicalPlus1")) {
+      base.parts.push("1");
+      base.options._aaBrandTokens.push("1");
+      notes(base, loc("Brand.Name.magicalPlus1"));
+    }
+    if (base && aBrands.some(b => b.key === "forceReach")) {
+      base.options ??= {};
+      base.options.type = "force";
+      base.options.types = ["force"];
+      notes(base, loc("Brand.Name.forceReach"));
+    }
+    const unbakedPotency = aBrands.filter(b => (b.key === "damagePotencyLesser" || b.key === "damagePotencyGreater") && !isBaked(`brand_${b.level}_${b.key}`)).length;
+    const bDen = Number(item.system?.damage?.base?.denomination) || 0;
+    if (base && unbakedPotency > 0 && bDen) {
+      base.parts.push(`${unbakedPotency}d${bDen}`);
+      notes(base, loc("Engine.BrandPotency", { n: unbakedPotency }));
+    }
+    for (const eb of aBrands.filter(b => b.key === "elementalStrike" && !isBaked(`brand_${b.level}_${b.key}`))) {
+      extra("1d4", eb.choice || "fire");
+    }
+    for (const fb of aBrands.filter(b => b.key === "forceDart" && !isBaked(`brand_${b.level}_${b.key}`))) {
+      extra("1d4", "force");
+    }
+    for (const mb of aBrands.filter(b => b.key === "mentalWound" && !isBaked(`brand_${b.level}_${b.key}`))) {
+      extra("1d4", "psychic");
+    }
+    if (aBrands.some(b => b.key === "mentalWound")) notes(ref, loc("Engine.BrandMentalWound"));
+    for (const sb of aBrands.filter(b => b.key === "sappingStrike" && !isBaked(`brand_${b.level}_${b.key}`))) {
+      extra("1d6", "necrotic");
+    }
+    if (aBrands.some(b => b.key === "sappingStrike")) notes(ref, loc("Engine.BrandSapping"));
+    if (aBrands.some(b => b.key === "dreadful") && statusesOf(tActor).has("frightened") && base) {
+      base.parts.push(String(aLvl));
+      base.options._aaBrandTokens.push(`dread:${aLvl}`);
+      notes(base, `${loc("Brand.Name.dreadful")} (+${aLvl})`);
+    }
+    if (aBrands.some(b => b.key === "etherealStrike") && tActor && base) {
+      const tStr = `${tActor.name ?? ""} ${tActor.system?.details?.type?.subtype ?? ""} ${tActor.system?.details?.type?.custom ?? ""}`.toLowerCase();
+      if (/ghost|specter|wraith|banshee|shadow|allip|will-o|ethereal|incorporeal|fantasma|espectro|aparici|sombra|et[eé]re|incorp[oó]re/.test(tStr)) {
+        base.parts.push(String(aLvl));
+        base.options._aaBrandTokens.push(`eth:${aLvl}`);
+        notes(base, `${loc("Brand.Name.etherealStrike")} (+${aLvl})`);
+      }
+    }
+    if (aBrands.some(b => b.key === "shrapnel") && ref) {
+      const pb = Number(actorOf(config)?.system?.attributes?.prof) || 2;
+      notes(ref, loc("Engine.BrandShrapnel", { pb }));
+    }
+    if (aBrands.some(b => b.key === "cripple") && ref) notes(ref, loc("Engine.BrandCripple"));
+    if (aBrands.some(b => b.key === "bloodReader") && ref) notes(ref, loc("Engine.BrandBloodReader"));
+  }
+  // Forged in Magic: Reforged — armas únicas
+  if (itemId === "fimr-beltines-kiss" && !isBaneHandled(item, "item:fimr-beltines-kiss")) {
+    if (matchesCreatureType(tActor, "undead")) {
+      extra("2d6", "radiant");
+      notes(ref, loc("Engine.BeltinesKiss"));
+    } else if (!tActor && ref) {
+      notes(ref, loc("Engine.BeltinesKiss"));
+    }
+  }
+  // Forged in Magic: Reforged — materiales especiales
+  if (ref && hasProp(item, "aaFervidite")) {
+    const props = ref.options?.properties;
+    if (props instanceof Set) { props.add("ada"); props.add("sil"); }
+    else if (Array.isArray(props)) {
+      if (!props.includes("ada")) props.push("ada");
+      if (!props.includes("sil")) props.push("sil");
+    }
+    notes(ref, loc("Engine.FerviditeWeapon"));
+  }
+  if (matchesCreatureType(tActor, "fiend")) {
+    if (ref && hasProp(item, "aaSarishanSteel")) {
+      const props = ref.options?.properties;
+      if (props instanceof Set) props.add("mgc");
+      else if (Array.isArray(props) && !props.includes("mgc")) props.push("mgc");
+      notes(ref, loc("Engine.SarishanWeapon"));
+    }
+    if (hasProp(item, "aaTemperedSarishan")) {
+      const isSmite = Boolean(
+        /smite|castigo/i.test(subject?.name ?? "")
+        || (atkActor?.effects ?? []).some(e => !e.disabled && /smite|castigo/i.test(e.name ?? ""))
+      );
+      extra(isSmite ? "1d10" : "1d6", "radiant");
+      notes(ref, loc("Engine.TemperedSarishan"));
+    }
+  }
+  // Materials of the Realms — bonificadores y daños adicionales
+  const MOTR_DMG1 = [
+    "aaAbyssalBloodiron", "aaArandur", "aaBaatorianSteel", "aaBloodGlass", "aaBloodMetal",
+    "aaCalomel", "aaCrysteel", "aaDlarun", "aaFeverIron", "aaFlametouched", "aaGreenStarmetal",
+    "aaKheferu", "aaOrichalcum", "aaPandemicSilver", "aaRimefireIce", "aaSerren",
+    "aaSolarianTruesteel", "aaStygianIce", "aaZardazik", "aaBluewood", "aaDuskwood"
+  ];
+  const motrD1 = MOTR_DMG1.find(k => hasProp(item, k) || hasProp(ammo, k));
+  if (motrD1 && ref) {
+    ref.parts.push("1");
+    notes(ref, `${loc(`Prop.${motrD1}`)} (+1)`);
+  }
+  const motrD3 = ["aaGithsilver", "aaThinaun"].find(k => hasProp(item, k));
+  if (motrD3 && ref) {
+    ref.parts.push("3");
+    notes(ref, `${loc(`Prop.${motrD3}`)} (+3)`);
+  }
+  if (hasProp(item, "aaBaatorianSteel")) {
+    const nDice = Math.max(1, Number(item.system?.damage?.base?.number) || 1);
+    extra(String(nDice), "necrotic");
+    notes(ref, loc("Engine.BaatorianSteel", { n: nDice }));
+  }
+  if (hasProp(item, "aaGithsilver")) {
+    extra("3d10", "psychic");
+    notes(ref, loc("Engine.Githsilver"));
+  }
+  if (hasProp(item, "aaGehennanMorghuth") && ref) {
+    ref.parts.push("-1");
+    ref.options ??= {};
+    ref.options.type = "poison";
+    ref.options.types = ["poison"];
+    notes(ref, loc("Engine.GehennanMorghuth"));
+  }
+  if (hasProp(item, "aaByeshk") && ref && ["fiend", "celestial"].includes(tTypeFimr)) {
+    const props = ref.options?.properties;
+    if (props instanceof Set) props.add("mgc");
+    else if (Array.isArray(props) && !props.includes("mgc")) props.push("mgc");
+    notes(ref, loc("Engine.Byeshk"));
+  }
+  if (hasProp(item, "aaArandur") || hasProp(item, "aaSolarianTruesteel")) {
+    notes(ref, loc("Engine.CritReroll1"));
+  }
+  if (hasProp(item, "aaGreenStarmetal") && ["fiend", "celestial", "fey", "elemental", "aberration"].includes(tTypeFimr)) {
+    notes(ref, loc("Engine.GreenStarmetal"));
+  }
+  if (hasProp(item, "aaPandemicSilver") && ref) notes(ref, loc("Engine.PandemicSilver"));
+  if (hasProp(item, "aaStygianIce") && ref) notes(ref, loc("Engine.StygianIce"));
+  if (hasProp(item, "aaBloodMetal") && ref && /orc|orco/i.test(`${tActor?.name ?? ""} ${tActor?.system?.details?.type?.subtype ?? ""}`)) notes(ref, loc("Engine.BloodMetal"));
+  if (hasProp(item, "aaThinaun") && ref) notes(ref, loc("Engine.Thinaun"));
+  const runeKey = item.flags?.[MODULE_ID]?.runestone?.key;
+  if (runeKey) {
+    if (runeKey === "dragonbane" && matchesCreatureType(tActor, "dragon") && !isBaneHandled(item, "rune:dragonbane")) {
+      extra("2d6", typeOf(item, ref));
+      notes(ref, loc("Engine.RuneDragonbane"));
+    }
+    if (runeKey === "giantSlayer" && matchesCreatureType(tActor, "giant") && !isBaneHandled(item, "rune:giantSlayer")) {
+      extra("2d6", typeOf(item, ref));
+      notes(ref, loc("Engine.RuneGiantSlayer"));
+    }
+    if (runeKey === "wolfsbane" && matchesCreatureType(tActor, "shapechanger")) {
+      extra("2d6", "radiant");
+      notes(ref, loc("Engine.RuneWolfsbane"));
+    }
+    if (runeKey === "tempest" && !isBaked("tempest")) {
+      extra("1d10", "lightning");
+      notes(ref, loc("Engine.RuneTempest"));
+    }
+    const fimrElem = { "fimr:fire": "fire", "fimr:frost": "cold", "fimr:lightning": "lightning", "fimr:necrotic": "necrotic", "fimr:thunder": "thunder" }[runeKey];
+    if (fimrElem) {
+      extra("1d6", fimrElem);
+      notes(ref, `${loc(`Rune.Name.${runeKey}`)} (+1d6)`);
+    }
+    if (runeKey === "fimr:might" && base) {
+      base.parts.push("1");
+      notes(base, `${loc("Rune.Name.fimr:might")} (+1)`);
+    }
+    if (runeKey === "fimr:sanctified" && tActor && matchesCreatureType(tActor, ["undead", "fiend"]) && !isBaneHandled(item, "rune:fimr:sanctified")) {
+      extra("1d6", "radiant");
+      notes(ref, `${loc("Rune.Name.fimr:sanctified")} (+1d6)`);
+    }
+    if (runeKey === "fimr:hatred" && base) {
+      const hChoice = item.flags?.[MODULE_ID]?.runestone?.choice;
+      if (hChoice && tActor && matchesCreatureType(tActor, hChoice) && !isBaneHandled(item, "rune:fimr:hatred")) {
+        extra("1d6", typeOf(item, ref));
+        notes(base, `${loc("Rune.Name.fimr:hatred")} (+1d6)`);
+      } else {
+        notes(base, loc("Rune.Desc.fimr:hatred"));
+      }
+    }
+    if (runeKey === "fimr:vampiric" && base) {
+      notes(base, loc("Rune.Desc.fimr:vampiric"));
+    }
+  }
+}
+
+/** Con el crítico decidido (vale para el diálogo y para la tirada rápida). */
+export function onBuildDamage(process, config, index = 0) {
+  const item = itemOf(process);
+  if (!item || !config?.options || index !== 0) return;
+  if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "drunkards-healing-potion" && Array.isArray(config.parts)) {
+    const drinker = targetsOf(process)[0]?.actor ?? actorOf(process);
+    if (drinker?.statuses?.has?.("poisoned")) {
+      const i = config.parts.findIndex(p => DICE.test(String(p)));
+      if (i >= 0) config.parts[i] = "6d4";
+      const bi = config.parts.indexOf("6");
+      if (bi >= 0) config.parts[bi] = "10";
+      notes(config, loc("Engine.DrunkardsBonus"));
+    }
+    return;
+  }
+  if (item.type === "spell" && Array.isArray(config.parts)) {
+    const isHeal = config.options?.type === "healing" || (Array.isArray(config.options?.types) && config.options.types.includes("healing")) || (config.options?.types instanceof Set && config.options.types.has("healing"));
+    const hTarget = targetsOf(process)[0]?.actor ?? actorOf(process);
+    if (isHeal && hTarget?.items?.some?.(i => i.system?.equipped && hasProp(i, "aaFrystalline"))) {
+      config.parts = config.parts.map(pt => DICE.test(String(pt)) && !String(pt).endsWith("r1") ? `${pt}r1` : pt);
+      notes(config, loc("Engine.FrystallineHeal"));
+    }
+    return;
+  }
+  if (item.type !== "weapon") return;
+  const subject = subjectOf(process);
+  const rawMode = config.attackMode ?? config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode ?? null;
+  const mode = resolveAttackMode(item, subject, rawMode);
+  if (!touched(item) && mode !== "twoHanded") return;
+  if (subject?.damage?.includeBase !== false) applyModeDice(item, config, mode);
+  if (mode === "twinNock" && Array.isArray(config.parts)) {
+    const idx = config.parts.findIndex(p => /\b(\d*)d(6|8|10|12)\b/i.test(String(p)));
+    if (idx >= 0) {
+      const stepDown = { "12": "10", "10": "8", "8": "6", "6": "4" };
+      config.parts[idx] = String(config.parts[idx]).replace(/\b(\d*)d(6|8|10|12)\b/i, (_m, n, d) => `${n || ""}d${stepDown[d] || "4"}`);
+    }
+    notes(config, loc("Mode.twinNock"));
+  }
+  if (subject?.id === "aaSplitOffhand00" && (hasProp(item, "aaNimble") || hasTWF(actorOf(process))) && Array.isArray(config.parts) && !config.parts.includes("@mod")) config.parts.push("@mod");
+  if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && Array.isArray(config.parts) && !config.parts.includes("@abilities.str.mod")) {
+    const strMod = Number(actorOf(process)?.system?.abilities?.str?.mod) || 0;
+    if (strMod !== 0) config.parts.push("@abilities.str.mod");
+  }
+  if (hasProp(item, "aaCrippling") && Array.isArray(config.parts)) {
+    const used = config.options?.ability ?? subject?.ability ?? item.abilityMod ?? "str";
+    const extraAb = used === "dex" ? "str" : "dex";
+    const token = `@abilities.${extraAb}.mod`;
+    if (!config.parts.includes(token)) {
+      const mod = Number(actorOf(process)?.system?.abilities?.[extraAb]?.mod) || 0;
+      if (mod !== 0) config.parts.push(token);
+    }
+  }
+  if (!touched(item)) return;
+  const tActorPre = targetsOf(process)[0]?.actor ?? null;
+  const preTokens = config.options?._aaBrandTokens;
+  const partsRebuilt = !config.options?._aaBrandsApplied || (Array.isArray(preTokens) && preTokens.includes("1") && !config.parts?.includes?.("1"));
+  if (partsRebuilt && Array.isArray(config.parts)) {
+    const bBrands = activeBrands(item, actorOf(process));
+    if (bBrands.length) {
+      const bLvl = actorLevel(actorOf(process));
+      if (bBrands.some(b => b.key === "magicalPlus1")) {
+        config.parts.push("1");
+        notes(config, loc("Brand.Name.magicalPlus1"));
+      }
+      if (bBrands.some(b => b.key === "dreadful") && statusesOf(tActorPre).has("frightened")) {
+        config.parts.push(String(bLvl));
+        notes(config, `${loc("Brand.Name.dreadful")} (+${bLvl})`);
+      }
+      if (bBrands.some(b => b.key === "etherealStrike") && tActorPre) {
+        const tStr = `${tActorPre.name ?? ""} ${tActorPre.system?.details?.type?.subtype ?? ""} ${tActorPre.system?.details?.type?.custom ?? ""}`.toLowerCase();
+        if (/ghost|specter|wraith|banshee|shadow|allip|will-o|ethereal|incorporeal|fantasma|espectro|aparici|sombra|et[eé]re|incorp[oó]re/.test(tStr)) {
+          config.parts.push(String(bLvl));
+          notes(config, `${loc("Brand.Name.etherealStrike")} (+${bLvl})`);
+        }
+      }
+    }
+  }
+  if (tActorPre && (isObject(tActorPre) || matchesCreatureType(tActorPre, "construct")) && activeBrands(item, actorOf(process)).some(b => b.key === "siegeWeapon")) {
+    config.options.isCritical = true;
+    notes(config, loc("Engine.BrandSiege"));
+  }
+  const critical = config.options.isCritical ?? process.isCritical ?? process.config?.isCritical;
+  if (!critical) return;
+  const tActor = targetsOf(process)[0]?.actor ?? null;
+  // Armadura de adamantina del objetivo: el crítico es un golpe normal.
+  const armor = tActor?.system?.attributes?.ac?.equippedArmor;
+  const armorArcane = Array.isArray(armor?.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : [];
+  if (armor?.system?.properties?.has?.("ada") || armorArcane.some(e => e.key === "hardenedArmor")) {
+    config.options.isCritical = false;
+    notes(config, loc(armorArcane.some(e => e.key === "hardenedArmor") ? "Engine.HardenedArmor" : "Engine.Adamantine"));
+    return;
+  }
+  const nybArmor = Array.isArray(armor?.flags?.[MODULE_ID]?.nybor) ? armor.flags[MODULE_ID].nybor : [];
+  const nybArmorId = armor?.flags?.[MODULE_ID]?.id ?? armor?.system?.identifier;
+  if (nybArmor.some(e => e.key === "adamantine") || nybArmorId === "nyb-constructs-armor") {
+    config.options.isCritical = false;
+    notes(config, loc("Engine.NyborAdamantine"));
+    return;
+  }
+  const nybVicious = (Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : []).find(e => e.key === "vicious");
+  if (nybVicious) {
+    const vDice = nybVicious.tier === "rare" ? "2d6" : "1d6";
+    if (Array.isArray(config.rolls) && config.rolls[0]?.parts) config.rolls[0].parts.push(vDice);
+    notes(config, loc("Engine.NyborVicious", { dice: vDice }));
+  }
+  for (const lo of llOilsOf(item)) {
+    if (lo.baseKey === "vicious") {
+      const vBonus = String(lo.critDmg || 7);
+      if (Array.isArray(config.parts)) config.parts.push(vBonus);
+      notes(config, `${lo.name} (+${vBonus})`);
+    }
+  }
+  if (hasProp(armor, "aaReinforcedArmor")) {
+    notes(config, loc("Engine.ReinforcedArmor"));
+  }
+  if (hasProp(armor, "aaProofed")) {
+    const tier = Number(armor?.flags?.[MODULE_ID]?.props?.aaProofed) || 1;
+    notes(config, loc("Engine.Proofed", { tier }));
+  }
+  const critItemId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  if (critItemId === "fimr-blade-of-natus") notes(config, loc("Engine.BladeOfNatusCrit"));
+  if (critItemId === "fimr-earthbreaker") notes(config, loc("Engine.EarthbreakerCrit"));
+  const kind = armorOf(tActor);
+  let n = 0;
+  if (hasProp(item, "aaBrutal")) n++;
+  const arcBrutal = (Array.isArray(item.flags?.[MODULE_ID]?.arcane) ? item.flags[MODULE_ID].arcane : []).filter(e => e.key === "brutalCritical").length;
+  n += arcBrutal;
+  if (hasProp(item, "aaBludgeon") && kind === "armor") n++;
+  if (hasProp(item, "aaLacerate") && tActor && kind === "none") n++;
+  if (hasProp(item, "aaPenetrate") && kind === "natural") n++;
+  if (hasProp(item, "aaLiquidate") && (process.attackMode === "aaUnderwater")) n++;
+  if (!n) return;
+  config.options.critical ??= {};
+  config.options.critical.bonusDice = (Number(config.options.critical.bonusDice) || 0) + n;
+  notes(config, loc("Engine.CritDice", { n }));
+}
+
+/** Reducción mecánica de daño para armadura Templada (aaProofed) y Reforzada contra críticos (aaReinforcedArmor). */
+const trollBurned = new Map();
+
+export function onCalculateDamage(actor, damages, options) {
+  if (!actor || !Array.isArray(damages)) return;
+  const eqNybDef = new Set();
+  for (const eq of actor.items ?? []) {
+    if (!eq.system?.equipped || !Array.isArray(eq.flags?.[MODULE_ID]?.nybor)) continue;
+    for (const ne of eq.flags[MODULE_ID].nybor) eqNybDef.add(ne.key);
+  }
+  const totalDmg = damages.reduce((s, d) => s + (Number(d.value) > 0 ? Number(d.value) : 0), 0);
+  if (eqNybDef.has("troll") && damages.some(d => (d.type === "acid" || d.type === "fire") && Number(d.value) > 0)) {
+    trollBurned.set(actor.uuid, true);
+  }
+  if (eqNybDef.has("cursedBerserk") && totalDmg > 0 && game?.user?.isGM) {
+    ChatMessage.create?.({
+      speaker: { alias: actor.name },
+      content: chatCard({
+        icon: "fa-solid fa-skull",
+        title: loc("Nybor.Name.cursedBerserk"),
+        subtitle: actor.name,
+        body: `<p>${loc("Engine.NyborCursedBerserk", { name: actor.name })}</p>`,
+        buttons: [{ action: "aa-berserk-save", icon: "fa-solid fa-dice-d20", label: loc("Engine.NyborBerserkBtn"), data: { actor: actor.uuid } }]
+      }),
+      flags: { [MODULE_ID]: { kind: "nyborCurse", actor: actor.uuid } }
+    });
+  }
+  const armor = actor.system?.attributes?.ac?.equippedArmor;
+  if (!armor) return;
+  const BPS = new Set(["slashing", "piercing", "bludgeoning"]);
+  const nybArmor = Array.isArray(armor.flags?.[MODULE_ID]?.nybor) ? armor.flags[MODULE_ID].nybor : [];
+  if (nybArmor.some(e => e.key === "adamantine" && e.tier === "rare")) {
+    let rem = 2;
+    for (const d of damages) {
+      if (rem <= 0) break;
+      if (BPS.has(d.type) && d.value > 0) {
+        const take = Math.min(d.value, rem);
+        d.value -= take;
+        rem -= take;
+      }
+    }
+  }
+  if (hasProp(armor, "aaShotproof")) {
+    const isProj = options?.origin?.parent?.system?.properties?.has?.("amm")
+      || options?.item?.system?.properties?.has?.("amm")
+      || damages.some(d => d.properties?.has?.("amm"));
+    if (isProj) {
+      for (const d of damages) {
+        if ((d.type === "piercing" || d.type === "slashing") && d.value > 0 && d.value < 5) d.value = 0;
+      }
+    }
+  }
+  if (hasProp(armor, "aaProofed")) {
+    const tier = Number(armor.flags?.[MODULE_ID]?.props?.aaProofed) || 1;
+    const thr = tier === 1 ? 6 : tier === 2 ? 7 : 8;
+    const types = tier === 1 ? new Set(["slashing"]) : tier === 2 ? new Set(["slashing", "piercing"]) : BPS;
+    for (const d of damages) {
+      if (types.has(d.type) && !d.properties?.has?.("mgc") && d.value > 0 && d.value <= thr) d.value = 0;
+    }
+  }
+  if (hasProp(armor, "aaSarishanSteel")) {
+    const attacker = options?.attacker ?? game?.combat?.combatant?.actor ?? null;
+    if (matchesCreatureType(attacker, "fiend")) {
+      for (const d of damages) {
+        if (d.value > 0) { d.value = Math.max(0, d.value - 1); break; }
+      }
+    }
+  }
+  if (hasProp(armor, "aaReinforcedArmor") && (options?.isCritical || options?.critical)) {
+    let rem = 3;
+    for (const d of damages) {
+      if (rem <= 0) break;
+      if (BPS.has(d.type) && !d.properties?.has?.("mgc") && d.value > 0) {
+        const cut = Math.min(rem, d.value);
+        d.value -= cut;
+        rem -= cut;
+      }
+    }
+  }
+}
+
+export function registerDamage() {
+  Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => { try { onCalculateDamage(actor, damages, options); } catch (err) { console.warn(`${MODULE_ID} | calculateDamage`, err); } });
+  Hooks.on("dnd5e.preRollDamageV2", (config) => { try { onPreDamage(config); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
+  Hooks.on("dnd5e.postBuildDamageRollConfig", (process, config, index) => { try { onBuildDamage(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
+  Hooks.on("dnd5e.rollDamageV2", (rolls, data) => { try { onDamageRolled(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
+  Hooks.on("updateCombat", (combat, changed) => {
+    try {
+      if (!game?.user?.isGM || !("turn" in changed || "round" in changed)) return;
+      const actor = combat?.combatant?.actor;
+      if (!actor) return;
+      const wcArmor = (actor.items?.contents ?? [...(actor.items ?? [])]).find(i => i.system?.equipped && hasProp(i, "aaWoundClosing"));
+      const hpVal = Number(actor.system?.attributes?.hp?.value);
+      const death = actor.system?.attributes?.death ?? {};
+      if (wcArmor && Number.isFinite(hpVal) && hpVal <= 0 && (Number(death.failure) || 0) < 3 && (Number(death.success) || 0) < 3 && actor.update) {
+        actor.update({ "system.attributes.death.success": 3 });
+        ChatMessage.create?.({
+          speaker: { alias: actor.name },
+          content: chatCard({
+            icon: "fa-solid fa-kit-medical",
+            title: loc("Prop.aaWoundClosing"),
+            subtitle: actor.name,
+            body: `<p>${esc(loc("Engine.WoundClosingStabilize", { name: actor.name }))}</p>`
+          }),
+          flags: { [MODULE_ID]: { kind: "woundClosing", actor: actor.uuid } }
+        });
+      }
+      const hasOvershield = (actor.items?.contents ?? [...(actor.items ?? [])]).some(i => i.system?.equipped && i.flags?.[MODULE_ID]?.runestone?.key === "overshield");
+      if (hasOvershield) {
+        const curTemp = Number(actor.system?.attributes?.hp?.temp) || 0;
+        if (curTemp < 8 && actor.update) {
+          actor.update({ "system.attributes.hp.temp": 8 });
+          ChatMessage.create?.({
+            speaker: { alias: actor.name },
+            content: chatCard({
+              icon: "fa-solid fa-shield-halved",
+              title: loc("Rune.Name.overshield"),
+              subtitle: actor.name,
+              body: `<p>${esc(loc("Engine.RuneOvershield", { name: actor.name, hp: 8 }))}</p>`
+            }),
+            flags: { [MODULE_ID]: { kind: "runestone", actor: actor.uuid } }
+          });
+        }
+      }
+      const hasTroll = (actor.items ?? []).some(i => i.system?.equipped && Array.isArray(i.flags?.[MODULE_ID]?.nybor) && i.flags[MODULE_ID].nybor.some(e => e.key === "troll"));
+      if (!hasTroll) return;
+      if (trollBurned.get(actor.uuid)) {
+        trollBurned.delete(actor.uuid);
+        return;
+      }
+      ChatMessage.create?.({
+        speaker: { alias: actor.name },
+        content: chatCard({
+          icon: "fa-solid fa-heart-pulse",
+          title: loc("Nybor.Name.troll"),
+          subtitle: actor.name,
+          body: `<p>${loc("Engine.NyborTrollRegen", { name: actor.name })}</p>`,
+          buttons: [{ action: "aa-troll-regen", icon: "fa-solid fa-heart-circle-plus", label: loc("Engine.NyborTrollBtn"), data: { actor: actor.uuid } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "nyborTroll", actor: actor.uuid } }
+      });
+    } catch (err) { console.warn(`${MODULE_ID} | troll`, err); }
+  });
+  Hooks.on("deleteCombat", () => { trollBurned.clear(); });
+  Hooks.on("dnd5e.preRollHitDie", (actor, config) => {
+    try {
+      const hasWC = (actor?.items?.contents ?? [...(actor?.items ?? [])]).some(i => i.system?.equipped && hasProp(i, "aaWoundClosing"));
+      if (hasWC && config && typeof config.formula === "string") config.formula = `2 * (${config.formula})`;
+    } catch { /* ignore */ }
+  });
+}
+
+export function onDamageRolled(rolls, data = {}) {
+  const item = data?.subject?.item ?? data?.item ?? null;
+  if (item?.type !== "weapon" || (!game?.user?.isGM && !item?.isOwner)) return;
+  const tActor = targetsOf(data)[0]?.actor ?? null;
+  if (!tActor) return;
+  const ammo = (data?.ammunition?.flags ? data.ammunition : null) ?? item?.actor?.items?.get?.(item?.system?.ammunition?.consume?.target ?? data?.ammunition?.id) ?? null;
+  const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
+  const mhSpec = mhOilSaveSpec(coatedOil, tActor);
+  if (mhSpec) {
+    const abLabel = loc(`Ability.${mhSpec.ability}`);
+    ChatMessage.create?.({
+      speaker: { alias: tActor.name },
+      content: chatCard({
+        icon: mhSpec.icon,
+        title: coatedOil.name,
+        subtitle: tActor.name,
+        body: `<p>${esc(loc("Engine.MHOilSaveCard", { target: tActor.name, dc: mhSpec.dc, ab: abLabel, effect: loc(mhSpec.effectKey) }))}</p>`,
+        buttons: [{
+          action: "aa-mh-oil-save",
+          icon: "fa-solid fa-dice-d20",
+          label: loc("Engine.LLSaveBtn", { dc: mhSpec.dc, ab: abLabel }),
+          data: { target: tActor.uuid, ability: mhSpec.ability, dc: mhSpec.dc, baseKey: mhSpec.baseKey, tier: mhSpec.tier, status: mhSpec.status || "" }
+        }]
+      }),
+      flags: { [MODULE_ID]: { kind: "mhOilSave", target: tActor.uuid } }
+    });
+  }
+  const atkActor = item.actor ?? item.parent;
+  const totalDmg = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);
+  const isCrit = !!(data?.isCritical ?? data?.options?.isCritical ?? rolls?.some?.(r => r?.isCritical || r?.options?.isCritical));
+  const tType = String(tActor?.system?.details?.type?.value ?? "").toLowerCase();
+
+  if (hasProp(item, "aaExplosive") || hasProp(ammo, "aaExplosive")) {
+    const prof = Number(atkActor?.system?.attributes?.prof) || 2;
+    const dexMod = Number(atkActor?.system?.abilities?.dex?.mod) || 0;
+    const dc = 8 + prof + dexMod;
+    const abLabel = loc("Ability.dex");
+    ChatMessage.create?.({
+      speaker: { alias: tActor.name },
+      content: chatCard({
+        icon: "fa-solid fa-bomb",
+        title: loc("Prop.aaExplosive"),
+        subtitle: tActor.name,
+        body: `<p>${esc(loc("Engine.ExplosiveCard", { target: tActor.name, dc }))}</p>`,
+        buttons: [{
+          action: "aa-explosive",
+          icon: "fa-solid fa-dice-d20",
+          label: loc("Engine.LLSaveBtn", { dc, ab: abLabel }),
+          data: { target: tActor.uuid, ability: "dex", dc }
+        }]
+      }),
+      flags: { [MODULE_ID]: { kind: "explosiveSave", target: tActor.uuid } }
+    });
+  }
+
+  // Materials of the Realms — bonificadores y daños adicionales
+  const MOTR_DMG1 = [
+    "aaAbyssalBloodiron", "aaArandur", "aaBaatorianSteel", "aaBloodGlass", "aaBloodMetal",
+    "aaCalomel", "aaCrysteel", "aaDlarun", "aaFeverIron", "aaFlametouched", "aaGreenStarmetal",
+    "aaKheferu", "aaOrichalcum", "aaPandemicSilver", "aaRimefireIce", "aaSerren",
+    "aaSolarianTruesteel", "aaStygianIce", "aaZardazik", "aaBluewood", "aaDuskwood"
+  ];
+  const motrD1 = MOTR_DMG1.find(k => hasProp(item, k) || hasProp(ammo, k));
+  if (motrD1 && ref) {
+    ref.parts.push("1");
+    notes(ref, `${loc(`Prop.${motrD1}`)} (+1)`);
+  }
+  const motrD3 = ["aaGithsilver", "aaThinaun"].find(k => hasProp(item, k));
+  if (motrD3 && ref) {
+    ref.parts.push("3");
+    notes(ref, `${loc(`Prop.${motrD3}`)} (+3)`);
+  }
+  if (hasProp(item, "aaBaatorianSteel")) {
+    const nDice = Math.max(1, Number(item.system?.damage?.base?.number) || 1);
+    extra(String(nDice), "necrotic");
+    notes(ref, loc("Engine.BaatorianSteel", { n: nDice }));
+  }
+  if (hasProp(item, "aaGithsilver")) {
+    extra("3d10", "psychic");
+    notes(ref, loc("Engine.Githsilver"));
+  }
+  if (hasProp(item, "aaGehennanMorghuth") && ref) {
+    ref.parts.push("-1");
+    ref.options ??= {};
+    ref.options.type = "poison";
+    ref.options.types = ["poison"];
+    notes(ref, loc("Engine.GehennanMorghuth"));
+  }
+  if (hasProp(item, "aaByeshk") && ref && ["fiend", "celestial"].includes(tTypeFimr)) {
+    const props = ref.options?.properties;
+    if (props instanceof Set) props.add("mgc");
+    else if (Array.isArray(props) && !props.includes("mgc")) props.push("mgc");
+    notes(ref, loc("Engine.Byeshk"));
+  }
+  if (hasProp(item, "aaArandur") || hasProp(item, "aaSolarianTruesteel")) {
+    notes(ref, loc("Engine.CritReroll1"));
+  }
+  if (hasProp(item, "aaGreenStarmetal") && ["fiend", "celestial", "fey", "elemental", "aberration"].includes(tTypeFimr)) {
+    notes(ref, loc("Engine.GreenStarmetal"));
+  }
+  if (hasProp(item, "aaPandemicSilver") && ref) notes(ref, loc("Engine.PandemicSilver"));
+  if (hasProp(item, "aaStygianIce") && ref) notes(ref, loc("Engine.StygianIce"));
+  if (hasProp(item, "aaBloodMetal") && ref && /orc|orco/i.test(`${tActor?.name ?? ""} ${tActor?.system?.details?.type?.subtype ?? ""}`)) notes(ref, loc("Engine.BloodMetal"));
+  if (hasProp(item, "aaThinaun") && ref) notes(ref, loc("Engine.Thinaun"));
+  const runeKey = item.flags?.[MODULE_ID]?.runestone?.key;
+  if (runeKey === "fimr:vampiric") {
+    if (atkActor && totalDmg > 0 && !["construct", "undead"].includes(tType)) {
+      const siphon = Math.max(1, Math.floor(totalDmg / 4));
+      const curTemp = Number(atkActor.system?.attributes?.hp?.temp) || 0;
+      if (siphon > curTemp && atkActor.update) {
+        atkActor.update({ "system.attributes.hp.temp": siphon });
+      }
+      ChatMessage.create?.({
+        speaker: { alias: atkActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-droplet",
+          title: loc("Rune.Name.fimr:vampiric"),
+          subtitle: atkActor.name,
+          body: `<p>${esc(loc("Engine.RuneVampiricHeal", { name: atkActor.name, hp: siphon }))}</p>`
+        }),
+        flags: { [MODULE_ID]: { kind: "runestone" } }
+      });
+    }
+  } else if (runeKey === "bloodWeapon" && isCrit && isMelee(item) && atkActor && totalDmg > 0 && !["construct", "undead"].includes(tType)) {
+    const curHp = Number(atkActor.system?.attributes?.hp?.value) || 0;
+    const maxHp = Number(atkActor.system?.attributes?.hp?.max) || curHp;
+    const heal = Math.min(totalDmg, Math.max(0, maxHp - curHp));
+    if (heal > 0 && atkActor.update) {
+      atkActor.update({ "system.attributes.hp.value": curHp + heal });
+    }
+    ChatMessage.create?.({
+      speaker: { alias: atkActor.name },
+      content: chatCard({
+        icon: "fa-solid fa-droplet",
+        title: loc("Rune.Name.bloodWeapon"),
+        subtitle: atkActor.name,
+        body: `<p>${esc(loc("Engine.RuneBloodWeaponHeal", { name: atkActor.name, hp: heal || totalDmg }))}</p>`
+      }),
+      flags: { [MODULE_ID]: { kind: "runestone" } }
+    });
+  } else if (runeKey === "chaos" && isCrit && atkActor) {
+    (async () => {
+      const r = typeof Roll === "function" ? await new Roll("1d100").evaluate() : { total: Math.floor(Math.random() * 100) + 1 };
+      ChatMessage.create?.({
+        speaker: { alias: atkActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-dice-d20",
+          title: loc("Rune.Name.chaos"),
+          subtitle: atkActor.name,
+          body: `<p>${esc(loc("Engine.RuneChaosSurge", { name: atkActor.name, roll: r.total }))}</p>`
+        }),
+        flags: { [MODULE_ID]: { kind: "runestone" } }
+      });
+    })().catch(() => {});
+  } else if (runeKey === "death" && atkActor) {
+    const tSize = String(tActor?.system?.traits?.size ?? "").toLowerCase();
+    const curHp = Number(tActor?.system?.attributes?.hp?.value);
+    if ((tType === "humanoid" || tActor.type === "character") && ["sm", "med"].includes(tSize) && Number.isFinite(curHp) && curHp - totalDmg <= 0) {
+      ChatMessage.create?.({
+        speaker: { alias: atkActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-skull",
+          title: loc("Rune.Name.death"),
+          subtitle: tActor.name,
+          body: `<p>${esc(loc("Engine.RuneDeathCard", { target: tActor.name }))}</p>`,
+          buttons: [{ action: "aa-rune-death", icon: "fa-solid fa-biohazard", label: loc("Engine.RuneDeathBtn"), data: { target: tActor.uuid, attacker: atkActor.name } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "runestone", target: tActor.uuid } }
+      });
+    }
+  } else if (runeKey === "serpent") {
+    const act = item.system?.activities?.get?.("aaRuneAct0000000") ?? item.system?.activities?.aaRuneAct0000000;
+    const rem = act ? Math.max(0, (Number(act.uses?.max) || 1) - (Number(act.uses?.spent) || 0)) : 1;
+    if (rem > 0) {
+      ChatMessage.create?.({
+        speaker: { alias: tActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-staff-snake",
+          title: loc("Rune.Name.serpent"),
+          subtitle: tActor.name,
+          body: `<p>${esc(loc("Engine.RuneSerpentCard", { target: tActor.name }))}</p>`,
+          buttons: [{ action: "aa-rune-serpent", icon: "fa-solid fa-dice-d20", label: loc("Engine.LLSaveBtn", { dc: 15, ab: loc("Ability.con") }), data: { target: tActor.uuid, item: item.uuid } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "runestone", target: tActor.uuid } }
+      });
+    }
+  } else if (runeKey === "magebane") {
+    const act = item.system?.activities?.get?.("aaRuneAct0000000") ?? item.system?.activities?.aaRuneAct0000000;
+    const max = Number(act?.uses?.max) || 3;
+    const spent = Number(act?.uses?.spent) || 0;
+    const rem = Math.max(0, max - spent);
+    if (rem > 0) {
+      ChatMessage.create?.({
+        speaker: { alias: atkActor?.name ?? item.name },
+        content: chatCard({
+          icon: "fa-solid fa-wand-sparkles",
+          title: loc("Rune.Name.magebane"),
+          subtitle: tActor.name,
+          body: `<p>${esc(loc("Engine.RuneMagebaneCard", { target: tActor.name }))}</p>`,
+          buttons: [{ action: "aa-rune-magebane", icon: "fa-solid fa-bolt", label: loc("Engine.RuneMagebaneBtn", { rem, max }), data: { target: tActor.uuid, item: item.uuid, attacker: atkActor?.name ?? item.name } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "runestone", target: tActor.uuid } }
+      });
+    }
+  }
+
+  const hasRetribution = (tActor?.items?.contents ?? [...(tActor?.items ?? [])]).some(i => i.system?.equipped && i.flags?.[MODULE_ID]?.runestone?.key === "retribution");
+  if (hasRetribution && totalDmg > 0 && atkActor && (tActor.isOwner || game?.user?.isGM)) {
+    const atkType = String(atkActor.system?.details?.type?.value ?? "").toLowerCase() || (atkActor.type === "character" ? "humanoid" : "");
+    if (atkType) {
+      tActor.setFlag?.(MODULE_ID, "retribution", { type: atkType, expiresRound: (game?.combat?.round ?? 0) + 1 })?.catch?.(() => {});
+    }
+  }
+  const isCritHit = rolls?.some?.(r => r?.isCritical);
+  if (isCritHit && (hasProp(item, "aaBronzewood") || tActor?.items?.some?.(i => i.system?.equipped && hasProp(i, "aaBronzewood")))) {
+    ChatMessage.create?.({
+      speaker: { alias: tActor?.name ?? atkActor?.name ?? item.name },
+      content: chatCard({
+        icon: "fa-solid fa-shield-halved",
+        title: loc("Prop.aaBronzewood"),
+        subtitle: tActor?.name ?? item.name,
+        body: `<p>${esc(loc("Engine.BronzewoodCrit", { name: tActor?.name ?? item.name }))}</p>`
+      }),
+      flags: { [MODULE_ID]: { kind: "bronzewoodCrit" } }
+    });
+  }
+  const oils = llOilsOf(item);
+  if (!oils.length) return;
+  const allT = creatureTypesOf(tActor);
+  for (const lo of oils) {
+    if (lo.baseKey === "walloping") {
+      ChatMessage.create?.({
+        speaker: { alias: tActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-person-falling",
+          title: lo.name,
+          subtitle: tActor.name,
+          body: `<p>${loc("Engine.LLOilWallopingCard", { target: tActor.name })}</p>`,
+          buttons: [{ action: "aa-ll-save", icon: "fa-solid fa-dice-d20", label: loc("Engine.LLSaveBtn", { dc: 10, ab: loc("Ability.str") }), data: { target: tActor.uuid, ability: "str", dc: 10, kind: "walloping" } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "llOilSave", target: tActor.uuid } }
+      });
+    } else if (lo.baseKey === "slaying" && (!lo.creature || allT.includes(String(lo.creature).toLowerCase()))) {
+      const dType = typeOf(item, rolls?.[0]);
+      ChatMessage.create?.({
+        speaker: { alias: tActor.name },
+        content: chatCard({
+          icon: "fa-solid fa-skull",
+          title: lo.name,
+          subtitle: tActor.name,
+          body: `<p>${loc("Engine.LLOilSlayingCard", { target: tActor.name, type: loc(`Damage.${dType}`) })}</p>`,
+          buttons: [{ action: "aa-ll-save", icon: "fa-solid fa-dice-d20", label: loc("Engine.LLSaveBtn", { dc: 17, ab: loc("Ability.con") }), data: { target: tActor.uuid, ability: "con", dc: 17, kind: "slaying", dmgType: dType } }]
+        }),
+        flags: { [MODULE_ID]: { kind: "llOilSave", target: tActor.uuid } }
+      });
+    }
+  }
+}

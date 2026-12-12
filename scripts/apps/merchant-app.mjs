@@ -1,0 +1,317 @@
+/**
+ * Ventana «Creador de Tiendas y Mercaderes» (sólo DJ).
+ * Permite crear, guardar y gestionar tiendas por tamaño de asentamiento y especialidad,
+ * rerollear su inventario del día y abrirlas como ventana directamente para toda la mesa.
+ */
+import { MODULE_ID, esc, loc } from "../constants.mjs";
+import {
+  MERCHANT_SPECIALTIES,
+  SETTLEMENT_TIERS,
+  deleteMerchant,
+  getMerchantById,
+  getMerchants,
+  merchantShopItems,
+  merchantTabs,
+  normalizeMerchant,
+  openMerchantForAll,
+  rerollMerchantStock,
+  sendMerchantToChat,
+  tierOf,
+  upsertMerchant
+} from "../merchants.mjs";
+import { openForge } from "./forge-app.mjs";
+
+const MERCHANT_PRESETS = {
+  villageSmith: { settlement: "village", specialty: "smith", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  royalArmory: { settlement: "city", specialty: "all", priceMult: 1.15, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  arcaneTower: { settlement: "metropolis", specialty: "arcanist", priceMult: 1.25, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  alchemistShop: { settlement: "town", specialty: "alchemist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
+  jewelerShop: { settlement: "city", specialty: "jeweler", priceMult: 1.1, sellMult: 0.6, allowBuy: true, allowCraft: false },
+  tavernShop: { settlement: "town", specialty: "tavern", priceMult: 1, sellMult: 0.4, allowBuy: true, allowCraft: false },
+  gunsmithShop: { settlement: "town", specialty: "gunsmith", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  monsterHunterGuild: { settlement: "city", specialty: "monsterHunter", priceMult: 1.1, sellMult: 0.55, allowBuy: true, allowCraft: true },
+  blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true }
+};
+
+const { ApplicationV2 } = foundry.applications.api;
+const opt = (v, l, sel) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`;
+
+export class MerchantCreatorApp extends ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "armas-ampliadas-merchants",
+    classes: ["armas-ampliadas", "aa-merchant-app"],
+    tag: "form",
+    window: { title: "AA.Merchant.Title", icon: "fa-solid fa-store", resizable: true },
+    position: { width: 600, height: "auto" },
+    actions: {
+      newMerchant: function () { this.draft = normalizeMerchant({ id: "", name: "" }); this.render(); },
+      duplicateMerchant: async function () {
+        const copy = normalizeMerchant({ ...(this.draft ?? {}), id: "", name: `${this.draft?.name || loc("Merchant.DefaultName")} (2)` });
+        this.draft = await upsertMerchant(copy);
+        ui.notifications?.info?.(loc("Merchant.Duplicated", { name: this.draft.name }));
+        this.render();
+      },
+      applyPreset: function (_ev, target) {
+        const p = MERCHANT_PRESETS[target?.dataset?.preset];
+        if (!p) return;
+        this.draft = normalizeMerchant({ ...(this.draft ?? {}), ...p, dailyStock: [], name: loc(`Merchant.PresetName.${target.dataset.preset}`) });
+        this.render();
+      },
+      filterSpec: function (_ev, target) { this.specFilter = target?.dataset?.spec || "all"; this.render(); },
+      selectMerchant: function (_ev, target) {
+        const m = getMerchantById(target?.dataset?.id);
+        if (m) { this.draft = normalizeMerchant(m); this.render(); }
+      },
+      saveMerchant: async function () {
+        this._syncDraftFromDOM();
+        this.draft = await upsertMerchant(this.draft);
+        ui.notifications?.info?.(loc("Merchant.Saved", { name: this.draft.name }));
+        this.render();
+      },
+      rerollStock: async function () {
+        this._syncDraftFromDOM();
+        this.draft = await rerollMerchantStock(this.draft);
+        ui.notifications?.info?.(loc("Merchant.Rerolled", { name: this.draft.name, count: this.draft.dailyStock?.length ?? 0 }));
+        this.render();
+      },
+      openStore: async function () {
+        this._syncDraftFromDOM();
+        this.draft = await upsertMerchant(this.draft);
+        openForge(null, this.draft);
+      },
+      openForAll: async function () {
+        this._syncDraftFromDOM();
+        this.draft = await upsertMerchant(this.draft);
+        await openMerchantForAll(this.draft);
+        ui.notifications?.info?.(loc("Merchant.OpenedForAll", { name: this.draft.name }));
+        this.render();
+      },
+      sendChat: async function () {
+        this._syncDraftFromDOM();
+        this.draft = await upsertMerchant(this.draft);
+        await sendMerchantToChat(this.draft);
+        ui.notifications?.info?.(loc("Merchant.SentChat", { name: this.draft.name }));
+        this.render();
+      },
+      stockInc: function (_ev, target) {
+        const id = target?.dataset?.id;
+        const row = this.draft?.dailyStock?.find(x => x.id === id);
+        if (!row) return;
+        row.qty = Math.min(99, (Number(row.qty) || 1) + 1);
+        this.render();
+      },
+      stockDec: function (_ev, target) {
+        const id = target?.dataset?.id;
+        if (!this.draft?.dailyStock) return;
+        const row = this.draft.dailyStock.find(x => x.id === id);
+        if (!row) return;
+        if ((Number(row.qty) || 1) <= 1) this.draft.dailyStock = this.draft.dailyStock.filter(x => x.id !== id);
+        else row.qty = Number(row.qty) - 1;
+        this.render();
+      },
+      stockRemove: function (_ev, target) {
+        const id = target?.dataset?.id;
+        if (!this.draft?.dailyStock) return;
+        this.draft.dailyStock = this.draft.dailyStock.filter(x => x.id !== id);
+        this.render();
+      },
+      clearStock: function () {
+        if (!this.draft) return;
+        this.draft.dailyStock = [];
+        this.render();
+      },
+      addStockItem: function (_ev, target) {
+        const id = target?.dataset?.id;
+        if (!this.draft || !id) return;
+        this.draft.dailyStock ??= [];
+        const existing = this.draft.dailyStock.find(x => x.id === id);
+        if (existing) existing.qty = Math.min(99, (Number(existing.qty) || 1) + 1);
+        else this.draft.dailyStock.push({ id, qty: 1 });
+        this.render();
+      },
+      deleteMerchant: async function (_ev, target) {
+        const id = target?.dataset?.id || this.draft?.id;
+        if (!id) return;
+        await deleteMerchant(id);
+        if (this.draft?.id === id) this.draft = normalizeMerchant({ id: "", name: "" });
+        ui.notifications?.info?.(loc("Merchant.Deleted"));
+        this.render();
+      }
+    }
+  };
+
+  draft = null;
+  specFilter = "all";
+  stockSearch = "";
+
+  constructor(options = {}) {
+    super(options);
+    const first = getMerchants()[0];
+    this.draft = normalizeMerchant(options.merchant ?? first ?? {});
+  }
+
+  _dailyStockEditorHTML(d) {
+    if (!d.allowBuy) return "";
+    const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+    const allCatalog = merchantShopItems(d, "all");
+    const catalogMap = new Map(allCatalog.map(x => [x.id, x]));
+    const stock = Array.isArray(d.dailyStock) ? d.dailyStock : [];
+    const rows = stock.map(s => {
+      const info = catalogMap.get(s.id);
+      const name = info ? (isEs ? info.es : info.en) : s.id;
+      const rar = info?.rarity ? ` <span class="aa-forge-pill">${esc(loc(`Rarity.${info.rarity}`))}</span>` : "";
+      return `<div class="aa-merchant-stock-row">
+        <span class="aa-merchant-stock-name">${esc(name)}${rar}</span>
+        <span class="aa-merchant-stock-ctrls">
+          <button type="button" class="aa-forge-inspect-btn" data-action="stockDec" data-id="${esc(s.id)}">-</button>
+          <strong>×${Number(s.qty) || 1}</strong>
+          <button type="button" class="aa-forge-inspect-btn" data-action="stockInc" data-id="${esc(s.id)}">+</button>
+          <button type="button" class="aa-forge-inspect-btn" data-action="stockRemove" data-id="${esc(s.id)}"><i class="fa-solid fa-xmark" inert></i></button>
+        </span>
+      </div>`;
+    }).join("");
+    const sq = this.stockSearch.trim().toLowerCase();
+    const hits = sq.length >= 2 ? allCatalog.filter(x => `${x.es} ${x.en} ${x.id}`.toLowerCase().includes(sq)).slice(0, 8) : [];
+    const hitHtml = sq.length >= 2 ? `<div class="aa-loot-search-hits">${hits.map(h => `<button type="button" class="aa-filter-chip" data-action="addStockItem" data-id="${esc(h.id)}"><i class="fa-solid fa-plus" inert></i> ${esc(isEs ? h.es : h.en)} <small>(${esc(loc(`Rarity.${h.rarity}`))})</small></button>`).join("") || `<span class="aa-muted">${esc(loc("Merchant.ShopEmpty"))}</span>`}</div>` : "";
+    const clearBtn = stock.length ? `<button type="button" class="aa-filter-chip" data-action="clearStock" style="margin-left:auto;"><i class="fa-solid fa-trash" inert></i> ${esc(loc("Merchant.ClearStock"))}</button>` : "";
+    return `<details class="aa-merchant-stock-box"${sq.length >= 2 ? " open" : ""}><summary style="display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-boxes-stacked" inert></i> <span>${esc(loc("Merchant.DailyStockEdit"))} (${stock.length})</span>${clearBtn}</summary><div class="aa-loot-add-search" style="margin-top:6px;"><input type="text" name="stockSearch" value="${esc(this.stockSearch)}" placeholder="${esc(loc("Merchant.AddStockPlaceholder"))}">${hitHtml}</div><div class="aa-merchant-stock-list">${rows}</div></details>`;
+  }
+
+  _capabilitiesSummary(m) {
+    const t = tierOf(m);
+    const tabs = merchantTabs(m).map(k => loc(`Forge.Tab.${k}`)).join(" · ");
+    const paths = t.paths.length ? t.paths.map(p => loc(`Prop.${p}`).replace(/^Senda /, "")).join(", ") : loc("Merchant.None");
+    const mats = t.materials.map(k => loc(`Material.${k}`)).join(", ");
+    const stockCount = m.dailyStock?.length || t.stockSize || 0;
+    const sellPct = Math.round((m.sellMult ?? 0.5) * 100);
+    const updatedStr = m.stockUpdatedAt ? ` · <span class="aa-muted">${esc(loc("Merchant.LastReroll", { date: new Date(m.stockUpdatedAt).toLocaleString(game.i18n.lang, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) }))}</span>` : "";
+    return `<div class="aa-merchant-summary">
+      <div><strong>${esc(loc("Merchant.CapTabs"))}:</strong> ${esc(tabs)}</div>
+      <div><strong>${esc(loc("Merchant.CapStock"))}:</strong> ${stockCount} ${esc(loc("Merchant.CapStockUnit"))}${updatedStr} · <strong>${esc(loc("Merchant.CapSell"))}:</strong> ${sellPct}%</div>
+      <div><strong>${esc(loc("Merchant.CapMartial"))}:</strong> ${t.maxMartialRank ? `R${t.maxMartialRank}` : loc("Merchant.None")} · <strong>${esc(loc("Merchant.CapPaths"))}:</strong> ${esc(paths)}</div>
+      <div><strong>${esc(loc("Merchant.CapMagic"))}:</strong> ${t.allowEnchantE ? loc("Merchant.Yes") : loc("Merchant.No")} (E) · ${esc(loc("Merchant.CapArcane"))}: ${t.maxArcaneRank ? `R${t.maxArcaneRank}${t.allowArcaneMajor ? " + Mayor" : " (Menor)"}` : loc("Merchant.None")}</div>
+      <div><strong>${esc(loc("Merchant.CapRunes"))}:</strong> ${esc(loc(`Rarity.${t.maxRuneRarity}`))} · <strong>${esc(loc("Merchant.CapMats"))}:</strong> ${esc(mats)}</div>
+    </div>`;
+  }
+
+  async _renderHTML() {
+    if (!game.user?.isGM) return `<p class="aa-empty"><i class="fa-solid fa-lock" inert></i> ${esc(loc("Merchant.GmOnly"))}</p>`;
+    const list = getMerchants();
+    const d = this.draft ?? normalizeMerchant({});
+
+    let filteredList = this.specFilter === "all" ? list : list.filter(m => m.specialty === this.specFilter);
+    if (this.specFilter !== "all" && !filteredList.length) { this.specFilter = "all"; filteredList = list; }
+    const specFilters = list.length > 1 ? `<div class="aa-filter-bar">${[["all", loc("Merchant.FilterAll")], ...Object.keys(MERCHANT_SPECIALTIES).map(k => [k, loc(`Merchant.Specialty.${k}`)])].map(([k, lbl]) => `<button type="button" class="aa-filter-chip${this.specFilter === k ? " is-active" : ""}" data-action="filterSpec" data-spec="${k}">${esc(lbl)}</button>`).join("")}</div>` : "";
+    const listHTML = `<div class="aa-merchant-list">
+      <div class="aa-merchant-list-head">
+        <strong>${esc(loc("Merchant.SavedList"))} (${filteredList.length}/${list.length})</strong>
+        <button type="button" data-action="newMerchant"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Merchant.NewBtn"))}</button>
+      </div>
+      ${specFilters}
+      ${filteredList.length ? `<div class="aa-merchant-chips">${filteredList.map(m => `<button type="button" class="aa-merchant-chip${m.id === d.id ? " is-active" : ""}" data-action="selectMerchant" data-id="${esc(m.id)}">
+        <span>${esc(m.name)}</span>
+        <small>${esc(loc(`Merchant.Settlement.${m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${m.specialty}`))}</small>
+      </button>`).join("")}</div>` : `<p class="aa-muted" style="margin:4px 0;">${esc(loc("Merchant.EmptyList"))}</p>`}
+    </div>`;
+
+    const settlementOpts = Object.keys(SETTLEMENT_TIERS).map(k => opt(k, loc(`Merchant.Settlement.${k}`), d.settlement)).join("");
+    const specialtyOpts = Object.keys(MERCHANT_SPECIALTIES).map(k => opt(k, loc(`Merchant.Specialty.${k}`), d.specialty)).join("");
+
+    const formHTML = `<fieldset class="aa-forge-section">
+      <legend><i class="fa-solid fa-store" inert></i> ${esc(d.name || loc("Merchant.NewTitle"))}</legend>
+      <div class="aa-preset-row">
+        <span class="aa-muted">${esc(loc("Merchant.PresetsLabel"))}:</span>
+        ${Object.keys(MERCHANT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Merchant.Preset.${k}`))}</button>`).join("")}
+      </div>
+      <div class="form-group"><label>${esc(loc("Merchant.NameLabel"))}</label><div class="form-fields"><input type="text" name="name" value="${esc(d.name)}"></div></div>
+      <div class="form-group"><label>${esc(loc("Merchant.SettlementLabel"))}</label><div class="form-fields"><select name="settlement">${settlementOpts}</select></div></div>
+      <div class="form-group"><label>${esc(loc("Merchant.SpecialtyLabel"))}</label><div class="form-fields"><select name="specialty">${specialtyOpts}</select></div></div>
+      <div class="form-group"><label>${esc(loc("Merchant.PriceMultLabel"))}</label><div class="form-fields"><input type="number" name="priceMult" min="0.25" max="5" step="0.05" value="${esc(d.priceMult)}"></div></div>
+      <div class="form-group"><label>${esc(loc("Merchant.SellMultLabel"))}</label><div class="form-fields"><input type="number" name="sellMult" min="0" max="1" step="0.05" value="${esc(d.sellMult ?? 0.5)}"></div></div>
+      <div class="form-group"><label>${esc(loc("Merchant.NotesLabel"))}</label><div class="form-fields"><input type="text" name="notes" value="${esc(d.notes)}" placeholder="${esc(loc("Merchant.NotesPlaceholder"))}"></div></div>
+      <div class="aa-merchant-checks">
+        <label class="aa-check"><input type="checkbox" name="allowBuy"${d.allowBuy ? " checked" : ""}> ${esc(loc("Merchant.AllowBuy"))}</label>
+        <label class="aa-check"><input type="checkbox" name="allowCraft"${d.allowCraft ? " checked" : ""}> ${esc(loc("Merchant.AllowCraft"))}</label>
+      </div>
+      ${this._capabilitiesSummary(d)}
+      ${this._dailyStockEditorHTML(d)}
+      <div class="aa-merchant-actions">
+        <button type="button" class="aa-forge-cta" data-action="saveMerchant"><i class="fa-solid fa-floppy-disk" inert></i> ${esc(loc("Merchant.SaveBtn"))}</button>
+        <button type="button" class="aa-forge-cta" data-action="openStore"><i class="fa-solid fa-door-open" inert></i> ${esc(loc("Merchant.OpenStoreBtn"))}</button>
+        <button type="button" class="aa-forge-cta" data-action="openForAll"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllBtn"))}</button>
+        <button type="button" data-action="rerollStock"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button>
+        <button type="button" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Merchant.SendChatBtn"))}</button>
+        ${list.some(m => m.id === d.id) ? `<button type="button" data-action="duplicateMerchant"><i class="fa-solid fa-copy" inert></i> ${esc(loc("Merchant.DuplicateBtn"))}</button><button type="button" data-action="deleteMerchant" data-id="${esc(d.id)}"><i class="fa-solid fa-trash" inert></i> ${esc(loc("Merchant.DeleteBtn"))}</button>` : ""}
+      </div>
+    </fieldset>`;
+
+    return `<div class="aa-scroll">${listHTML}${formHTML}</div>`;
+  }
+
+  _syncDraftFromDOM() {
+    if (!this.draft || !this.element) return;
+    for (const el of this.element.querySelectorAll("input[name], select[name]")) {
+      const n = el.name;
+      if (n === "stockSearch") { this.stockSearch = el.value; continue; }
+      if (el.type === "checkbox") this.draft[n] = el.checked;
+      else if (n === "priceMult") this.draft.priceMult = Number(el.value) || 1;
+      else if (n === "sellMult") this.draft.sellMult = Math.max(0, Math.min(1, Number(el.value) ?? 0.5));
+      else this.draft[n] = el.value;
+    }
+  }
+
+  _replaceHTML(result, content) {
+    const active = document.activeElement;
+    const focusName = (active && this.element?.contains(active) && ["name", "notes", "priceMult", "sellMult", "stockSearch"].includes(active.name)) ? active.name : null;
+    const s1 = (focusName && active.type !== "number") ? active.selectionStart : null;
+    const s2 = (focusName && active.type !== "number") ? active.selectionEnd : null;
+    content.innerHTML = result;
+    if (focusName) {
+      const next = content.querySelector(`[name="${focusName}"]`);
+      if (next) {
+        next.focus();
+        if (s1 !== null && next.type !== "number" && next.setSelectionRange) next.setSelectionRange(s1, s2);
+      }
+    }
+  }
+
+  _onFirstRender(context, options) {
+    super._onFirstRender?.(context, options);
+    this.element?.addEventListener?.("change", (ev) => {
+      const t = ev.target;
+      if (!t?.name || !this.draft) return;
+      if (t.name === "stockSearch") { this.stockSearch = t.value; this.render(); return; }
+      if (t.type === "checkbox") this.draft[t.name] = t.checked;
+      else if (t.name === "priceMult") this.draft.priceMult = Number(t.value) || 1;
+      else if (t.name === "sellMult") this.draft.sellMult = Math.max(0, Math.min(1, Number(t.value) ?? 0.5));
+      else {
+        this.draft[t.name] = t.value;
+        if (t.name === "settlement" || t.name === "specialty") this.draft.dailyStock = [];
+      }
+      this.render();
+    });
+    let stTimer = null;
+    this.element?.addEventListener?.("input", (ev) => {
+      const t = ev.target;
+      if (t?.name !== "stockSearch") return;
+      this.stockSearch = t.value;
+      clearTimeout(stTimer);
+      stTimer = setTimeout(() => this.render(), 140);
+    });
+  }
+}
+
+export function openMerchants(merchant = null) {
+  return new MerchantCreatorApp({ merchant }).render({ force: true });
+}
+
+export function registerMerchantMenu() {
+  game.settings.registerMenu(MODULE_ID, "merchantMenu", {
+    name: "AA.Merchant.MenuName",
+    label: "AA.Merchant.MenuLabel",
+    hint: "AA.Merchant.MenuHint",
+    icon: "fa-solid fa-store",
+    type: MerchantCreatorApp,
+    restricted: true
+  });
+}

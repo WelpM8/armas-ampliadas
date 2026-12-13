@@ -8,6 +8,11 @@ export function registerSettings() {
   reg("migrated", { config: false, type: String, default: "" });
   reg("merchants", { config: false, type: Array, default: [] });
   reg("chultCaches", { name: "AA.Settings.chultCaches.Name", hint: "AA.Settings.chultCaches.Hint", type: Boolean, default: true });
+  reg("handsRule", {
+    name: "AA.Settings.handsRule.Name", hint: "AA.Settings.handsRule.Hint", type: String, default: "pcs",
+    choices: { pcs: "AA.Settings.handsRule.pcs", all: "AA.Settings.handsRule.all", off: "AA.Settings.handsRule.off" },
+    onChange: () => globalThis.ArmasAmpliadas?.renderHud?.()
+  });
   reg("chultCacheChance", { name: "AA.Settings.chultCacheChance.Name", hint: "AA.Settings.chultCacheChance.Hint", type: Number, range: { min: 0, max: 100, step: 5 }, default: 50 });
   const client = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "client", config: true, ...cfg, onChange: () => globalThis.ArmasAmpliadas?.renderHud?.() });
   client("showHud", { name: "AA.Settings.showHud.Name", hint: "AA.Settings.showHud.Hint", type: Boolean, default: true });

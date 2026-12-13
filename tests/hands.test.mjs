@@ -264,4 +264,42 @@ assert.equal(handsOf(marilith).manual, true);
   globalThis.ui.notifications.warn = () => {};
 }
 
+// 13. Ajuste «Control de manos»: por defecto solo personajes (los monstruos equipan todo en su ficha); «todos»; «desactivado».
+{
+  const mkNpc = (flags = {}) => {
+    const sword = W("sword"), bow = W("bow"), shield = S("shield");
+    for (const i of [sword, bow, shield]) i.system.equipped = true;
+    const a = mkActor("hobgoblin", [sword, bow, shield], flags);
+    a.type = "npc";
+    return a;
+  };
+  const npc = mkNpc();
+  let m = hudModel(npc);
+  assert.equal(m.hands, null, "un monstruo no muestra contador de manos");
+  assert.equal(m.handConflict, false, "ni conflicto");
+  assert.match(bg3BarHTML(m), /data-aa-hud="hands"[^>]*class="[^"]*is-off|class="[^"]*is-off[^"]*"[^>]*data-aa-hud="hands"/, "el DJ ve un contador apagado para fijarle las manos");
+  game.user.isGM = false;
+  assert.ok(!bg3BarHTML(hudModel(npc)).includes('data-aa-hud="hands"'), "los jugadores no");
+  game.user.isGM = true;
+  assert.deepEqual(stowPlan(npc, W("great", ["two"])).stow, [], "y equipar no le guarda nada");
+  assert.ok(hudModel(mkNpc({ hands: 4 })).hands, "salvo que el DJ le fije las manos");
+  const prev = game.settings.get;
+  try {
+    game.settings.get = (mod, k) => (k === "handsRule" ? "all" : false);
+    assert.equal(hudModel(mkNpc()).handConflict, true, "con «todos», el monstruo también cuenta");
+    game.settings.get = (mod, k) => (k === "handsRule" ? "off" : false);
+    const sword = W("sword"), great = W("great", ["two"]);
+    sword.system.equipped = true; great.system.equipped = true;
+    const pj = mkActor("pj", [sword, great]);
+    assert.equal(hudModel(pj).hands, null, "desactivado: sin contador");
+    assert.equal(hudModel(pj).handConflict, false);
+    const warned = [];
+    globalThis.ui.notifications.warn = (msg) => warned.push(msg);
+    great.parent = pj;
+    warnHandsOverflow(great, { system: { equipped: true } }, game.user.id);
+    assert.equal(warned.length, 0, "desactivado: sin avisos");
+    globalThis.ui.notifications.warn = () => {};
+  } finally { game.settings.get = prev; }
+}
+
 console.log("hands: all assertions passed");

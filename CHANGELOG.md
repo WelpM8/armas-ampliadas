@@ -1,3 +1,14 @@
+## 1.63.1 — Revisión: errores del motor de daño y control de manos
+
+- **Corregido: armas de Byeshk y de Metal estelar verde** (`engine/damage.mjs`, `onPreDamage`). Al tirar daño fallaban con «tTypeFimr is not defined», y se cortaba el resto del cálculo (runas, notas…). Ahora Byeshk cuenta como mágica contra infernales y celestiales, y el Metal estelar verde deja su nota, como dice su regla.
+- **Corregido: armas de Materiales de los Reinos tras tirar el daño** (`onDamageRolled`). Había una copia del bloque de esos materiales pegada donde no tocaba, después de la tirada, que usaba variables de otra función. Con cualquiera de esos 21 materiales (Madera azul, Oricalco, Acero vítreo, Acero baatoriano…) salía un error en cada golpe, y lo que venía después no se hacía: por ejemplo, la runa vampírica no curaba. Se quita la copia; el bloque bueno, antes de la tirada, sigue sumando el +1 o el +3 y los daños extra como siempre.
+- **Nuevo ajuste «Control de manos»** (mundo):
+  - **Personajes jugadores** (por defecto): las fichas de monstruo traen todas sus armas equipadas, así que un hobgoblin ya no sale con «3/2» en rojo. El DJ ve un contador apagado («–») en los monstruos para fijarles las manos si quiere.
+  - **Todos**: también cuenta las manos de los monstruos.
+  - **Desactivado**: sin contador ni avisos, y equipar no guarda nada.
+- Limpieza: un icono repetido en la tabla de acciones del HUD.
+- **Pruebas**: `motr.test.mjs` cubre Byeshk y Metal estelar verde contra un infernal, y la runa vampírica en un arma de Madera azul; `hands.test.mjs` cubre el ajuste nuevo (monstruos, «todos», «desactivado» y el contador del DJ).
+
 ## 1.63.0 — Forja, Tienda, Generador de botín y Creador de tiendas, pulidos
 
 - **Rarezas con color** (`scripts/apps/ui.mjs`, `rarityPill`): común gris, poco común verde, rara azul, muy rara morada y legendaria naranja, en la tienda, el botín y el escaparate del día.

@@ -41,6 +41,13 @@
       "chultCacheChance": {
         "Name": "Alijos de Chult: probabilidad (%)",
         "Hint": "Probabilidad de que un alijo abierto traiga hallazgos del arsenal (0 = nunca, 100 = siempre). Con la picadora de carne salen dos hallazgos; con 18–20 en el alijo, pueden ser un escalón más raros."
+      },
+      "handsRule": {
+        "Name": "Control de manos",
+        "Hint": "Cuenta cuántas manos ocupan las armas y escudos equipados (dos manos 2, una mano o escudo 1), guarda solo lo que no cabe al equipar desde el HUD y avisa si alguien lleva más de lo que le cabe. Las fichas de monstruo suelen traer todas sus armas equipadas, por eso por defecto no se cuentan.",
+        "pcs": "Personajes jugadores (y monstruos con manos fijadas)",
+        "all": "Todos, también monstruos",
+        "off": "Desactivado (sin contador ni avisos)"
       }
     },
     "Errors": {
@@ -2131,7 +2138,8 @@
       "HandsOverSheet": "{name}: llevas {used} de {total} manos ocupadas. Guarda algo, o cambia cuántas manos tiene en el contador de manos del HUD.",
       "EquipWillStow": "Equipar y guardar: {names}",
       "SwapBtn": "Cambiar",
-      "StowShort": "guarda {names}"
+      "StowShort": "guarda {names}",
+      "HandsUntracked": "Manos sin contar (los monstruos no se cuentan salvo que les fijes las manos)"
     },
     "Folder": {
       "armas": {

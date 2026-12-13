@@ -41,6 +41,13 @@
       "chultCacheChance": {
         "Name": "Chult caches: chance (%)",
         "Hint": "Chance that an opened cache holds arsenal finds (0 = never, 100 = always). With the meat grinder there are two finds; with 18–20 on the cache roll they can be one step rarer."
+      },
+      "handsRule": {
+        "Name": "Hand tracking",
+        "Hint": "Counts the hands used by equipped weapons and shields (two-handed 2, one-handed or shield 1), stows only what does not fit when equipping from the HUD, and warns when someone holds more than they can. Monster sheets usually come with every weapon equipped, so they are not tracked by default.",
+        "pcs": "Player characters (and monsters with hands set)",
+        "all": "Everyone, monsters too",
+        "off": "Off (no counter or warnings)"
       }
     },
     "Errors": {
@@ -2131,7 +2138,8 @@
       "HandsOverSheet": "{name}: {used} of {total} hands in use. Stow something, or change how many hands it has from the HUD hands counter.",
       "EquipWillStow": "Equip and stow: {names}",
       "SwapBtn": "Swap",
-      "StowShort": "stows {names}"
+      "StowShort": "stows {names}",
+      "HandsUntracked": "Hands not tracked (monsters are not tracked unless you set their hands)"
     },
     "Folder": {
       "armas": {

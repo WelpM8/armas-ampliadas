@@ -214,4 +214,31 @@ onPreDamage(githCfg);
 assert.ok(githRoll.parts.includes("3"), "aaGithsilver suma +3 al daño");
 assert.ok(githCfg.rolls.some(r => r.parts?.includes("3d10") && r.options?.type === "psychic"), "aaGithsilver suma +3d10 psíquico");
 
+// Byeshk y Metal estelar verde contra infernales: antes fallaban con «tTypeFimr is not defined».
+{
+  const fiend = { name: "Diablillo", uuid: "Actor.f1", type: "npc", system: { details: { type: { value: "fiend" } } }, items: [] };
+  globalThis.game.user.targets = new Set([{ actor: fiend }]);
+  const bRoll = { parts: ["1d8", "@mod"], options: { properties: new Set() } };
+  assert.doesNotThrow(() => onPreDamage({ subject: { item: mkMotrWpn("aaByeshk"), actor: healedActor }, rolls: [bRoll] }), "Byeshk no rompe el daño");
+  assert.ok(bRoll.options.properties.has("mgc"), "Byeshk cuenta como mágica contra infernales");
+  const gRoll = { parts: ["1d8", "@mod"], options: {} };
+  assert.doesNotThrow(() => onPreDamage({ subject: { item: mkMotrWpn("aaGreenStarmetal"), actor: healedActor }, rolls: [gRoll] }), "Metal estelar verde no rompe el daño");
+  assert.ok(gRoll.parts.includes("1"), "y sigue sumando su +1");
+  globalThis.game.user.targets = new Set([{ actor: undeadTarget }]);
+}
+
+// Tras tirar el daño, un arma de Materiales de los Reinos no debe romper el resto (p. ej. la runa vampírica).
+{
+  let temp = 0;
+  const owner = { name: "Portador", system: { attributes: { hp: { value: 20, max: 40, temp: 0 } } }, update: async (p) => { temp = p["system.attributes.hp.temp"]; } };
+  const w = mkMotrWpn("aaBluewood");
+  w.actor = owner; w.parent = owner;
+  w.flags = { [MODULE_ID]: { runestone: { key: "fimr:vampiric" } } };
+  const living = { actor: { name: "Bandido", system: { details: { type: { value: "humanoid" } } } } };
+  assert.doesNotThrow(() => onDamageRolled([{ total: 12 }], { workflow: { targets: new Set([living]) }, subject: { item: w, actor: owner, type: "attack" } }), "Madera azul no rompe onDamageRolled");
+  assert.equal(temp, 3, "la runa vampírica funciona también en armas de Materiales de los Reinos");
+  const bs = mkMotrWpn("aaBaatorianSteel"); bs.actor = owner;
+  assert.doesNotThrow(() => onDamageRolled([{ total: 8 }], { workflow: { targets: new Set([living]) }, subject: { item: bs, actor: owner, type: "attack" } }), "Acero baatoriano tampoco");
+}
+
 console.log("MOTR TESTS PASSED (52 materials, 112 gear, 2 tables, jeweler, combat)");

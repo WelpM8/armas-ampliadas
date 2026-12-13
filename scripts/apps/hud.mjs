@@ -55,7 +55,7 @@ const ACTION_ICONS = {
   aaHook0000000000: PROP_ICONS.aaHook, aaLift0000000000: PROP_ICONS.aaLift, aaReturn00000000: PROP_ICONS.aaReturn,
   aaDoubleEnded000: PROP_ICONS.aaDoubleEnded, aaBayonet0000000: PROP_ICONS.aaBayonetted, aaParrying000000: PROP_ICONS.aaParrying, aaLockable000000: PROP_ICONS.aaLockable, aaSpiked00000000: PROP_ICONS.aaSpikedArmor,
   aaPopOutKnife000: PROP_ICONS.aaPopOutKnife, aaPopOutSpear000: PROP_ICONS.aaPopOutSpear, aaUnderFlamer000: PROP_ICONS.aaUnderslungFlamer, aaUnderShotgun00: PROP_ICONS.aaUnderslungShotgun,
-  aaDeflect0000000: PROP_ICONS.aaDeflect, aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
+  aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
   aaQuickRel000000: PROP_ICONS.aaQuickRelease,
   // Runas y Nybor
   aaRuneAct0000000: "fa-solid fa-scroll",
@@ -473,6 +473,20 @@ export function handsOf(actor) {
   return { total: manual ? Math.min(MAX_HANDS, fixed) : auto, used, auto, source: feat?.name ?? null, manual };
 }
 
+/**
+ * ¿Se cuentan las manos de este actor? Ajuste de mundo «Control de manos»: «pcs» (por defecto) los personajes y los
+ * monstruos a los que el DJ fije las manos (las fichas de monstruo traen todas sus armas equipadas); «all» todos;
+ * «off» nadie (sin contador, sin avisos y equipar no guarda nada).
+ */
+export function handsTracked(actor) {
+  if (!actor) return false;
+  const rule = getSetting("handsRule");
+  if (rule === "off") return false;
+  if (rule === "all") return true;
+  const fixed = Number(actor.getFlag?.(MODULE_ID, "hands") ?? actor.flags?.[MODULE_ID]?.hands);
+  return actor.type !== "npc" || (Number.isInteger(fixed) && fixed >= 1);
+}
+
 /** Fija cuántas manos usa un personaje (1–8), o vuelve a automático con `null`. */
 export async function setActorHands(actor, n) {
   if (!actor) return null;
@@ -505,8 +519,13 @@ function handsPips(h) {
     `<span class="aa-hands-pip${k >= h.total ? " is-over" : k < h.used ? " is-used" : ""}"></span>`).join("")}</span>`;
 }
 
-/** Contador de manos (barra de BG3 o panel). */
-function handsCounter(h, cls) {
+/** Contador de manos (barra de BG3 o panel). Sin `h` y para el DJ, un contador apagado para fijarle las manos a un monstruo. */
+function handsCounter(h, cls, setup = false) {
+  if (!h) {
+    if (!setup) return "";
+    const tip = esc(`${loc("Hud.HandsUntracked")} · ${loc("Hud.HandsClick")}`);
+    return `<button type="button" class="${cls} is-off" data-aa-hud="hands" data-tooltip="${tip}" aria-label="${tip}"><i class="fa-solid fa-hand" inert></i><span class="aa-hands-num">–</span></button>`;
+  }
   const tip = esc(handsTip(h));
   return `<button type="button" class="${cls}${h.used > h.total ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${tip}" aria-label="${tip}">`
     + `<i class="fa-solid fa-hand" inert></i>${handsPips(h)}<span class="aa-hands-num">${h.used}/${h.total}</span></button>`;
@@ -522,6 +541,7 @@ export function stowPlan(actor, item) {
   if (!actor || !item || item.system?.equipped) return null;
   const items = actor.items?.contents ?? [...(actor.items ?? [])];
   const need = handCost(item);
+  if (!handsTracked(actor)) return { need, fits: true, stow: [] };
   const { total } = handsOf(actor);
   const others = items.filter(i => i.id !== item.id && i.system?.equipped && handCost(i) > 0);
   let used = others.reduce((n, i) => n + handCost(i), 0);
@@ -581,7 +601,7 @@ export function warnHandsOverflow(item, changed, userId) {
   const eq = changed?.system?.equipped ?? changed?.["system.equipped"];
   if (eq !== true || !isEquipableArmament(item)) return;
   const actor = item.actor ?? item.parent;
-  if (!actor) return;
+  if (!actor || !handsTracked(actor)) return;
   const h = handsOf(actor);
   if (h.used > h.total) ui.notifications?.warn?.(loc("Hud.HandsOverSheet", { name: item.name, used: h.used, total: h.total }));
 }
@@ -933,8 +953,9 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryOilsOf(actor),
-    hands: { ...handsOf(actor), items: heldItems(actor) },
-    handConflict: (() => { const h = handsOf(actor); return h.used > h.total; })(),
+    hands: handsTracked(actor) ? { ...handsOf(actor), items: heldItems(actor) } : null,
+    handsSetup: !handsTracked(actor) && getSetting("handsRule") !== "off" && Boolean(game.user?.isGM),
+    handConflict: (() => { if (!handsTracked(actor)) return false; const h = handsOf(actor); return h.used > h.total; })(),
     unequipped: unequippedArmaments(actor).map(item => ({
       id: item.id,
       hands: handCost(item),
@@ -1201,7 +1222,7 @@ export function bg3BarHTML(m) {
   const guard = m.guard ? `<em>+${m.guard}</em>` : "";
   const rail = `<div class="aa-bg3-rail">`
     + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
-    + (m.hands ? handsCounter(m.hands, "aa-bg3-rail-hands") : "")
+    + handsCounter(m.hands, "aa-bg3-rail-hands", m.handsSetup)
     // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
     + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
   // Un bloque por arma (3 filas, tantas columnas como haga falta) y separadores como los de BG3.
@@ -1242,7 +1263,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
     + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
-    + (m.hands ? handsCounter(m.hands, "aa-hud-hands") : "")
+    + handsCounter(m.hands, "aa-hud-hands", m.handsSetup)
     + compactInfo
     + (m.target && !collapsed ? `<span class="aa-hud-target"><i class="fa-solid fa-crosshairs" inert></i> ${esc(m.target)}</span>` : "")
     + (m.retribution && !collapsed ? `<span class="aa-hud-retribution" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-bolt" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span>` : "")

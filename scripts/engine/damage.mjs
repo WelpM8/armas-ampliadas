@@ -764,6 +764,7 @@ export function onPreDamage(config) {
     }
   }
   // Materials of the Realms — bonificadores y daños adicionales
+  const tTypeFimr = String(tActor?.system?.details?.type?.value ?? "").toLowerCase();
   const MOTR_DMG1 = [
     "aaAbyssalBloodiron", "aaArandur", "aaBaatorianSteel", "aaBloodGlass", "aaBloodMetal",
     "aaCalomel", "aaCrysteel", "aaDlarun", "aaFeverIron", "aaFlametouched", "aaGreenStarmetal",
@@ -1202,55 +1203,6 @@ export function onDamageRolled(rolls, data = {}) {
     });
   }
 
-  // Materials of the Realms — bonificadores y daños adicionales
-  const MOTR_DMG1 = [
-    "aaAbyssalBloodiron", "aaArandur", "aaBaatorianSteel", "aaBloodGlass", "aaBloodMetal",
-    "aaCalomel", "aaCrysteel", "aaDlarun", "aaFeverIron", "aaFlametouched", "aaGreenStarmetal",
-    "aaKheferu", "aaOrichalcum", "aaPandemicSilver", "aaRimefireIce", "aaSerren",
-    "aaSolarianTruesteel", "aaStygianIce", "aaZardazik", "aaBluewood", "aaDuskwood"
-  ];
-  const motrD1 = MOTR_DMG1.find(k => hasProp(item, k) || hasProp(ammo, k));
-  if (motrD1 && ref) {
-    ref.parts.push("1");
-    notes(ref, `${loc(`Prop.${motrD1}`)} (+1)`);
-  }
-  const motrD3 = ["aaGithsilver", "aaThinaun"].find(k => hasProp(item, k));
-  if (motrD3 && ref) {
-    ref.parts.push("3");
-    notes(ref, `${loc(`Prop.${motrD3}`)} (+3)`);
-  }
-  if (hasProp(item, "aaBaatorianSteel")) {
-    const nDice = Math.max(1, Number(item.system?.damage?.base?.number) || 1);
-    extra(String(nDice), "necrotic");
-    notes(ref, loc("Engine.BaatorianSteel", { n: nDice }));
-  }
-  if (hasProp(item, "aaGithsilver")) {
-    extra("3d10", "psychic");
-    notes(ref, loc("Engine.Githsilver"));
-  }
-  if (hasProp(item, "aaGehennanMorghuth") && ref) {
-    ref.parts.push("-1");
-    ref.options ??= {};
-    ref.options.type = "poison";
-    ref.options.types = ["poison"];
-    notes(ref, loc("Engine.GehennanMorghuth"));
-  }
-  if (hasProp(item, "aaByeshk") && ref && ["fiend", "celestial"].includes(tTypeFimr)) {
-    const props = ref.options?.properties;
-    if (props instanceof Set) props.add("mgc");
-    else if (Array.isArray(props) && !props.includes("mgc")) props.push("mgc");
-    notes(ref, loc("Engine.Byeshk"));
-  }
-  if (hasProp(item, "aaArandur") || hasProp(item, "aaSolarianTruesteel")) {
-    notes(ref, loc("Engine.CritReroll1"));
-  }
-  if (hasProp(item, "aaGreenStarmetal") && ["fiend", "celestial", "fey", "elemental", "aberration"].includes(tTypeFimr)) {
-    notes(ref, loc("Engine.GreenStarmetal"));
-  }
-  if (hasProp(item, "aaPandemicSilver") && ref) notes(ref, loc("Engine.PandemicSilver"));
-  if (hasProp(item, "aaStygianIce") && ref) notes(ref, loc("Engine.StygianIce"));
-  if (hasProp(item, "aaBloodMetal") && ref && /orc|orco/i.test(`${tActor?.name ?? ""} ${tActor?.system?.details?.type?.subtype ?? ""}`)) notes(ref, loc("Engine.BloodMetal"));
-  if (hasProp(item, "aaThinaun") && ref) notes(ref, loc("Engine.Thinaun"));
   const runeKey = item.flags?.[MODULE_ID]?.runestone?.key;
   if (runeKey === "fimr:vampiric") {
     if (atkActor && totalDmg > 0 && !["construct", "undead"].includes(tType)) {

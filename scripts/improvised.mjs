@@ -150,3 +150,70 @@ export async function applyImprovised(item, cfg) {
   }
   return item;
 }
+
+/* ---------------- Antes de atacar ---------------- */
+
+export const IMPROVISE_ACTIVITY = "aaImprovise000000";
+let dialogFn = null;
+let lastRun = Promise.resolve();
+
+/** Para las pruebas: sustituye la ventana por otra función (actor, item, { attack }) → configuración o null. */
+export function setImprovisedDialog(fn) { dialogFn = fn; }
+/** La última reconfiguración en marcha (para esperarla en las pruebas). */
+export const improvisedRun = () => lastRun;
+
+async function askImprovised(actor, item, opts) {
+  if (dialogFn) return dialogFn(actor, item, opts);
+  const { openImprovisedDialog } = await import("./apps/improvised-dialog.mjs");
+  return openImprovisedDialog(actor, item, opts);
+}
+
+const itemOf = (activity) => activity?.item ?? activity?.parent?.parent ?? null;
+const activityById = (item, id) => item?.system?.activities?.get?.(id) ?? item?.system?.activities?.[id] ?? null;
+const attackActivity = (item) => {
+  const acts = item?.system?.activities;
+  const list = acts?.values ? [...acts.values()] : Object.values(acts ?? {});
+  return activityById(item, "aaAttack00000000") ?? list.find(a => a?.type === "attack") ?? null;
+};
+const hasMode = (item, mode) => {
+  const modes = item?.system?.attackModes;
+  return !Array.isArray(modes) || modes.some(m => m?.value === mode);
+};
+
+/**
+ * `dnd5e.preUseActivity`: con el arma improvisada, antes de atacar se pide la configuración (salvo «no volver a
+ * preguntar» o si ya viene configurada), se reconstruye el arma y se relanza el mismo ataque con las mismas opciones.
+ * «Cambiar objeto improvisado» solo pide y guarda. Devuelve false para cortar el uso original.
+ */
+export function onImprovisedPreUse(activity, usageConfig = {}, dialogConfig, messageConfig) {
+  const item = itemOf(activity);
+  if (!isImprovised(item)) return undefined;
+  const actor = item.actor ?? null;
+  if (!actor) return undefined;
+  const id = activity.id;
+  if (id === IMPROVISE_ACTIVITY) {
+    lastRun = (async () => {
+      const cfg = await askImprovised(actor, item, { attack: false });
+      if (cfg) await applyImprovised(item, cfg);
+    })();
+    return false;
+  }
+  if (activity.type !== "attack") return undefined;
+  if (usageConfig?.aaImprovisedReady) return undefined;
+  if (item.flags?.[MODULE_ID]?.improvised?.keep) return undefined;
+  lastRun = (async () => {
+    const cfg = await askImprovised(actor, item, { attack: true });
+    if (!cfg) return;
+    await applyImprovised(item, cfg);
+    const act = activityById(item, id) ?? attackActivity(item);
+    if (!act?.use) return;
+    const conf = { ...(usageConfig ?? {}), aaImprovisedReady: true };
+    if (conf.attackMode && !hasMode(item, conf.attackMode)) delete conf.attackMode;
+    await act.use(conf, dialogConfig, messageConfig);
+  })().catch(err => { console.error("armas-ampliadas | arma improvisada", err); ui.notifications?.error?.(err.message); });
+  return false;
+}
+
+export function registerImprovised() {
+  Hooks.on("dnd5e.preUseActivity", (activity, usage, dialog, message) => onImprovisedPreUse(activity, usage, dialog, message));
+}

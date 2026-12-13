@@ -52,7 +52,7 @@ const { equipmentPool } = await imp("loot.mjs");
 
 // 2. De configuración a arma: normalizar, reconstruir con el constructor, borrar lo que sobra.
 const { PROPERTIES } = await imp("data/properties.mjs");
-const { isImprovised, normalizeImprovised, defaultImprovised, improvisedEntry, improvisedUpdate, applyImprovised, improvisedNoticeHTML } = await imp("improvised.mjs");
+const { isImprovised, normalizeImprovised, defaultImprovised, improvisedEntry, improvisedUpdate, applyImprovised, improvisedNoticeHTML, onImprovisedPreUse, setImprovisedDialog, improvisedRun, registerImprovised } = await imp("improvised.mjs");
 function mkItem(actor = null) {
   const built = buildItem(CATALOG.find(c => c.id === "improvised-weapon"));
   const it = JSON.parse(JSON.stringify(built));
@@ -183,6 +183,80 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   const read = readImprovisedForm({ label: "Ancla", die: "12", type: "bludgeoning", thrown: "on", props: ["aaBrutal", "aaFlexible"], "value.aaFlexible": "1d6", "value.aaBrutal": "x" });
   assert.deepEqual(read, { label: "Ancla", die: 12, type: "bludgeoning", thrown: true, proficient: false, props: ["aaBrutal", "aaFlexible"], values: { aaFlexible: "1d6" }, keep: false });
   assert.deepEqual(readImprovisedForm({ props: "aaBrutal" }).props, ["aaBrutal"], "una sola propiedad llega como texto");
+}
+
+// 5. Antes de atacar: corta el ataque, pide la configuración, reconstruye y relanza el mismo ataque.
+{
+  game.user = { id: "gm", isGM: true };
+  const used = [];
+  function armed(actor = actorWith()) {
+    const it = mkItem(actor);
+    for (const [id, a] of it.system.activities) {
+      a.id = id; a.item = it;
+      a.use = async (u, d, m) => { used.push({ id, u, d, m }); return true; };
+    }
+    it.system.attackModes = [{ value: "oneHanded" }, { value: "twoHanded" }];
+    return it;
+  }
+  const atk = (it) => it.system.activities.get("aaAttack00000000");
+  const chosen = normalizeImprovised({ label: "Silla", die: 10, props: ["hvy"] });
+  let asked = [];
+  setImprovisedDialog(async (actor, item, opts) => { asked.push(opts); return chosen; });
+
+  // Sin configurar: corta, pregunta, aplica y relanza con las mismas opciones.
+  let it = armed();
+  let r = onImprovisedPreUse(atk(it), { attackMode: "twoHanded", event: null }, { configure: true }, { create: true });
+  assert.equal(r, false, "corta el ataque");
+  await improvisedRun();
+  assert.deepEqual(asked.at(-1), { attack: true });
+  assert.equal(it.updates.length, 1, "aplica la configuración");
+  assert.equal(it.updates[0].name, "Silla (improvisada)");
+  assert.equal(used.length, 1, "relanza el ataque");
+  assert.deepEqual(used[0].u, { attackMode: "twoHanded", event: null, aaImprovisedReady: true });
+  assert.deepEqual([used[0].d, used[0].m], [{ configure: true }, { create: true }], "con las mismas opciones de diálogo y mensaje");
+
+  // Ya configurado en esta tirada: sigue.
+  assert.equal(onImprovisedPreUse(atk(it), { aaImprovisedReady: true }), undefined);
+  // «No volver a preguntar»: sigue.
+  it.flags["armas-ampliadas"].improvised = normalizeImprovised({ ...chosen, keep: true });
+  assert.equal(onImprovisedPreUse(atk(it), {}), undefined);
+
+  // Cancelar la ventana: no ataca ni cambia nada.
+  setImprovisedDialog(async () => null);
+  it = armed(); used.length = 0;
+  assert.equal(onImprovisedPreUse(atk(it), {}), false);
+  await improvisedRun();
+  assert.equal(it.updates.length, 0); assert.equal(used.length, 0);
+  setImprovisedDialog(async (actor, item, opts) => { asked.push(opts); return chosen; });
+
+  // Un modo que ya no existe tras reconstruir: se relanza sin modo.
+  it = armed(); used.length = 0;
+  it.update = async (u) => { it.updates.push(u); it.system.attackModes = [{ value: "oneHanded" }]; return it; };
+  onImprovisedPreUse(atk(it), { attackMode: "twoHanded" });
+  await improvisedRun();
+  assert.equal(used[0].u.attackMode, undefined, "sin el modo que ya no tiene");
+
+  // Arma normal, o arma improvisada sin dueño: nada.
+  const club = { id: "aaAttack00000000", type: "attack", item: { flags: { "armas-ampliadas": { id: "club" } }, actor: actorWith() } };
+  assert.equal(onImprovisedPreUse(club, {}), undefined);
+  const loose = armed(null);
+  assert.equal(onImprovisedPreUse(atk(loose), {}), undefined, "sin actor, no pregunta");
+
+  // «Cambiar objeto improvisado»: pregunta con «Guardar», aplica y no ataca.
+  it = armed(); used.length = 0;
+  r = onImprovisedPreUse(it.system.activities.get("aaImprovise000000"), {});
+  assert.equal(r, false);
+  await improvisedRun();
+  assert.deepEqual(asked.at(-1), { attack: false });
+  assert.equal(it.updates.length, 1);
+  assert.equal(used.length, 0, "no ataca");
+
+  // El gancho se registra.
+  const hooks = [];
+  const prevOn = Hooks.on; Hooks.on = (name, fn) => hooks.push(name);
+  registerImprovised();
+  Hooks.on = prevOn;
+  assert.ok(hooks.includes("dnd5e.preUseActivity"));
 }
 
 console.log("improvised: all assertions passed");

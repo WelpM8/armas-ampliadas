@@ -21,6 +21,7 @@ import { registerIntoxication, setIntoxicationLevel, adjustIntoxication, recover
 import { registerBaneBridge, syncWeaponBane } from "./bane-bridge.mjs";
 import { registerHud, renderHud } from "./apps/hud.mjs";
 import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, llUseHexBreaker } from "./engine/guns.mjs";
+import { registerImprovised } from "./improvised.mjs";
 import { applyFirearmQuality } from "./upgrades.mjs";
 import { registerAsinine } from "./engine/asinine.mjs";
 import { registerCommissions } from "./commissions.mjs";
@@ -53,6 +54,7 @@ Hooks.once("init", () => {
   registerLootMenu();
   registerBadges();
   registerGuns();
+  registerImprovised();
 });
 
 Hooks.once("i18nInit", labelAttackModes);

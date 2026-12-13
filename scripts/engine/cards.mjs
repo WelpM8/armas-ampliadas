@@ -46,7 +46,7 @@ export async function contestCard(type, attacker, target, total, item = null) {
   const basket = type === "disarm" ? basketHiltOf(target) : [];
   const vgrip = type === "disarm" ? verticalGripOf(target) : [];
   const sling = type === "disarm" ? slingOf(target).map(i => i.name) : [];
-  // La ventaja para resistir (cazoleta, empuñadura vertical) anula la desventaja por tamaño y no se suma a otra ventaja.
+  // La ventaja para resistir (empuñadura de cesta, empuñadura vertical) anula la desventaja por tamaño y no se suma a otra ventaja.
   const effMode = (basket.length || vgrip.length) ? (mode === "dis" ? null : "adv") : mode;
   const body = `<p>${esc(loc(`Contest.${type}`, { attacker: attacker.name, target: target.name, total }))}</p>`
     + (effMode ? `<p class="aa-muted">${esc(loc(effMode === "adv" ? "Contest.Bigger" : "Contest.Smaller"))}</p>` : "")

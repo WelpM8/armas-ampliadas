@@ -1,3 +1,18 @@
+## 1.69.0 — Manos de reserva, panel con fichas, atajos de improvisada y propiedades automáticas
+
+- **Armas de reserva** (`handsLoad` en `scripts/apps/hud.mjs`): si lo que no cabe en las manos se arregla dejando armas a distancia que no se arrojan (arcos, ballestas, pistolas…) «de reserva», no hay conflicto. Primero la que más manos ocupa; a igual, la última. El contador cuenta lo que va en la mano, el tooltip lista la reserva, el panel muestra una nota neutra (azul) y la etiqueta «Reserva», y en la barra de BG3 la casilla va con borde discontinuo y la ficha explica cómo usarla (interacción con objeto). El aviso al equipar desde la ficha tampoco salta en ese caso. Mandoble + escudo, o mandoble + jabalina, siguen siendo conflicto. No cambia lo que el HUD guarda al equipar.
+- **Panel sin BG3**: la imagen de cada arma lleva la ficha completa con `data-tooltip-html` (la forma de Foundry v13+ para tooltips HTML) y su propio estilo (`.aa-tt-core`, `aa-tt-tooltip`), sin depender del CSS de BG3. Clic derecho en la imagen o el nombre: detalles del arma. El arsenal del panel muestra también la ficha.
+- **Arma improvisada, atajos** (`IMPROVISED_PRESETS`, `presetConfig`, `resembleOptions`, `resembleConfig`): siete objetos típicos y «Se parece a…» con las 406 armas cuerpo a cuerpo del compendio (lista con búsqueda). Copia el dado más cercano (2d4 → 1d8, 2d6 → 1d12), el tipo de daño, si se arroja y las propiedades válidas con sus valores. Comprobado en navegador.
+- **Propiedades automatizadas**:
+  - *Repetición (L&L)*: actividad «Repetición (acción adicional)», como Repetidora. Migración `migrateRepeating` para las armas ya existentes en el mundo y en fichas.
+  - *Culatazo*: tras el ataque, aviso de retroceso de 5 pies si se falla por 5 o más o la Fuerza es menor de 15; con un 1 natural, se aplica Derribado.
+  - *Retroceso (N)*: aviso de N × 5 pies, una vez por turno.
+  - *Dispersión (L&L)*: al impactar dentro del alcance normal, tarjeta con la mitad del daño tirado para otra criatura a 5 pies (y otra más con Estrangulador martillo).
+  - *Empuñadura vertical*: ventaja para resistir Desarmar. *Correa táctica*: aunque pierda la tirada, no suelta el arma.
+  - *Emboscada* y *Sigilosa*, que ya actuaban, pasan a figurar como automáticas.
+  - Desarmar: la ventaja para resistir (empuñadura de cesta, empuñadura vertical) ahora se anula con la desventaja por tamaño, como manda la regla, en vez de ignorarla.
+- Pruebas nuevas: `tests/props-auto.test.mjs`; ampliadas `hands`, `hud-polish` e `improvised` (23 suites).
+
 ## 1.68.1 — Arma improvisada: botón «Limpiar»
 
 - **Limpiar** (`scripts/apps/improvised-dialog.mjs`): en la cabecera de Propiedades, junto a «N elegidas». Desmarca todas las propiedades, vacía sus valores y el buscador (vuelven a verse las 245), oculta el resumen y deja el foco en el buscador. Es un botón normal: no cierra la ventana ni ataca. Apagado cuando no hay ninguna elegida; se enciende al marcar una. No toca el objeto, el dado, el tipo de daño ni las casillas de arriba.

@@ -140,6 +140,12 @@ export async function migrateRepeating() {
 }
 
 export const UPDATE_NOTES = {
+  "1.69.0": [
+    "<strong>Espada y arco a la vez, sin aviso rojo:</strong> un arma a distancia equipada que no cabe en las manos (el arco largo con la espada en la mano) queda «de reserva» —a la espalda o al cinto— en vez de contar como conflicto. El HUD lo dice con una nota azul y una etiqueta «Reserva»; en la barra de BG3, su casilla sale con borde discontinuo. El conflicto rojo sigue para lo que de verdad no cabe (mandoble y escudo).",
+    "<strong>Panel sin BG3, con fichas:</strong> al pasar el ratón por la imagen de un arma del panel aparece la misma ficha que en la barra de BG3 (ataque, daño, alcance, manos, crítico, propiedades, mejoras); clic derecho abre sus detalles. El arsenal del panel también enseña la ficha de cada arma.",
+    "<strong>Arma improvisada, atajos:</strong> botones de objetos típicos (pata de mesa, botella rota, silla, sartén, piedra, jarra, viga) y un campo «Se parece a…» con las armas cuerpo a cuerpo del compendio: si el objeto se parece a una daga, copia su dado, su daño, si se arroja y sus propiedades (regla del Manual del DJ). Sólo rellenan la ventana: el DJ sigue decidiendo.",
+    "<strong>Propiedades que ahora actúan solas:</strong> <em>Repetición (L&amp;L)</em> da su ataque con la acción adicional (también a las armas que ya estaban en fichas); <em>Culatazo</em> avisa del retroceso al fallar por 5 o con Fuerza menor de 15 y te derriba con un 1; <em>Retroceso</em> dice cuántos pies retrocedes, una vez por turno; <em>Dispersión (L&amp;L)</em> calcula la mitad del daño para la criatura de al lado al impactar dentro del alcance normal; <em>Empuñadura vertical</em> da ventaja para resistir Desarmar y la <em>Correa táctica</em> impide que te quiten el arma aunque pierdas la tirada."
+  ],
   "1.68.1": [
     "<strong>Arma improvisada, botón «Limpiar»:</strong> en la ventana, junto al contador de propiedades, un botón quita de golpe todas las elegidas, sus valores y la búsqueda, y deja el cursor en el buscador para escoger otras rápido. El dado, el tipo de daño y las casillas de arriba no se tocan."
   ],

@@ -137,4 +137,14 @@ assert.equal(railCols(bg3BarHTML({ ...m, unequipped: [], oils: [] })), 2);
   assert.match(row, /data-tooltip-html="[^"]*aa-tt-core/, "el arsenal del panel también enseña la ficha");
 }
 
+// 8. Barra de BG3 con desplazamiento (1.69.1): las casillas de las armas van en una franja que se desplaza a lo ancho
+// cuando no caben; el relleno de casillas vacías queda fuera de ella.
+{
+  const bar = bg3BarHTML(m);
+  const sc = bar.indexOf('<div class="aa-bg3-scroll"'), fill = bar.indexOf('class="aa-bg3-fill"'), grp = bar.indexOf('class="aa-bg3-group"');
+  assert.ok(sc > -1, "franja desplazable");
+  assert.ok(sc < grp && grp < fill, "las armas dentro, el relleno después");
+  assert.match(bar, /<div class="aa-bg3-scroll"[^>]*tabindex="-1"/, "se puede desplazar también con la rueda");
+}
+
 console.log("hud-polish: ok");

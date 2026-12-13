@@ -1,3 +1,10 @@
+## 1.69.1 — Barra desplazable, Forja en la escena y actualizar armas desde la ficha
+
+- **Barra de BG3**: las armas van en una franja (`.aa-bg3-scroll`) que se desplaza a lo ancho cuando no caben, con barra fina del tema de BG3, arrastre y rueda del ratón (la rueda vertical se convierte en horizontal sólo si hay algo que desplazar). La posición se conserva entre repintados. El relleno de casillas vacías queda fuera y se encoge hasta desaparecer. Comprobado en navegador con 6 armas en 640 px.
+- **Controles de la escena**: botón «Forja» (martillo) entre las herramientas de los tokens (`getSceneControlButtons`, formato v13+). Abre la Forja del token seleccionado o del personaje del usuario.
+- **Cabecera de la ficha (DJ)**: «Actualizar armas (Armas Ampliadas)» (`updateSheetWeapons`) aplica a esa ficha el mismo cambio que la ventana «Actualizar armas de las fichas»: armas, armaduras, escudos y munición a su versión ampliada, conservando bonificador mágico, rareza, precio, actividades y efectos, equipado, cantidad e imagen. Si no hay nada, lo dice.
+- Pruebas ampliadas en `apps-polish` y `hud-polish`.
+
 ## 1.69.0 — Manos de reserva, panel con fichas, atajos de improvisada y propiedades automáticas
 
 - **Armas de reserva** (`handsLoad` en `scripts/apps/hud.mjs`): si lo que no cabe en las manos se arregla dejando armas a distancia que no se arrojan (arcos, ballestas, pistolas…) «de reserva», no hay conflicto. Primero la que más manos ocupa; a igual, la última. El contador cuenta lo que va en la mano, el tooltip lista la reserva, el panel muestra una nota neutra (azul) y la etiqueta «Reserva», y en la barra de BG3 la casilla va con borde discontinuo y la ficha explica cómo usarla (interacción con objeto). El aviso al equipar desde la ficha tampoco salta en ese caso. Mandoble + escudo, o mandoble + jabalina, siguen siendo conflicto. No cambia lo que el HUD guarda al equipar.

@@ -4,6 +4,7 @@
  * Se abre desde la cabecera de la hoja del personaje o con `ArmasAmpliadas.openForge()`.
  */
 import { rarityPill } from "./ui.mjs";
+import { applyUpdate, planUpdate } from "../match.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { ELEMENTAL_TYPES, EXOTIC_TYPES, PROPERTIES } from "../data/properties.mjs";
 import { ENCHANT_COST, enchant, enchantPlan, enchantable } from "../enchant.mjs";
@@ -1460,6 +1461,15 @@ export function openForge(actor = null, merchant = null) {
   return new ForgeApp({ actor, merchant }).render({ force: true });
 }
 
+/** «Actualizar armas» de la cabecera de una ficha: lo que tenga versión ampliada, al momento. Devuelve cuántos cambió. */
+export async function updateSheetWeapons(actor) {
+  const plan = planUpdate(actor);
+  if (!plan.length) { ui.notifications?.info?.(loc("Update.SheetNothing")); return 0; }
+  const n = await applyUpdate(actor, plan);
+  ui.notifications?.info?.(loc("Update.SheetDone", { n, name: actor.name }));
+  return n;
+}
+
 export function registerForge() {
   // Botón en la cabecera de las hojas de personaje (dnd5e y Tidy 5e heredan de ActorSheetV2).
   Hooks.on("getHeaderControlsActorSheetV2", (app, controls) => {
@@ -1476,5 +1486,14 @@ export function registerForge() {
     }
     if (!actor.isOwner) return;
     controls.push({ icon: "fa-solid fa-hammer", label: "AA.Forge.Title", action: "aaForge", onClick: () => openForge(actor) });
+    // DJ: pasar al instante las armas, armaduras y munición de esta ficha a su versión ampliada (lo mágico se conserva).
+    if (game.user?.isGM) controls.push({ icon: "fa-solid fa-arrows-rotate", label: "AA.Update.SheetBtn", action: "aaUpdateWeapons", onClick: () => updateSheetWeapons(actor) });
+  });
+  // Botón de la Forja entre las herramientas de los tokens (controles de la escena, a la izquierda).
+  Hooks.on("getSceneControlButtons", (controls) => {
+    const tokens = controls?.tokens ?? controls?.token;
+    if (!tokens?.tools || Array.isArray(tokens.tools)) return;
+    const order = Object.keys(tokens.tools).length;
+    tokens.tools.aaForge = { name: "aaForge", title: "AA.Forge.Title", icon: "fa-solid fa-hammer", order, button: true, visible: true, onChange: () => openForge() };
   });
 }

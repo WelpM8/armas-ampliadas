@@ -140,6 +140,11 @@ export async function migrateRepeating() {
 }
 
 export const UPDATE_NOTES = {
+  "1.69.1": [
+    "<strong>Barra de BG3 con desplazamiento:</strong> cuando las armas no caben, su franja se desplaza a lo ancho con una barra fina debajo, arrastrando o con la rueda del ratón; al volver a pintarse, no pierde la posición.",
+    "<strong>Forja en los controles de la escena:</strong> un botón con el martillo entre las herramientas de los tokens (a la izquierda) abre la Forja del token seleccionado.",
+    "<strong>Actualizar armas desde la ficha (DJ):</strong> en el menú de la cabecera de cualquier ficha, «Actualizar armas (Armas Ampliadas)» pasa al momento sus armas, armaduras, escudos y munición a la versión del módulo, conservando lo mágico, como la ventana «Actualizar armas de las fichas» pero sólo para esa ficha."
+  ],
   "1.69.0": [
     "<strong>Espada y arco a la vez, sin aviso rojo:</strong> un arma a distancia equipada que no cabe en las manos (el arco largo con la espada en la mano) queda «de reserva» —a la espalda o al cinto— en vez de contar como conflicto. El HUD lo dice con una nota azul y una etiqueta «Reserva»; en la barra de BG3, su casilla sale con borde discontinuo. El conflicto rojo sigue para lo que de verdad no cabe (mandoble y escudo).",
     "<strong>Panel sin BG3, con fichas:</strong> al pasar el ratón por la imagen de un arma del panel aparece la misma ficha que en la barra de BG3 (ataque, daño, alcance, manos, crítico, propiedades, mejoras); clic derecho abre sus detalles. El arsenal del panel también enseña la ficha de cada arma.",

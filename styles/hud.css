@@ -624,6 +624,16 @@
 
 /* Casillas: un bloque por arma, separadores como los de BG3, y el resto vacío */
 .aa-bg3-deck .aa-bg3-grid { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; }
+/* Franja de las armas: se desplaza a lo ancho cuando no caben (barra fina del tema de BG3). */
+.aa-bg3-deck .aa-bg3-scroll {
+  flex: 0 1 auto; min-width: 0; display: flex; align-items: center;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-behavior: auto; outline: none;
+  scrollbar-width: thin; scrollbar-color: var(--bg3-border-color-hover, #666) transparent;
+}
+.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar { height: 6px; }
+.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-track { background: transparent; }
+.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--bg3-border-color-hover, #666); }
+.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-thumb:hover { background: var(--bg3-text-color, #ddd); }
 .aa-bg3-deck .aa-bg3-group {
   flex: none;
   display: grid;
@@ -643,7 +653,7 @@
 }
 .aa-bg3-deck .aa-bg3-fill {
   flex: 1 1 0;
-  min-width: var(--aa-cell);
+  min-width: 0;
   height: calc(var(--aa-cell) * var(--aa-rows, 3) + var(--aa-gap) * (var(--aa-rows, 3) - 1));
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--aa-cell));

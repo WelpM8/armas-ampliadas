@@ -247,4 +247,47 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.ok(tips[1].includes(`${ES["AA.Hud.CardLoad"]}:`) && tips[1].includes("1/6"), "Recargar: Carga 1/6");
 }
 
+// 1.69.1: botón de la Forja en los controles de la escena y «Actualizar armas» en la cabecera de la ficha (DJ).
+{
+  const hooks = {};
+  const prevHooks = globalThis.Hooks;
+  globalThis.Hooks = { on: (n, f) => { (hooks[n] ??= []).push(f); }, once() {}, callAll() {} };
+  const { registerForge } = await imp("apps/forge-app.mjs");
+  registerForge();
+  // Controles de la escena (v13+: objeto por nombre): un botón «Forja» entre las herramientas de los tokens.
+  const controls = { tokens: { name: "tokens", tools: { select: { name: "select", order: 0 }, target: { name: "target", order: 1 } } } };
+  for (const f of hooks.getSceneControlButtons ?? []) f(controls);
+  const t = controls.tokens.tools.aaForge;
+  assert.ok(t, "botón de la Forja en los controles");
+  assert.equal(t.button, true, "es un botón (no se queda activo)");
+  assert.equal(t.icon, "fa-solid fa-hammer");
+  assert.equal(t.order, 2, "al final");
+  assert.equal(typeof t.onChange, "function");
+  for (const f of hooks.getSceneControlButtons ?? []) f({});
+  // Cabecera de la ficha: «Actualizar armas» para el DJ; los jugadores no lo ven.
+  const updates = [];
+  const scim = { id: "s1", name: "Scimitar", type: "weapon", flags: {}, system: { type: { value: "martialM", baseItem: "scimitar" }, identifier: "scimitar", properties: new Set(["fin", "lgt"]), activities: new Map(), price: { value: 25, denomination: "gp" }, weight: { value: 3 }, description: { value: "" } },
+    update: async (u) => { updates.push(u); }, createEmbeddedDocuments: async () => [] };
+  const npc = { id: "n1", name: "Bandido", type: "npc", isOwner: true, items: [scim], flags: {}, getFlag: () => undefined };
+  npc.items.contents = npc.items;
+  const head = (actor) => { const c = []; for (const f of hooks.getHeaderControlsActorSheetV2 ?? []) f({ document: actor }, c); return c; };
+  const btn = head(npc).find(c => c.action === "aaUpdateWeapons");
+  assert.ok(btn, "botón en la ficha del PNJ");
+  assert.equal(btn.label, "AA.Update.SheetBtn");
+  game.user.isGM = false;
+  assert.ok(!head(npc).some(c => c.action === "aaUpdateWeapons"), "sólo el DJ");
+  game.user.isGM = true;
+  const infos = [];
+  ui.notifications.info = (m) => infos.push(m);
+  await btn.onClick();
+  assert.equal(updates.length, 1, "la cimitarra pasa a su versión ampliada");
+  assert.ok(infos.some(m => m.includes("1")), "y lo dice");
+  scim.flags["armas-ampliadas"] = { id: "scimitar" };
+  infos.length = 0;
+  await btn.onClick();
+  assert.equal(updates.length, 1, "ya actualizada: nada");
+  assert.ok(infos.some(m => m === ES["AA.Update.SheetNothing"]), "y avisa de que no hay nada");
+  globalThis.Hooks = prevHooks;
+}
+
 console.log("apps-polish: all assertions passed");

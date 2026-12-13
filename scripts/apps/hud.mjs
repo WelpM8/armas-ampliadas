@@ -1414,7 +1414,9 @@ export function bg3BarHTML(m) {
   const fill = `<div class="aa-bg3-fill" aria-hidden="true">${`<span class="aa-bg3-slot-empty"></span>`.repeat(60)}</div>`;
   const empty = m.weapons.length ? "" : `<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`;
   const showPop = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
-  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid" data-rows="${rows}" data-size="${size}">${groups.join(sep)}${groups.length ? sep : ""}${fill}${empty}${zoom}</div>`;
+  // Las armas van en una franja que se desplaza a lo ancho cuando no caben (barra, arrastre o rueda del ratón).
+  const scroll = groups.length ? `<div class="aa-bg3-scroll" tabindex="-1">${groups.join(sep)}${sep}</div>` : "";
+  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid" data-rows="${rows}" data-size="${size}">${scroll}${fill}${empty}${zoom}</div>`;
 }
 
 /** HTML del panel. */
@@ -1907,6 +1909,13 @@ export function renderHud() {
         ev.preventDefault();
         try { await hudAction(currentActor(), b.dataset.aaHud, { ...b.dataset }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
       });
+      // Rueda del ratón sobre la franja de armas: desplaza a lo ancho si no caben.
+      el.addEventListener("wheel", (ev) => {
+        const sc = ev.target.closest?.(".aa-bg3-scroll");
+        if (!sc || sc.scrollWidth <= sc.clientWidth + 1 || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+        ev.preventDefault();
+        sc.scrollLeft += ev.deltaY;
+      }, { passive: false });
       el.addEventListener("contextmenu", async (ev) => {
         const slot = ev.target.closest?.(".aa-bg3-slot[data-item]");
         if (!slot) return;
@@ -1921,7 +1930,11 @@ export function renderHud() {
     el.classList.remove("collapsed", "aa-bg3-compact");
     el.classList.add("aa-bg3-deck");
     el.dataset.actor = actor.id;
+    // Conservar el desplazamiento de la franja de armas al volver a pintar (el HUD se repinta a menudo).
+    const prevScroll = el.querySelector?.(".aa-bg3-scroll")?.scrollLeft ?? 0;
     el.innerHTML = bg3BarHTML(model);
+    const sc = el.querySelector?.(".aa-bg3-scroll");
+    if (sc && prevScroll) sc.scrollLeft = prevScroll;
     el.style.position = "static";
     el.style.left = "";
     el.style.top = "";

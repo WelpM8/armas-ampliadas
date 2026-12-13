@@ -302,4 +302,13 @@ assert.equal(handsOf(marilith).manual, true);
   } finally { game.settings.get = prev; }
 }
 
+// 14. Como hasta la 1.59.1: al cambiar un arma por otra se queda la principal (la primera) y se cambia la secundaria.
+{
+  const sword = W("sword"), dagger = W("dagger", ["lgt"]), ls = W("longsword", ["ver"]), shield = S("shield");
+  sword.system.equipped = true; dagger.system.equipped = true;
+  const a = mkActor("pj", [sword, dagger, ls, shield]);
+  assert.deepEqual(stowPlan(a, ls).stow.map(i => i.id), ["dagger"], "espada + daga, equipar espada larga: se guarda la daga");
+  assert.deepEqual(stowPlan(a, shield).stow.map(i => i.id), ["dagger"], "espada + daga, equipar escudo: espada y escudo");
+}
+
 console.log("hands: all assertions passed");

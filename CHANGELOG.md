@@ -1,3 +1,16 @@
+## 1.63.3 — Revisión contra la 1.59.1: la mano principal se queda
+
+- **Comprobado que no se rompió nada de lo que ya funcionaba** (de la 1.59.1 a la 1.63.2):
+  - Los 2.780 documentos de los compendios (armas, armaduras, munición, conjuros, equipo, materiales, paquetes, tablas, carpetas y manual) salen idénticos campo por campo, con sus actividades, efectos y propiedades.
+  - Las 16 pruebas de la 1.59.1 pasan con el código nuevo, salvo las dos comprobaciones del aspecto de la barra vieja de BG3, que se rehízo a propósito.
+  - Ninguna acción del HUD se perdió (había 39 y hay 41).
+  - Del motor solo cambió el arreglo de daño de la 1.63.1.
+- **Corregido (desde la 1.61): al cambiar un arma por otra se guardaba la principal.** Con espada y daga, equipar una espada larga guardaba la espada; hasta la 1.59.1 se quedaba la primera (la mano principal) y se cambiaba la segunda. Vuelve a ser así: a igual rango se guarda antes la mano secundaria.
+- Comportamiento que cambia a propósito con las manos (comparado caso a caso, 1.024 combinaciones):
+  - Equipar un escudo con dos armas en la mano ya no deja las tres equipadas: se guarda la secundaria.
+  - Con espada y escudo, equipar otra arma de una mano cambia el arma y deja el escudo; antes se guardaba el escudo.
+- **Pruebas**: `hands.test.mjs` comprueba que la mano principal se queda.
+
 ## 1.63.2 — Los nueve compendios vienen llenos y al día
 
 - **Antes**: Materiales, Paquetes y Tablas no venían en el módulo (se creaban vacíos y se llenaban cuando entraba el DJ), y los otros seis traían una copia de la versión 1.4.0, con una parte de su contenido (Equipo: 8 objetos de 733; Munición: 14 de 402; Armas: 204 de 616). Funcionaba porque el módulo los rehace al entrar el DJ, pero hasta entonces se veían vacíos o anticuados.

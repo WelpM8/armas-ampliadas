@@ -534,7 +534,7 @@ function handsCounter(h, cls, setup = false) {
 /**
  * Qué habría que guardar para equipar `item` (sin tocar nada). Cabe si las manos ocupadas más las que pide no pasan
  * de las que tiene; si no, se guarda lo justo: primero lo de dos manos, luego lo de su misma clase (escudo por escudo,
- * arma por arma) y lo favorito lo último. `fits` dice si al final cabe (con 1 mano, un arma a dos manos no cabe nunca).
+ * arma por arma) y lo favorito lo último; a igual rango, la mano secundaria antes que la principal. `fits` dice si al final cabe (con 1 mano, un arma a dos manos no cabe nunca).
  * @returns {{need: number, fits: boolean, stow: Item[]}|null} null si ya está equipado.
  */
 export function stowPlan(actor, item) {
@@ -548,7 +548,8 @@ export function stowPlan(actor, item) {
   const stow = [];
   if (need > 0 && used + need > total) {
     const rank = (i) => (i.flags?.[MODULE_ID]?.hudPinned ? 10 : 0) + (isTwoHandedItem(i) ? 0 : isShieldItem(i) === isShieldItem(item) ? 1 : 2);
-    const ordered = others.map((i, idx) => ({ i, idx })).sort((x, y) => (rank(x.i) - rank(y.i)) || (x.idx - y.idx)).map(x => x.i);
+    // A igual rango, primero la última (la mano secundaria): la principal se queda, como hasta la 1.59.1.
+    const ordered = others.map((i, idx) => ({ i, idx })).sort((x, y) => (rank(x.i) - rank(y.i)) || (y.idx - x.idx)).map(x => x.i);
     for (const i of ordered) {
       if (used + need <= total) break;
       stow.push(i);

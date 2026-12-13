@@ -39,7 +39,8 @@
     "scripts/main.mjs"
   ],
   "styles": [
-    "styles/armas.css"
+    "styles/armas.css",
+    "styles/hud.css"
   ],
   "socket": true,
   "languages": [

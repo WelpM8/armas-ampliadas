@@ -54,43 +54,41 @@
 .aa-diff-part.aa-lose { color: var(--dnd5e-color-failure, #8a2f24); }
 .aa-update-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .aa-update-count { color: var(--color-text-secondary, #6b6b6b); font-size: 0.9em; }
-/* Panel de armas del token (encima de la barra de macros) */
-.aa-hud { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 4px; min-width: 320px; max-height: 46vh; padding: 6px; border: 1px solid rgb(159 146 117 / 55%); border-radius: 8px; background: rgb(16 14 22 / 90%); box-shadow: 0 4px 16px rgb(0 0 0 / 45%); color: #e8e4d8; font-size: 12px; pointer-events: auto; }
-.aa-hud button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border: 1px solid rgb(159 146 117 / 45%); border-radius: 4px; background: rgb(255 255 255 / 6%); color: inherit; font-size: 11px; line-height: 1; cursor: pointer; white-space: nowrap; }
-.aa-hud button:hover, .aa-hud button:focus-visible { border-color: #c9aa71; background: rgb(201 170 113 / 18%); box-shadow: none; outline: none; }
-.aa-hud button i { color: #c9aa71; font-size: 11px; }
-.aa-hud-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 2px 4px; border-bottom: 1px solid rgb(159 146 117 / 30%); }
-.aa-hud.collapsed .aa-hud-head { border-bottom: none; padding-bottom: 0; }
-.aa-hud-head img { border: 1px solid #c9aa71; border-radius: 50%; object-fit: cover; flex: none; }
-.aa-hud-name { font-family: var(--dnd5e-font-roboto-slab, serif); font-size: 13px; font-weight: 700; }
-.aa-hud-ac, .aa-hud-target { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 8%); }
-.aa-hud-ac i, .aa-hud-target i { color: #c9aa71; }
-.aa-hud-guard { color: #8fd18f; font-weight: 700; }
-.aa-hud-spacer { flex: 1; }
-.aa-hud-head button { width: 24px; padding: 0; justify-content: center; }
-.aa-hud-weapons { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #c9aa71 transparent; }
-.aa-hud-weapons::-webkit-scrollbar { width: 6px; }
-.aa-hud-weapons::-webkit-scrollbar-thumb { background: rgb(201 170 113 / 75%); border-radius: 3px; }
-.aa-hud-weapons::-webkit-scrollbar-track { background: transparent; }
-.aa-hud-weapon { display: flex; gap: 8px; padding: 5px; border-radius: 6px; background: rgb(255 255 255 / 4%); }
-.aa-hud-img { border: 1px solid rgb(201 170 113 / 70%); border-radius: 4px; object-fit: cover; flex: none; }
-.aa-hud-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-.aa-hud-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.aa-hud-wname { font-weight: 700; font-size: 12.5px; }
-.aa-hud-dmg { color: #b9b3a3; font-size: 11px; }
-.aa-hud-props { display: flex; flex-wrap: wrap; gap: 3px; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .aa-chip { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgb(201 170 113 / 45%); border-radius: 50%; color: #c9aa71; font-size: 10px; cursor: help; }
 .aa-chip:hover { background: rgb(201 170 113 / 20%); }
-.aa-hud-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
-.aa-hud-mode { border-color: rgb(201 170 113 / 70%); }
-.aa-hud-tool.active { background: rgb(201 170 113 / 25%); }
-.aa-hud-states { display: flex; flex-wrap: wrap; gap: 4px; }
-.aa-hud-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 7%); font-size: 11px; }
-.aa-hud-state.good { color: #8fd18f; }
-.aa-hud-state.warn { color: #f2c96d; background: rgb(242 201 109 / 14%); }
-.aa-hud-state.bad { color: #f08f7f; }
-.aa-hud-empty { margin: 4px; color: #b9b3a3; }
-@media (prefers-reduced-motion: no-preference) { .aa-hud button { transition: background-color 120ms ease, border-color 120ms ease; } }
+
+
+
+
+
+
+
+
+
+
 /* Ventanas del módulo: nunca más altas que la pantalla; lo largo se desplaza con su barra y lo de arriba y abajo queda fijo */
 .armas-ampliadas .window-content { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 90px); overflow: hidden; }
 .armas-ampliadas .window-content > :not(.aa-scroll) { flex: none; }
@@ -105,42 +103,12 @@
 .aa-momentum-damage .aa-mom-num { max-width: 64px; }
 .aa-momentum-damage .aa-mom-die { max-width: 82px; }
 
-/* Modo compacto y compatibilidad visual con BG3 Inspired HUD */
-.aa-hud {
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-}
-.aa-hud.collapsed {
-  width: auto !important;
-  min-width: 0;
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-.aa-hud.collapsed .aa-hud-head {
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  border: none;
-}
-.aa-hud-head {
-  cursor: grab;
-  user-select: none;
-}
-.aa-hud-head:active {
-  cursor: grabbing;
-}
-.aa-hud-count {
-  font-size: 11px;
-  opacity: 0.85;
-  white-space: nowrap;
-}
-.aa-hud-alert {
-  color: #f87171;
-  margin-left: 3px;
-}
-.aa-hud.aa-bg3-compact:not(.collapsed) {
-  max-height: 260px;
-}
+
+
+
+
+
+
 
 fieldset.aa-momentum-damage {
   margin-top: 8px;
@@ -271,7 +239,7 @@ fieldset.aa-momentum-damage legend {
 .aa-shop-detail-desc p { margin: 0 0 4px; }
 .aa-shop-buy > button.is-active, .aa-forge-inspect-btn.is-active { border-color: #c79a4b; background: rgba(190, 145, 70, 0.25); }
 
-.aa-hud-action.aa-hud-urgent { border-color: #e06c53 !important; background: rgba(224, 108, 83, 0.24) !important; color: #ffd4cc !important; font-weight: 700; }
+
 
 /* Manual del módulo (Journal Entry) */
 .aa-manual { line-height: 1.55; font-size: 0.96em; }
@@ -310,7 +278,7 @@ fieldset.aa-momentum-damage legend {
 .aa-link-btn:hover { text-decoration: underline; }
 .aa-forge-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
 .aa-forge-filters input[type="search"] { flex: 1 1 180px; }
-.aa-hud-spent { opacity: 0.55; }
+
 .aa-manual-table-wrap { overflow-x: auto; margin: 8px 0 14px; border: 1px solid rgb(159 146 117 / 32%); border-radius: 6px; }
 .aa-manual-table-wrap table { margin: 0; }
 .aa-manual-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.8em; font-weight: 600; border: 1px solid rgb(159 146 117 / 45%); background: rgb(159 146 117 / 14%); white-space: nowrap; }
@@ -321,290 +289,88 @@ fieldset.aa-momentum-damage legend {
 .aa-manual-badge.is-info { border-color: rgb(159 146 117 / 45%); background: rgb(128 128 128 / 12%); }
 .aa-manual blockquote { margin: 8px 0 12px; padding: 8px 12px; border-left: 3px solid var(--dnd5e-color-gold, #9f9275); background: rgb(128 128 128 / 7%); border-radius: 0 6px 6px 0; }
 
-/* Integración nativa dentro de BG3 Inspired HUD (.bg3-restturn-container + .bg3-hud-region-center) */
-#bg3-hotbar-container .aa-bg3-rest-btn-wrap .aa-bg3-rest-alert {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  font-size: 10px;
-}
-.aa-hud.aa-bg3-deck {
-  position: static;
-  box-sizing: border-box;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  max-height: none;
-  border: var(--bg3-container-border-size, 2px) solid var(--bg3-border-color, #786442);
-  border-radius: var(--bg3-container-border-radius, 8px);
-  background: var(--bg3-background-color, linear-gradient(180deg, rgb(24 22 28 / 97%), rgb(12 11 16 / 98%)));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 4px 16px rgb(0 0 0 / 50%);
-}
-.aa-bg3-rail {
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(2, 28px);
-  grid-auto-rows: 28px;
-  gap: 4px;
-  align-content: center;
-  justify-content: center;
-  padding: 2px 8px 2px 2px;
-  border-right: 1px solid rgb(159 146 117 / 30%);
-}
-.aa-bg3-rail-ac {
-  grid-column: 1 / -1;
-  justify-content: center;
-}
-.aa-bg3-rail-ac {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 6px;
-  border: 1px solid #8b7449;
-  border-radius: 999px;
-  background: #141318;
-  color: #f3ead8;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.aa-bg3-rail-ac i { color: #c9aa71; }
-.aa-bg3-mini-btn {
-  display: inline-grid !important;
-  place-items: center !important;
-  width: 28px !important;
-  height: 28px !important;
-  padding: 0 !important;
-  border: 1px solid rgb(159 146 117 / 45%);
-  border-radius: 4px;
-  background: rgb(255 255 255 / 6%);
-  color: #c9aa71;
-  font-size: 11px;
-}
-.aa-bg3-mini-btn.is-back { border-color: #c9aa71; background: rgb(201 170 113 / 18%); }
-.aa-bg3-grid {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: grid;
-  grid-template-rows: repeat(3, var(--bg3-hotbar-cell-size, 44px));
-  grid-auto-flow: column;
-  gap: var(--bg3-grid-gap, 4px);
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 0;
-  align-items: center;
-  scrollbar-width: thin;
-  scrollbar-color: #c9aa71 transparent;
-}
-.aa-bg3-slot-empty {
-  width: var(--bg3-hotbar-cell-size, 44px);
-  height: var(--bg3-hotbar-cell-size, 44px);
-  border: var(--bg3-cell-border-width, 1px) solid var(--bg3-cell-border-color, rgb(70 62 50 / 70%));
-  border-radius: var(--bg3-cell-border-radius, 6px);
-  background: var(--bg3-cell-background, rgb(18 17 22 / 72%));
-  box-shadow: inset 0 0 8px rgb(0 0 0 / 55%);
-  box-sizing: border-box;
-  pointer-events: none;
-}
-.aa-bg3-empty-msg {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: #b9b3a3;
-  font-size: 12px;
-  pointer-events: none;
-}
-.aa-bg3-grid::-webkit-scrollbar { width: 6px; }
-.aa-bg3-grid::-webkit-scrollbar-thumb { background: rgb(201 170 113 / 75%); border-radius: 3px; }
-.aa-bg3-grid::-webkit-scrollbar-track { background: transparent; }
 
-.aa-bg3-slot {
-  position: relative !important;
-  width: var(--bg3-hotbar-cell-size, 44px) !important;
-  height: var(--bg3-hotbar-cell-size, 44px) !important;
-  padding: 0 !important;
-  border: 1px solid var(--bg3-cell-border-color, #4d4537) !important;
-  border-radius: var(--bg3-cell-border-radius, 6px) !important;
-  box-sizing: border-box;
-  background: var(--bg3-cell-background-color, #151419) !important;
-  overflow: hidden;
-  flex: none;
-  display: block !important;
-}
-.aa-bg3-slot:hover {
-  border-color: #d4b16a !important;
-  box-shadow: 0 0 8px rgb(201 170 113 / 35%) !important;
-}
-.aa-bg3-slot.is-good { border-color: #5ca36c !important; }
-.aa-bg3-slot.is-bad { border-color: #b95346 !important; }
-.aa-bg3-slot.is-bad .aa-bg3-slot-badge { border: 1px solid rgb(224 108 83 / 80%); }
-.aa-bg3-slot.is-bad .aa-bg3-slot-badge i { color: #f08f7f !important; }
-.aa-bg3-slot.is-urgent { border-color: #e06c53 !important; box-shadow: 0 0 8px rgb(224 108 83 / 45%) !important; }
-.aa-bg3-slot.is-spent { opacity: 0.45; }
-.aa-bg3-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.aa-bg3-slot-badge {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  background: rgb(14 13 18 / 85%);
-  display: grid;
-  place-items: center;
-}
-.aa-bg3-slot-badge i { font-size: 9.5px !important; color: #d8ba7d !important; }
-.aa-bg3-slot-num {
-  position: absolute;
-  top: 1px;
-  right: 3px;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: rgb(14 13 18 / 82%);
-  color: #f4efe4;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.aa-bg3-slot-label {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 7px 2px 2px;
-  background: linear-gradient(180deg, transparent, rgb(10 9 14 / 92%) 55%);
-  color: #f3ede0;
-  font-size: 9.5px;
-  font-weight: 600;
-  line-height: 1.05;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.aa-bg3-sep {
-  grid-row: 1 / -1;
-  align-self: center;
-  width: 8px;
-  height: 75%;
-  background-image: radial-gradient(circle, rgb(201 170 113 / 60%) 1.2px, transparent 1.3px);
-  background-size: 4px 8px;
-  background-position: center;
-  opacity: 0.8;
-}
-.aa-hud-ammo-btn { height: auto !important; padding: 1px 6px !important; border-radius: 999px !important; }
-@media (prefers-reduced-motion: no-preference) {
-  .aa-bg3-slot { transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
-}
-#bg3-hotbar-container .bg3-restturn-container:has(#aa-bg3-tab) .rest-turn-button {
-  gap: 1px;
-  padding: 2px 6px;
-}
-#bg3-hotbar-container .bg3-restturn-container:has(#aa-bg3-tab) .rest-turn-button i {
-  font-size: calc(var(--bg3-hotbar-cell-size, 44px) / 3);
-}
-.aa-bg3-slot-num.is-dmg { color: #e2c892; font-size: 9.5px; }
-.aa-bg3-slot-badge.is-bonus { border: 1px solid rgb(74 222 128 / 65%); }
-.aa-bg3-slot-badge.is-bonus i { color: #6ee7b7 !important; }
-.aa-bg3-slot-badge.is-reaction { border: 1px solid rgb(192 132 252 / 65%); }
-.aa-bg3-slot-badge.is-reaction i { color: #d8b4fe !important; }
-.aa-hud-action.is-bonus { border-color: rgb(74 222 128 / 50%); }
-.aa-hud-action.is-reaction { border-color: rgb(192 132 252 / 50%); }
-.aa-hud-weapon.is-buffed { border-left: 2px solid #5ca36c; }
 
-/* HUD organizado de mejoras, marcas y mantenimiento de armas de fuego */
-.aa-hud-title-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.aa-hud-rename-btn { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 4px; border: 1px solid transparent; background: transparent; color: rgb(201 170 113 / 65%); font-size: 10px; cursor: pointer; }
-.aa-hud-rename-btn:hover { color: #e2c892; background: rgb(201 170 113 / 14%); border-color: rgb(201 170 113 / 40%); }
-.aa-hud-upg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 999px; border: 1px solid rgb(201 170 113 / 45%); background: rgb(201 170 113 / 10%); color: #c9aa71; font-size: 10.5px; cursor: pointer; }
-.aa-hud-upg-toggle.active { background: rgb(201 170 113 / 24%); border-color: rgb(201 170 113 / 75%); color: #f2e2be; }
-.aa-hud-fw-toggle { border-color: rgb(224 140 70 / 45%); color: #f4be89; background: rgb(224 140 70 / 10%); }
-.aa-hud-fw-toggle.active { background: rgb(224 140 70 / 24%); border-color: rgb(224 140 70 / 80%); }
-.aa-hud-upgrades { display: flex; flex-direction: column; gap: 4px; padding: 5px 6px; border-radius: 6px; background: rgb(0 0 0 / 26%); border-left: 2px solid rgb(201 170 113 / 65%); }
-.aa-hud-upg-row { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 4px; background: rgb(255 255 255 / 5%); border-left: 2px solid rgb(201 170 113 / 35%); }
-.aa-hud-upg-row.is-mod { border-left-color: rgb(120 175 225 / 70%); }
-.aa-hud-upg-row.is-magic { border-left-color: rgb(180 130 240 / 70%); }
-.aa-hud-upg-row.is-brand { border-left-color: rgb(224 140 70 / 80%); }
-.aa-hud-upg-row.is-brand-dormant { border-left-color: rgb(160 150 135 / 45%); opacity: 0.8; }
-.aa-hud-upg-row.is-oil { border-left-color: rgb(92 163 108 / 80%); }
-.aa-hud-upg-head { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #f0e8d8; }
-.aa-hud-upg-head i { color: #d8ba7d; font-size: 10.5px; }
-.aa-hud-upg-desc { margin: 0; font-size: 10.5px; line-height: 1.3; color: #cfc6b4; opacity: 0.92; }
-.aa-hud-slot-tag { margin-left: auto; font-style: normal; font-size: 9.5px; opacity: 0.82; padding: 0 5px; border-radius: 3px; background: rgb(255 255 255 / 10%); }
-.aa-hud-firearm { display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; border-radius: 6px; background: rgb(201 170 113 / 8%); border-left: 2px solid rgb(224 140 70 / 70%); }
-.aa-hud-firearm-row { display: flex; flex-wrap: wrap; gap: 4px; }
-.aa-hud-firearm-drawer { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px dashed rgb(224 140 70 / 30%); }
-.aa-hud-firearm-stat { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(255 255 255 / 8%); font-size: 10.5px; }
-.aa-hud-firearm-stat.good { color: #8fd18f; }
-.aa-hud-firearm-stat.warn { color: #f2c96d; background: rgb(242 201 109 / 16%); }
-.aa-hud-firearm-stat.bad { color: #f08f7f; background: rgb(224 108 83 / 18%); }
 
-/* Barra de estado profesional para armas de fuego y fiabilidad en BG3 HUD y detalles */
-.aa-bg3-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.aa-bg3-status-strip {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 4px 6px;
-  border-radius: 6px;
-  background: rgb(12 11 16 / 78%);
-  border: 1px solid rgb(201 170 113 / 28%);
-}
-.aa-bg3-fw-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.aa-bg3-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  background: rgb(255 255 255 / 6%);
-  color: #ede6d6;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-.aa-bg3-pill i { font-size: 10px; opacity: 0.9; }
-.aa-bg3-pill.is-name {
-  cursor: pointer;
-  background: rgb(201 170 113 / 14%);
-  border-color: rgb(201 170 113 / 45%);
-  color: #f4e6c8;
-  padding: 2px 8px 2px 3px;
-}
-.aa-bg3-pill.is-name:hover { background: rgb(201 170 113 / 26%); border-color: #d8ba7d; }
-.aa-bg3-pill.is-name img { width: 15px; height: 15px; border-radius: 3px; object-fit: cover; }
-.aa-bg3-pill.is-upg {
-  cursor: pointer;
-  background: rgb(120 175 225 / 12%);
-  border-color: rgb(120 175 225 / 40%);
-  color: #bfe0ff;
-}
-.aa-bg3-pill.is-upg:hover { background: rgb(120 175 225 / 24%); }
-.aa-bg3-pill.good { color: #9ce0a8; border-color: rgb(92 163 108 / 48%); background: rgb(92 163 108 / 14%); }
-.aa-bg3-pill.warn { color: #ffd479; border-color: rgb(242 201 109 / 55%); background: rgb(242 201 109 / 16%); }
-.aa-bg3-pill.bad { color: #ff9c8f; border-color: rgb(224 108 83 / 65%); background: rgb(224 108 83 / 20%); }
-.aa-bg3-pill.brand { color: #f6c78e; border-color: rgb(224 140 70 / 48%); background: rgb(224 140 70 / 13%); }
-.aa-bg3-pill.oil { color: #a7e6b8; border-color: rgb(92 163 108 / 45%); background: rgb(92 163 108 / 14%); }
 
-.aa-bg3-slot.is-warn { border-color: #e6b44c !important; box-shadow: 0 0 7px rgb(242 201 109 / 35%) !important; }
-.aa-bg3-slot-num.is-good { color: #9ce0a8; }
-.aa-bg3-slot-num.is-warn { color: #ffd479; background: rgb(42 32 10 / 90%); }
-.aa-bg3-slot-num.is-bad { color: #ff9c8f; background: rgb(52 16 14 / 92%); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .aa-fw-rule-callout {
   display: flex;
@@ -621,26 +387,8 @@ fieldset.aa-momentum-damage legend {
 .aa-fw-rule-callout.warn { background: rgb(242 201 109 / 14%); border-left-color: #e6b44c; color: #ffe099; }
 .aa-fw-rule-callout.bad { background: rgb(224 108 83 / 16%); border-left-color: #e06c53; color: #ffb3a7; }
 
-/* Pulido visual de píldoras interactivas, etiquetas de casillas BG3 y cabecera de detalles */
-.aa-bg3-pill.is-act {
-  cursor: pointer;
-  transition: filter 120ms ease, transform 120ms ease;
-}
-.aa-bg3-pill.is-act:hover {
-  filter: brightness(1.18);
-  transform: translateY(-0.5px);
-}
-.aa-bg3-slot-label {
-  font-size: 9px;
-  letter-spacing: -0.01em;
-  padding: 8px 3px 2px;
-  text-shadow: 0 1px 2px #000;
-}
-.aa-bg3-slot-num {
-  padding: 1px 4px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  text-shadow: 0 1px 1px #000;
-}
+
+
 .aa-dlg-weapon-head {
   display: flex;
   align-items: flex-start;
@@ -684,137 +432,25 @@ fieldset.aa-momentum-damage legend {
   font-style: italic;
 }
 
-/* Arsenal de armas sin equipar y etiquetas de dos manos (2M/2H) */
-.aa-bg3-mini-btn.is-active {
-  border-color: #d8ba7d;
-  background: rgb(201 170 113 / 24%);
-  color: #fff3d6;
-}
-.aa-bg3-fw-row.is-arsenal {
-  padding-top: 3px;
-  border-top: 1px dashed rgb(201 170 113 / 22%);
-}
-.aa-bg3-arsenal-lbl {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #c9aa71;
-  margin-right: 2px;
-}
-.aa-bg3-pill.is-equip {
-  background: rgb(255 255 255 / 7%);
-  border-color: rgb(201 170 113 / 36%);
-  color: #f0e8d8;
-  padding: 2px 7px 2px 3px;
-}
-.aa-bg3-pill.is-equip img {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  object-fit: cover;
-}
-.aa-bg3-hand-tag,
-.aa-hud-hand-tag {
-  font-style: normal;
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 0 4px;
-  border-radius: 3px;
-  background: rgb(201 170 113 / 20%);
-  color: #e8cf97;
-  border: 1px solid rgb(201 170 113 / 35%);
-}
-.aa-hud-arsenal {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 4px 6px 2px;
-  padding: 5px 6px;
-  border-radius: 6px;
-  background: rgb(0 0 0 / 28%);
-  border-left: 2px solid rgb(201 170 113 / 65%);
-}
-.aa-hud-arsenal-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 5px;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 4%);
-}
-.aa-hud-arsenal-row img {
-  border-radius: 4px;
-  object-fit: cover;
-  flex: none;
-}
-.aa-hud-arsenal-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #f3ead8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.aa-hud-arsenal-row .aa-hud-tool {
-  margin-left: auto;
-  flex: none;
-}
 
-/* Pulido visual profesional para Panel Clásico y BG3 HUD */
-.aa-hud {
-  border-color: rgb(180 153 102 / 55%);
-  background: linear-gradient(180deg, rgb(22 20 29 / 95%), rgb(12 11 16 / 96%));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 24px rgb(0 0 0 / 58%);
-}
-.aa-hud-head button.active {
-  border-color: #d8ba7d;
-  background: rgb(201 170 113 / 24%);
-}
-.aa-hud-head button.active i {
-  color: #fff3d6;
-}
-.aa-hud-weapon {
-  gap: 10px;
-  padding: 7px 8px;
-  border: 1px solid rgb(201 170 113 / 16%);
-  background: rgb(255 255 255 / 3.5%);
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-.aa-hud-weapon:hover {
-  border-color: rgb(201 170 113 / 34%);
-  background: rgb(255 255 255 / 5.5%);
-}
-.aa-hud-mode {
-  background: linear-gradient(180deg, rgb(201 170 113 / 18%), rgb(201 170 113 / 8%)) !important;
-  border-color: rgb(201 170 113 / 68%) !important;
-  font-weight: 600;
-}
-.aa-hud-action.aa-hud-urgent,
-.aa-hud-upg-toggle.aa-hud-urgent {
-  border-color: #e06c53 !important;
-  background: rgb(224 108 83 / 18%) !important;
-  color: #ffd3cb !important;
-  box-shadow: 0 0 8px rgb(224 108 83 / 28%);
-}
-.aa-hud-action.aa-hud-spent {
-  opacity: 0.45;
-}
-.aa-bg3-fw-row + .aa-bg3-fw-row {
-  padding-top: 3px;
-  border-top: 1px dashed rgb(201 170 113 / 18%);
-}
-.aa-bg3-mini-btn:hover {
-  border-color: #d8ba7d;
-  background: rgb(201 170 113 / 20%);
-  color: #fff3d6;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .aa-bg3-slot:hover {
-    transform: translateY(-1px);
-  }
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Vista previa de deltas en la Forja */
 .aa-preview-main { margin: 0; }
@@ -833,113 +469,19 @@ fieldset.aa-momentum-damage legend {
 .aa-delta-pill.is-good { border-color: rgb(74 222 128 / 55%); background: rgb(34 197 94 / 14%); color: #a7f3d0; }
 .aa-delta-pill.is-bad { border-color: rgb(248 113 113 / 65%); background: rgb(239 68 68 / 16%); color: #fecaca; }
 
-/* Badges de usos y modos secundarios en HUD y BG3 */
-.aa-hud-uses-pill {
-  font-style: normal;
-  font-size: 0.82em;
-  font-weight: 700;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: rgb(34 197 94 / 20%);
-  border: 1px solid rgb(74 222 128 / 50%);
-  color: #bbf7d0;
-}
-.aa-hud-uses-pill.is-spent {
-  background: rgb(239 68 68 / 22%);
-  border-color: rgb(248 113 113 / 60%);
-  color: #fecaca;
-}
-.aa-hud-cost-tag {
-  font-style: normal;
-  font-size: 0.8em;
-  opacity: 0.78;
-}
-.aa-hud-action.is-secondary {
-  border-style: dashed;
-  border-color: rgb(226 200 146 / 55%);
-}
-.aa-bg3-slot.is-secondary::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 5px;
-  border: 1px dashed rgb(226 200 146 / 45%);
-  pointer-events: none;
-}
 
-/* Pulido visual del HUD principal y tarjetas de arma */
-.aa-hud {
-  background: linear-gradient(180deg, rgb(24 21 34 / 94%), rgb(13 12 19 / 96%));
-  backdrop-filter: blur(8px);
-  border-color: rgb(201 170 113 / 50%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 6%);
-}
-.aa-hud-weapon {
-  border: 1px solid rgb(159 146 117 / 20%);
-  background: linear-gradient(90deg, rgb(255 255 255 / 5%), rgb(255 255 255 / 2%));
-  transition: border-color 140ms ease, background 140ms ease;
-}
-.aa-hud-weapon:hover {
-  border-color: rgb(201 170 113 / 42%);
-  background: linear-gradient(90deg, rgb(201 170 113 / 8%), rgb(255 255 255 / 3%));
-}
-.aa-hud-weapon.is-buffed {
-  border-left: 3px solid #6ee7b7;
-}
-.aa-hud-mode {
-  background: linear-gradient(180deg, rgb(201 170 113 / 16%), rgb(201 170 113 / 6%)) !important;
-  border-color: rgb(201 170 113 / 75%) !important;
-  font-weight: 600;
-}
-.aa-hud-retribution {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid rgb(251 191 36 / 60%);
-  background: rgb(245 158 11 / 18%);
-  color: #fde68a;
-}
-.aa-hud-intox {
-  cursor: pointer;
-  border-color: rgb(249 115 22 / 60%);
-  background: rgb(234 88 12 / 22%);
-  color: #fed7aa;
-}
-.aa-hud-addict {
-  cursor: pointer;
-  border-color: rgb(244 63 94 / 60%);
-  background: rgb(225 29 72 / 22%);
-  color: #fecdd3;
-}
-.aa-hud-inline-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  height: 18px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  border: 1px solid rgb(159 146 117 / 45%);
-  background: rgb(159 146 117 / 14%);
-  color: #e8dcc2;
-}
-.aa-hud-inline-tag.is-runestone { border-color: rgb(167 139 250 / 55%); background: rgb(139 92 246 / 16%); color: #ddd6fe; }
-.aa-hud-inline-tag.is-brand { border-color: rgb(245 158 11 / 55%); background: rgb(217 119 6 / 16%); color: #fde68a; }
 
-/* Separador de grupos de botones en el HUD */
-.aa-hud-btn-sep {
-  display: inline-block;
-  width: 1px;
-  height: 18px;
-  margin: 3px 2px;
-  background: rgb(159 146 117 / 32%);
-  align-self: center;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* Pulido visual del panel de La Forja */
 .aa-forge-head {
@@ -1108,139 +650,21 @@ fieldset.aa-momentum-damage legend {
   padding: 6px 8px;
 }
 
-/* HUD Profesional: Modo compacto, badges de ataque/crítico, selector rápido de munición, filtro arsenal y BG3 */
-.aa-hud-atk-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 6px;
-  height: 18px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  background: rgb(201 170 113 / 22%);
-  border: 1px solid rgb(201 170 113 / 65%);
-  color: #f4e6c8;
-}
-.aa-hud-crit-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 5px;
-  height: 18px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  background: rgb(239 68 68 / 18%);
-  border: 1px solid rgb(248 113 113 / 55%);
-  color: #fecaca;
-}
-.aa-hud-ammo-select {
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  border: 1px solid rgb(201 170 113 / 45%);
-  background: rgb(16 14 22 / 85%);
-  color: #e8e4d8;
-  font-size: 11px;
-  max-width: 190px;
-}
-.aa-hud.is-compact .aa-hud-props,
-.aa-hud.is-compact .aa-hud-states,
-.aa-hud.is-compact .aa-hud-firearm,
-.aa-hud.is-compact .aa-hud-upgrades {
-  display: none !important;
-}
-.aa-hud.is-compact .aa-hud-weapon {
-  padding: 3px 6px;
-  align-items: center;
-}
-.aa-hud.is-compact .aa-hud-img {
-  width: 28px;
-  height: 28px;
-}
-.aa-hud-arsenal-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 4px;
-  align-items: center;
-}
-.aa-hud-arsenal-search {
-  flex: 1 1 120px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 4px;
-  border: 1px solid rgb(159 146 117 / 42%);
-  background: rgb(0 0 0 / 28%);
-  color: #e8e4d8;
-  font-size: 11px;
-}
-.aa-bg3-status-strip {
-  max-height: 62px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.aa-bg3-slot {
-  transition: transform 110ms ease, border-color 110ms ease;
-}
-.aa-bg3-slot:hover {
-  transform: translateY(-1px);
-}
-.aa-bg3-slot-atk {
-  position: absolute;
-  top: 1px;
-  left: 3px;
-  padding: 0 3px;
-  border-radius: 3px;
-  background: rgb(201 170 113 / 88%);
-  color: #15121d;
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.25;
-}
 
-/* Pin de arma favorita */
-.aa-hud-rename-btn.is-pinned i { color: #fbbf24 !important; }
-/* Pulido de interacción, bloqueo, foco accesible y botón volver BG3 */
-.aa-hud.is-locked .aa-hud-head {
-  cursor: default;
-}
-.aa-hud-ammo-select:hover,
-.aa-hud-ammo-select:focus,
-.aa-hud-arsenal-search:focus {
-  border-color: #c9aa71;
-  outline: none;
-}
-.aa-hud-arsenal-search::placeholder {
-  color: rgb(232 228 216 / 52%);
-}
-.aa-hud-btn:focus-visible,
-.aa-hud-tool:focus-visible,
-.aa-hud-rename-btn:focus-visible,
-.aa-hud-ammo-select:focus-visible,
-.aa-hud-arsenal-search:focus-visible,
-.aa-bg3-back-btn:focus-visible {
-  outline: 1.5px solid #c9aa71;
-  outline-offset: 1px;
-}
-.aa-bg3-back-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 4px;
-  border: 1px solid rgb(201 170 113 / 50%);
-  background: rgb(201 170 113 / 14%);
-  color: #f4e6c8;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-.aa-bg3-back-btn:hover {
-  border-color: #c9aa71;
-  background: rgb(201 170 113 / 28%);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .aa-manual-toc {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));

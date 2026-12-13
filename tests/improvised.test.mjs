@@ -106,6 +106,15 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   assert.ok(!("system.activities.-=aaImprovise000000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
   assert.ok("flags.armas-ampliadas.props.-=aaFlexible" in up2);
 
+  // En Foundry v14 se borra con ForcedDeletion (como unsetPath del módulo), no con «-=».
+  class ForcedDeletion {}
+  globalThis.foundry.data = { operators: { ForcedDeletion } };
+  const up14 = improvisedUpdate(item, normalizeImprovised({ ...cfg, props: ["aaBrutal"] }));
+  assert.ok(up14["system.activities.aaDisarm00000000"] instanceof ForcedDeletion, "actividad borrada con ForcedDeletion");
+  assert.ok(up14["flags.armas-ampliadas.props.aaFlexible"] instanceof ForcedDeletion, "valor borrado con ForcedDeletion");
+  assert.ok(!Object.keys(up14).some(k => k.includes("-=")), "sin «-=» en v14");
+  delete globalThis.foundry.data;
+
   // Las 239 propiedades de arma, una a una con su valor por defecto, se reconstruyen sin error.
   const weaponProps = PROPERTIES.filter(p => p.kind === "weapon");
   assert.ok(weaponProps.length >= 239);

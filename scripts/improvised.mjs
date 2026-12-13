@@ -11,6 +11,7 @@ import { damageTypeLabel, propName } from "./badges.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { buildItem } from "./build.mjs";
+import { unsetPath } from "./engine/util.mjs";
 
 export const IMPROVISED_ID = "improvised-weapon";
 export const IMPROVISED_DICE = [4, 6, 8, 10, 12];
@@ -107,10 +108,11 @@ export function improvisedUpdate(item, cfg) {
   for (const [id, a] of Object.entries(acts)) up[`system.activities.${id}`] = a;
   const had = item?.system?.activities;
   const hadIds = had instanceof Map ? [...had.keys()] : had?.keys ? [...had.keys()] : Object.keys(had ?? {});
-  for (const id of hadIds) if (!(id in acts)) up[`system.activities.-=${id}`] = null;
+  // Lo que ya no toca se borra (ForcedDeletion en v14, «-=» antes), como en el resto del módulo.
+  for (const id of hadIds) if (!(id in acts)) unsetPath(up, `system.activities.${id}`);
   const vals = built.flags?.[MODULE_ID]?.props ?? {};
   for (const [k, v] of Object.entries(vals)) up[`flags.${MODULE_ID}.props.${k}`] = v;
-  for (const k of Object.keys(item?.flags?.[MODULE_ID]?.props ?? {})) if (!(k in vals)) up[`flags.${MODULE_ID}.props.-=${k}`] = null;
+  for (const k of Object.keys(item?.flags?.[MODULE_ID]?.props ?? {})) if (!(k in vals)) unsetPath(up, `flags.${MODULE_ID}.props.${k}`);
   return up;
 }
 

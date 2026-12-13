@@ -1134,7 +1134,9 @@ function weaponHTML(w, hands = null) {
     firearmSection = `<div class="aa-hud-firearm"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${fwDrawer}</div>`;
   }
   return `<article class="aa-hud-weapon${hasGood ? " is-buffed" : ""}" data-item="${esc(w.id)}">`
-    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}">`
+    // Ficha del arma al pasar el ratón (la misma que en la barra de BG3, con el tooltip HTML de Foundry y su estilo).
+    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip-class="aa-tt-tooltip"`
+    + ` data-tooltip-html="${esc(weaponCardHTML(w, { core: true, hint: loc("Hud.PanelCardHint"), note: hands?.reserve?.some(r => r.id === w.id) ? loc("Hud.ReserveNote") : "" }))}">`
     + `<div class="aa-hud-body"><div class="aa-hud-title"><span class="aa-hud-wname" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}">${esc(w.name)}</span>${handBadge}${quickBtns}${inlineTags}<span class="aa-hud-stats">${stats}</span></div>`
     + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propPill(p.key, p.value)).join("")}</div>` : "")
     + upgSection
@@ -1212,7 +1214,7 @@ const UPG_ICON = { upgrade: "fa-solid fa-hammer", mod: "fa-solid fa-screwdriver-
  * Ficha del arma al pasar el ratón, con las clases de la ficha de objeto de BG3 (bg3-tt-*) para que se vea igual que la
  * suya, más lo del módulo: propiedades, Mejoras y Marcas, arma de fuego y estados. BG3 pinta el data-tooltip como HTML.
  */
-function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint") } = {}) {
+function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint"), core = false } = {}) {
   const rar = w.rarity ? `aa-rar-${esc(w.rarity)}` : "";
   const sub = [w.typeLabel, w.rarity ? loc(`Rarity.${w.rarity}`) : ""].filter(Boolean).join(" · ");
   const stat = (k, v) => (v ? `<li><strong>${esc(k)}:</strong> <span class="bg3-tt-stat-value">${esc(v)}</span></li>` : "");
@@ -1228,7 +1230,7 @@ function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint
   ].filter(Boolean) : [];
   const states = (w.states ?? []).filter(s => !["llLoaded", "llRel", "loaded", "ammoCount"].includes(s.key))
     .map(s => `<li class="aa-tt-state is-${esc(s.css || "info")}">${esc(s.label)}</li>`).join("");
-  return `<section class="dnd5e2 bg3-tt-card aa-tt">`
+  return `<section class="dnd5e2 bg3-tt-card aa-tt${core ? " aa-tt-core" : ""}">`
     + `<section class="bg3-tt-header"><div class="bg3-tt-top"><img class="bg3-tt-portrait" src="${esc(w.img ?? "")}" alt="">`
     + `<div class="bg3-tt-name"><span class="bg3-tt-title ${rar}">${esc(w.name)}</span>${sub ? `<span class="bg3-tt-subtitle">${esc(sub)}</span>` : ""}</div></div></section>`
     + `<ul class="bg3-tt-stats">${stat(loc("Hud.CardAttack"), w.attackSummary?.bonusText)}${stat(loc("Hud.CardDamage"), f.dmg ?? w.damage)}`
@@ -1476,7 +1478,9 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
       const fwBadge = u.firearm?.reload ? `<span class="aa-hud-state ${u.firearm.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${u.firearm.reload.n}/${u.firearm.reload.max}</span>` : "";
       const swBtn = u.instantSwitch ? `<button type="button" class="aa-hud-tool active" data-aa-hud="instantSwitch" data-item="${esc(u.id)}" data-tooltip="${esc(loc("Hud.InstantSwitchTip"))}"><i class="fa-solid fa-shuffle" inert></i><span>${esc(loc("Hud.InstantSwitch"))}</span></button>` : "";
-      return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}${u.stow?.length
+      const card = weaponCardHTML({ ...u, props: u.allProps ?? [], upgrades: [], states: [] }, { core: true, hint: loc("Hud.PanelArsenalHint"),
+        note: u.stow?.length ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : "" });
+      return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24" data-aa-hud="inspect" data-item="${esc(u.id)}" data-tooltip-class="aa-tt-tooltip" data-tooltip-html="${esc(card)}"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}${u.stow?.length
         ? `<button type="button" class="aa-hud-tool is-swap" data-aa-hud="toggleEquip" data-item="${esc(u.id)}" data-tooltip="${esc(loc("Hud.EquipWillStow", { names: u.stow.join(", ") }))}"><i class="fa-solid fa-right-left" inert></i><span>${esc(loc("Hud.SwapBtn"))}</span></button>`
         : `<button type="button" class="aa-hud-tool" data-aa-hud="toggleEquip" data-item="${esc(u.id)}"><i class="fa-solid fa-hand" inert></i><span>${esc(loc("Hud.EquipBtn"))}</span></button>`}</div>`;
     }).join("")}</div>`
@@ -1944,6 +1948,13 @@ export function renderHud() {
       ev.preventDefault();
       if (b.dataset.aaHud === "collapse") el.dataset.userToggled = "1";
       try { await hudAction(currentActor(), b.dataset.aaHud, { ...b.dataset }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+    });
+    // Clic derecho en la imagen o el nombre de un arma equipada: sus detalles (como en la barra de BG3).
+    el.addEventListener("contextmenu", async (ev) => {
+      const t = ev.target.closest?.('.aa-hud-weapon [data-aa-hud="inspect"][data-item]');
+      if (!t) return;
+      ev.preventDefault();
+      try { await hudAction(currentActor(), "weaponDetails", { item: t.dataset.item }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
     });
     el.addEventListener("change", async (ev) => {
       const sel = ev.target.closest?.("[data-aa-hud-select]");

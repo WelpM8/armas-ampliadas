@@ -956,3 +956,38 @@
 /* Arma de reserva en la barra de BG3: imagen apagada y una marca discreta arriba, sin tapar nada. */
 .aa-bg3-deck .aa-bg3-slot.is-reserve img { filter: saturate(0.55) brightness(0.8); }
 .aa-bg3-deck .aa-bg3-slot.is-reserve { border-style: dashed; }
+
+/* ---------- Ficha del arma en el tooltip de Foundry (panel propio, sin BG3) ----------
+ * Misma ficha que en la barra de BG3 (clases bg3-tt-*), con su estilo aquí porque sin BG3 no hay CSS para ella.
+ * Foundry pone `aa-tt-tooltip` en su #tooltip (data-tooltip-class). */
+#tooltip.aa-tt-tooltip, .tooltip.aa-tt-tooltip { width: 300px; max-width: calc(100vw - 40px); padding: 10px 12px; text-align: start; white-space: normal; }
+.aa-tt.aa-tt-core { display: block; margin: 0; padding: 0; color: var(--color-text-light-highlight, #f0ece2); font-size: 12px; line-height: 1.35; text-align: start; }
+.aa-tt-core .bg3-tt-header { display: flex; flex-direction: column; gap: 6px; }
+.aa-tt-core .bg3-tt-top { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.aa-tt-core .bg3-tt-portrait { width: 56px; height: 56px; flex: 0 0 56px; object-fit: cover; margin: 0; border: 2px solid #c9a227; border-radius: 8px; background: rgb(0 0 0 / 25%); box-shadow: 0 0 4px rgb(0 0 0 / 45%); }
+.aa-tt-core .bg3-tt-name { display: flex; flex-direction: column; align-items: center; min-width: 0; width: 100%; }
+.aa-tt-core .bg3-tt-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+.aa-tt-core .bg3-tt-subtitle { font-size: 11px; opacity: 0.75; }
+.aa-tt-core .bg3-tt-stats { list-style: none; margin: 8px 0; padding: 0; }
+.aa-tt-core .bg3-tt-stats li { margin: 2px 0; }
+.aa-tt-core .bg3-tt-pills { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; padding: 0; }
+.aa-tt-core .bg3-tt-pill { padding: 1px 6px; border: 1px dotted rgb(255 255 255 / 35%); border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; }
+.aa-tt-core .bg3-tt-hint { margin-top: 8px; font-size: 10px; text-align: center; opacity: 0.7; }
+.aa-tt-core .aa-tt-note { margin: 4px 0; color: #ffb35c; }
+.aa-tt-core .aa-tt-sec { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / 15%); }
+.aa-tt-core .aa-tt-sec h4 { margin: 0 0 4px; border: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.aa-tt-core .aa-tt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.aa-tt-core .aa-tt-upg i { width: 1.1em; text-align: center; opacity: 0.8; }
+.aa-tt-core .aa-tt-upg.is-brand { color: #e8c97a; font-weight: 700; }
+.aa-tt-core .aa-tt-upg.is-dormant { opacity: 0.6; font-weight: 400; }
+.aa-tt-core .aa-tt-line { margin: 0; }
+.aa-tt-core .aa-tt-states { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; }
+.aa-tt-core .aa-tt-state { padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; font-size: 10px; font-weight: 700; }
+.aa-tt-core .aa-tt-state.is-good { color: #8fd18f; }
+.aa-tt-core .aa-tt-state.is-warn { color: #ffcc55; }
+.aa-tt-core .aa-tt-state.is-bad { color: #ff7a6b; }
+.aa-tt-core .bg3-tt-title.aa-rar-uncommon { color: #6fd07c; }
+.aa-tt-core .bg3-tt-title.aa-rar-rare { color: #6eaaf2; }
+.aa-tt-core .bg3-tt-title.aa-rar-veryRare { color: #bf8ff0; }
+.aa-tt-core .bg3-tt-title.aa-rar-legendary { color: #f5a35c; }
+.aa-tt-core .bg3-tt-title.aa-rar-artifact { color: #e9cf8a; }

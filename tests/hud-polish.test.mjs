@@ -116,4 +116,25 @@ assert.ok(n >= 7, `muchos botones (${n})`);
 assert.ok(Math.ceil(n / cols) <= 2 || n % cols === 0 || n % cols >= cols - 1, `sin un botón suelto en la última fila (${n} en ${cols} columnas)`);
 assert.equal(railCols(bg3BarHTML({ ...m, unequipped: [], oils: [] })), 2);
 
+// 7. Panel sin BG3 (1.69): la imagen del arma lleva la misma ficha (HTML de Foundry: data-tooltip-html), con su clase
+// para el estilo propio; el arsenal del panel también.
+{
+  const panel = hudHTML(m);
+  const img = panel.match(/<img class="aa-hud-img"[^>]*data-item="pistol"[^>]*>/)?.[0] ?? "";
+  assert.match(img, /data-tooltip-html="/, "ficha HTML en la imagen");
+  assert.match(img, /data-tooltip-class="aa-tt-tooltip"/);
+  const card = unesc(img.match(/data-tooltip-html="([^"]*)"/)[1]);
+  assert.match(card, /class="dnd5e2 bg3-tt-card aa-tt aa-tt-core"/);
+  assert.match(card, /Alcance:<\/strong> <span class="bg3-tt-stat-value">20\/60 pies/);
+  assert.match(card, /Hud\.PanelCardHint/, "ayuda del panel: clic abre la ficha, clic derecho los detalles");
+  assert.doesNotMatch(img, / data-tooltip="/, "sin el tooltip de texto a la vez");
+  // Arsenal del panel abierto: cada fila con su ficha.
+  const { hudAction } = await importScript("apps/hud.mjs");
+  await hudAction(actor, "toggleArsenal");
+  const ars = hudHTML(hudModel(actor));
+  await hudAction(actor, "toggleArsenal");
+  const row = ars.match(/<div class="aa-hud-arsenal-row"[^>]*>\s*<img[^>]*>/)?.[0] ?? "";
+  assert.match(row, /data-tooltip-html="[^"]*aa-tt-core/, "el arsenal del panel también enseña la ficha");
+}
+
 console.log("hud-polish: ok");

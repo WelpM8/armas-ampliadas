@@ -2158,6 +2158,8 @@
       },
       "Bg3CardHint": "Clic: atacar · Clic derecho: detalles del arma",
       "Bg3CardHintDetails": "Clic: detalles del arma",
+      "PanelCardHint": "Clic: abrir la ficha · Clic derecho: detalles del arma",
+      "PanelArsenalHint": "Clic: abrir la ficha",
       "CardAttack": "Ataque",
       "CardDamage": "Daño",
       "CardMode": "Modo",

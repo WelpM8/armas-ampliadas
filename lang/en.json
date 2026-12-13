@@ -2158,6 +2158,8 @@
       },
       "Bg3CardHint": "Click: attack · Right-click: weapon details",
       "Bg3CardHintDetails": "Click: weapon details",
+      "PanelCardHint": "Click: open sheet · Right-click: weapon details",
+      "PanelArsenalHint": "Click: open sheet",
       "CardAttack": "Attack",
       "CardDamage": "Damage",
       "CardMode": "Mode",

@@ -5249,7 +5249,21 @@
       "DialogTitle": "Improvised weapon: {name}",
       "AttackBtn": "Attack",
       "SaveBtn": "Save",
-      "CancelBtn": "Cancel"
+      "CancelBtn": "Cancel",
+      "Presets": "Shortcuts",
+      "PresetsHint": "Typical objects: they fill in the window (the GM decides if it stands).",
+      "Like": "Resembles…",
+      "LikePlaceholder": "Dagger, club, axe…",
+      "LikeTip": "If the object resembles a weapon, it's used as that weapon: copies its die (the closest), damage, whether it's thrown and its properties.",
+      "Preset": {
+        "tableLeg": "Table leg",
+        "bottle": "Broken bottle",
+        "chair": "Chair",
+        "pan": "Frying pan",
+        "rock": "Rock",
+        "tankard": "Tankard",
+        "beam": "Wooden beam"
+      }
     }
   }
 }

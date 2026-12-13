@@ -5,7 +5,7 @@
 import { esc, loc } from "../constants.mjs";
 import { PROPERTIES } from "../data/properties.mjs";
 import { damageTypeLabel, propName, propTooltip } from "../badges.mjs";
-import { IMPROVISED_DICE, IMPROVISED_SYSTEM_PROPS, PARAM_DEFAULTS, normalizeImprovised, paramOf } from "../improvised.mjs";
+import { IMPROVISED_DICE, IMPROVISED_PRESETS, IMPROVISED_SYSTEM_PROPS, PARAM_DEFAULTS, normalizeImprovised, paramOf, presetConfig, resembleConfig, resembleOptions } from "../improvised.mjs";
 
 const PHYSICAL = ["bludgeoning", "slashing", "piercing"];
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -53,6 +53,12 @@ export function improvisedDialogHTML(actor, item, cfg) {
   const check = (name, label, on) => `<label class="aa-check"><input type="checkbox" name="${name}"${on ? " checked" : ""}> ${esc(label)}</label>`;
   return `<div class="aa-imp">`
     + `<p class="aa-imp-hint">${esc(loc("Improvised.Hint"))}</p>`
+    // Atajos: objetos típicos y «se parece a…» un arma del compendio. Sólo rellenan la ventana; no atacan.
+    + `<div class="aa-imp-quick"><span class="aa-imp-lbl" data-tooltip="${esc(loc("Improvised.PresetsHint"))}">${esc(loc("Improvised.Presets"))}</span><div class="aa-imp-presets">`
+    + IMPROVISED_PRESETS.map(p => `<button type="button" class="aa-imp-preset" data-preset="${esc(p.key)}">${esc(loc(`Improvised.Preset.${p.key}`))}</button>`).join("")
+    + `</div><label class="aa-imp-like" data-tooltip="${esc(loc("Improvised.LikeTip"))}"><span>${esc(loc("Improvised.Like"))}</span>`
+    + `<input type="text" name="like" list="aa-imp-like-list" placeholder="${esc(loc("Improvised.LikePlaceholder"))}" autocomplete="off"></label>`
+    + `<datalist id="aa-imp-like-list">${resembleOptions().map(o => `<option value="${esc(o.name)}" data-id="${esc(o.id)}"></option>`).join("")}</datalist></div>`
     + `<div class="form-group"><label for="aa-imp-label">${esc(loc("Improvised.Object"))}</label><input id="aa-imp-label" type="text" name="label" value="${esc(c.label)}" placeholder="${esc(loc("Improvised.ObjectPlaceholder"))}" maxlength="60"></div>`
     + `<div class="aa-imp-dmg"><span class="aa-imp-lbl">${esc(loc("Improvised.Damage"))}</span><div class="aa-seg" role="radiogroup" aria-label="${esc(loc("Improvised.Damage"))}">${dice}</div>`
     + `<select name="type" aria-label="${esc(loc("Improvised.DamageType"))}">${types}</select></div>`
@@ -81,7 +87,7 @@ export function readImprovisedForm(data = {}) {
 function formToData(form) {
   const out = { props: [] };
   for (const el of form.elements) {
-    if (!el.name || el.name === "propSearch") continue;
+    if (!el.name || el.name === "propSearch" || el.name === "like") continue;
     if (el.type === "radio") { if (el.checked) out[el.name] = el.value; continue; }
     if (el.type === "checkbox") {
       if (el.name === "props") { if (el.checked) out.props.push(el.value); }
@@ -122,6 +128,33 @@ export function wireImprovisedDialog(root) {
       chosen.hidden = !boxes.length;
     }
   };
+  // Atajos: un objeto típico (pone también el nombre) o «se parece a…» (copia el arma; el nombre lo pone el jugador).
+  const apply = (c, { label = false } = {}) => {
+    if (!c) return;
+    const f = (sel) => root.querySelector(sel);
+    if (label && c.label && f('input[name="label"]')) f('input[name="label"]').value = c.label;
+    const die = f(`input[name="die"][value="${c.die}"]`);
+    if (die) die.checked = true;
+    const type = f('select[name="type"]');
+    if (type && [...type.options].some(o => o.value === c.type)) type.value = c.type;
+    if (f('input[name="thrown"]')) f('input[name="thrown"]').checked = Boolean(c.thrown);
+    for (const b of root.querySelectorAll('input[name="props"]')) {
+      b.checked = c.props.includes(b.value);
+      const v = b.closest(".aa-imp-prop")?.querySelector(".aa-imp-val");
+      if (v) v.value = b.checked ? String(c.values?.[b.value] ?? "") : "";
+    }
+    refresh();
+  };
+  for (const b of root.querySelectorAll(".aa-imp-preset")) {
+    b.addEventListener("click", (ev) => { ev.preventDefault(); apply(presetConfig(b.dataset.preset), { label: true }); });
+  }
+  const like = root.querySelector('input[name="like"]');
+  like?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.preventDefault(); });
+  like?.addEventListener("change", () => {
+    const v = like.value.trim().toLowerCase();
+    const opt = [...root.querySelectorAll("#aa-imp-like-list option")].find(o => o.value.toLowerCase() === v);
+    if (opt) apply(resembleConfig(opt.dataset.id));
+  });
   // «Limpiar»: desmarca todas las propiedades, vacía sus valores y el buscador, y deja el foco en el buscador para
   // elegir de nuevo. El dado, el tipo y las casillas de arriba no se tocan.
   clear?.addEventListener("click", (ev) => {

@@ -75,6 +75,52 @@ export function defaultImprovised(actor, item) {
   return normalizeImprovised({ die: 4, type: "bludgeoning", proficient: brawler });
 }
 
+/**
+ * Objetos típicos para elegir rápido (la sugerencia; el DJ manda). Ninguno pide más que lo que diría la regla: 1d4 y,
+ * si se parece a un arma, lo de esa arma (la botella rota es casi una daga; la pata de mesa, una clava).
+ */
+export const IMPROVISED_PRESETS = Object.freeze([
+  { key: "tableLeg", die: 4, type: "bludgeoning", props: ["lgt"] },
+  { key: "bottle", die: 4, type: "piercing", props: ["lgt", "fin"] },
+  { key: "chair", die: 4, type: "bludgeoning", props: [] },
+  { key: "pan", die: 4, type: "bludgeoning", props: ["lgt"] },
+  { key: "rock", die: 4, type: "bludgeoning", props: [], thrown: true },
+  { key: "tankard", die: 4, type: "bludgeoning", props: ["lgt"], thrown: true },
+  { key: "beam", die: 8, type: "bludgeoning", props: ["hvy", "two"] }
+]);
+
+/** Configuración de un objeto típico (con su nombre), o null si no existe. */
+export function presetConfig(key) {
+  const p = IMPROVISED_PRESETS.find(x => x.key === key);
+  if (!p) return null;
+  return { label: loc(`Improvised.Preset.${p.key}`), die: p.die, type: p.type, thrown: Boolean(p.thrown), props: [...p.props], values: {} };
+}
+
+const RESEMBLE_OK = (e) => e?.kind === "weapon" && e.id !== IMPROVISED_ID && /M$/.test(e.category ?? "")
+  && Number(e.damage?.number) > 0 && Number(e.damage?.die) > 1 && (e.damage?.types?.length ?? 0) > 0;
+/** Dado de la improvisada más parecido al del arma: 1d8 igual; 2d4 → 1d8, 2d6 → 1d12 (hasta 1d12). */
+const closestDie = (n, d) => { const max = Math.min(12, n * d); return [...IMPROVISED_DICE].reverse().find(x => x <= max) ?? 4; };
+
+/** Armas cuerpo a cuerpo del compendio a las que puede parecerse el objeto, por nombre. */
+export function resembleOptions() {
+  const es = (game.i18n?.lang ?? "es").startsWith("es");
+  return CATALOG.filter(RESEMBLE_OK).map(e => ({ id: e.id, name: es ? e.es : e.en }))
+    .sort((a, b) => a.name.localeCompare(b.name, game.i18n?.lang ?? "es"));
+}
+
+/**
+ * «Se parece a…» (Manual del DJ: un objeto que se parece a un arma se usa como ella): su dado (el más cercano), su tipo
+ * de daño, si se arroja y sus propiedades con sus valores, sólo las que valen para la improvisada.
+ */
+export function resembleConfig(id) {
+  const e = CATALOG.find(x => x.id === id);
+  if (!RESEMBLE_OK(e)) return null;
+  const props = [...(e.props ?? [])].filter(k => KNOWN.has(k));
+  const values = {};
+  for (const k of props) if (e.values?.[k] !== undefined) values[k] = e.values[k];
+  return { die: closestDie(Number(e.damage.number), Number(e.damage.die)), type: e.damage.types[0], thrown: [...(e.props ?? [])].includes("thr"), props, values };
+}
+
 /** La configuración como entrada de catálogo, sobre la del arma improvisada. */
 export function improvisedEntry(cfg) {
   const c = normalizeImprovised(cfg);

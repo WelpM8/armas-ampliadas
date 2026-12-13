@@ -132,6 +132,12 @@
 .aa-seg-opt input:checked + span { background: rgb(217 180 95 / 25%); color: #f0cf85; font-weight: 700; }
 .aa-seg-opt input:focus-visible + span { outline: 2px solid #d9b45f; outline-offset: -2px; }
 .aa-imp-dmg select { flex: 1 1 140px; width: auto; }
+.aa-imp-quick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 10px; padding: 8px; border: 1px solid rgb(127 127 127 / 25%); border-radius: 6px; background: rgb(0 0 0 / 12%); }
+.aa-imp-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.aa-imp-dialog .aa-imp-preset { flex: 0 0 auto; width: auto; height: 24px; min-height: 0; margin: 0; padding: 0 8px; font-size: 0.82em; line-height: 22px; border-radius: 12px; }
+.aa-imp-like { display: contents; }
+.aa-imp-like > span { font-weight: 700; font-size: 0.9em; white-space: nowrap; }
+.aa-imp-like input { width: 100%; }
 .aa-imp-flags { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .aa-imp-props > header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .aa-imp-props > header h4 { flex: 1; }

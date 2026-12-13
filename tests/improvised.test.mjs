@@ -326,4 +326,50 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   assert.equal(w?.actions.find(a => a.activity === "aaImprovise00000")?.icon, "fa-solid fa-chair");
 }
 
+// 10. Atajos (1.69): objetos típicos y «se parece a…» un arma del compendio (regla del Manual del DJ).
+{
+  const { IMPROVISED_PRESETS, presetConfig, resembleOptions, resembleConfig } = await imp("improvised.mjs");
+  const { improvisedDialogHTML } = await imp("apps/improvised-dialog.mjs");
+  assert.ok(IMPROVISED_PRESETS.length >= 5, "varios objetos típicos");
+  const leg = presetConfig("tableLeg");
+  assert.equal(leg.label, ES["AA.Improvised.Preset.tableLeg"], "nombre en español");
+  assert.deepEqual({ die: leg.die, type: leg.type }, { die: 4, type: "bludgeoning" });
+  const rock = presetConfig("rock");
+  assert.equal(rock.thrown, true, "la piedra se arroja");
+  const beam = presetConfig("beam");
+  assert.ok(beam.props.includes("two") && beam.props.includes("hvy") && beam.die >= 8, "la viga: pesada, a dos manos, más dado");
+  for (const p of IMPROVISED_PRESETS) {
+    const c = presetConfig(p.key);
+    assert.deepEqual(normalizeImprovised(c).props, c.props, `${p.key}: propiedades válidas`);
+    assert.ok(ES[`AA.Improvised.Preset.${p.key}`], `${p.key}: traducido`);
+  }
+  assert.equal(presetConfig("nada"), null);
+
+  const opts = resembleOptions();
+  assert.ok(opts.length > 100, "las armas cuerpo a cuerpo del compendio");
+  assert.ok(opts.some(o => o.id === "dagger" && o.name === "Daga"));
+  assert.ok(!opts.some(o => o.id === "improvised-weapon"), "no se parece a sí misma");
+  assert.ok(!opts.some(o => o.id === "longbow"), "sólo cuerpo a cuerpo");
+  assert.deepEqual(opts.map(o => o.name), [...opts.map(o => o.name)].sort((a, b) => a.localeCompare(b, "es")), "por nombre");
+  const dag = resembleConfig("dagger");
+  assert.deepEqual({ die: dag.die, type: dag.type, thrown: dag.thrown }, { die: 4, type: "piercing", thrown: true });
+  assert.ok(dag.props.includes("fin") && dag.props.includes("lgt") && dag.props.includes("aaExecute"), "copia sus propiedades");
+  assert.ok(!dag.props.includes("thr"), "arrojadiza va en su casilla, no como propiedad");
+  const ls = resembleConfig("longsword");
+  assert.equal(ls.die, 8);
+  assert.equal(ls.values.ver, "1d10");
+  assert.equal(ls.values.aaFlexible, "1d4", "y sus valores");
+  assert.equal(resembleConfig("greatsword").die, 12, "2d6 se acerca con 1d12 (el máximo)");
+  assert.equal(resembleConfig("greatclub").die, 8, "2d4 con 1d8");
+  assert.equal(resembleConfig("longbow"), null);
+  assert.deepEqual(normalizeImprovised(ls).props, ls.props, "todo válido para la improvisada");
+
+  const html = improvisedDialogHTML(null, null, normalizeImprovised({}));
+  const chips = [...html.matchAll(/<button type="button" class="aa-imp-preset" data-preset="([^"]+)"/g)].map(x => x[1]);
+  assert.deepEqual(chips, IMPROVISED_PRESETS.map(p => p.key), "un botón por objeto típico");
+  assert.match(html, /<input[^>]*name="like"[^>]*list="aa-imp-like-list"/, "campo «Se parece a…» con lista");
+  assert.match(html, /<datalist id="aa-imp-like-list"><option value="[^"]+" data-id="[^"]+">/);
+  assert.ok(html.indexOf("aa-imp-preset") < html.indexOf('name="label"'), "los atajos, arriba");
+}
+
 console.log("improvised: all assertions passed");

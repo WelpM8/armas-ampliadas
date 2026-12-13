@@ -5249,7 +5249,21 @@
       "DialogTitle": "Arma improvisada: {name}",
       "AttackBtn": "Atacar",
       "SaveBtn": "Guardar",
-      "CancelBtn": "Cancelar"
+      "CancelBtn": "Cancelar",
+      "Presets": "Atajos",
+      "PresetsHint": "Objetos típicos: rellenan la ventana (el DJ decide si vale).",
+      "Like": "Se parece a…",
+      "LikePlaceholder": "Daga, clava, hacha…",
+      "LikeTip": "Si el objeto se parece a un arma, se usa como ella: copia su dado (el más cercano), su daño, si se arroja y sus propiedades.",
+      "Preset": {
+        "tableLeg": "Pata de mesa",
+        "bottle": "Botella rota",
+        "chair": "Silla",
+        "pan": "Sartén",
+        "rock": "Piedra",
+        "tankard": "Jarra",
+        "beam": "Viga"
+      }
     }
   }
 }

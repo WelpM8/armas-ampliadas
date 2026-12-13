@@ -20,6 +20,9 @@ const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
 const grippedOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaGripped")) ?? [];
 const basketHiltOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaBasketHilt")) ?? [];
+/** Empuñadura vertical: ventaja para resistir que le desarmen. Correa táctica: no se le puede obligar a soltar el arma. */
+const verticalGripOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaVerticalGrip")) ?? [];
+const slingOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaModSling")) ?? [];
 
 /* ---------------- motivos y avisos ---------------- */
 
@@ -41,18 +44,23 @@ export async function contestCard(type, attacker, target, total, item = null) {
   const mode = type === "corral" ? null : ds > 0 ? "adv" : ds < 0 ? "dis" : null;
   const gripped = type === "disarm" ? grippedOf(target) : [];
   const basket = type === "disarm" ? basketHiltOf(target) : [];
-  const effMode = basket.length && !mode ? "adv" : mode;
+  const vgrip = type === "disarm" ? verticalGripOf(target) : [];
+  const sling = type === "disarm" ? slingOf(target).map(i => i.name) : [];
+  // La ventaja para resistir (cazoleta, empuñadura vertical) anula la desventaja por tamaño y no se suma a otra ventaja.
+  const effMode = (basket.length || vgrip.length) ? (mode === "dis" ? null : "adv") : mode;
   const body = `<p>${esc(loc(`Contest.${type}`, { attacker: attacker.name, target: target.name, total }))}</p>`
     + (effMode ? `<p class="aa-muted">${esc(loc(effMode === "adv" ? "Contest.Bigger" : "Contest.Smaller"))}</p>` : "")
     + (type === "disarm" ? `<p class="aa-muted">${esc(loc("Contest.TwoHands"))}</p>` : "")
     + (gripped.length ? `<p class="aa-muted">${esc(loc("Contest.Gripped", { target: target.name, names: gripped.map(i => i.name).join(", ") }))}</p>` : "")
-    + (basket.length ? `<p class="aa-muted">${esc(loc("Contest.BasketHilt", { target: target.name, names: basket.map(i => i.name).join(", ") }))}</p>` : "");
+    + (basket.length ? `<p class="aa-muted">${esc(loc("Contest.BasketHilt", { target: target.name, names: basket.map(i => i.name).join(", ") }))}</p>` : "")
+    + (vgrip.length ? `<p class="aa-muted">${esc(loc("Contest.VerticalGrip", { target: target.name, names: vgrip.map(i => i.name).join(", ") }))}</p>` : "")
+    + (sling.length ? `<p class="aa-muted">${esc(loc("Contest.Sling", { target: target.name, names: sling.join(", ") }))}</p>` : "");
   const buttons = [{ action: "aa-contest", icon: "fa-solid fa-dumbbell", label: loc("Contest.Ath"), data: { skill: "ath" } },
     { action: "aa-contest", icon: "fa-solid fa-person-falling", label: loc("Contest.Acr"), data: { skill: "acr" } }];
   const img = item?.img ?? null;
   return ChatMessage.create({ content: chatCard({ ...contestFace({ type, img }, attacker, target), body, buttons }),
     speaker: ChatMessage.getSpeaker?.({ actor: attacker }) ?? { alias: attacker.name },
-    flags: { [MODULE_ID]: { kind: "contest", type, total, attacker: attacker.uuid, target: target.uuid, mode: effMode, img } } });
+    flags: { [MODULE_ID]: { kind: "contest", type, total, attacker: attacker.uuid, target: target.uuid, mode: effMode, img, sling } } });
 }
 
 /** El objetivo tira su prueba (Atletismo o Acrobacias) y se resuelve la tarjeta. */
@@ -70,10 +78,12 @@ async function contestResultImpl({ messageId, total, skill }) {
   if (!f || f.result) return null;
   const attacker = actorFromUuid(f.attacker), target = actorFromUuid(f.target);
   const win = f.total > total;
-  const text = loc(win ? `Contest.Win.${f.type}` : "Contest.Lose", { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total, skill: loc(`Contest.${skill === "ath" ? "Ath" : "Acr"}`) });
-  const body = `<p>${esc(loc(`Contest.${f.type}`, { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total: f.total }))}</p><p class="aa-result ${win ? "aa-good" : "aa-bad"}"><strong>${esc(text)}</strong></p>`;
-  await msg.update({ content: chatCard({ ...contestFace(f, attacker, target), body }), [`flags.${MODULE_ID}.result`]: { total, win } });
-  return win;
+  // Con correa táctica, ganar la tirada no le quita el arma (la correa la sujeta).
+  const held = win && f.type === "disarm" && (f.sling?.length ?? 0) > 0;
+  const text = held ? loc("Contest.SlingHeld", { target: target?.name ?? "—", names: f.sling.join(", ") }) : loc(win ? `Contest.Win.${f.type}` : "Contest.Lose", { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total, skill: loc(`Contest.${skill === "ath" ? "Ath" : "Acr"}`) });
+  const body = `<p>${esc(loc(`Contest.${f.type}`, { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total: f.total }))}</p><p class="aa-result ${win && !held ? "aa-good" : "aa-bad"}"><strong>${esc(text)}</strong></p>`;
+  await msg.update({ content: chatCard({ ...contestFace(f, attacker, target), body }), [`flags.${MODULE_ID}.result`]: { total, win: win && !held, held } });
+  return win && !held;
 }
 
 /* ---------------- Luminosa ---------------- */

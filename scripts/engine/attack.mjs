@@ -31,6 +31,16 @@ const SMALL = ["tiny", "sm"];
 const isMelee = (i) => i?.type === "weapon" && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
 const usedThisTurn = new Map(); // uuid del arma → turno en que atacó
 export const lastAttackMode = new Map(); // uuid del arma → último attackMode elegido
+const knockbackTurn = new Map(); // uuid del arma → turno en que ya se avisó el retroceso
+/** Impactos de armas con Dispersión (L&L) a la espera de su tirada de daño: uuid del arma → { target, ts }. */
+export const scatterHits = new Map();
+/** El d20 natural de una tirada de ataque. */
+const natD20 = (roll) => Number(roll?.d20?.total ?? roll?.dice?.[0]?.total ?? roll?.terms?.[0]?.total) || null;
+/** Una línea en el chat con su icono (avisos del motor). */
+const postLine = (icon, text, actor, item) => ChatMessage.create?.({
+  speaker: { alias: actor?.name ?? item?.name ?? "" },
+  content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="${icon}"></i> ${text}</div>`
+});
 
 const subjectOf = (process) => process?.subject ?? process?.config?.subject ?? null;
 const itemOf = (process) => subjectOf(process)?.item ?? null;
@@ -578,7 +588,17 @@ export async function onAttackRolled(rolls, data = {}) {
       content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-triangle-exclamation"></i> ${loc(key, { name: item.name })}</div>`
     });
   }
-  const tActor = targetsOf(data)[0]?.actor;
+  // Retroceso (N): tras atacar, el arma te empuja N × 5 pies hacia atrás (una vez por turno: es por la acción de Ataque).
+  if (roll && hasProp(item, "aaKnockback")) {
+    const key = turnKey() ?? `t${Date.now()}`;
+    if (knockbackTurn.get(item.uuid) !== key) {
+      knockbackTurn.set(item.uuid, key);
+      const ft = 5 * Math.max(1, Number(propValue(item, "aaKnockback")) || 1);
+      postLine("fa-solid fa-person-walking-arrow-loop-left", loc("Engine.Knockback", { prop: loc("Prop.aaKnockback"), weapon: item.name, name: actor?.name ?? "—", ft }), actor, item);
+    }
+  }
+  const tgtRef = targetsOf(data)[0] ?? null;
+  const tActor = tgtRef?.actor;
   if (!roll || !tActor) return;
   // Desarmar y Arrastrar: tarjeta con la tirada enfrentada.
   if (subject?.id === "aaDisarm00000000" || subject?.id === "aaDrag0000000000")
@@ -586,6 +606,20 @@ export async function onAttackRolled(rolls, data = {}) {
   const ac = Number(tActor?.system?.attributes?.ac?.value);
   if (!Number.isFinite(ac)) return;
   const hit = !roll.isFumble && (roll.isCritical || roll.total >= ac);
+  // Culatazo: fallar por 5 o más, o tener Fuerza inferior a 15, te empuja 5 pies; con un 1 en el d20, además derribado.
+  if (hasProp(item, "aaPunting") && ((!hit && ac - roll.total >= 5) || (Number(actor?.system?.abilities?.str?.value) || 0) < 15)) {
+    const nat1 = roll.isFumble || natD20(roll) === 1;
+    postLine("fa-solid fa-person-falling-burst", loc("Engine.Punting", { prop: loc("Prop.aaPunting"), weapon: item.name, name: actor?.name ?? "—" })
+      + (nat1 ? ` ${loc("Engine.PuntingProne", { name: actor?.name ?? "—" })}` : ""), actor, item);
+    if (nat1 && actor?.isOwner) await actor.toggleStatusEffect?.("prone", { active: true });
+  }
+  // Dispersión (L&L): al impactar dentro del alcance normal, el daño que se tire salpica (ver onDamageRolled).
+  if (hasProp(item, "aaLLScatter")) {
+    const d = distance(tokenOf(actor), tgtRef?.object ?? tgtRef);
+    const normal = Number(item.system?.range?.value) || 0;
+    if (hit && (!Number.isFinite(d) || !normal || d <= normal)) scatterHits.set(item.uuid, { target: tActor.name, ts: Date.now() });
+    else scatterHits.delete(item.uuid);
+  }
   const isMeleeAtk = subject?.type === "attack" && subject?.attack?.type?.value !== "ranged" && item.system?.type?.value !== "simpleR" && item.system?.type?.value !== "martialR";
   if (!hit && isMeleeAtk && (ac - roll.total) >= 5) {
     const jArmor = (tActor.items?.contents ?? [...(tActor.items ?? [])]).find(i => i.system?.equipped && hasProp(i, "aaJarring"));

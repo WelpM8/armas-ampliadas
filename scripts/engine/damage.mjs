@@ -12,7 +12,7 @@ import { hasProp, isMonk, propValue } from "../registry.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
 import { armorOf, creatureTypesOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
-import { lastAttackMode } from "./attack.mjs";
+import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
@@ -1177,6 +1177,18 @@ export function onDamageRolled(rolls, data = {}) {
   }
   const atkActor = item.actor ?? item.parent;
   const totalDmg = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);
+  // Dispersión (L&L): si el ataque impactó dentro del alcance normal, la mitad del daño a otra criatura a 5 pies.
+  const sc = scatterHits.get(item.uuid);
+  if (sc && Date.now() - sc.ts < 120000) {
+    scatterHits.delete(item.uuid);
+    const half = Math.floor(totalDmg / 2);
+    if (half > 0) ChatMessage.create?.({
+      speaker: { alias: atkActor?.name ?? item.name },
+      content: chatCard({ icon: "fa-solid fa-burst", title: loc("Prop.aaLLScatter"), subtitle: item.name,
+        body: `<p>${esc(loc("Engine.Scatter", { dmg: half, total: totalDmg, target: sc.target }))}</p>`
+          + (hasProp(item, "aaModHammerheadChoke") ? `<p>${esc(loc("Engine.ScatterChoke", { dmg: half }))}</p>` : "") })
+    });
+  }
   const isCrit = !!(data?.isCritical ?? data?.options?.isCritical ?? rolls?.some?.(r => r?.isCritical || r?.options?.isCritical));
   const tType = String(tActor?.system?.details?.type?.value ?? "").toLowerCase();
 

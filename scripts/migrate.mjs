@@ -118,6 +118,27 @@ export async function migrateIcons() {
   return n;
 }
 
+/**
+ * 1.69: Repetición (L&L) ya da su ataque adicional con la acción adicional. Las armas que ya estaban en fichas o en el
+ * mundo lo reciben aquí (las del compendio, al sincronizarlo). Devuelve cuántas se tocaron.
+ */
+export async function migrateRepeating() {
+  let n = 0, act = null;
+  const fix = async (item) => {
+    if (item?.type !== "weapon") return;
+    const props = item.system?.properties;
+    if (!(props?.has?.("aaLLRepeating") ?? [...(props ?? [])].includes("aaLLRepeating"))) return;
+    const acts = item.system?.activities;
+    if (acts?.has?.("aaRepeater000000") ?? acts?.aaRepeater000000) return;
+    act ??= buildItem(CATALOG.find(e => e.id === "ll-repeating-carbine")).system.activities.aaRepeater000000;
+    await item.update({ "system.activities.aaRepeater000000": foundry.utils.deepClone(act) });
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 export const UPDATE_NOTES = {
   "1.68.1": [
     "<strong>Arma improvisada, botón «Limpiar»:</strong> en la ventana, junto al contador de propiedades, un botón quita de golpe todas las elegidas, sus valores y la búsqueda, y deja el cursor en el buscador para escoger otras rápido. El dado, el tipo de daño y las casillas de arriba no se tocan."
@@ -730,7 +751,7 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
   const previous = getSetting("migrated");
-  const n = await migrateIcons();
+  const n = await migrateIcons() + await migrateRepeating().catch(err => { console.warn(`${MODULE_ID} | repetición`, err); return 0; });
   await notifyUpdate(VERSION, previous);
   await setSetting("migrated", VERSION);
   return n;

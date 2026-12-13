@@ -1453,6 +1453,11 @@
       "NyborTrollDone": "{name} gains +5 temporary HP (now {temp} temp HP).",
       "QuickReleaseDone": "{actor} doffs {item} as an action (Quick-Release).",
       "CovertMiss": "{name} misses with a covert weapon, but does not reveal their position if hidden.",
+      "Knockback": "{prop} ({weapon}): {name} is pushed back {ft} ft.",
+      "Punting": "{prop} ({weapon}): the recoil pushes {name} 5 ft back.",
+      "PuntingProne": "Knocked down by the recoil: {name} falls prone (rolled a 1).",
+      "Scatter": "{dmg} damage (half of {total}) to another visible creature within 5 ft of {target} without cover. If {target} is two or more sizes larger than you, to {target} again.",
+      "ScatterChoke": "Hammerhead choke: another {dmg} to one more creature within 5 ft.",
       "Balanced": "Balanced: uses Dexterity (STR/DEX difference ≤ 4).",
       "ClimbingHarness": "Climbing Harness: advantage on Athletics checks to climb using a rope.",
       "Pocketed": "Pocketed: advantage on Sleight of Hand checks to conceal objects.",
@@ -1676,7 +1681,10 @@
       "Lose": "{target} resists ({total} with {skill}): nothing happens.",
       "corral": "{attacker} tries to corral {target}: Athletics {total} against its Athletics or Acrobatics.",
       "Gripped": "{target} wields Gripped weapons that can't be taken: {names}.",
-      "BasketHilt": "{target} wields a basket-hilt weapon ({names}) and has advantage against disarm."
+      "BasketHilt": "{target} wields a basket-hilt weapon ({names}) and has advantage against disarm.",
+      "VerticalGrip": "{target} wields a weapon with a vertical grip ({names}) and has advantage to avoid being disarmed.",
+      "Sling": "{target}'s weapon is strapped with a sling mod ({names}): even on a loss, they can't be forced to drop it.",
+      "SlingHeld": "{target} loses the roll, but the sling mod holds the weapon ({names}): it isn't dropped."
     },
     "Rain": {
       "Title": "Heavy rain and blackpowder",

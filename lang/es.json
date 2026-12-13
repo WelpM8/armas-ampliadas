@@ -1453,6 +1453,11 @@
       "NyborTrollDone": "{name} obtiene +5 PG temporales (total: {temp} PG temp.).",
       "QuickReleaseDone": "{actor} se quita {item} con una acción (Liberación rápida).",
       "CovertMiss": "{name} falla el ataque con un arma sigilosa, pero no delata su posición si estaba oculto.",
+      "Knockback": "{prop} ({weapon}): {name} retrocede {ft} pies.",
+      "Punting": "{prop} ({weapon}): el retroceso empuja a {name} 5 pies hacia atrás.",
+      "PuntingProne": "Derribado por el culatazo: {name} cae (1 en el d20).",
+      "Scatter": "{dmg} de daño (la mitad de {total}) a otra criatura visible a 5 pies de {target} y sin cobertura. Si {target} es dos tamaños o más mayor que tú, a {target} otra vez.",
+      "ScatterChoke": "Estrangulador martillo: otros {dmg} a una criatura más a 5 pies.",
       "Balanced": "Equilibrada: usa Destreza (diferencia FUE/DES ≤ 4).",
       "ClimbingHarness": "Arnés de escalada: ventaja en Atletismo para trepar usando una cuerda.",
       "Pocketed": "Con bolsillos: ventaja en Juego de manos para ocultar objetos.",
@@ -1676,7 +1681,10 @@
       "Lose": "{target} resiste ({total} con {skill}): no pasa nada.",
       "corral": "{attacker} intenta acorralar a {target}: Atletismo {total} contra su Atletismo o Acrobacias.",
       "Gripped": "{target} lleva armas Sujeta que no le pueden quitar: {names}.",
-      "BasketHilt": "{target} empuña un arma con empuñadura de cesta ({names}) y tiene ventaja para evitar el desarme."
+      "BasketHilt": "{target} empuña un arma con empuñadura de cesta ({names}) y tiene ventaja para evitar el desarme.",
+      "VerticalGrip": "{target} empuña un arma con empuñadura vertical ({names}) y tiene ventaja para evitar el desarme.",
+      "Sling": "{target} lleva su arma sujeta con correa táctica ({names}): aunque pierda, no se le puede obligar a soltarla.",
+      "SlingHeld": "{target} pierde la tirada, pero la correa táctica sujeta su arma ({names}): no la suelta."
     },
     "Rain": {
       "Title": "Lluvia fuerte y pólvora",

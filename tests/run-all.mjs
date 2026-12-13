@@ -22,7 +22,8 @@ const SUITES = [
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",
-  "hud-polish.test.mjs"
+  "hud-polish.test.mjs",
+  "props-auto.test.mjs"
 ];
 
 for (const file of SUITES) {

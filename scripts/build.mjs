@@ -175,7 +175,8 @@ function buildWeapon(entry) {
     acts.aaFlexible000000 = attackActivity("aaFlexible000000", { name: loc("Build.Act.flexible"), activation: "bonus", melee, includeBase: false,
       parts: [damagePart({ ...d, types: BPS })] });
   }
-  if (props.has("aaRepeater")) acts.aaRepeater000000 = attackActivity("aaRepeater000000", { name: loc("Build.Act.repeater"), activation: "bonus", melee });
+  // Repetidora y Repetición (L&L): un ataque más con la acción adicional.
+  if (props.has("aaRepeater") || props.has("aaLLRepeating")) acts.aaRepeater000000 = attackActivity("aaRepeater000000", { name: loc("Build.Act.repeater"), activation: "bonus", melee });
   if (props.has("aaDisarm")) acts.aaDisarm00000000 = attackActivity("aaDisarm00000000", { name: loc("Build.Act.disarm"), melee: true, includeBase: false });
   if (props.has("aaDrag")) acts.aaDrag0000000000 = attackActivity("aaDrag0000000000", { name: loc("Build.Act.drag"), melee, includeBase: false });
   if (props.has("aaDeflect")) acts.aaDeflect0000000 = deflectActivity();

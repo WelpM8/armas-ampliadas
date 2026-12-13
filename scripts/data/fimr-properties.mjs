@@ -4,7 +4,7 @@
 
 export const FIMR_PROPERTIES = Object.freeze([
   // Cualidades de arma (Cap. 9)
-  { key: "aaAmbush", en: "Ambush", kind: "weapon", book: "fimr", how: "note" },
+  { key: "aaAmbush", en: "Ambush", kind: "weapon", book: "fimr", how: "auto" },
   { key: "aaBasketHilt", en: "Basket Hilt", kind: "weapon", book: "fimr", how: "activity" },
   { key: "aaMeleeUse", en: "Melee Use", kind: "weapon", book: "fimr", param: "text", how: "activity" },
   { key: "aaPenetrating", en: "Penetrating", kind: "weapon", book: "fimr", how: "auto" },

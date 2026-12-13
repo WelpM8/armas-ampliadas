@@ -2161,7 +2161,14 @@
       "CardUpgBrands": "Mejoras y Marcas",
       "CardFirearm": "Arma de fuego",
       "CardLoad": "Carga",
-      "CardRel": "Fiabilidad"
+      "CardRel": "Fiabilidad",
+      "CardRange": "Alcance",
+      "CardCrit": "Crítico",
+      "CardProps": "Propiedades",
+      "CardCost": "Coste",
+      "CardUses": "Usos",
+      "CardSpent": "Sin usos hasta el próximo descanso",
+      "CardUseHint": "Clic: usar"
     },
     "Folder": {
       "armas": {

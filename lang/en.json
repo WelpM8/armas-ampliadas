@@ -2161,7 +2161,14 @@
       "CardUpgBrands": "Upgrades and Brands",
       "CardFirearm": "Firearm",
       "CardLoad": "Loaded",
-      "CardRel": "Reliability"
+      "CardRel": "Reliability",
+      "CardRange": "Range",
+      "CardCrit": "Critical",
+      "CardProps": "Properties",
+      "CardCost": "Cost",
+      "CardUses": "Uses",
+      "CardSpent": "No uses left until the next rest",
+      "CardUseHint": "Click: use"
     },
     "Folder": {
       "armas": {

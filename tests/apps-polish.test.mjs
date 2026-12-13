@@ -217,4 +217,34 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.ok(aria.includes(w.name));
 }
 
+// 9. Ficha de acción (Parada, Recargar, Mantener…): icono del color de su coste, coste, usos, descripción y «Clic: usar».
+{
+  const { hudModel, bg3BarHTML } = await imp("apps/hud.mjs");
+  const unesc = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  const m = hudModel(actor);
+  m.weapons[0].actions = [{ activity: "aaParry000000000", label: "Parada", icon: "fa-solid fa-shield", cost: "Reacción", costType: "reaction", usesText: "1/2", remU: 1, maxU: 2, spent: false, tip: "Suma +2 a la CA contra un ataque." }];
+  const btn = bg3BarHTML(m).match(/<button[^>]*data-aa-hud="use"[^>]*>/)?.[0] ?? "";
+  const tip = unesc(btn.match(/data-tooltip="([^"]*)"/)?.[1] ?? "");
+  assert.match(tip, /<section class="[^"]*bg3-tt-card[^"]*aa-tt-act/, "ficha de acción con las clases de BG3");
+  assert.match(tip, /class="aa-tt-icon cost-reaction"/, "icono del color de la reacción");
+  assert.ok(tip.includes("Parada") && tip.includes("Reacción") && tip.includes("1/2"), "nombre, coste y usos");
+  assert.ok(tip.includes("Suma +2 a la CA"), "descripción");
+  assert.match(tip, /class="bg3-tt-hint"/);
+  assert.doesNotMatch(btn.match(/aria-label="([^"]*)"/)?.[1] ?? "", /&lt;/, "nombre accesible en texto");
+}
+
+// 10. Recargar y Mantener cuentan carga y fiabilidad, no «usos».
+{
+  const { hudModel, bg3BarHTML } = await imp("apps/hud.mjs");
+  const unesc = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  const m = hudModel(actor);
+  const w = m.weapons[0];
+  w.firearm = { reload: { n: 1, max: 6, css: "good" }, rel: { n: 2, max: 6, css: "warn" }, relRule: { text: "Fiabilidad baja", css: "warn" }, oils: [] };
+  w.actions = [{ activity: "aaMaintain000000", label: "Mantener arma", icon: "fa-solid fa-oil-can", cost: "Acción", costType: "action", usesText: "", spent: false, tip: "" },
+    { activity: "aaReload00000000", label: "Recargar", icon: "fa-solid fa-rotate", cost: "Acción", costType: "action", usesText: "", spent: false, tip: "" }];
+  const tips = [...bg3BarHTML(m).matchAll(/<button[^>]*data-aa-hud="use"[^>]*data-tooltip="([^"]*)"/g)].map(x => unesc(x[1]));
+  assert.ok(tips[0].includes(`${ES["AA.Hud.CardRel"]}:`) && tips[0].includes("2/6") && !tips[0].includes(`${ES["AA.Hud.CardUses"]}:`), "Mantener: Fiabilidad 2/6");
+  assert.ok(tips[1].includes(`${ES["AA.Hud.CardLoad"]}:`) && tips[1].includes("1/6"), "Recargar: Carga 1/6");
+}
+
 console.log("apps-polish: all assertions passed");

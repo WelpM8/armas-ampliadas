@@ -22,7 +22,7 @@ globalThis.game = {
 
 const { applyUpgrade, removeUpgrade, appliedUpgrades } = await importScript("upgrades.mjs");
 const { applyMaterial, removeMaterial } = await importScript("materials.mjs");
-const { hudModel, hudHTML, bg3BarHTML, toggleEquipItem, handsOf, handCost, setActorHands, stowPlan, hudAction, warnHandsOverflow } = await importScript("apps/hud.mjs");
+const { hudModel, hudHTML, bg3BarHTML, toggleEquipItem, handsOf, handCost, setActorHands, stowPlan, hudAction, warnHandsOverflow, weaponDetailsHTML } = await importScript("apps/hud.mjs");
 
 function makeItem(init) {
   const doc = structuredClone(init);
@@ -309,6 +309,22 @@ assert.equal(handsOf(marilith).manual, true);
   const a = mkActor("pj", [sword, dagger, ls, shield]);
   assert.deepEqual(stowPlan(a, ls).stow.map(i => i.id), ["dagger"], "espada + daga, equipar espada larga: se guarda la daga");
   assert.deepEqual(stowPlan(a, shield).stow.map(i => i.id), ["dagger"], "espada + daga, equipar escudo: espada y escudo");
+}
+
+// 15. Diálogo de detalles (clic derecho): cabecera con rareza y datos, propiedades con su nombre escrito, secciones.
+{
+  const ls = W("longsword", ["ver", "fin"]);
+  ls.system.rarity = "rare";
+  ls.system.damage.versatile = { number: 1, denomination: 10 };
+  ls.system.equipped = true;
+  const a = mkActor("pj", [ls]);
+  const html = weaponDetailsHTML(a, ls);
+  assert.match(html, /<div class="aa-wd-head">/, "cabecera nueva");
+  assert.match(html, /aa-wd-title aa-rar-rare/, "nombre del color de su rareza");
+  assert.match(html, /<div class="aa-wd-facts">[\s\S]*aa-wd-fact/, "datos destacados (daño…)");
+  assert.match(html, /<section class="aa-wd-sec aa-wd-props">[\s\S]*class="aa-hud-prop"/, "propiedades con su nombre escrito (como en el panel)");
+  assert.doesNotMatch(html, /class="aa-chip"/, "sin propiedades solo con icono");
+  assert.match(html, /<section class="aa-wd-sec aa-wd-upg">/, "sección de Mejoras y Marcas");
 }
 
 console.log("hands: all assertions passed");

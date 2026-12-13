@@ -119,6 +119,10 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.66.0": [
+    "<strong>Fichas de acción:</strong> Parada, Recargar, Mantener, runas… enseñan al pasar el ratón su ficha, con el icono del color de su coste (dorado acción, verde adicional, morado reacción), coste, usos (o carga y fiabilidad), descripción y «Clic: usar».",
+    "<strong>Detalles del arma rehechos</strong> (clic derecho): nombre del color de su rareza, tipo, ataque, daño y alcance destacados, <em>propiedades con su nombre escrito</em> (antes solo iconos), Mejoras y Marcas, y barras de carga y fiabilidad en las armas de fuego."
+  ],
   "1.65.0": [
     "<strong>Ficha del arma al pasar el ratón, como las de BG3:</strong> en la barra de armas, la casilla de ataque, la de Mejoras y Marcas y las del arsenal enseñan la ficha de objeto de BG3: imagen, nombre del color de su rareza, ataque y daño, <em>propiedades</em> como etiquetas, Mejoras y Marcas (las Marcas en dorado), arma de fuego (carga, fiabilidad, calidad, fabricante, aceites) y estados."
   ],

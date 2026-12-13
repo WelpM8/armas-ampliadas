@@ -1168,6 +1168,21 @@ function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint
     + `</section>`;
 }
 
+/** Ficha de una acción del arma (Parada, Recargar, Mantener, runas…), con el mismo estilo que la del arma. */
+function actionCardHTML(w, act, { count = "", countLabel = "", rule = "" } = {}) {
+  const costCls = act.costType === "bonus" ? "bonus" : act.costType === "reaction" ? "reaction" : "action";
+  const stat = (k, v) => (v ? `<li><strong>${esc(k)}:</strong> <span class="bg3-tt-stat-value">${esc(v)}</span></li>` : "");
+  const desc = act.tip && act.tip !== act.label ? act.tip : "";
+  return `<section class="dnd5e2 bg3-tt-card aa-tt aa-tt-act">`
+    + `<section class="bg3-tt-header"><div class="bg3-tt-top"><div class="aa-tt-icon cost-${costCls}"><i class="${esc(act.icon)}" inert></i></div>`
+    + `<div class="bg3-tt-name"><span class="bg3-tt-title">${esc(act.label)}</span><span class="bg3-tt-subtitle">${esc(w.name)}</span></div></div></section>`
+    + `<ul class="bg3-tt-stats">${stat(loc("Hud.CardCost"), act.cost)}${stat(countLabel || loc("Hud.CardUses"), count || act.usesText)}</ul>`
+    + (act.spent ? `<p class="aa-tt-note">${esc(loc("Hud.CardSpent"))}</p>` : "")
+    + (desc ? `<p class="aa-tt-desc">${esc(desc)}</p>` : "")
+    + (rule ? `<p class="aa-tt-line">${esc(rule)}</p>` : "")
+    + `<div class="bg3-tt-hint">${esc(loc("Hud.CardUseHint"))}</div></section>`;
+}
+
 /** ¿Le falta una mano libre para usar este modo? (versátil a dos manos: el arma ya ocupa una, necesita otra). */
 const needsFreeHand = (mode, w, hands) => mode.mode === "twoHanded" && !w.twoHanded && hands && hands.used >= hands.total;
 
@@ -1228,7 +1243,8 @@ function weaponCells(w, hands = null) {
       action: "use", data: { item: w.id, activity: act.activity }, icon: act.icon,
       cost: act.costType === "bonus" ? "bonus" : act.costType === "reaction" ? "reaction" : "action",
       tr: count, trTone, spent: act.spent, tone: act.urgent ? "urgent" : (isMaint && fw.rel.css === "warn" ? "warn" : ""),
-      tip: tipOf(`${w.name}: ${act.label}`, count ? `(${count})` : "", act.cost, isMaint ? fw.relRule?.text : "", act.tip && act.tip !== act.label ? act.tip : "")
+      tip: actionCardHTML(w, act, { count, countLabel: isReload ? loc("Hud.CardLoad") : isMaint ? loc("Hud.CardRel") : "", rule: isMaint ? fw.relRule?.text : "" }),
+      label: tipOf(`${w.name}: ${act.label}`, count ? `(${count})` : "", act.cost, isMaint ? fw.relRule?.text : "", act.tip && act.tip !== act.label ? act.tip : "")
     }));
   }
   for (const tool of w.tools) {
@@ -1956,32 +1972,53 @@ async function renameWeapon(item) {
   return next;
 }
 
+/** Contenido del diálogo de detalles del arma (clic derecho en la barra de BG3, o el botón del panel). */
+export function weaponDetailsHTML(actor, item) {
+  const upgs = upgradesOf(actor, item);
+  const fw = item.type === "weapon" ? firearmInfoOf(actor, item) : null;
+  const props = propsOf(item);
+  const rarity = item.system?.rarity || "";
+  const sub = [typeLabelOf(item), rarity ? loc(`Rarity.${rarity}`) : ""].filter(Boolean).join(" · ");
+  const atk = item.type === "weapon" ? attackSummaryOf(actor, item) : null;
+  const fact = (label, value, cls = "") => (value ? `<div class="aa-wd-fact${cls}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>` : "");
+  const base = item.system?.damage?.base;
+  const dmg = item.type === "weapon" ? [dice(base), [...(base?.types ?? [])].map(damageTypeLabel).join("/")].filter(Boolean).join(" ") : armorText(item);
+  const r = item.system?.range;
+  const rng = item.type === "weapon" && r?.value ? `${r.value}${r.long ? `/${r.long}` : ""} ${r.units || "ft"}` : "";
+  const sec = (cls, title, body) => `<section class="aa-wd-sec ${cls}"><h4>${esc(title)}</h4>${body}</section>`;
+  const head = `<div class="aa-wd-head"><img class="aa-wd-img" src="${esc(item.img ?? "")}" alt="" width="56" height="56">`
+    + `<div class="aa-wd-meta"><div class="aa-wd-title${rarity ? ` aa-rar-${esc(rarity)}` : ""}">${esc(item.name)}</div>${sub ? `<div class="aa-wd-sub">${esc(sub)}</div>` : ""}`
+    + `<div class="aa-wd-facts">${fact(loc("Hud.CardAttack"), atk?.bonusText)}${fact(loc("Hud.CardDamage"), dmg)}${fact(loc("Hud.CardRange"), rng)}${atk?.critText ? fact(loc("Hud.CardCrit"), atk.critText) : ""}</div></div></div>`;
+  const propsSec = props.length ? sec("aa-wd-props", loc("Hud.CardProps"), `<div class="aa-hud-props">${props.map(p => propPill(p.key, p.value)).join("")}</div>`) : "";
+  const hasBrand = upgs.some(u => String(u.kind).startsWith("brand"));
+  const upgSec = sec("aa-wd-upg", loc(hasBrand ? "Hud.CardUpgBrands" : "Hud.CardUpg"), upgs.length
+    ? `<div class="aa-hud-upgrades">${upgs.map(u => `<div class="aa-hud-upg-row is-${esc(u.kind)}"><div class="aa-hud-upg-head"><i class="${esc(u.icon)}" inert></i><strong>${esc(u.label)}</strong>${u.badge ? `<em class="aa-hud-slot-tag">${esc(u.badge)}</em>` : ""}</div>${u.desc ? `<p class="aa-hud-upg-desc">${esc(u.desc)}</p>` : ""}</div>`).join("")}</div>`
+    : `<p class="aa-dlg-empty">${esc(loc("Hud.NoUpgrades"))}</p>`);
+  let fwSec = "";
+  if (fw) {
+    const meter = (label, icon, n, max, css) => `<div class="aa-wd-meter is-${esc(css || "good")}"><div class="aa-wd-meter-top"><span><i class="${icon}" inert></i> ${esc(label)}</span><strong>${n}/${max}</strong></div><div class="aa-wd-meter-bar" role="meter" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${n}" aria-label="${esc(label)}"><span style="width:${Math.round(100 * Math.max(0, Math.min(n, max)) / (max || 1))}%"></span></div></div>`;
+    const meters = [
+      fw.reload ? meter(loc("Hud.CardLoad"), "fa-solid fa-rotate", fw.reload.n, fw.reload.max, fw.reload.n === 0 ? "bad" : fw.reload.css) : "",
+      fw.rel ? meter(loc("Hud.CardRel"), "fa-solid fa-wrench", fw.rel.n, fw.rel.max, fw.rel.css) : ""
+    ].join("");
+    const chips = [];
+    if (fw.quality) chips.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
+    if (fw.malfunctioned) chips.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
+    if (fw.brand) chips.push(`<span class="aa-hud-firearm-stat" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
+    if (fw.loudFt !== null) chips.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);
+    if (fw.isLL) chips.push(`<span class="aa-hud-firearm-stat ${fw.gunOilsQty === 0 && fw.maintainUrgent ? "warn" : ""}"><i class="fa-solid fa-oil-can" inert></i> ${esc(loc("Hud.GunOilsBag", { n: fw.gunOilsQty }))}</span>`);
+    for (const lo of fw.oils) chips.push(`<span class="aa-hud-firearm-stat good" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
+    const ruleCallout = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
+    fwSec = sec("aa-wd-fw", loc("Hud.CardFirearm"), `${meters ? `<div class="aa-wd-meters">${meters}</div>` : ""}${chips.length ? `<div class="aa-hud-firearm-row">${chips.join("")}</div>` : ""}${ruleCallout}`);
+  }
+  return `<div class="aa-wd">${head}${propsSec}${upgSec}${fwSec}</div>`;
+}
+
 async function showWeaponDetailsDialog(actor, item) {
   if (!actor || !item) return null;
   const DialogV2 = foundry?.applications?.api?.DialogV2;
   if (!DialogV2) return null;
-  const upgs = upgradesOf(actor, item);
   const fw = item.type === "weapon" ? firearmInfoOf(actor, item) : null;
-  const dmgLine = item.type === "weapon" ? damageText(item) : armorText(item);
-  const props = propsOf(item);
-  const headerBlock = `<div class="aa-dlg-weapon-head"><img src="${esc(item.img ?? "")}" alt="" width="40" height="40"><div class="aa-dlg-weapon-meta"><div class="aa-dlg-weapon-title">${esc(item.name)}</div>${dmgLine ? `<div class="aa-dlg-weapon-dmg">${esc(dmgLine)}</div>` : ""}${props.length ? `<div class="aa-hud-props">${props.map(p => propChip(p.key, p.value)).join("")}</div>` : ""}</div></div>`;
-  const upgRows = upgs.length
-    ? `<div class="aa-hud-upgrades">${upgs.map(u => `<div class="aa-hud-upg-row is-${esc(u.kind)}"><div class="aa-hud-upg-head"><i class="${esc(u.icon)}" inert></i><strong>${esc(u.label)}</strong>${u.badge ? `<em class="aa-hud-slot-tag">${esc(u.badge)}</em>` : ""}</div>${u.desc ? `<p class="aa-hud-upg-desc">${esc(u.desc)}</p>` : ""}</div>`).join("")}</div>`
-    : `<p class="aa-dlg-empty">${esc(loc("Hud.NoUpgrades"))}</p>`;
-  let fwBlock = "";
-  if (fw) {
-    const fStats = [];
-    if (fw.reload) fStats.push(`<span class="aa-hud-firearm-stat ${fw.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
-    if (fw.rel) fStats.push(`<span class="aa-hud-firearm-stat ${fw.rel.css}"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Hud.LLRel", { n: fw.rel.n, max: fw.rel.max }))}</span>`);
-    if (fw.quality) fStats.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
-    if (fw.malfunctioned) fStats.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
-    if (fw.brand) fStats.push(`<span class="aa-hud-firearm-stat" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
-    if (fw.loudFt !== null) fStats.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);
-    if (fw.isLL) fStats.push(`<span class="aa-hud-firearm-stat ${fw.gunOilsQty === 0 && fw.maintainUrgent ? "warn" : ""}"><i class="fa-solid fa-oil-can" inert></i> ${esc(loc("Hud.GunOilsBag", { n: fw.gunOilsQty }))}</span>`);
-    for (const lo of fw.oils) fStats.push(`<span class="aa-hud-firearm-stat good" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
-    const ruleCallout = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
-    fwBlock = `<div class="aa-hud-firearm" style="margin-top:8px;"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${ruleCallout}</div>`;
-  }
   const dlgBtns = [];
   const reloadAct = findActivity(item, "aaReload00000000");
   if (fw?.reload && fw.reload.n < fw.reload.max && reloadAct) {
@@ -2007,7 +2044,7 @@ async function showWeaponDetailsDialog(actor, item) {
   );
   const res = await DialogV2.wait({
     window: { title: loc("Hud.WeaponDetailsTitle", { weapon: item.name }) },
-    content: `${headerBlock}${upgRows}${fwBlock}`,
+    content: weaponDetailsHTML(actor, item),
     buttons: dlgBtns,
     rejectClose: false
   }).catch(() => null);

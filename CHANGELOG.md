@@ -1,3 +1,14 @@
+## 1.66.0 — Fichas de acción y detalles del arma rehechos
+
+- **Fichas de acción** (`actionCardHTML`): las casillas de acción de la barra de BG3 (Parada, Recargar, Mantener, Ataque flexible, runas, Nybor…) enseñan al pasar el ratón una ficha con el estilo de BG3: el icono en un recuadro del color de su coste (dorado acción, verde adicional, morado reacción), el arma a la que pertenece, el coste, los usos (en Recargar, la carga; en Mantener, la fiabilidad), si no quedan usos, la descripción, la regla de fiabilidad y «Clic: usar».
+- **Detalles del arma rehechos** (`weaponDetailsHTML`, clic derecho en la barra):
+  - cabecera con la imagen, el nombre del color de su rareza, el tipo y la rareza;
+  - ataque, daño, alcance y crítico como datos destacados;
+  - **propiedades con su nombre escrito** (antes solo iconos redondos que había que pasar con el ratón uno a uno), con la regla al pasar el ratón;
+  - secciones con título (Propiedades, Mejoras y Marcas, Arma de fuego);
+  - en las armas de fuego, **barras de carga y fiabilidad** (verde, ámbar o rojo), y debajo la calidad, el fabricante, el ruido y los aceites.
+- **Pruebas**: `apps-polish.test.mjs` cubre la ficha de acción (coste, usos, descripción, carga y fiabilidad bien nombradas); `hands.test.mjs` cubre los detalles (rareza, datos, propiedades escritas, secciones).
+
 ## 1.65.0 — Ficha del arma al pasar el ratón, como las de BG3
 
 - **Tooltip rico en la barra de BG3** (`weaponCardHTML`): al pasar el ratón por la casilla de ataque de un arma, por su casilla ✨ de Mejoras y Marcas o por un arma de la bandeja del arsenal sale una ficha con las mismas clases que la ficha de objeto del HUD de BG3 (`bg3-tt-card`, `bg3-tt-stats`, `bg3-tt-pill`…), así que se ve igual que las suyas y sigue su tema:

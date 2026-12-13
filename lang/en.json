@@ -5217,7 +5217,27 @@
       "ThrownShort": "thrown (20/60)",
       "MeleeShort": "melee",
       "ProficientShort": "proficient",
-      "NotProficientShort": "not proficient"
+      "NotProficientShort": "not proficient",
+      "Hint": "What did you grab? Pick the die and damage type your GM says and the properties they grant. Your GM will see your choice in chat.",
+      "Object": "Object",
+      "ObjectPlaceholder": "Table leg, bottle, anchor…",
+      "Damage": "Damage",
+      "DamageType": "Damage type",
+      "Thrown": "Thrown (20/60)",
+      "Proficient": "Proficient",
+      "Keep": "Don’t ask again for this object",
+      "Props": "Properties",
+      "Chosen": "{n} chosen",
+      "Search": "Search property",
+      "SearchPlaceholder": "Search property…",
+      "GroupSystem": "D&D",
+      "GroupModule": "Module",
+      "NoMatch": "No property matches.",
+      "ValueLabel": "value",
+      "DialogTitle": "Improvised weapon: {name}",
+      "AttackBtn": "Attack",
+      "SaveBtn": "Save",
+      "CancelBtn": "Cancel"
     }
   }
 }

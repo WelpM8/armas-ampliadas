@@ -152,4 +152,37 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   globalThis.ChatMessage.create = async () => ({});
 }
 
+// 4. La ventana: objeto, dado, tipo, casillas, buscador y lista de propiedades (D&D arriba, módulo debajo).
+{
+  const { improvisedDialogHTML, readImprovisedForm } = await imp("apps/improvised-dialog.mjs");
+  const actor = actorWith();
+  const item = mkItem(actor);
+  const cfg = normalizeImprovised({ label: "Botella", die: 6, type: "slashing", thrown: true, props: ["aaBrutal", "aaFlexible", "fin"], values: { aaFlexible: "1d6" } });
+  const html = improvisedDialogHTML(actor, item, cfg);
+  assert.match(html, /<input[^>]*name="label"[^>]*value="Botella"/);
+  for (const d of [4, 6, 8, 10, 12]) assert.match(html, new RegExp(`<input[^>]*type="radio"[^>]*name="die"[^>]*value="${d}"`), `1d${d}`);
+  assert.match(html, /name="die" value="6" checked/, "el dado guardado, marcado");
+  const typeSel = html.match(/<select name="type"[\s\S]*?<\/select>/)?.[0] ?? "";
+  assert.ok(typeSel.indexOf('value="bludgeoning"') < typeSel.indexOf('value="fire"') && typeSel.indexOf('value="slashing"') < typeSel.indexOf('value="fire"'), "contundente, cortante y perforante primero");
+  assert.match(typeSel, /value="slashing" selected/);
+  assert.match(html, /name="thrown" checked/);
+  assert.match(html, /name="proficient"(?! checked)/);
+  assert.match(html, /name="keep"/);
+  assert.match(html, /<input[^>]*type="search"[^>]*name="propSearch"/);
+  const sys = html.indexOf('class="aa-imp-group is-system"'), mod = html.indexOf('class="aa-imp-group is-module"');
+  assert.ok(sys > -1 && mod > sys, "D&D arriba, módulo debajo");
+  for (const k of ["lgt", "fin", "hvy", "rch", "two", "ver"]) assert.ok(html.slice(sys, mod).includes(`value="${k}"`), k);
+  assert.match(html, /name="props" value="aaBrutal" checked/);
+  assert.match(html, /name="props" value="fin" checked/);
+  assert.match(html, /name="value\.aaFlexible"[^>]*value="1d6"/, "las que llevan valor, con su campo");
+  assert.doesNotMatch(html, /name="value\.aaBrutal"/, "las que no, sin campo");
+  const modNames = [...html.slice(mod).matchAll(/class="aa-imp-name">([^<]*)</g)].map(m => m[1]);
+  assert.deepEqual(modNames, [...modNames].sort((x, y) => x.localeCompare(y, "es")), "ordenadas por nombre");
+  assert.match(html, /class="aa-imp-count"/, "contador de elegidas");
+
+  const read = readImprovisedForm({ label: "Ancla", die: "12", type: "bludgeoning", thrown: "on", props: ["aaBrutal", "aaFlexible"], "value.aaFlexible": "1d6", "value.aaBrutal": "x" });
+  assert.deepEqual(read, { label: "Ancla", die: 12, type: "bludgeoning", thrown: true, proficient: false, props: ["aaBrutal", "aaFlexible"], values: { aaFlexible: "1d6" }, keep: false });
+  assert.deepEqual(readImprovisedForm({ props: "aaBrutal" }).props, ["aaBrutal"], "una sola propiedad llega como texto");
+}
+
 console.log("improvised: all assertions passed");

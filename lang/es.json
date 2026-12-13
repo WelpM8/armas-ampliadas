@@ -5217,7 +5217,27 @@
       "ThrownShort": "arrojada (20/60)",
       "MeleeShort": "cuerpo a cuerpo",
       "ProficientShort": "competente",
-      "NotProficientShort": "sin competencia"
+      "NotProficientShort": "sin competencia",
+      "Hint": "¿Qué has cogido? Elige el dado y el tipo de daño que diga el DJ y las propiedades que te conceda. El DJ verá en el chat lo que elijas.",
+      "Object": "Objeto",
+      "ObjectPlaceholder": "Pata de mesa, botella, ancla…",
+      "Damage": "Daño",
+      "DamageType": "Tipo de daño",
+      "Thrown": "Arrojadiza (20/60)",
+      "Proficient": "Competente",
+      "Keep": "No volver a preguntar con este objeto",
+      "Props": "Propiedades",
+      "Chosen": "{n} elegidas",
+      "Search": "Buscar propiedad",
+      "SearchPlaceholder": "Buscar propiedad…",
+      "GroupSystem": "De D&D",
+      "GroupModule": "Del módulo",
+      "NoMatch": "Ninguna propiedad coincide.",
+      "ValueLabel": "valor",
+      "DialogTitle": "Arma improvisada: {name}",
+      "AttackBtn": "Atacar",
+      "SaveBtn": "Guardar",
+      "CancelBtn": "Cancelar"
     }
   }
 }

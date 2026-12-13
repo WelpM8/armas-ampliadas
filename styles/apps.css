@@ -118,3 +118,30 @@
 .aa-improvised-card .aa-improvised-what { margin: 2px 0 4px; }
 .aa-improvised-card .aa-improvised-props { margin: 0; padding-left: 18px; }
 .aa-improvised-card .aa-improvised-props em { font-style: normal; opacity: 0.75; }
+
+/* Ventana del arma improvisada. */
+.aa-imp { display: flex; flex-direction: column; gap: 10px; }
+.aa-imp-hint { margin: 0; font-size: 0.88em; opacity: 0.8; }
+.aa-imp-dmg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aa-imp-lbl { font-weight: 600; }
+.aa-seg { display: inline-flex; border: 1px solid rgb(127 127 127 / 40%); border-radius: 5px; overflow: hidden; }
+.aa-seg-opt { display: flex; cursor: pointer; }
+.aa-seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.aa-seg-opt span { display: grid; place-items: center; min-width: 44px; height: 30px; padding: 0 8px; font-variant-numeric: tabular-nums; border-left: 1px solid rgb(127 127 127 / 30%); }
+.aa-seg-opt:first-child span { border-left: 0; }
+.aa-seg-opt input:checked + span { background: rgb(217 180 95 / 25%); color: #f0cf85; font-weight: 700; }
+.aa-seg-opt input:focus-visible + span { outline: 2px solid #d9b45f; outline-offset: -2px; }
+.aa-imp-dmg select { flex: 1 1 140px; width: auto; }
+.aa-imp-flags { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.aa-imp-props > header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.aa-imp-props h4 { margin: 0; border: 0; font-size: 0.75em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.aa-imp-count { font-size: 0.85em; color: #e8c97a; }
+.aa-imp-list { max-height: 300px; overflow-y: auto; margin-top: 6px; padding-right: 4px; }
+.aa-imp-group h5 { position: sticky; top: 0; z-index: 1; margin: 6px 0 2px; padding: 3px 0; border: 0; font-size: 0.72em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; background: var(--color-cool-5, #1b1a1f); }
+.aa-imp-prop { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+.aa-imp-prop:hover { background: rgb(255 255 255 / 6%); }
+.aa-imp-prop:has(input[name="props"]:checked) { background: rgb(217 180 95 / 12%); }
+.aa-imp-name { flex: 1; min-width: 0; }
+.aa-imp-val { flex: 0 0 96px; height: 24px !important; font-size: 0.88em; }
+.aa-imp-prop:not(:has(input[name="props"]:checked)) .aa-imp-val { opacity: 0.45; }
+.aa-imp-none { margin: 8px 0; opacity: 0.7; font-style: italic; }

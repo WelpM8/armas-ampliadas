@@ -961,6 +961,8 @@ export function hudModel(actor) {
       id: item.id,
       hands: handCost(item),
       stow: (stowPlan(actor, item)?.stow ?? []).map(i => i.name),
+      rarity: item.system?.rarity || "", typeLabel: typeLabelOf(item),
+      allProps: propsOf(item),
       name: item.name,
       img: item.img,
       damage: item.type === "weapon" ? damageText(item) : armorText(item),
@@ -977,7 +979,8 @@ export function hudModel(actor) {
       const modes = item.type === "weapon" ? modesOf(item) : [];
       const compatAmmo = compatAmmoOf(actor, item, modes[0]?.activity);
       const baseDice = item.type === "weapon" ? dice(item.system?.damage?.base) : "";
-      return { id: item.id, name: item.name, img: item.img, pinned: Boolean(item.flags?.[MODULE_ID]?.hudPinned), baseDice, attackSummary: attackSummaryOf(actor, item, modes[0]?.activity), damage: item.type === "weapon" ? damageText(item) : armorText(item),
+      return { id: item.id, name: item.name, img: item.img, pinned: Boolean(item.flags?.[MODULE_ID]?.hudPinned), baseDice,
+        rarity: item.system?.rarity || "", typeLabel: typeLabelOf(item), attackSummary: attackSummaryOf(actor, item, modes[0]?.activity), damage: item.type === "weapon" ? damageText(item) : armorText(item),
         twoHanded: isTwoHandedItem(item), versatile: item.type === "weapon" && hasProp(item, "ver"),
         props: propsOf(item), upgrades: item.type === "weapon" || item.type === "equipment" ? upgradesOf(actor, item) : [],
         firearm: item.type === "weapon" ? firearmInfoOf(actor, item) : null,
@@ -1111,17 +1114,58 @@ function weaponTipLines(w) {
  * Una casilla de la barra, con la misma estructura que las de BG3: imagen o icono, contador arriba a la derecha,
  * bonificador arriba a la izquierda y un icono pequeño abajo a la izquierda. `tone`: good | warn | bad | urgent.
  */
-function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", cls: extra = "" }) {
+function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", label = "", cls: extra = "" }) {
   const attrs = Object.entries({ item: data.item, activity: data.activity, mode: data.mode }).filter(([, v]) => v)
     .map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   const cls = ["aa-bg3-slot", extra, img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
-  return `<button type="button" class="${cls}" data-aa-hud="${esc(action)}"${attrs} data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">`
+  return `<button type="button" class="${cls}" data-aa-hud="${esc(action)}"${attrs} data-tooltip="${esc(tip)}" aria-label="${esc(label || tip)}">`
     + (img ? `<img src="${esc(img)}" alt="">` : `<i class="aa-bg3-slot-icon ${esc(icon)}" inert></i>`)
     + (tl ? `<span class="aa-bg3-slot-tl">${esc(tl)}</span>` : "")
     + (tr ? `<span class="aa-bg3-slot-tr${trTone ? ` is-${trTone}` : ""}">${esc(tr)}</span>` : "")
     + (bl ? `<span class="aa-bg3-slot-bl"><i class="${esc(bl)}" inert></i></span>` : "")
     + (br ? `<span class="aa-bg3-slot-br"><i class="${esc(br)}" inert></i></span>` : "")
     + `</button>`;
+}
+
+/** Tipo del objeto para la cabecera de la ficha: «Marcial cuerpo a cuerpo», «Escudo»… */
+function typeLabelOf(item) {
+  if (isShieldItem(item)) return game.i18n.localize(CONFIG.DND5E?.equipmentTypes?.shield ?? "DND5E.EquipmentShield");
+  const t = CONFIG.DND5E?.weaponTypes?.[item.system?.type?.value];
+  return t ? game.i18n.localize(typeof t === "string" ? t : t.label ?? "") : "";
+}
+
+const UPG_ICON = { upgrade: "fa-solid fa-hammer", mod: "fa-solid fa-screwdriver-wrench", magic: "fa-solid fa-wand-magic-sparkles", material: "fa-solid fa-cube", brand: "fa-solid fa-fire-flame-curved", "brand-dormant": "fa-solid fa-fire-flame-curved" };
+
+/**
+ * Ficha del arma al pasar el ratón, con las clases de la ficha de objeto de BG3 (bg3-tt-*) para que se vea igual que la
+ * suya, más lo del módulo: propiedades, Mejoras y Marcas, arma de fuego y estados. BG3 pinta el data-tooltip como HTML.
+ */
+function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint") } = {}) {
+  const rar = w.rarity ? `aa-rar-${esc(w.rarity)}` : "";
+  const sub = [w.typeLabel, w.rarity ? loc(`Rarity.${w.rarity}`) : ""].filter(Boolean).join(" · ");
+  const stat = (k, v) => (v ? `<li><strong>${esc(k)}:</strong> <span class="bg3-tt-stat-value">${esc(v)}</span></li>` : "");
+  const fw = w.firearm;
+  const props = (w.props ?? []).map(p => `<li class="bg3-tt-pill"><span>${esc(propName(p.key) + (p.value ? ` ${propValueText(p.key, p.value)}` : ""))}</span></li>`).join("");
+  const upg = (w.upgrades ?? []).map(u => `<li class="aa-tt-upg${u.kind === "brand" ? " is-brand" : u.kind === "brand-dormant" ? " is-brand is-dormant" : ""}"><i class="${UPG_ICON[u.kind] ?? "fa-solid fa-star"}" inert></i> ${esc(u.label)}</li>`).join("");
+  const fwBits = fw ? [
+    fw.reload ? `${loc("Hud.CardLoad")} ${fw.reload.n}/${fw.reload.max}` : "",
+    fw.rel ? `${loc("Hud.CardRel")} ${fw.rel.n}/${fw.rel.max}` : "",
+    fw.quality?.label ?? "", fw.brand?.label ?? "", ...(fw.oils ?? []).map(o => o.name),
+    fw.malfunctioned ? loc("Hud.LLMalfunction") : ""
+  ].filter(Boolean) : [];
+  const states = (w.states ?? []).filter(s => !["llLoaded", "llRel", "loaded", "ammoCount"].includes(s.key))
+    .map(s => `<li class="aa-tt-state is-${esc(s.css || "info")}">${esc(s.label)}</li>`).join("");
+  return `<section class="dnd5e2 bg3-tt-card aa-tt">`
+    + `<section class="bg3-tt-header"><div class="bg3-tt-top"><img class="bg3-tt-portrait" src="${esc(w.img ?? "")}" alt="">`
+    + `<div class="bg3-tt-name"><span class="bg3-tt-title ${rar}">${esc(w.name)}</span>${sub ? `<span class="bg3-tt-subtitle">${esc(sub)}</span>` : ""}</div></div></section>`
+    + `<ul class="bg3-tt-stats">${stat(loc("Hud.CardAttack"), w.attackSummary?.bonusText)}${stat(loc("Hud.CardDamage"), w.damage)}${mode && (w.modes?.length ?? 0) > 1 ? stat(loc("Hud.CardMode"), mode.label) : ""}</ul>`
+    + (note ? `<p class="aa-tt-note">${esc(note)}</p>` : "")
+    + (props ? `<ul class="bg3-tt-pills aa-tt-props">${props}</ul>` : "")
+    + (upg ? `<div class="aa-tt-sec"><h4>${esc(loc((w.upgrades ?? []).some(u => String(u.kind).startsWith("brand")) ? "Hud.CardUpgBrands" : "Hud.CardUpg"))}</h4><ul class="aa-tt-list">${upg}</ul></div>` : "")
+    + (fwBits.length ? `<div class="aa-tt-sec"><h4>${esc(loc("Hud.CardFirearm"))}</h4><p class="aa-tt-line">${fwBits.map(esc).join(" · ")}</p></div>` : "")
+    + (states ? `<ul class="aa-tt-states">${states}</ul>` : "")
+    + (hint ? `<div class="bg3-tt-hint">${esc(hint)}</div>` : "")
+    + `</section>`;
 }
 
 /** ¿Le falta una mano libre para usar este modo? (versátil a dos manos: el arma ya ocupa una, necesita otra). */
@@ -1158,7 +1202,8 @@ function weaponCells(w, hands = null) {
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
-      tip: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
+      tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : "" }),
+      label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
   }  // Mejoras y Marcas (y calidad, fabricante, aceites y cargas de las armas de fuego): su casilla, con el número y la lista.
   const charges = w.states.filter(s => s.key.startsWith("charges-"));
@@ -1168,7 +1213,8 @@ function weaponCells(w, hands = null) {
     cells.push(deckCell({
       action: "weaponDetails", data: { item: w.id }, icon: "fa-solid fa-sparkles", cls: "aa-bg3-upg",
       tr: w.upgrades.length ? String(w.upgrades.length) : "", tone: hasBrand ? "brand" : "",
-      tip: tipOf(`${w.name}: ${loc(hasBrand ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length })}`,
+      tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }),
+      label: tipOf(`${w.name}: ${loc(hasBrand ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length })}`,
         w.upgrades.map(u => u.label).join(", "), extras.join(", "), loc("Hud.Bg3RightClick"))
     }));
   }
@@ -1202,7 +1248,7 @@ function weaponCells(w, hands = null) {
     }));
   }
   // Escudos y armaduras sin acciones: una casilla para ver sus detalles.
-  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, tip: tipOf(w.name, w.damage, lines) }));
+  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }), label: tipOf(w.name, w.damage, lines) }));
   return cells;
 }
 
@@ -1215,7 +1261,9 @@ function deckArsenalHTML(m) {
       action: "toggleEquip", data: { item: u.id }, img: u.img, tl: tag,
       tr: u.firearm?.reload ? `${u.firearm.reload.n}/${u.firearm.reload.max}` : "",
       br: swap ? "fa-solid fa-right-left" : "", tone: swap ? "swap" : "",
-      tip: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "",
+      tip: weaponCardHTML({ ...u, props: u.allProps ?? [], upgrades: [], states: [], attackSummary: null },
+        { note: swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : "", hint: loc("Hud.Bg3EquipHint") }),
+      label: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "",
         swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : loc("Hud.EquipBtn"))
     });
   });

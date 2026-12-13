@@ -190,4 +190,31 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.doesNotMatch(bg3BarHTML(m), /aa-bg3-upg/, "sin mejoras, sin casilla");
 }
 
+// 8. Ficha al pasar el ratón (como la de objeto de BG3): cabecera con rareza, ataque y daño, propiedades como etiquetas,
+//    Mejoras y Marcas, y el pie con los clics. Va en el data-tooltip (BG3 lo pinta como HTML) y el nombre accesible es texto.
+{
+  const { hudModel, bg3BarHTML } = await imp("apps/hud.mjs");
+  const unesc = (t) => t.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  const m = hudModel(actor);
+  const w = m.weapons[0];
+  w.rarity = "rare";
+  w.upgrades = [{ kind: "upgrade", label: "Reforzada +1" }, { kind: "brand", label: "Marca del Cazador" }];
+  w.props = [{ key: "fin", value: null }, { key: "ver", value: "1d10" }];
+  const html = bg3BarHTML(m);
+  const btn = html.match(/<button[^>]*data-aa-hud="attack"[^>]*>/)?.[0] ?? html.match(/<button[^>]*data-aa-hud="weaponDetails"[^>]*>/)?.[0] ?? "";
+  const tip = unesc(btn.match(/data-tooltip="([^"]*)"/)?.[1] ?? "");
+  assert.match(tip, /<section class="[^"]*bg3-tt-card[^"]*aa-tt/, "ficha con las clases de BG3");
+  assert.match(tip, /class="bg3-tt-portrait"/, "con la imagen");
+  assert.match(tip, /bg3-tt-title aa-rar-rare/, "nombre del color de su rareza");
+  assert.ok(tip.includes(w.name), "y el nombre");
+  assert.match(tip, /<ul class="bg3-tt-pills aa-tt-props">[\s\S]*<li class="bg3-tt-pill">/, "propiedades como etiquetas");
+  assert.ok(tip.includes("1d10"), "con su valor (Versátil 1d10)");
+  assert.match(tip, /class="aa-tt-upg is-brand"[^>]*>[\s\S]*Marca del Cazador/, "Marcas en dorado");
+  assert.ok(tip.includes("Reforzada +1"), "y las mejoras");
+  assert.match(tip, /class="bg3-tt-hint"/, "pie con los clics");
+  const aria = btn.match(/aria-label="([^"]*)"/)?.[1] ?? "";
+  assert.doesNotMatch(aria, /&lt;|</, "el nombre accesible es texto, no HTML");
+  assert.ok(aria.includes(w.name));
+}
+
 console.log("apps-polish: all assertions passed");

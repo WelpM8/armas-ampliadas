@@ -868,3 +868,27 @@
 /* Mejoras y Marcas: una casilla por arma (lo que antes iba en la franja de encima). */
 .aa-bg3-deck .aa-bg3-slot.aa-bg3-upg .aa-bg3-slot-icon { color: #e8c97a; }
 .aa-bg3-deck .aa-bg3-slot.aa-bg3-upg.is-brand { border-color: rgb(217 180 95 / 85%); box-shadow: inset 0 0 calc(var(--aa-cell) * 0.25) rgb(217 180 95 / 25%); }
+
+/* Ficha del arma al pasar el ratón: la de objeto de BG3 (bg3-tt-*) más lo del módulo. */
+.bg3-tooltip:has(.aa-tt) { white-space: normal; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-common { color: #d8d2c6; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-uncommon { color: #6fd07c; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-rare { color: #6eaaf2; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-veryRare { color: #bf8ff0; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-legendary { color: #f5a35c; }
+.bg3-tooltip .aa-tt .bg3-tt-title.aa-rar-artifact { color: #e9cf8a; }
+.bg3-tooltip .aa-tt .aa-tt-note { margin: 4px 0; font-size: 12px; color: #ffb35c; }
+.bg3-tooltip .aa-tt .aa-tt-props { margin-top: 6px; }
+.bg3-tooltip .aa-tt .aa-tt-sec { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--bg3-tooltip-border-color, #444); }
+.bg3-tooltip .aa-tt .aa-tt-sec h4 { margin: 0 0 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--bg3-tooltip-text-secondary-color, #aaa); border: 0; }
+.bg3-tooltip .aa-tt .aa-tt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.bg3-tooltip .aa-tt .aa-tt-upg i { width: 1.1em; text-align: center; opacity: 0.8; }
+.bg3-tooltip .aa-tt .aa-tt-upg.is-brand { color: #e8c97a; font-weight: 700; }
+.bg3-tooltip .aa-tt .aa-tt-upg.is-dormant { opacity: 0.6; font-weight: 400; }
+.bg3-tooltip .aa-tt .aa-tt-line { margin: 0; font-size: 12px; }
+.bg3-tooltip .aa-tt .aa-tt-states { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; }
+.bg3-tooltip .aa-tt .aa-tt-state { padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; border: 1px solid currentColor; }
+.bg3-tooltip .aa-tt .aa-tt-state.is-good { color: #8fd18f; }
+.bg3-tooltip .aa-tt .aa-tt-state.is-warn { color: #ffcc55; }
+.bg3-tooltip .aa-tt .aa-tt-state.is-bad { color: #ff7a6e; }
+.bg3-tooltip .aa-tt .aa-tt-state.is-info { color: var(--bg3-tooltip-text-secondary-color, #aaa); }

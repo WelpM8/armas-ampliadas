@@ -2151,7 +2151,17 @@
         "big": "Large (2 rows, same height)",
         "bigger": "Larger",
         "huge": "Huge"
-      }
+      },
+      "Bg3CardHint": "Click: attack · Right-click: weapon details",
+      "Bg3CardHintDetails": "Click: weapon details",
+      "CardAttack": "Attack",
+      "CardDamage": "Damage",
+      "CardMode": "Mode",
+      "CardUpg": "Upgrades",
+      "CardUpgBrands": "Upgrades and Brands",
+      "CardFirearm": "Firearm",
+      "CardLoad": "Loaded",
+      "CardRel": "Reliability"
     },
     "Folder": {
       "armas": {

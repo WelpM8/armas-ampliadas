@@ -1,3 +1,16 @@
+## 1.65.0 — Ficha del arma al pasar el ratón, como las de BG3
+
+- **Tooltip rico en la barra de BG3** (`weaponCardHTML`): al pasar el ratón por la casilla de ataque de un arma, por su casilla ✨ de Mejoras y Marcas o por un arma de la bandeja del arsenal sale una ficha con las mismas clases que la ficha de objeto del HUD de BG3 (`bg3-tt-card`, `bg3-tt-stats`, `bg3-tt-pill`…), así que se ve igual que las suyas y sigue su tema:
+  - cabecera con la imagen, el nombre del color de su rareza y debajo el tipo y la rareza;
+  - ataque, daño y el modo de la casilla (si el arma tiene varios);
+  - **propiedades** como etiquetas de BG3, con su valor (Versátil 1d10, Reforzada +1, Flexible 1d4…);
+  - **Mejoras y Marcas** con un icono por tipo (mejora, modificación, encantamiento, material, Marca); las Marcas en dorado y las dormidas atenuadas;
+  - **arma de fuego**: carga, fiabilidad, calidad, fabricante, aceites y si está encasquillada;
+  - estados como etiquetas de color, y un pie con los clics («Clic: atacar · Clic derecho: detalles del arma»).
+  En el arsenal, la ficha dice además qué se guardaría al equiparla.
+- Los lectores de pantalla siguen recibiendo el texto plano (la ficha va en el tooltip; el nombre accesible es texto).
+- **Pruebas**: `apps-polish.test.mjs` comprueba la ficha (clases de BG3, imagen, rareza, propiedades con valor, Marcas en dorado, pie y nombre accesible en texto). `hands.test.mjs` escapa el HTML como Foundry.
+
 ## 1.64.1 — Riel a escala y Mejoras y Marcas a la vista
 
 - **El riel de la barra de BG3 crece con − y +** (`styles/hud.css`, `--aa-rail`): la CA, el contador de manos, los botones de herramientas y avisos y sus números se agrandan con el tamaño elegido (×1,2 en Grande, ×1,4 en Muy grande y ×1,6 en Enorme). En la 1.64.0 solo crecían las casillas.

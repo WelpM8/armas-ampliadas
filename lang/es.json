@@ -2151,7 +2151,17 @@
         "big": "Grande (2 filas, misma altura)",
         "bigger": "Muy grande",
         "huge": "Enorme"
-      }
+      },
+      "Bg3CardHint": "Clic: atacar · Clic derecho: detalles del arma",
+      "Bg3CardHintDetails": "Clic: detalles del arma",
+      "CardAttack": "Ataque",
+      "CardDamage": "Daño",
+      "CardMode": "Modo",
+      "CardUpg": "Mejoras",
+      "CardUpgBrands": "Mejoras y Marcas",
+      "CardFirearm": "Arma de fuego",
+      "CardLoad": "Carga",
+      "CardRel": "Fiabilidad"
     },
     "Folder": {
       "armas": {

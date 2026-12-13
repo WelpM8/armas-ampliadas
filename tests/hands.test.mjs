@@ -10,7 +10,7 @@ globalThis.CONFIG = { DND5E: { weaponTypeMap: { simpleM: "melee", martialM: "mel
 globalThis.ChatMessage = { create: async (d) => d };
 globalThis.ui = { notifications: { warn() {}, info() {}, error() {} } };
 globalThis.foundry = {
-  utils: { deepClone: (x) => structuredClone(x), escapeHTML: (s) => String(s ?? ""), debounce: (fn) => fn },
+  utils: { deepClone: (x) => structuredClone(x), escapeHTML: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"), debounce: (fn) => fn },
   applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: (B) => B } }
 };
 globalThis.game = {

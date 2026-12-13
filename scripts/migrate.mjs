@@ -119,6 +119,9 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.65.0": [
+    "<strong>Ficha del arma al pasar el ratón, como las de BG3:</strong> en la barra de armas, la casilla de ataque, la de Mejoras y Marcas y las del arsenal enseñan la ficha de objeto de BG3: imagen, nombre del color de su rareza, ataque y daño, <em>propiedades</em> como etiquetas, Mejoras y Marcas (las Marcas en dorado), arma de fuego (carga, fiabilidad, calidad, fabricante, aceites) y estados."
+  ],
   "1.64.1": [
     "<strong>El riel también crece:</strong> la CA, las manos y los botones de Forja, Arsenal, Tienda y Manual siguen el tamaño que elijas con − y +.",
     "<strong>Mejoras y Marcas a la vista otra vez:</strong> cada arma con mejoras, Marcas, calidad o fabricante (armas de fuego), aceites o cargas tiene su casilla ✨ con el número (dorada si hay Marca); al pasar el ratón, la lista; con un clic, los detalles."

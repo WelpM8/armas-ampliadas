@@ -1,3 +1,19 @@
+## 1.67.0 — Arma improvisada
+
+- **Nueva arma**: «Arma improvisada» (simple, cuerpo a cuerpo, 1d4 contundente, sin coste) en el compendio *Armas*. Representa lo que el personaje coge del entorno: una pata de mesa, una botella, un ancla… No se vende en las tiendas ni sale en los botines.
+- **Antes de atacar** (`scripts/improvised.mjs`, gancho `dnd5e.preUseActivity`): al atacar con ella, el ataque se detiene y se abre una ventana (`scripts/apps/improvised-dialog.mjs`):
+  - qué objeto es (el arma pasa a llamarse «Pata de mesa (improvisada)»);
+  - el dado (1d4, 1d6, 1d8, 1d10 o 1d12) y el tipo de daño;
+  - si se arroja (20/60);
+  - si eres competente (por defecto, sí con Camorrista de taberna / Tavern Brawler);
+  - las propiedades que te conceda el DJ, con buscador: las de D&D arriba (Ligera, Sutil, Pesada, Alcance, A dos manos, Versátil) y las 239 del módulo debajo; las que llevan valor (Flexible, Momentum, Precisa, Capacidad…) tienen su campo, con un valor por defecto si se deja vacío. Arriba, un resumen de las elegidas.
+  Al confirmar, el ataque sigue solo, con el mismo modo, munición y opciones.
+- **Todas las propiedades funcionan**: la configuración se convierte en una entrada de catálogo y pasa por el mismo constructor que cualquier arma del compendio (`buildItem`), así que se crean también las actividades (Desarmar, Gancho, Derribar…), los modos de ataque (Momentum, Ráfaga…) y los valores. Al cambiar el objeto, lo que ya no toca se borra (las actividades y los valores de las propiedades quitadas).
+- **Recuerda lo último**: la ventana sale con lo de la vez anterior. Con «No volver a preguntar con este objeto» se ataca directo; la actividad «Cambiar objeto improvisado» la vuelve a abrir sin atacar.
+- **El DJ lo ve**: cuando un jugador configura o cambia su objeto, los DJ reciben una tarjeta privada con quién, qué objeto, el dado y el tipo, si se arroja, la competencia y cada propiedad con su valor.
+- **Manual**: la tarjeta «Armas improvisadas» explica cómo usarla.
+- **Pruebas**: nueva `improvised.test.mjs`. Cubre el catálogo (fuera del botín), la reconstrucción (las 239 propiedades una a una, borrar lo que sobra, alcance, competencia y nombre), el aviso al DJ (solo de jugadores y solo si cambia), la ventana y el paso previo al ataque (cortar y relanzar con las mismas opciones, cancelar, «no volver a preguntar», modo que ya no existe, arma sin dueño y «Cambiar objeto»).
+
 ## 1.66.0 — Fichas de acción y detalles del arma rehechos
 
 - **Fichas de acción** (`actionCardHTML`): las casillas de acción de la barra de BG3 (Parada, Recargar, Mantener, Ataque flexible, runas, Nybor…) enseñan al pasar el ratón una ficha con el estilo de BG3: el icono en un recuadro del color de su coste (dorado acción, verde adicional, morado reacción), el arma a la que pertenece, el coste, los usos (en Recargar, la carga; en Mantener, la fiabilidad), si no quedan usos, la descripción, la regla de fiabilidad y «Clic: usar».

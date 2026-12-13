@@ -16,6 +16,13 @@ function damageTypes() {
   return [...PHYSICAL, ...rest.filter(t => t !== "midi-none")];
 }
 
+const cap = (s) => String(s ?? "").charAt(0).toLocaleUpperCase() + String(s ?? "").slice(1);
+
+/** «Pesada · Brutal · Flexible 1d4»: las elegidas, con su valor. */
+function chosenText(props, values) {
+  return props.map(k => `${propName(k)}${values?.[k] ? ` ${valueText(values[k])}` : ""}`).join(" · ");
+}
+
 function valueText(v) {
   return v && typeof v === "object" ? `${v.shape} ${v.size}` : String(v ?? "");
 }
@@ -38,7 +45,7 @@ function propRow(key, cfg) {
 export function improvisedDialogHTML(actor, item, cfg) {
   const c = normalizeImprovised(cfg);
   const dice = IMPROVISED_DICE.map(d => `<label class="aa-seg-opt"><input type="radio" name="die" value="${d}"${c.die === d ? " checked" : ""}><span>1d${d}</span></label>`).join("");
-  const types = damageTypes().map(t => `<option value="${esc(t)}"${c.type === t ? " selected" : ""}>${esc(damageTypeLabel(t))}</option>`).join("");
+  const types = damageTypes().map(t => `<option value="${esc(t)}"${c.type === t ? " selected" : ""}>${esc(cap(damageTypeLabel(t)))}</option>`).join("");
   const sysRows = IMPROVISED_SYSTEM_PROPS.map(k => propRow(k, c)).join("");
   const modKeys = PROPERTIES.filter(p => p.kind === "weapon").map(p => p.key)
     .sort((a, b) => propName(a).localeCompare(propName(b), game.i18n?.lang ?? "es"));
@@ -51,6 +58,7 @@ export function improvisedDialogHTML(actor, item, cfg) {
     + `<select name="type" aria-label="${esc(loc("Improvised.DamageType"))}">${types}</select></div>`
     + `<div class="aa-imp-flags">${check("thrown", loc("Improvised.Thrown"), c.thrown)}${check("proficient", loc("Improvised.Proficient"), c.proficient)}${check("keep", loc("Improvised.Keep"), c.keep)}</div>`
     + `<section class="aa-imp-props"><header><h4>${esc(loc("Improvised.Props"))}</h4><span class="aa-imp-count">${esc(loc("Improvised.Chosen", { n: c.props.length }))}</span></header>`
+    + `<p class="aa-imp-chosen"${c.props.length ? "" : " hidden"}>${esc(chosenText(c.props, c.values))}</p>`
     + `<div class="aa-search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" name="propSearch" placeholder="${esc(loc("Improvised.SearchPlaceholder"))}" aria-label="${esc(loc("Improvised.Search"))}"></div>`
     + `<div class="aa-imp-list">`
     + `<div class="aa-imp-group is-system"><h5>${esc(loc("Improvised.GroupSystem"))}</h5>${sysRows}</div>`
@@ -97,10 +105,21 @@ function wire(root) {
     for (const g of root.querySelectorAll(".aa-imp-group")) g.hidden = ![...g.querySelectorAll(".aa-imp-prop")].some(r => !r.hidden);
     if (none) none.hidden = shown > 0;
   });
+  const chosen = root.querySelector(".aa-imp-chosen");
+  const refresh = () => {
+    const boxes = [...root.querySelectorAll('input[name="props"]:checked')];
+    if (count) count.textContent = loc("Improvised.Chosen", { n: boxes.length });
+    if (chosen) {
+      const vals = Object.fromEntries(boxes.map(b => [b.value, b.closest(".aa-imp-prop")?.querySelector(".aa-imp-val")?.value?.trim() ?? ""]));
+      chosen.textContent = chosenText(boxes.map(b => b.value), vals);
+      chosen.hidden = !boxes.length;
+    }
+  };
+  root.addEventListener("input", (ev) => { if (ev.target?.classList?.contains("aa-imp-val")) refresh(); });
   root.addEventListener("change", (ev) => {
     const box = ev.target;
     if (box?.name !== "props") return;
-    if (count) count.textContent = loc("Improvised.Chosen", { n: root.querySelectorAll('input[name="props"]:checked').length });
+    refresh();
     if (box.checked) box.closest(".aa-imp-prop")?.querySelector(".aa-imp-val")?.focus();
   });
 }

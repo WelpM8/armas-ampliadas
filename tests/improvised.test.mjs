@@ -179,6 +179,9 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   const modNames = [...html.slice(mod).matchAll(/class="aa-imp-name">([^<]*)</g)].map(m => m[1]);
   assert.deepEqual(modNames, [...modNames].sort((x, y) => x.localeCompare(y, "es")), "ordenadas por nombre");
   assert.match(html, /class="aa-imp-count"/, "contador de elegidas");
+  assert.match(typeSel, />Cortante</, "tipos con mayúscula inicial");
+  const summary = html.match(/<p class="aa-imp-chosen">([\s\S]*?)<\/p>/)?.[1] ?? "";
+  assert.ok(summary.includes(ES["AA.Prop.aaBrutal"]) && summary.includes("1d6"), "resumen de las elegidas, con su valor");
 
   const read = readImprovisedForm({ label: "Ancla", die: "12", type: "bludgeoning", thrown: "on", props: ["aaBrutal", "aaFlexible"], "value.aaFlexible": "1d6", "value.aaBrutal": "x" });
   assert.deepEqual(read, { label: "Ancla", die: 12, type: "bludgeoning", thrown: true, proficient: false, props: ["aaBrutal", "aaFlexible"], values: { aaFlexible: "1d6" }, keep: false });

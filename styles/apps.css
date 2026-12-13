@@ -145,3 +145,4 @@
 .aa-imp-val { flex: 0 0 96px; height: 24px !important; font-size: 0.88em; }
 .aa-imp-prop:not(:has(input[name="props"]:checked)) .aa-imp-val { opacity: 0.45; }
 .aa-imp-none { margin: 8px 0; opacity: 0.7; font-style: italic; }
+.aa-imp-chosen { margin: 0 0 6px; font-size: 0.88em; color: #e8c97a; }

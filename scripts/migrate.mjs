@@ -119,6 +119,10 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.67.0": [
+    "<strong>Arma improvisada:</strong> nueva arma simple en el compendio <em>Armas</em> para lo que se coja del entorno. Al atacar, una ventana pregunta qué objeto es, el dado (1d4 a 1d12), el tipo de daño, si se arroja (20/60), si eres competente y las propiedades que conceda el DJ —las 239 del módulo, con buscador—, que funcionan en ese ataque como en cualquier arma (también Desarmar, Momentum, Flexible…). Después, el ataque sigue solo.",
+    "<strong>El DJ lo ve:</strong> cuando un jugador configura o cambia su objeto improvisado, el DJ recibe una tarjeta privada con el objeto, el dado y las propiedades."
+  ],
   "1.66.0": [
     "<strong>Fichas de acción:</strong> Parada, Recargar, Mantener, runas… enseñan al pasar el ratón su ficha, con el icono del color de su coste (dorado acción, verde adicional, morado reacción), coste, usos (o carga y fiabilidad), descripción y «Clic: usar».",
     "<strong>Detalles del arma rehechos</strong> (clic derecho): nombre del color de su rareza, tipo, ataque, daño y alcance destacados, <em>propiedades con su nombre escrito</em> (antes solo iconos), Mejoras y Marcas, y barras de carga y fiabilidad en las armas de fuego."

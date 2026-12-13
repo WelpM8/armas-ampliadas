@@ -1,3 +1,11 @@
+## 1.63.2 — Los nueve compendios vienen llenos y al día
+
+- **Antes**: Materiales, Paquetes y Tablas no venían en el módulo (se creaban vacíos y se llenaban cuando entraba el DJ), y los otros seis traían una copia de la versión 1.4.0, con una parte de su contenido (Equipo: 8 objetos de 733; Munición: 14 de 402; Armas: 204 de 616). Funcionaba porque el módulo los rehace al entrar el DJ, pero hasta entonces se veían vacíos o anticuados.
+- **Ahora** los nueve vienen con todo el contenido de esta versión, en castellano: Armas 616, Armaduras 134, Munición 402, Conjuros 43, Equipo 733, Materiales 295, Paquetes 557, Tablas 15 (1.851 resultados) y el Manual (31 páginas), con sus carpetas.
+- **Nada cambia en el juego**: llevan la marca «<versión>:prebuilt-es», que nunca coincide con la que calcula el módulo, así que al entrar el DJ los rehace con la API de Foundry igual que siempre (y en el idioma del mundo). La copia incluida solo hace que no se vean vacíos ni anticuados hasta entonces.
+- **Herramienta** `tools/build-packs.mjs` (`npm run build:packs`): genera los compendios desde el catálogo, sin dependencias. Escribe bases de LevelDB nuevas (MANIFEST y log, como las deja LevelDB antes de su primera compactación: al abrirlas, LevelDB las compacta él mismo), con los documentos incrustados aparte como los guarda Foundry («!items.effects!…», «!journal.pages!…», «!tables.results!…»). El formato se comprobó leyendo con el mismo código los compendios reales que generó Foundry (CRC incluidos), y lo generado se volvió a leer con un lector independiente.
+- **Pruebas**: nueva `packs-prebuilt.test.mjs`. Comprueba que los nueve compendios del manifiesto existen y se leen, que llevan la marca de esta versión y que son idénticos a generarlos de nuevo (si alguien cambia el catálogo y no los regenera, falla).
+
 ## 1.63.1 — Revisión: errores del motor de daño y control de manos
 
 - **Corregido: armas de Byeshk y de Metal estelar verde** (`engine/damage.mjs`, `onPreDamage`). Al tirar daño fallaban con «tTypeFimr is not defined», y se cortaba el resto del cálculo (runas, notas…). Ahora Byeshk cuenta como mágica contra infernales y celestiales, y el Metal estelar verde deja su nota, como dice su regla.

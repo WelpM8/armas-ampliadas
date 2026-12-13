@@ -1,8 +1,0 @@
-2026/12/09-14:49:36.514 1510 Recovering log #14
-2026/12/09-14:49:36.525 1510 Delete type=0 #14
-2026/12/09-14:49:36.525 1510 Delete type=3 #12
-2026/12/09-14:52:54.857 59dc Level-0 table #19: started
-2026/12/09-14:52:54.857 59dc Level-0 table #19: 0 bytes OK
-2026/12/09-14:52:54.865 59dc Delete type=0 #17
-2026/12/09-14:52:54.879 59dc Manual compaction at level-0 from '!folders!aa11udu9m46plp70' @ 72057594037927935 : 1 .. '!items!aaysvnkywh5hg300' @ 0 : 0; will stop at (end)
-2026/12/09-14:52:54.879 59dc Manual compaction at level-1 from '!folders!aa11udu9m46plp70' @ 72057594037927935 : 1 .. '!items!aaysvnkywh5hg300' @ 0 : 0; will stop at (end)

@@ -1,10 +1,11 @@
 {
   "name": "armas-ampliadas",
-  "version": "1.63.1",
+  "version": "1.63.2",
   "private": true,
   "type": "module",
   "description": "Armas y Armaduras Ampliadas para Foundry VTT (dnd5e)",
   "scripts": {
-    "test": "node tests/run-all.mjs"
+    "test": "node tests/run-all.mjs",
+    "build:packs": "node tools/build-packs.mjs"
   }
 }

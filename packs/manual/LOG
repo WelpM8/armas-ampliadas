@@ -1,8 +1,0 @@
-2026/12/09-14:49:36.582 830 Recovering log #14
-2026/12/09-14:49:36.593 830 Delete type=0 #14
-2026/12/09-14:49:36.593 830 Delete type=3 #12
-2026/12/09-14:52:54.865 59dc Level-0 table #19: started
-2026/12/09-14:52:54.865 59dc Level-0 table #19: 0 bytes OK
-2026/12/09-14:52:54.869 59dc Delete type=0 #17
-2026/12/09-14:52:54.879 59dc Manual compaction at level-0 from '!journal!aaManual00000000' @ 72057594037927935 : 1 .. '!journal.pages!aaManual00000000.aaManweapons0000' @ 0 : 0; will stop at (end)
-2026/12/09-14:52:54.879 59dc Manual compaction at level-1 from '!journal!aaManual00000000' @ 72057594037927935 : 1 .. '!journal.pages!aaManual00000000.aaManweapons0000' @ 0 : 0; will stop at (end)

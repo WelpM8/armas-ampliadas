@@ -20,7 +20,8 @@ const SUITES = [
   "hands.test.mjs",
   "apps-polish.test.mjs",
   "packs-prebuilt.test.mjs",
-  "update-notes.test.mjs"
+  "update-notes.test.mjs",
+  "improvised.test.mjs"
 ];
 
 for (const file of SUITES) {

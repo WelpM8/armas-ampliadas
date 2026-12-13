@@ -172,7 +172,8 @@ export function equipmentPool(maxRarity = "rare", scope = "all") {
     return GEAR.filter(g => (g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.kind === "equipment" && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
   }
   const kinds = scope === "weapon" ? ["weapon"] : scope === "armor" ? ["armor", "shield"] : ["weapon", "armor", "shield"];
-  const catItems = CATALOG.filter(e => kinds.includes(e.kind) && rarityIdx(e.rarity) <= maxR).map(mapCat);
+  // El arma improvisada es lo que se coge del entorno: nunca sale como botín.
+  const catItems = CATALOG.filter(e => kinds.includes(e.kind) && e.id !== "improvised-weapon" && rarityIdx(e.rarity) <= maxR).map(mapCat);
   if (scope !== "all") return catItems;
   const wondrous = GEAR.filter(g => (g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.kind === "equipment" && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
   return [...catItems, ...wondrous];

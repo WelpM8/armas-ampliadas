@@ -5206,6 +5206,9 @@
       "FoundInShort": "Found in an abandoned cache during the Chult expedition.",
       "SourceName": "Abandoned cache ({terrain})",
       "SourceNameShort": "Abandoned cache"
+    },
+    "Improvised": {
+      "ChangeAct": "Change improvised object"
     }
   }
 }

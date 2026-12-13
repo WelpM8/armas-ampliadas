@@ -16,6 +16,8 @@ import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R, LL_AMMO, LL_SPECIAL } from
 
 // [id, inglés, español, coste, daño, peso, propiedades, base?]
 const SIMPLE_M = [
+  // Lo que se coge del entorno: el dado, el tipo y las propiedades se eligen antes de atacar (scripts/improvised.mjs).
+  ["improvised-weapon", "Improvised Weapon", "Arma improvisada", "0 gp", "1d4 bludgeoning", "1 lb.", ""],
   ["arming-sword", "Arming sword", "Espada de armas", "1 gp", "1d6 slashing", "3 lb.", "Flexible (1d4), light"],
   ["brass-knuckles", "Brass knuckles", "Nudilleras de latón", "5 gp", "1d4 bludgeoning", "1 lb.", "Glove, light, nimble"],
   ["club", "Club", "Clava", "1 sp", "1d4 bludgeoning", "2 lb.", "Brawler, light, versatile (1d6)", "club"],

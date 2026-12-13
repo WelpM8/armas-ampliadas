@@ -5206,6 +5206,9 @@
       "FoundInShort": "Hallado en un alijo abandonado durante la expedición por Chult.",
       "SourceName": "Alijo abandonado ({terrain})",
       "SourceNameShort": "Alijo abandonado"
+    },
+    "Improvised": {
+      "ChangeAct": "Cambiar objeto improvisado"
     }
   }
 }

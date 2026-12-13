@@ -1,3 +1,9 @@
+## 1.64.1 — Riel a escala y Mejoras y Marcas a la vista
+
+- **El riel de la barra de BG3 crece con − y +** (`styles/hud.css`, `--aa-rail`): la CA, el contador de manos, los botones de herramientas y avisos y sus números se agrandan con el tamaño elegido (×1,2 en Grande, ×1,4 en Muy grande y ×1,6 en Enorme). En la 1.64.0 solo crecían las casillas.
+- **Mejoras y Marcas, otra vez a la vista** (`weaponCells`): hasta la 1.59 iban en una franja de etiquetas encima de la barra («✨ Mejoras y marcas (n)», calidad y fabricante de las armas de fuego, aceites, cargas); al rehacer la barra en la 1.60 se quedaron en una llave pequeña en la esquina del ataque. Ahora cada arma que tenga algo de eso lleva su casilla ✨, con el número de mejoras en la esquina y borde dorado si alguna es una Marca. Al pasar el ratón sale la lista con nombre (mejoras, Marcas, calidad, fabricante, aceites y cargas) y con un clic se abren los detalles del arma.
+- **Pruebas**: `apps-polish.test.mjs` comprueba el riel a escala (sin tamaños fijos en el HTML) y la casilla de Mejoras y Marcas (número, dorada con Marca, lista, y sin casilla si no hay nada).
+
 ## 1.64.0 — Barra de BG3 más grande, con − y +
 
 - **Casillas más grandes por defecto**: la barra de armas de BG3 pasa a 2 filas de casillas un 50 % mayores en la misma altura que las 3 filas de BG3 (no empuja nada). Con la escala de BG3 de cada uno, las casillas quedaban diminutas y las marcas de las esquinas (+5, ×18, 2/6) apenas se leían; ahora crecen con la casilla.

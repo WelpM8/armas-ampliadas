@@ -160,4 +160,34 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   await hudAction(actor, "toggleArsenal");
 }
 
+// 6. El riel (CA, manos, Forja, Arsenal, Manual…) crece con el mismo − y +.
+{
+  const { hudModel, bg3BarHTML } = await imp("apps/hud.mjs");
+  const css = readFileSync(path.join(ROOT, "styles/hud.css"), "utf8");
+  settings.delete("bg3BarSize");
+  assert.match(bg3BarHTML(hudModel(actor)), /<div class="aa-bg3-rail" data-size="big">/, "el riel sabe el tamaño");
+  for (const sz of ["big", "bigger", "huge"]) assert.match(css, new RegExp(`\\.aa-bg3-rail\\[data-size="${sz}"\\][^{]*\\{[^}]*--aa-rail:`), `riel más grande en ${sz}`);
+  assert.match(css, /\.aa-bg3-mini-btn\s*\{[^}]*width:\s*calc\(26px \* var\(--aa-rail, 1\)\)/, "los botones del riel usan la escala");
+  assert.match(css, /\.aa-bg3-rail-ac\s*\{[^}]*height:\s*calc\(24px \* var\(--aa-rail, 1\)\)/, "la CA también");
+  settings.set("bg3BarSize", "bg3");
+  assert.doesNotMatch(bg3BarHTML(hudModel(actor)), /repeat\(3, 26px\)/, "sin tamaños fijos en el HTML");
+  settings.delete("bg3BarSize");
+}
+
+// 7. Mejoras y Marcas a la vista: una casilla por arma con su número, dorada si hay Marca, y la lista al pasar el ratón.
+{
+  const { hudModel, bg3BarHTML } = await imp("apps/hud.mjs");
+  const m = hudModel(actor);
+  const w = m.weapons[0];
+  w.upgrades = [{ kind: "upgrade", label: "Reforzada +1" }, { kind: "brand", label: "Marca del Cazador" }];
+  const html = bg3BarHTML(m);
+  const cell = html.match(/<button[^>]*data-aa-hud="weaponDetails"[^>]*class="[^"]*aa-bg3-upg[^"]*"[^>]*>[\s\S]*?<\/button>|<button[^>]*class="[^"]*aa-bg3-upg[^"]*"[^>]*data-aa-hud="weaponDetails"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
+  assert.ok(cell, "casilla de Mejoras y Marcas");
+  assert.match(cell, /is-brand/, "dorada si hay Marca");
+  assert.match(cell, /aa-bg3-slot-tr">2</, "con el número de mejoras");
+  assert.ok(cell.includes("Reforzada +1") && cell.includes("Marca del Cazador"), "la lista, al pasar el ratón");
+  w.upgrades = [];
+  assert.doesNotMatch(bg3BarHTML(m), /aa-bg3-upg/, "sin mejoras, sin casilla");
+}
+
 console.log("apps-polish: all assertions passed");

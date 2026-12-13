@@ -119,6 +119,10 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.64.1": [
+    "<strong>El riel también crece:</strong> la CA, las manos y los botones de Forja, Arsenal, Tienda y Manual siguen el tamaño que elijas con − y +.",
+    "<strong>Mejoras y Marcas a la vista otra vez:</strong> cada arma con mejoras, Marcas, calidad o fabricante (armas de fuego), aceites o cargas tiene su casilla ✨ con el número (dorada si hay Marca); al pasar el ratón, la lista; con un clic, los detalles."
+  ],
   "1.64.0": [
     "<strong>Barra de armas de BG3 más grande:</strong> por defecto, 2 filas de casillas un 50 % mayores en la misma altura que las 3 de BG3, con las marcas de las esquinas (+5, ×18, 2/6) más legibles.",
     "<strong>Botones − y +</strong> en la esquina de la barra (al pasar el ratón): Como BG3, Grande, Muy grande y Enorme. Cada jugador guarda su tamaño; también en los ajustes del módulo."

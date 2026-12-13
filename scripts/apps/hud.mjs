@@ -1111,10 +1111,10 @@ function weaponTipLines(w) {
  * Una casilla de la barra, con la misma estructura que las de BG3: imagen o icono, contador arriba a la derecha,
  * bonificador arriba a la izquierda y un icono pequeño abajo a la izquierda. `tone`: good | warn | bad | urgent.
  */
-function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "" }) {
+function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", cls: extra = "" }) {
   const attrs = Object.entries({ item: data.item, activity: data.activity, mode: data.mode }).filter(([, v]) => v)
     .map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
-  const cls = ["aa-bg3-slot", img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
+  const cls = ["aa-bg3-slot", extra, img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
   return `<button type="button" class="${cls}" data-aa-hud="${esc(action)}"${attrs} data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">`
     + (img ? `<img src="${esc(img)}" alt="">` : `<i class="aa-bg3-slot-icon ${esc(icon)}" inert></i>`)
     + (tl ? `<span class="aa-bg3-slot-tl">${esc(tl)}</span>` : "")
@@ -1148,7 +1148,7 @@ function weaponCells(w, hands = null) {
   const fwBad = Boolean(fw && (fw.malfunctioned || fw.reload?.n === 0));
   const fwWarn = Boolean(fw && (fw.maintainUrgent || fw.reloadUrgent || fw.rel?.css === "warn"));
   const buffed = w.states.some(s => s.css === "good");
-  const upgIcon = w.upgrades.length ? "fa-solid fa-wrench" : (buffed ? "fa-solid fa-flask" : "");
+  const upgIcon = buffed ? "fa-solid fa-flask" : "";
   const lines = weaponTipLines(w);
   for (const mode of w.modes) {
     const blocked = needsFreeHand(mode, w, hands);
@@ -1160,7 +1160,19 @@ function weaponCells(w, hands = null) {
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
       tip: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
+  }  // Mejoras y Marcas (y calidad, fabricante, aceites y cargas de las armas de fuego): su casilla, con el número y la lista.
+  const charges = w.states.filter(s => s.key.startsWith("charges-"));
+  const extras = [fw?.quality?.label, fw?.brand?.label, ...(fw?.oils ?? []).map(o => o.name), ...charges.map(c => c.label)].filter(Boolean);
+  if (w.upgrades.length || extras.length) {
+    const hasBrand = w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant");
+    cells.push(deckCell({
+      action: "weaponDetails", data: { item: w.id }, icon: "fa-solid fa-sparkles", cls: "aa-bg3-upg",
+      tr: w.upgrades.length ? String(w.upgrades.length) : "", tone: hasBrand ? "brand" : "",
+      tip: tipOf(`${w.name}: ${loc(hasBrand ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length })}`,
+        w.upgrades.map(u => u.label).join(", "), extras.join(", "), loc("Hud.Bg3RightClick"))
+    }));
   }
+
   for (const act of w.actions) {
     const isReload = act.activity === "aaReload00000000" && fw?.reload;
     const isMaint = act.activity === "aaMaintain000000" && fw?.rel;
@@ -1234,11 +1246,11 @@ export function bg3BarHTML(m) {
     rb("manual", "fa-solid fa-book-open", loc("Hud.ManualBtn"))
   ].join("");
   const guard = m.guard ? `<em>+${m.guard}</em>` : "";
-  const rail = `<div class="aa-bg3-rail">`
+  const rail = `<div class="aa-bg3-rail" data-size="${barSize()}">`
     + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
     + handsCounter(m.hands, "aa-bg3-rail-hands", m.handsSetup)
     // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
-    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
+    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="--aa-rail-cols:3"' : ""}>${alerts}${tools}</div></div>`;
   // Un bloque por arma (2 o 3 filas según el tamaño, tantas columnas como haga falta) y separadores como los de BG3.
   const size = barSize(), rows = barRows(size), at = BAR_SIZES.indexOf(size);
   const groups = m.weapons.map(w => {

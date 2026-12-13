@@ -4229,7 +4229,11 @@
       "CartHide": "Hide cart",
       "CartCount": "{n} in cart",
       "CartLeft": "{gp} gp left",
-      "CartMissing": "{gp} gp short"
+      "CartMissing": "{gp} gp short",
+      "CapMatsCount": "{n} materials",
+      "CapMatsMore": " and {n} more",
+      "CapMajor": "(major)",
+      "CapMinor": "(minor)"
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",
@@ -4391,10 +4395,10 @@
       "AddCons": "Consumable",
       "TotalValue": "Estimated value",
       "RerollCoins": "Reroll coins",
-      "AddBranded": "+ Branded Weapon",
+      "AddBranded": "Branded weapon",
       "IncQty": "Increase quantity",
       "DecQty": "Decrease quantity",
-      "AddAmmo": "+ Ammo",
+      "AddAmmo": "Ammunition",
       "SplitCoinsBtn": "Split coins with party",
       "SplitCoinsDone": "Split {total} gp among {count} characters ({each} gp each).",
       "SplitCoinsNoParty": "No player characters found to split coins.",
@@ -4440,7 +4444,9 @@
       "DistributeFailed": "Could not give items to: {names}.",
       "AssignNone": "— Nobody —",
       "AssignTo": "For",
-      "MoreOptions": "More options"
+      "MoreOptions": "More options",
+      "AddLabel": "Add:",
+      "RerollBtn": "Roll new loot"
     },
     "ItemDesc": {
       "falchion": "A single-edged curved sword widening toward the point, built for heavy chopping blows.",

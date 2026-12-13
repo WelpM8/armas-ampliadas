@@ -4229,7 +4229,11 @@
       "CartHide": "Ocultar carrito",
       "CartCount": "{n} en el carrito",
       "CartLeft": "Te quedan {gp} po",
-      "CartMissing": "Faltan {gp} po"
+      "CartMissing": "Faltan {gp} po",
+      "CapMatsCount": "{n} materiales",
+      "CapMatsMore": " y {n} más",
+      "CapMajor": "(mayores)",
+      "CapMinor": "(menores)"
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",
@@ -4391,10 +4395,10 @@
       "AddCons": "Consumible",
       "TotalValue": "Valor estimado",
       "RerollCoins": "Re-tirar monedas",
-      "AddBranded": "+ Arma con Marca",
+      "AddBranded": "Arma con Marca",
       "IncQty": "Aumentar cantidad",
       "DecQty": "Reducir cantidad",
-      "AddAmmo": "+ Munición",
+      "AddAmmo": "Munición",
       "SplitCoinsBtn": "Repartir monedas al grupo",
       "SplitCoinsDone": "Repartidas {total} po entre {count} personajes ({each} po c/u).",
       "SplitCoinsNoParty": "No hay personajes jugadores para repartir las monedas.",
@@ -4440,7 +4444,9 @@
       "DistributeFailed": "No se pudo entregar a: {names}.",
       "AssignNone": "— Para nadie —",
       "AssignTo": "Para",
-      "MoreOptions": "Más opciones"
+      "MoreOptions": "Más opciones",
+      "AddLabel": "Añadir:",
+      "RerollBtn": "Generar otro botín"
     },
     "ItemDesc": {
       "falchion": "Espada curva de un solo filo y hoja ensanchada hacia la punta, muy eficaz para tajos contundentes.",

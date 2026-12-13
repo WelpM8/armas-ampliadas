@@ -4,6 +4,7 @@
  * rerollear su inventario del día y abrirlas como ventana directamente para toda la mesa.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { rarityPill } from "./ui.mjs";
 import {
   MERCHANT_SPECIALTIES,
   SETTLEMENT_TIERS,
@@ -35,6 +36,7 @@ const MERCHANT_PRESETS = {
 };
 
 const { ApplicationV2 } = foundry.applications.api;
+const iconBtn = (act, icon, label, extra = "") => `<button type="button" data-action="${act}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"${extra}><i class="${icon}" inert></i></button>`;
 const opt = (v, l, sel) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`;
 
 export class MerchantCreatorApp extends ApplicationV2 {
@@ -162,7 +164,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
     const rows = stock.map(s => {
       const info = catalogMap.get(s.id);
       const name = info ? (isEs ? info.es : info.en) : s.id;
-      const rar = info?.rarity ? ` <span class="aa-forge-pill">${esc(loc(`Rarity.${info.rarity}`))}</span>` : "";
+      const rar = info?.rarity ? ` ${rarityPill(info.rarity)}` : "";
       return `<div class="aa-merchant-stock-row">
         <span class="aa-merchant-stock-name">${esc(name)}${rar}</span>
         <span class="aa-merchant-stock-ctrls">
@@ -188,13 +190,19 @@ export class MerchantCreatorApp extends ApplicationV2 {
     const stockCount = m.dailyStock?.length || t.stockSize || 0;
     const sellPct = Math.round((m.sellMult ?? 0.5) * 100);
     const updatedStr = m.stockUpdatedAt ? ` · <span class="aa-muted">${esc(loc("Merchant.LastReroll", { date: new Date(m.stockUpdatedAt).toLocaleString(game.i18n.lang, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) }))}</span>` : "";
-    return `<div class="aa-merchant-summary">
-      <div><strong>${esc(loc("Merchant.CapTabs"))}:</strong> ${esc(tabs)}</div>
-      <div><strong>${esc(loc("Merchant.CapStock"))}:</strong> ${stockCount} ${esc(loc("Merchant.CapStockUnit"))}${updatedStr} · <strong>${esc(loc("Merchant.CapSell"))}:</strong> ${sellPct}%</div>
-      <div><strong>${esc(loc("Merchant.CapMartial"))}:</strong> ${t.maxMartialRank ? `R${t.maxMartialRank}` : loc("Merchant.None")} · <strong>${esc(loc("Merchant.CapPaths"))}:</strong> ${esc(paths)}</div>
-      <div><strong>${esc(loc("Merchant.CapMagic"))}:</strong> ${t.allowEnchantE ? loc("Merchant.Yes") : loc("Merchant.No")} (E) · ${esc(loc("Merchant.CapArcane"))}: ${t.maxArcaneRank ? `R${t.maxArcaneRank}${t.allowArcaneMajor ? " + Mayor" : " (Menor)"}` : loc("Merchant.None")}</div>
-      <div><strong>${esc(loc("Merchant.CapRunes"))}:</strong> ${esc(loc(`Rarity.${t.maxRuneRarity}`))} · <strong>${esc(loc("Merchant.CapMats"))}:</strong> ${esc(mats)}</div>
-    </div>`;
+    const matNames = t.materials.map(k => loc(`Material.${k}`));
+    const matsHtml = matNames.length > 6
+      ? `<details class="aa-cap-mats"><summary>${esc(loc("Merchant.CapMatsCount", { n: matNames.length }))}: ${esc(matNames.slice(0, 5).join(", "))}<span class="aa-cap-more">${esc(loc("Merchant.CapMatsMore", { n: matNames.length - 5 }))}</span></summary><div>${esc(matNames.join(", "))}</div></details>`
+      : esc(mats || loc("Merchant.None"));
+    const arcane = t.maxArcaneRank ? `R${t.maxArcaneRank} ${t.allowArcaneMajor ? loc("Merchant.CapMajor") : loc("Merchant.CapMinor")}` : loc("Merchant.None");
+    return `<div class="aa-merchant-summary"><dl class="aa-cap-grid">
+      <dt>${esc(loc("Merchant.CapTabs"))}</dt><dd>${esc(tabs)}</dd>
+      <dt>${esc(loc("Merchant.CapStock"))}</dt><dd>${stockCount} ${esc(loc("Merchant.CapStockUnit"))}${updatedStr} · ${esc(loc("Merchant.CapSell"))} ${sellPct}%</dd>
+      <dt>${esc(loc("Merchant.CapMartial"))}</dt><dd>${t.maxMartialRank ? `R${t.maxMartialRank}` : esc(loc("Merchant.None"))} · ${esc(loc("Merchant.CapPaths"))}: ${esc(paths)}</dd>
+      <dt>${esc(loc("Merchant.CapMagic"))}</dt><dd>${esc(t.allowEnchantE ? loc("Merchant.Yes") : loc("Merchant.No"))} (E) · ${esc(loc("Merchant.CapArcane"))}: ${esc(arcane)}</dd>
+      <dt>${esc(loc("Merchant.CapRunes"))}</dt><dd>${esc(loc(`Rarity.${t.maxRuneRarity}`))}</dd>
+      <dt>${esc(loc("Merchant.CapMats"))}</dt><dd>${matsHtml}</dd>
+    </dl></div>`;
   }
 
   async _commissionAction(target, what) {
@@ -251,12 +259,16 @@ export class MerchantCreatorApp extends ApplicationV2 {
       ${this._capabilitiesSummary(d)}
       ${this._dailyStockEditorHTML(d)}
       <div class="aa-merchant-actions">
-        <button type="button" class="aa-forge-cta" data-action="saveMerchant"><i class="fa-solid fa-floppy-disk" inert></i> ${esc(loc("Merchant.SaveBtn"))}</button>
-        <button type="button" class="aa-forge-cta" data-action="openStore"><i class="fa-solid fa-door-open" inert></i> ${esc(loc("Merchant.OpenStoreBtn"))}</button>
-        <button type="button" class="aa-forge-cta" data-action="openForAll"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllBtn"))}</button>
-        <button type="button" data-action="rerollStock"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button>
-        <button type="button" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Merchant.SendChatBtn"))}</button>
-        ${list.some(m => m.id === d.id) ? `<button type="button" data-action="duplicateMerchant"><i class="fa-solid fa-copy" inert></i> ${esc(loc("Merchant.DuplicateBtn"))}</button><button type="button" data-action="deleteMerchant" data-id="${esc(d.id)}"><i class="fa-solid fa-trash" inert></i> ${esc(loc("Merchant.DeleteBtn"))}</button>` : ""}
+        <div class="aa-merchant-actions-main">
+          <button type="button" class="aa-forge-cta" data-action="saveMerchant"><i class="fa-solid fa-floppy-disk" inert></i> ${esc(loc("Merchant.SaveBtn"))}</button>
+          <button type="button" data-action="openStore"><i class="fa-solid fa-door-open" inert></i> ${esc(loc("Merchant.OpenStoreBtn"))}</button>
+          <button type="button" data-action="openForAll"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllBtn"))}</button>
+        </div>
+        <div class="aa-merchant-actions-more">
+          ${iconBtn("rerollStock", "fa-solid fa-dice", loc("Merchant.RerollDayBtn"))}
+          ${iconBtn("sendChat", "fa-solid fa-comments", loc("Merchant.SendChatBtn"))}
+          ${list.some(m => m.id === d.id) ? iconBtn("duplicateMerchant", "fa-solid fa-copy", loc("Merchant.DuplicateBtn")) + iconBtn("deleteMerchant", "fa-solid fa-trash", loc("Merchant.DeleteBtn"), ` class="is-danger" data-id="${esc(d.id)}"`) : ""}
+        </div>
       </div>
     </fieldset>`;
 

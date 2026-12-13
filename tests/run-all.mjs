@@ -17,7 +17,8 @@ const SUITES = [
   "fixes-1-57-1.test.mjs",
   "commissions.test.mjs",
   "commissions-ui.test.mjs", "shop-forge-loot.test.mjs", "chult-caches.test.mjs", "packs-sync.test.mjs",
-  "hands.test.mjs"
+  "hands.test.mjs",
+  "apps-polish.test.mjs"
 ];
 
 for (const file of SUITES) {

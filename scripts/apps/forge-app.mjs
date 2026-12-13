@@ -3,6 +3,7 @@
  * encantar (E), forjar materiales especiales (adamantina, plata, mithral, obra maestra) y munición especial (*Asinine*).
  * Se abre desde la cabecera de la hoja del personaje o con `ArmasAmpliadas.openForge()`.
  */
+import { rarityPill } from "./ui.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { ELEMENTAL_TYPES, EXOTIC_TYPES, PROPERTIES } from "../data/properties.mjs";
 import { ENCHANT_COST, enchant, enchantPlan, enchantable } from "../enchant.mjs";
@@ -631,10 +632,12 @@ export class ForgeApp extends ApplicationV2 {
     const mGmCtrls = (st.m && game.user?.isGM)
       ? `<div class="aa-merchant-banner-acts"><button type="button" data-action="rerollShop" data-tooltip="${esc(loc("Merchant.RerollDayBtn"))}"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button><button type="button" data-action="openShopForAll" data-tooltip="${esc(loc("Merchant.OpenForAllBtn"))}"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllShort"))}</button></div>`
       : "";
-    const mBanner = st.m ? `<div class="aa-merchant-banner"><i class="fa-solid fa-store" inert></i><div style="flex:1;"><strong>${esc(st.m.name)}</strong> · ${esc(loc(`Merchant.Settlement.${st.m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}${st.m.priceMult !== 1 ? ` <span class="aa-forge-pill">×${esc(st.m.priceMult)}</span>` : ""}${st.m.allowCraft ? ` <span class="aa-forge-pill aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i> ${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""}${st.m.notes ? `<div class="aa-muted" style="font-size:0.82em;">${esc(st.m.notes)}</div>` : ""}</div>${mGmCtrls}</div>` : "";
+    const mBanner = st.m ? `<div class="aa-merchant-banner"><i class="fa-solid fa-store" inert></i><div style="flex:1;min-width:0;"><div class="aa-merchant-banner-name">${esc(st.m.name)}</div><div class="aa-merchant-banner-meta"><span>${esc(loc(`Merchant.Settlement.${st.m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}</span>${st.m.priceMult !== 1 ? ` <span class="aa-forge-pill" data-tooltip="${esc(loc("Merchant.PriceMultLabel"))}">×${esc(st.m.priceMult)}</span>` : ""}${st.m.allowCraft ? ` <span class="aa-forge-pill aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i> ${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""}</div>${st.m.notes ? `<div class="aa-muted" style="font-size:0.82em;">${esc(st.m.notes)}</div>` : ""}</div>${mGmCtrls}</div>` : "";
     this._shownTab = st.tab;
     const tabCounts = { upgrades: st.uItems.length, enchant: st.items.length, arcane: st.aItems.length, nybor: st.nItems.length, runestones: st.rsItems.length, brands: st.bItems.length, materials: st.mats.length, rounds: st.rItems.length, shop: st.shopItems.length };
-    const tabs = `<nav class="aa-forge-tabs">${st.visibleTabs.map(t => `<button type="button" class="aa-forge-tab${st.tab === t.id ? " is-active" : ""}${!(tabCounts[t.id] ?? 0) && st.tab !== t.id ? " is-empty" : ""}" data-action="switchTab" data-tab="${t.id}"${!(tabCounts[t.id] ?? 0) ? ` data-tooltip="${esc(loc("Forge.TabEmpty"))}"` : ""}><i class="${t.icon}" inert></i> ${esc(loc(t.label))} <span class="aa-forge-count">${tabCounts[t.id] ?? 0}</span></button>`).join("")}</nav>`;
+    const nTabs = st.visibleTabs.length;
+    const tabCols = nTabs <= 5 ? nTabs : Math.ceil(nTabs / 2);
+    const tabs = `<nav class="aa-forge-tabs" style="--aa-tab-cols: ${tabCols}">${st.visibleTabs.map(t => `<button type="button" class="aa-forge-tab${st.tab === t.id ? " is-active" : ""}${!(tabCounts[t.id] ?? 0) && st.tab !== t.id ? " is-empty" : ""}" data-action="switchTab" data-tab="${t.id}"${!(tabCounts[t.id] ?? 0) ? ` data-tooltip="${esc(loc("Forge.TabEmpty"))}"` : ""}><i class="${t.icon}" inert></i> ${esc(loc(t.label))} <span class="aa-forge-count">${tabCounts[t.id] ?? 0}</span></button>`).join("")}</nav>`;
 
     let panel = "";
     if (st.tab === "upgrades") {
@@ -947,18 +950,18 @@ export class ForgeApp extends ApplicationV2 {
               </div>`;
             }
           }
+          const left = st.shopAllCatalog ? "" : outOfStock ? "" : `<span class="aa-shop-left${x.stock <= 1 ? " is-low" : ""}">${esc(loc("Merchant.StockBadge", { n: x.stock }))}</span>`;
           return `<div class="aa-shop-entry">
             <div class="aa-shop-row${outOfStock ? " is-soldout" : ""}">
-              <img src="${esc(x.img)}" alt="" width="30" height="30">
+              <img src="${esc(x.img)}" alt="" width="32" height="32">
               <div class="aa-shop-info">
-                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}"><strong>${esc(name)}</strong></button> <span class="aa-forge-pill">${esc(loc(`Rarity.${x.rarity}`))}</span> ${stockBadge} ${cmpPill}</div>
-                ${desc ? `<div class="aa-shop-desc aa-muted" title="${esc(desc)}">${esc(desc)}</div>` : ""}
+                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}" aria-expanded="${isOpen}" data-tooltip="${esc(loc("Merchant.InspectItem"))}"><strong>${esc(name)}</strong></button>${rarityPill(x.rarity)}${outOfStock ? stockBadge : ""}${cmpPill}</div>
+                <div class="aa-shop-meta">${desc ? `<span title="${esc(desc)}">${esc(desc)}</span>` : "<span></span>"}${left}</div>
               </div>
+              <span class="aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
               <div class="aa-shop-buy">
-                <span class="aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
-                <button type="button" data-action="inspectShop" data-id="${esc(x.id)}" data-tooltip="${esc(loc("Merchant.InspectItem"))}" class="${isOpen ? "is-active" : ""}"><i class="fa-solid fa-eye" inert></i></button>
-                <input type="number" class="aa-shop-qty" data-qty-for="${esc(x.id)}" min="1"${maxAttr} step="1" value="1"${outOfStock ? " disabled" : ""}>
-                <button type="button" data-action="addToCart" data-id="${esc(x.id)}" data-tooltip="${esc(loc("Merchant.AddCart"))}"${outOfStock ? " disabled" : ""}><i class="fa-solid fa-cart-plus" inert></i></button>
+                <input type="number" class="aa-shop-qty" data-qty-for="${esc(x.id)}" min="1"${maxAttr} step="1" value="1"${outOfStock ? " disabled" : ""} aria-label="${esc(loc("Forge.Quantity"))}">
+                <button type="button" data-action="addToCart" data-id="${esc(x.id)}" data-tooltip="${esc(loc("Merchant.AddCart"))}" aria-label="${esc(loc("Merchant.AddCart"))}"${outOfStock ? " disabled" : ""}><i class="fa-solid fa-cart-plus" inert></i></button>
                 <button type="button" class="aa-forge-cta" data-action="buyRow" data-id="${esc(x.id)}"${outOfStock ? " disabled" : ""}>${esc(loc("Merchant.BuyShort"))}</button>
               </div>
             </div>
@@ -994,29 +997,29 @@ export class ForgeApp extends ApplicationV2 {
           opt("crossbowBolt", loc("Merchant.AmmoFilter.crossbowBolt"), st.shopAmmoType),
           opt("other", loc("Merchant.AmmoFilter.other"), st.shopAmmoType)
         ].join("");
-        const ammoFilterField = st.shopCat === "ammo"
-          ? field(loc("Merchant.ShopAmmoType"), `<select name="shopAmmoType">${ammoFilterOpts}</select>`)
-          : "";
         panel = subTabs
           + `<p class="aa-hint">${esc(st.shopAllCatalog ? loc("Merchant.ShopHint") : loc("Merchant.DailyHint"))}</p>`
-          + field(loc("Merchant.ShopCategory"), `<div class="aa-loot-pair"><select name="shopCat">${catOpts}</select><select name="shopSort">${sortOpts}</select></div>`)
-          + field(loc("Merchant.ShopRarity"), `<select name="shopRarity">${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => opt(r, lbl, st.shopRarity)).join("")}</select>`)
-          + ammoFilterField
-          + field(loc("Merchant.ShopSearch"), `<input type="text" name="shopSearch" value="${esc(st.shopSearch)}" placeholder="${esc(loc("Merchant.ShopSearchPlaceholder"))}">`)
-          + `<div class="aa-merchant-checks">${affToggle}${gmAllToggle}${payToggle}</div>`
+          + `<div class="aa-shop-toolbar">`
+          + `<div class="aa-search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" name="shopSearch" value="${esc(st.shopSearch)}" placeholder="${esc(loc("Merchant.ShopSearchPlaceholder"))}" aria-label="${esc(loc("Merchant.ShopSearch"))}"></div>`
+          + `<select name="shopCat" aria-label="${esc(loc("Merchant.ShopCategory"))}" data-tooltip="${esc(loc("Merchant.ShopCategory"))}">${catOpts}</select>`
+          + `<select name="shopRarity" aria-label="${esc(loc("Merchant.ShopRarity"))}" data-tooltip="${esc(loc("Merchant.ShopRarity"))}">${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => opt(r, lbl, st.shopRarity)).join("")}</select>`
+          + `<select name="shopSort" aria-label="${esc(loc("Merchant.Sort.name"))}">${sortOpts}</select>`
+          + (st.shopCat === "ammo" ? `<select name="shopAmmoType" aria-label="${esc(loc("Merchant.ShopAmmoType"))}">${ammoFilterOpts}</select>` : "")
+          + `</div>`
+          + `<div class="aa-shop-toggles">${affToggle}${gmAllToggle}${payToggle}</div>`
           + (st.shopItems.length ? `<div class="aa-shop-list">${rows}</div>` : `<div class="aa-muted">${esc(loc("Merchant.ShopEmpty"))} ${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="aa-filter-chip" data-action="resetShopFilters" style="margin-left:6px;"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`)
           + cartHTML;
       } else {
         const sellPct = Math.round((st.m?.sellMult ?? 0.5) * 100);
-        const sRows = st.sellItems.map(x => `<div class="aa-shop-row">
+        const sRows = st.sellItems.map(x => `<div class="aa-shop-row is-sell">
           <input type="checkbox" class="aa-sell-check" data-action="toggleSellSelect" data-id="${esc(x.id)}"${this.sellSelected.has(x.id) ? " checked" : ""}>
-          <img src="${esc(x.img)}" alt="" width="30" height="30">
+          <img src="${esc(x.img)}" alt="" width="32" height="32">
           <div class="aa-shop-info">
             <div class="aa-shop-title"><strong>${esc(x.name)}</strong> <span class="aa-forge-pill">×${x.qty}</span>${x.equipped ? ` <span class="aa-forge-pill">${esc(loc("Forge.EquippedTag"))}</span>` : ""}</div>
-            <div class="aa-shop-desc aa-muted">${esc(loc("Merchant.BasePrice", { gp: x.baseGp }))}</div>
+            <div class="aa-shop-meta"><span>${esc(loc("Merchant.BasePrice", { gp: x.baseGp }))}</span></div>
           </div>
+          <span class="aa-shop-price">+${x.unitGp.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
           <div class="aa-shop-buy">
-            <span class="aa-shop-price">+${x.unitGp.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
             <button type="button" data-action="inspectOwnItem" data-id="${esc(x.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}"><i class="fa-solid fa-eye" inert></i></button>
             <input type="number" class="aa-shop-qty" data-sell-qty="${esc(x.id)}" min="1" max="${x.qty}" step="1" value="1">
             <button type="button" class="aa-forge-cta" data-action="sellRow" data-id="${esc(x.id)}"><i class="fa-solid fa-coins" inert></i> ${esc(loc("Merchant.SellShort"))}</button>
@@ -1038,8 +1041,10 @@ export class ForgeApp extends ApplicationV2 {
         const sellCatOpts = ["all", "loot", "weapon", "armor", "consumable"].map(k => opt(k, loc(`Merchant.SellCat.${k}`), st.sellCat)).join("");
         panel = subTabs
           + `<p class="aa-hint">${esc(loc("Merchant.SellHint", { pct: sellPct }))}</p>`
-          + field(loc("Merchant.SellCategory"), `<select name="sellCat">${sellCatOpts}</select>`)
-          + field(loc("Merchant.ShopSearch"), `<input type="text" name="sellSearch" value="${esc(st.sellSearch)}" placeholder="${esc(loc("Merchant.SellSearchPlaceholder"))}">`)
+          + `<div class="aa-shop-toolbar">`
+          + `<div class="aa-search" style="flex:2 1 220px;"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" name="sellSearch" value="${esc(st.sellSearch)}" placeholder="${esc(loc("Merchant.SellSearchPlaceholder"))}" aria-label="${esc(loc("Merchant.ShopSearch"))}"></div>`
+          + `<select name="sellCat" aria-label="${esc(loc("Merchant.SellCategory"))}">${sellCatOpts}</select>`
+          + `</div>`
           + lootBtn
           + (st.sellItems.length ? `<div class="aa-shop-list">${sRows}</div>` : `<p class="aa-muted">${esc(loc("Merchant.SellEmpty"))}</p>`);
       }

@@ -1,3 +1,27 @@
+## 1.63.0 — Forja, Tienda, Generador de botín y Creador de tiendas, pulidos
+
+- **Rarezas con color** (`scripts/apps/ui.mjs`, `rarityPill`): común gris, poco común verde, rara azul, muy rara morada y legendaria naranja, en la tienda, el botín y el escaparate del día.
+- **Tienda**:
+  - Los filtros van en una barra: buscador arriba y categoría, rareza y orden en una sola fila, sin etiquetas que ocupen sitio.
+  - Cada artículo cabe en una línea: imagen, nombre, rareza, comparación con lo equipado, precio a la derecha, y cantidad, carrito y «Comprar» juntos.
+  - Ya no hay botón del ojo: el nombre abre y cierra los detalles y lleva una flecha que lo indica.
+  - Las existencias van como texto discreto, en ámbar cuando queda una.
+  - La cabecera de la tienda pone el nombre arriba y los datos debajo.
+  - Vender usa la misma barra y las mismas filas.
+- **Generador de botín**:
+  - «Generar botín» pasa a ser el botón ancho del final de la configuración, y dice «Generar otro botín» cuando ya hay uno.
+  - Los filtros solo salen con más de 4 objetos y caben en una fila (categoría en botones, rareza y libro en desplegables), en lugar de 3 filas de botones.
+  - En cada tarjeta, el precio va a la derecha del nombre (por la cantidad que hay), con la rareza de color y la leyenda recortada a 2 líneas (entera al abrir los detalles). La cantidad va con su «− n +» y las acciones como iconos.
+  - «Añadir:» con un icono por tipo.
+  - Las acciones finales van en un pie: enviar al chat, a quién se entrega, entregar y repartir.
+  - Corregido el «+ +» doble en «+ Munición» y «+ Arma con Marca».
+- **Creador de tiendas**:
+  - Las capacidades salen como ficha de dos columnas, y la lista de materiales va plegada («64 materiales: Plata, Hierro frío… y 59 más»), en lugar de un párrafo con todos. Los arcanos ya no tienen «Mayor» en castellano fijo.
+  - Acciones ordenadas: Guardar, Abrir tienda y Abrir para la mesa a la izquierda; volver a tirar el día, enviar al chat y duplicar como iconos; Eliminar aparte y en rojo.
+- **Forja**: las pestañas van en una cuadrícula uniforme (8 pestañas, 2 filas de 4), en lugar de filas desiguales. Los campos que no tocan se ocultan siempre, aunque otro módulo cambie el estilo de los formularios.
+- **Estilos**: nueva `styles/apps.css` para las ventanas, cargada después de `armas.css`.
+- **Pruebas**: nueva `apps-polish.test.mjs`, que dibuja las cuatro ventanas y comprueba la barra de filtros, las filas sin ojo, las rarezas, el botón de generar, los filtros solo cuando hacen falta, el pie, los materiales plegados y Eliminar aparte.
+
 ## 1.62.0 — Manos, pulido
 
 - **Garras y mordiscos no ocupan manos**: las armas naturales y las de asedio cuentan 0 manos (`handCost`). Antes un monstruo con garras, mordisco y coletazo salía con «conflicto de manos». La especie thri-kreen tiene cuatro brazos sola, aunque no tenga el rasgo «Brazos secundarios».

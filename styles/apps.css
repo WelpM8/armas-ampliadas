@@ -1,0 +1,114 @@
+/*
+ * Ventanas de Armas Ampliadas: Forja, Tienda, Generador de botín y Creador de tiendas (1.63).
+ * Va después de armas.css y solo afina composición: barras de filtros, filas de una línea, rarezas con color,
+ * grupos de acciones. Los colores siguen el oro del sistema (--dnd5e-color-gold) y el texto de Foundry.
+ */
+
+.armas-ampliadas [hidden] { display: none !important; }
+
+/* ---------- Rarezas ---------- */
+.aa-rarity {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 999px;
+  font-size: 0.74em; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+  border: 1px solid currentColor; background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.aa-rarity-common { color: #b9b4aa; }
+.aa-rarity-uncommon { color: #5fc26e; }
+.aa-rarity-rare { color: #5c9ded; }
+.aa-rarity-veryRare { color: #b07ce8; }
+.aa-rarity-legendary { color: #f0974a; }
+
+/* ---------- Forja: pestañas en cuadrícula ---------- */
+.aa-forge-app .aa-forge-tabs { display: grid; grid-template-columns: repeat(var(--aa-tab-cols, 4), minmax(0, 1fr)); gap: 4px; }
+.aa-forge-app .aa-forge-tab { min-width: 0; padding: 6px 6px; white-space: nowrap; overflow: hidden; }
+.aa-forge-app .aa-forge-tab > i { flex: none; }
+
+/* ---------- Barras de herramientas (tienda y botín) ---------- */
+.aa-shop-toolbar, .aa-loot-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0;
+}
+.aa-search { position: relative; flex: 1 1 100%; display: flex; align-items: center; }
+.aa-search > i { position: absolute; left: 9px; opacity: 0.6; pointer-events: none; font-size: 0.85em; }
+.aa-search > input { flex: 1; padding-left: 28px !important; }
+.aa-shop-toolbar > select, .aa-loot-toolbar > select { flex: 1 1 0; min-width: 0; width: auto; }
+.aa-shop-toggles { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 6px; font-size: 0.88em; }
+.aa-shop-toggles .aa-check { margin: 0; }
+.aa-loot-toolbar .aa-filter-chip { margin: 0; }
+.aa-loot-toolbar .aa-toolbar-sep { width: 1px; align-self: stretch; background: rgb(159 146 117 / 35%); margin: 2px 2px; }
+
+/* ---------- Tienda: filas de una línea ---------- */
+.aa-forge-app .aa-shop-list { display: flex; flex-direction: column; gap: 3px; }
+.aa-forge-app .aa-shop-row {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; align-items: center; column-gap: 10px;
+  padding: 5px 8px; border-radius: 5px;
+}
+.aa-forge-app .aa-shop-row.is-sell { grid-template-columns: auto 32px minmax(0, 1fr) auto auto; }
+.aa-forge-app .aa-shop-row img { width: 32px; height: 32px; }
+.aa-forge-app .aa-shop-info { min-width: 0; }
+.aa-forge-app .aa-shop-title { flex-wrap: nowrap; gap: 6px; min-width: 0; }
+.aa-forge-app .aa-shop-title > .aa-link-btn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.aa-forge-app .aa-shop-title > .aa-link-btn::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); opacity: 0.45; transition: transform 120ms; }
+.aa-forge-app .aa-shop-title > .aa-link-btn[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+.aa-forge-app .aa-shop-meta { display: flex; gap: 6px; min-width: 0; font-size: 0.8em; color: var(--color-text-secondary, #a8a29a); }
+.aa-forge-app .aa-shop-meta > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.aa-forge-app .aa-shop-meta .aa-shop-left { flex: none; }
+.aa-forge-app .aa-shop-meta .aa-shop-left.is-low { color: #e6b44c; }
+.aa-forge-app .aa-shop-price { text-align: right; min-width: 64px; font-size: 0.92em; }
+.aa-forge-app .aa-shop-buy { margin: 0; flex-wrap: nowrap; gap: 4px; }
+.aa-forge-app .aa-shop-buy > button { min-height: 28px; height: 28px; }
+.aa-forge-app .aa-shop-buy > .aa-shop-qty { width: 42px !important; height: 28px; }
+.aa-forge-app .aa-shop-buy > button.aa-forge-cta { padding: 0 12px; }
+.aa-forge-app .aa-shop-row.is-soldout .aa-shop-price { text-decoration: line-through; opacity: 0.7; }
+.aa-forge-app .aa-shop-detail { margin: 2px 0 6px 42px; }
+
+/* Cabecera de la tienda. */
+.aa-forge-app .aa-merchant-banner { align-items: center; }
+.aa-merchant-banner-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 2px; font-size: 0.85em; color: var(--color-text-secondary, #a8a29a); }
+.aa-merchant-banner-name { font-size: 1.05em; font-weight: 700; }
+
+/* ---------- Botín ---------- */
+.aa-loot-roll-bar { margin-top: 8px; }
+.aa-loot-roll-bar > .aa-forge-cta { width: 100%; height: 36px; font-size: 1em; }
+.aa-loot-app .aa-loot-list { display: flex; flex-direction: column; gap: 4px; }
+.aa-loot-app .aa-forge-item-card { align-items: flex-start; padding: 7px 8px; }
+.aa-loot-app .aa-forge-item-card > img { width: 36px; height: 36px; }
+.aa-loot-card-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.aa-loot-card-title .aa-link-btn { font-weight: 700; text-align: left; }
+.aa-loot-card-price { margin-left: auto; font-weight: 700; color: var(--aa-gold, #e2c892); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 0.9em; }
+.aa-loot-lore { margin-top: 3px; font-size: 0.8em; font-style: italic; color: var(--color-text-secondary, #a8a29a); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aa-loot-lore.is-open { display: block; }
+.aa-loot-card-acts { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.aa-loot-card-acts .aa-icon-row { display: flex; gap: 2px; }
+.aa-loot-card-acts .aa-icon-row > button, .aa-qty > button { width: 26px; min-height: 26px; height: 26px; padding: 0; }
+.aa-qty { display: inline-flex; align-items: center; border: 1px solid #5a5650; border-radius: 4px; overflow: hidden; }
+.aa-qty > button { border: 0; border-radius: 0; background: transparent; }
+.aa-qty > span { min-width: 26px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.9em; }
+.aa-loot-assign { margin-top: 5px; }
+.aa-loot-add { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 8px 0 4px; font-size: 0.85em; }
+.aa-loot-add > span { color: var(--color-text-secondary, #a8a29a); margin-right: 2px; }
+.aa-loot-add > button { width: auto; min-height: 26px; padding: 0 8px; }
+.aa-loot-add > .aa-loot-total { margin-left: auto; }
+.aa-loot-footer {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: center;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(159 146 117 / 30%);
+}
+.aa-loot-footer > select { min-width: 0; }
+.aa-loot-footer > button { width: auto; margin: 0; white-space: nowrap; }
+.aa-loot-footer > .aa-loot-distribute { grid-column: 1 / -1; }
+.aa-loot-coins { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Creador de tiendas ---------- */
+.aa-cap-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 12px; margin: 0; font-size: 0.88em; }
+.aa-cap-grid dt { color: var(--color-text-secondary, #a8a29a); }
+.aa-cap-grid dd { margin: 0; }
+.aa-cap-mats > summary { list-style: none; cursor: pointer; }
+.aa-cap-mats > summary::-webkit-details-marker { display: none; }
+.aa-cap-mats > summary .aa-cap-more { color: var(--dnd5e-color-gold, #c9aa71); text-decoration: underline dotted; margin-left: 4px; }
+.aa-cap-mats[open] > summary .aa-cap-more { display: none; }
+.aa-cap-mats > div { margin-top: 4px; line-height: 1.45; }
+.aa-merchant-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgb(159 146 117 / 30%); }
+.aa-merchant-actions-main, .aa-merchant-actions-more { display: flex; flex-wrap: wrap; gap: 6px; }
+.aa-merchant-actions-main > button { width: auto; margin: 0; }
+.aa-merchant-actions-more > button { width: 32px; height: 32px; min-height: 32px; padding: 0; margin: 0; }
+.aa-merchant-actions-more > button.is-danger { margin-left: 8px; color: #e8806e; border-color: rgb(224 108 83 / 55%); }
+.aa-merchant-actions-more > button.is-danger:hover { background: rgb(224 108 83 / 18%); }

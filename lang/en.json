@@ -5209,7 +5209,15 @@
     },
     "Improvised": {
       "ChangeAct": "Change improvised object",
-      "NameFmt": "{label} (improvised)"
+      "NameFmt": "{label} (improvised)",
+      "Title": "Improvised weapon",
+      "NoticeTitle": "{actor} improvises a weapon",
+      "Unnamed": "Unnamed object",
+      "NoProps": "No properties.",
+      "ThrownShort": "thrown (20/60)",
+      "MeleeShort": "melee",
+      "ProficientShort": "proficient",
+      "NotProficientShort": "not proficient"
     }
   }
 }

@@ -5209,7 +5209,15 @@
     },
     "Improvised": {
       "ChangeAct": "Cambiar objeto improvisado",
-      "NameFmt": "{label} (improvisada)"
+      "NameFmt": "{label} (improvisada)",
+      "Title": "Arma improvisada",
+      "NoticeTitle": "{actor} improvisa un arma",
+      "Unnamed": "Objeto sin nombre",
+      "NoProps": "Sin propiedades.",
+      "ThrownShort": "arrojada (20/60)",
+      "MeleeShort": "cuerpo a cuerpo",
+      "ProficientShort": "competente",
+      "NotProficientShort": "sin competencia"
     }
   }
 }

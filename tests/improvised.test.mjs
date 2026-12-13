@@ -52,7 +52,7 @@ const { equipmentPool } = await imp("loot.mjs");
 
 // 2. De configuración a arma: normalizar, reconstruir con el constructor, borrar lo que sobra.
 const { PROPERTIES } = await imp("data/properties.mjs");
-const { isImprovised, normalizeImprovised, defaultImprovised, improvisedEntry, improvisedUpdate, applyImprovised } = await imp("improvised.mjs");
+const { isImprovised, normalizeImprovised, defaultImprovised, improvisedEntry, improvisedUpdate, applyImprovised, improvisedNoticeHTML } = await imp("improvised.mjs");
 function mkItem(actor = null) {
   const built = buildItem(CATALOG.find(c => c.id === "improvised-weapon"));
   const it = JSON.parse(JSON.stringify(built));
@@ -125,6 +125,31 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   await applyImprovised(target, cfg);
   assert.equal(target.updates.length, 1);
   assert.equal(target.updates[0].name, "Pata de mesa (improvisada)");
+}
+
+// 3. Tarjeta privada al DJ cuando un jugador configura o cambia su objeto.
+{
+  const sent = [];
+  globalThis.ChatMessage.create = async (data) => { sent.push(data); return data; };
+  game.users = [{ id: "gm", isGM: true }, { id: "gm2", isGM: true }, { id: "p1", isGM: false }];
+  const actor = actorWith();
+  const item = mkItem(actor);
+  const cfg = normalizeImprovised({ label: "Ancla", die: 8, type: "bludgeoning", props: ["aaBrutal", "hvy"] });
+  const html = improvisedNoticeHTML(actor, item, cfg);
+  assert.ok(html.includes("Kaelen") && html.includes("Ancla") && html.includes("1d8"), "quién, qué objeto y el dado");
+  assert.match(html, /1d8 contundente/i, "el tipo de daño, con su nombre");
+  assert.ok(html.includes(ES["AA.Prop.aaBrutal"]) , "cada propiedad por su nombre");
+  game.user = { id: "p1", isGM: false };
+  await applyImprovised(item, cfg);
+  assert.equal(sent.length, 1, "jugador: aviso al DJ");
+  assert.deepEqual(sent[0].whisper, ["gm", "gm2"], "solo a los DJ");
+  item.flags["armas-ampliadas"].improvised = cfg;
+  await applyImprovised(item, cfg);
+  assert.equal(sent.length, 1, "misma configuración: sin aviso");
+  game.user = { id: "gm", isGM: true };
+  await applyImprovised(item, normalizeImprovised({ ...cfg, die: 12 }));
+  assert.equal(sent.length, 1, "el DJ no se avisa a sí mismo");
+  globalThis.ChatMessage.create = async () => ({});
 }
 
 console.log("improvised: all assertions passed");

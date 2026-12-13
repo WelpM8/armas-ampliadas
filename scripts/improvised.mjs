@@ -6,7 +6,8 @@
  * mismo constructor que todas las armas del compendio (buildItem), así que funcionan todas las propiedades: también las
  * que crean su actividad (Desarmar, Gancho…), las que añaden un modo de ataque (Momentum…) y las que llevan valor.
  */
-import { MODULE_ID, loc } from "./constants.mjs";
+import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { damageTypeLabel, propName } from "./badges.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { buildItem } from "./build.mjs";
@@ -113,10 +114,39 @@ export function improvisedUpdate(item, cfg) {
   return up;
 }
 
-/** Convierte el objeto en el arma configurada. */
+/** Nombre de una propiedad para mostrarla (las de D&D con su nombre del sistema). */
+const nameOf = (k) => propName(k) || k;
+
+/** Tarjeta privada al DJ: quién, qué objeto, dado y tipo, alcance, competencia y propiedades. */
+export function improvisedNoticeHTML(actor, item, cfg) {
+  const c = normalizeImprovised(cfg);
+  const props = c.props.map(k => {
+    const v = c.values[k];
+    const val = v && typeof v === "object" ? `${v.shape} ${v.size}` : v;
+    return `<li>${esc(nameOf(k))}${val ? ` <em>${esc(val)}</em>` : ""}</li>`;
+  }).join("");
+  const line = [`1d${c.die} ${damageTypeLabel(c.type)}`, c.thrown ? loc("Improvised.ThrownShort") : loc("Improvised.MeleeShort"), c.proficient ? loc("Improvised.ProficientShort") : loc("Improvised.NotProficientShort")].join(" · ");
+  return `<div class="aa-chat-card aa-improvised-card">`
+    + `<header><i class="fa-solid fa-chair" inert></i> <strong>${esc(loc("Improvised.NoticeTitle", { actor: actor?.name ?? "" }))}</strong></header>`
+    + `<p class="aa-improvised-what"><strong>${esc(c.label || item?.name || loc("Improvised.Unnamed"))}</strong> — ${esc(line)}</p>`
+    + (props ? `<ul class="aa-improvised-props">${props}</ul>` : `<p class="aa-muted">${esc(loc("Improvised.NoProps"))}</p>`)
+    + `</div>`;
+}
+
+const sameCfg = (a, b) => JSON.stringify(normalizeImprovised(a ?? {})) === JSON.stringify(normalizeImprovised(b ?? {}));
+
+/** Convierte el objeto en el arma configurada y, si la cambia un jugador, se lo cuenta en privado al DJ. */
 export async function applyImprovised(item, cfg) {
   if (!item?.update) return item;
   const c = normalizeImprovised(cfg);
+  const prev = item.flags?.[MODULE_ID]?.improvised;
   await item.update(improvisedUpdate(item, c));
+  if (!game.user?.isGM && (!prev || !sameCfg(prev, c)) && typeof ChatMessage !== "undefined") {
+    const gms = [...(game.users ?? [])].filter(u => u?.isGM).map(u => u.id);
+    if (gms.length) {
+      const actor = item.actor ?? item.parent ?? null;
+      await ChatMessage.create({ whisper: gms, speaker: { alias: actor?.name ?? loc("Improvised.Title") }, content: improvisedNoticeHTML(actor, item, c) });
+    }
+  }
   return item;
 }

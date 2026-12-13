@@ -112,3 +112,9 @@
 .aa-merchant-actions-more > button { width: 32px; height: 32px; min-height: 32px; padding: 0; margin: 0; }
 .aa-merchant-actions-more > button.is-danger { margin-left: 8px; color: #e8806e; border-color: rgb(224 108 83 / 55%); }
 .aa-merchant-actions-more > button.is-danger:hover { background: rgb(224 108 83 / 18%); }
+
+/* Tarjeta del arma improvisada (susurro al DJ). */
+.aa-improvised-card header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.aa-improvised-card .aa-improvised-what { margin: 2px 0 4px; }
+.aa-improvised-card .aa-improvised-props { margin: 0; padding-left: 18px; }
+.aa-improvised-card .aa-improvised-props em { font-style: normal; opacity: 0.75; }

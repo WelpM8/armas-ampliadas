@@ -126,4 +126,38 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.match(html, /data-action="rerollStock"[^>]*aria-label=|aria-label="[^"]*"[^>]*data-action="rerollStock"/, "los secundarios son iconos con nombre accesible");
 }
 
+// 5. Barra de BG3: tamaño con − y + (Como BG3 → Grande → Muy grande → Enorme). Por defecto Grande: 2 filas en la misma
+//    altura que las 3 de BG3. «Como BG3», 3 filas.
+{
+  const { hudModel, bg3BarHTML, hudAction } = await imp("apps/hud.mjs");
+  for (const i of actor.items) i.system.equipped = false;
+  actor.items[0].system.equipped = true;
+  const css = readFileSync(path.join(ROOT, "styles/hud.css"), "utf8");
+  settings.delete("bg3BarSize");
+  let html = bg3BarHTML(hudModel(actor));
+  assert.match(html, /<div class="aa-bg3-grid" data-rows="2" data-size="big">/, "por defecto, Grande (2 filas)");
+  const group = html.match(/<div class="aa-bg3-group"[^>]*style="--aa-cols:(\d+)"[^>]*>([\s\S]*?)<\/div>/);
+  const cellsIn = (group?.[2].match(/class="aa-bg3-slot[ "]|class="aa-bg3-slot-empty"/g) ?? []).length;
+  assert.equal(cellsIn % 2, 0, "el bloque se completa por columnas de 2");
+  assert.equal(Number(group?.[1]), cellsIn / 2, "tantas columnas como casillas / 2");
+  assert.match(css, /\[data-size="big"\][^{]*\{[^}]*--aa-cell:\s*calc\(\(var\(--bg3-hotbar-cell-size, 50px\) \* 3 \+ var\(--aa-gap\)\) \/ 2\)/, "Grande: misma altura que 3 filas de BG3");
+  assert.match(css, /grid-template-rows:\s*repeat\(var\(--aa-rows, 3\), var\(--aa-cell\)\)/);
+  // Botones − y +
+  assert.match(html, /data-aa-hud="barSmaller"/);
+  assert.match(html, /data-aa-hud="barBigger"/);
+  await hudAction(actor, "barSmaller");
+  assert.equal(settings.get("bg3BarSize"), "bg3");
+  html = bg3BarHTML(hudModel(actor));
+  assert.match(html, /<div class="aa-bg3-grid" data-rows="3" data-size="bg3">/, "«Como BG3»: 3 filas");
+  assert.match(html, /<button[^>]*data-aa-hud="barSmaller"[^>]*disabled/, "en el más pequeño, − apagado");
+  await hudAction(actor, "barSmaller");
+  assert.equal(settings.get("bg3BarSize"), "bg3", "no baja de «Como BG3»");
+  for (const step of ["big", "bigger", "huge", "huge"]) { await hudAction(actor, "barBigger"); assert.equal(settings.get("bg3BarSize"), step); }
+  assert.match(bg3BarHTML(hudModel(actor)), /<button[^>]*data-aa-hud="barBigger"[^>]*disabled/, "en el más grande, + apagado");
+  settings.delete("bg3BarSize");
+  await hudAction(actor, "toggleArsenal");
+  assert.match(bg3BarHTML(hudModel(actor)), /<div class="aa-bg3-pop" data-rows="2" data-size="big"/, "la bandeja del arsenal, del mismo tamaño");
+  await hudAction(actor, "toggleArsenal");
+}
+
 console.log("apps-polish: all assertions passed");

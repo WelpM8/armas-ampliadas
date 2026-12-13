@@ -1,3 +1,10 @@
+## 1.64.0 — Barra de BG3 más grande, con − y +
+
+- **Casillas más grandes por defecto**: la barra de armas de BG3 pasa a 2 filas de casillas un 50 % mayores en la misma altura que las 3 filas de BG3 (no empuja nada). Con la escala de BG3 de cada uno, las casillas quedaban diminutas y las marcas de las esquinas (+5, ×18, 2/6) apenas se leían; ahora crecen con la casilla.
+- **Botones − y +** en la esquina superior derecha de la barra (salen al pasar el ratón): **Como BG3** (3 filas, como hasta ahora), **Grande** (por defecto), **Muy grande** (×1,75) y **Enorme** (×2). Los dos últimos hacen la barra más alta. Cada jugador guarda el suyo (ajuste de cliente «Barra de armas (BG3): tamaño de las casillas», también en la configuración del módulo). La bandeja del arsenal usa el mismo tamaño.
+- Los iconos del riel (Forja, Tienda, Manual…) un poco más grandes.
+- **Pruebas**: `apps-polish.test.mjs` comprueba los cuatro tamaños, las filas, el relleno de cada bloque, la misma altura de «Grande», los botones (apagados en los extremos) y la bandeja.
+
 ## 1.63.4 — Aviso de novedades completo
 
 - **Aviso al entrar tras actualizar** (`scripts/migrate.mjs`): las notas se habían quedado en la 1.57.0, así que de la 1.57.1 a la 1.63.3 el DJ no veía nada. Ahora hay nota para cada versión, y el aviso enseña todas las versiones desde la última que vio el DJ (de la más nueva a la más vieja, como mucho 8), no solo la que se instala. En una instalación nueva, solo la actual.

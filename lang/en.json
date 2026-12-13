@@ -48,6 +48,10 @@
         "pcs": "Player characters (and monsters with hands set)",
         "all": "Everyone, monsters too",
         "off": "Off (no counter or warnings)"
+      },
+      "bg3BarSize": {
+        "Name": "Weapon bar (BG3): slot size",
+        "Hint": "Also with the − and + buttons in the corner of the bar. “Large” uses 2 rows in the same height as BG3’s 3; “Larger” and “Huge” make it taller."
       }
     },
     "Errors": {
@@ -2139,7 +2143,15 @@
       "EquipWillStow": "Equip and stow: {names}",
       "SwapBtn": "Swap",
       "StowShort": "stows {names}",
-      "HandsUntracked": "Hands not tracked (monsters are not tracked unless you set their hands)"
+      "HandsUntracked": "Hands not tracked (monsters are not tracked unless you set their hands)",
+      "BarBigger": "Bigger slots",
+      "BarSmaller": "Smaller slots",
+      "BarSize": {
+        "bg3": "Like BG3 (3 rows)",
+        "big": "Large (2 rows, same height)",
+        "bigger": "Larger",
+        "huge": "Huge"
+      }
     },
     "Folder": {
       "armas": {

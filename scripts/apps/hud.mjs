@@ -1127,6 +1127,19 @@ function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", 
 /** ¿Le falta una mano libre para usar este modo? (versátil a dos manos: el arma ya ocupa una, necesita otra). */
 const needsFreeHand = (mode, w, hands) => mode.mode === "twoHanded" && !w.twoHanded && hands && hands.used >= hands.total;
 
+/** Tamaños de la barra de BG3, de menor a mayor (ajuste de cliente «bg3BarSize», botones − y +). */
+export const BAR_SIZES = ["bg3", "big", "bigger", "huge"];
+const barSize = () => (BAR_SIZES.includes(getSetting("bg3BarSize")) ? getSetting("bg3BarSize") : "big");
+/** «Como BG3» usa sus 3 filas; los demás, 2 filas de casillas más grandes. */
+const barRows = (size = barSize()) => (size === "bg3" ? 3 : 2);
+async function stepBarSize(dir) {
+  const i = BAR_SIZES.indexOf(barSize());
+  const next = BAR_SIZES[Math.max(0, Math.min(BAR_SIZES.length - 1, i + dir))];
+  if (next !== barSize()) await setSetting("bg3BarSize", next);
+  renderHud();
+  return next;
+}
+
 /** Casillas de un arma: ataques, acciones, herramientas, munición y limpiar recubrimientos. */
 function weaponCells(w, hands = null) {
   const cells = [];
@@ -1194,7 +1207,7 @@ function deckArsenalHTML(m) {
         swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : loc("Hud.EquipBtn"))
     });
   });
-  return `<div class="aa-bg3-pop" role="dialog" aria-label="${esc(loc("Hud.ArsenalTip"))}">`
+  return `<div class="aa-bg3-pop" data-rows="${barRows()}" data-size="${barSize()}" role="dialog" aria-label="${esc(loc("Hud.ArsenalTip"))}">`
     + `<div class="aa-bg3-pop-title"><i class="fa-solid fa-suitcase" inert></i> ${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}<span>${esc(loc("Hud.Bg3EquipHint"))}</span></div>`
     + `<div class="aa-bg3-pop-grid">${cells.join("")}</div></div>`;
 }
@@ -1226,17 +1239,23 @@ export function bg3BarHTML(m) {
     + handsCounter(m.hands, "aa-bg3-rail-hands", m.handsSetup)
     // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
     + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
-  // Un bloque por arma (3 filas, tantas columnas como haga falta) y separadores como los de BG3.
+  // Un bloque por arma (2 o 3 filas según el tamaño, tantas columnas como haga falta) y separadores como los de BG3.
+  const size = barSize(), rows = barRows(size), at = BAR_SIZES.indexOf(size);
   const groups = m.weapons.map(w => {
     const cells = weaponCells(w, m.hands);
-    const pad = (3 - (cells.length % 3)) % 3;
-    return `<div class="aa-bg3-group" data-item="${esc(w.id)}" style="--aa-cols:${Math.ceil(cells.length / 3)}">${cells.join("")}${`<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`.repeat(pad)}</div>`;
+    const pad = (rows - (cells.length % rows)) % rows;
+    return `<div class="aa-bg3-group" data-item="${esc(w.id)}" style="--aa-cols:${Math.ceil(cells.length / rows)}">${cells.join("")}${`<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`.repeat(pad)}</div>`;
   });
+  const sizeTip = (k) => esc(`${loc(k)} · ${loc(`Hud.BarSize.${size}`)}`);
+  const zoom = `<div class="aa-bg3-zoom">`
+    + `<button type="button" data-aa-hud="barSmaller" data-tooltip="${sizeTip("Hud.BarSmaller")}" aria-label="${esc(loc("Hud.BarSmaller"))}"${at <= 0 ? " disabled" : ""}><i class="fa-solid fa-minus" inert></i></button>`
+    + `<button type="button" data-aa-hud="barBigger" data-tooltip="${sizeTip("Hud.BarBigger")}" aria-label="${esc(loc("Hud.BarBigger"))}"${at >= BAR_SIZES.length - 1 ? " disabled" : ""}><i class="fa-solid fa-plus" inert></i></button>`
+    + `</div>`;
   const sep = `<span class="aa-bg3-sep" aria-hidden="true"></span>`;
   const fill = `<div class="aa-bg3-fill" aria-hidden="true">${`<span class="aa-bg3-slot-empty"></span>`.repeat(60)}</div>`;
   const empty = m.weapons.length ? "" : `<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`;
   const showPop = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
-  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid">${groups.join(sep)}${groups.length ? sep : ""}${fill}${empty}</div>`;
+  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid" data-rows="${rows}" data-size="${size}">${groups.join(sep)}${groups.length ? sep : ""}${fill}${empty}${zoom}</div>`;
 }
 
 /** HTML del panel. */
@@ -1477,6 +1496,8 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "toggleLock": { hudLocked = !hudLocked; saveHudPrefs(); renderHud(); return false; }
     case "togglePrefs": { prefsOpen = !prefsOpen; renderHud(); return false; }
     case "hands": return pickHands(actor);
+    case "barBigger": return stepBarSize(1);
+    case "barSmaller": return stepBarSize(-1);
     case "pinWeapon": {
       if (!item) return null;
       await item.setFlag?.(MODULE_ID, "hudPinned", !item.flags?.[MODULE_ID]?.hudPinned);

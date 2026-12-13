@@ -119,6 +119,10 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.64.0": [
+    "<strong>Barra de armas de BG3 más grande:</strong> por defecto, 2 filas de casillas un 50 % mayores en la misma altura que las 3 de BG3, con las marcas de las esquinas (+5, ×18, 2/6) más legibles.",
+    "<strong>Botones − y +</strong> en la esquina de la barra (al pasar el ratón): Como BG3, Grande, Muy grande y Enorme. Cada jugador guarda su tamaño; también en los ajustes del módulo."
+  ],
   "1.63.4": [
     "<strong>Aviso de novedades completo:</strong> al actualizar, este aviso enseña todas las versiones desde la última que viste (no solo la última), y vuelve a tener notas desde la 1.57.1.",
     "<strong>README al día:</strong> con los números reales de los compendios y el contador de manos."

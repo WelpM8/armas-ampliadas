@@ -619,7 +619,7 @@
 .aa-bg3-deck .aa-bg3-group {
   flex: none;
   display: grid;
-  grid-template-rows: repeat(3, var(--aa-cell));
+  grid-template-rows: repeat(var(--aa-rows, 3), var(--aa-cell));
   grid-auto-columns: var(--aa-cell);
   grid-auto-flow: column;
   gap: var(--aa-gap);
@@ -636,7 +636,7 @@
 .aa-bg3-deck .aa-bg3-fill {
   flex: 1 1 0;
   min-width: var(--aa-cell);
-  height: calc(var(--aa-cell) * 3 + var(--aa-gap) * 2);
+  height: calc(var(--aa-cell) * var(--aa-rows, 3) + var(--aa-gap) * (var(--aa-rows, 3) - 1));
   display: grid;
   grid-template-columns: repeat(auto-fill, var(--aa-cell));
   grid-auto-rows: var(--aa-cell);
@@ -835,3 +835,24 @@
 .aa-hud .aa-hud-mode.is-blocked { opacity: 0.5; border-style: dashed; }
 .aa-bg3-deck .aa-bg3-rail-hands.is-off, .aa-hud .aa-hud-hands.is-off { opacity: 0.55; }
 .aa-bg3-deck .aa-bg3-rail-hands.is-off:hover, .aa-hud .aa-hud-hands.is-off:hover { opacity: 1; }
+
+/* Tamaño de la barra (botones − y +, ajuste «bg3BarSize»). «Grande»: 2 filas en la misma altura que las 3 de BG3. */
+.aa-bg3-deck [data-size="big"] { --aa-rows: 2; --aa-cell: calc((var(--bg3-hotbar-cell-size, 50px) * 3 + var(--aa-gap)) / 2); }
+.aa-bg3-deck [data-size="bigger"] { --aa-rows: 2; --aa-cell: calc(var(--bg3-hotbar-cell-size, 50px) * 1.75); }
+.aa-bg3-deck [data-size="huge"] { --aa-rows: 2; --aa-cell: calc(var(--bg3-hotbar-cell-size, 50px) * 2); }
+.aa-bg3-deck .aa-bg3-slot-tr, .aa-bg3-deck .aa-bg3-slot-tl, .aa-bg3-deck .aa-bg3-slot-br { font-size: max(10.5px, calc(var(--aa-cell) * 0.19)); }
+.aa-bg3-deck .aa-bg3-mini-btn i { font-size: 13px; }
+.aa-bg3-deck .aa-bg3-zoom {
+  position: absolute; top: 3px; right: 3px; z-index: 3; display: flex; gap: 2px;
+  opacity: 0; transition: opacity 120ms ease-out; pointer-events: none;
+}
+.aa-bg3-deck .aa-bg3-grid:hover .aa-bg3-zoom, .aa-bg3-deck .aa-bg3-zoom:focus-within { opacity: 1; pointer-events: auto; }
+.aa-bg3-deck .aa-bg3-zoom > button {
+  width: 22px; height: 22px; min-height: 0; padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--bg3-border-color, #444); border-radius: 5px;
+  background: rgb(20 20 20 / 85%); color: var(--bg3-text-color, #ddd); cursor: pointer;
+}
+.aa-bg3-deck .aa-bg3-zoom > button i { font-size: 10px; }
+.aa-bg3-deck .aa-bg3-zoom > button:hover:not(:disabled) { border-color: var(--bg3-border-color-hover, #666); background: var(--bg3-tertiary-color-hover, #3a3a3a); }
+.aa-bg3-deck .aa-bg3-zoom > button:disabled { opacity: 0.35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .aa-bg3-deck .aa-bg3-zoom { transition: none; } }

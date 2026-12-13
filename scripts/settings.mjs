@@ -27,6 +27,10 @@ export function registerSettings() {
     },
     default: "auto"
   });
+  client("bg3BarSize", {
+    name: "AA.Settings.bg3BarSize.Name", hint: "AA.Settings.bg3BarSize.Hint", type: String, default: "big",
+    choices: { bg3: "AA.Hud.BarSize.bg3", big: "AA.Hud.BarSize.big", bigger: "AA.Hud.BarSize.bigger", huge: "AA.Hud.BarSize.huge" }
+  });
   client("hudCollapsed", { config: false, type: Boolean, default: false });
   client("hudPos", { config: false, type: Object, default: null });
   game.settings.register(MODULE_ID, "forgeMemory", { scope: "client", config: false, type: Object, default: {} });

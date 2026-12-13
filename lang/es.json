@@ -48,6 +48,10 @@
         "pcs": "Personajes jugadores (y monstruos con manos fijadas)",
         "all": "Todos, también monstruos",
         "off": "Desactivado (sin contador ni avisos)"
+      },
+      "bg3BarSize": {
+        "Name": "Barra de armas (BG3): tamaño de las casillas",
+        "Hint": "También con los botones − y + de la esquina de la barra. «Grande» usa 2 filas en la misma altura que las 3 de BG3; «Muy grande» y «Enorme» la hacen más alta."
       }
     },
     "Errors": {
@@ -2139,7 +2143,15 @@
       "EquipWillStow": "Equipar y guardar: {names}",
       "SwapBtn": "Cambiar",
       "StowShort": "guarda {names}",
-      "HandsUntracked": "Manos sin contar (los monstruos no se cuentan salvo que les fijes las manos)"
+      "HandsUntracked": "Manos sin contar (los monstruos no se cuentan salvo que les fijes las manos)",
+      "BarBigger": "Casillas más grandes",
+      "BarSmaller": "Casillas más pequeñas",
+      "BarSize": {
+        "bg3": "Como BG3 (3 filas)",
+        "big": "Grande (2 filas, misma altura)",
+        "bigger": "Muy grande",
+        "huge": "Enorme"
+      }
     },
     "Folder": {
       "armas": {

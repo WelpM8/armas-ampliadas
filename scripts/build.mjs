@@ -169,7 +169,7 @@ function buildWeapon(entry) {
   if (props.has("aaLLReload") || isGunEntry) acts.aaReload00000000 = activity("aaReload00000000", "utility", { name: loc("Build.Act.reload"), activation: "action", extra: { activation: { condition: loc("Build.Act.llReloadWhen") } } });
   if (props.has("aaLLReliability") || isGunEntry) acts.aaMaintain000000 = activity("aaMaintain000000", "utility", { name: loc("Build.Act.maintain"), activation: "special" });
   Object.assign(acts, galoreActivities(entry, props, melee), asinineActivities(entry, props));
-  if (entry.id === "improvised-weapon") acts.aaImprovise000000 = activity("aaImprovise000000", "utility", { name: loc("Improvised.ChangeAct"), activation: "special" });
+  if (entry.id === "improvised-weapon") acts.aaImprovise00000 = activity("aaImprovise00000", "utility", { name: loc("Improvised.ChangeAct"), activation: "special" });
   if (props.has("aaFlexible")) {
     const d = dice(entry.values.aaFlexible);
     acts.aaFlexible000000 = attackActivity("aaFlexible000000", { name: loc("Build.Act.flexible"), activation: "bonus", melee, includeBase: false,

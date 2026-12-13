@@ -92,12 +92,16 @@ function formToData(form) {
   return out;
 }
 
-/** Buscador en el sitio, contador de elegidas y, al marcar una con valor, foco en su campo. */
-function wire(root) {
+/**
+ * Buscador en el sitio, contador y resumen de elegidas y, al marcar una con valor, foco en su campo. Enter en el
+ * buscador no envía el formulario (no ataca sin querer).
+ */
+export function wireImprovisedDialog(root) {
   const search = root.querySelector('input[name="propSearch"]');
   const rows = [...root.querySelectorAll(".aa-imp-prop")];
   const none = root.querySelector(".aa-imp-none");
   const count = root.querySelector(".aa-imp-count");
+  search?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.preventDefault(); });
   search?.addEventListener("input", () => {
     const q = fold(search.value.trim());
     let shown = 0;
@@ -143,7 +147,7 @@ export async function openImprovisedDialog(actor, item, { attack = true, cfg = n
         callback: (ev, button) => readImprovisedForm(formToData(button.form)) },
       { action: "cancel", label: loc("Improvised.CancelBtn"), icon: "fa-solid fa-xmark", callback: () => null }
     ],
-    render: (ev, dialog) => { const el = dialog?.element ?? ev?.target?.element; if (el) wire(el); },
+    render: (ev, dialog) => { const el = dialog?.element ?? ev?.target?.element; if (el) wireImprovisedDialog(el); },
     rejectClose: false
   }).catch(() => null);
   return result && typeof result === "object" ? result : null;

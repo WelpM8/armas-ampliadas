@@ -38,7 +38,7 @@
 - Test: `tests/improvised.test.mjs` (nuevo, en `tests/run-all.mjs`)
 
 **Interfaces:**
-- Produces: entrada `improvised-weapon` (`kind: "weapon"`, `category: "simpleM"`, daño 1d4 bludgeoning, coste 0); actividad `aaImprovise000000` (utility, `activation: "special"`, nombre `loc("Improvised.ChangeAct")`) en todo objeto construido desde una entrada con ese id.
+- Produces: entrada `improvised-weapon` (`kind: "weapon"`, `category: "simpleM"`, daño 1d4 bludgeoning, coste 0); actividad `aaImprovise00000` (utility, `activation: "special"`, nombre `loc("Improvised.ChangeAct")`) en todo objeto construido desde una entrada con ese id.
 
 - [ ] **Step 1: Write the failing test** `tests/improvised.test.mjs`, apartado 1:
 ```js
@@ -47,7 +47,7 @@ assert.equal(e.category, "simpleM"); assert.deepEqual([e.damage.number, e.damage
 assert.equal(entryCostGp(e.cost), 0);
 const built = buildItem(e);
 assert.equal(built.flags["armas-ampliadas"].id, "improvised-weapon");
-assert.equal(built.system.activities.aaImprovise000000.type, "utility");
+assert.equal(built.system.activities.aaImprovise00000.type, "utility");
 assert.ok(!equipmentPool("legendary", "weapon").some(x => x.entry?.id === "improvised-weapon"), "fuera del botín");
 ```
 (`entryCostGp` de `scripts/merchants.mjs`; la tienda ya descarta coste 0.)
@@ -90,7 +90,7 @@ assert.deepEqual(up[`flags.armas-ampliadas.improvised`], cfg);
 item.system.activities = new Map(Object.entries(up["system.activities"]));
 const up2 = improvisedUpdate(item, normalizeImprovised({ ...cfg, props: ["aaBrutal"] }));
 assert.ok("system.activities.-=aaDisarm00000000" in up2);
-assert.ok(!("system.activities.-=aaImprovise000000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
+assert.ok(!("system.activities.-=aaImprovise00000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
 // Review Focus 1 y 5: las 239, una a una, con su valor por defecto
 for (const p of PROPERTIES.filter(p => p.kind === "weapon")) assert.doesNotThrow(() => improvisedUpdate(item, normalizeImprovised({ props: [p.key] })), p.key);
 // Competencia por defecto con Camorrista de taberna
@@ -129,7 +129,7 @@ assert.equal(defaultImprovised(actorWith("Atleta"), item).proficient, false);
 
 **Interfaces:**
 - Consumes: `openImprovisedDialog`, `applyImprovised`.
-- Produces: `onImprovisedPreUse(activity, usageConfig, dialogConfig, messageConfig): false|undefined`; `registerImprovised()` (gancho `dnd5e.preUseActivity`; la actividad `aaImprovise000000` abre la ventana con `attack: false`, aplica y no ataca).
+- Produces: `onImprovisedPreUse(activity, usageConfig, dialogConfig, messageConfig): false|undefined`; `registerImprovised()` (gancho `dnd5e.preUseActivity`; la actividad `aaImprovise00000` abre la ventana con `attack: false`, aplica y no ataca).
 
 - [ ] **Step 1:** pruebas con `openImprovisedDialog` sustituible (exportar `setImprovisedDialog(fn)` para las pruebas):
   - ataque de un arma improvisada sin configurar → devuelve `false`; tras resolver la ventana, `applyImprovised` actualiza el objeto y el ataque se relanza con `{ ...usageConfig, attackMode: "twoHanded", aaImprovisedReady: true }`;
@@ -137,7 +137,7 @@ assert.equal(defaultImprovised(actorWith("Atleta"), item).proficient, false);
   - `usageConfig.aaImprovisedReady` o configuración con `keep: true` → devuelve `undefined` (sigue);
   - arma normal → `undefined`; arma improvisada sin `actor` → `undefined` (Review Focus 4);
   - modo que ya no existe tras reconstruir → se relanza sin `attackMode` (Review Focus 3);
-  - actividad de utilidad `aaImprovise000000` → abre con `attack: false`, aplica, devuelve `false`, no ataca.
+  - actividad de utilidad `aaImprovise00000` → abre con `attack: false`, aplica, devuelve `false`, no ataca.
 - [ ] **Step 2:** falla. **Step 3:** implementar. **Step 4:** pasa; `npm test` completo. **Step 5: Commit** `feat: el arma improvisada pregunta antes de atacar`.
 
 ### Task 6: Versión 1.67.0

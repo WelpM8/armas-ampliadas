@@ -155,9 +155,11 @@ export async function applyImprovised(item, cfg) {
 
 /* ---------------- Antes de atacar ---------------- */
 
-export const IMPROVISE_ACTIVITY = "aaImprovise000000";
+export const IMPROVISE_ACTIVITY = "aaImprovise00000";
 let dialogFn = null;
 let lastRun = Promise.resolve();
+/** Objetos con la ventana abierta: un segundo clic no abre otra ni ataca dos veces. */
+const asking = new Set();
 
 /** Para las pruebas: sustituye la ventana por otra función (actor, item, { attack }) → configuración o null. */
 export function setImprovisedDialog(fn) { dialogFn = fn; }
@@ -165,10 +167,17 @@ export function setImprovisedDialog(fn) { dialogFn = fn; }
 export const improvisedRun = () => lastRun;
 
 async function askImprovised(actor, item, opts) {
-  if (dialogFn) return dialogFn(actor, item, opts);
-  const { openImprovisedDialog } = await import("./apps/improvised-dialog.mjs");
-  return openImprovisedDialog(actor, item, opts);
+  const key = item?.uuid ?? item?.id;
+  asking.add(key);
+  try {
+    if (dialogFn) return await dialogFn(actor, item, opts);
+    const { openImprovisedDialog } = await import("./apps/improvised-dialog.mjs");
+    return await openImprovisedDialog(actor, item, opts);
+  } finally {
+    asking.delete(key);
+  }
 }
+const isAsking = (item) => asking.has(item?.uuid ?? item?.id);
 
 const itemOf = (activity) => activity?.item ?? activity?.parent?.parent ?? null;
 const activityById = (item, id) => item?.system?.activities?.get?.(id) ?? item?.system?.activities?.[id] ?? null;
@@ -193,6 +202,7 @@ export function onImprovisedPreUse(activity, usageConfig = {}, dialogConfig, mes
   const actor = item.actor ?? null;
   if (!actor) return undefined;
   const id = activity.id;
+  if (isAsking(item) && (id === IMPROVISE_ACTIVITY || activity.type === "attack") && !usageConfig?.aaImprovisedReady) return false;
   if (id === IMPROVISE_ACTIVITY) {
     lastRun = (async () => {
       const cfg = await askImprovised(actor, item, { attack: false });

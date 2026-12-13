@@ -1,3 +1,11 @@
+## 1.67.1 — Arma improvisada: correcciones
+
+- **Identificador de actividad válido**: «Cambiar objeto improvisado» usaba `aaImprovise000000` (17 caracteres), y Foundry exige 16, así que en la mesa el arma podía no cargarse o perder esa actividad. Ahora es `aaImprovise00000`. Si ya pusiste el arma en una ficha con la 1.67.0, vuelve a arrastrarla desde el compendio. Nueva prueba: todas las actividades de todos los objetos del módulo tienen ids de 16 caracteres alfanuméricos.
+- **Borrados en Foundry v14**: al quitar una propiedad del objeto improvisado, su actividad y su valor se borran con `ForcedDeletion` (la función `unsetPath` del módulo), como pide v14, en lugar de con `-=`.
+- **Una sola ventana**: si se pulsa atacar otra vez con la ventana abierta, no se abre otra ni se ataca dos veces.
+- **Enter en el buscador** de propiedades ya no envía el formulario (no ataca sin querer). Comprobado en navegador: el filtro, el aviso sin resultados, el contador, el resumen y el foco en el campo del valor al marcar una propiedad.
+- **Icono**: «Cambiar objeto improvisado» lleva una silla en el HUD en lugar del icono genérico.
+
 ## 1.67.0 — Arma improvisada
 
 - **Nueva arma**: «Arma improvisada» (simple, cuerpo a cuerpo, 1d4 contundente, sin coste) en el compendio *Armas*. Representa lo que el personaje coge del entorno: una pata de mesa, una botella, un ancla… No se vende en las tiendas ni sale en los botines.

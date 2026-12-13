@@ -119,6 +119,10 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.67.1": [
+    "<strong>Arma improvisada, corregida:</strong> su actividad «Cambiar objeto improvisado» tenía un identificador que Foundry no acepta (17 caracteres en lugar de 16); si ya pusiste el arma en una ficha con la 1.67.0, vuelve a arrastrarla desde el compendio. Al quitar una propiedad, su botón desaparece también en Foundry v14.",
+    "<strong>Ventana más segura:</strong> pulsar atacar otra vez con la ventana abierta ya no abre otra ni ataca dos veces, y Enter en el buscador de propiedades ya no lanza el ataque. «Cambiar objeto improvisado» lleva su icono (una silla) en el HUD."
+  ],
   "1.67.0": [
     "<strong>Arma improvisada:</strong> nueva arma simple en el compendio <em>Armas</em> para lo que se coja del entorno. Al atacar, una ventana pregunta qué objeto es, el dado (1d4 a 1d12), el tipo de daño, si se arroja (20/60), si eres competente y las propiedades que conceda el DJ —las 239 del módulo, con buscador—, que funcionan en ese ataque como en cualquier arma (también Desarmar, Momentum, Flexible…). Después, el ataque sigue solo.",
     "<strong>El DJ lo ve:</strong> cuando un jugador configura o cambia su objeto improvisado, el DJ recibe una tarjeta privada con el objeto, el dado y las propiedades."

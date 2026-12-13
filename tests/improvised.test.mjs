@@ -45,9 +45,19 @@ const { equipmentPool } = await imp("loot.mjs");
   assert.equal(Number(e.cost?.value) || 0, 0, "sin coste (la tienda descarta lo que cuesta 0)");
   const built = buildItem(e);
   assert.equal(built.flags["armas-ampliadas"].id, "improvised-weapon");
-  assert.equal(built.system.activities.aaImprovise000000?.type, "utility", "actividad para cambiar el objeto");
+  assert.equal(built.system.activities.aaImprovise00000?.type, "utility", "actividad para cambiar el objeto");
   assert.ok(!equipmentPool("legendary", "weapon").some(x => x.entry?.id === "improvised-weapon"), "fuera del botín");
   assert.ok(!equipmentPool("legendary", "all").some(x => x.entry?.id === "improvised-weapon"));
+}
+
+// 1b. Foundry exige ids de 16 caracteres alfanuméricos: todas las actividades de todos los objetos del módulo.
+{
+  const { buildAll } = await imp("build.mjs");
+  const bad = [];
+  for (const [pack, docs] of Object.entries(buildAll())) {
+    for (const d of docs) for (const id of Object.keys(d.system?.activities ?? {})) if (!/^[a-zA-Z0-9]{16}$/.test(id)) bad.push(`${pack}/${d.name}: ${id}`);
+  }
+  assert.deepEqual(bad, [], "ids de actividad de 16 caracteres");
 }
 
 // 2. De configuración a arma: normalizar, reconstruir con el constructor, borrar lo que sobra.
@@ -90,7 +100,7 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   assert.ok(up["system.properties"].includes("thr") && up["system.properties"].includes("aaBrutal"));
   assert.equal(up["system.proficient"], 1);
   assert.ok(up["system.activities.aaDisarm00000000"] && up["system.activities.aaFlexible000000"], "actividades de las propiedades");
-  assert.ok(up["system.activities.aaImprovise000000"], "y la de cambiar el objeto");
+  assert.ok(up["system.activities.aaImprovise00000"], "y la de cambiar el objeto");
   assert.equal(up["flags.armas-ampliadas.props.aaFlexible"], "1d4");
   assert.deepEqual(up["flags.armas-ampliadas.improvised"], cfg);
   const melee = improvisedUpdate(item, normalizeImprovised({}));
@@ -103,7 +113,7 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   item.flags["armas-ampliadas"].props = { aaFlexible: "1d4" };
   const up2 = improvisedUpdate(item, normalizeImprovised({ ...cfg, props: ["aaBrutal"] }));
   assert.ok("system.activities.-=aaDisarm00000000" in up2 && "system.activities.-=aaFlexible000000" in up2);
-  assert.ok(!("system.activities.-=aaImprovise000000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
+  assert.ok(!("system.activities.-=aaImprovise00000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
   assert.ok("flags.armas-ampliadas.props.-=aaFlexible" in up2);
 
   // En Foundry v14 se borra con ForcedDeletion (como unsetPath del módulo), no con «-=».
@@ -256,7 +266,7 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
 
   // «Cambiar objeto improvisado»: pregunta con «Guardar», aplica y no ataca.
   it = armed(); used.length = 0;
-  r = onImprovisedPreUse(it.system.activities.get("aaImprovise000000"), {});
+  r = onImprovisedPreUse(it.system.activities.get("aaImprovise00000"), {});
   assert.equal(r, false);
   await improvisedRun();
   assert.deepEqual(asked.at(-1), { attack: false });
@@ -269,6 +279,42 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   registerImprovised();
   Hooks.on = prevOn;
   assert.ok(hooks.includes("dnd5e.preUseActivity"));
+}
+
+// 6. Pulsar atacar otra vez con la ventana abierta no abre otra (ni ataca dos veces).
+{
+  game.user = { id: "gm", isGM: true };
+  let release;
+  let opened = 0;
+  setImprovisedDialog(() => { opened++; return new Promise(res => { release = res; }); });
+  const it = mkItem(actorWith());
+  const calls = [];
+  for (const [id, a] of it.system.activities) { a.id = id; a.item = it; a.use = async (u) => { calls.push(u); return true; }; }
+  const atk = it.system.activities.get("aaAttack00000000");
+  assert.equal(onImprovisedPreUse(atk, {}), false);
+  assert.equal(onImprovisedPreUse(atk, {}), false, "el segundo clic también se corta…");
+  assert.equal(opened, 1, "…pero no abre otra ventana");
+  release(normalizeImprovised({ die: 6 }));
+  await improvisedRun();
+  assert.equal(calls.length, 1, "un solo ataque");
+  // Cerrada la ventana, se puede volver a preguntar.
+  setImprovisedDialog(async () => null);
+  assert.equal(onImprovisedPreUse(atk, {}), false);
+  await improvisedRun();
+}
+
+// 7. En el HUD, «Cambiar objeto improvisado» lleva su icono (una silla), no el genérico.
+{
+  const { hudModel } = await imp("apps/hud.mjs");
+  const actor = actorWith();
+  const it = mkItem(actor);
+  it.system.equipped = true;
+  it.type = "weapon";
+  actor.items.push(it);
+  actor.items.contents = actor.items;
+  actor.getFlag = () => undefined;
+  const w = hudModel(actor).weapons.find(x => x.id === "imp1");
+  assert.equal(w?.actions.find(a => a.activity === "aaImprovise00000")?.icon, "fa-solid fa-chair");
 }
 
 console.log("improvised: all assertions passed");

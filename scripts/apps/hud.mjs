@@ -7,7 +7,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { PROP, PROP_ICONS } from "../data/properties.mjs";
-import { damageTypeLabel, propChip, propIcon, propName, propTooltip, propValueText } from "../badges.mjs";
+import { damageTypeLabel, propIcon, propName, propTooltip, propValueText } from "../badges.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { guardBonus } from "../engine/ac.mjs";
@@ -55,7 +55,7 @@ const ACTION_ICONS = {
   aaHook0000000000: PROP_ICONS.aaHook, aaLift0000000000: PROP_ICONS.aaLift, aaReturn00000000: PROP_ICONS.aaReturn,
   aaDoubleEnded000: PROP_ICONS.aaDoubleEnded, aaBayonet0000000: PROP_ICONS.aaBayonetted, aaParrying000000: PROP_ICONS.aaParrying, aaLockable000000: PROP_ICONS.aaLockable, aaSpiked00000000: PROP_ICONS.aaSpikedArmor,
   aaPopOutKnife000: PROP_ICONS.aaPopOutKnife, aaPopOutSpear000: PROP_ICONS.aaPopOutSpear, aaUnderFlamer000: PROP_ICONS.aaUnderslungFlamer, aaUnderShotgun00: PROP_ICONS.aaUnderslungShotgun,
-  aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
+  aaImprovise00000: "fa-solid fa-chair", aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
   aaQuickRel000000: PROP_ICONS.aaQuickRelease,
   // Runas y Nybor
   aaRuneAct0000000: "fa-solid fa-scroll",

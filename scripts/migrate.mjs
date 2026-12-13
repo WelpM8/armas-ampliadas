@@ -118,7 +118,54 @@ export async function migrateIcons() {
   return n;
 }
 
-const UPDATE_NOTES = {
+export const UPDATE_NOTES = {
+  "1.63.4": [
+    "<strong>Aviso de novedades completo:</strong> al actualizar, este aviso enseña todas las versiones desde la última que viste (no solo la última), y vuelve a tener notas desde la 1.57.1.",
+    "<strong>README al día:</strong> con los números reales de los compendios y el contador de manos."
+  ],
+  "1.63.3": [
+    "<strong>La mano principal se queda:</strong> al cambiar un arma por otra desde el HUD se guarda la de la mano secundaria, como hasta la 1.59.1 (en la 1.61 se guardaba la principal).",
+    "<strong>Revisado contra la 1.59.1:</strong> los 2.780 objetos de los compendios salen idénticos, con su automatización, y las pruebas de entonces siguen pasando."
+  ],
+  "1.63.2": [
+    "<strong>Compendios llenos desde el principio:</strong> los nueve compendios vienen con todo su contenido (antes tres venían vacíos y seis con una copia muy antigua). Al entrar el DJ se siguen poniendo al día como siempre."
+  ],
+  "1.63.1": [
+    "<strong>Corregido el daño de Byeshk y Metal estelar verde:</strong> fallaban al tirar daño contra infernales y celestiales.",
+    "<strong>Corregido el daño de los Materiales de los Reinos:</strong> con Madera azul, Oricalco, Acero vítreo, Acero baatoriano… salía un error en cada golpe y efectos como la runa vampírica no se aplicaban.",
+    "<strong>Nuevo ajuste «Control de manos»:</strong> personajes jugadores (por defecto; las fichas de monstruo traen todo equipado), todos o desactivado."
+  ],
+  "1.63.0": [
+    "<strong>Tienda más clara:</strong> filtros en una barra, cada artículo en una línea con su precio y «Comprar», y rarezas con color (gris, verde, azul, morado y naranja).",
+    "<strong>Generador de botín ordenado:</strong> «Generar» al final de la configuración, filtros solo cuando hay muchos objetos, cantidad con − y + y las acciones finales en un pie.",
+    "<strong>Creador de tiendas:</strong> capacidades en una ficha, materiales plegados, y «Eliminar» aparte y en rojo."
+  ],
+  "1.62.0": [
+    "<strong>Ves qué se guarda antes de equipar:</strong> en el arsenal, lo que obliga a guardar otra cosa dice qué («Cambiar»).",
+    "<strong>Garras y mordiscos no ocupan manos</strong>, y la especie thri-kreen tiene cuatro brazos sola.",
+    "<strong>Contador de manos con marcas</strong> y aviso si equipas desde la ficha algo que ya no cabe."
+  ],
+  "1.61.0": [
+    "<strong>Manos:</strong> cada arma o escudo ocupa sus manos (dos manos 2, una mano o escudo 1). Un personaje tiene 2, o 4 con «Brazos secundarios»; se pueden fijar a mano con un clic en el contador de manos del HUD.",
+    "<strong>Equipar ya no quita de más:</strong> si cabe, no se guarda nada; si no, solo lo justo."
+  ],
+  "1.60.0": [
+    "<strong>Barra de armas para BG3 rehecha:</strong> misma altura, casillas y tema que la barra de BG3; un bloque por arma; clic derecho para los detalles; el arsenal se abre en una bandeja encima.",
+    "<strong>Panel propio más limpio:</strong> herramientas arriba y un botón «⋯» con Manual, Compacto, Tamaño y Fijar posición."
+  ],
+  "1.59.1": [
+    "<strong>Compendios que no se pisan con otros módulos:</strong> se acabó el «Error al sincronizar compendios: armas» y el fallo de Midi-QOL en <code>getWeaponBaseTypes</code>."
+  ],
+  "1.59.0": [
+    "<strong>Alijos de Chult con hallazgos del arsenal:</strong> con Expedición por Chult, al abrir un alijo el DJ recibe hallazgos del arsenal (armas con Marca o material, consumibles, materiales de la selva) y el Generador de botín tiene la temática <em>Chult (selva)</em>."
+  ],
+  "1.58.0": [
+    "<strong>Encargos a PNJ:</strong> los mercaderes con Forja trabajan con plazo; el objeto se queda en el taller y vuelve mejorado cuando pasa el tiempo del mundo.",
+    "<strong>Tienda que compara:</strong> cada artículo dice si mejora tu CA o tu daño medio. La Forja recuerda la última pestaña y el Botín se reparte entre el grupo."
+  ],
+  "1.57.1": [
+    "<strong>Correcciones:</strong> runas de Arcanis duplicadas en el compendio, nombres de los modos de ataque en la tarjeta de dnd5e, el Iluminador devuelve la luz que tenía el token y nombres repetidos entre libros."
+  ],
   "1.57.0": [
     "<strong>Alcohol &amp; Drugs (84 consumibles y tabla de taberna):</strong> Integrados 50 licores/cervezas/vinos/sidras/champanes, 9 alcoholes mágicos y 25 drogas con salvaciones, riesgos de adicción, efectos activos automáticos y la nueva RollTable <code>ad-tavern-drinks</code> (15 tablas en total).",
     "<strong>Motor de Intoxicación, Calendario de Adicciones y Abstinencia:</strong> Seguimiento automático (0–10) con <code>ActiveEffect</code> nativo v14, control de saciedad por tiempo de mundo (<code>worldTime</code>) con botones en chat y selector de adicciones en el HUD.",
@@ -557,16 +604,39 @@ const UPDATE_NOTES = {
   ]
 };
 
-async function notifyUpdate(version) {
-  const items = UPDATE_NOTES[version];
-  if (!items?.length || typeof ChatMessage === "undefined") return;
-  const list = items.map((li) => `<li>${li}</li>`).join("");
+const MAX_NOTES = 8;
+const cmpVersion = (a, b) => {
+  const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+  return 0;
+};
+
+/**
+ * Notas de novedades que tocan al entrar: las de todas las versiones posteriores a la última que vio el DJ, hasta la
+ * actual, de la más nueva a la más vieja (como mucho 8). Sin versión anterior (instalación nueva), solo la actual.
+ * @returns {{version: string, items: string[]}[]}
+ */
+export function notesSince(previous, current = VERSION) {
+  const valid = /^\d+\.\d+\.\d+$/.test(String(previous ?? ""));
+  return Object.keys(UPDATE_NOTES)
+    .filter(v => cmpVersion(v, current) <= 0 && (valid ? cmpVersion(v, previous) > 0 : v === current))
+    .sort((a, b) => cmpVersion(b, a))
+    .slice(0, MAX_NOTES)
+    .map(v => ({ version: v, items: UPDATE_NOTES[v] }));
+}
+
+async function notifyUpdate(version, previous) {
+  const notes = notesSince(previous, version);
+  if (!notes.length || typeof ChatMessage === "undefined") return;
+  const list = notes.length === 1
+    ? notes[0].items.map((li) => `<li>${li}</li>`).join("")
+    : notes.map(n => `<li><strong>v${n.version}</strong><ul style="margin:2px 0 0 14px;padding:0;">${n.items.map(li => `<li>${li}</li>`).join("")}</ul></li>`).join("");
   await ChatMessage.create({
     whisper: [game.user.id],
     speaker: { alias: "Armas y Armaduras Ampliadas" },
     content: `
       <div class="aa-chat-card" style="padding:8px 10px;">
-        <div style="font-weight:700;margin-bottom:6px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Armas y Armaduras Ampliadas — Actualización v${version}</div>
+        <div style="font-weight:700;margin-bottom:6px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Armas y Armaduras Ampliadas — Actualización v${version}${notes.length > 1 ? ` <span style="font-weight:400;opacity:0.8;">(desde la v${previous})</span>` : ""}</div>
         <ul style="margin:0 0 6px 16px;padding:0;display:flex;flex-direction:column;gap:4px;font-size:12px;">${list}</ul>
         <div style="font-size:11px;opacity:0.8;">Consulta el historial completo en <code>CHANGELOG.md</code>.</div>
       </div>`
@@ -627,8 +697,9 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
+  const previous = getSetting("migrated");
   const n = await migrateIcons();
-  await notifyUpdate(VERSION);
+  await notifyUpdate(VERSION, previous);
   await setSetting("migrated", VERSION);
   return n;
 }

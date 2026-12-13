@@ -1,3 +1,9 @@
+## 1.63.4 — Aviso de novedades completo
+
+- **Aviso al entrar tras actualizar** (`scripts/migrate.mjs`): las notas se habían quedado en la 1.57.0, así que de la 1.57.1 a la 1.63.3 el DJ no veía nada. Ahora hay nota para cada versión, y el aviso enseña todas las versiones desde la última que vio el DJ (de la más nueva a la más vieja, como mucho 8), no solo la que se instala. En una instalación nueva, solo la actual.
+- **README**: los números reales de los compendios (616 armas, 402 municiones, 733 objetos, 295 materiales, 15 tablas…), en lugar de los de la 1.51.0, y el contador de manos en la descripción de la barra de BG3.
+- **Pruebas**: nueva `update-notes.test.mjs`. Cada versión del CHANGELOG desde la 1.57.0 tiene su nota, y comprueba qué versiones salen al saltar de una versión a otra.
+
 ## 1.63.3 — Revisión contra la 1.59.1: la mano principal se queda
 
 - **Comprobado que no se rompió nada de lo que ya funcionaba** (de la 1.59.1 a la 1.63.2):

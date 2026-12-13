@@ -2111,7 +2111,19 @@
       "PrefScale": "Tamaño {pct} %",
       "PrefLock": "Fijar posición",
       "Bg3RightClick": "Clic derecho: detalles del arma",
-      "Bg3EquipHint": "clic: equipar · clic derecho: ficha"
+      "Bg3EquipHint": "clic: equipar · clic derecho: ficha",
+      "Hands": "Manos",
+      "HandsTip": "Manos ocupadas: {used} de {total}",
+      "HandsSource": "por «{source}»",
+      "HandsManual": "fijadas a mano",
+      "HandsClick": "clic: cambiar cuántas manos tiene",
+      "HandsOver": "Llevas más de lo que te cabe en las manos: {used} de {total}",
+      "HandsTitle": "Manos de {name}",
+      "HandsPrompt": "¿Cuántas manos puede usar para armas y escudos? Un arma a dos manos ocupa 2; una de una mano o un escudo, 1; lo que va ajustado al cuerpo, ninguna.",
+      "HandsAutoN": "Automático ({n})",
+      "HandsAutoFrom": "Automático ({n}, por «{source}»)",
+      "HandsSave": "Guardar",
+      "NeedFreeHand": "Necesitas una mano libre para usarla a dos manos"
     },
     "Folder": {
       "armas": {

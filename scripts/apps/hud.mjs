@@ -446,6 +446,67 @@ const isShieldItem = (i) => i?.type === "equipment" && i.system?.type?.value ===
 const isTwoHandedItem = (i) => i?.type === "weapon" && hasProp(i, "two");
 const isEquipableArmament = (i) => i?.type === "weapon" || isShieldItem(i);
 
+/* ---------------- manos ---------------- */
+
+/** Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn) 0, el resto 1. */
+export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") ? 0 : isTwoHandedItem(i) ? 2 : 1);
+
+/** Rasgos que dan brazos de más (Thri-kreen «Secondary Arms», criaturas de cuatro brazos…). */
+const EXTRA_ARMS = /\b(secondary|extra|additional|multiple|four)\s+arms\b|brazos\s+(secundarios|adicionales|extra)|cuatro\s+brazos/i;
+const MAX_HANDS = 8;
+
+/**
+ * Manos del personaje: las fijadas a mano (bandera `hands`) o, si no, 4 con un rasgo de brazos de más y 2 si no.
+ * @returns {{total: number, used: number, auto: number, source: string|null, manual: boolean}}
+ */
+export function handsOf(actor) {
+  const items = actor?.items?.contents ?? [...(actor?.items ?? [])];
+  const feat = items.find(i => ["feat", "race"].includes(i.type) && EXTRA_ARMS.test(i.name ?? ""));
+  const auto = feat ? 4 : 2;
+  const fixed = Number(actor?.getFlag?.(MODULE_ID, "hands") ?? actor?.flags?.[MODULE_ID]?.hands);
+  const manual = Number.isInteger(fixed) && fixed >= 1;
+  const used = items.filter(i => i.system?.equipped).reduce((n, i) => n + handCost(i), 0);
+  return { total: manual ? Math.min(MAX_HANDS, fixed) : auto, used, auto, source: feat?.name ?? null, manual };
+}
+
+/** Fija cuántas manos usa un personaje (1–8), o vuelve a automático con `null`. */
+export async function setActorHands(actor, n) {
+  if (!actor) return null;
+  const v = Number(n);
+  if (n === null || n === undefined || n === "" || !Number.isInteger(v) || v < 1) return actor.unsetFlag?.(MODULE_ID, "hands");
+  return actor.setFlag?.(MODULE_ID, "hands", Math.min(MAX_HANDS, v));
+}
+
+/** Texto de las manos para tooltips: «Manos ocupadas: 3 de 4 · por «Brazos secundarios» · clic: cambiar». */
+function handsTip(h) {
+  return [
+    loc("Hud.HandsTip", { used: h.used, total: h.total }),
+    h.manual ? loc("Hud.HandsManual") : h.source ? loc("Hud.HandsSource", { source: h.source }) : "",
+    h.used > h.total ? loc("Hud.HandsOver", { used: h.used, total: h.total }) : "",
+    loc("Hud.HandsClick")
+  ].filter(Boolean).join(" · ");
+}
+
+/** Elegir cuántas manos usa el personaje (o automático). */
+async function pickHands(actor) {
+  const DialogV2 = foundry?.applications?.api?.DialogV2;
+  if (!DialogV2 || !actor) return null;
+  const h = handsOf(actor);
+  const autoLabel = h.source ? loc("Hud.HandsAutoFrom", { n: h.auto, source: h.source }) : loc("Hud.HandsAutoN", { n: h.auto });
+  const opts = [`<option value="auto"${h.manual ? "" : " selected"}>${esc(autoLabel)}</option>`]
+    .concat(Array.from({ length: 6 }, (_, k) => k + 1).map(n => `<option value="${n}"${h.manual && h.total === n ? " selected" : ""}>${n}</option>`));
+  const value = await DialogV2.prompt({
+    window: { title: loc("Hud.HandsTitle", { name: actor.name }), icon: "fa-solid fa-hand" },
+    content: `<p>${esc(loc("Hud.HandsPrompt"))}</p><div class="form-group"><label>${esc(loc("Hud.Hands"))}</label><select name="hands">${opts.join("")}</select></div>`,
+    ok: { label: loc("Hud.HandsSave"), icon: "fa-solid fa-check", callback: (ev, button) => button.form.elements.hands.value },
+    rejectClose: false
+  }).catch(() => null);
+  if (value === null || value === undefined) return null;
+  await setActorHands(actor, value === "auto" ? null : Number(value));
+  renderHud();
+  return value;
+}
+
 const equippedWeapons = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
   .filter(i => i.system?.equipped && (i.type === "weapon" || (i.type === "equipment" && (activitiesOf(i).some(a => ACTION_ICONS[actId(a)] || actId(a)?.startsWith("aaNyb") || actId(a)?.startsWith("aaRune")) || isOilActive(i.flags?.[MODULE_ID]?.coatedOil)))))
   .sort((a, b) => (Number(Boolean(b.flags?.[MODULE_ID]?.hudPinned)) - Number(Boolean(a.flags?.[MODULE_ID]?.hudPinned))) || ((a.sort ?? 0) - (b.sort ?? 0)));
@@ -461,24 +522,21 @@ export async function toggleEquipItem(actor, item) {
     renderHud();
     return false;
   }
+  // Cabe si las manos ocupadas más las que pide no pasan de las que tiene; si no, se guarda lo justo para hacer
+  // sitio: primero lo de dos manos, luego lo de su misma clase (escudo por escudo, arma por arma), lo favorito al final.
   const items = actor.items?.contents ?? [...(actor.items ?? [])];
-  const isWorn = hasProp(item, "aaWorn");
-  const equipped = isWorn ? [] : items.filter(i => i.id !== item.id && i.system?.equipped && isEquipableArmament(i) && !hasProp(i, "aaWorn"));
+  const need = handCost(item);
+  const { total } = handsOf(actor);
+  const others = items.filter(i => i.id !== item.id && i.system?.equipped && handCost(i) > 0);
+  let used = others.reduce((n, i) => n + handCost(i), 0);
   const toUnequip = [];
-  if (isWorn) {
-    // aaWorn no ocupa mano ni desarma otras armas
-  } else if (isTwoHandedItem(item)) {
-    toUnequip.push(...equipped);
-  } else if (isShieldItem(item)) {
-    toUnequip.push(...equipped.filter(i => isTwoHandedItem(i) || isShieldItem(i)));
-  } else {
-    for (const eq of equipped) {
-      if (isTwoHandedItem(eq)) toUnequip.push(eq);
-    }
-    const remaining = equipped.filter(i => !toUnequip.includes(i));
-    if (remaining.length >= 2) {
-      const drop = remaining.find(i => !isShieldItem(i) && i !== remaining[0]) ?? remaining[remaining.length - 1];
-      if (drop) toUnequip.push(drop);
+  if (need > 0 && used + need > total) {
+    const rank = (i) => (i.flags?.[MODULE_ID]?.hudPinned ? 10 : 0) + (isTwoHandedItem(i) ? 0 : isShieldItem(i) === isShieldItem(item) ? 1 : 2);
+    const ordered = others.map((i, idx) => ({ i, idx })).sort((x, y) => (rank(x.i) - rank(y.i)) || (x.idx - y.idx)).map(x => x.i);
+    for (const i of ordered) {
+      if (used + need <= total) break;
+      toUnequip.push(i);
+      used -= handCost(i);
     }
   }
   if (actor.updateEmbeddedDocuments && toUnequip.length) {
@@ -811,10 +869,8 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryOilsOf(actor),
-    handConflict: (() => {
-      const eq = items.filter(i => i.system?.equipped && isEquipableArmament(i));
-      return eq.some(isTwoHandedItem) && eq.length > 1;
-    })(),
+    hands: handsOf(actor),
+    handConflict: (() => { const h = handsOf(actor); return h.used > h.total; })(),
     unequipped: unequippedArmaments(actor).map(item => ({
       id: item.id,
       name: item.name,
@@ -848,8 +904,10 @@ const btn = (action, data, icon, label, extra = "") => `<button type="button" da
   + Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")
   + `${extra}><i class="${esc(icon)}" inert></i><span>${esc(label)}</span></button>`;
 
-function weaponHTML(w) {
-  const modes = w.modes.map(m => btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ' class="aa-hud-mode"')).join("");
+function weaponHTML(w, hands = null) {
+  const modes = w.modes.map(m => needsFreeHand(m, w, hands)
+    ? btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ` class="aa-hud-mode is-blocked" data-tooltip="${esc(loc("Hud.NeedFreeHand"))}"`)
+    : btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ' class="aa-hud-mode"')).join("");
   const actions = w.actions.map(a => {
     const usesPill = a.usesText ? `<em class="aa-hud-uses-pill${a.spent ? " is-spent" : ""}">${esc(a.usesText)}</em>` : "";
     const costSpan = a.cost ? `<em class="aa-hud-cost-tag">${esc(a.cost)}</em>` : "";
@@ -978,8 +1036,11 @@ function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", 
     + `</button>`;
 }
 
+/** ¿Le falta una mano libre para usar este modo? (versátil a dos manos: el arma ya ocupa una, necesita otra). */
+const needsFreeHand = (mode, w, hands) => mode.mode === "twoHanded" && !w.twoHanded && hands && hands.used >= hands.total;
+
 /** Casillas de un arma: ataques, acciones, herramientas, munición y limpiar recubrimientos. */
-function weaponCells(w) {
+function weaponCells(w, hands = null) {
   const cells = [];
   const fw = w.firearm;
   const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
@@ -989,13 +1050,14 @@ function weaponCells(w) {
   const upgIcon = w.upgrades.length ? "fa-solid fa-wrench" : (buffed ? "fa-solid fa-flask" : "");
   const lines = weaponTipLines(w);
   for (const mode of w.modes) {
+    const blocked = needsFreeHand(mode, w, hands);
     const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : "";
     cells.push(deckCell({
       action: "attack", data: { item: w.id, activity: mode.activity, mode: mode.mode }, img: w.img,
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
-      tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "",
-      tip: tipOf(`${w.name}: ${mode.label}`, [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
+      tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
+      tip: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
   }
   for (const act of w.actions) {
@@ -1055,7 +1117,6 @@ export function bg3BarHTML(m) {
   if (!m) return "";
   const rb = (action, icon, label, { tone = "", badge = 0, active = false } = {}) => `<button type="button" class="aa-bg3-mini-btn${tone ? ` is-${tone}` : ""}${active ? " is-active" : ""}" data-aa-hud="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${icon}" inert></i>${badge ? `<span class="aa-bg3-mini-badge">${badge}</span>` : ""}</button>`;
   const alerts = [
-    m.handConflict ? `<span class="aa-bg3-mini-btn is-bad is-static" data-tooltip="${esc(loc("Hud.TwoHandConflict"))}"><i class="fa-solid fa-hands" inert></i></span>` : "",
     m.intoxication?.level ? rb("recoverIntox", "fa-solid fa-wine-glass", loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }), { tone: "bad", badge: m.intoxication.level }) : "",
     m.addictions?.count ? rb("clearAddiction", "fa-solid fa-pills", loc("Hud.AddictTip", { list: m.addictions.list }), { tone: "warn", badge: m.addictions.count }) : "",
     m.retribution ? `<span class="aa-bg3-mini-btn is-good is-static" data-tooltip="${esc(`${loc("Hud.RetributionChip", { type: m.retribution })}: ${loc("Rune.Desc.retribution")}`)}"><i class="fa-solid fa-crosshairs" inert></i></span>` : ""
@@ -1071,11 +1132,12 @@ export function bg3BarHTML(m) {
   const guard = m.guard ? `<em>+${m.guard}</em>` : "";
   const rail = `<div class="aa-bg3-rail">`
     + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
-    // Con más de 8 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
-    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 8 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
+    + (m.hands ? `<button type="button" class="aa-bg3-rail-hands${m.handConflict ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${esc(handsTip(m.hands))}" aria-label="${esc(handsTip(m.hands))}"><i class="fa-solid fa-hand" inert></i>${m.hands.used}/${m.hands.total}</button>` : "")
+    // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
+    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
   // Un bloque por arma (3 filas, tantas columnas como haga falta) y separadores como los de BG3.
   const groups = m.weapons.map(w => {
-    const cells = weaponCells(w);
+    const cells = weaponCells(w, m.hands);
     const pad = (3 - (cells.length % 3)) % 3;
     return `<div class="aa-bg3-group" data-item="${esc(w.id)}" style="--aa-cols:${Math.ceil(cells.length / 3)}">${cells.join("")}${`<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`.repeat(pad)}</div>`;
   });
@@ -1111,6 +1173,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
     + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
+    + (m.hands ? `<button type="button" class="aa-hud-hands${m.handConflict ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${esc(handsTip(m.hands))}" aria-label="${esc(handsTip(m.hands))}"><i class="fa-solid fa-hand" inert></i> ${m.hands.used}/${m.hands.total}</button>` : "")
     + compactInfo
     + (m.target && !collapsed ? `<span class="aa-hud-target"><i class="fa-solid fa-crosshairs" inert></i> ${esc(m.target)}</span>` : "")
     + (m.retribution && !collapsed ? `<span class="aa-hud-retribution" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-bolt" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span>` : "")
@@ -1126,7 +1189,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
         + prefBtn("toggleLock", `fa-solid fa-${hudLocked ? "lock" : "lock-open"}`, loc("Hud.PrefLock"), hudLocked))
       + `</div>`
     : "";
-  const conflictWarn = m.handConflict ? `<div class="aa-fw-rule-callout bad" style="margin:4px 6px 0;"><i class="fa-solid fa-hands" inert></i><span>${esc(loc("Hud.TwoHandConflict"))}</span></div>` : "";
+  const conflictWarn = m.handConflict ? `<div class="aa-fw-rule-callout bad" style="margin:4px 6px 0;"><i class="fa-solid fa-hands" inert></i><span>${esc(loc("Hud.HandsOver", { used: m.hands.used, total: m.hands.total }))}</span></div>` : "";
   const showArsenal = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
   const arsFiltered = showArsenal ? m.unequipped.filter(u => {
     if (arsenalCat !== "all" && u.cat !== arsenalCat) return false;
@@ -1147,7 +1210,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}<button type="button" class="aa-hud-tool" data-aa-hud="toggleEquip" data-item="${esc(u.id)}"><i class="fa-solid fa-hand" inert></i><span>${esc(loc("Hud.EquipBtn"))}</span></button></div>`;
     }).join("")}</div>`
     : "";
-  const body = m.weapons.length ? m.weapons.map(weaponHTML).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
+  const body = m.weapons.length ? m.weapons.map(w => weaponHTML(w, m.hands)).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
   return `${head}${collapsed ? "" : `${prefs}${conflictWarn}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
 }
 
@@ -1320,6 +1383,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "cycleScale": { hudScale = hudScale === 1 ? 1.15 : hudScale === 1.15 ? 0.85 : 1; saveHudPrefs(); renderHud(); return false; }
     case "toggleLock": { hudLocked = !hudLocked; saveHudPrefs(); renderHud(); return false; }
     case "togglePrefs": { prefsOpen = !prefsOpen; renderHud(); return false; }
+    case "hands": return pickHands(actor);
     case "pinWeapon": {
       if (!item) return null;
       await item.setFlag?.(MODULE_ID, "hudPinned", !item.flags?.[MODULE_ID]?.hudPinned);

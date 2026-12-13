@@ -2111,7 +2111,19 @@
       "PrefScale": "Size {pct}%",
       "PrefLock": "Lock position",
       "Bg3RightClick": "Right-click: weapon details",
-      "Bg3EquipHint": "click: equip · right-click: sheet"
+      "Bg3EquipHint": "click: equip · right-click: sheet",
+      "Hands": "Hands",
+      "HandsTip": "Hands in use: {used} of {total}",
+      "HandsSource": "from “{source}”",
+      "HandsManual": "set by hand",
+      "HandsClick": "click: change how many hands",
+      "HandsOver": "You are holding more than your hands allow: {used} of {total}",
+      "HandsTitle": "Hands of {name}",
+      "HandsPrompt": "How many hands can they use for weapons and shields? A two-handed weapon takes 2; a one-handed weapon or a shield, 1; anything worn, none.",
+      "HandsAutoN": "Automatic ({n})",
+      "HandsAutoFrom": "Automatic ({n}, from “{source}”)",
+      "HandsSave": "Save",
+      "NeedFreeHand": "You need a free hand to wield it two-handed"
     },
     "Folder": {
       "armas": {

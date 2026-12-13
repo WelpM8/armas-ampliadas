@@ -1,3 +1,12 @@
+## 1.61.0 — Manos: razas con más brazos y equipar sin quitar lo que cabe
+
+- **Cada cosa ocupa sus manos** (`handCost`): un arma a dos manos 2, un arma de una mano o un escudo 1, lo que va ajustado al cuerpo (`aaWorn`) ninguna.
+- **Cada personaje tiene sus manos** (`handsOf`): 2 normalmente; 4 solas si en su ficha hay un rasgo o raza de brazos de más («Brazos secundarios», «Secondary Arms», «Four Arms», «cuatro brazos»…), como los thri-kreen. El DJ o el jugador pueden fijar el número a mano (1–6, o volver a automático) con un clic en el contador de manos.
+- **Equipar ya no quita de más** (`toggleEquipItem`): si lo nuevo cabe en las manos libres, no se guarda nada; si no, se guarda solo lo justo para hacer sitio, por este orden: lo de dos manos, luego lo de su misma clase (escudo por escudo, arma por arma) y lo favorito lo último. Con cuatro brazos puedes llevar espada, escudo y un arma a dos manos a la vez.
+- **Contador de manos en el HUD**: en el riel de la barra de BG3, bajo la CA, y en la cabecera del panel («3/4»). Se pone en rojo si llevas más de lo que te cabe, y el aviso de «conflicto de dos manos» pasa a contar manos de verdad (un arma a dos manos con un escudo ya no es conflicto si tienes cuatro brazos).
+- **Versátil a dos manos**: si no te queda una mano libre, ese modo de ataque sale apagado y dice por qué (se puede usar igual, por si el DJ lo permite).
+- **Pruebas**: nueva `hands.test.mjs` (coste de manos, rasgos, fijar a mano, qué se guarda al equipar con 2 y con 4 manos, favoritas, conflicto, contador en barra y panel, versátil sin mano libre).
+
 ## 1.60.0 — Barra de armas para BG3 Inspired HUD, rehecha
 
 - **Encaja con BG3** (`bg3BarHTML`, `styles/hud.css`): la barra que sale con el botón «Armas» de la columna de BG3 mide lo mismo que su barra central (3 filas de casillas, sin franjas encima que la estiren) y usa sus variables de tema (`--bg3-hotbar-cell-size`, `--bg3-grid-gap`, `--bg3-cell-*`, `--bg3-border-color`, `--bg3-background-color`…), así que sigue el tema y el tamaño de casilla que tengas en BG3. Casillas pegadas como las suyas, separadores como sus barras de arrastre y el resto vacío hasta llenar el ancho (sin columnas a medias).

@@ -739,3 +739,50 @@
   border-color: #c9aa71;
   background: rgb(201 170 113 / 28%);
 }
+
+/* ==========================================================================
+   Panel propio, 1.60: cabecera con herramientas + fila «⋯» de preferencias,
+   tarjetas con el nombre y el ataque/daño en una línea y propiedades con texto.
+   ========================================================================== */
+.aa-hud-tools { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.aa-hud .aa-hud-icon {
+  position: relative; width: 26px; height: 26px; padding: 0; justify-content: center;
+  border-color: transparent; background: transparent;
+}
+.aa-hud .aa-hud-icon:hover,
+.aa-hud .aa-hud-icon:focus-visible { border-color: rgb(201 170 113 / 55%); background: rgb(201 170 113 / 14%); }
+.aa-hud .aa-hud-icon.active { border-color: #c9aa71; background: rgb(201 170 113 / 22%); }
+.aa-hud .aa-hud-icon i { font-size: 12px; }
+.aa-hud-icon-badge {
+  position: absolute; top: -4px; right: -4px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box;
+  border-radius: 7px; background: #c9aa71; color: #15121d; font-size: 9px; font-weight: 800; line-height: 14px; text-align: center;
+  pointer-events: none;
+}
+.aa-hud-prefs {
+  flex: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 2px 6px;
+  border-bottom: 1px solid rgb(159 146 117 / 30%);
+}
+.aa-hud .aa-hud-pref { height: 22px; padding: 0 9px; border-radius: 999px; font-size: 10.5px; }
+.aa-hud .aa-hud-pref.active { border-color: #c9aa71; background: rgb(201 170 113 / 22%); color: #f2e2be; }
+
+/* Tarjeta de arma */
+.aa-hud-img, .aa-hud-wname { cursor: pointer; }
+.aa-hud-title { align-items: center; gap: 4px 6px; }
+.aa-hud-wname { min-width: 0; }
+.aa-hud-wname:hover { color: #f2e2be; text-decoration: underline; text-decoration-color: rgb(201 170 113 / 60%); }
+.aa-hud-stats { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+.aa-hud-quick { display: inline-flex; gap: 1px; }
+.aa-hud-quick > button { opacity: 0; transition: opacity 120ms ease; }
+.aa-hud-weapon:hover .aa-hud-quick > button,
+.aa-hud-weapon:focus-within .aa-hud-quick > button,
+.aa-hud-quick > button.is-pinned { opacity: 1; }
+@media (hover: none) { .aa-hud-quick > button { opacity: 1; } }
+.aa-hud-props { gap: 4px; }
+.aa-hud-prop {
+  display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px;
+  border: 1px solid rgb(201 170 113 / 28%); border-radius: 999px; background: rgb(201 170 113 / 7%);
+  color: #d9cfb9; font-size: 10.5px; white-space: nowrap; cursor: help;
+}
+.aa-hud-prop i { color: #c9aa71; font-size: 9.5px; }
+.aa-hud-states { align-items: center; }
+.aa-hud-states .aa-hud-title-actions { margin-left: auto; }

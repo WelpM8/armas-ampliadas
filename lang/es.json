@@ -2104,7 +2104,12 @@
       "ArsenalPropThrown": "Arrojadiza",
       "ArsenalPropReach": "Alcance",
       "ArsenalNoMatch": "Ningún arma del arsenal coincide con los filtros.",
-      "ArsenalReset": "Limpiar filtros"
+      "ArsenalReset": "Limpiar filtros",
+      "MoreTip": "Más opciones: manual, modo compacto, tamaño y fijar la posición",
+      "PrefManual": "Manual",
+      "PrefCompact": "Compacto",
+      "PrefScale": "Tamaño {pct} %",
+      "PrefLock": "Fijar posición"
     },
     "Folder": {
       "armas": {

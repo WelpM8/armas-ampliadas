@@ -2104,7 +2104,12 @@
       "ArsenalPropThrown": "Thrown",
       "ArsenalPropReach": "Reach",
       "ArsenalNoMatch": "No arsenal items match the active filters.",
-      "ArsenalReset": "Clear filters"
+      "ArsenalReset": "Clear filters",
+      "MoreTip": "More options: manual, compact mode, size and lock position",
+      "PrefManual": "Manual",
+      "PrefCompact": "Compact",
+      "PrefScale": "Size {pct}%",
+      "PrefLock": "Lock position"
     },
     "Folder": {
       "armas": {

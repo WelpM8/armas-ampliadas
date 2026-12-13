@@ -7,7 +7,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { PROP, PROP_ICONS } from "../data/properties.mjs";
-import { damageTypeLabel, propChip, propIcon, propName } from "../badges.mjs";
+import { damageTypeLabel, propChip, propIcon, propName, propTooltip, propValueText } from "../badges.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { guardBonus } from "../engine/ac.mjs";
@@ -770,6 +770,8 @@ function saveHudPrefs() {
 }
 const _initPrefs = loadHudPrefs();
 let arsenalOpen = false;
+/** Fila de preferencias de la cabecera (Manual, Compacto, Tamaño, Fijar), plegada por defecto. */
+let prefsOpen = false;
 let compactMode = Boolean(_initPrefs.compactMode);
 let hudScale = [0.85, 1, 1.15].includes(Number(_initPrefs.hudScale)) ? Number(_initPrefs.hudScale) : 1;
 let hudLocked = Boolean(_initPrefs.hudLocked);
@@ -874,7 +876,18 @@ function weaponHTML(w) {
     .slice(0, 2)
     .map(u => `<span class="aa-hud-inline-tag is-${esc(u.kind)}" data-tooltip="${esc(u.desc || u.label)}"><i class="${esc(u.icon)}" inert></i> ${esc(u.label)}</span>`)
     .join("");
-  const renameBtn = `${handBadge}<button type="button" class="aa-hud-rename-btn${w.pinned ? " is-pinned" : ""}" data-aa-hud="pinWeapon" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.PinTip"))}" aria-label="${esc(loc("Hud.PinTip"))}"><i class="fa-${w.pinned ? "solid" : "regular"} fa-star" inert></i></button><button type="button" class="aa-hud-rename-btn" data-aa-hud="rename" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.RenameTip"))}" aria-label="${esc(loc("Hud.RenameTip"))}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="aa-hud-rename-btn" data-aa-hud="toggleEquip" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.UnequipBtn"))}" aria-label="${esc(loc("Hud.UnequipBtn"))}"><i class="fa-solid fa-box-archive" inert></i></button>`;
+  // Favorita, renombrar y guardar: se ven al pasar el ratón por la tarjeta (la estrella siempre, si está fijada).
+  const quickBtns = `<span class="aa-hud-quick">`
+    + `<button type="button" class="aa-hud-rename-btn${w.pinned ? " is-pinned" : ""}" data-aa-hud="pinWeapon" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.PinTip"))}" aria-label="${esc(loc("Hud.PinTip"))}"><i class="fa-${w.pinned ? "solid" : "regular"} fa-star" inert></i></button>`
+    + `<button type="button" class="aa-hud-rename-btn" data-aa-hud="rename" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.RenameTip"))}" aria-label="${esc(loc("Hud.RenameTip"))}"><i class="fa-solid fa-pen" inert></i></button>`
+    + `<button type="button" class="aa-hud-rename-btn" data-aa-hud="toggleEquip" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.UnequipBtn"))}" aria-label="${esc(loc("Hud.UnequipBtn"))}"><i class="fa-solid fa-box-archive" inert></i></button>`
+    + `</span>`;
+  // Ataque, crítico y daño, alineados a la derecha del nombre.
+  const stats = [
+    w.attackSummary ? `<span class="aa-hud-atk-badge" data-tooltip="${esc(loc("Hud.AtkTip"))}">${esc(w.attackSummary.bonusText)}</span>` : "",
+    w.attackSummary?.critText ? `<span class="aa-hud-crit-badge">${esc(w.attackSummary.critText)}</span>` : "",
+    w.damage ? `<span class="aa-hud-dmg">${esc(w.damage)}</span>` : ""
+  ].join("");
   const upgSection = w.upgrades.length && upgOpen
     ? `<div class="aa-hud-upgrades">${w.upgrades.map(u => `<div class="aa-hud-upg-row is-${esc(u.kind)}"><div class="aa-hud-upg-head"><i class="${esc(u.icon)}" inert></i><strong>${esc(u.label)}</strong>${u.badge ? `<em class="aa-hud-slot-tag">${esc(u.badge)}</em>` : ""}</div>${u.desc ? `<p class="aa-hud-upg-desc">${esc(u.desc)}</p>` : ""}</div>`).join("")}</div>`
     : "";
@@ -902,9 +915,9 @@ function weaponHTML(w) {
     firearmSection = `<div class="aa-hud-firearm"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${fwDrawer}</div>`;
   }
   return `<article class="aa-hud-weapon${hasGood ? " is-buffed" : ""}" data-item="${esc(w.id)}">`
-    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}" style="cursor:pointer;">`
-    + `<div class="aa-hud-body"><div class="aa-hud-title"><span class="aa-hud-wname" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}" style="cursor:pointer;">${esc(w.name)}</span>${renameBtn}${inlineTags}${w.attackSummary ? `<span class="aa-hud-atk-badge" data-tooltip="${esc(loc("Hud.AtkTip"))}">${esc(w.attackSummary.bonusText)}</span>` : ""}${w.attackSummary?.critText ? `<span class="aa-hud-crit-badge">${esc(w.attackSummary.critText)}</span>` : ""}${w.damage ? `<span class="aa-hud-dmg">${esc(w.damage)}</span>` : ""}<span class="aa-hud-title-actions">${upgToggle}${fwToggle}</span></div>`
-    + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propChip(p.key, p.value)).join("")}</div>` : "")
+    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}">`
+    + `<div class="aa-hud-body"><div class="aa-hud-title"><span class="aa-hud-wname" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}">${esc(w.name)}</span>${handBadge}${quickBtns}${inlineTags}<span class="aa-hud-stats">${stats}</span></div>`
+    + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propPill(p.key, p.value)).join("")}</div>` : "")
     + upgSection
     + firearmSection
     + (modes || actions || tools ? `<div class="aa-hud-buttons">${[modes, actions, tools].filter(Boolean).join('<span class="aa-hud-btn-sep" aria-hidden="true"></span>')}</div>` : "")
@@ -912,9 +925,19 @@ function weaponHTML(w) {
       const ammoSel = w.compatAmmo?.length
         ? `<select class="aa-hud-ammo-select" data-aa-hud-select="setAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}">${w.compatAmmo.map(a => `<option value="${esc(a.id)}"${a.selected ? " selected" : ""}>${esc(a.name)} (×${a.qty})</option>`).join("")}</select>`
         : "";
-      return (states || ammoSel) ? `<div class="aa-hud-states">${ammoSel}${states}</div>` : "";
+      // Los desplegables de mejoras y de arma de fuego van al final de la fila de estados.
+      const toggles = upgToggle || fwToggle ? `<span class="aa-hud-title-actions">${upgToggle}${fwToggle}</span>` : "";
+      return (states || ammoSel || toggles) ? `<div class="aa-hud-states">${ammoSel}${states}${toggles}</div>` : "";
     })()
     + `</div></article>`;
+}
+
+/** Propiedad del panel: icono y nombre corto (con su valor); la regla, en el tooltip. En modo compacto, sólo el icono. */
+function propPill(key, value) {
+  const v = propValueText(key, value);
+  const name = `${propName(key)}${v ? ` ${v}` : ""}`;
+  const tip = propTooltip(key) || name;
+  return `<span class="aa-hud-prop" data-aa-prop="${esc(key)}" data-tooltip="${esc(tip)}" data-tooltip-direction="UP">${propIcon(key)}<span>${esc(name)}</span></span>`;
 }
 
 function bg3SlotTooltip(w, extra = "") {
@@ -1115,6 +1138,18 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
   const toggleBtn = bg3Deck
     ? `<button type="button" class="aa-bg3-back-btn" data-aa-hud="bg3Back" data-tooltip="${esc(loc("Hud.Bg3BackTip"))}" aria-label="${esc(loc("Hud.Bg3BackTip"))}"><i class="fa-solid fa-arrow-left" inert></i><span>${esc(loc("Hud.Bg3Back"))}</span></button>`
     : `<button type="button" data-aa-hud="collapse" data-tooltip="${esc(loc(collapsed ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(collapsed ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid fa-chevron-${collapsed ? "up" : "down"}" inert></i></button>`;
+  const icon = (action, ic, label, { active = false, badge = null } = {}) => `<button type="button" class="aa-hud-icon${active ? " active" : ""}" data-aa-hud="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${ic}" inert></i>${badge ? `<span class="aa-hud-icon-badge">${esc(badge)}</span>` : ""}</button>`;
+  // Botones de uso frecuente; las preferencias van en la fila «⋯».
+  const tools = collapsed
+    ? icon("forge", "fa-solid fa-hammer", loc("Forge.Title"))
+    : [
+      icon("forge", "fa-solid fa-hammer", loc("Forge.Title")),
+      m.unequipped?.length ? icon("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
+      getMerchants().length ? icon("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
+      game.user?.isGM ? icon("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
+      m.oils?.length ? icon("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+      icon("togglePrefs", "fa-solid fa-ellipsis", loc("Hud.MoreTip"), { active: prefsOpen })
+    ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
     + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
     + compactInfo
@@ -1122,17 +1157,16 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     + (m.retribution && !collapsed ? `<span class="aa-hud-retribution" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-bolt" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span>` : "")
     + (m.intoxication?.level ? `<button type="button" class="aa-hud-retribution aa-hud-intox" data-aa-hud="recoverIntox" data-tooltip="${esc(loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }))}"><i class="fa-solid fa-wine-glass" inert></i> ${esc(loc("Hud.IntoxChip", { level: m.intoxication.level }))}</button>` : "")
     + (m.addictions?.count ? `<button type="button" class="aa-hud-retribution aa-hud-addict" data-aa-hud="clearAddiction" data-tooltip="${esc(loc("Hud.AddictTip", { list: m.addictions.list }))}"><i class="fa-solid fa-pills" inert></i> ${esc(loc("Hud.AddictChip", { n: m.addictions.count }))}</button>` : "")
-    + `<span class="aa-hud-spacer"></span>`
-    + (m.oils?.length && !collapsed ? `<button type="button" data-aa-hud="useOil" data-tooltip="${esc(loc("Hud.OilBtn"))}" aria-label="${esc(loc("Hud.OilBtn"))}"><i class="fa-solid fa-flask" inert></i></button>` : "")
-    + (game.user?.isGM ? `<button type="button" data-aa-hud="loot" data-tooltip="${esc(loc("Hud.LootBtn"))}" aria-label="${esc(loc("Hud.LootBtn"))}"><i class="fa-solid fa-treasure-chest" inert></i></button>` : "")
-    + (getMerchants().length ? `<button type="button" data-aa-hud="shop" data-tooltip="${esc(loc("Merchant.OpenStoreBtn"))}" aria-label="${esc(loc("Merchant.OpenStoreBtn"))}"><i class="fa-solid fa-store" inert></i></button>` : "")
-    + (!collapsed && m.unequipped?.length ? `<button type="button"${arsenalOpen ? ' class="active"' : ""} data-aa-hud="toggleArsenal" data-tooltip="${esc(loc("Hud.ArsenalTip"))}" aria-label="${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}"><i class="fa-solid fa-suitcase" inert></i></button>` : "")
-    + (!collapsed ? `<button type="button" data-aa-hud="manual" data-tooltip="${esc(loc("Hud.ManualBtn"))}" aria-label="${esc(loc("Hud.ManualBtn"))}"><i class="fa-solid fa-book-open" inert></i></button>` : "")
-    + `<button type="button" data-aa-hud="forge" data-tooltip="${esc(loc("Forge.Title"))}" aria-label="${esc(loc("Forge.Title"))}"><i class="fa-solid fa-hammer" inert></i></button>`
-    + (!collapsed && !bg3Deck ? `<button type="button"${compactMode ? ' class="active"' : ""} data-aa-hud="toggleCompact" data-tooltip="${esc(loc("Hud.CompactTip"))}" aria-label="${esc(loc("Hud.CompactTip"))}"><i class="fa-solid fa-${compactMode ? "expand" : "compress"}" inert></i></button>` : "")
-    + (!collapsed && !bg3Deck ? `<button type="button" data-aa-hud="cycleScale" data-tooltip="${esc(loc("Hud.ScaleTip", { pct: Math.round(hudScale * 100) }))}" aria-label="${esc(loc("Hud.ScaleTip", { pct: Math.round(hudScale * 100) }))}"><i class="fa-solid fa-magnifying-glass-plus" inert></i></button>` : "")
-    + (!collapsed && !bg3Deck ? `<button type="button"${hudLocked ? ' class="active"' : ""} data-aa-hud="toggleLock" data-tooltip="${esc(loc("Hud.LockTip"))}" aria-label="${esc(loc("Hud.LockTip"))}"><i class="fa-solid fa-${hudLocked ? "lock" : "lock-open"}" inert></i></button>` : "")
-    + toggleBtn + `</header>`;
+    + `<span class="aa-hud-spacer"></span><span class="aa-hud-tools">${tools}${toggleBtn}</span></header>`;
+  // Preferencias, con texto: manual, modo compacto, tamaño y fijar la posición (las tres últimas, no dentro de BG3).
+  const prefBtn = (action, ic, label, active = false) => `<button type="button" class="aa-hud-pref${active ? " active" : ""}" data-aa-hud="${action}"><i class="${ic}" inert></i><span>${esc(label)}</span></button>`;
+  const prefs = prefsOpen && !collapsed
+    ? `<div class="aa-hud-prefs">${prefBtn("manual", "fa-solid fa-book-open", loc("Hud.PrefManual"))}`
+      + (bg3Deck ? "" : prefBtn("toggleCompact", `fa-solid fa-${compactMode ? "expand" : "compress"}`, loc("Hud.PrefCompact"), compactMode)
+        + prefBtn("cycleScale", "fa-solid fa-magnifying-glass-plus", loc("Hud.PrefScale", { pct: Math.round(hudScale * 100) }))
+        + prefBtn("toggleLock", `fa-solid fa-${hudLocked ? "lock" : "lock-open"}`, loc("Hud.PrefLock"), hudLocked))
+      + `</div>`
+    : "";
   const conflictWarn = m.handConflict ? `<div class="aa-fw-rule-callout bad" style="margin:4px 6px 0;"><i class="fa-solid fa-hands" inert></i><span>${esc(loc("Hud.TwoHandConflict"))}</span></div>` : "";
   const showArsenal = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
   const arsFiltered = showArsenal ? m.unequipped.filter(u => {
@@ -1155,7 +1189,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     }).join("")}</div>`
     : "";
   const body = m.weapons.length ? m.weapons.map(weaponHTML).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
-  return `${head}${collapsed ? "" : `${conflictWarn}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
+  return `${head}${collapsed ? "" : `${prefs}${conflictWarn}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
 }
 
 /* ---------------- acciones ---------------- */
@@ -1326,6 +1360,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "toggleCompact": { compactMode = !compactMode; saveHudPrefs(); renderHud(); return false; }
     case "cycleScale": { hudScale = hudScale === 1 ? 1.15 : hudScale === 1.15 ? 0.85 : 1; saveHudPrefs(); renderHud(); return false; }
     case "toggleLock": { hudLocked = !hudLocked; saveHudPrefs(); renderHud(); return false; }
+    case "togglePrefs": { prefsOpen = !prefsOpen; renderHud(); return false; }
     case "pinWeapon": {
       if (!item) return null;
       await item.setFlag?.(MODULE_ID, "hudPinned", !item.flags?.[MODULE_ID]?.hudPinned);

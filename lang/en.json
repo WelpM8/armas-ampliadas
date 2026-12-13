@@ -2109,7 +2109,9 @@
       "PrefManual": "Manual",
       "PrefCompact": "Compact",
       "PrefScale": "Size {pct}%",
-      "PrefLock": "Lock position"
+      "PrefLock": "Lock position",
+      "Bg3RightClick": "Right-click: weapon details",
+      "Bg3EquipHint": "click: equip · right-click: sheet"
     },
     "Folder": {
       "armas": {

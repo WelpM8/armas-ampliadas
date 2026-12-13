@@ -940,191 +940,150 @@ function propPill(key, value) {
   return `<span class="aa-hud-prop" data-aa-prop="${esc(key)}" data-tooltip="${esc(tip)}" data-tooltip-direction="UP">${propIcon(key)}<span>${esc(name)}</span></span>`;
 }
 
-function bg3SlotTooltip(w, extra = "") {
-  const props = w.props.map(p => propName(p.key) + (p.value ? ` (${p.value})` : "")).join(", ");
-  const states = w.states.map(s => s.label).join(" · ");
-  return [w.name, w.damage, props, states, extra].filter(Boolean).join(" — ");
+/* ---------------- barra dentro de BG3 Inspired HUD ---------------- */
+
+/** Texto del tooltip de una casilla: líneas unidas con « · ». */
+const tipOf = (...parts) => parts.flat().filter(Boolean).join(" · ");
+
+/** Lo que se sabe de un arma, para el tooltip de su casilla de ataque. */
+function weaponTipLines(w) {
+  const props = w.props.map(p => propName(p.key) + (p.value ? ` ${propValueText(p.key, p.value)}` : "")).join(", ");
+  const states = w.states.filter(s => !["llLoaded", "llRel"].includes(s.key)).map(s => s.label).join(", ");
+  const fw = w.firearm;
+  return [
+    props,
+    states,
+    fw?.relRule?.text ?? "",
+    fw?.malfunctioned ? loc("Hud.LLMalfunction") : "",
+    fw?.quality ? fw.quality.label : "",
+    fw?.brand ? fw.brand.label : "",
+    w.upgrades.length ? loc(w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant") ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length }) : ""
+  ];
 }
 
-/** Barra con estética idéntica a BG3 Inspired HUD para Armas Ampliadas (montada dentro de .bg3-hud-region-center). */
+/**
+ * Una casilla de la barra, con la misma estructura que las de BG3: imagen o icono, contador arriba a la derecha,
+ * bonificador arriba a la izquierda y un icono pequeño abajo a la izquierda. `tone`: good | warn | bad | urgent.
+ */
+function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "" }) {
+  const attrs = Object.entries({ item: data.item, activity: data.activity, mode: data.mode }).filter(([, v]) => v)
+    .map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
+  const cls = ["aa-bg3-slot", img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
+  return `<button type="button" class="${cls}" data-aa-hud="${esc(action)}"${attrs} data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">`
+    + (img ? `<img src="${esc(img)}" alt="">` : `<i class="aa-bg3-slot-icon ${esc(icon)}" inert></i>`)
+    + (tl ? `<span class="aa-bg3-slot-tl">${esc(tl)}</span>` : "")
+    + (tr ? `<span class="aa-bg3-slot-tr${trTone ? ` is-${trTone}` : ""}">${esc(tr)}</span>` : "")
+    + (bl ? `<span class="aa-bg3-slot-bl"><i class="${esc(bl)}" inert></i></span>` : "")
+    + (br ? `<span class="aa-bg3-slot-br"><i class="${esc(br)}" inert></i></span>` : "")
+    + `</button>`;
+}
+
+/** Casillas de un arma: ataques, acciones, herramientas, munición y limpiar recubrimientos. */
+function weaponCells(w) {
+  const cells = [];
+  const fw = w.firearm;
+  const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
+  const fwBad = Boolean(fw && (fw.malfunctioned || fw.reload?.n === 0));
+  const fwWarn = Boolean(fw && (fw.maintainUrgent || fw.reloadUrgent || fw.rel?.css === "warn"));
+  const buffed = w.states.some(s => s.css === "good");
+  const upgIcon = w.upgrades.length ? "fa-solid fa-wrench" : (buffed ? "fa-solid fa-flask" : "");
+  const lines = weaponTipLines(w);
+  for (const mode of w.modes) {
+    const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : "";
+    cells.push(deckCell({
+      action: "attack", data: { item: w.id, activity: mode.activity, mode: mode.mode }, img: w.img,
+      tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
+      bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
+      tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "",
+      tip: tipOf(`${w.name}: ${mode.label}`, [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
+    }));
+  }
+  for (const act of w.actions) {
+    const isReload = act.activity === "aaReload00000000" && fw?.reload;
+    const isMaint = act.activity === "aaMaintain000000" && fw?.rel;
+    const count = isReload ? `${fw.reload.n}/${fw.reload.max}` : isMaint ? `${fw.rel.n}/${fw.rel.max}` : (act.usesText ?? "");
+    const trTone = isReload && fw.reload.n === 0 ? "bad" : isMaint ? fw.rel.css : act.spent ? "bad" : "";
+    cells.push(deckCell({
+      action: "use", data: { item: w.id, activity: act.activity }, icon: act.icon,
+      cost: act.costType === "bonus" ? "bonus" : act.costType === "reaction" ? "reaction" : "action",
+      tr: count, trTone, spent: act.spent, tone: act.urgent ? "urgent" : (isMaint && fw.rel.css === "warn" ? "warn" : ""),
+      tip: tipOf(`${w.name}: ${act.label}`, count ? `(${count})` : "", act.cost, isMaint ? fw.relRule?.text : "", act.tip && act.tip !== act.label ? act.tip : "")
+    }));
+  }
+  for (const tool of w.tools) {
+    cells.push(deckCell({ action: tool.action, data: { item: w.id }, icon: tool.icon, active: tool.on, tip: tipOf(`${w.name}: ${tool.label}`) }));
+  }
+  if (fw?.malfunctioned) {
+    cells.push(deckCell({ action: "fixMalfunction", data: { item: w.id }, icon: "fa-solid fa-triangle-exclamation", tone: "urgent", tip: tipOf(w.name, loc("Hud.LLMalfunction")) }));
+  }
+  for (const cs of w.states.filter(s => s.key === "coatedPoison" || s.key === "coatedOil")) {
+    cells.push(deckCell({ action: cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil", data: { item: w.id }, icon: cs.icon, tone: "good", tip: tipOf(`${w.name}: ${cs.label}`, cs.tip) }));
+  }
+  if (w.compatAmmo?.length) {
+    const sel = w.compatAmmo.find(a => a.selected) ?? w.compatAmmo[0];
+    cells.push(deckCell({
+      action: "pickAmmo", data: { item: w.id }, img: sel.img ?? w.img, tr: `×${sel.qty}`, trTone: sel.qty ? "" : "bad",
+      bl: "fa-solid fa-bullseye", tip: tipOf(loc("Hud.AmmoSelectTip", { weapon: w.name }), `${sel.name} (×${sel.qty})`)
+    }));
+  }
+  // Escudos y armaduras sin acciones: una casilla para ver sus detalles.
+  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, tip: tipOf(w.name, w.damage, lines) }));
+  return cells;
+}
+
+/** Bandeja flotante de la barra (encima de ella): armas sin equipar, para equiparlas con un clic. */
+function deckArsenalHTML(m) {
+  const cells = m.unequipped.map(u => {
+    const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
+    return deckCell({
+      action: "toggleEquip", data: { item: u.id }, img: u.img, tl: tag,
+      tr: u.firearm?.reload ? `${u.firearm.reload.n}/${u.firearm.reload.max}` : "",
+      tip: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "", loc("Hud.EquipBtn"))
+    });
+  });
+  return `<div class="aa-bg3-pop" role="dialog" aria-label="${esc(loc("Hud.ArsenalTip"))}">`
+    + `<div class="aa-bg3-pop-title"><i class="fa-solid fa-suitcase" inert></i> ${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}<span>${esc(loc("Hud.Bg3EquipHint"))}</span></div>`
+    + `<div class="aa-bg3-pop-grid">${cells.join("")}</div></div>`;
+}
+
+/**
+ * Barra de armas dentro de BG3 Inspired HUD (sustituye a su barra central mientras está abierta): la misma altura,
+ * casillas y colores del tema de BG3. A la izquierda, la CA, los avisos y las herramientas; luego un bloque de
+ * casillas por arma, y el resto, casillas vacías. Clic derecho en una casilla: detalles del arma.
+ */
 export function bg3BarHTML(m) {
   if (!m) return "";
-  const guard = m.guard ? ` <span class="aa-hud-guard">+${m.guard}</span>` : "";
-  const groups = [];
-  for (const w of m.weapons) {
-    const slots = [];
-    const baseTip = bg3SlotTooltip(w);
-    const fwReload = w.firearm?.reload;
-    const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
-    const hasBad = w.states.some(s => s.css === "bad") || Boolean(fwReload && fwReload.n === 0);
-    const hasGood = w.states.some(s => s.css === "good");
-    for (const mode of w.modes) {
-      const tip = bg3SlotTooltip(w, mode.label);
-      const modeProp = mode.mode === "aaMomentum" ? w.props.find(p => p.key === "aaMomentum")?.value
-        : mode.mode === "twoHanded" ? w.props.find(p => p.key === "ver")?.value
-        : mode.mode === "aaSplit" ? w.props.find(p => p.key === "aaSplit")?.value
-        : mode.mode === "aaSteady" ? w.props.find(p => p.key === "aaSteady")?.value
-        : mode.mode === "aaJunk" ? w.props.find(p => p.key === "aaJunk")?.value : null;
-      const topNum = fwReload ? `${fwReload.n}/${fwReload.max}`
-        : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "")
-        : (modeProp || w.baseDice || "");
-      const isDmgBadge = !fwReload && !ammoState && Boolean(topNum);
-      const numCls = fwReload?.n === 0 ? " is-bad" : (isDmgBadge ? " is-dmg" : "");
-      slots.push(`<button type="button" class="aa-bg3-slot${hasBad ? " is-bad" : hasGood ? " is-good" : ""}" data-aa-hud="attack" data-item="${esc(w.id)}" data-activity="${esc(mode.activity)}" data-mode="${esc(mode.mode)}" data-tooltip="${esc(tip)}">`
-        + `<img src="${esc(w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge"><i class="${esc(mode.icon)}" inert></i></span>`
-        + (w.attackSummary ? `<span class="aa-bg3-slot-atk">${esc(w.attackSummary.bonusText)}</span>` : "")
-        + (topNum ? `<span class="aa-bg3-slot-num${numCls}">${esc(topNum)}</span>` : "")
-        + `<span class="aa-bg3-slot-label">${esc(w.modes.length > 1 ? mode.label : w.name)}</span>`
-        + `</button>`);
-    }
-    for (const act of w.actions) {
-      const isRelAct = act.activity === "aaMaintain000000" && w.firearm?.rel;
-      const isReloadAct = act.activity === "aaReload00000000" && w.firearm?.reload;
-      const actNum = isReloadAct ? `${w.firearm.reload.n}/${w.firearm.reload.max}`
-        : isRelAct ? `${w.firearm.rel.n}/${w.firearm.rel.max}`
-        : act.usesText;
-      const actNumCls = isReloadAct && w.firearm.reload.n === 0 ? " is-bad"
-        : isRelAct ? ` is-${w.firearm.rel.css}`
-        : act.spent ? " is-bad"
-        : "";
-      const actExtra = isRelAct && w.firearm.relRule ? ` — ${w.firearm.relRule.text}` : "";
-      const tip = `${w.name}: ${act.label}${actNum ? ` (${actNum})` : ""}${act.cost ? ` · ${act.cost}` : ""}${actExtra}`;
-      const costCls = act.costType === "bonus" ? " is-bonus" : act.costType === "reaction" ? " is-reaction" : "";
-      const relSlotCls = isRelAct && w.firearm.rel.css === "warn" ? " is-warn" : "";
-      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-act${act.secondary ? " is-secondary" : ""}${act.urgent ? " is-urgent" : ""}${relSlotCls}${act.spent ? " is-spent" : ""}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="${esc(act.activity)}" data-tooltip="${esc(tip)}">`
-        + `<img src="${esc(w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge${costCls}"><i class="${esc(act.icon)}" inert></i></span>`
-        + (actNum ? `<span class="aa-bg3-slot-num${actNumCls}">${esc(actNum)}</span>` : "")
-        + `<span class="aa-bg3-slot-label">${esc(act.label)}</span>`
-        + `</button>`);
-    }
-    for (const tool of w.tools) {
-      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-tool${tool.on ? " is-good" : ""}" data-aa-hud="${esc(tool.action)}" data-item="${esc(w.id)}" data-tooltip="${esc(`${w.name}: ${tool.label}`)}">`
-        + `<img src="${esc(w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge"><i class="${esc(tool.icon)}" inert></i></span>`
-        + `<span class="aa-bg3-slot-label">${esc(tool.label)}</span>`
-        + `</button>`);
-    }
-    {
-      const upgCount = w.upgrades.length;
-      const fwWarn = Boolean(w.firearm && (w.firearm.malfunctioned || w.firearm.maintainUrgent || w.firearm.reloadUrgent));
-      const upgLabel = upgCount ? loc("Hud.UpgradesBtn", { n: upgCount }) : loc("Hud.DetailsBtn");
-      const upgTip = `${w.name}: ${upgCount ? loc(w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant") ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: upgCount }) : loc("Hud.DetailsBtn")}${w.firearm ? ` · ${loc("Hud.FirearmHudBtn")}` : ""}`;
-      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-upg${fwWarn ? " is-urgent" : upgCount ? " is-good" : ""}" data-aa-hud="weaponDetails" data-item="${esc(w.id)}" data-tooltip="${esc(upgTip)}">`
-        + `<img src="${esc(w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-wrench" inert></i></span>`
-        + (upgCount ? `<span class="aa-bg3-slot-num">${upgCount}</span>` : "")
-        + `<span class="aa-bg3-slot-label">${esc(upgLabel)}</span>`
-        + `</button>`);
-    }
-    if (w.compatAmmo?.length) {
-      const selAmmo = w.compatAmmo.find(a => a.selected) ?? w.compatAmmo[0];
-      slots.push(`<button type="button" class="aa-bg3-slot aa-bg3-slot-ammo" data-aa-hud="pickAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}: ${esc(selAmmo.name)} (×${selAmmo.qty})">`
-        + `<img src="${esc(selAmmo.img ?? w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-bullseye" inert></i></span>`
-        + `<span class="aa-bg3-slot-num">×${selAmmo.qty}</span>`
-        + `<span class="aa-bg3-slot-label">${esc(selAmmo.name)}</span>`
-        + `</button>`);
-    }
-    if (!w.modes.length && !w.actions.length && !w.tools.length) {
-      slots.push(`<button type="button" class="aa-bg3-slot" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(baseTip)}">`
-        + `<img src="${esc(w.img ?? "")}" alt="">`
-        + `<span class="aa-bg3-slot-badge"><i class="fa-solid fa-shield-halved" inert></i></span>`
-        + `<span class="aa-bg3-slot-label">${esc(w.name)}</span>`
-        + `</button>`);
-    }
-    if (slots.length) groups.push(slots);
-  }
+  const rb = (action, icon, label, { tone = "", badge = 0, active = false } = {}) => `<button type="button" class="aa-bg3-mini-btn${tone ? ` is-${tone}` : ""}${active ? " is-active" : ""}" data-aa-hud="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${icon}" inert></i>${badge ? `<span class="aa-bg3-mini-badge">${badge}</span>` : ""}</button>`;
+  const alerts = [
+    m.handConflict ? `<span class="aa-bg3-mini-btn is-bad is-static" data-tooltip="${esc(loc("Hud.TwoHandConflict"))}"><i class="fa-solid fa-hands" inert></i></span>` : "",
+    m.intoxication?.level ? rb("recoverIntox", "fa-solid fa-wine-glass", loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }), { tone: "bad", badge: m.intoxication.level }) : "",
+    m.addictions?.count ? rb("clearAddiction", "fa-solid fa-pills", loc("Hud.AddictTip", { list: m.addictions.list }), { tone: "warn", badge: m.addictions.count }) : "",
+    m.retribution ? `<span class="aa-bg3-mini-btn is-good is-static" data-tooltip="${esc(`${loc("Hud.RetributionChip", { type: m.retribution })}: ${loc("Rune.Desc.retribution")}`)}"><i class="fa-solid fa-crosshairs" inert></i></span>` : ""
+  ].join("");
+  const tools = [
+    rb("forge", "fa-solid fa-hammer", loc("Forge.Title")),
+    m.unequipped?.length ? rb("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
+    m.oils?.length ? rb("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+    getMerchants().length ? rb("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
+    game.user?.isGM ? rb("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
+    rb("manual", "fa-solid fa-book-open", loc("Hud.ManualBtn"))
+  ].join("");
+  const guard = m.guard ? `<em>+${m.guard}</em>` : "";
   const rail = `<div class="aa-bg3-rail">`
-    + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(String(m.ac ?? "—"))}${guard}</span>`
-    + `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="forge" data-tooltip="${esc(loc("Forge.Title"))}"><i class="fa-solid fa-hammer" inert></i></button>`
-    + (m.unequipped?.length ? `<button type="button" class="aa-bg3-mini-btn${arsenalOpen ? " is-active" : ""}" data-aa-hud="toggleArsenal" data-tooltip="${esc(loc("Hud.ArsenalBtn", { n: m.unequipped.length }))}"><i class="fa-solid fa-suitcase" inert></i></button>` : "")
-    + (m.oils?.length ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="useOil" data-tooltip="${esc(loc("Hud.OilBtn"))} (${m.oils.length})"><i class="fa-solid fa-flask" inert></i></button>` : "")
-    + (game.user?.isGM ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="loot" data-tooltip="${esc(loc("Hud.LootBtn"))}"><i class="fa-solid fa-treasure-chest" inert></i></button>` : "")
-    + (getMerchants().length ? `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="shop" data-tooltip="${esc(loc("Merchant.OpenStoreBtn"))}"><i class="fa-solid fa-store" inert></i></button>` : "")
-    + `<button type="button" class="aa-bg3-mini-btn" data-aa-hud="manual" data-tooltip="${esc(loc("Hud.ManualBtn"))}"><i class="fa-solid fa-book-open" inert></i></button>`
-    + `<button type="button" class="aa-bg3-mini-btn is-back" data-aa-hud="bg3Back" data-tooltip="${esc(loc("Hud.Bg3BackTip"))}"><i class="fa-solid fa-rotate-left" inert></i></button>`
-    + `</div>`;
-  const allSlots = groups.flatMap((g, idx) => idx > 0 ? [`<span class="aa-bg3-sep" aria-hidden="true"></span>`, ...g] : g);
-  // Rellena hasta completar múltiplos de 3 filas (mínimo 33 casillas = 11 columnas × 3 filas) para evitar scroll innecesario
-  const slotCount = allSlots.filter(s => !s.includes("aa-bg3-sep")).length;
-  const targetCells = Math.max(33, Math.ceil(slotCount / 3) * 3);
-  const empties = Array.from({ length: Math.max(0, targetCells - slotCount) }, () => `<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`);
-  const stripRows = [];
-  if (m.handConflict) {
-    stripRows.push(`<div class="aa-bg3-fw-row"><span class="aa-bg3-pill bad"><i class="fa-solid fa-hands" inert></i> ${esc(loc("Hud.TwoHandConflict"))}</span></div>`);
-  }
-  if (m.retribution) {
-    stripRows.push(`<div class="aa-bg3-fw-row"><span class="aa-bg3-pill good" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-crosshairs" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span></div>`);
-  }
-  if (m.intoxication?.level || m.addictions?.count) {
-    const statusPills = [];
-    if (m.intoxication?.level) {
-      statusPills.push(`<button type="button" class="aa-bg3-pill is-act bad" data-aa-hud="recoverIntox" data-tooltip="${esc(loc("Hud.IntoxTip", { level: m.intoxication.level, summary: m.intoxication.summary }))}"><i class="fa-solid fa-wine-glass" inert></i> ${esc(loc("Hud.IntoxChip", { level: m.intoxication.level }))}</button>`);
-    }
-    if (m.addictions?.count) {
-      statusPills.push(`<button type="button" class="aa-bg3-pill is-act warn" data-aa-hud="clearAddiction" data-tooltip="${esc(loc("Hud.AddictTip", { list: m.addictions.list }))}"><i class="fa-solid fa-pills" inert></i> ${esc(loc("Hud.AddictChip", { n: m.addictions.count }))}</button>`);
-    }
-    stripRows.push(`<div class="aa-bg3-fw-row">${statusPills.join("")}</div>`);
-  }
-  const showArsenalStrip = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
-  if (showArsenalStrip) {
-    const arPills = m.unequipped.map(u => {
-      const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
-      const fwTag = u.firearm?.reload ? ` · ${u.firearm.reload.n}/${u.firearm.reload.max}` : "";
-      const tip = [u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "", loc("Hud.EquipBtn")].filter(Boolean).join(" — ");
-      return `<button type="button" class="aa-bg3-pill is-act is-equip" data-aa-hud="toggleEquip" data-item="${esc(u.id)}" data-tooltip="${esc(tip)}"><img src="${esc(u.img ?? "")}" alt=""><span>${esc(u.name)}</span>${tag ? `<em class="aa-bg3-hand-tag">${esc(tag)}</em>` : ""}${fwTag ? `<em class="aa-bg3-hand-tag">${esc(fwTag)}</em>` : ""}</button>`;
-    }).join("");
-    stripRows.push(`<div class="aa-bg3-fw-row is-arsenal"><span class="aa-bg3-arsenal-lbl"><i class="fa-solid fa-suitcase" inert></i> ${esc(loc("Hud.EquipBtn"))}:</span>${arPills}</div>`);
-  }
-  for (const w of m.weapons) {
-    const coatStates = w.states.filter(s => s.key === "coatedPoison" || s.key === "coatedOil");
-    if (!w.firearm && !w.upgrades.length && !coatStates.length) continue;
-    const pills = [];
-    pills.push(`<button type="button" class="aa-bg3-pill is-name" data-aa-hud="weaponDetails" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.WeaponDetailsTitle", { weapon: w.name }))}"><img src="${esc(w.img ?? "")}" alt=""><span>${esc(w.name)}</span></button>`);
-    if (w.firearm) {
-      const fw = w.firearm;
-      if (fw.reload) {
-        const canReload = fw.reload.n < fw.reload.max && w.actions.some(a => a.activity === "aaReload00000000");
-        pills.push(canReload
-          ? `<button type="button" class="aa-bg3-pill is-act ${fw.reload.css}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="aaReload00000000" data-tooltip="${esc(loc("Guns.Loaded", { n: fw.reload.n, max: fw.reload.max }))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</button>`
-          : `<span class="aa-bg3-pill ${fw.reload.css}" data-tooltip="${esc(loc("Guns.Loaded", { n: fw.reload.n, max: fw.reload.max }))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
-      }
-      if (fw.rel && fw.relRule) {
-        const canMaint = fw.rel.n < fw.rel.max && w.actions.some(a => a.activity === "aaMaintain000000");
-        pills.push(canMaint
-          ? `<button type="button" class="aa-bg3-pill is-act ${fw.relRule.css}" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="aaMaintain000000" data-tooltip="${esc(fw.relRule.text)}"><i class="fa-solid fa-wrench" inert></i> ${esc(fw.relRule.short)}</button>`
-          : `<span class="aa-bg3-pill ${fw.relRule.css}" data-tooltip="${esc(fw.relRule.text)}"><i class="fa-solid fa-wrench" inert></i> ${esc(fw.relRule.short)}</span>`);
-      }
-      if (fw.malfunctioned) {
-        pills.push(`<button type="button" class="aa-bg3-pill is-act bad" data-aa-hud="fixMalfunction" data-item="${esc(w.id)}"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</button>`);
-      }
-      if (fw.quality) {
-        pills.push(`<span class="aa-bg3-pill ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
-      }
-      if (fw.brand) {
-        pills.push(`<span class="aa-bg3-pill brand" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
-      }
-      for (const lo of fw.oils) {
-        pills.push(`<span class="aa-bg3-pill oil" data-tooltip="${esc(lo.tip)}"><i class="fa-solid fa-flask" inert></i> ${esc(lo.name)}</span>`);
-      }
-    }
-    for (const ch of w.states.filter(s => s.key.startsWith("charges-"))) {
-      pills.push(`<span class="aa-bg3-pill ${ch.css}"><i class="${esc(ch.icon)}" inert></i> ${esc(ch.label)}</span>`);
-    }
-    for (const cs of coatStates) {
-      const act = cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil";
-      pills.push(`<button type="button" class="aa-bg3-pill is-act ${cs.css}" data-aa-hud="${act}" data-item="${esc(w.id)}" data-tooltip="${esc(cs.tip || cs.label)}"><i class="${esc(cs.icon)}" inert></i> ${esc(cs.label)}</button>`);
-    }
-    if (w.upgrades.length) {
-      pills.push(`<button type="button" class="aa-bg3-pill is-upg" data-aa-hud="weaponDetails" data-item="${esc(w.id)}"><i class="fa-solid fa-sparkles" inert></i> ${esc(loc(w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant") ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length }))}</button>`);
-    }
-    stripRows.push(`<div class="aa-bg3-fw-row">${pills.join("")}</div>`);
-  }
-  const statusStrip = stripRows.length ? `<div class="aa-bg3-status-strip">${stripRows.join("")}</div>` : "";
-  const grid = `<div class="aa-bg3-grid">${groups.length ? `${allSlots.join("")}${empties.join("")}` : `${empties.join("")}<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`}</div>`;
-  return `${rail}<div class="aa-bg3-main">${statusStrip}${grid}</div>`;
+    + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
+    // Con más de 8 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
+    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 8 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
+  // Un bloque por arma (3 filas, tantas columnas como haga falta) y separadores como los de BG3.
+  const groups = m.weapons.map(w => {
+    const cells = weaponCells(w);
+    const pad = (3 - (cells.length % 3)) % 3;
+    return `<div class="aa-bg3-group" data-item="${esc(w.id)}" style="--aa-cols:${Math.ceil(cells.length / 3)}">${cells.join("")}${`<span class="aa-bg3-slot-empty" aria-hidden="true"></span>`.repeat(pad)}</div>`;
+  });
+  const sep = `<span class="aa-bg3-sep" aria-hidden="true"></span>`;
+  const fill = `<div class="aa-bg3-fill" aria-hidden="true">${`<span class="aa-bg3-slot-empty"></span>`.repeat(60)}</div>`;
+  const empty = m.weapons.length ? "" : `<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`;
+  const showPop = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
+  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid">${groups.join(sep)}${groups.length ? sep : ""}${fill}${empty}</div>`;
 }
 
 /** HTML del panel. */
@@ -1611,7 +1570,9 @@ export function renderHud() {
         const slot = ev.target.closest?.(".aa-bg3-slot[data-item]");
         if (!slot) return;
         ev.preventDefault();
-        try { await hudAction(currentActor(), "inspect", { item: slot.dataset.item }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
+        // En la bandeja del arsenal, la ficha del objeto; en la barra, los detalles del arma (mejoras, carga, fiabilidad…).
+        const action = slot.closest(".aa-bg3-pop") ? "inspect" : "weaponDetails";
+        try { await hudAction(currentActor(), action, { item: slot.dataset.item }, ev); } catch (err) { ui.notifications?.error?.(err.message); }
       });
       enableDrag(el);
     }

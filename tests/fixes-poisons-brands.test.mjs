@@ -248,7 +248,10 @@ assert.ok(importedItem.system.description.value.includes(customLore), "aa-lore m
 // 7. HUD Addiction selector, Arsenal property filters & BG3 Deck pills
 assert.ok(hudSrc.includes("AddictSelectTitle") && hudSrc.includes("DialogV2?.prompt"), "HUD must show addiction selector when multiple addictions exist");
 assert.ok(hudSrc.includes("arsenalProp") && hudSrc.includes("ArsenalPropMagic"), "HUD must support Arsenal property filters");
-assert.ok(hudSrc.includes("aa-bg3-status-strip") && hudSrc.includes("cleanPoison") && hudSrc.includes("AddictChip"), "BG3 Deck must surface intoxication, addictions and coatedPoison/coatedOil pills");
+// 1.60: en la barra de BG3, intoxicación y adicciones van en el riel (recoverIntox / clearAddiction) y limpiar
+// veneno o aceite es una casilla del arma (cleanPoison / cleanOil); en el panel siguen las pastillas (AddictChip).
+const deckSrc = hudSrc.slice(hudSrc.indexOf("function weaponCells"), hudSrc.indexOf("/** HTML del panel. */"));
+assert.ok(deckSrc.includes('"recoverIntox"') && deckSrc.includes('"clearAddiction"') && deckSrc.includes('"cleanPoison"') && deckSrc.includes('"cleanOil"') && hudSrc.includes("AddictChip"), "BG3 Deck must surface intoxication, addictions and coatedPoison/coatedOil cleaning");
 
 
 // 8. Cold Iron +1d4 vs Fey (value, subtype or custom) & HUD inspect action

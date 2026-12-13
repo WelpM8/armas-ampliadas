@@ -2109,7 +2109,9 @@
       "PrefManual": "Manual",
       "PrefCompact": "Compacto",
       "PrefScale": "Tamaño {pct} %",
-      "PrefLock": "Fijar posición"
+      "PrefLock": "Fijar posición",
+      "Bg3RightClick": "Clic derecho: detalles del arma",
+      "Bg3EquipHint": "clic: equipar · clic derecho: ficha"
     },
     "Folder": {
       "armas": {

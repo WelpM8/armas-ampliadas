@@ -124,7 +124,15 @@ assert(hudBow.states.some(s => s.key === "oil" && s.label === "Oil of Sharpness"
 const bg3Html = bg3BarHTML(m);
 assert(!bg3Html.includes("AA.Prop."), "BG3 bar tooltip must never leak raw AA.Prop.* keys");
 assert(bg3Html.includes("aa-bg3-slot-empty"), "BG3 bar should render empty BG3 grid cells");
-assert(bg3Html.includes('data-aa-hud="bg3Back"') && bg3Html.includes("aa-bg3-slot") && bg3Html.includes('data-aa-hud="manual"') && bg3Html.includes('data-aa-hud="pickAmmo"'), "BG3 bar should render BG3 slots, manual button, ammo selector, and return button");
+assert(bg3Html.includes("aa-bg3-slot") && bg3Html.includes('data-aa-hud="manual"') && bg3Html.includes('data-aa-hud="pickAmmo"'), "BG3 bar should render BG3 slots, manual button and ammo selector");
+// 1.60: misma altura que la barra de BG3 (sin franja encima), sin «Volver» repetido (ya está en la columna de BG3),
+// sin nombres dentro de las casillas, un bloque por arma y las acciones con su icono, no con la imagen del arma.
+assert(!bg3Html.includes('data-aa-hud="bg3Back"'), "el botón Volver está en la columna de BG3, no en la barra");
+assert(!bg3Html.includes("aa-bg3-status-strip") && !bg3Html.includes("aa-bg3-slot-label"), "sin franja encima ni nombres en las casillas");
+assert.equal((bg3Html.match(/class="aa-bg3-group"/g) ?? []).length, m.weapons.length, "un bloque de casillas por arma");
+const shieldUse = bg3Html.match(/<button[^>]*data-aa-hud="use"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? "";
+assert(shieldUse.includes("aa-bg3-slot-icon") && !shieldUse.includes("<img"), "las acciones llevan su icono, no la imagen del arma");
+// (sin casillas de ataque en este personaje: el arco de prueba no trae actividades)
 let usedCfg = null;
 const bowItem = (actor.items.contents ?? [...actor.items]).find(i => i.id === "bow1");
 bowItem.actor = actor;

@@ -448,11 +448,15 @@ const isEquipableArmament = (i) => i?.type === "weapon" || isShieldItem(i);
 
 /* ---------------- manos ---------------- */
 
-/** Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn) 0, el resto 1. */
-export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") ? 0 : isTwoHandedItem(i) ? 2 : 1);
+/** Armas que no se empuñan: naturales (garras, mordiscos, coletazos) y de asedio (arietes, balistas). */
+const NOT_HELD = new Set(["natural", "siege"]);
+
+/** Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn), natural o de asedio 0, el resto 1. */
+export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") || (i.type === "weapon" && NOT_HELD.has(i.system?.type?.value))
+  ? 0 : isTwoHandedItem(i) ? 2 : 1);
 
 /** Rasgos que dan brazos de más (Thri-kreen «Secondary Arms», criaturas de cuatro brazos…). */
-const EXTRA_ARMS = /\b(secondary|extra|additional|multiple|four)\s+arms\b|brazos\s+(secundarios|adicionales|extra)|cuatro\s+brazos/i;
+const EXTRA_ARMS = /\b(secondary|extra|additional|multiple|four)\s+arms\b|brazos\s+(secundarios|adicionales|extra)|cuatro\s+brazos|\bthri-?kreen\b/i;
 const MAX_HANDS = 8;
 
 /**
@@ -477,34 +481,109 @@ export async function setActorHands(actor, n) {
   return actor.setFlag?.(MODULE_ID, "hands", Math.min(MAX_HANDS, v));
 }
 
-/** Texto de las manos para tooltips: «Manos ocupadas: 3 de 4 · por «Brazos secundarios» · clic: cambiar». */
+/** Lo que lleva en las manos, con lo que ocupa cada cosa (para el contador y el diálogo). */
+const heldItems = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .filter(i => i.system?.equipped && handCost(i) > 0)
+  .map(i => ({ id: i.id, name: i.name, img: i.img, cost: handCost(i) }));
+
+/** Texto de las manos para tooltips: «Manos ocupadas: 3 de 4 · Espada (1) · Escudo (1)… · por «Brazos secundarios» · clic: cambiar». */
 function handsTip(h) {
   return [
     loc("Hud.HandsTip", { used: h.used, total: h.total }),
+    (h.items ?? []).map(i => `${i.name} (${i.cost})`).join(", "),
     h.manual ? loc("Hud.HandsManual") : h.source ? loc("Hud.HandsSource", { source: h.source }) : "",
     h.used > h.total ? loc("Hud.HandsOver", { used: h.used, total: h.total }) : "",
     loc("Hud.HandsClick")
   ].filter(Boolean).join(" · ");
 }
 
+/** Marcas del contador, una por mano: llenas las ocupadas, vacías las libres y en rojo las que pasan de la cuenta. */
+function handsPips(h) {
+  if (!h || h.total > 6) return "";
+  const n = Math.max(h.total, h.used);
+  return `<span class="aa-hands-pips" aria-hidden="true">${Array.from({ length: n }, (_, k) =>
+    `<span class="aa-hands-pip${k >= h.total ? " is-over" : k < h.used ? " is-used" : ""}"></span>`).join("")}</span>`;
+}
+
+/** Contador de manos (barra de BG3 o panel). */
+function handsCounter(h, cls) {
+  const tip = esc(handsTip(h));
+  return `<button type="button" class="${cls}${h.used > h.total ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${tip}" aria-label="${tip}">`
+    + `<i class="fa-solid fa-hand" inert></i>${handsPips(h)}<span class="aa-hands-num">${h.used}/${h.total}</span></button>`;
+}
+
+/**
+ * Qué habría que guardar para equipar `item` (sin tocar nada). Cabe si las manos ocupadas más las que pide no pasan
+ * de las que tiene; si no, se guarda lo justo: primero lo de dos manos, luego lo de su misma clase (escudo por escudo,
+ * arma por arma) y lo favorito lo último. `fits` dice si al final cabe (con 1 mano, un arma a dos manos no cabe nunca).
+ * @returns {{need: number, fits: boolean, stow: Item[]}|null} null si ya está equipado.
+ */
+export function stowPlan(actor, item) {
+  if (!actor || !item || item.system?.equipped) return null;
+  const items = actor.items?.contents ?? [...(actor.items ?? [])];
+  const need = handCost(item);
+  const { total } = handsOf(actor);
+  const others = items.filter(i => i.id !== item.id && i.system?.equipped && handCost(i) > 0);
+  let used = others.reduce((n, i) => n + handCost(i), 0);
+  const stow = [];
+  if (need > 0 && used + need > total) {
+    const rank = (i) => (i.flags?.[MODULE_ID]?.hudPinned ? 10 : 0) + (isTwoHandedItem(i) ? 0 : isShieldItem(i) === isShieldItem(item) ? 1 : 2);
+    const ordered = others.map((i, idx) => ({ i, idx })).sort((x, y) => (rank(x.i) - rank(y.i)) || (x.idx - y.idx)).map(x => x.i);
+    for (const i of ordered) {
+      if (used + need <= total) break;
+      stow.push(i);
+      used -= handCost(i);
+    }
+  }
+  return { need, fits: used + need <= total, stow };
+}
+
+/** Diálogo de manos: lo que lleva en cada mano y cuántas tiene (automático o fijo). */
+export function handsDialogHTML(actor) {
+  const h = handsOf(actor);
+  const held = heldItems(actor);
+  const autoLabel = h.source ? loc("Hud.HandsAutoFrom", { n: h.auto, source: h.source }) : loc("Hud.HandsAutoN", { n: h.auto });
+  const list = held.length
+    ? `<ul class="aa-hands-list">${held.map(i => `<li><img src="${esc(i.img ?? "")}" alt="" width="24" height="24"><span>${esc(i.name)}</span><span class="aa-hands-cost">${esc(loc(i.cost === 2 ? "Hud.HandsTwo" : "Hud.HandsOne"))}</span></li>`).join("")}</ul>`
+    : `<p class="aa-hands-empty">${esc(loc("Hud.HandsNone"))}</p>`;
+  const opt = (value, label, checked) => `<label class="aa-hands-opt"><input type="radio" name="hands" value="${value}"${checked ? " checked" : ""}><span>${esc(label)}</span></label>`;
+  return `<div class="aa-hands-dialog">`
+    + `<p class="aa-hands-summary${h.used > h.total ? " is-bad" : ""}"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.HandsTip", { used: h.used, total: h.total }))}</p>`
+    + list
+    + `<fieldset class="aa-hands-pick"><legend>${esc(loc("Hud.HandsPrompt"))}</legend>`
+    + `<div class="aa-hands-seg">${opt("auto", autoLabel, !h.manual)}${[1, 2, 3, 4, 5, 6].map(n => opt(n, String(n), h.manual && h.total === n)).join("")}</div>`
+    + `<p class="hint">${esc(loc("Hud.HandsRule"))}</p></fieldset></div>`;
+}
+
 /** Elegir cuántas manos usa el personaje (o automático). */
 async function pickHands(actor) {
   const DialogV2 = foundry?.applications?.api?.DialogV2;
   if (!DialogV2 || !actor) return null;
-  const h = handsOf(actor);
-  const autoLabel = h.source ? loc("Hud.HandsAutoFrom", { n: h.auto, source: h.source }) : loc("Hud.HandsAutoN", { n: h.auto });
-  const opts = [`<option value="auto"${h.manual ? "" : " selected"}>${esc(autoLabel)}</option>`]
-    .concat(Array.from({ length: 6 }, (_, k) => k + 1).map(n => `<option value="${n}"${h.manual && h.total === n ? " selected" : ""}>${n}</option>`));
   const value = await DialogV2.prompt({
     window: { title: loc("Hud.HandsTitle", { name: actor.name }), icon: "fa-solid fa-hand" },
-    content: `<p>${esc(loc("Hud.HandsPrompt"))}</p><div class="form-group"><label>${esc(loc("Hud.Hands"))}</label><select name="hands">${opts.join("")}</select></div>`,
+    position: { width: 400 },
+    content: handsDialogHTML(actor),
     ok: { label: loc("Hud.HandsSave"), icon: "fa-solid fa-check", callback: (ev, button) => button.form.elements.hands.value },
     rejectClose: false
   }).catch(() => null);
-  if (value === null || value === undefined) return null;
+  if (value === null || value === undefined || value === "") return null;
   await setActorHands(actor, value === "auto" ? null : Number(value));
   renderHud();
   return value;
+}
+
+/**
+ * Aviso al equipar algo fuera del HUD (desde la ficha, otro módulo…) que no cabe en las manos: no lo impide,
+ * solo lo dice a quien lo equipó. El HUD ya guarda lo que sobra.
+ */
+export function warnHandsOverflow(item, changed, userId) {
+  if (userId !== game.user?.id) return;
+  const eq = changed?.system?.equipped ?? changed?.["system.equipped"];
+  if (eq !== true || !isEquipableArmament(item)) return;
+  const actor = item.actor ?? item.parent;
+  if (!actor) return;
+  const h = handsOf(actor);
+  if (h.used > h.total) ui.notifications?.warn?.(loc("Hud.HandsOverSheet", { name: item.name, used: h.used, total: h.total }));
 }
 
 const equippedWeapons = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
@@ -522,27 +601,12 @@ export async function toggleEquipItem(actor, item) {
     renderHud();
     return false;
   }
-  // Cabe si las manos ocupadas más las que pide no pasan de las que tiene; si no, se guarda lo justo para hacer
-  // sitio: primero lo de dos manos, luego lo de su misma clase (escudo por escudo, arma por arma), lo favorito al final.
-  const items = actor.items?.contents ?? [...(actor.items ?? [])];
-  const need = handCost(item);
-  const { total } = handsOf(actor);
-  const others = items.filter(i => i.id !== item.id && i.system?.equipped && handCost(i) > 0);
-  let used = others.reduce((n, i) => n + handCost(i), 0);
-  const toUnequip = [];
-  if (need > 0 && used + need > total) {
-    const rank = (i) => (i.flags?.[MODULE_ID]?.hudPinned ? 10 : 0) + (isTwoHandedItem(i) ? 0 : isShieldItem(i) === isShieldItem(item) ? 1 : 2);
-    const ordered = others.map((i, idx) => ({ i, idx })).sort((x, y) => (rank(x.i) - rank(y.i)) || (x.idx - y.idx)).map(x => x.i);
-    for (const i of ordered) {
-      if (used + need <= total) break;
-      toUnequip.push(i);
-      used -= handCost(i);
-    }
-  }
+  const toUnequip = stowPlan(actor, item)?.stow ?? [];
   if (actor.updateEmbeddedDocuments && toUnequip.length) {
+    // Primero lo que se guarda y luego lo que se equipa: así el aviso de manos (updateItem) nunca ve las dos cosas a la vez.
     await actor.updateEmbeddedDocuments("Item", [
-      { _id: item.id, "system.equipped": true },
-      ...toUnequip.map(i => ({ _id: i.id, "system.equipped": false }))
+      ...toUnequip.map(i => ({ _id: i.id, "system.equipped": false })),
+      { _id: item.id, "system.equipped": true }
     ]);
   } else {
     for (const u of toUnequip) await u.update?.({ "system.equipped": false });
@@ -869,10 +933,12 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryOilsOf(actor),
-    hands: handsOf(actor),
+    hands: { ...handsOf(actor), items: heldItems(actor) },
     handConflict: (() => { const h = handsOf(actor); return h.used > h.total; })(),
     unequipped: unequippedArmaments(actor).map(item => ({
       id: item.id,
+      hands: handCost(item),
+      stow: (stowPlan(actor, item)?.stow ?? []).map(i => i.name),
       name: item.name,
       img: item.img,
       damage: item.type === "weapon" ? damageText(item) : armorText(item),
@@ -1097,10 +1163,13 @@ function weaponCells(w, hands = null) {
 function deckArsenalHTML(m) {
   const cells = m.unequipped.map(u => {
     const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
+    const swap = u.stow?.length > 0;
     return deckCell({
       action: "toggleEquip", data: { item: u.id }, img: u.img, tl: tag,
       tr: u.firearm?.reload ? `${u.firearm.reload.n}/${u.firearm.reload.max}` : "",
-      tip: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "", loc("Hud.EquipBtn"))
+      br: swap ? "fa-solid fa-right-left" : "", tone: swap ? "swap" : "",
+      tip: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "",
+        swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : loc("Hud.EquipBtn"))
     });
   });
   return `<div class="aa-bg3-pop" role="dialog" aria-label="${esc(loc("Hud.ArsenalTip"))}">`
@@ -1132,7 +1201,7 @@ export function bg3BarHTML(m) {
   const guard = m.guard ? `<em>+${m.guard}</em>` : "";
   const rail = `<div class="aa-bg3-rail">`
     + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
-    + (m.hands ? `<button type="button" class="aa-bg3-rail-hands${m.handConflict ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${esc(handsTip(m.hands))}" aria-label="${esc(handsTip(m.hands))}"><i class="fa-solid fa-hand" inert></i>${m.hands.used}/${m.hands.total}</button>` : "")
+    + (m.hands ? handsCounter(m.hands, "aa-bg3-rail-hands") : "")
     // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
     + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="grid-template-columns:repeat(3, 26px)"' : ""}>${alerts}${tools}</div></div>`;
   // Un bloque por arma (3 filas, tantas columnas como haga falta) y separadores como los de BG3.
@@ -1173,7 +1242,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
     + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
-    + (m.hands ? `<button type="button" class="aa-hud-hands${m.handConflict ? " is-bad" : ""}" data-aa-hud="hands" data-tooltip="${esc(handsTip(m.hands))}" aria-label="${esc(handsTip(m.hands))}"><i class="fa-solid fa-hand" inert></i> ${m.hands.used}/${m.hands.total}</button>` : "")
+    + (m.hands ? handsCounter(m.hands, "aa-hud-hands") : "")
     + compactInfo
     + (m.target && !collapsed ? `<span class="aa-hud-target"><i class="fa-solid fa-crosshairs" inert></i> ${esc(m.target)}</span>` : "")
     + (m.retribution && !collapsed ? `<span class="aa-hud-retribution" data-tooltip="${esc(loc("Rune.Desc.retribution"))}"><i class="fa-solid fa-bolt" inert></i> ${esc(loc("Hud.RetributionChip", { type: m.retribution }))}</span>` : "")
@@ -1207,7 +1276,9 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       const tag = u.twoHanded ? loc("Hud.TwoHandedTag") : u.versatile ? loc("Hud.VersatileTag") : u.shield ? loc("Hud.ShieldTag") : "";
       const fwBadge = u.firearm?.reload ? `<span class="aa-hud-state ${u.firearm.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${u.firearm.reload.n}/${u.firearm.reload.max}</span>` : "";
       const swBtn = u.instantSwitch ? `<button type="button" class="aa-hud-tool active" data-aa-hud="instantSwitch" data-item="${esc(u.id)}" data-tooltip="${esc(loc("Hud.InstantSwitchTip"))}"><i class="fa-solid fa-shuffle" inert></i><span>${esc(loc("Hud.InstantSwitch"))}</span></button>` : "";
-      return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}<button type="button" class="aa-hud-tool" data-aa-hud="toggleEquip" data-item="${esc(u.id)}"><i class="fa-solid fa-hand" inert></i><span>${esc(loc("Hud.EquipBtn"))}</span></button></div>`;
+      return `<div class="aa-hud-arsenal-row"><img src="${esc(u.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-arsenal-name">${esc(u.name)}</span>${tag ? `<span class="aa-hud-hand-tag">${esc(tag)}</span>` : ""}${fwBadge}${u.damage ? `<span class="aa-hud-dmg">${esc(u.damage)}</span>` : ""}${swBtn}${u.stow?.length
+        ? `<button type="button" class="aa-hud-tool is-swap" data-aa-hud="toggleEquip" data-item="${esc(u.id)}" data-tooltip="${esc(loc("Hud.EquipWillStow", { names: u.stow.join(", ") }))}"><i class="fa-solid fa-right-left" inert></i><span>${esc(loc("Hud.SwapBtn"))}</span></button>`
+        : `<button type="button" class="aa-hud-tool" data-aa-hud="toggleEquip" data-item="${esc(u.id)}"><i class="fa-solid fa-hand" inert></i><span>${esc(loc("Hud.EquipBtn"))}</span></button>`}</div>`;
     }).join("")}</div>`
     : "";
   const body = m.weapons.length ? m.weapons.map(w => weaponHTML(w, m.hands)).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
@@ -1718,6 +1789,7 @@ export function registerHud() {
   for (const h of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateActor"])
     Hooks.on(h, (doc) => { if (mine(doc)) refresh(); });
   Hooks.on("updateToken", (doc) => { if (doc?.actor && doc.actor === currentActor()) refresh(); });
+  Hooks.on("updateItem", (item, changed, _opts, userId) => warnHandsOverflow(item, changed, userId));
   globalThis.addEventListener?.("resize", refresh);
   globalThis.addEventListener?.("keydown", (ev) => {
     if (ev.key === "Escape" && bg3DeckOpen) { bg3DeckOpen = false; renderHud(); }
@@ -1817,9 +1889,11 @@ async function showWeaponDetailsDialog(actor, item) {
     dlgBtns.push({ action: "maintain", label: maintAct.name || loc("Hud.FirearmHudBtn"), icon: "fa-solid fa-oil-can", callback: () => "maintain" });
   }
   if (isEquipableArmament(item)) {
+    const plan = stowPlan(actor ?? item.actor ?? item.parent, item);
     dlgBtns.push({
       action: "equip",
-      label: item.system?.equipped ? loc("Hud.UnequipBtn") : loc("Hud.EquipBtn"),
+      label: item.system?.equipped ? loc("Hud.UnequipBtn")
+        : plan?.stow?.length ? `${loc("Hud.SwapBtn")} (${loc("Hud.StowShort", { names: plan.stow.map(i => i.name).join(", ") })})` : loc("Hud.EquipBtn"),
       icon: item.system?.equipped ? "fa-solid fa-box-archive" : "fa-solid fa-hand",
       callback: () => "equip"
     });

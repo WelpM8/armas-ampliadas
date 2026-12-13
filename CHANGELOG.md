@@ -1,3 +1,13 @@
+## 1.62.0 — Manos, pulido
+
+- **Garras y mordiscos no ocupan manos**: las armas naturales y las de asedio cuentan 0 manos (`handCost`). Antes un monstruo con garras, mordisco y coletazo salía con «conflicto de manos». La especie thri-kreen tiene cuatro brazos sola, aunque no tenga el rasgo «Brazos secundarios».
+- **Ves qué se guarda antes de hacer clic** (`stowPlan`): en el arsenal, lo que obliga a guardar otra cosa lleva un borde ámbar y la marca ⇄ en la bandeja de BG3, y el botón «Cambiar» en el panel, con el texto «Equipar y guardar: Espada, Escudo». Lo que cabe sigue diciendo «Equipar». En los detalles del arma, el botón también lo dice («Cambiar (guarda Espada)»).
+- **Contador de manos con marcas**: una por mano, doradas las ocupadas, vacías las libres y rojas las que pasan de la cuenta (hasta 6 manos; con más, solo el número). Al pasar el ratón dice qué llevas y cuánto ocupa cada cosa.
+- **Diálogo de manos nuevo**: lo que lleva en las manos con lo que ocupa cada cosa, y botones para elegir Automático o de 1 a 6 (en lugar de un desplegable), con la regla explicada debajo.
+- **Aviso al equipar desde la ficha**: si equipas algo fuera del HUD (la ficha de dnd5e, otro módulo) y ya no te caben las manos, sale un aviso con las manos ocupadas. No lo impide: el DJ manda.
+- **Cambios en un solo paso**: al cambiar de arma, se guarda primero lo que sobra y luego se equipa lo nuevo, en la misma actualización.
+- **Pruebas**: `hands.test.mjs` añade armas naturales y de asedio, thri-kreen, el plan de qué se guarda (sin tocar nada), la vista previa en la bandeja y en el panel, las marcas del contador y el aviso de la ficha.
+
 ## 1.61.0 — Manos: razas con más brazos y equipar sin quitar lo que cabe
 
 - **Cada cosa ocupa sus manos** (`handCost`): un arma a dos manos 2, un arma de una mano o un escudo 1, lo que va ajustado al cuerpo (`aaWorn`) ninguna.

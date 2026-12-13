@@ -2119,11 +2119,19 @@
       "HandsClick": "click: change how many hands",
       "HandsOver": "You are holding more than your hands allow: {used} of {total}",
       "HandsTitle": "Hands of {name}",
-      "HandsPrompt": "How many hands can they use for weapons and shields? A two-handed weapon takes 2; a one-handed weapon or a shield, 1; anything worn, none.",
+      "HandsPrompt": "How many hands does it have for weapons and shields?",
       "HandsAutoN": "Automatic ({n})",
       "HandsAutoFrom": "Automatic ({n}, from “{source}”)",
       "HandsSave": "Save",
-      "NeedFreeHand": "You need a free hand to wield it two-handed"
+      "NeedFreeHand": "You need a free hand to wield it two-handed",
+      "HandsRule": "A two-handed weapon takes 2; a one-handed weapon or a shield, 1; worn items, natural weapons and siege weapons, none. Automatic means 2, or 4 with an extra-arms trait (“Secondary Arms”, thri-kreen…).",
+      "HandsOne": "1 hand",
+      "HandsTwo": "2 hands",
+      "HandsNone": "Nothing in hand right now.",
+      "HandsOverSheet": "{name}: {used} of {total} hands in use. Stow something, or change how many hands it has from the HUD hands counter.",
+      "EquipWillStow": "Equip and stow: {names}",
+      "SwapBtn": "Swap",
+      "StowShort": "stows {names}"
     },
     "Folder": {
       "armas": {

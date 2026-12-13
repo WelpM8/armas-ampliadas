@@ -2119,11 +2119,19 @@
       "HandsClick": "clic: cambiar cuántas manos tiene",
       "HandsOver": "Llevas más de lo que te cabe en las manos: {used} de {total}",
       "HandsTitle": "Manos de {name}",
-      "HandsPrompt": "¿Cuántas manos puede usar para armas y escudos? Un arma a dos manos ocupa 2; una de una mano o un escudo, 1; lo que va ajustado al cuerpo, ninguna.",
+      "HandsPrompt": "¿Cuántas manos tiene para armas y escudos?",
       "HandsAutoN": "Automático ({n})",
       "HandsAutoFrom": "Automático ({n}, por «{source}»)",
       "HandsSave": "Guardar",
-      "NeedFreeHand": "Necesitas una mano libre para usarla a dos manos"
+      "NeedFreeHand": "Necesitas una mano libre para usarla a dos manos",
+      "HandsRule": "Un arma a dos manos ocupa 2; una de una mano o un escudo, 1; lo ajustado al cuerpo, las armas naturales y las de asedio, ninguna. En automático son 2, o 4 con un rasgo de brazos de más («Brazos secundarios», thri-kreen…).",
+      "HandsOne": "1 mano",
+      "HandsTwo": "2 manos",
+      "HandsNone": "Ahora no lleva nada en las manos.",
+      "HandsOverSheet": "{name}: llevas {used} de {total} manos ocupadas. Guarda algo, o cambia cuántas manos tiene en el contador de manos del HUD.",
+      "EquipWillStow": "Equipar y guardar: {names}",
+      "SwapBtn": "Cambiar",
+      "StowShort": "guarda {names}"
     },
     "Folder": {
       "armas": {

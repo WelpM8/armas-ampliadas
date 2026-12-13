@@ -22,7 +22,7 @@ globalThis.game = {
 
 const { applyUpgrade, removeUpgrade, appliedUpgrades } = await importScript("upgrades.mjs");
 const { applyMaterial, removeMaterial } = await importScript("materials.mjs");
-const { hudModel, hudHTML, bg3BarHTML, toggleEquipItem, handsOf, handCost, setActorHands } = await importScript("apps/hud.mjs");
+const { hudModel, hudHTML, bg3BarHTML, toggleEquipItem, handsOf, handCost, setActorHands, stowPlan, hudAction, warnHandsOverflow } = await importScript("apps/hud.mjs");
 
 function makeItem(init) {
   const doc = structuredClone(init);
@@ -182,6 +182,86 @@ assert.equal(handsOf(marilith).manual, true);
   assert.ok(/data-mode="twoHanded"[^>]*class="[^"]*is-blocked|class="[^"]*is-blocked[^"]*"[^>]*data-mode="twoHanded"/.test(hudHTML(hudModel(full))), "también en el panel");
   const kreen = mkActor("kreen", [F("Brazos secundarios"), ls, shield]);
   assert.ok(!cell(bg3BarHTML(hudModel(kreen))).includes("is-spent"), "con cuatro brazos sí hay mano libre");
+}
+
+// 9. Las armas naturales (garras, mordiscos) y las de asedio no ocupan manos; la especie thri-kreen tiene cuatro brazos.
+{
+  const claws = W("claws"); claws.system.type.value = "natural";
+  const ram = W("ram"); ram.system.type.value = "siege";
+  assert.equal(handCost(claws), 0, "garras: 0 manos");
+  assert.equal(handCost(ram), 0, "ariete: 0 manos");
+  claws.system.equipped = true;
+  const beast = mkActor("bestia", [claws]);
+  assert.equal(handsOf(beast).used, 0);
+  assert.equal(hudModel(beast).handConflict, false, "un monstruo con garras no tiene conflicto");
+  assert.equal(handsOf(mkActor("tk", [{ id: "sp", name: "Thri-kreen", type: "race", system: {}, flags: {} }])).total, 4);
+}
+
+// 10. Plan de equipar (sin tocar nada): qué haría falta guardar para que quepa.
+{
+  const sword = W("sword"), shield = S("shield"), great = W("great", ["two"]), dagger = W("dagger"), worn = W("gauntlet", ["aaWorn"]);
+  sword.system.equipped = true; shield.system.equipped = true;
+  const a = mkActor("pj", [sword, shield, great, dagger, worn]);
+  const ids = (plan) => plan.stow.map(i => i.id);
+  assert.deepEqual({ need: stowPlan(a, great).need, fits: stowPlan(a, great).fits, stow: ids(stowPlan(a, great)) }, { need: 2, fits: true, stow: ["sword", "shield"] });
+  const oneArm = mkActor("manco", [W("g1", ["two"])], { hands: 1 });
+  assert.equal(stowPlan(oneArm, oneArm.items[0]).fits, false, "con una mano, un arma a dos manos no cabe nunca");
+  assert.deepEqual(ids(stowPlan(a, dagger)), ["sword"], "un arma por otra arma");
+  assert.deepEqual({ fits: stowPlan(a, worn).fits, stow: ids(stowPlan(a, worn)) }, { fits: true, stow: [] }, "lo ajustado al cuerpo siempre cabe");
+  assert.equal(stowPlan(a, sword), null, "lo ya equipado no tiene plan");
+  assert.equal(sword.system.equipped && shield.system.equipped, true, "el plan no cambia nada");
+  const k = mkActor("kreen", [F("Brazos secundarios"), sword, shield, great, dagger]);
+  assert.deepEqual({ fits: stowPlan(k, great).fits, stow: ids(stowPlan(k, great)) }, { fits: true, stow: [] });
+
+  // El arsenal lo enseña antes de hacer clic: en la bandeja de BG3 y en el panel.
+  const m = hudModel(a);
+  const g = m.unequipped.find(u => u.id === "great");
+  assert.deepEqual({ hands: g.hands, stow: g.stow }, { hands: 2, stow: ["sword", "shield"] });
+  assert.deepEqual(m.unequipped.find(u => u.id === "gauntlet").stow, []);
+  await hudAction(a, "toggleArsenal");
+  const bar = bg3BarHTML(hudModel(a));
+  const cell = bar.match(/<button[^>]*data-aa-hud="toggleEquip"[^>]*data-item="great"[^>]*>|<button[^>]*data-item="great"[^>]*data-aa-hud="toggleEquip"[^>]*>/)?.[0] ?? "";
+  assert.ok(cell.includes("AA.Hud.EquipWillStow") && cell.includes("sword") && cell.includes("shield"), "la bandeja dice qué se guardará");
+  assert.ok(cell.includes("is-swap"), "y la casilla lo marca");
+  const panel = hudHTML(hudModel(a));
+  const row = panel.split('class="aa-hud-arsenal-row"').find(r => r.includes('data-item="great"')) ?? "";
+  assert.ok(row.includes("AA.Hud.EquipWillStow") && row.includes("AA.Hud.SwapBtn"), "el panel también: «Cambiar» y qué guarda");
+  const rowD = panel.split('class="aa-hud-arsenal-row"').find(r => r.includes('data-item="gauntlet"')) ?? "";
+  assert.ok(rowD.includes("AA.Hud.EquipBtn") && !rowD.includes("AA.Hud.EquipWillStow"), "si cabe, «Equipar» a secas");
+  await hudAction(a, "toggleArsenal");
+}
+
+// 11. El contador explica qué ocupa cada mano.
+{
+  const sword = W("sword"), great = W("great", ["two"]);
+  sword.system.equipped = true; great.system.equipped = true;
+  const html = bg3BarHTML(hudModel(mkActor("pj", [sword, great])));
+  const pill = html.match(/<button[^>]*data-aa-hud="hands"[^>]*>/)?.[0] ?? "";
+  assert.ok(pill.includes("sword") && pill.includes("great"), "el tooltip lista lo que llevas");
+  assert.ok(/aa-hands-pip/.test(html), "y unas marcas, una por mano");
+  assert.equal((html.match(/aa-hands-pip is-used/g) ?? []).length, 2, "2 manos llenas de 2 (lo que sobra se marca aparte)");
+  assert.equal((html.match(/aa-hands-pip is-over/g) ?? []).length, 1, "y 1 de más");
+}
+
+// 12. Equipar desde la ficha (fuera del HUD) por encima de las manos: aviso, no se bloquea.
+{
+  const warned = [];
+  globalThis.ui.notifications.warn = (msg) => warned.push(msg);
+  const sword = W("sword"), great = W("great", ["two"]);
+  sword.system.equipped = true; great.system.equipped = true;
+  const a = mkActor("pj", [sword, great]);
+  great.parent = a; great.actor = a;
+  warnHandsOverflow(great, { system: { equipped: true } }, game.user.id = "u1");
+  assert.equal(warned.length, 1);
+  assert.ok(warned[0].includes("AA.Hud.HandsOverSheet"));
+  warnHandsOverflow(great, { system: { equipped: true } }, "otro");
+  assert.equal(warned.length, 1, "solo avisa a quien lo equipó");
+  warnHandsOverflow(great, { name: "x" }, "u1");
+  assert.equal(warned.length, 1, "solo al equipar");
+  sword.system.equipped = false;
+  warnHandsOverflow(great, { system: { equipped: true } }, "u1");
+  assert.equal(warned.length, 1, "si cabe, nada");
+  globalThis.ui.notifications.warn = () => {};
 }
 
 console.log("hands: all assertions passed");

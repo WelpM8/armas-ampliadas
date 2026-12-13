@@ -5232,6 +5232,8 @@
       "Keep": "Don’t ask again for this object",
       "Props": "Properties",
       "Chosen": "{n} chosen",
+      "Clear": "Clear",
+      "ClearTip": "Remove all chosen properties",
       "Search": "Search property",
       "SearchPlaceholder": "Search property…",
       "GroupSystem": "D&D",

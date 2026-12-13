@@ -1,3 +1,8 @@
+## 1.68.1 — Arma improvisada: botón «Limpiar»
+
+- **Limpiar** (`scripts/apps/improvised-dialog.mjs`): en la cabecera de Propiedades, junto a «N elegidas». Desmarca todas las propiedades, vacía sus valores y el buscador (vuelven a verse las 245), oculta el resumen y deja el foco en el buscador. Es un botón normal: no cierra la ventana ni ataca. Apagado cuando no hay ninguna elegida; se enciende al marcar una. No toca el objeto, el dado, el tipo de daño ni las casillas de arriba.
+- Comprobado en navegador (filtrar, marcar con valor, limpiar, volver a marcar; sin envíos ni errores) y en `tests/improvised.test.mjs`.
+
 ## 1.68.0 — HUD: daño, fichas, nombres y riel
 
 - **Daño fijo y 1d1**: la fórmula de daño del HUD (`damageFormula`) ya entiende el daño sin dados (pistola de bolsillo: «2 perforante», antes sólo «perforante») y el 1d1 (cerbatana: «1»), además de la fórmula propia de dnd5e. Se ve bien en el panel, en la barra de BG3, en las fichas y en el diálogo de detalles.

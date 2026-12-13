@@ -201,6 +201,15 @@ const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", 
   assert.match(typeSel, />Cortante</, "tipos con mayúscula inicial");
   const summary = html.match(/<p class="aa-imp-chosen">([\s\S]*?)<\/p>/)?.[1] ?? "";
   assert.ok(summary.includes(ES["AA.Prop.aaBrutal"]) && summary.includes("1d6"), "resumen de las elegidas, con su valor");
+  // Botón «Limpiar» (1.68.1): en la cabecera de las propiedades, de tipo botón (no envía ni ataca); apagado sin elegidas.
+  const clearBtn = html.match(/<button[^>]*class="aa-imp-clear"[^>]*>/)?.[0] ?? "";
+  assert.ok(clearBtn, "botón Limpiar");
+  assert.match(clearBtn, /type="button"/);
+  assert.doesNotMatch(clearBtn, /data-action=/, "no es una acción de la ventana (no la cierra)");
+  assert.doesNotMatch(clearBtn, /disabled/, "con propiedades elegidas, activo");
+  assert.ok(html.indexOf('class="aa-imp-clear"') < html.indexOf('class="aa-imp-list"'), "arriba, junto al contador");
+  const emptyHtml = improvisedDialogHTML(actor, item, normalizeImprovised({ label: "Silla" }));
+  assert.match(emptyHtml.match(/<button[^>]*class="aa-imp-clear"[^>]*>/)?.[0] ?? "", /disabled/, "sin elegidas, apagado");
 
   const read = readImprovisedForm({ label: "Ancla", die: "12", type: "bludgeoning", thrown: "on", props: ["aaBrutal", "aaFlexible"], "value.aaFlexible": "1d6", "value.aaBrutal": "x" });
   assert.deepEqual(read, { label: "Ancla", die: 12, type: "bludgeoning", thrown: true, proficient: false, props: ["aaBrutal", "aaFlexible"], values: { aaFlexible: "1d6" }, keep: false });

@@ -119,6 +119,9 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.68.1": [
+    "<strong>Arma improvisada, botón «Limpiar»:</strong> en la ventana, junto al contador de propiedades, un botón quita de golpe todas las elegidas, sus valores y la búsqueda, y deja el cursor en el buscador para escoger otras rápido. El dado, el tipo de daño y las casillas de arriba no se tocan."
+  ],
   "1.68.0": [
     "<strong>Daño bien mostrado:</strong> las armas de daño fijo (la pistola de bolsillo, 2 perforante) y la cerbatana (1, no «1d1») ya enseñan su daño en el HUD, en las fichas y en los detalles; los alcances salen en pies.",
     "<strong>Ficha del arma más completa:</strong> al pasar el ratón por un arma de la barra de BG3 se ven, cada uno en su línea, el alcance, las manos que ocupa (1, 2 o «1 · 2 a dos manos»), el crítico ampliado y la maestría. Las armas del arsenal enseñan también su ataque, para decidir el cambio.",

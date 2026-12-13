@@ -57,7 +57,8 @@ export function improvisedDialogHTML(actor, item, cfg) {
     + `<div class="aa-imp-dmg"><span class="aa-imp-lbl">${esc(loc("Improvised.Damage"))}</span><div class="aa-seg" role="radiogroup" aria-label="${esc(loc("Improvised.Damage"))}">${dice}</div>`
     + `<select name="type" aria-label="${esc(loc("Improvised.DamageType"))}">${types}</select></div>`
     + `<div class="aa-imp-flags">${check("thrown", loc("Improvised.Thrown"), c.thrown)}${check("proficient", loc("Improvised.Proficient"), c.proficient)}${check("keep", loc("Improvised.Keep"), c.keep)}</div>`
-    + `<section class="aa-imp-props"><header><h4>${esc(loc("Improvised.Props"))}</h4><span class="aa-imp-count">${esc(loc("Improvised.Chosen", { n: c.props.length }))}</span></header>`
+    + `<section class="aa-imp-props"><header><h4>${esc(loc("Improvised.Props"))}</h4><span class="aa-imp-count">${esc(loc("Improvised.Chosen", { n: c.props.length }))}</span>`
+    + `<button type="button" class="aa-imp-clear" data-tooltip="${esc(loc("Improvised.ClearTip"))}"${c.props.length ? "" : " disabled"}><i class="fa-solid fa-eraser" inert></i> ${esc(loc("Improvised.Clear"))}</button></header>`
     + `<p class="aa-imp-chosen"${c.props.length ? "" : " hidden"}>${esc(chosenText(c.props, c.values))}</p>`
     + `<div class="aa-search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" name="propSearch" placeholder="${esc(loc("Improvised.SearchPlaceholder"))}" aria-label="${esc(loc("Improvised.Search"))}"></div>`
     + `<div class="aa-imp-list">`
@@ -110,15 +111,26 @@ export function wireImprovisedDialog(root) {
     if (none) none.hidden = shown > 0;
   });
   const chosen = root.querySelector(".aa-imp-chosen");
+  const clear = root.querySelector(".aa-imp-clear");
   const refresh = () => {
     const boxes = [...root.querySelectorAll('input[name="props"]:checked')];
     if (count) count.textContent = loc("Improvised.Chosen", { n: boxes.length });
+    if (clear) clear.disabled = !boxes.length;
     if (chosen) {
       const vals = Object.fromEntries(boxes.map(b => [b.value, b.closest(".aa-imp-prop")?.querySelector(".aa-imp-val")?.value?.trim() ?? ""]));
       chosen.textContent = chosenText(boxes.map(b => b.value), vals);
       chosen.hidden = !boxes.length;
     }
   };
+  // «Limpiar»: desmarca todas las propiedades, vacía sus valores y el buscador, y deja el foco en el buscador para
+  // elegir de nuevo. El dado, el tipo y las casillas de arriba no se tocan.
+  clear?.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    for (const b of root.querySelectorAll('input[name="props"]:checked')) b.checked = false;
+    for (const v of root.querySelectorAll(".aa-imp-val")) v.value = "";
+    if (search) { search.value = ""; search.dispatchEvent(new Event("input", { bubbles: true })); search.focus(); }
+    refresh();
+  });
   root.addEventListener("input", (ev) => { if (ev.target?.classList?.contains("aa-imp-val")) refresh(); });
   root.addEventListener("change", (ev) => {
     const box = ev.target;

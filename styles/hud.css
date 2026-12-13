@@ -742,6 +742,27 @@
 .aa-bg3-deck .aa-bg3-slot-br { right: 2px; }
 .aa-bg3-deck .aa-bg3-slot-bl i,
 .aa-bg3-deck .aa-bg3-slot-br i { color: #e8c97a; font-size: 8.5px; }
+/* Nombre al pie de la casilla, como BG3: oculto salvo con su ajuste «Mostrar nombres de objetos». */
+.aa-bg3-deck .aa-bg3-slot-name {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  display: none;
+  padding: 1px 2px;
+  overflow: hidden;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  font-size: max(9px, calc(var(--aa-cell) * 0.15));
+  line-height: 1.25;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 0 3px rgb(0 0 0 / 90%);
+  pointer-events: none;
+}
+#bg3-hotbar-container[data-item-name="true"] .aa-bg3-deck .aa-bg3-slot-name { display: block; }
+/* Con los nombres a la vista, los iconos de abajo suben por encima de la franja. */
+#bg3-hotbar-container[data-item-name="true"] .aa-bg3-deck .aa-bg3-slot:has(.aa-bg3-slot-name) :is(.aa-bg3-slot-bl, .aa-bg3-slot-br) { bottom: calc(max(9px, var(--aa-cell) * 0.15) * 1.25 + 4px); }
 
 /* Estados de la casilla */
 .aa-bg3-deck .aa-bg3-slot.is-good { border-color: rgb(92 163 108 / 85%); }

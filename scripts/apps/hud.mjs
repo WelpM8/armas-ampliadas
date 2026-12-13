@@ -16,7 +16,7 @@ import { activeBrands, brandsOf } from "../brands.mjs";
 import { WEAPON_OIL_BY_ID } from "../data/weapon-oils.mjs";
 import { isOilActive, llOilsOf } from "../engine/oils.mjs";
 import { syncWeaponBane } from "../bane-bridge.mjs";
-import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
+import { cleanWeaponPoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
 import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf } from "../engine/guns.mjs";
@@ -81,7 +81,25 @@ const activitiesOf = (item) => {
 };
 const actId = (act) => act?.id ?? act?._id;
 const findActivity = (item, id) => item?.system?.activities?.get?.(id) ?? item?.system?.activities?.[id] ?? activitiesOf(item).find(a => actId(a) === id) ?? null;
-const dice = (d) => d?.number && d?.denomination ? `${d.number}d${d.denomination}${d.bonus ? ` + ${d.bonus}` : ""}` : "";
+/** Fórmula de daño legible: «1d8», «2d6 + 1», daño fijo («2», pistola de bolsillo), «1» para 1d1 (cerbatana) o la fórmula propia. */
+export function damageFormula(d) {
+  if (!d) return "";
+  if (d.custom?.enabled && d.custom.formula) return String(d.custom.formula);
+  const bonus = String(d.bonus ?? "").trim();
+  const n = Number(d.number) || 0, den = Number(d.denomination) || 0;
+  if (n && den === 1) return /^[+-]?\d+$/.test(bonus) ? String(n + Number(bonus)) : bonus ? `${n} + ${bonus}` : String(n);
+  if (n && den) return `${n}d${den}${bonus ? ` + ${bonus}` : ""}`;
+  return bonus;
+}
+const dice = damageFormula;
+/** Alcance «20/60 pies»: los pies en el idioma del módulo; otras unidades, con la abreviatura del sistema o tal cual. */
+export function rangeText(r) {
+  if (!r?.value) return "";
+  const u = r.units || "ft";
+  const abbr = u === "ft" ? loc("Hud.UnitFt") : u === "m" ? "m"
+    : (CONFIG.DND5E?.movementUnits?.[u]?.abbreviation ? game.i18n.localize(CONFIG.DND5E.movementUnits[u].abbreviation) : u);
+  return `${r.value}${r.long ? `/${r.long}` : ""} ${abbr}`;
+}
 
 function armorText(item) {
   const v = Number(item.system?.armor?.value);
@@ -128,19 +146,39 @@ function attackSummaryOf(actor, item, activity) {
   const hasImpCrit = Array.isArray(item.flags?.[MODULE_ID]?.arcane) && item.flags[MODULE_ID].arcane.some(e => e.key === "improvedCritical");
   if (hasProp(item, "aaKeen") || hasImpCrit) crit = Math.min(crit, 19);
   if (actB.some(b => b.key === "keen")) crit = Math.min(crit, 18);
-  const critText = crit < 20 ? loc("Hud.CritRange", { range: `${crit}–20` }) : null;
-  return { bonusText, critText };
+  const critRange = crit < 20 ? `${crit}–20` : null;
+  const critText = critRange ? loc("Hud.CritRange", { range: critRange }) : null;
+  return { bonusText, critText, critRange };
+}
+
+/** Partes del daño de un arma para la ficha: daño («1d8 cortante»), alcance y maestría, por separado. */
+function damageParts(item) {
+  const base = item.system?.damage?.base;
+  const types = [...(base?.types ?? [])].map(damageTypeLabel).join("/");
+  const dmg = [dice(base), types].filter(Boolean).join(" ");
+  const mast = item.system?.mastery ? (CONFIG.DND5E?.weaponMasteries?.[item.system.mastery]?.label ?? item.system.mastery) : "";
+  return { dmg, rng: rangeText(item.system?.range), mast: mast ? game.i18n.localize(mast) : "" };
 }
 
 function damageText(item) {
-  const base = item.system?.damage?.base;
-  const d = dice(base);
-  const types = [...(base?.types ?? [])].map(damageTypeLabel).join("/");
-  const dmg = [d, types].filter(Boolean).join(" ");
-  const r = item.system?.range;
-  const rng = r?.value ? `${r.value}${r.long ? `/${r.long}` : ""} ${r.units || "ft"}` : "";
-  const mast = item.system?.mastery ? (CONFIG.DND5E?.weaponMasteries?.[item.system.mastery]?.label ?? item.system.mastery) : "";
+  const { dmg, rng, mast } = damageParts(item);
   return [dmg, rng, mast].filter(Boolean).join(" · ");
+}
+
+/** Manos que pide el arma, para la ficha: «1», «2» o «1 · 2 a dos manos» (versátil); nada si no ocupa las manos. */
+function handsText(item) {
+  const n = handCost(item);
+  if (!n) return "";
+  if (item.type === "weapon" && hasProp(item, "ver") && !hasProp(item, "two")) return loc("Hud.HandsVer");
+  return String(n);
+}
+
+/** Lo que enseña la ficha de BG3 además del nombre: daño, alcance, manos, crítico y maestría. */
+function cardFacts(actor, item, activity) {
+  if (item.type !== "weapon") return { dmg: armorText(item), rng: "", hands: handsText(item), mast: "", crit: "" };
+  const { dmg, rng, mast } = damageParts(item);
+  const atk = attackSummaryOf(actor, item, activity);
+  return { dmg, rng, mast, hands: handsText(item), crit: atk?.critRange ?? "" };
 }
 
 function propsOf(item) {
@@ -851,7 +889,6 @@ function firearmInfoOf(actor, item) {
   const isLL = isLLFirearm(item);
   const galCap = capacityOf(item);
   if (!isLL && !galCap) return null;
-  const f = item.flags?.[MODULE_ID] ?? {};
   const reloadMax = isLL ? llMaxReload(item) : galCap;
   const reloadCur = isLL ? llReloadOf(item) : loadedOf(item);
   const relMax = isLL ? llMaxRel(item) : 0;
@@ -963,6 +1000,7 @@ export function hudModel(actor) {
       stow: (stowPlan(actor, item)?.stow ?? []).map(i => i.name),
       rarity: item.system?.rarity || "", typeLabel: typeLabelOf(item),
       allProps: propsOf(item),
+      attackSummary: attackSummaryOf(actor, item), facts: cardFacts(actor, item),
       name: item.name,
       img: item.img,
       damage: item.type === "weapon" ? damageText(item) : armorText(item),
@@ -980,7 +1018,7 @@ export function hudModel(actor) {
       const compatAmmo = compatAmmoOf(actor, item, modes[0]?.activity);
       const baseDice = item.type === "weapon" ? dice(item.system?.damage?.base) : "";
       return { id: item.id, name: item.name, img: item.img, pinned: Boolean(item.flags?.[MODULE_ID]?.hudPinned), baseDice,
-        rarity: item.system?.rarity || "", typeLabel: typeLabelOf(item), attackSummary: attackSummaryOf(actor, item, modes[0]?.activity), damage: item.type === "weapon" ? damageText(item) : armorText(item),
+        rarity: item.system?.rarity || "", typeLabel: typeLabelOf(item), attackSummary: attackSummaryOf(actor, item, modes[0]?.activity), facts: cardFacts(actor, item, modes[0]?.activity), damage: item.type === "weapon" ? damageText(item) : armorText(item),
         twoHanded: isTwoHandedItem(item), versatile: item.type === "weapon" && hasProp(item, "ver"),
         props: propsOf(item), upgrades: item.type === "weapon" || item.type === "equipment" ? upgradesOf(actor, item) : [],
         firearm: item.type === "weapon" ? firearmInfoOf(actor, item) : null,
@@ -1114,7 +1152,7 @@ function weaponTipLines(w) {
  * Una casilla de la barra, con la misma estructura que las de BG3: imagen o icono, contador arriba a la derecha,
  * bonificador arriba a la izquierda y un icono pequeño abajo a la izquierda. `tone`: good | warn | bad | urgent.
  */
-function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", label = "", cls: extra = "" }) {
+function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", label = "", name = "", cls: extra = "" }) {
   const attrs = Object.entries({ item: data.item, activity: data.activity, mode: data.mode }).filter(([, v]) => v)
     .map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   const cls = ["aa-bg3-slot", extra, img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
@@ -1124,6 +1162,8 @@ function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", 
     + (tr ? `<span class="aa-bg3-slot-tr${trTone ? ` is-${trTone}` : ""}">${esc(tr)}</span>` : "")
     + (bl ? `<span class="aa-bg3-slot-bl"><i class="${esc(bl)}" inert></i></span>` : "")
     + (br ? `<span class="aa-bg3-slot-br"><i class="${esc(br)}" inert></i></span>` : "")
+    // Nombre al pie, como las casillas de BG3: sólo se ve con su ajuste «Mostrar nombres» (data-item-name="true").
+    + (name ? `<span class="aa-bg3-slot-name">${esc(name)}</span>` : "")
     + `</button>`;
 }
 
@@ -1145,6 +1185,7 @@ function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint
   const sub = [w.typeLabel, w.rarity ? loc(`Rarity.${w.rarity}`) : ""].filter(Boolean).join(" · ");
   const stat = (k, v) => (v ? `<li><strong>${esc(k)}:</strong> <span class="bg3-tt-stat-value">${esc(v)}</span></li>` : "");
   const fw = w.firearm;
+  const f = w.facts ?? {};
   const props = (w.props ?? []).map(p => `<li class="bg3-tt-pill"><span>${esc(propName(p.key) + (p.value ? ` ${propValueText(p.key, p.value)}` : ""))}</span></li>`).join("");
   const upg = (w.upgrades ?? []).map(u => `<li class="aa-tt-upg${u.kind === "brand" ? " is-brand" : u.kind === "brand-dormant" ? " is-brand is-dormant" : ""}"><i class="${UPG_ICON[u.kind] ?? "fa-solid fa-star"}" inert></i> ${esc(u.label)}</li>`).join("");
   const fwBits = fw ? [
@@ -1158,7 +1199,9 @@ function weaponCardHTML(w, { mode = null, note = "", hint = loc("Hud.Bg3CardHint
   return `<section class="dnd5e2 bg3-tt-card aa-tt">`
     + `<section class="bg3-tt-header"><div class="bg3-tt-top"><img class="bg3-tt-portrait" src="${esc(w.img ?? "")}" alt="">`
     + `<div class="bg3-tt-name"><span class="bg3-tt-title ${rar}">${esc(w.name)}</span>${sub ? `<span class="bg3-tt-subtitle">${esc(sub)}</span>` : ""}</div></div></section>`
-    + `<ul class="bg3-tt-stats">${stat(loc("Hud.CardAttack"), w.attackSummary?.bonusText)}${stat(loc("Hud.CardDamage"), w.damage)}${mode && (w.modes?.length ?? 0) > 1 ? stat(loc("Hud.CardMode"), mode.label) : ""}</ul>`
+    + `<ul class="bg3-tt-stats">${stat(loc("Hud.CardAttack"), w.attackSummary?.bonusText)}${stat(loc("Hud.CardDamage"), f.dmg ?? w.damage)}`
+    + `${stat(loc("Hud.CardRange"), f.rng)}${stat(loc("Hud.CardHands"), f.hands)}${stat(loc("Hud.CardCrit"), f.crit)}${stat(loc("Hud.CardMastery"), f.mast)}`
+    + `${mode && (w.modes?.length ?? 0) > 1 ? stat(loc("Hud.CardMode"), mode.label) : ""}</ul>`
     + (note ? `<p class="aa-tt-note">${esc(note)}</p>` : "")
     + (props ? `<ul class="bg3-tt-pills aa-tt-props">${props}</ul>` : "")
     + (upg ? `<div class="aa-tt-sec"><h4>${esc(loc((w.upgrades ?? []).some(u => String(u.kind).startsWith("brand")) ? "Hud.CardUpgBrands" : "Hud.CardUpg"))}</h4><ul class="aa-tt-list">${upg}</ul></div>` : "")
@@ -1217,6 +1260,7 @@ function weaponCells(w, hands = null) {
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
+      name: w.modes.length > 1 ? mode.label : w.name,
       tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : "" }),
       label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
@@ -1226,7 +1270,7 @@ function weaponCells(w, hands = null) {
   if (w.upgrades.length || extras.length) {
     const hasBrand = w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant");
     cells.push(deckCell({
-      action: "weaponDetails", data: { item: w.id }, icon: "fa-solid fa-sparkles", cls: "aa-bg3-upg",
+      action: "weaponDetails", data: { item: w.id }, icon: "fa-solid fa-sparkles", cls: "aa-bg3-upg", name: loc(hasBrand ? "Hud.CardUpgBrands" : "Hud.CardUpg"),
       tr: w.upgrades.length ? String(w.upgrades.length) : "", tone: hasBrand ? "brand" : "",
       tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }),
       label: tipOf(`${w.name}: ${loc(hasBrand ? "Hud.UpgradesBrandsBtn" : "Hud.UpgradesBtn", { n: w.upgrades.length })}`,
@@ -1242,29 +1286,29 @@ function weaponCells(w, hands = null) {
     cells.push(deckCell({
       action: "use", data: { item: w.id, activity: act.activity }, icon: act.icon,
       cost: act.costType === "bonus" ? "bonus" : act.costType === "reaction" ? "reaction" : "action",
-      tr: count, trTone, spent: act.spent, tone: act.urgent ? "urgent" : (isMaint && fw.rel.css === "warn" ? "warn" : ""),
+      tr: count, trTone, spent: act.spent, name: act.label, tone: act.urgent ? "urgent" : (isMaint && fw.rel.css === "warn" ? "warn" : ""),
       tip: actionCardHTML(w, act, { count, countLabel: isReload ? loc("Hud.CardLoad") : isMaint ? loc("Hud.CardRel") : "", rule: isMaint ? fw.relRule?.text : "" }),
       label: tipOf(`${w.name}: ${act.label}`, count ? `(${count})` : "", act.cost, isMaint ? fw.relRule?.text : "", act.tip && act.tip !== act.label ? act.tip : "")
     }));
   }
   for (const tool of w.tools) {
-    cells.push(deckCell({ action: tool.action, data: { item: w.id }, icon: tool.icon, active: tool.on, tip: tipOf(`${w.name}: ${tool.label}`) }));
+    cells.push(deckCell({ action: tool.action, data: { item: w.id }, icon: tool.icon, active: tool.on, name: tool.label, tip: tipOf(`${w.name}: ${tool.label}`) }));
   }
   if (fw?.malfunctioned) {
-    cells.push(deckCell({ action: "fixMalfunction", data: { item: w.id }, icon: "fa-solid fa-triangle-exclamation", tone: "urgent", tip: tipOf(w.name, loc("Hud.LLMalfunction")) }));
+    cells.push(deckCell({ action: "fixMalfunction", data: { item: w.id }, icon: "fa-solid fa-triangle-exclamation", tone: "urgent", name: loc("Hud.LLMalfunction"), tip: tipOf(w.name, loc("Hud.LLMalfunction")) }));
   }
   for (const cs of w.states.filter(s => s.key === "coatedPoison" || s.key === "coatedOil")) {
-    cells.push(deckCell({ action: cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil", data: { item: w.id }, icon: cs.icon, tone: "good", tip: tipOf(`${w.name}: ${cs.label}`, cs.tip) }));
+    cells.push(deckCell({ action: cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil", data: { item: w.id }, icon: cs.icon, tone: "good", name: cs.label, tip: tipOf(`${w.name}: ${cs.label}`, cs.tip) }));
   }
   if (w.compatAmmo?.length) {
     const sel = w.compatAmmo.find(a => a.selected) ?? w.compatAmmo[0];
     cells.push(deckCell({
       action: "pickAmmo", data: { item: w.id }, img: sel.img ?? w.img, tr: `×${sel.qty}`, trTone: sel.qty ? "" : "bad",
-      bl: "fa-solid fa-bullseye", tip: tipOf(loc("Hud.AmmoSelectTip", { weapon: w.name }), `${sel.name} (×${sel.qty})`)
+      bl: "fa-solid fa-bullseye", name: sel.name, tip: tipOf(loc("Hud.AmmoSelectTip", { weapon: w.name }), `${sel.name} (×${sel.qty})`)
     }));
   }
   // Escudos y armaduras sin acciones: una casilla para ver sus detalles.
-  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }), label: tipOf(w.name, w.damage, lines) }));
+  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, name: w.name, tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }), label: tipOf(w.name, w.damage, lines) }));
   return cells;
 }
 
@@ -1276,8 +1320,8 @@ function deckArsenalHTML(m) {
     return deckCell({
       action: "toggleEquip", data: { item: u.id }, img: u.img, tl: tag,
       tr: u.firearm?.reload ? `${u.firearm.reload.n}/${u.firearm.reload.max}` : "",
-      br: swap ? "fa-solid fa-right-left" : "", tone: swap ? "swap" : "",
-      tip: weaponCardHTML({ ...u, props: u.allProps ?? [], upgrades: [], states: [], attackSummary: null },
+      br: swap ? "fa-solid fa-right-left" : "", tone: swap ? "swap" : "", name: u.name,
+      tip: weaponCardHTML({ ...u, props: u.allProps ?? [], upgrades: [], states: [] },
         { note: swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : "", hint: loc("Hud.Bg3EquipHint") }),
       label: tipOf(u.name, u.damage, u.twoHanded ? loc("Hud.TwoHandedTip") : "",
         swap ? loc("Hud.EquipWillStow", { names: u.stow.join(", ") }) : loc("Hud.EquipBtn"))
@@ -1310,11 +1354,14 @@ export function bg3BarHTML(m) {
     rb("manual", "fa-solid fa-book-open", loc("Hud.ManualBtn"))
   ].join("");
   const guard = m.guard ? `<em>+${m.guard}</em>` : "";
+  const nRail = (alerts + tools).split('class="aa-bg3-mini-btn').length - 1;
+  const railCols = nRail <= 6 ? 2 : Math.ceil(nRail / 2);
   const rail = `<div class="aa-bg3-rail" data-size="${barSize()}">`
     + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
     + handsCounter(m.hands, "aa-bg3-rail-hands", m.handsSetup)
-    // Con más de 6 botones (muchos avisos a la vez), tres columnas para no pasar de la altura de la barra.
-    + `<div class="aa-bg3-rail-btns"${(alerts + tools).split('class="aa-bg3-mini-btn').length - 1 > 6 ? ' style="--aa-rail-cols:3"' : ""}>${alerts}${tools}</div></div>`;
+    // Hasta 6 botones, 2 columnas; con más (muchos avisos a la vez), dos filas parejas para no pasar de la altura de la
+    // barra ni dejar un botón suelto abajo.
+    + `<div class="aa-bg3-rail-btns"${railCols > 2 ? ` style="--aa-rail-cols:${railCols}"` : ""}>${alerts}${tools}</div></div>`;
   // Un bloque por arma (2 o 3 filas según el tamaño, tantas columnas como haga falta) y separadores como los de BG3.
   const size = barSize(), rows = barRows(size), at = BAR_SIZES.indexOf(size);
   const groups = m.weapons.map(w => {
@@ -1983,12 +2030,11 @@ export function weaponDetailsHTML(actor, item) {
   const fact = (label, value, cls = "") => (value ? `<div class="aa-wd-fact${cls}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>` : "");
   const base = item.system?.damage?.base;
   const dmg = item.type === "weapon" ? [dice(base), [...(base?.types ?? [])].map(damageTypeLabel).join("/")].filter(Boolean).join(" ") : armorText(item);
-  const r = item.system?.range;
-  const rng = item.type === "weapon" && r?.value ? `${r.value}${r.long ? `/${r.long}` : ""} ${r.units || "ft"}` : "";
+  const rng = item.type === "weapon" ? rangeText(item.system?.range) : "";
   const sec = (cls, title, body) => `<section class="aa-wd-sec ${cls}"><h4>${esc(title)}</h4>${body}</section>`;
   const head = `<div class="aa-wd-head"><img class="aa-wd-img" src="${esc(item.img ?? "")}" alt="" width="56" height="56">`
     + `<div class="aa-wd-meta"><div class="aa-wd-title${rarity ? ` aa-rar-${esc(rarity)}` : ""}">${esc(item.name)}</div>${sub ? `<div class="aa-wd-sub">${esc(sub)}</div>` : ""}`
-    + `<div class="aa-wd-facts">${fact(loc("Hud.CardAttack"), atk?.bonusText)}${fact(loc("Hud.CardDamage"), dmg)}${fact(loc("Hud.CardRange"), rng)}${atk?.critText ? fact(loc("Hud.CardCrit"), atk.critText) : ""}</div></div></div>`;
+    + `<div class="aa-wd-facts">${fact(loc("Hud.CardAttack"), atk?.bonusText)}${fact(loc("Hud.CardDamage"), dmg)}${fact(loc("Hud.CardRange"), rng)}${fact(loc("Hud.CardHands"), item.type === "weapon" ? handsText(item) : "")}${atk?.critRange ? fact(loc("Hud.CardCrit"), atk.critRange) : ""}</div></div></div>`;
   const propsSec = props.length ? sec("aa-wd-props", loc("Hud.CardProps"), `<div class="aa-hud-props">${props.map(p => propPill(p.key, p.value)).join("")}</div>`) : "";
   const hasBrand = upgs.some(u => String(u.kind).startsWith("brand"));
   const upgSec = sec("aa-wd-upg", loc(hasBrand ? "Hud.CardUpgBrands" : "Hud.CardUpg"), upgs.length

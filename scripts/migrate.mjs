@@ -119,6 +119,12 @@ export async function migrateIcons() {
 }
 
 export const UPDATE_NOTES = {
+  "1.68.0": [
+    "<strong>Daño bien mostrado:</strong> las armas de daño fijo (la pistola de bolsillo, 2 perforante) y la cerbatana (1, no «1d1») ya enseñan su daño en el HUD, en las fichas y en los detalles; los alcances salen en pies.",
+    "<strong>Ficha del arma más completa:</strong> al pasar el ratón por un arma de la barra de BG3 se ven, cada uno en su línea, el alcance, las manos que ocupa (1, 2 o «1 · 2 a dos manos»), el crítico ampliado y la maestría. Las armas del arsenal enseñan también su ataque, para decidir el cambio.",
+    "<strong>Nombres en las casillas:</strong> si en BG3 tienes activado «Mostrar nombres de objetos», las casillas de armas, acciones, munición y arsenal muestran su nombre al pie, como las de BG3.",
+    "<strong>Riel ordenado:</strong> con muchos avisos a la vez, los botones del lado se reparten en dos filas parejas, sin un botón suelto debajo."
+  ],
   "1.67.1": [
     "<strong>Arma improvisada, corregida:</strong> su actividad «Cambiar objeto improvisado» tenía un identificador que Foundry no acepta (17 caracteres en lugar de 16); si ya pusiste el arma en una ficha con la 1.67.0, vuelve a arrastrarla desde el compendio. Al quitar una propiedad, su botón desaparece también en Foundry v14.",
     "<strong>Ventana más segura:</strong> pulsar atacar otra vez con la ventana abierta ya no abre otra ni ataca dos veces, y Enter en el buscador de propiedades ya no lanza el ataque. «Cambiar objeto improvisado» lleva su icono (una silla) en el HUD."

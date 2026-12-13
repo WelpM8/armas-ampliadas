@@ -1,3 +1,13 @@
+## 1.68.0 — HUD: daño, fichas, nombres y riel
+
+- **Daño fijo y 1d1**: la fórmula de daño del HUD (`damageFormula`) ya entiende el daño sin dados (pistola de bolsillo: «2 perforante», antes sólo «perforante») y el 1d1 (cerbatana: «1»), además de la fórmula propia de dnd5e. Se ve bien en el panel, en la barra de BG3, en las fichas y en el diálogo de detalles.
+- **Alcance en pies**: los alcances salen como «20/60 pies» (`rangeText`), igual que «Audible: 400 pies»; antes mezclaba «ft».
+- **Ficha de BG3 más completa**: Ataque, Daño (sin el alcance pegado), Alcance, Manos (1, 2 o «1 · 2 a dos manos» para las versátiles), Crítico (19–20, 18–20) y Maestría, cada uno en su línea. Las armas del arsenal muestran también su ataque y sus manos. El diálogo de detalles añade Manos y el crítico deja de repetir «Crít».
+- **Nombres en las casillas**: con el ajuste de BG3 «Mostrar nombres de objetos», cada casilla del módulo (ataques, Mejoras, acciones, munición, herramientas, arsenal) lleva su nombre al pie, con la franja de BG3; los iconos de abajo suben para no taparse. Sin el ajuste, nada cambia.
+- **Riel equilibrado**: con más de 6 botones (avisos de intoxicación, adicción, represalia…), se reparten en dos filas parejas en vez de dejar uno suelto en una tercera fila.
+- **Detalles**: «Clic: equipar · Clic derecho: ficha» con mayúscula como el resto de las ayudas; fuera dos restos de código sin uso del HUD.
+- Pruebas nuevas: `tests/hud-polish.test.mjs` (22 suites).
+
 ## 1.67.1 — Arma improvisada: correcciones
 
 - **Identificador de actividad válido**: «Cambiar objeto improvisado» usaba `aaImprovise000000` (17 caracteres), y Foundry exige 16, así que en la mesa el arma podía no cargarse o perder esa actividad. Ahora es `aaImprovise00000`. Si ya pusiste el arma en una ficha con la 1.67.0, vuelve a arrastrarla desde el compendio. Nueva prueba: todas las actividades de todos los objetos del módulo tienen ids de 16 caracteres alfanuméricos.

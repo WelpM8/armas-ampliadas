@@ -190,6 +190,14 @@
   color: #e8cf97;
   border: 1px solid rgb(201 170 113 / 35%);
 }
+.aa-hud-hand-tag.is-reserve { background: rgb(125 160 200 / 16%); color: #b9d2ee; border-color: rgb(125 160 200 / 35%); }
+/* Nota neutra (no es un error): un arma a distancia equipada va de reserva. */
+.aa-hud .aa-hud-reserve {
+  display: flex; align-items: flex-start; gap: 6px; margin: 4px 6px 0; padding: 5px 8px;
+  border-left: 3px solid #7da0c8; border-radius: 5px; background: rgb(125 160 200 / 10%);
+  color: #c9dcf0; font-size: 11px; line-height: 1.35;
+}
+.aa-hud .aa-hud-reserve i { flex: none; margin-top: 2px; }
 .aa-hud-arsenal {
   display: flex;
   flex-direction: column;
@@ -944,3 +952,7 @@
 .bg3-tooltip .aa-tt .aa-tt-icon.cost-bonus { border-color: rgb(74 222 128 / 70%); color: #6ee7b7; background: radial-gradient(circle at 50% 40%, rgb(74 222 128 / 20%), rgb(0 0 0 / 40%) 70%); }
 .bg3-tooltip .aa-tt .aa-tt-icon.cost-reaction { border-color: rgb(192 132 252 / 70%); color: #d8b4fe; background: radial-gradient(circle at 50% 40%, rgb(192 132 252 / 20%), rgb(0 0 0 / 40%) 70%); }
 .bg3-tooltip .aa-tt .aa-tt-desc { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }
+
+/* Arma de reserva en la barra de BG3: imagen apagada y una marca discreta arriba, sin tapar nada. */
+.aa-bg3-deck .aa-bg3-slot.is-reserve img { filter: saturate(0.55) brightness(0.8); }
+.aa-bg3-deck .aa-bg3-slot.is-reserve { border-style: dashed; }

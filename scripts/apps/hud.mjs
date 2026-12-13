@@ -511,6 +511,32 @@ export function handsOf(actor) {
   return { total: manual ? Math.min(MAX_HANDS, fixed) : auto, used, auto, source: feat?.name ?? null, manual };
 }
 
+/** ¿Puede ir «de reserva» (a la espalda, al cinto)? Las armas a distancia que no se arrojan: arcos, ballestas, pistolas… */
+const isReserveCandidate = (i) => i?.type === "weapon" && handCost(i) > 0 && !hasProp(i, "thr")
+  && (CONFIG.DND5E?.weaponTypeMap?.[i.system?.type?.value] === "ranged" || String(i.system?.type?.value ?? "").endsWith("R"));
+
+/**
+ * Manos con las armas de reserva: llevar espada y arco equipados a la vez es lo normal (el arco a la espalda). Si lo
+ * que sobra se arregla dejando armas a distancia de reserva —primero la que más manos ocupa; a igual, la última—, no hay
+ * conflicto: `used` cuenta lo que va en la mano y `reserve` lo que queda de reserva. Si ni así cabe, se cuenta todo.
+ * @returns {{total: number, used: number, auto: number, source: string|null, manual: boolean, reserve: Item[]}}
+ */
+export function handsLoad(actor) {
+  const h = handsOf(actor);
+  if (h.used <= h.total) return { ...h, reserve: [] };
+  const items = (actor?.items?.contents ?? [...(actor?.items ?? [])]).filter(i => i.system?.equipped && handCost(i) > 0);
+  const cands = items.map((i, idx) => ({ i, idx })).filter(x => isReserveCandidate(x.i))
+    .sort((x, y) => (handCost(y.i) - handCost(x.i)) || (y.idx - x.idx));
+  let used = h.used;
+  const reserve = [];
+  for (const { i } of cands) {
+    if (used <= h.total) break;
+    reserve.push(i);
+    used -= handCost(i);
+  }
+  return used <= h.total ? { ...h, used, reserve } : { ...h, reserve: [] };
+}
+
 /**
  * ¿Se cuentan las manos de este actor? Ajuste de mundo «Control de manos»: «pcs» (por defecto) los personajes y los
  * monstruos a los que el DJ fije las manos (las fichas de monstruo traen todas sus armas equipadas); «all» todos;
@@ -534,8 +560,8 @@ export async function setActorHands(actor, n) {
 }
 
 /** Lo que lleva en las manos, con lo que ocupa cada cosa (para el contador y el diálogo). */
-const heldItems = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
-  .filter(i => i.system?.equipped && handCost(i) > 0)
+const heldItems = (actor, reserve = []) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
+  .filter(i => i.system?.equipped && handCost(i) > 0 && !reserve.some(r => r.id === i.id))
   .map(i => ({ id: i.id, name: i.name, img: i.img, cost: handCost(i) }));
 
 /** Texto de las manos para tooltips: «Manos ocupadas: 3 de 4 · Espada (1) · Escudo (1)… · por «Brazos secundarios» · clic: cambiar». */
@@ -543,6 +569,7 @@ function handsTip(h) {
   return [
     loc("Hud.HandsTip", { used: h.used, total: h.total }),
     (h.items ?? []).map(i => `${i.name} (${i.cost})`).join(", "),
+    h.reserve?.length ? loc("Hud.HandsReserve", { names: h.reserve.map(i => i.name).join(", ") }) : "",
     h.manual ? loc("Hud.HandsManual") : h.source ? loc("Hud.HandsSource", { source: h.source }) : "",
     h.used > h.total ? loc("Hud.HandsOver", { used: h.used, total: h.total }) : "",
     loc("Hud.HandsClick")
@@ -641,7 +668,7 @@ export function warnHandsOverflow(item, changed, userId) {
   if (eq !== true || !isEquipableArmament(item)) return;
   const actor = item.actor ?? item.parent;
   if (!actor || !handsTracked(actor)) return;
-  const h = handsOf(actor);
+  const h = handsLoad(actor);
   if (h.used > h.total) ui.notifications?.warn?.(loc("Hud.HandsOverSheet", { name: item.name, used: h.used, total: h.total }));
 }
 
@@ -991,9 +1018,12 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryOilsOf(actor),
-    hands: handsTracked(actor) ? { ...handsOf(actor), items: heldItems(actor) } : null,
+    hands: handsTracked(actor) ? (() => {
+      const h = handsLoad(actor);
+      return { ...h, reserve: h.reserve.map(i => ({ id: i.id, name: i.name, cost: handCost(i) })), items: heldItems(actor, h.reserve) };
+    })() : null,
     handsSetup: !handsTracked(actor) && getSetting("handsRule") !== "off" && Boolean(game.user?.isGM),
-    handConflict: (() => { if (!handsTracked(actor)) return false; const h = handsOf(actor); return h.used > h.total; })(),
+    handConflict: (() => { if (!handsTracked(actor)) return false; const h = handsLoad(actor); return h.used > h.total; })(),
     unequipped: unequippedArmaments(actor).map(item => ({
       id: item.id,
       hands: handCost(item),
@@ -1057,7 +1087,9 @@ function weaponHTML(w, hands = null) {
   const fwToggle = w.firearm
     ? `<button type="button" class="aa-hud-upg-toggle aa-hud-fw-toggle${fwOpen ? " active" : ""}${fwUrgent ? " aa-hud-urgent" : ""}" data-aa-hud="toggleFirearm" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.FirearmHudTip"))}"><i class="fa-solid fa-oil-can" inert></i><span>${esc(loc("Hud.FirearmHudBtn"))}</span></button>`
     : "";
-  const handBadge = w.twoHanded ? `<span class="aa-hud-hand-tag" data-tooltip="${esc(loc("Hud.TwoHandedTip"))}">${esc(loc("Hud.TwoHandedTag"))}</span>` : "";
+  const reserve = hands?.reserve?.some(r => r.id === w.id);
+  const handBadge = (w.twoHanded ? `<span class="aa-hud-hand-tag" data-tooltip="${esc(loc("Hud.TwoHandedTip"))}">${esc(loc("Hud.TwoHandedTag"))}</span>` : "")
+    + (reserve ? `<span class="aa-hud-hand-tag is-reserve" data-tooltip="${esc(loc("Hud.ReserveNote"))}">${esc(loc("Hud.ReserveTag"))}</span>` : "");
   const inlineTags = w.upgrades
     .filter(u => u.kind === "runestone" || u.kind === "brand")
     .slice(0, 2)
@@ -1252,6 +1284,7 @@ function weaponCells(w, hands = null) {
   const buffed = w.states.some(s => s.css === "good");
   const upgIcon = buffed ? "fa-solid fa-flask" : "";
   const lines = weaponTipLines(w);
+  const reserve = Boolean(hands?.reserve?.some(r => r.id === w.id));
   for (const mode of w.modes) {
     const blocked = needsFreeHand(mode, w, hands);
     const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : "";
@@ -1260,9 +1293,9 @@ function weaponCells(w, hands = null) {
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
-      name: w.modes.length > 1 ? mode.label : w.name,
-      tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : "" }),
-      label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
+      name: w.modes.length > 1 ? mode.label : w.name, cls: reserve ? "is-reserve" : "",
+      tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "" }),
+      label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
   }  // Mejoras y Marcas (y calidad, fabricante, aceites y cargas de las armas de fuego): su casilla, con el número y la lista.
   const charges = w.states.filter(s => s.key.startsWith("charges-"));
@@ -1308,7 +1341,8 @@ function weaponCells(w, hands = null) {
     }));
   }
   // Escudos y armaduras sin acciones: una casilla para ver sus detalles.
-  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, name: w.name, tip: weaponCardHTML(w, { hint: loc("Hud.Bg3CardHintDetails") }), label: tipOf(w.name, w.damage, lines) }));
+  if (!cells.length) cells.push(deckCell({ action: "weaponDetails", data: { item: w.id }, img: w.img, br: upgIcon, name: w.name, cls: reserve ? "is-reserve" : "",
+    tip: weaponCardHTML(w, { note: reserve ? loc("Hud.ReserveNote") : "", hint: loc("Hud.Bg3CardHintDetails") }), label: tipOf(w.name, w.damage, lines, reserve ? loc("Hud.ReserveNote") : "") }));
   return cells;
 }
 
@@ -1423,6 +1457,8 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       + `</div>`
     : "";
   const conflictWarn = m.handConflict ? `<div class="aa-fw-rule-callout bad" style="margin:4px 6px 0;"><i class="fa-solid fa-hands" inert></i><span>${esc(loc("Hud.HandsOver", { used: m.hands.used, total: m.hands.total }))}</span></div>` : "";
+  const reserveNote = !m.handConflict && m.hands?.reserve?.length
+    ? `<div class="aa-hud-reserve"><i class="fa-solid fa-person-walking-arrow-loop-left" inert></i><span>${esc(loc("Hud.ReserveBanner", { names: m.hands.reserve.map(r => r.name).join(", ") }))}</span></div>` : "";
   const showArsenal = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
   const arsFiltered = showArsenal ? m.unequipped.filter(u => {
     if (arsenalCat !== "all" && u.cat !== arsenalCat) return false;
@@ -1446,7 +1482,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
     }).join("")}</div>`
     : "";
   const body = m.weapons.length ? m.weapons.map(w => weaponHTML(w, m.hands)).join("") : `<p class="aa-hud-empty"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.Empty"))}</p>`;
-  return `${head}${collapsed ? "" : `${prefs}${conflictWarn}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
+  return `${head}${collapsed ? "" : `${prefs}${conflictWarn}${reserveNote}${arsenalDrawer}<div class="aa-hud-weapons">${body}</div>`}`;
 }
 
 /* ---------------- acciones ---------------- */

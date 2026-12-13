@@ -327,4 +327,51 @@ assert.equal(handsOf(marilith).manual, true);
   assert.match(html, /<section class="aa-wd-sec aa-wd-upg">/, "sección de Mejoras y Marcas");
 }
 
+// 16. Arma a distancia de reserva (1.69): espada y arco equipados a la vez es lo normal (el arco, a la espalda). Si sólo
+// sobra lo que es a distancia, no hay conflicto: queda «de reserva», sin aviso rojo; si aun así no cabe, sí.
+{
+  const R = (id, props = [], extra = {}) => { const it = W(id, props, extra); it.system.type.value = "martialR"; return it; };
+  const sword = W("sword"), shield = S("shield"), bow = R("bow", ["two", "amm"]), pistol = R("pistol", ["amm"]), great = W("great", ["two"]);
+  for (const i of [sword, bow]) i.system.equipped = true;
+  const a = mkActor("pj", [sword, bow]);
+  const m = hudModel(a);
+  assert.equal(m.handConflict, false, "espada + arco: sin conflicto");
+  assert.deepEqual(m.hands.reserve.map(i => i.id), ["bow"], "el arco, de reserva");
+  assert.equal(m.hands.used, 1, "en la mano sólo la espada");
+  assert.doesNotMatch(hudHTML(m), /aa-fw-rule-callout bad[^>]*>[\s\S]{0,80}fa-hands/, "sin aviso rojo en el panel");
+  assert.match(hudHTML(m), /aa-hud-reserve/, "una nota neutra en el panel");
+  const bar = bg3BarHTML(m);
+  assert.doesNotMatch(bar, /aa-bg3-rail-hands is-bad/, "contador sin rojo");
+  const bowCell = bar.match(/<button[^>]*data-aa-hud="(?:attack|weaponDetails)"[^>]*data-item="bow"[^>]*>/)[0];
+  assert.match(bowCell, /is-reserve/, "la casilla del arco se marca de reserva");
+  assert.match(bowCell, /AA\.Hud\.ReserveNote/, "y su ficha explica cómo usarla");
+  // Espada + escudo + arco: el arco de reserva, la espada y el escudo en la mano.
+  shield.system.equipped = true;
+  const b = mkActor("pj2", [sword, shield, bow]);
+  assert.equal(hudModel(b).handConflict, false);
+  assert.equal(hudModel(b).hands.used, 2);
+  // Espada + arco + pistola: basta con dejar el arco de reserva (el que más ocupa); la pistola cabe en la otra mano.
+  pistol.system.equipped = true; shield.system.equipped = false;
+  const c = mkActor("pj3", [sword, bow, pistol]);
+  assert.deepEqual(hudModel(c).hands.reserve.map(i => i.id), ["bow"]);
+  assert.equal(hudModel(c).hands.used, 2);
+  // Mandoble + escudo (cuerpo a cuerpo): sigue siendo conflicto aunque haya un arco.
+  great.system.equipped = true; shield.system.equipped = true;
+  const d = mkActor("pj4", [great, shield, bow]);
+  assert.equal(hudModel(d).handConflict, true, "lo de cuerpo a cuerpo no cabe: conflicto");
+  // Arrojadizas (jabalina, daga) no son de reserva: se sostienen.
+  const jav = W("javelin", ["thr"]); jav.system.type.value = "simpleM"; jav.system.equipped = true;
+  const e = mkActor("pj5", [great, jav]);
+  shield.system.equipped = false;
+  assert.equal(hudModel(e).handConflict, true, "mandoble + jabalina: no cabe");
+  // Desde la ficha: equipar el arco con la espada en la mano no avisa; con mandoble + escudo, sí.
+  const warned = [];
+  globalThis.ui.notifications.warn = (msg) => warned.push(msg);
+  bow.parent = a; bow.actor = a;
+  warnHandsOverflow(bow, { system: { equipped: true } }, game.user.id = "u1");
+  assert.equal(warned.length, 0, "espada + arco desde la ficha: sin aviso");
+  globalThis.ui.notifications.warn = () => {};
+  sword.system.equipped = false; bow.system.equipped = false; pistol.system.equipped = false; great.system.equipped = false; shield.system.equipped = false;
+}
+
 console.log("hands: all assertions passed");

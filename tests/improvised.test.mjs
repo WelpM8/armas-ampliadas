@@ -50,4 +50,81 @@ const { equipmentPool } = await imp("loot.mjs");
   assert.ok(!equipmentPool("legendary", "all").some(x => x.entry?.id === "improvised-weapon"));
 }
 
+// 2. De configuración a arma: normalizar, reconstruir con el constructor, borrar lo que sobra.
+const { PROPERTIES } = await imp("data/properties.mjs");
+const { isImprovised, normalizeImprovised, defaultImprovised, improvisedEntry, improvisedUpdate, applyImprovised } = await imp("improvised.mjs");
+function mkItem(actor = null) {
+  const built = buildItem(CATALOG.find(c => c.id === "improvised-weapon"));
+  const it = JSON.parse(JSON.stringify(built));
+  Object.assign(it, { id: "imp1", actor, parent: actor });
+  it.system.properties = new Set(it.system.properties ?? []);
+  it.system.activities = new Map(Object.entries(it.system.activities ?? {}));
+  it.updates = [];
+  it.update = async (u) => { it.updates.push(u); return it; };
+  it.getFlag = (ns, k) => it.flags?.[ns]?.[k];
+  return it;
+}
+const actorWith = (...feats) => ({ id: "a1", name: "Kaelen", type: "character", items: feats.map((n, i) => ({ id: `f${i}`, name: n, type: "feat", system: {} })) });
+{
+  const item = mkItem(actorWith());
+  assert.equal(isImprovised(item), true);
+  assert.equal(isImprovised({ flags: { "armas-ampliadas": { id: "club" } } }), false);
+  const cfg = normalizeImprovised({ label: "  Pata de mesa ", die: 8, type: "bludgeoning", thrown: true, proficient: true, props: ["aaBrutal", "aaDisarm", "aaFlexible", "nope", "aaBrutal"], values: {} });
+  assert.equal(cfg.label, "Pata de mesa");
+  assert.deepEqual(cfg.props, ["aaBrutal", "aaDisarm", "aaFlexible"], "solo propiedades conocidas, sin repetir");
+  assert.equal(cfg.values.aaFlexible, "1d4", "valor por defecto del dado");
+  assert.equal(normalizeImprovised({ die: 7 }).die, 4, "dado no válido → 1d4");
+  assert.equal(normalizeImprovised({ type: "nonsense" }).type, "bludgeoning");
+  assert.deepEqual(Object.keys(normalizeImprovised({ props: ["aaBrutal"], values: { aaFlexible: "1d6" } }).values), [], "valores solo de las elegidas");
+  assert.equal(normalizeImprovised({ die: 6, props: ["ver"] }).values.ver, "1d8", "Versátil: el dado siguiente");
+
+  const entry = improvisedEntry(cfg);
+  assert.equal(entry.id, "improvised-weapon");
+  assert.deepEqual(entry.range, { value: 20, long: 60 });
+
+  const up = improvisedUpdate(item, cfg);
+  assert.equal(up.name, "Pata de mesa (improvisada)");
+  assert.equal(up["system.damage.base"].denomination, 8);
+  assert.deepEqual(up["system.damage.base"].types, ["bludgeoning"]);
+  assert.deepEqual([up["system.range.value"], up["system.range.long"]], [20, 60]);
+  assert.ok(up["system.properties"].includes("thr") && up["system.properties"].includes("aaBrutal"));
+  assert.equal(up["system.proficient"], 1);
+  assert.ok(up["system.activities.aaDisarm00000000"] && up["system.activities.aaFlexible000000"], "actividades de las propiedades");
+  assert.ok(up["system.activities.aaImprovise000000"], "y la de cambiar el objeto");
+  assert.equal(up["flags.armas-ampliadas.props.aaFlexible"], "1d4");
+  assert.deepEqual(up["flags.armas-ampliadas.improvised"], cfg);
+  const melee = improvisedUpdate(item, normalizeImprovised({}));
+  assert.deepEqual([melee["system.range.value"], melee["system.range.long"]], [null, null], "cuerpo a cuerpo: sin alcance de arrojar");
+  assert.equal(melee.name, ES["AA.Improvised.DefaultName"] ?? "Arma improvisada", "sin objeto: el nombre del catálogo");
+  assert.equal(melee["system.proficient"], 0);
+
+  // Quitar Desarmar borra su actividad y su valor; nunca el ataque ni «Cambiar objeto».
+  item.system.activities = new Map(Object.entries(Object.fromEntries(Object.entries(up).filter(([k]) => k.startsWith("system.activities.")).map(([k, v]) => [k.slice(18), v]))));
+  item.flags["armas-ampliadas"].props = { aaFlexible: "1d4" };
+  const up2 = improvisedUpdate(item, normalizeImprovised({ ...cfg, props: ["aaBrutal"] }));
+  assert.ok("system.activities.-=aaDisarm00000000" in up2 && "system.activities.-=aaFlexible000000" in up2);
+  assert.ok(!("system.activities.-=aaImprovise000000" in up2) && !("system.activities.-=aaAttack00000000" in up2));
+  assert.ok("flags.armas-ampliadas.props.-=aaFlexible" in up2);
+
+  // Las 239 propiedades de arma, una a una con su valor por defecto, se reconstruyen sin error.
+  const weaponProps = PROPERTIES.filter(p => p.kind === "weapon");
+  assert.ok(weaponProps.length >= 239);
+  for (const p of weaponProps) assert.doesNotThrow(() => improvisedUpdate(item, normalizeImprovised({ props: [p.key] })), p.key);
+
+  // Competencia por defecto: con Camorrista de taberna / Tavern Brawler, sí.
+  assert.equal(defaultImprovised(actorWith("Camorrista de taberna"), mkItem()).proficient, true);
+  assert.equal(defaultImprovised(actorWith("Tavern Brawler"), mkItem()).proficient, true);
+  assert.equal(defaultImprovised(actorWith("Atleta"), mkItem()).proficient, false);
+  // Lo guardado manda.
+  const saved = mkItem(actorWith());
+  saved.flags["armas-ampliadas"].improvised = cfg;
+  assert.deepEqual(defaultImprovised(saved.actor, saved), cfg);
+
+  // applyImprovised actualiza el objeto con esa reconstrucción.
+  const target = mkItem(actorWith());
+  await applyImprovised(target, cfg);
+  assert.equal(target.updates.length, 1);
+  assert.equal(target.updates[0].name, "Pata de mesa (improvisada)");
+}
+
 console.log("improvised: all assertions passed");

@@ -5208,7 +5208,8 @@
       "SourceNameShort": "Alijo abandonado"
     },
     "Improvised": {
-      "ChangeAct": "Cambiar objeto improvisado"
+      "ChangeAct": "Cambiar objeto improvisado",
+      "NameFmt": "{label} (improvisada)"
     }
   }
 }

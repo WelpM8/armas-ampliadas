@@ -5208,7 +5208,8 @@
       "SourceNameShort": "Abandoned cache"
     },
     "Improvised": {
-      "ChangeAct": "Change improvised object"
+      "ChangeAct": "Change improvised object",
+      "NameFmt": "{label} (improvised)"
     }
   }
 }

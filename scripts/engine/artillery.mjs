@@ -184,14 +184,16 @@ export async function onArtilleryAttackRolled(rolls, data = {}) {
   // Apuntado: se gasta (las miras siguen dejando disparar este turno).
   const a = flagOf(actor, "aim");
   if (a && a.item === item.id && !a.spent) await setFlag(actor, "aim", { ...a, spent: true, spentAt: nowKey() });
-  // Ataques de la ronda y salvas.
-  const s = shotsOf(actor, item);
+  // Ataques de la ronda y salvas (sólo se apuntan en las armas a las que les importa).
   const size = salvoSize(mode);
-  if (size && s.salvo > 0 && s.salvoMode === mode) s.salvo -= 1;
-  else { s.attacks += 1; s.salvo = size ? size - 1 : 0; s.salvoMode = size ? mode : null; }
-  s.turnShots = s.turn === nowKey() ? (Number(s.turnShots) || 0) + 1 : 1;
-  s.turn = nowKey();
-  await setFlag(actor, "shots", s);
+  if (perRound(item) || size || hasProp(item, "aaMultiShot")) {
+    const s = shotsOf(actor, item);
+    if (size && s.salvo > 0 && s.salvoMode === mode) s.salvo -= 1;
+    else { s.attacks += 1; s.salvo = size ? size - 1 : 0; s.salvoMode = size ? mode : null; }
+    s.turnShots = s.turn === nowKey() ? (Number(s.turnShots) || 0) + 1 : 1;
+    s.turn = nowKey();
+    await setFlag(actor, "shots", s);
+  }
   // Cerrojo, palanca, corredera: hay que accionarlo otra vez.
   if (cycleKind(item)) await item.setFlag?.(MODULE_ID, "unchambered", true);
   // Contra el objetivo.

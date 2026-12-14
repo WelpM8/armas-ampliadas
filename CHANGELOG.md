@@ -1,3 +1,8 @@
+## 1.69.3 — Propiedad «No ocupa mano»
+
+- **`aaHandless`** («No ocupa mano» / «Handless», icono de manos atadas): propiedad de arma del módulo que fuerza 0 manos en `handCost`, aunque el arma sea a dos manos. Para lo que el módulo no puede adivinar por el tipo ni por el nombre. Sin ella, nada cambia. Aparece entre las propiedades de la ficha del arma, como las demás del módulo.
+- Pruebas: `tests/hands.test.mjs` (apartado 18).
+
 ## 1.69.2 — Golpes desarmados y ataques naturales sin manos
 
 - **`isHandless`** (`scripts/apps/hud.mjs`): cuentan 0 manos, además de los de tipo «natural» y de asedio:

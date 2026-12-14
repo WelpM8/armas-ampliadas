@@ -517,7 +517,7 @@ export function isHandless(i) {
  * Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn), natural, de asedio o golpe
  * desarmado / ataque natural (Mordisco, Garras…) 0, el resto 1.
  */
-export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") || (i.type === "weapon" && NOT_HELD.has(i.system?.type?.value)) || isHandless(i)
+export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") || (i.type === "weapon" && NOT_HELD.has(i.system?.type?.value)) || hasProp(i, "aaHandless") || isHandless(i)
   ? 0 : isTwoHandedItem(i) ? 2 : 1);
 
 /** Rasgos que dan brazos de más (Thri-kreen «Secondary Arms», criaturas de cuatro brazos…). */

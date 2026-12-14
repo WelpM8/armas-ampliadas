@@ -140,6 +140,9 @@ export async function migrateRepeating() {
 }
 
 export const UPDATE_NOTES = {
+  "1.69.3": [
+    "<strong>Nueva propiedad «No ocupa mano»:</strong> márcala en la ficha de un arma (entre sus propiedades) para que cuente 0 manos, se llame como se llame: la cola de un tiefling, un arma montada al hombro, un ataque con la cabeza. Las armas que no la tienen siguen como siempre; el golpe desarmado y los ataques naturales ya se detectan solos."
+  ],
   "1.69.2": [
     "<strong>Golpes desarmados y ataques naturales ya no ocupan mano:</strong> el golpe desarmado (puñetazo, patada, cabezazo) y los ataques naturales de las criaturas cuentan 0 manos aunque vengan como arma normal (importados con Plutonium o de compendios viejos): Mordisco, Garras, Coletazo, Cornada, Tentáculos, Aguijón, Pezuñas, Embestida… y sus nombres en inglés (Bite, Claws, Tail, Slam, Gore…), con o sin paréntesis como «Bite (Wolf Form)». Un lobo con mordisco y una cimitarra ya no sale con las manos llenas. Lo que se empuña sigue contando aunque se parezca: guanteletes de garra, nudilleras, látigo o una daga llamada «Colmillo de víbora»."
   ],

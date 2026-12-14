@@ -401,4 +401,16 @@ assert.equal(handsOf(marilith).manual, true);
   for (const i of [bite, claws, sc]) i.system.equipped = false;
 }
 
+// 18. Propiedad «No ocupa mano» (1.69.3): para marcar a mano lo que el módulo no puede adivinar (la cola de un tiefling,
+// un arma montada al hombro). Fuerza 0 manos; sin ella, todo sigue igual.
+{
+  const { PROP } = await importScript("data/properties.mjs");
+  assert.equal(PROP.aaHandless?.kind, "weapon");
+  assert.equal(PROP.aaHandless?.how, "auto");
+  assert.equal(handCost(W("tail", ["aaHandless"], { name: "Cola de Zariel" })), 0, "con la propiedad, 0");
+  assert.equal(handCost(W("gs2", ["two", "aaHandless"])), 0, "aunque sea a dos manos");
+  assert.equal(handCost(W("tail2", [], { name: "Cola de Zariel" })), 1, "sin ella, lo de siempre");
+  assert.equal(handCost(W("gs3", ["two"])), 2);
+}
+
 console.log("hands: all assertions passed");

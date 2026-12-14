@@ -374,4 +374,31 @@ assert.equal(handsOf(marilith).manual, true);
   sword.system.equipped = false; bow.system.equipped = false; pistol.system.equipped = false; great.system.equipped = false; shield.system.equipped = false;
 }
 
+// 17. Ataques que no ocupan mano (1.69.2): golpe desarmado (puñetazo, patada, cabezazo) y ataques naturales de
+// criaturas aunque vengan importados como arma normal (Mordisco, Garras, Coletazo… — Plutonium, compendios viejos).
+{
+  const named = (name, extra = {}) => W(name.toLowerCase().replace(/\W+/g, "-"), [], { name, ...extra });
+  for (const n of ["Unarmed Strike", "Golpe desarmado", "Ataque desarmado", "Bite", "Claws", "Claw", "Tail", "Slam", "Gore", "Horns", "Tentacle", "Sting", "Talons", "Hooves", "Tusk", "Beak", "Wing Attack",
+    "Mordisco", "Garras", "Coletazo", "Cola", "Cornada", "Cuernos", "Tentáculos", "Aguijón", "Picotazo", "Pezuñas", "Colmillos", "Embestida", "Bite (Wolf Form)", "Claw (Hybrid Form Only)", "Multiattack Bite"])
+    assert.equal(handCost(named(n)), 0, `${n}: no ocupa mano`);
+  // Golpe desarmado por su identificador o arma base de dnd5e, se llame como se llame.
+  assert.equal(handCost(W("x1", [], { name: "Puñetazo de Kael", system: { equipped: false, type: { value: "simpleM" }, identifier: "unarmed-strike", properties: [] } })), 0);
+  assert.equal(handCost(W("x2", [], { name: "Golpe", system: { equipped: false, type: { value: "simpleM", baseItem: "unarmed" }, properties: [] } })), 0);
+  // El del catálogo del módulo también.
+  assert.equal(handCost(W("x3", [], { name: "Unarmed Strike", flags: { "armas-ampliadas": { id: "unarmed-strike" } } })), 0);
+  // Lo que se empuña sigue contando, aunque el nombre se parezca: guanteletes de garra, nudilleras, garra de hierro, una
+  // daga «Colmillo de víbora» (arma del módulo o con nombre propio), «Tail Whip» sí es natural, «Whip» no.
+  for (const [n, flag] of [["Clawed Gauntlet", "clawed-gauntlet"], ["Iron Claw", "iron-claw"], ["Brass Knuckles", "brass-knuckles"], ["Fighting Claws", "fighting-claws"], ["Whip", null], ["Scimitar", null], ["Colmillo de víbora", null], ["Hornbow", null], ["Longsword of Biting", null]]) {
+    const it = named(n, flag ? { flags: { "armas-ampliadas": { id: flag } } } : {});
+    assert.ok(handCost(it) >= 1, `${n}: se empuña`);
+  }
+  // Un PNJ con Mordisco y Garras equipados y una cimitarra: 1 de 2, sin conflicto.
+  const bite = named("Bite"), claws = named("Claws"), sc = named("Scimitar");
+  for (const i of [bite, claws, sc]) i.system.equipped = true;
+  const a = mkActor("lobo", [bite, claws, sc]);
+  assert.equal(handsOf(a).used, 1);
+  assert.equal(hudModel(a).handConflict, false);
+  for (const i of [bite, claws, sc]) i.system.equipped = false;
+}
+
 console.log("hands: all assertions passed");

@@ -489,8 +489,35 @@ const isEquipableArmament = (i) => i?.type === "weapon" || isShieldItem(i);
 /** Armas que no se empuñan: naturales (garras, mordiscos, coletazos) y de asedio (arietes, balistas). */
 const NOT_HELD = new Set(["natural", "siege"]);
 
-/** Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn), natural o de asedio 0, el resto 1. */
-export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") || (i.type === "weapon" && NOT_HELD.has(i.system?.type?.value))
+/** Golpe desarmado: puñetazo, patada, cabezazo… no hace falta tener la mano libre. */
+const UNARMED_KEYS = new Set(["unarmed-strike", "unarmed", "unarmedstrike"]);
+const UNARMED_NAME = /^(?:unarmed\s+strike|golpe\s+desarmado|ataque\s+desarmado)$/i;
+/**
+ * Ataques naturales que vienen como arma normal (importados de Plutonium o de compendios viejos): sólo si el nombre
+ * es exactamente el del ataque (fuera paréntesis, «Multiattack» delante), para no confundir «Longsword of Biting»,
+ * «Clawed Gauntlet» o una daga llamada «Colmillo de víbora».
+ */
+const NATURAL_NAME = new RegExp("^(?:multiattack\\s+)?(?:"
+  + "bites?|claws?|tail(?:\\s+(?:attack|swipe|slap|whip|lash|sweep))?|slam|gore|horns?|tentacles?|stingers?|stings?|talons?|hooves|hoof|tusks?|beak|wings?|wing\\s+(?:attack|buffet)"
+  + "|rake|pincers?|constrict|crush|ram|headbutt|kick|stomp|trunk"
+  + "|mordiscos?|garras?|zarpazos?|coletazos?|cola|cornadas?|cuernos?|tent[aá]culos?|aguij[oó]n|picotazos?|pezu[ñn]as?|colmillos?|embestida|pinzas?|patada|cabezazo|pisot[oó]n|aletazo|alas?"
+  + ")$", "i");
+const strippedName = (n) => String(n ?? "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+/** ¿Ataque que no ocupa mano? Desarmado (por identificador, arma base, nombre o el del catálogo) o natural por su nombre. */
+export function isHandless(i) {
+  if (i?.type !== "weapon") return false;
+  const id = i.flags?.[MODULE_ID]?.id;
+  if (id) return id === "unarmed-strike";
+  if (UNARMED_KEYS.has(i.system?.identifier) || UNARMED_KEYS.has(i.system?.type?.baseItem)) return true;
+  const n = strippedName(i.name);
+  return UNARMED_NAME.test(n) || NATURAL_NAME.test(n);
+}
+
+/**
+ * Manos que ocupa un arma o escudo equipado: a dos manos 2, ajustada al cuerpo (aaWorn), natural, de asedio o golpe
+ * desarmado / ataque natural (Mordisco, Garras…) 0, el resto 1.
+ */
+export const handCost = (i) => (!isEquipableArmament(i) || hasProp(i, "aaWorn") || (i.type === "weapon" && NOT_HELD.has(i.system?.type?.value)) || isHandless(i)
   ? 0 : isTwoHandedItem(i) ? 2 : 1);
 
 /** Rasgos que dan brazos de más (Thri-kreen «Secondary Arms», criaturas de cuatro brazos…). */

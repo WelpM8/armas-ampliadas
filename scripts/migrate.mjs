@@ -140,6 +140,9 @@ export async function migrateRepeating() {
 }
 
 export const UPDATE_NOTES = {
+  "1.69.2": [
+    "<strong>Golpes desarmados y ataques naturales ya no ocupan mano:</strong> el golpe desarmado (puñetazo, patada, cabezazo) y los ataques naturales de las criaturas cuentan 0 manos aunque vengan como arma normal (importados con Plutonium o de compendios viejos): Mordisco, Garras, Coletazo, Cornada, Tentáculos, Aguijón, Pezuñas, Embestida… y sus nombres en inglés (Bite, Claws, Tail, Slam, Gore…), con o sin paréntesis como «Bite (Wolf Form)». Un lobo con mordisco y una cimitarra ya no sale con las manos llenas. Lo que se empuña sigue contando aunque se parezca: guanteletes de garra, nudilleras, látigo o una daga llamada «Colmillo de víbora»."
+  ],
   "1.69.1": [
     "<strong>Barra de BG3 con desplazamiento:</strong> cuando las armas no caben, su franja se desplaza a lo ancho con una barra fina debajo, arrastrando o con la rueda del ratón; al volver a pintarse, no pierde la posición.",
     "<strong>Forja en los controles de la escena:</strong> un botón con el martillo entre las herramientas de los tokens (a la izquierda) abre la Forja del token seleccionado.",

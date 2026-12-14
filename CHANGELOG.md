@@ -1,3 +1,11 @@
+## 1.69.2 — Golpes desarmados y ataques naturales sin manos
+
+- **`isHandless`** (`scripts/apps/hud.mjs`): cuentan 0 manos, además de los de tipo «natural» y de asedio:
+  - el golpe desarmado, por identificador (`unarmed-strike`), arma base (`unarmed`), nombre (Unarmed Strike, Golpe desarmado, Ataque desarmado) o el del catálogo del módulo;
+  - los ataques naturales que llegan como arma normal, sólo si el nombre (sin lo que va entre paréntesis y con «Multiattack» delante o no) es exactamente el del ataque: Bite, Claw(s), Tail (y Tail Swipe/Slap/Whip…), Slam, Gore, Horn(s), Tentacle(s), Sting(er), Talon(s), Hooves, Tusk(s), Beak, Wing(s), Rake, Pincer(s), Constrict, Crush, Ram, Headbutt, Kick, Stomp, Trunk; y en español Mordisco, Garra(s), Zarpazo, Coletazo, Cola, Cornada, Cuerno(s), Tentáculo(s), Aguijón, Picotazo, Pezuña(s), Colmillo(s), Embestida, Pinza(s), Patada, Cabezazo, Pisotón, Aletazo, Ala(s).
+- Las armas del catálogo se juzgan por su ficha, no por el nombre: Clawed Gauntlet, Iron Claw, Fighting Claws o Brass Knuckles siguen ocupando mano. Tampoco cuentan como naturales «Whip», «Hornbow», «Longsword of Biting» ni «Colmillo de víbora».
+- Pruebas: `tests/hands.test.mjs` (apartado 17).
+
 ## 1.69.1 — Barra desplazable, Forja en la escena y actualizar armas desde la ficha
 
 - **Barra de BG3**: las armas van en una franja (`.aa-bg3-scroll`) que se desplaza a lo ancho cuando no caben, con barra fina del tema de BG3, arrastre y rueda del ratón (la rueda vertical se convierte en horizontal sólo si hay algo que desplazar). La posición se conserva entre repintados. El relleno de casillas vacías queda fuera y se encoge hasta desaparecer. Comprobado en navegador con 6 armas en 640 px.

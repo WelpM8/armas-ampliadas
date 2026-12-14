@@ -1,7 +1,7 @@
 ## 1.71.1 — Pulido
 
 - **Apuntar**: `onArtilleryUsed` ya no borra el apuntado al usar una actividad de ataque de la misma arma (cualquier id; la tirada llega después en dnd5e), y sí al atacar con otra. `onArtilleryTokenMove` sólo actúa en el cliente del usuario que movió el token (antes podían escribir varios dueños a la vez).
-- **Revisión de todo el catálogo** (617 armas, 63 de fuego de 9 libros): sin propiedades desconocidas, sin armas con dos sistemas de carga a la vez y sin cerrojos sin su acción. Arreglos: `isArtilleryGun` usa `isFirearmWeapon` (7 armas de fuego de Expanded, Galore y FiMR tenían «Apuntar» pero no sumaba); el cerrojo sólo bloquea si el arma tiene la actividad de accionarlo.
+- **Revisión de todo el catálogo** (617 armas, 93 de fuego de 9 libros): sin propiedades desconocidas, sin armas con dos sistemas de carga a la vez y sin cerrojos sin su acción. Arreglos: `isArtilleryGun` usa `isFirearmWeapon` (7 armas de fuego de Expanded, Galore y FiMR tenían «Apuntar» pero no sumaba); el cerrojo sólo bloquea si el arma tiene la actividad de accionarlo.
 - **Manual**: tarjeta «Manos, reserva y conjuntos» en la página del panel; «Reglas de Arcane Artillery» y accesorios con su efecto real en la de Arsenal Goblin y Arcane Artillery.
 - **README**: suplementos incluidos, 617 armas, 339 propiedades (224 de arma automatizadas), manos y reserva, conjuntos, Locked & Loaded, Arcane Artillery, Forja en los controles de la escena y «Actualizar armas» en la ficha.
 

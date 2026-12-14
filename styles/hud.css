@@ -1001,3 +1001,17 @@
 .aa-tt-core .bg3-tt-title.aa-rar-veryRare { color: #bf8ff0; }
 .aa-tt-core .bg3-tt-title.aa-rar-legendary { color: #f5a35c; }
 .aa-tt-core .bg3-tt-title.aa-rar-artifact { color: #e9cf8a; }
+
+/* Conjunto de armas (I / II), junto a la CA: misma altura y estilo que su chip; el número del activo, dorado. */
+.aa-bg3-deck .aa-bg3-rail-top { display: flex; gap: calc(4px * var(--aa-rail, 1)); }
+.aa-bg3-deck .aa-bg3-rail-top .aa-bg3-rail-ac { flex: 1 1 auto; }
+.aa-bg3-deck .aa-bg3-set {
+  flex: none; display: flex; align-items: center; gap: 4px; width: auto; height: calc(24px * var(--aa-rail, 1)); min-height: 0; margin: 0;
+  padding: 0 calc(7px * var(--aa-rail, 1));
+  border: 1px solid var(--bg3-border-color, #444); border-radius: var(--bg3-border-radius, 8px);
+  background: var(--bg3-tertiary-color, #222); color: var(--bg3-text-color, #ddd); cursor: pointer;
+}
+.aa-bg3-deck .aa-bg3-set:hover { border-color: var(--bg3-border-color-hover, #666); background: var(--bg3-tertiary-color-hover, #3a3a3a); }
+.aa-bg3-deck .aa-bg3-set:focus-visible { outline: 2px solid #c9a227; outline-offset: 1px; }
+.aa-bg3-deck .aa-bg3-set i { font-size: calc(11px * var(--aa-rail, 1)); opacity: 0.85; }
+.aa-bg3-deck .aa-bg3-set-badge { color: #e8c97a; font-size: calc(12px * var(--aa-rail, 1)); font-weight: 800; letter-spacing: 0.02em; }

@@ -538,6 +538,42 @@ export function handsOf(actor) {
   return { total: manual ? Math.min(MAX_HANDS, fixed) : auto, used, auto, source: feat?.name ?? null, manual };
 }
 
+/* ---------------- conjuntos de armas (como en BG3) ---------------- */
+
+/** ¿Entra en un conjunto? Armas y escudos que se empuñan: no los ataques naturales ni lo que no ocupa mano. */
+const inWeaponSet = (i) => isEquipableArmament(i) && !(i.type === "weapon" && (NOT_HELD.has(i.system?.type?.value) || isHandless(i) || hasProp(i, "aaHandless")));
+const allItems = (actor) => actor?.items?.contents ?? [...(actor?.items ?? [])];
+
+/** Conjuntos del personaje: cuál está activo («a» = I, «b» = II) y los ids de cada uno (sólo los que siguen en la ficha). */
+export function weaponSetsOf(actor) {
+  const raw = actor?.getFlag?.(MODULE_ID, "weaponSets") ?? actor?.flags?.[MODULE_ID]?.weaponSets ?? {};
+  const ids = new Set(allItems(actor).filter(inWeaponSet).map(i => i.id));
+  const clean = (l) => (Array.isArray(l) ? l : []).filter(id => ids.has(id));
+  return { active: raw.active === "b" ? "b" : "a", a: clean(raw.a), b: clean(raw.b) };
+}
+
+/**
+ * Cambia al otro conjunto: guarda en el actual lo que llevas equipado y equipa lo del otro (lo demás del conjunto se
+ * guarda). Armadura, ataques naturales y lo que no ocupa mano no se tocan. Si el otro está vacío, te quedas con las
+ * manos libres y lo que equipes quedará en él.
+ */
+export async function swapWeaponSet(actor) {
+  if (!actor) return null;
+  const sets = weaponSetsOf(actor);
+  const cur = sets.active, next = cur === "a" ? "b" : "a";
+  const armament = allItems(actor).filter(inWeaponSet);
+  const nowIds = armament.filter(i => i.system?.equipped).map(i => i.id);
+  const target = new Set(sets[next]);
+  const updates = armament.filter(i => Boolean(i.system?.equipped) !== target.has(i.id)).map(i => ({ _id: i.id, "system.equipped": target.has(i.id) }));
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  await actor.setFlag(MODULE_ID, "weaponSets", { active: next, [cur]: nowIds, [next]: [...target] });
+  const label = loc(next === "a" ? "Hud.SetI" : "Hud.SetII");
+  const names = armament.filter(i => target.has(i.id)).map(i => i.name);
+  ui.notifications?.info?.(names.length ? loc("Hud.SetSwapped", { set: label, names: names.join(", ") }) : loc("Hud.SetEmpty", { set: label }));
+  renderHud();
+  return next;
+}
+
 /** ¿Puede ir «de reserva» (a la espalda, al cinto)? Las armas a distancia que no se arrojan: arcos, ballestas, pistolas… */
 const isReserveCandidate = (i) => i?.type === "weapon" && handCost(i) > 0 && !hasProp(i, "thr")
   && (CONFIG.DND5E?.weaponTypeMap?.[i.system?.type?.value] === "ranged" || String(i.system?.type?.value ?? "").endsWith("R"));
@@ -1050,6 +1086,11 @@ export function hudModel(actor) {
       return { ...h, reserve: h.reserve.map(i => ({ id: i.id, name: i.name, cost: handCost(i) })), items: heldItems(actor, h.reserve) };
     })() : null,
     handsSetup: !handsTracked(actor) && getSetting("handsRule") !== "off" && Boolean(game.user?.isGM),
+    sets: (() => {
+      const st = weaponSetsOf(actor);
+      const byId = new Map(allItems(actor).map(i => [i.id, i.name]));
+      return { active: st.active, other: st[st.active === "a" ? "b" : "a"].map(id => byId.get(id)) };
+    })(),
     handConflict: (() => { if (!handsTracked(actor)) return false; const h = handsLoad(actor); return h.used > h.total; })(),
     unequipped: unequippedArmaments(actor).map(item => ({
       id: item.id,
@@ -1396,6 +1437,20 @@ function deckArsenalHTML(m) {
 }
 
 /**
+ * Botón de conjunto de armas (I / II, como en BG3): enseña el activo y, en su ayuda, lo que equipa el otro.
+ * @param {"bg3"|"panel"} where
+ */
+function setButton(m, where) {
+  if (!m?.sets) return "";
+  const cur = m.sets.active === "b" ? "II" : "I", next = m.sets.active === "b" ? "I" : "II";
+  const tip = loc("Hud.SetSwapTip", { cur, next, names: m.sets.other?.length ? m.sets.other.join(", ") : loc("Hud.SetNone") });
+  const cls = where === "bg3" ? "aa-bg3-set" : "aa-hud-icon aa-hud-set";
+  const badge = where === "bg3" ? "aa-bg3-set-badge" : "aa-hud-icon-badge aa-hud-set-badge";
+  return `<button type="button" class="${cls}" data-aa-hud="swapSet" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}">`
+    + `<i class="fa-solid fa-arrow-right-arrow-left" inert></i><span class="${badge}">${cur}</span></button>`;
+}
+
+/**
  * Barra de armas dentro de BG3 Inspired HUD (sustituye a su barra central mientras está abierta): la misma altura,
  * casillas y colores del tema de BG3. A la izquierda, la CA, los avisos y las herramientas; luego un bloque de
  * casillas por arma, y el resto, casillas vacías. Clic derecho en una casilla: detalles del arma.
@@ -1420,7 +1475,8 @@ export function bg3BarHTML(m) {
   const nRail = (alerts + tools).split('class="aa-bg3-mini-btn').length - 1;
   const railCols = nRail <= 6 ? 2 : Math.ceil(nRail / 2);
   const rail = `<div class="aa-bg3-rail" data-size="${barSize()}">`
-    + `<span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>`
+    // Arriba, la CA y el conjunto de armas (I / II), como los dos botones de conjunto de BG3.
+    + `<div class="aa-bg3-rail-top"><span class="aa-bg3-rail-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i>${esc(String(m.ac ?? "—"))}${guard}</span>${setButton(m, "bg3")}</div>`
     + handsCounter(m.hands, "aa-bg3-rail-hands", m.handsSetup)
     // Hasta 6 botones, 2 columnas; con más (muchos avisos a la vez), dos filas parejas para no pasar de la altura de la
     // barra ni dejar un botón suelto abajo.
@@ -1460,8 +1516,9 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
   const icon = (action, ic, label, { active = false, badge = null } = {}) => `<button type="button" class="aa-hud-icon${active ? " active" : ""}" data-aa-hud="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${ic}" inert></i>${badge ? `<span class="aa-hud-icon-badge">${esc(badge)}</span>` : ""}</button>`;
   // Botones de uso frecuente; las preferencias van en la fila «⋯».
   const tools = collapsed
-    ? icon("forge", "fa-solid fa-hammer", loc("Forge.Title"))
+    ? setButton(m, "panel") + icon("forge", "fa-solid fa-hammer", loc("Forge.Title"))
     : [
+      setButton(m, "panel"),
       icon("forge", "fa-solid fa-hammer", loc("Forge.Title")),
       m.unequipped?.length ? icon("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
       getMerchants().length ? icon("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
@@ -1688,6 +1745,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "toggleLock": { hudLocked = !hudLocked; saveHudPrefs(); renderHud(); return false; }
     case "togglePrefs": { prefsOpen = !prefsOpen; renderHud(); return false; }
     case "hands": return pickHands(actor);
+    case "swapSet": return swapWeaponSet(actor);
     case "barBigger": return stepBarSize(1);
     case "barSmaller": return stepBarSize(-1);
     case "pinWeapon": {

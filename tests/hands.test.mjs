@@ -413,4 +413,59 @@ assert.equal(handsOf(marilith).manual, true);
   assert.equal(handCost(W("gs3", ["two"])), 2);
 }
 
+// 19. Conjuntos de armas, como en BG3 (1.70): dos conjuntos por personaje; cambiar guarda lo que llevas en el actual y
+// equipa lo del otro. Armadura, ataques naturales y lo que no ocupa mano no se tocan.
+{
+  const { weaponSetsOf, swapWeaponSet } = await importScript("apps/hud.mjs");
+  const R = (id, props = []) => { const it = W(id, props); it.system.type.value = "martialR"; return it; };
+  const sword = W("sword"), shield = S("shield"), bow = R("bow", ["two", "amm"]), dagger = W("dagger", ["lgt", "thr"]);
+  const bite = W("bite", [], { name: "Bite" }), tail = W("tail", ["aaHandless"]);
+  const armor = { id: "plate", name: "plate", type: "equipment", system: { equipped: true, type: { value: "heavy" }, armor: { value: 18 } }, flags: {} };
+  for (const i of [sword, shield, bite, tail]) i.system.equipped = true;
+  const a = mkActor("guerrera", [sword, shield, bow, dagger, bite, tail, armor]);
+  const infos = [];
+  globalThis.ui.notifications.info = (msg) => infos.push(msg);
+  assert.deepEqual(weaponSetsOf(a), { active: "a", a: [], b: [] }, "sin guardar: conjunto I activo, vacíos");
+  // Primer cambio: guarda espada y escudo en I y pasa a II (vacío): manos libres.
+  await swapWeaponSet(a);
+  assert.deepEqual(weaponSetsOf(a).a.sort(), ["shield", "sword"]);
+  assert.equal(weaponSetsOf(a).active, "b");
+  assert.equal(sword.system.equipped, false); assert.equal(shield.system.equipped, false);
+  assert.equal(bite.system.equipped, true, "el mordisco no se toca");
+  assert.equal(tail.system.equipped, true, "lo que no ocupa mano tampoco");
+  assert.equal(armor.system.equipped, true, "la armadura tampoco");
+  assert.ok(infos.at(-1).includes("Hud.SetEmpty"), "avisa de que el II está vacío");
+  // Equipas el arco en II; al volver a I se guarda el arco en II y vuelven espada y escudo.
+  bow.system.equipped = true;
+  await swapWeaponSet(a);
+  assert.equal(weaponSetsOf(a).active, "a");
+  assert.deepEqual([...weaponSetsOf(a).a].sort(), ["shield", "sword"]);
+  assert.deepEqual(weaponSetsOf(a).b, ["bow"]);
+  assert.equal(bow.system.equipped, false);
+  assert.equal(sword.system.equipped, true); assert.equal(shield.system.equipped, true);
+  assert.ok(infos.at(-1).includes("Hud.SetSwapped"));
+  // Y otra vez a II: el arco.
+  await swapWeaponSet(a);
+  assert.equal(bow.system.equipped, true); assert.equal(sword.system.equipped, false);
+  // Un arma que ya no existe se ignora.
+  a.items.splice(a.items.indexOf(sword), 1);
+  await swapWeaponSet(a);
+  assert.equal(shield.system.equipped, true);
+  assert.deepEqual(weaponSetsOf(a).a, ["shield"], "se olvida lo que ya no está");
+  // HUD: botón de conjunto en la barra de BG3 y en el panel, con el activo y lo que hay en el otro.
+  const m = hudModel(a);
+  assert.equal(m.sets.active, "a");
+  assert.deepEqual(m.sets.other, ["bow"]);
+  const bar = bg3BarHTML(m);
+  const btn = bar.match(/<button[^>]*data-aa-hud="swapSet"[^>]*>/)?.[0] ?? "";
+  assert.ok(btn, "botón de conjunto en la barra");
+  assert.match(btn, /Hud\.SetSwapTip/);
+  assert.match(bar, /aa-bg3-set-badge">I</, "marca el conjunto activo");
+  assert.match(hudHTML(m), /data-aa-hud="swapSet"/, "y en el panel");
+  // hudAction lo enruta.
+  await hudAction(a, "swapSet");
+  assert.equal(weaponSetsOf(a).active, "b");
+  globalThis.ui.notifications.info = () => {};
+}
+
 console.log("hands: all assertions passed");

@@ -158,7 +158,7 @@ export const PROPERTIES = Object.freeze([
   { key: "aaGoblinFit", en: "Goblin Fit", kind: "weapon", book: "goblinArsenal", how: "auto" },
   { key: "aaCloseQuarters", en: "Close Quarters", kind: "weapon", book: "arcaneArtillery", how: "auto" },
   { key: "aaPunting", en: "Punting", kind: "weapon", book: "arcaneArtillery", how: "auto" },
-  { key: "aaLongLoad", en: "Long Load", kind: "weapon", book: "arcaneArtillery", how: "note" },
+  { key: "aaLongLoad", en: "Long Load", kind: "weapon", book: "arcaneArtillery", how: "auto" },
   { key: "aaRifling", en: "Rifling", kind: "weapon", book: "arcaneArtillery", how: "note" },
   { key: "aaBurstFire", en: "Burst Fire", kind: "weapon", book: "arcaneArtillery", how: "note" },
   { key: "aaAutomatic", en: "Automatic", kind: "weapon", book: "arcaneArtillery", how: "note" },

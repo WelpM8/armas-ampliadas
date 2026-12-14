@@ -2324,6 +2324,7 @@
       "LLLoaded": "Cargador: {n}/{max} disparos restantes",
       "LLRelNote": "Fiabilidad: {n}/{max}",
       "LLRelBlocked": "{name} tiene fiabilidad 1 y no puede recargarse sin mantenimiento.",
+      "LLSlowLoad": "{name}: carga lenta, {n}/{max} balas.",
       "LLBurstShort": "{name}: la ráfaga a {n} objetivos necesita {n} balas y quedan {have}.",
       "LLOilFaded": "El aceite de {name} se ha disipado al llegar a fiabilidad 1.",
       "NoGunOil": "Necesitas Aceite de mantenimiento para mantener {name}.",

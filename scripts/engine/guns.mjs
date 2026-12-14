@@ -97,8 +97,13 @@ export async function llReloadWeapon(item) {
     ui.notifications?.warn?.(loc("Guns.LLRelBlocked", { name: item.name }));
     return 0;
   }
-  const upd = { [`flags.${MODULE_ID}.llReload`]: max };
-  if (maxRel && !hasProp(item, "aaModMasterworkBuild")) {
+  // Carga lenta: una bala por uso de «Recargar» (N acciones para llenarla); la fiabilidad se gasta al completarla.
+  const slow = hasProp(item, "aaLongLoad");
+  const cur = llReloadOf(item);
+  const next = slow ? Math.min(max, cur + 1) : max;
+  const upd = { [`flags.${MODULE_ID}.llReload`]: next };
+  if (slow) ui.notifications?.info?.(loc("Guns.LLSlowLoad", { name: item.name, n: next, max }));
+  if (maxRel && !hasProp(item, "aaModMasterworkBuild") && (!slow || (next >= max && cur < max))) {
     const nextRel = Math.max(1, curRel - 1);
     upd[`flags.${MODULE_ID}.llRel`] = nextRel;
     if (nextRel <= 1 && item.flags?.[MODULE_ID]?.llOils?.length) {
@@ -107,7 +112,7 @@ export async function llReloadWeapon(item) {
     }
   }
   await item.update(upd);
-  return max;
+  return next;
 }
 export async function llMaintainWeapon(actor, item) {
   const maxRel = llMaxRel(item);

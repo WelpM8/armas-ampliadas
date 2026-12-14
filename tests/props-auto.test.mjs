@@ -228,4 +228,30 @@ for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aa
   assert.equal(rifle.flags[MODULE_ID].llReload, 4);
 }
 
+// 10. Carga lenta (N): cada uso de «Recargar» mete una bala; el arma tarda N acciones en llenarse.
+{
+  const { llReloadWeapon, llReloadOf, llMaxReload } = await importScript("engine/guns.mjs");
+  const owner = mkActor("Tiradora");
+  const nock = mkWeapon(owner, ["aaLongLoad", "amm", "aaBlackpowder"], { values: { aaLongLoad: "4" } });
+  nock.update = async (u) => { for (const [k, v] of Object.entries(u)) if (k === `flags.${MODULE_ID}.llReload`) nock.flags[MODULE_ID].llReload = v; };
+  nock.flags[MODULE_ID].llReload = 0;
+  assert.equal(llMaxReload(nock), 4);
+  const infos = [];
+  ui.notifications.info = (m) => infos.push(m);
+  await llReloadWeapon(nock);
+  assert.equal(llReloadOf(nock), 1, "una bala por recarga");
+  assert.ok(infos.at(-1).includes("1") && infos.at(-1).includes("4"), "dice 1/4");
+  await llReloadWeapon(nock); await llReloadWeapon(nock); await llReloadWeapon(nock);
+  assert.equal(llReloadOf(nock), 4, "cuatro recargas, llena");
+  await llReloadWeapon(nock);
+  assert.equal(llReloadOf(nock), 4, "no pasa del máximo");
+  ui.notifications.info = () => {};
+  // Un arma sin carga lenta se llena de una vez, como siempre.
+  const pistol = mkWeapon(owner, ["aaLLReload"], { values: { aaLLReload: "6" } });
+  pistol.update = async (u) => { pistol.flags[MODULE_ID].llReload = u[`flags.${MODULE_ID}.llReload`]; };
+  pistol.flags[MODULE_ID].llReload = 0;
+  await llReloadWeapon(pistol);
+  assert.equal(llReloadOf(pistol), 6);
+}
+
 console.log("props-auto: ok");

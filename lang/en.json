@@ -2324,6 +2324,7 @@
       "LLLoaded": "Magazine: {n}/{max} shots remaining",
       "LLRelNote": "Reliability: {n}/{max}",
       "LLRelBlocked": "{name} has reliability 1 and cannot be reloaded without maintenance.",
+      "LLSlowLoad": "{name}: long load, {n}/{max} rounds.",
       "LLBurstShort": "{name}: bursting {n} targets needs {n} rounds and {have} are left.",
       "LLOilFaded": "The oil on {name} faded as reliability reached 1.",
       "NoGunOil": "You need Gun Oil to maintain {name}.",

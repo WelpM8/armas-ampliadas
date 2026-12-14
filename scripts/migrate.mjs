@@ -154,6 +154,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.71.1": [
+    "<strong>Apuntar, más fiable:</strong> el bonificador ya no se pierde al pulsar el ataque de la misma arma antes de tirar (pasaba con armas de fuego que no son del compendio del módulo), y sólo lo borra el cliente de quien mueve el token.",
+    "<strong>Manual y README al día:</strong> el manual del módulo explica las manos, el arma de reserva, los conjuntos I / II, la barra desplazable y las reglas de Arcane Artillery, con los accesorios descritos como en el libro."
+  ],
   "1.71.0": [
     "<strong>Reglas de Arcane Artillery (Definitive Edition), sacadas del libro:</strong> las propiedades de sus armas de fuego y accesorios ya hacen lo que dice el libro, no sólo avisan.",
     "<strong>Apuntar:</strong> las armas de fuego tienen la acción «Apuntar» (acción adicional): +1 al siguiente disparo y +2 si apuntas otra vez. Se pierde al moverte, al usar otra acción o al disparar. La culata, la empuñadura de pistola y las miras suben ese bono; el freno de boca lo baja 1; el punto luminoso da además ventaja en alcance normal; la empuñadura delantera da +1 sin apuntar y el cañón pesado, desventaja sin apuntar. Con mira telescópica o de largo alcance hay que apuntar antes de disparar.",

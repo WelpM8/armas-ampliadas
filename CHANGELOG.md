@@ -1,3 +1,9 @@
+## 1.71.1 — Pulido
+
+- **Apuntar**: `onArtilleryUsed` ya no borra el apuntado al usar una actividad de ataque de la misma arma (cualquier id; la tirada llega después en dnd5e), y sí al atacar con otra. `onArtilleryTokenMove` sólo actúa en el cliente del usuario que movió el token (antes podían escribir varios dueños a la vez).
+- **Manual**: tarjeta «Manos, reserva y conjuntos» en la página del panel; «Reglas de Arcane Artillery» y accesorios con su efecto real en la de Arsenal Goblin y Arcane Artillery.
+- **README**: suplementos incluidos, 617 armas, 339 propiedades (224 de arma automatizadas), manos y reserva, conjuntos, Locked & Loaded, Arcane Artillery, Forja en los controles de la escena y «Actualizar armas» en la ficha.
+
 ## 1.71.0 — Reglas de Arcane Artillery (Definitive Edition)
 
 Fuente: *Arcane Artillery: Grit N' Glory Edition* (Definitive Edition), la que coincide con las armas y precios del módulo. Motor nuevo en `scripts/engine/artillery.mjs`.

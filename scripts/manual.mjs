@@ -168,6 +168,12 @@ export function manualPages() {
         `${B("Arsenal filtrable y dos manos (2M/2H)")}: el cajón de ${B("Arsenal")} incluye buscador por texto y filtros (${B("Todas / C/C / Distancia / Escudo")}). Al equipar un arma a dos manos guarda automáticamente el escudo u otras armas incompatibles.`,
         `${B("Botón de Mejoras y Mantenimiento")}: despliega la ficha completa de mejoras, mods, runas, marcas (activas o latentes), cargador, fiabilidad, calidad, alcance audible y regla activa de fiabilidad.`,
         `${B("Modo BG3 HUD profesional")}: muestra el bono ${B("+X")} en cada casilla de ataque, una franja superior interactiva (recargar, mantener, desencasquillar) y una casilla de ${B("Detalles / Mejoras")} para inspeccionar, equipar o renombrar.`
+      ])),
+      CARD("fa-hands", "Manos, reserva y conjuntos", UL([
+        `${B("Manos")}: dos manos 2, una mano o escudo 1; el golpe desarmado, los ataques naturales y lo marcado ${B("No ocupa mano")} cuentan 0. El contador del HUD avisa en rojo si no cabe.`,
+        `${B("De reserva")}: un arma a distancia que no cabe (el arco largo con espada y escudo) queda a la espalda o al cinto, con nota azul; para usarla, guarda o suelta lo que llevas (interacción con objeto).`,
+        `${B("Conjuntos I / II")}: el botón ${B("⇄")} junto a la CA guarda en el conjunto activo lo que llevas en la mano y equipa el otro. La primera vez el II está vacío: equipa lo que quieras y quedará guardado.`,
+        `${B("Barra que se desplaza")}: si las armas no caben en la barra de BG3, se mueve a lo ancho con la barrita, arrastrando o con la rueda del ratón.`
       ]))
     ])
   );
@@ -613,8 +619,14 @@ export function manualPages() {
     CALLOUT("fa-gun", P(`Dos suplementos dedicados a la pólvora y al caos: ${B("20 armas goblin")} de ${B("Goblin Arsenal")} y ${B("30 armas de fuego, 6 municiones, 18 conjuros balísticos y 23 accesorios")} de ${B("Arcane Artillery: Grit N' Glory Edition")}.`))
     + GRID([
       CARD("fa-skull-crossbones", "Arsenal Goblin", P(`Armas diseñadas específicamente para manos goblin (${B("Ajuste goblin")}: cualquier criatura no goblin ataca con desventaja), incluyendo la ${B("Escopeta chatarra goblin")} ([[/damage 1d4 piercing]] + [[/damage 1d4 fire]], explota al sacar 1 natural), la ${B("Red cazarratas")} y la ${B("Bomba pegajosa")}.`)),
+      CARD("fa-bullseye", "Reglas de Arcane Artillery", UL([
+        `${B("Apuntar")} (acción adicional): +1 al siguiente disparo, +2 si apuntas otra vez; se pierde al moverte, al hacer otra acción o al disparar. No con dos armas ligeras.`,
+        `${B("Ráfaga")}: en línea, hasta 3 tiradas (las siguientes con desventaja), o a un objetivo con desventaja y ⌈1d6/2⌉ tiradas de daño; dos ataques por ronda. ${B("Automática")}: salva de hasta 6, o a un objetivo con 1d6 tiradas de daño y el modificador dos veces; un ataque por ronda.`,
+        `${B("Multidisparo")}: −1 acumulado por disparo tras el primero. ${B("Desgarradora")}: −1 CA a la armadura (se rompe a −3/−5/−8). ${B("Culatazo")}: salvación de CON o derribado.`,
+        `${B("Cerrojo, palanca y corredera")}: accionar el mecanismo tras cada disparo (cerrojo: acción; palanca, corredera o Cerrojo recto: acción adicional). ${B("Carga lenta")}: una bala por recarga.`
+      ])),
       CARD("fa-crosshairs", "Accesorios de Arcane Artillery (La Forja)", UL([
-        `${B("Miras y rieles")}: Riel de accesorios (100 po), Mira de punto luminoso (+1 ataque, 450 po), Mira telescópica (500 po), Mira de largo alcance (700 po), Culata (250 po) y Empuñadura de pistola (250 po).`,
+        `${B("Miras y rieles")}: Riel de accesorios (100 po; los accesorios lo necesitan), Mira de punto luminoso (+1 al apuntar y ventaja en alcance normal, 450 po), Mira telescópica (+1 al apuntar y hay que apuntar, 500 po), Mira de largo alcance (+2 al apuntar, Pesada, 700 po), Culata (+1 al apuntar, 250 po) y Empuñadura de pistola (+1 al apuntar, 250 po).`,
         `${B("Cañón y mecanismos")}: Bípode, Empuñaduras, Freno de boca (+2 daño), Cañón estriado (+30/+10 pies), Cañón pesado/ligero, Choke cerrado/abierto, Cargador ampliado (máx. ×3), Cerrojo recto, Compensador de retroceso, Ráfaga/Automático y Armazón ligero.`,
         `${B("Acoples bajo cañón")}: Escopeta acoplada (línea 15 pies, 1d8, 800 po) y Lanzallamas acoplado (cono 15 pies, [[/damage 6d6 fire]] 1/DL, 900 po).`
       ]))

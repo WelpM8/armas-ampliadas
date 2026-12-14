@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.74.3": [
+    "<strong>Diestra y Ejecutora con Midi-QOL, de verdad:</strong> Midi-QOL rehace la tirada de daño al abrir la ventana y se perdía lo que el módulo había añadido (la mano torpe salía «1d6 + 1» sin tu modificador). Ahora se vuelve a asegurar al final, sin duplicar: Diestra suma tu modificador con la característica explícita (por ejemplo <code>@abilities.dex.mod</code>) y Ejecutora, Montado, Rompecargas, el machete y la ballesta del asesino recuperan su dado extra."
+  ],
   "1.74.2": [
     "<strong>Lucha improvisada:</strong> con Automated Conditions 5e, la ventana del arma improvisada ya explica que «Destrozar» es una casilla en la ventana del daño (antes hablaba del modo de ataque, que con ese módulo no aparece)."
   ],

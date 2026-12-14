@@ -1,3 +1,9 @@
+## 1.74.3 — Diestra y Ejecutora sobreviven a la reconstrucción de Midi-QOL
+
+- Diagnóstico en la mesa: en `preRollDamageV2` la tirada llevaba `@mod` y la nota de Diestra, pero la ventana de daño mostraba «1d6 + 1»: Midi-QOL rehace la configuración y se pierde lo añadido.
+- `onBuildDamage` (`dnd5e.postBuildDamageRollConfig`) asegura, de forma idempotente, el modificador de Diestra (`modTerm`: `@abilities.<car>.mod`, la característica cuyo modificador coincide con el de dnd5e) y los dados extra del arma (`extraWeaponDice`: Montado, Rompecargas, Ejecutora, machete, ballesta del asesino), con sus notas.
+- Pruebas: `nimble-execute.test.mjs` (tirada rehecha, sin duplicados, sólo la tirada base).
+
 ## 1.74.2 — Aviso de Lucha improvisada según Automated Conditions 5e
 
 - La ventana de la improvisada usa `Improvised.FightingHintAC5E` con AC5E activo (casilla en la ventana del daño) y `Improvised.FightingHint` sin él (modo de ataque).

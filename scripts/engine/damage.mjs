@@ -124,6 +124,35 @@ const weaponDie = (item) => {
   const b = item?.system?.damage?.base;
   return b?.denomination ? `1d${b.denomination}` : null;
 };
+/**
+ * El modificador de característica como término explícito («@abilities.dex.mod»): Midi-QOL rehace la tirada de la mano
+ * torpe y quita «@mod»; la característica concreta se mantiene. La que da el mismo valor que dnd5e puso en `@mod`.
+ */
+function modTerm(actor, roll, subject) {
+  const abs = actor?.system?.abilities ?? {};
+  const want = Number(roll?.data?.mod);
+  const prefer = [roll?.options?.ability, subject?.ability, "dex", "str", ...Object.keys(abs)].filter(Boolean);
+  const ab = prefer.find(k => abs[k] && (!Number.isFinite(want) || Number(abs[k].mod) === want));
+  return ab ? `@abilities.${ab}.mod` : "@mod";
+}
+const hasModTerm = (parts) => (parts ?? []).some(p => p === "@mod" || /^@abilities\.[a-z]{3}\.mod$/.test(String(p)));
+/** Diestra en la mano torpe (o el ataque secundario de Desmontable con Diestra o Lucha con dos armas). */
+const addsOffhandMod = (item, mode, subject, actor) => {
+  const split = subject?.id === "aaSplitOffhand00";
+  return (hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || split)) || (split && hasTWF(actor));
+};
+/** Cuántos dados del arma de más le tocan a la tirada base (Montado, Rompecargas, Ejecutora, machete, ballesta). */
+function extraWeaponDice(item, mode, subject, tActor) {
+  let n = 0;
+  if (hasProp(item, "aaMount") && mode === "aaMounted") n++;
+  if (hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) n++;
+  if (hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) n++;
+  const id = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  if (id === "machete" && matchesCreatureType(tActor, "plant")) n++;
+  if (id === "assassins-crossbow" && statusesOf(tActor).has("surprised")) n++;
+  return n;
+}
+
 /** El flujo de Midi-QOL de esta tirada, si lo hay. */
 function midiWorkflowOf(config) {
   const W = globalThis.MidiQOL?.Workflow;
@@ -231,8 +260,8 @@ export function onPreDamage(config) {
     // Diestra o Lucha con dos armas: en mano torpe o ataque secundario de Desmontable, suma @mod.
     const offhandSplit = subject?.id === "aaSplitOffhand00";
     const nimble = hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || offhandSplit);
-    if (nimble || (offhandSplit && hasTWF(actorOf(config)))) {
-      if (!base.parts.includes("@mod")) base.parts.push("@mod");
+    if (addsOffhandMod(item, mode, subject, actorOf(config))) {
+      if (!hasModTerm(base.parts)) base.parts.push(modTerm(actorOf(config), base, subject));
       if (nimble) notes(base, loc("Engine.Nimble"));
     }
     // Montado y Ejecutora: un dado más.
@@ -285,8 +314,8 @@ export function onPreDamage(config) {
   }
 
   const splitRoll = subject?.id === "aaSplitOffhand00" ? (base ?? config.rolls[0]) : null;
-  if (splitRoll && (hasProp(item, "aaNimble") || hasTWF(actorOf(config))) && Array.isArray(splitRoll.parts) && !splitRoll.parts.includes("@mod")) {
-    splitRoll.parts.push("@mod");
+  if (splitRoll && (hasProp(item, "aaNimble") || hasTWF(actorOf(config))) && Array.isArray(splitRoll.parts) && !hasModTerm(splitRoll.parts)) {
+    splitRoll.parts.push(modTerm(actorOf(config), splitRoll, subject));
   }
   if (base && hasProp(item, "aaStrengthened")) {
     base.parts.push("1");
@@ -921,7 +950,23 @@ export function onBuildDamage(process, config, index = 0) {
   const rawMode = config.attackMode ?? config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode ?? null;
   const mode = resolveAttackMode(item, subject, rawMode);
   if (!touched(item) && mode !== "twoHanded") return;
-  if (subject?.damage?.includeBase !== false) applyModeDice(item, config, mode);
+  if (subject?.damage?.includeBase !== false) {
+    applyModeDice(item, config, mode);
+    // Midi-QOL rehace la tirada al abrir la ventana y se pierde lo que se añadió antes: se asegura aquí, sin duplicar.
+    if (Array.isArray(config.parts)) {
+      const note = (text) => { if (!config.options?.aaNotes?.includes(text)) notes(config, text); };
+      if (addsOffhandMod(item, mode, subject, actorOf(process)) && !hasModTerm(config.parts)) {
+        config.parts.push(modTerm(actorOf(process), config, subject));
+        if (hasProp(item, "aaNimble")) note(loc("Engine.Nimble"));
+      }
+      const die = weaponDie(item);
+      const tActor = damageTargets(process)[0]?.actor ?? null;
+      const want = die ? extraWeaponDice(item, mode, subject, tActor) : 0;
+      const have = config.parts.slice(1).filter(p => p === die).length;
+      for (let k = have; k < want; k++) config.parts.push(die);
+      if (have < want && hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) note(loc("Engine.Execute"));
+    }
+  }
   if (mode === "twinNock" && Array.isArray(config.parts)) {
     const idx = config.parts.findIndex(p => /\b(\d*)d(6|8|10|12)\b/i.test(String(p)));
     if (idx >= 0) {

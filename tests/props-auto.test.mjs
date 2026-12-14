@@ -55,7 +55,7 @@ const roll = (total, { nat = 10 } = {}) => ({ total, isFumble: nat === 1, isCrit
 const atk = (item, actor, target) => ({ subject: { item, actor, type: "attack", id: "aaAttack00000000", attack: { type: { value: "ranged" } } }, workflow: { targets: new Set([{ actor: target }]) } });
 
 // 0. Ya no son «sólo texto».
-for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aaVerticalGrip", "aaModSling"]) assert.notEqual(PROP[k]?.how, "note", `${k} automatizada`);
+for (const k of ["aaLLRepeating", "aaKnockback", "aaLLScatter", "aaVerticalGrip", "aaModSling"]) assert.notEqual(PROP[k]?.how, "note", `${k} automatizada`);
 
 // 1. Repetición (L&L): ataque adicional con la acción adicional, como Repetidora.
 {
@@ -66,28 +66,7 @@ for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aa
   assert.equal(act.type, "attack");
 }
 
-// 2. Culatazo: fallar por 5 o más (o Fuerza < 15) te empuja 5 pies; con un 1 en el d20, además derribado (se aplica).
-{
-  const target = mkActor("Orco");
-  const shooter = mkActor("Tiradora");
-  const gun = mkWeapon(shooter, ["aaPunting"]);
-  chat.length = 0;
-  await onAttackRolled([roll(16)], atk(gun, shooter, target));
-  assert.ok(!chat.some(c => String(c.content).includes(L("Prop.aaPunting"))), "acierta con Fuerza 16: nada");
-  await onAttackRolled([roll(9)], atk(gun, shooter, target));
-  const c1 = chat.find(c => String(c.content).includes(L("Prop.aaPunting")));
-  assert.ok(c1, "falla por 6: retrocede");
-  assert.match(String(c1.content), /5/);
-  assert.deepEqual(shooter.toggled, [], "sin el 1, no cae");
-  chat.length = 0;
-  await onAttackRolled([roll(3, { nat: 1 })], atk(gun, shooter, target));
-  assert.deepEqual(shooter.toggled, [["prone", true]], "con un 1: derribada");
-  assert.ok(chat.some(c => String(c.content).includes(L("Engine.PuntingProne").split("{")[0].trim().slice(0, 12))), "y lo dice");
-  const weak = mkActor("Flaca"); weak.system.abilities.str.value = 12;
-  chat.length = 0;
-  await onAttackRolled([roll(18)], atk(mkWeapon(weak, ["aaPunting"]), weak, target));
-  assert.ok(chat.some(c => String(c.content).includes(L("Prop.aaPunting"))), "Fuerza < 15: retrocede aunque acierte");
-}
+// 2. Culatazo: ahora sigue al libro (Arcane Artillery); lo prueba tests/artillery.test.mjs.
 
 // 3. Retroceso (N): tras atacar, retrocedes N × 5 pies, una vez por turno.
 {

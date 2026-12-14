@@ -168,6 +168,13 @@ function buildWeapon(entry) {
   const isGunEntry = !props.has("thr") && (props.has("aaLLReload") || props.has("aaLLReliability") || entry.book === "lockedLoaded" || props.has("aaBlackpowder") || (props.has("aaMisfire") && props.has("amm")) || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(ammoTypeOf(entry.id)));
   if (props.has("aaLLReload") || isGunEntry) acts.aaReload00000000 = activity("aaReload00000000", "utility", { name: loc("Build.Act.reload"), activation: "action", extra: { activation: { condition: loc("Build.Act.llReloadWhen") } } });
   if (props.has("aaLLReliability") || isGunEntry) acts.aaMaintain000000 = activity("aaMaintain000000", "utility", { name: loc("Build.Act.maintain"), activation: "special" });
+  // Arcane Artillery: Apuntar (acción adicional) en las armas de fuego; accionar cerrojo (acción) o palanca/corredera
+  // (acción adicional) tras cada disparo.
+  if (isGunEntry && !melee) acts.aaAim00000000000 = activity("aaAim00000000000", "utility", { name: loc("Build.Act.aim"), activation: "bonus" });
+  if (isGunEntry && /bolt-action|anti-material|lever-action|pump-action/.test(entry.id)) {
+    acts.aaCycleAction000 = activity("aaCycleAction000", "utility", { name: loc(/lever-action/.test(entry.id) ? "Build.Act.cycleLever" : /pump-action/.test(entry.id) ? "Build.Act.cyclePump" : "Build.Act.cycleBolt"),
+      activation: /lever-action|pump-action/.test(entry.id) ? "bonus" : "action" });
+  }
   Object.assign(acts, galoreActivities(entry, props, melee), armouryActivities(entry, props, melee), asinineActivities(entry, props));
   if (entry.id === "improvised-weapon") acts.aaImprovise00000 = activity("aaImprovise00000", "utility", { name: loc("Improvised.ChangeAct"), activation: "special" });
   if (props.has("aaFlexible")) {

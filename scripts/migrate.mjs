@@ -119,7 +119,7 @@ export async function migrateIcons() {
 }
 
 /** Acciones que se añadieron después a armas del catálogo y que las ya repartidas no tienen. */
-const LATE_ACTIVITIES = ["aaRepeater000000", "aaDoubleEnded000", "aaBayonet0000000", "aaParrying000000"];
+const LATE_ACTIVITIES = ["aaRepeater000000", "aaDoubleEnded000", "aaBayonet0000000", "aaParrying000000", "aaAim00000000000", "aaCycleAction000"];
 
 /**
  * Da a las armas del mundo y de las fichas las acciones que les faltan: Repetición (L&L) desde 1.69 (también en

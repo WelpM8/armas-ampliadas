@@ -173,6 +173,21 @@ export async function onCardAction(message, action, data = {}) {
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);
   if (action === "aa-contest") return resolveContest(message.id, data.skill);
   if (action === "aa-ll-auto") return onFireModeAction(message, action, data);
+  if (action === "aa-save-status") {
+    const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    const tgt = doc?.actor ?? doc;
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    const dc = Number(data.dc) || 10;
+    const ability = data.ability || "con";
+    const rolls = await tgt.rollSavingThrow?.({ ability, target: dc, ...(data.mode === "dis" ? { disadvantage: true } : {}) }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) && total >= dc;
+    if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
+    const text = loc(passed ? "Artillery.SavePass" : "Artillery.SaveFail", { name: tgt.name, total: Number.isFinite(total) ? total : "—", dc, status: data.status ? loc(`Artillery.Status.${data.status}`) : "" });
+    await asGM("closeNyborCard", { messageId: message.id, text }).catch(() => null);
+    return passed;
+  }
   if (action === "aa-rain-wet") return wetAll(message.id);
   if (action === "aa-repair") {
     const item = itemFromUuid(data.item);

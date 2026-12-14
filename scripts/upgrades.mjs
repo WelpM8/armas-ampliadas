@@ -34,6 +34,8 @@ const isFirearm = (i) => isRanged(i) && (hasProp(i, "aaLLReload") || hasProp(i, 
 const isBayonetHost = (i) => isCrossbow(i) || isFirearm(i);
 const isShotgun = (i) => isFirearm(i) && (/shotgun|escopeta|blunderbuss|trabuco|dragoon|dragón/i.test(`${i.name ?? ""} ${i.system?.type?.baseItem ?? ""}`) || hasProp(i, "aaScatter"));
 const isPistol = (i) => isFirearm(i) && /pistol|pistola|revolver|revólver|pepperbox|pimentero|hand cannon|cañón de mano/i.test(`${i.name ?? ""} ${i.system?.type?.baseItem ?? ""}`);
+/** Accesorios de Arcane Artillery que se montan en el riel. */
+const RAIL_ATTACHMENTS = new Set(["aaTelescopicSight", "aaLongshotSight", "aaGlowingDot", "aaForegrip", "aaVerticalGrip", "aaBipod", "aaMuzzleBrake", "aaUnderslungFlamer", "aaUnderslungShotgun"]);
 const isBoltAction = (i) => isFirearm(i) && /bolt-action|cerrojo|anti-material|antimaterial/i.test(`${i.name ?? ""} ${i.system?.type?.baseItem ?? ""}`);
 const armorCat = (i) => (i?.type === "equipment" && ARMOR_TYPES.has(i.system?.type?.value)) ? i.system.type.value : null;
 const isShield = (i) => i?.type === "equipment" && i.system?.type?.value === "shield";
@@ -192,7 +194,7 @@ export const UPGRADE_DEFS = Object.freeze([
   { key: "aaPathBrutal", craft: "weaponsmith", cost: 250, time: "1d", conflicts: ["aaPathArcane", "aaPathSwift"], test: (i) => isWeapon(i) },
   { key: "aaPathSwift", craft: "weaponsmith", cost: 250, time: "1d", conflicts: ["aaPathArcane", "aaPathBrutal"], test: (i) => isWeapon(i) },
   // --- Accesorios y piezas de armas de fuego (Arcane Artillery) ---
-  { key: "aaRail", craft: "weaponsmith", cost: 100, time: "1d", test: (i) => isFirearm(i) },
+  { key: "aaRail", craft: "weaponsmith", cost: 100, time: "1d", test: (i) => isFirearm(i) && !/shoulder-cannon|nock-gun|cañón de hombro|nock/i.test(`${i.flags?.[MODULE_ID]?.id ?? ""} ${i.name ?? ""}`) },
   { key: "aaTelescopicSight", craft: "weaponsmith", cost: 500, time: "3d", test: (i) => isFirearm(i) },
   { key: "aaLongshotSight", craft: "weaponsmith", cost: 700, time: "5d", test: (i) => isFirearm(i) },
   { key: "aaGlowingDot", craft: "arcanist", cost: 450, time: "2d", test: (i) => isFirearm(i) },
@@ -335,6 +337,10 @@ export function upgradePlan(actor, item, prop, option = null, pay = true) {
   }
   if (def.conflicts?.some(c => hasProp(item, c))) {
     return { cost: 0, name: item.name, craft: loc(`Upgrade.Craft.${def.craft}`), time: loc(`Upgrade.Time.${def.time}`), nextLevel: null, error: loc("Upgrade.Err.conflict") };
+  }
+  // Arcane Artillery: los accesorios (miras, empuñaduras, bípode, freno de boca, acoples) van montados en el riel.
+  if (RAIL_ATTACHMENTS.has(prop) && !hasProp(item, "aaRail")) {
+    return { cost: 0, name: item.name, craft: loc(`Upgrade.Craft.${def.craft}`), time: loc(`Upgrade.Time.${def.time}`), nextLevel: null, error: loc("Upgrade.Err.needsRail") };
   }
   let nextLevel = null;
   if (def.maxLevel) {
@@ -767,6 +773,10 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
       attack: { ability: "dex", bonus: "", critical: { threshold: null }, flat: false, type: { value: "melee", classification: "weapon" } },
       damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" } }] }
     });
+  }
+  // Cerrojo recto: accionar el cerrojo pasa a ser acción adicional.
+  if (prop === "aaStraightPull" && item.system?.activities?.get?.("aaCycleAction000")) {
+    update["system.activities.aaCycleAction000.activation.type"] = "bonus";
   }
   if (prop === "aaBayonetted" && !item.system?.activities?.get?.("aaBayonet0000000")) {
     update["system.activities.aaBayonet0000000"] = bayonetActivity(item);

@@ -38,7 +38,7 @@ const MODE_ICONS = {
   oneHanded: "fa-solid fa-hand", twoHanded: "fa-solid fa-hands", offhand: "fa-solid fa-hand-back-fist",
   thrown: "fa-solid fa-share", "thrown-offhand": "fa-solid fa-share-from-square", ranged: "fa-solid fa-bullseye",
   aaMomentum: PROP_ICONS.aaMomentum, aaMounted: PROP_ICONS.aaMount, aaOpportunity: PROP_ICONS.aaAdaptable, aaUnderwater: PROP_ICONS.aaLiquidate,
-  aaVolley: PROP_ICONS.aaVolley, aaSteady: PROP_ICONS.aaSteady, aaKi: PROP_ICONS.aaKi, aaSplit: PROP_ICONS.aaSplit, aaJunk: PROP_ICONS.aaJunk, aaDoubleDecked: PROP_ICONS.aaDoubleDecked, twinNock: "fa-solid fa-angles-right"
+  aaVolley: PROP_ICONS.aaVolley, aaSteady: PROP_ICONS.aaSteady, aaKi: PROP_ICONS.aaKi, aaSplit: PROP_ICONS.aaSplit, aaJunk: PROP_ICONS.aaJunk, aaDoubleDecked: PROP_ICONS.aaDoubleDecked, aaBurstSpray: "fa-solid fa-grip-lines", aaBurstFocus: "fa-solid fa-bullseye", aaAutoSpray: "fa-solid fa-bars-staggered", aaAutoFocus: "fa-solid fa-crosshairs", twinNock: "fa-solid fa-angles-right"
 };
 const ACTION_ICONS = {
   aaFlexible000000: PROP_ICONS.aaFlexible, aaRepeater000000: PROP_ICONS.aaRepeater, aaDisarm00000000: PROP_ICONS.aaDisarm,
@@ -55,7 +55,7 @@ const ACTION_ICONS = {
   aaHook0000000000: PROP_ICONS.aaHook, aaLift0000000000: PROP_ICONS.aaLift, aaReturn00000000: PROP_ICONS.aaReturn,
   aaDoubleEnded000: PROP_ICONS.aaDoubleEnded, aaBayonet0000000: PROP_ICONS.aaBayonetted, aaParrying000000: PROP_ICONS.aaParrying, aaLockable000000: PROP_ICONS.aaLockable, aaSpiked00000000: PROP_ICONS.aaSpikedArmor,
   aaPopOutKnife000: PROP_ICONS.aaPopOutKnife, aaPopOutSpear000: PROP_ICONS.aaPopOutSpear, aaUnderFlamer000: PROP_ICONS.aaUnderslungFlamer, aaUnderShotgun00: PROP_ICONS.aaUnderslungShotgun,
-  aaImprovise00000: "fa-solid fa-chair", aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
+  aaImprovise00000: "fa-solid fa-chair", aaAim00000000000: "fa-solid fa-crosshairs", aaCycleAction000: "fa-solid fa-arrows-rotate", aaBurstFire00000: PROP_ICONS.aaBurstFire, aaLucky000000000: "fa-solid fa-clover", aaBloodied000000: "fa-solid fa-droplet",
   aaQuickRel000000: PROP_ICONS.aaQuickRelease,
   // Runas y Nybor
   aaRuneAct0000000: "fa-solid fa-scroll",

@@ -34,8 +34,6 @@ export const lastAttackMode = new Map(); // uuid del arma → último attackMode
 const knockbackTurn = new Map(); // uuid del arma → turno en que ya se avisó el retroceso
 /** Impactos de armas con Dispersión (L&L) a la espera de su tirada de daño: uuid del arma → { target, ts }. */
 export const scatterHits = new Map();
-/** El d20 natural de una tirada de ataque. */
-const natD20 = (roll) => Number(roll?.d20?.total ?? roll?.dice?.[0]?.total ?? roll?.terms?.[0]?.total) || null;
 /** Una línea en el chat con su icono (avisos del motor). */
 const postLine = (icon, text, actor, item) => ChatMessage.create?.({
   speaker: { alias: actor?.name ?? item?.name ?? "" },
@@ -201,10 +199,6 @@ export function onBuildAttack(process, config) {
   if (hasProp(item, "aaCloseQuarters") && ranged && tgt && distance(tokenOf(actor), tgt) <= 5) {
     config.options.disadvantage = false;
     note(config, "aaReasons", loc("Engine.CloseQuarters"));
-  }
-  if (hasProp(item, "aaGlowingDot")) {
-    config.parts.push("1");
-    note(config, "aaReasons", loc("Engine.GlowingDot"));
   }
   const _aaAmmoId = ammo?.flags?.[MODULE_ID]?.id ?? ammo?.system?.identifier;
   if (_aaAmmoId === "armor-piercing-arrows") {
@@ -447,16 +441,8 @@ export function onBuildAttack(process, config) {
   if (ammoId === "curving-ammo") note(config, "aaNotes", loc("Engine.CurvingAmmo"));
   if (ammoId === "twinshot") note(config, "aaNotes", loc("Engine.Twinshot"));
   if (hasProp(item, "aaBlackpowder")) note(config, "aaNotes", loc("Engine.Blackpowder"));
-  if (hasProp(item, "aaTelescopicSight")) note(config, "aaNotes", loc("Engine.TelescopicSight"));
-  if (hasProp(item, "aaLongshotSight")) note(config, "aaNotes", loc("Engine.LongshotSight"));
-  if (hasProp(item, "aaForegrip")) note(config, "aaNotes", loc("Engine.Foregrip"));
-  if (hasProp(item, "aaRecoilComp")) note(config, "aaNotes", loc("Engine.RecoilComp"));
-  if (hasProp(item, "aaHeavyBarrel")) note(config, "aaNotes", loc("Engine.HeavyBarrel"));
-  if (hasProp(item, "aaLightBarrel")) note(config, "aaNotes", loc("Engine.LightBarrel"));
-  if (hasProp(item, "aaStock") || hasProp(item, "aaPistolGrip")) note(config, "aaNotes", loc("Engine.AimBonus"));
   if (hasProp(item, "aaVerticalGrip")) note(config, "aaNotes", loc("Engine.VerticalGrip"));
   if (hasProp(item, "aaBipod")) note(config, "aaNotes", loc("Engine.Bipod"));
-  if (hasProp(item, "aaStraightPull")) note(config, "aaNotes", loc("Engine.StraightPull"));
   if (hasProp(item, "aaLightFrame")) note(config, "aaNotes", loc("Engine.LightFrame"));
   const brands = activeBrands(item, actor);
   const allBrands = brandsOf(item);
@@ -612,13 +598,6 @@ export async function onAttackRolled(rolls, data = {}) {
   const ac = Number(tActor?.system?.attributes?.ac?.value);
   if (!Number.isFinite(ac)) return;
   const hit = !roll.isFumble && (roll.isCritical || roll.total >= ac);
-  // Culatazo: fallar por 5 o más, o tener Fuerza inferior a 15, te empuja 5 pies; con un 1 en el d20, además derribado.
-  if (hasProp(item, "aaPunting") && ((!hit && ac - roll.total >= 5) || (Number(actor?.system?.abilities?.str?.value) || 0) < 15)) {
-    const nat1 = roll.isFumble || natD20(roll) === 1;
-    postLine("fa-solid fa-person-falling-burst", loc("Engine.Punting", { prop: loc("Prop.aaPunting"), weapon: item.name, name: actor?.name ?? "—" })
-      + (nat1 ? ` ${loc("Engine.PuntingProne", { name: actor?.name ?? "—" })}` : ""), actor, item);
-    if (nat1 && actor?.isOwner) await actor.toggleStatusEffect?.("prone", { active: true });
-  }
   // Dispersión (L&L): al impactar dentro del alcance normal, el daño que se tire salpica (ver onDamageRolled).
   if (hasProp(item, "aaLLScatter")) {
     const d = distance(tokenOf(actor), tgtRef?.object ?? tgtRef);

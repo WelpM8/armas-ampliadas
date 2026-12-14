@@ -23,7 +23,8 @@ const SUITES = [
   "update-notes.test.mjs",
   "improvised.test.mjs",
   "hud-polish.test.mjs",
-  "props-auto.test.mjs"
+  "props-auto.test.mjs",
+  "artillery.test.mjs"
 ];
 
 for (const file of SUITES) {

@@ -386,6 +386,12 @@ export function onBuildAttack(process, config) {
   }
   if (hasProp(item, "aaHeated")) note(config, "aaNotes", loc("Engine.Heated"));
   if (hasProp(item, "aaFrozen")) note(config, "aaNotes", loc("Engine.Frozen"));
+  // Palas curvas: la cobertura media (+2) y la de tres cuartos (+5) cuentan la mitad, redondeando arriba (+1, +3).
+  if (hasProp(item, "aaCurvedLimbs") && tActor) {
+    const st = tActor.statuses ?? new Set();
+    const back = st.has("coverThreeQuarters") ? 2 : st.has("coverHalf") ? 1 : 0;
+    if (back) { config.parts.push(String(back)); note(config, "aaReasons", loc("Engine.CurvedLimbs", { n: back })); }
+  }
   // Avisos
   if (hasProp(item, "aaBrawler")) note(config, "aaNotes", loc("Engine.Brawler"));
   if (hasProp(item, "aaCovert")) note(config, "aaNotes", loc("Engine.Covert"));
@@ -656,7 +662,10 @@ export async function onAttackRolled(rolls, data = {}) {
       await actor.setFlag(MODULE_ID, "consistentBrand", null);
     }
   }
-  if (!hit && actor?.isOwner && hasProp(item, "aaCovert") && (actor?.statuses?.has?.("hidden") || actor?.statuses?.has?.("invisible") || actor?.statuses?.has?.("stealth"))) {
+  // Fallar estando oculto no te delata: Sigilosa, Cuerda silenciosa y, más allá de 30 pies, el Supresor.
+  const quietMiss = hasProp(item, "aaCovert") || hasProp(item, "aaWhisperString")
+    || (hasProp(item, "aaModSuppressor") && (() => { const d = distance(tokenOf(actor), tgtRef?.object ?? tgtRef); return Number.isFinite(d) && d > 30; })());
+  if (!hit && actor?.isOwner && quietMiss && (actor?.statuses?.has?.("hidden") || actor?.statuses?.has?.("invisible") || actor?.statuses?.has?.("stealth"))) {
     ChatMessage.create?.({
       speaker: { alias: actor?.name ?? item.name },
       content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-eye-slash"></i> ${loc("Engine.CovertMiss", { name: actor?.name ?? item.name })}</div>`

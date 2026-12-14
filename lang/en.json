@@ -1459,6 +1459,8 @@
       "Punting": "{prop} ({weapon}): the recoil pushes {name} 5 ft back.",
       "PuntingProne": "Knocked down by the recoil: {name} falls prone (rolled a 1).",
       "Scatter": "{dmg} damage (half of {total}) to another visible creature within 5 ft of {target} without cover. If {target} is two or more sizes larger than you, to {target} again.",
+      "CurvedLimbs": "Curved limbs: cover counts half (+{n})",
+      "KnockOutBarrel": "{prop}: {name} falls unconscious and stable.",
       "LLAutoBtn": "Reroll {k}",
       "LLAutoCard": "You can reroll up to {n} damage dice spending 1 round per die ({mag} left). The lowest dice are rerolled and the new roll stands. Damage now: {total}.",
       "LLAutoDone": "Rerolled {k} dice ({changes}): apply {next} damage instead of {total}.",

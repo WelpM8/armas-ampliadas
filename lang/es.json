@@ -1459,6 +1459,8 @@
       "Punting": "{prop} ({weapon}): el retroceso empuja a {name} 5 pies hacia atrás.",
       "PuntingProne": "Derribado por el culatazo: {name} cae (1 en el d20).",
       "Scatter": "{dmg} de daño (la mitad de {total}) a otra criatura visible a 5 pies de {target} y sin cobertura. Si {target} es dos tamaños o más mayor que tú, a {target} otra vez.",
+      "CurvedLimbs": "Palas curvas: la cobertura cuenta la mitad (+{n})",
+      "KnockOutBarrel": "{prop}: {name} cae inconsciente y estable.",
       "LLAutoBtn": "Repetir {k}",
       "LLAutoCard": "Puedes repetir hasta {n} dados de daño gastando 1 bala por dado (quedan {mag}). Se repiten los más bajos y la nueva tirada manda. Daño ahora: {total}.",
       "LLAutoDone": "Repetidos {k} dados ({changes}): aplica {next} de daño en vez de {total}.",

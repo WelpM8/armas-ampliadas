@@ -254,4 +254,51 @@ for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aa
   assert.equal(llReloadOf(pistol), 6);
 }
 
+// 11. Propiedades de arco y de mods con regla clara (1.70).
+{
+  const { onBuildAttack } = await importScript("engine/attack.mjs");
+  const archer = mkActor("Arquera");
+  const bow = mkWeapon(archer, ["aaCurvedLimbs", "amm"]);
+  const behind = mkActor("Tras el muro");
+  const build = (tgt) => { const config = { parts: [], options: {} }; onBuildAttack({ subject: { item: bow, actor: archer }, workflow: { targets: new Set([{ actor: tgt }]) } }, config); return config; };
+  // Palas curvas: cobertura media (+2) a la mitad → +1 al ataque; tres cuartos (+5) a la mitad redondeando arriba (+3) → +2.
+  behind.statuses = new Set(["coverHalf"]);
+  assert.deepEqual(build(behind).parts, ["1"], "media cobertura: +1");
+  behind.statuses = new Set(["coverThreeQuarters"]);
+  assert.deepEqual(build(behind).parts, ["2"], "tres cuartos: +2");
+  behind.statuses = new Set();
+  assert.deepEqual(build(behind).parts, [], "sin cobertura, nada");
+
+  // Cuerda silenciosa y Supresor (más allá de 30 pies): fallar estando oculto no te delata, como Sigilosa.
+  const { onAttackRolled } = await importScript("engine/attack.mjs");
+  const sniper = mkActor("Francotiradora"); sniper.statuses = new Set(["hidden"]);
+  const quiet = mkWeapon(sniper, ["aaWhisperString", "amm"]);
+  chat.length = 0;
+  await onAttackRolled([roll(5)], atk(quiet, sniper, mkActor("Guardia")));
+  assert.ok(chat.some(c => String(c.content).includes("fa-eye-slash")), "cuerda silenciosa: no se delata");
+
+  // Cañón aturdidor: si el disparo deja a 0 PG a un objetivo, cae inconsciente y estable (lo aplica el DJ).
+  const { onFireModeDamage, onKnockOutUpdate, registerFireModes } = await importScript("engine/firemodes.mjs");
+  registerFireModes();
+  game.users = { activeGM: null };
+  const ko = mkWeapon(sniper, ["aaModKnockOutBarrel", "amm"]);
+  const victim = mkActor("Bandido"); victim.uuid = "Actor.bandido";
+  victim.system.attributes.hp = { value: 0 };
+  const upd = [];
+  victim.update = async (u) => { upd.push(u); };
+  onFireModeDamage([{ total: 9, dice: [] }], atk(ko, sniper, victim));
+  chat.length = 0;
+  await onKnockOutUpdate(victim, { system: { attributes: { hp: { value: 0 } } } });
+  assert.deepEqual(victim.toggled.at(-1), ["unconscious", true], "inconsciente");
+  assert.equal(upd.at(-1)?.["system.attributes.death.success"], 3, "y estable");
+  assert.ok(chat.some(c => String(c.content).includes(L("Prop.aaModKnockOutBarrel"))));
+  // Una vez: otro golpe a 0 no lo repite; y sin disparo previo, nada.
+  const before = upd.length;
+  await onKnockOutUpdate(victim, { system: { attributes: { hp: { value: 0 } } } });
+  assert.equal(upd.length, before, "sólo una vez");
+  const other = mkActor("Otro"); other.uuid = "Actor.otro"; other.update = async (u) => upd.push(u);
+  await onKnockOutUpdate(other, { system: { attributes: { hp: { value: 0 } } } });
+  assert.equal(upd.length, before, "sin disparo previo, nada");
+}
+
 console.log("props-auto: ok");

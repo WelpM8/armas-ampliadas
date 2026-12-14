@@ -1,3 +1,21 @@
+## 1.72.0 — Objetos mágicos aparte
+
+- **`scripts/magic-items.mjs`** (nuevo): `isMagicItem` (propiedad Mágica o rareza de poco común en adelante; la munición alquímica común no cuenta), `magicRarity` y `magicItemText` (texto de efecto `Special`/`ItemDesc`). 469 objetos del catálogo: 129 armas, 61 armaduras y escudos, 279 municiones.
+- **Compendios**: `folderKeyOf` los manda a `magic-<rareza>`; carpeta «Objetos mágicos» con subcarpetas por rareza en armas, armaduras y munición. La sincronización del juego los mueve (cambia el hash de los documentos y las carpetas).
+- **Manual**: `weaponTable`, `armorTable`, la tabla de munición y los recuentos excluyen los mágicos, con un aviso que enlaza la página nueva `magic` («Objetos mágicos (recompensas)»), por tipo y rareza con valor y efecto. Enlace en el índice del manual.
+- **Arma improvisada**: `RESEMBLE_OK` excluye las armas mágicas (eran 95 de 406).
+- **Libro de referencia (PDF)**: parte nueva «Objetos mágicos»; las tablas de armas y munición sólo muestran equipo; el índice alfabético marca las mágicas con su rareza y lleva a su fila.
+- **Locked & Loaded, contra el libro** (PDF de Drev, v1.0): `llMaintainWeapon` exige un kit de armero (`hasGunsmithKit`: el del módulo o una herramienta «gunsmith»/«kit de armero») además del aceite; aviso `Guns.NoGunsmithKit`. Textos del kit (mantenimiento por modificador de DES, CD 10/15/20 para reparar roto o saboteado, sabotaje en 1 minuto, calidad rota, competencias), del aceite de arma, de los 21 aceites (durante el mantenimiento o 10 minutos con el kit; uno a la vez; hasta que el dado de fiabilidad llegue a 1) y de los 26 mods (1 minuto por modificador de DES o durante el mantenimiento; uno por tipo; fabricarlos pide herramientas de herrero). Equipo de pistolero: contenido del libro y 39 lb (antes 46, con mochila y cuerda que no lleva). Manual: mantenimiento, kit, sintonía de mods, servicios del armero (10 po y 10 minutos) y plazos. Comprobado sin cambios: las 24 armas de fuego, los 26 mods y 21 aceites (precio, rareza, ranura), las 11 marcas y el equipo.
+- Pruebas: `tests/magic-items.test.mjs` (28 suites); `locked-loaded` y `descriptions` con los casos del libro.
+
+## 1.71.4 — Descripciones de Locked & Loaded y libro de origen
+
+- **Libro de origen**: `buildGear` (loot) elegía el texto de origen con una cadena de condiciones que no incluía Locked & Loaded ni Oriental, así que 26 mods y 3 kits orientales decían «De Expanded Armoury». Ahora armas y loot comparten `SOURCE_KEYS` (`LOOT_SOURCE_KEYS` añade Martial Upgrades, Ghesh, Materials of the Realms y Alcohol & Drugs).
+- **Kit de armero de fuego y aceite de arma**: descripciones completas (es/en) con lo que hace el módulo: mantenimiento con 1 aceite (fiabilidad al máximo y fin del encasquillado, actividad «Mantenimiento»), mods desde La Forja uno por ranura y las CD del kit.
+- **Mods**: «con herramientas de manitas o herrero» → «un mod por ranura (trabajo de armero con kit de armero de fuego)».
+- `tools/build-packs.mjs`: nombre en castellano de Mágica, Canalizador y Desventaja en Sigilo en los compendios que vienen ya generados (antes salía «mgc» hasta la primera sincronización en el juego).
+- Auditoría de las 2364 descripciones de los compendios en español e inglés: ninguna vacía, sin traducir o en el idioma equivocado. Pruebas: `tests/descriptions.test.mjs` (27 suites).
+
 ## 1.71.3 — Propiedades de la ficha por origen
 
 - **Ficha del objeto** (`groupSheetProperties` en `badges.mjs`, sustituye a `collapseModuleProperties`): las casillas del módulo van en `<details>` por origen (`propGroup`): propiedades del arma/armadura/munición, encantamientos (E), materiales (incluye Plateada y Adamantina), mejoras de la Forja, mods y «Otras». Contador «n de N activas», abiertos si tienen alguna marcada y recordados por objeto. Sólo se mueven las etiquetas: nombre y valor de cada casilla no cambian. En Tidy 5e usa los mismos selectores que el desplegable anterior (no probado en Tidy).

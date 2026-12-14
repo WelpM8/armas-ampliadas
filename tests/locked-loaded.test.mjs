@@ -110,6 +110,12 @@ assert.equal(llRelOf(gun), 1, "Reloading drops reliability to 1");
 const blocked = await llReloadWeapon(gun);
 assert.equal(blocked, 0, "Cannot reload at reliability 1");
 
+// 1.72.0: el mantenimiento pide kit de armero y aceite de arma (L&L: «requires the use of a gunsmith's kit and gun oil»).
+assert.equal(await llMaintainWeapon(actor, gun), false, "Sin kit de armero no se puede mantener");
+assert.equal(llRelOf(gun), 1);
+assert.equal(oilInv.system.quantity, 2, "Sin kit no se gasta aceite");
+actor.items.push(makeItem(buildGear(GEAR.find(g => g.id === "ll-gunsmiths-kit")), actor));
+
 // Maintain restores reliability and consumes 1 gun oil
 const maintained = await llMaintainWeapon(actor, gun);
 assert.equal(maintained, true);

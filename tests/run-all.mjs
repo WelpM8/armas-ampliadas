@@ -26,7 +26,9 @@ const SUITES = [
   "props-auto.test.mjs",
   "artillery.test.mjs",
   "upgrade-provenance.test.mjs",
-  "sheet-props.test.mjs"
+  "sheet-props.test.mjs",
+  "descriptions.test.mjs",
+  "magic-items.test.mjs"
 ];
 
 for (const file of SUITES) {

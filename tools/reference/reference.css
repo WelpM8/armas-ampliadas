@@ -144,3 +144,4 @@ table.forge-up td:nth-child(2) { width: 17%; }
 table.forge-up td:nth-child(3) { width: 12%; white-space: nowrap; }
 table.armor td:not(:first-child) { white-space: nowrap; }
 table.books td.num { text-align: center; width: 13%; } table.books th:not(:first-child) { text-align: center; }
+table.magic td.desc { font-size: 7.8pt; } table.magic td.dmg { width: 11%; } table.magic td.num { width: 9%; }

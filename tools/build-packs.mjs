@@ -34,7 +34,8 @@ globalThis.game ??= {
   i18n: { lang: "es", has: (k) => k in ES, localize: (k) => ES[k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), ES[k] ?? k) },
   settings: { get: () => undefined }, release: { generation: 14 }, user: { isGM: true }, modules: { get: () => null }
 };
-globalThis.CONFIG ??= { DND5E: { itemProperties: {}, weaponIds: {}, weaponTypeMap: { simpleM: "melee", martialM: "melee", simpleR: "ranged", martialR: "ranged" } } };
+// Las propiedades de dnd5e que no traduce el módulo, con su nombre en castellano (en el juego las pone dnd5e).
+globalThis.CONFIG ??= { DND5E: { itemProperties: { mgc: { label: "Mágica" }, foc: { label: "Canalizador" }, stealthDisadvantage: { label: "Desventaja en Sigilo" } }, weaponIds: {}, weaponTypeMap: { simpleM: "melee", martialM: "melee", simpleR: "ranged", martialR: "ranged" } } };
 globalThis.Hooks ??= { on() {}, once() {}, callAll() {} };
 globalThis.ui ??= { notifications: { info() {}, warn() {}, error() {} } };
 

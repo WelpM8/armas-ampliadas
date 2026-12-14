@@ -154,6 +154,16 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.72.0": [
+    "<strong>Objetos mágicos, aparte:</strong> las 469 armas, armaduras, escudos y municiones mágicas con nombre propio (Forged in Magic, Nybor, The Archer's Armory, munición encantada, Legendary Locker) son tesoro para dar como recompensa, no equipo de tienda. En los compendios pasan a una carpeta «Objetos mágicos» por rareza, dentro de armas, armaduras y munición.",
+    "<strong>Manual:</strong> las páginas de armas, armaduras y munición sólo muestran equipo, con un aviso que lleva a la página nueva «Objetos mágicos (recompensas)», que los reúne por tipo y rareza con su valor y su efecto.",
+    "<strong>Arma improvisada:</strong> «Se parece a…» ya no ofrece armas mágicas.",
+    "<strong>Locked & Loaded, revisado con el libro:</strong> el mantenimiento pide el kit de armero además del aceite (1 hora; tantas armas como tu modificador de Destreza, 1 aceite por arma). Las CD del kit (10/15/20) son para reparar un arma rota o saboteada. Los aceites se aplican durante el mantenimiento o en 10 minutos con el kit, y los mods se acoplan en 1 minuto o durante el mantenimiento. El equipo de pistolero tiene su contenido real (farol, espejo, 40 disparos, 5 aceites…) y pesa 39 lb. Armas, mods, aceites, marcas y precios ya coincidían con el libro."
+  ],
+  "1.71.4": [
+    "<strong>Kit de armero y aceite de arma (Locked & Loaded):</strong> sus descripciones explican ahora para qué sirven. El mantenimiento lleva 1 hora y 1 aceite de arma, devuelve la fiabilidad al máximo y despeja un encasquillado. Los mods se instalan desde La Forja, uno por ranura, y el kit da las CD para mantener, modificar o sabotear.",
+    "<strong>Libro de origen corregido:</strong> los 26 mods de armas de fuego decían venir de Expanded Armoury en vez de Locked & Loaded, y 3 kits de armas orientales también. Ahora cada objeto cita su libro, y los mods ya no piden «herramientas de manitas o herrero»."
+  ],
   "1.71.3": [
     "<strong>Propiedades de la ficha, ordenadas:</strong> en la ficha de un objeto, debajo de las propiedades de dnd5e, las del módulo van en grupos plegables según de dónde salen: propiedades del arma (o de la armadura o la munición), encantamientos (E), materiales, mejoras de la Forja y mods de armas de fuego. Cada grupo dice cuántas tiene activas y se abre solo si tiene alguna marcada.",
     "<strong>Cada propiedad donde corresponde:</strong> la ficha de un arma ya no ofrece las 81 propiedades que sólo valen para armaduras. Y al revés, armaduras, escudos y munición aceptan ahora todo lo que el catálogo y la Forja les ponen.",

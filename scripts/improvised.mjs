@@ -6,6 +6,7 @@
  * mismo constructor que todas las armas del compendio (buildItem), así que funcionan todas las propiedades: también las
  * que crean su actividad (Desarmar, Gancho…), las que añaden un modo de ataque (Momentum…) y las que llevan valor.
  */
+import { isMagicItem } from "./magic-items.mjs";
 import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { damageTypeLabel, propName } from "./badges.mjs";
 import { CATALOG } from "./data/catalog.mjs";
@@ -96,7 +97,7 @@ export function presetConfig(key) {
   return { label: loc(`Improvised.Preset.${p.key}`), die: p.die, type: p.type, thrown: Boolean(p.thrown), props: [...p.props], values: {} };
 }
 
-const RESEMBLE_OK = (e) => e?.kind === "weapon" && e.id !== IMPROVISED_ID && /M$/.test(e.category ?? "")
+const RESEMBLE_OK = (e) => e?.kind === "weapon" && e.id !== IMPROVISED_ID && /M$/.test(e.category ?? "") && !isMagicItem(e)
   && Number(e.damage?.number) > 0 && Number(e.damage?.die) > 1 && (e.damage?.types?.length ?? 0) > 0;
 /** Dado de la improvisada más parecido al del arma: 1d8 igual; 2d4 → 1d8, 2d6 → 1d12 (hasta 1d12). */
 const closestDie = (n, d) => { const max = Math.min(12, n * d); return [...IMPROVISED_DICE].reverse().find(x => x <= max) ?? 4; };

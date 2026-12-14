@@ -13,6 +13,7 @@ import { ROUND_AMMO } from "./rounds.mjs";
 import { propText } from "./build.mjs";
 import { ENCHANT_COST } from "./enchant.mjs";
 import { UPGRADE_DEFS } from "./upgrades.mjs";
+import { MAGIC_RARITIES, isMagicItem, magicItemText, magicRarity } from "./magic-items.mjs";
 import { propOrigin } from "./prop-origin.mjs";
 import { ARCANE_ENCHANTS, DISENCHANT_COST } from "./data/arcane.mjs";
 import { RUNESTONES } from "./data/runestones.mjs";
@@ -71,13 +72,13 @@ const dmgEnrich = (d) => !d ? "—" : (d.number == null && d.bonus != null)
     : `${d.number}d${d.die} ${d.types.map(t => `&Reference[${t}]`).join("/")}`;
 
 function weaponTable(category) {
-  return T(["Arma", "Coste", "Daño", "Peso", "Propiedades"], CATALOG.filter(e => e.category === category).map(e => [
+  return T(["Arma", "Coste", "Daño", "Peso", "Propiedades"], CATALOG.filter(e => e.category === category && !isMagicItem(e)).map(e => [
     `${B(e.es)}${e.proposed ? " *" : ""}<br><small>${esc(e.en)}${tag(e)}</small>`, cost(e.cost),
     dmgEnrich(e.damage), lb(e.weight), esc(propText(e)) || "—"]));
 }
 
 function armorTable(category) {
-  return T(["Armadura", "Coste", "CA", "Fuerza", "Sigilo", "Daño", "Peso"], CATALOG.filter(e => e.category === category).map(e => [
+  return T(["Armadura", "Coste", "CA", "Fuerza", "Sigilo", "Daño", "Peso"], CATALOG.filter(e => e.category === category && !isMagicItem(e)).map(e => [
     `${B(e.es)}<br><small>${esc(e.en)}${tag(e)}</small>`, cost(e.cost),
     e.kind === "shield" ? `+${e.ac}` : e.ac === null ? "—" : `${e.ac}${e.dexMax === null ? " + Des" : e.dexMax ? ` + Des (máx. ${e.dexMax})` : ""}`,
     e.str ? `Fue ${e.str}` : "—", e.stealth ? "Desventaja" : "—",
@@ -134,7 +135,7 @@ export function manualPages() {
     + `<div class="aa-manual-toc">
         <div class="aa-manual-toc-item"><strong>Combate e Interfaz</strong>${UL([tocLink("hud", "Panel de armas (HUD)"), tocLink("props", "Propiedades"), tocLink("modes", "Modos de ataque"), tocLink("spells", "Conjuros revisados")])}</div>
         <div class="aa-manual-toc-item"><strong>Forja y Sistemas</strong>${UL([tocLink("forja", "La Forja y Precios"), tocLink("armorer", "Piedras rúnicas"), tocLink("brands", "Marcas de Arma"), tocLink("nybor", "Nybor"), tocLink("oils", "Aceites de arma")])}</div>
-        <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora")])}</div>
+        <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora"), tocLink("magic", "Objetos mágicos (recompensas)")])}</div>
         <div class="aa-manual-toc-item"><strong>Suplementos y DJ</strong>${UL([tocLink("lockedLoaded", "Locked & Loaded"), tocLink("fimr", "Forged in Magic (Arcanis)"), tocLink("ghesh", "Ghesh y Azurita"), tocLink("materialsRealms", "Materials of the Realms"), tocLink("alcoholDrugs", "Alcohol & Drugs"), tocLink("goblinArtillery", "Goblin y Arcane Artillery"), tocLink("packsTables", "Paquetes y Tablas"), tocLink("combatGuide", "Combate, Economía e Integraciones"), tocLink("tools", "Herramientas y API")])}</div>
       </div>`
     + H2("fa-book", "Compendios incluidos")
@@ -344,10 +345,14 @@ export function manualPages() {
       "Los motivos (ventaja por Perforadora, desventaja por Voluminosa, +2 por Sortea escudos…) y los avisos (Pendenciera, Sigilosa, el estampido de la pólvora) salen al pie de la tarjeta de la tirada."
     ]));
 
-  const countCat = (c) => CATALOG.filter(e => e.category === c).length;
+  const countCat = (c) => CATALOG.filter(e => e.category === c && !isMagicItem(e)).length;
+  const MAGIC = CATALOG.filter(isMagicItem);
+  const magicOf = (kinds) => MAGIC.filter(e => kinds.includes(e.kind));
+  const magicNote = (what, n) => CALLOUT("fa-wand-magic-sparkles", P(`${B(`${n} ${what}`)} con nombre propio (Forged in Magic, Nybor, The Archer's Armory, munición encantada…) no salen en esta lista: son ${B("objetos mágicos")}, tesoro para dar como recompensa, no equipo de tienda. Están en ${tocLink("magic", "Objetos mágicos")}.`), "is-brand");
   page("weaponsSimp", "Armas: Simples",
     CALLOUT("fa-khanda", P(`Armas de uso general para cualquier aventurero, divididas en cuerpo a cuerpo y a distancia.`)
       + `<div class="aa-manual-stats">${STAT("fa-hand-fist", `Cuerpo a cuerpo: ${countCat("simpleM")}`)}${STAT("fa-bullseye", `A distancia: ${countCat("simpleR")}`)}</div>`)
+    + magicNote("armas mágicas", magicOf(["weapon"]).length)
     + H2("fa-hand-fist", CAT.simpleM) + weaponTable("simpleM")
     + H2("fa-bullseye", CAT.simpleR) + weaponTable("simpleR")
   );
@@ -355,6 +360,7 @@ export function manualPages() {
   page("weaponsMart", "Armas: Marciales",
     CALLOUT("fa-khanda", P(`Armamento estándar de combatientes entrenados, con mayor variedad de alcances, dados de daño y propiedades tácticas.`)
       + `<div class="aa-manual-stats">${STAT("fa-khanda", `Cuerpo a cuerpo: ${countCat("martialM")}`)}${STAT("fa-bullseye", `A distancia: ${countCat("martialR")}`)}</div>`)
+    + magicNote("armas mágicas", magicOf(["weapon"]).length)
     + H2("fa-khanda", CAT.martialM) + weaponTable("martialM")
     + H2("fa-bullseye", CAT.martialR) + weaponTable("martialR")
   );
@@ -362,6 +368,7 @@ export function manualPages() {
   page("weaponsAdv", "Armas: Avanzadas",
     CALLOUT("fa-gun", P(`Armamento complejo y armas de fuego. ${B("Regla de competencia")}: si eres competente con todas las armas marciales, lo eres también con las avanzadas (y la dote ${B("Artillero")} / Gunner otorga competencia con armas avanzadas a distancia).`)
       + `<div class="aa-manual-stats">${STAT("fa-khanda", `Cuerpo a cuerpo: ${countCat("advancedM")}`)}${STAT("fa-gun", `A distancia (de fuego): ${countCat("advancedR")}`)}</div>`, "is-tip")
+    + magicNote("armas mágicas", magicOf(["weapon"]).length)
     + H2("fa-khanda", CAT.advancedM) + weaponTable("advancedM")
     + H2("fa-gun", CAT.advancedR) + weaponTable("advancedR")
   );
@@ -369,6 +376,7 @@ export function manualPages() {
   page("weaponsExot", "Armas: Exóticas y Especiales",
     CALLOUT("fa-dragon", P(`Variantes únicas con nombre propio de ${B("Galore")} y ${B("Asinine")}, además de reglas para armas especiales e improvisadas. Piden la competencia ${B("Armas exóticas")} (o marciales si activas el ajuste del mundo).`)
       + `<div class="aa-manual-stats">${STAT("fa-dragon", `Exóticas c/c: ${countCat("exoticM")}`)}${STAT("fa-crosshairs", `Exóticas a distancia: ${countCat("exoticR")}`)}</div>`, "is-brand")
+    + magicNote("armas mágicas", magicOf(["weapon"]).length)
     + H2("fa-dragon", CAT.exoticM) + weaponTable("exoticM")
     + H2("fa-crosshairs", CAT.exoticR) + weaponTable("exoticR")
     + CALLOUT("fa-star", P("* Zweihänder: el PDF lo nombra en sus novedades pero no da sus datos; las estadísticas son una propuesta para que las ajustes."))
@@ -379,7 +387,8 @@ export function manualPages() {
   );
 
   page("armor", "Armaduras y escudos",
-    CALLOUT("fa-shield-halved", P(`Listado completo de las ${B(`${armorCount} armaduras, ropas y escudos`)} disponibles, con sus bonificadores de CA, límites de Destreza, requisitos de Fuerza, penalizadores de Sigilo y daño de pinchos.`))
+    CALLOUT("fa-shield-halved", P(`Las ${B(`${armorCount - magicOf(["armor", "shield"]).length} armaduras, ropas y escudos`)} de equipo, con sus bonificadores de CA, límites de Destreza, requisitos de Fuerza, penalizadores de Sigilo y daño de pinchos.`))
+    + magicNote("armaduras y escudos mágicos", magicOf(["armor", "shield"]).length)
     + H2("fa-shirt", "Ropa") + armorTable("clothing")
     + H2("fa-shield", "Armaduras ligeras") + armorTable("light")
     + H2("fa-shield-halved", "Armaduras medias") + armorTable("medium")
@@ -402,8 +411,9 @@ export function manualPages() {
   );
 
   page("ammo", "Munición y armas de fuego",
-    CALLOUT("fa-bullseye", P(`Resumen de las ${B(`${ammoCount} municiones`)} del módulo, sus reglas de recuperación, pólvora mojada, capacidad de cargador, encasquillado y armas de fuego.`))
-    + T(["Munición", "Coste", "Peso"], CATALOG.filter(e => e.kind === "ammo").map(e => [`${B(e.es)}<br><small>${esc(e.en)}</small>`, cost(e.cost), lb(e.weight)]))
+    CALLOUT("fa-bullseye", P(`Resumen de las ${B(`${ammoCount - magicOf(["ammo"]).length} municiones`)} de equipo del módulo, sus reglas de recuperación, pólvora mojada, capacidad de cargador, encasquillado y armas de fuego.`))
+    + magicNote("municiones mágicas", magicOf(["ammo"]).length)
+    + T(["Munición", "Coste", "Peso"], CATALOG.filter(e => e.kind === "ammo" && !isMagicItem(e)).map(e => [`${B(e.es)}<br><small>${esc(e.en)}</small>`, cost(e.cost), lb(e.weight)]))
     + CARD("fa-gun", "Reglas de munición y pólvora", UL([
       "Al final del combate puedes recuperar la mitad de la munición gastada buscando un minuto. Las balas y granadas de pólvora se destruyen al usarse.",
       `${B("Pólvora")}: el estampido se oye a 300 pies (aviso en la tirada). Mojada (lluvia fuerte, sumergida o empapada) no dispara hasta un descanso corto en seco: el módulo la bloquea y la seca sola al descansar. Con ${B("Expedición por Chult")}, cuando llueve fuerte o hay tormenta el DJ recibe la lista de armas de pólvora del grupo con un botón para mojarlas (si iban a cubierto, no lo pulses).`,
@@ -414,6 +424,25 @@ export function manualPages() {
       `${B("Regla opcional: armas de fuego comunes")} (ajuste): cuestan 1/100 de su precio (al crearlas desde el compendio) y hacen un dado de daño más en vez de sumar el modificador. Con la dote ${B("Artillero")} (Gunner) eres competente con las armas avanzadas a distancia y, al atacar con un arma a una mano, puedes usar una acción adicional para disparar una pistola de pólvora.`
     ]))
   );
+
+  {
+    const RARITY_ICON = { common: "fa-circle", uncommon: "fa-circle-half-stroke", rare: "fa-gem", veryRare: "fa-star", legendary: "fa-crown", artifact: "fa-sun" };
+    const base = (e) => e.kind === "weapon" ? (CAT[e.category] ?? "") : e.kind === "shield" ? "Escudo" : e.kind === "armor" ? ({ clothing: "Ropa", light: "Armadura ligera", medium: "Armadura media", heavy: "Armadura pesada" }[e.category] ?? "Armadura") : "Munición";
+    const section = (title, icon, list) => list.length ? H2(icon, `${title} (${list.length})`) + MAGIC_RARITIES.map(r => {
+      const rows = list.filter(e => magicRarity(e) === r).sort((a, b) => a.es.localeCompare(b.es, "es"));
+      return rows.length ? H3(RARITY_ICON[r], `${loc(`Rarity.${r}`)} (${rows.length})`) + T(["Objeto", "Tipo", "Valor", "Efecto"], rows.map(e => [
+        `${B(e.es)}<br><small>${esc(e.en)}${tag(e)}${e.attunement ? " · requiere sintonía" : ""}</small>`,
+        esc(base(e)), cost(e.cost), esc(magicItemText(e)) || "—"])) : "";
+    }).join("") : "";
+    page("magic", "Objetos mágicos (recompensas)",
+      CALLOUT("fa-wand-magic-sparkles", P(`Estas ${B(`${MAGIC.length} armas, armaduras, escudos y municiones`)} son ${B("objetos mágicos")} con nombre propio, como los de la Guía del Dungeon Master: se encuentran en tesoros o se dan como ${B("recompensa")}, no se compran en cualquier tienda. Por eso no salen en las listas de armas, armaduras y munición.`)
+        + `<div class="aa-manual-stats">${[STAT("fa-khanda", `Armas: ${magicOf(["weapon"]).length}`), STAT("fa-shield-halved", `Armaduras y escudos: ${magicOf(["armor", "shield"]).length}`), STAT("fa-bullseye", `Munición: ${magicOf(["ammo"]).length}`)].join("")}</div>`, "is-brand")
+      + CALLOUT("fa-coins", P(`El ${B("valor")} es el de su libro (o el de su rareza): sirve al DJ para repartir tesoro o fijar una recompensa. Un mercader de nivel alto o un arcanista puede tener alguno a la venta si el DJ quiere (según el nivel de la tienda, que limita la rareza). En los compendios están en la carpeta ${B("Objetos mágicos")} de armas, armaduras y munición, por rareza.`), "is-tip")
+      + section("Armas mágicas", "fa-khanda", magicOf(["weapon"]))
+      + section("Armaduras y escudos mágicos", "fa-shield-halved", magicOf(["armor", "shield"]))
+      + section("Munición mágica", "fa-bullseye", magicOf(["ammo"]))
+    );
+  }
 
   page("galore", "Galore: exóticas, monje, asta y equipo",
     CALLOUT("fa-dragon", P(`De ${B("Armour, Items, and Weapons Galore")} vienen 60 armas, 4 armaduras, 3 escudos, 2 municiones y el equipo de aventura, pasados sobre la base de Expanded: sus propiedades son de Expanded y las 16 nuevas de Galore (página «Propiedades»). Cada objeto dice en la descripción su nombre original y el libro.`))
@@ -813,13 +842,14 @@ export function manualPages() {
       CARD("fa-rotate", "Recarga, Fiabilidad y Mantenimiento", UL([
         `${B("Recarga (N)")}: cada arma lleva su contador de munición cargada (${B("Reload")}); al llegar a 0 requiere usar la actividad ${B("Recargar")}.`,
         `${B("Fiabilidad (d4/d6/d8/d10)")}: comienza al máximo y baja 1 punto con cada recarga. Con ${B("2 o menos")}, falla automáticamente más allá del alcance normal y sufre desventaja; con ${B("1")} no se puede recargar (salvo ${B("The Young Junker")}).`,
-        `${B("Mantenimiento")}: usa ${B("Aceite de mantenimiento")} (1 po) con un ${B("Kit de armero de fuego")} para restaurar la fiabilidad al máximo.`,
+        `${B("Mantenimiento")}: actividad ligera de ${B("1 hora")} con un ${B("Kit de armero de fuego")} y ${B("aceite de arma")} (1 po). Mantienes tantas armas de fuego como tu modificador de Destreza (mínimo 1), gastas 1 aceite por arma y recuperan la fiabilidad al máximo. En esa hora también puedes acoplar o quitar mods y aplicar aceites. El módulo pide el kit y el aceite en el inventario.`,
         `${B("Ajuste del mundo")}: en Ajustes del módulo puedes elegir si estas reglas se aplican a ${B("todas las armas de fuego")} (por defecto, asignando recarga y fiabilidad d4/d6/d8 automáticas a las clásicas), ${B("solo a las de Locked & Loaded")} o en ${B("modo clásico")}.`
       ])),
       CARD("fa-wrench", "5 Ranuras de Mods y Aceites", UL([
         `${B("Ranuras exclusivas")}: ${B("Cañón (Barrel)")}, ${B("Armazón (Frame)")}, ${B("Equipo (Gear)")}, ${B("Receptor (Receiver)")} y ${B("Mira (Sight)")} (máximo 1 por ranura en La Forja; ${B("Armazón ligero")} bloquea miras).`,
-        `${B("Depósito de aceite (Oil Tank)")}: permite aplicar ${B("2 aceites distintos")} a la vez.`,
-        `${B("Aceites de arma de fuego")}: duran ${B("24 horas")} o hasta que la fiabilidad baje a ${B("1")}.`
+        `${B("Acoplar y quitar")}: en ${B("1 minuto")} (tantos mods como tu modificador de Destreza) o cualquier número durante el mantenimiento. Un mod suelto pesa 1 lb. ${B("Fabricar")} un mod requiere herramientas de herrero (cuenta como consumible).`,
+        `${B("Sintonía")}: un arma con al menos un mod mágico raro o mejor requiere sintonía (una sola, tenga los mods que tenga).`,
+        `${B("Aceites de arma de fuego")}: se aplican durante el mantenimiento o en ${B("10 minutos")} con el kit; el arma sólo lleva ${B("un aceite")} a la vez (el ${B("Depósito de aceite")}, Oil Tank, permite 2). Duran ${B("24 horas")} o hasta que el dado de fiabilidad llegue a ${B("1")}. Prepararlos requiere suministros de alquimista.`
       ]))
     ])
     + GRID([
@@ -827,10 +857,17 @@ export function manualPages() {
         `${B("Calidad")}: ${B("Rota")} (¼ valor, inutilizable), ${B("Pobre")} (½ valor, se encasquilla con 1 natural), ${B("Estándar")} (×1) y ${B("Superior")} (×2, el 1 natural no falla automáticamente).`,
         `${B("Ruido (Loud)")}: se oye a ${B("daño máximo × 100 pies")} (p. ej. 2d6 → 1.200 pies). El ${B("Supresor")} lo reduce a ${B("30 pies")} y el ${B("Aceite de silencio")} a ${B("0 pies")}.`
       ])),
+      CARD("fa-toolbox", "Kit de armero de fuego (25 po, 6 lb)", UL([
+        `${B("Reparar")} un arma rota o saboteada: CD ${B("10")} arma simple, ${B("15")} marcial, ${B("20")} pieza de artillería. Un arma de calidad ${B("Rota")} se repara en 1 hora con una prueba de Destreza (kit de armero): con éxito queda de calidad Pobre; si fallas, se rompe para siempre.`,
+        `${B("Sabotear")}: con 1 minuto y el kit, un arma de fuego o similar (un cañón) queda saboteada: no se nota sin examinarla y no puede hacer ataques a distancia hasta que se mantenga o se arregle.`,
+        `${B("Competencia")}: ayuda en Arcanos e Historia (identificar armas de fuego y mods mágicos), Investigación (la escena de un tiroteo) y Medicina (heridas de bala).`,
+        `${B("Equipo de pistolero")} (45 po): bandolera, kit de armero, farol con capucha, espejo de acero, 40 disparos, 4 saquitos, 2 frascos de aceite, 5 aceites de arma, 5 días de raciones, yesquero y odre.`
+      ])),
       CARD("fa-hammer", "Servicios de Armería y Ballestas", UL([
-        `${B("Armadura antibalas (100 po)")}: mejora de La Forja para armadura ligera; inmunidad a daño perforante/cortante de proyectiles inferior a 5.`,
+        `${B("Mantenimiento por un armero")}: ${B("10 po")} y 10 minutos con su kit; la fiabilidad vuelve al máximo y puede acoplar o quitar mods en ese rato.`,
+        `${B("Armadura antibalas (100 po, 1 jornada)")}: mejora de La Forja para armadura ligera; inmunidad al daño perforante y cortante de proyectiles, salvo que un proyectil haga 5 o más.`,
         `${B("Ballestas de repetición (+50% coste)")}: mejora de La Forja que elimina Carga lenta y añade Recarga (8/6/4) y Repetición.`,
-        `${B("Grabado de marca (25% coste)")}: aplica o cambia la marca de fabricante desde La Forja.`
+        `${B("Grabado de marca (25% del coste, 1 jornada)")}: aplica o cambia la marca de fabricante desde La Forja.`
       ]))
     ])
     + H2("fa-industry", "Marcas de Fabricante (Firearm Brands)")

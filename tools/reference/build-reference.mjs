@@ -43,6 +43,7 @@ const { PROPERTIES } = await imp("data/properties.mjs");
 const { propText } = await imp("build.mjs");
 const { GEAR } = await imp("data/gear.mjs");
 const { propOrigin } = await imp("prop-origin.mjs");
+const { MAGIC_RARITIES, isMagicItem, magicItemText, magicRarity } = await imp("magic-items.mjs");
 
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const loc = (k) => ES[`AA.${k}`] ?? k;
@@ -149,7 +150,7 @@ function dmgText(body) {
 
 export function enrich(html) {
   return String(html)
-    .replace(/@UUID\[\.(aaMan[A-Za-z0-9]+)\]\{([^}]*)\}/g, (_, id, label) => `<a class="xref" href="#${id}">${label}</a>`)
+    .replace(/@UUID\[\.(aaMan[A-Za-z0-9]+)\]\{([^}]*)\}/g, (_, id, label) => `<a class="xref" href="#${id === "aaManmagic000000" ? "cap-magicos" : id}">${label}</a>`)
     .replace(/@UUID\[[^\]]*\]\{([^}]*)\}/g, "$1")
     .replace(/\[\[\/damage\]\]/g, "la tirada de daño")
     .replace(/\[\[\/damage\s+([^\]]*)\]\]/g, (_, b) => dmgText(b))
@@ -213,14 +214,18 @@ const rangeOf = (e) => e.range?.value ? `${e.range.value}/${e.range.long ?? e.ra
 
 /** Tabla de armas con una fila por arma y su ancla (para el índice alfabético). */
 function weaponTable(category) {
-  const rows = CATALOG.filter(e => e.kind === "weapon" && e.category === category).sort((a, b) => a.es.localeCompare(b.es, "es"));
+  const rows = CATALOG.filter(e => e.kind === "weapon" && e.category === category && !isMagicItem(e)).sort((a, b) => a.es.localeCompare(b.es, "es"));
   return `<table class="data weapons"><thead><tr><th>Arma</th><th>Coste</th><th>Daño</th><th>Peso</th><th>Propiedades</th></tr></thead><tbody>`
     + rows.map(e => `<tr id="w-${e.id}"><td class="name"><strong>${esc(e.es)}</strong><small>${esc(e.en)} · ${esc(bookOf(e))}</small></td>`
       + `<td class="num">${money(e.cost)}</td><td class="dmg">${esc(dmgOf(e.damage))}</td><td class="num">${lb(e.weight)}</td>`
       + `<td class="props">${esc(propTextEn(e)) || "—"}${rangeOf(e) && !/range \d/i.test(propTextEn(e)) ? ` <span class="rng">(${rangeOf(e)})</span>` : ""}</td></tr>`).join("")
     + `</tbody></table>`;
 }
-const count = (c) => CATALOG.filter(e => e.kind === "weapon" && e.category === c).length;
+const count = (c) => CATALOG.filter(e => e.kind === "weapon" && e.category === c && !isMagicItem(e)).length;
+const MAGIC = CATALOG.filter(isMagicItem);
+const magicOf = (kinds) => MAGIC.filter(e => kinds.includes(e.kind));
+/** Aviso de las listas de equipo: los objetos mágicos con nombre propio van aparte. */
+const magicNoteBook = (what, n) => NOTE("Objetos mágicos aparte", P(`${B(`${n} ${what}`)} con nombre propio (Forged in Magic, Nybor, The Archer's Armory, munición encantada…) no salen aquí: son tesoro para dar como recompensa, no equipo de tienda. Están en <a class="xref" href="#cap-magicos">Objetos mágicos</a>.`));
 
 /* ---------------- contenido ---------------- */
 
@@ -355,7 +360,8 @@ const byOrigin = (origin, kind) => PROPERTIES.filter(p => propOrigin(p.key).orig
 
 // Parte II · Arsenal
 part("El arsenal", "Todas las armas del módulo, separadas por categoría y alcance, con las armaduras, escudos y munición.");
-const wIntro = (text, cats) => P(text) + `<div class="stats">${cats.map(([c, l]) => `<span><strong>${count(c)}</strong> ${l}</span>`).join("")}</div>`;
+const wIntro = (text, cats) => P(text) + `<div class="stats">${cats.map(([c, l]) => `<span><strong>${count(c)}</strong> ${l}</span>`).join("")}</div>`
+  + magicNoteBook("armas mágicas", magicOf(["weapon"]).length);
 chapter(pg("Armas: Simples").id, "Armas simples",
   wIntro("Armas de uso general que cualquier aventurero sabe manejar.", [["simpleM", "cuerpo a cuerpo"], ["simpleR", "a distancia"]])
   + H2("Armas simples cuerpo a cuerpo", "simpleM") + weaponTable("simpleM")
@@ -377,7 +383,7 @@ chapter(pg("Armaduras y escudos").id, "Armaduras y escudos", pg("Armaduras y esc
 {
   const src = pg("Munición y armas de fuego").html;
   const rules = src.slice(src.indexOf('<div class="aa-manual-card">'));
-  const AMMO = CATALOG.filter(e => e.kind === "ammo");
+  const AMMO = CATALOG.filter(e => e.kind === "ammo" && !isMagicItem(e));
   const byId = new Map(AMMO.map(e => [e.id, e]));
   const descA = (e) => { for (const ns of ["Special", "ItemDesc", "Desc"]) { const v = ES[`AA.${ns}.${e.id}`]; if (v) return v; } return ""; };
   const GROUPS = [
@@ -393,7 +399,8 @@ chapter(pg("Armaduras y escudos").id, "Armaduras y escudos", pg("Armaduras y esc
     return `<tr id="m-${e.id}"><td class="name"><strong>${esc(e.es)}</strong><small>${meta}</small></td><td class="num">${money(e.cost)}</td><td class="num">${lb(e.weight)}</td><td class="desc">${d}</td></tr>`;
   };
   chapter(pg("Munición y armas de fuego").id, "Munición y pólvora",
-    P(`Las ${AMMO.length} municiones del módulo, por tipo y en orden alfabético. Las de virote que funcionan igual que una flecha remiten a ella.`)
+    P(`Las ${AMMO.length} municiones de equipo del módulo, por tipo y en orden alfabético. Las de virote que funcionan igual que una flecha remiten a ella.`)
+    + magicNoteBook("municiones mágicas", magicOf(["ammo"]).length)
     + `<div class="stats">${GROUPS.map(([t, types, id]) => `<a href="#${id}"><span><strong>${AMMO.filter(e => types.includes(e.ammoType)).length}</strong> ${t.toLowerCase()}</span></a>`).join("")}</div>`
     + rules
     + GROUPS.map(([t, types, id]) => H2(t, id) + `<table class="data gear"><thead><tr><th>Munición</th><th>Coste</th><th>Peso</th><th>Qué hace</th></tr></thead><tbody>`
@@ -472,14 +479,43 @@ chapter(pg("Alcohol & Drugs").id, "Alcohol y drogas", pg("Alcohol & Drugs").html
 chapter(pg("Paquetes de equipo y Tablas aleatorias").id, "Paquetes de equipo y tablas", pg("Paquetes de equipo y Tablas aleatorias").html);
 chapter(pg("Conjuros revisados").id, "Conjuros revisados", pg("Conjuros revisados").html);
 
+// Parte · Objetos mágicos (tesoro y recompensas, no equipo de tienda).
+part("Objetos mágicos", "Armas, armaduras, escudos y municiones mágicas con nombre propio: tesoro para dar como recompensa, ordenado por rareza.");
+{
+  const RAR = { common: "Comunes", uncommon: "Poco comunes", rare: "Raros", veryRare: "Muy raros", legendary: "Legendarios", artifact: "Artefactos" };
+  const base = (e) => e.kind === "weapon" ? ({ simpleM: "Simple c/c", simpleR: "Simple a dist.", martialM: "Marcial c/c", martialR: "Marcial a dist.", advancedM: "Avanzada c/c", advancedR: "Avanzada a dist.", exoticM: "Exótica c/c", exoticR: "Exótica a dist." }[e.category] ?? "Arma")
+    : e.kind === "shield" ? "Escudo" : e.kind === "armor" ? ({ clothing: "Ropa", light: "Ligera", medium: "Media", heavy: "Pesada" }[e.category] ?? "Armadura") : "Munición";
+  const stat = (e) => e.kind === "weapon" ? dmgOf(e.damage) : e.kind === "shield" ? `CA +${e.ac}` : e.kind === "armor" ? (e.ac != null ? `CA ${e.ac}` : "—") : "—";
+  const rowId = (e) => e.kind === "weapon" ? `w-${e.id}` : `x-${e.id}`;
+  const table = (list) => `<table class="data gear magic"><thead><tr><th>Objeto</th><th>Tipo</th><th>Daño / CA</th><th>Valor</th><th>Efecto</th></tr></thead><tbody>`
+    + [...list].sort((a, b) => a.es.localeCompare(b.es, "es")).map(e => {
+      const meta = [e.en, BOOK[e.book] ?? e.book, e.attunement ? "requiere sintonía" : ""].filter(Boolean).map(esc).join(" · ");
+      const txt = magicItemText(e);
+      return `<tr id="${rowId(e)}"><td class="name"><strong>${esc(e.es)}</strong><small>${meta}</small></td><td class="num">${base(e)}</td><td class="dmg">${esc(stat(e))}</td><td class="num">${money(e.cost)}</td><td class="desc">${txt ? enrich(esc(txt)) : "—"}</td></tr>`;
+    }).join("") + `</tbody></table>`;
+  const section = (title, id, list) => H2(`${title} (${list.length})`, id) + MAGIC_RARITIES.map(r => {
+    const rows = list.filter(e => magicRarity(e) === r);
+    return rows.length ? `<h3>${RAR[r]} (${rows.length})</h3>` + table(rows) : "";
+  }).join("");
+  chapter("cap-magicos", "Objetos mágicos con nombre propio",
+    P(`Estas ${B(`${MAGIC.length} armas, armaduras, escudos y municiones`)} son ${B("objetos mágicos")}, como los de la Guía del Dungeon Master: se encuentran en tesoros o se dan como ${B("recompensa")}, no se compran en cualquier tienda. Por eso no salen en las listas de armas, armaduras y munición del arsenal.`)
+    + NOTE("El valor", P(`Es el de su libro (o el de su rareza): sirve al DJ para repartir tesoro o fijar una recompensa. Un mercader de nivel alto o un arcanista puede tener alguno a la venta si el DJ quiere. En Foundry están en la carpeta ${B("Objetos mágicos")} de los compendios de armas, armaduras y munición, por rareza.`))
+    + `<div class="stats"><a href="#mg-armas"><span><strong>${magicOf(["weapon"]).length}</strong> armas</span></a><a href="#mg-armaduras"><span><strong>${magicOf(["armor", "shield"]).length}</strong> armaduras y escudos</span></a><a href="#mg-municion"><span><strong>${magicOf(["ammo"]).length}</strong> municiones</span></a></div>`
+    + section("Armas mágicas", "mg-armas", magicOf(["weapon"]))
+    + section("Armaduras y escudos mágicos", "mg-armaduras", magicOf(["armor", "shield"]))
+    + section("Munición mágica", "mg-municion", magicOf(["ammo"])));
+}
+
 // Apéndice: índice alfabético de armas.
 const CATNAME = { simpleM: "Simple c/c", simpleR: "Simple a dist.", martialM: "Marcial c/c", martialR: "Marcial a dist.", advancedM: "Avanzada c/c", advancedR: "Avanzada a dist.", exoticM: "Exótica c/c", exoticR: "Exótica a dist." };
 const allW = CATALOG.filter(e => e.kind === "weapon" && CATNAME[e.category]).sort((a, b) => a.es.localeCompare(b.es, "es"));
+const RAR1 = { common: "común", uncommon: "poco común", rare: "rara", veryRare: "muy rara", legendary: "legendaria", artifact: "artefacto" };
+const catLabel = (e) => isMagicItem(e) ? `Mágica, ${RAR1[magicRarity(e)]}` : CATNAME[e.category];
 const letters = new Map();
 for (const e of allW) { const L = e.es[0].toLocaleUpperCase("es").normalize("NFD").replace(/[̀-ͯ]/g, ""); (letters.get(L) ?? letters.set(L, []).get(L)).push(e); }
 chapter("cap-indice-armas", "Índice alfabético de armas",
-  P(`Las ${allW.length} armas del módulo por su nombre en español, con su categoría y la página de su tabla. El nombre lleva a la fila.`)
-  + `<div class="aindex">${[...letters].map(([L, list]) => `<section><h3>${L}</h3>${list.map(e => `<a class="arow" href="#w-${e.id}"><span class="an">${esc(e.es)}</span><span class="ac">${CATNAME[e.category]}</span><span class="ap">${pageOf(`w-${e.id}`)}</span></a>`).join("")}</section>`).join("")}</div>`,
+  P(`Las ${allW.length} armas del módulo por su nombre en español, con su categoría y la página de su tabla (las mágicas, en Objetos mágicos). El nombre lleva a la fila.`)
+  + `<div class="aindex">${[...letters].map(([L, list]) => `<section><h3>${L}</h3>${list.map(e => `<a class="arow" href="#w-${e.id}"><span class="an">${esc(e.es)}</span><span class="ac">${catLabel(e)}</span><span class="ap">${pageOf(`w-${e.id}`)}</span></a>`).join("")}</section>`).join("")}</div>`,
   { kicker: "Apéndice" });
 
 /* ---------------- libro ---------------- */

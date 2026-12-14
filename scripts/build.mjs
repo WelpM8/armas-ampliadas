@@ -2,6 +2,7 @@
  * Del catálogo a objetos de dnd5e 6.1 (la forma de los datos sigue a `packs/_source/items` del sistema): armas,
  * armaduras, escudos, munición y conjuros, con sus actividades y una descripción con las propiedades explicadas.
  */
+import { MAGIC_RARITIES, isMagicItem, magicRarity } from "./magic-items.mjs";
 import { propIcon } from "./badges.mjs";
 import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { CATALOG, SPECIAL } from "./data/catalog.mjs";
@@ -100,7 +101,7 @@ function describe(entry) {
   if (entry.category?.startsWith("advanced")) parts.push(`<p>${esc(loc("Build.Advanced"))}</p>`);
   if (entry.category?.startsWith("exotic")) parts.push(`<p>${esc(loc("Build.Exotic"))}</p>`);
   if (entry.adjust) parts.push(`<p><em>${esc(loc(`Adjust.${refId}`))}</em></p>`);
-  const source = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinine", armoury: "Build.SourceArmoury", armoryGear: "Build.SourceArmoryGear", clockwork: "Build.SourceClockwork", exotic: "Build.SourceExotic", fightersManual: "Build.SourceFightersManual", tounzen: "Build.SourceTounzen", merchant: "Build.SourceMerchant", monsterHunter: "Build.SourceMonsterHunter", wristsFists: "Build.SourceWristsFists", armorer: "Build.SourceArmorer", oriental: "Build.SourceOriental", archersArmory: "Build.SourceArchersArmory", enchantedAmmo: "Build.SourceEnchantedAmmo", legendaryLocker: "Build.SourceLegendaryLocker", goblinArsenal: "Build.SourceGoblin", arcaneArtillery: "Build.SourceArtillery", nybor: "Build.SourceNybor", fimr: "Build.SourceFimr", lockedLoaded: "Build.SourceLockedLoaded" }[entry.book] ?? "Build.Source";
+  const source = SOURCE_KEYS[entry.book] ?? "Build.Source";
   parts.push(`<p class="aa-source">${esc(loc(source, { name: entry.original ?? englishName(entry.en) }))}</p>`);
   return parts.join("");
 }
@@ -791,10 +792,16 @@ const gearActivity = (entry, id, spec, primary) => {
   return act;
 };
 
+/** Texto de «De <libro> (<nombre>)» de cada libro de origen. */
+const SOURCE_KEYS = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinine", armoury: "Build.SourceArmoury", armoryGear: "Build.SourceArmoryGear", clockwork: "Build.SourceClockwork", exotic: "Build.SourceExotic", fightersManual: "Build.SourceFightersManual", tounzen: "Build.SourceTounzen", merchant: "Build.SourceMerchant", monsterHunter: "Build.SourceMonsterHunter", wristsFists: "Build.SourceWristsFists", armorer: "Build.SourceArmorer", oriental: "Build.SourceOriental", archersArmory: "Build.SourceArchersArmory", enchantedAmmo: "Build.SourceEnchantedAmmo", legendaryLocker: "Build.SourceLegendaryLocker", goblinArsenal: "Build.SourceGoblin", arcaneArtillery: "Build.SourceArtillery", nybor: "Build.SourceNybor", fimr: "Build.SourceFimr", lockedLoaded: "Build.SourceLockedLoaded" };
+/** Igual para materiales, piezas y kits (loot): algunos libros sólo aportan de estos. */
+const LOOT_SOURCE_KEYS = { ...SOURCE_KEYS, martialUpgrades: "Build.SourceMartialUpgrades", ghesh: "Build.SourceGhesh",
+  materialsRealms: "Build.SourceMaterialsRealms", alcoholDrugs: "Build.SourceAlcoholDrugs" };
+
 /** Un objeto de aventura de Galore como datos de dnd5e. */
 export function buildGear(entry) {
   if (entry.kind === "loot") {
-    const srcKey = entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury";
+    const srcKey = LOOT_SOURCE_KEYS[entry.book] ?? (entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury");
     const lootDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
     const description = `<p>${esc(lootDesc)}</p><p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p>`;
     const system = {
@@ -942,11 +949,12 @@ export function buildGear(entry) {
  * Carpetas de cada compendio, en el orden de las reglas (orden manual); dentro de cada una, los objetos por orden
  * alfabético. Las armas van por clase y, dentro, por alcance; las armaduras por tipo; la munición por clase.
  */
+const MAGIC_FOLDER = { key: "magic", children: MAGIC_RARITIES.map(r => ({ key: `magic-${r}`, label: `magic-${r}` })) };
 const FOLDER_TREE = {
-  armas: ["simple", "martial", "advanced", "exotic"].map(key => ({ key, children: [{ key: `${key}M`, label: "melee" }, { key: `${key}R`, label: "ranged" }] })),
-  armaduras: ["clothing", "light", "medium", "heavy", "shield"].map(key => ({ key })),
-  municion: ["arrow", "crossbowBolt", "slingBullet", "blowgunNeedle", "firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound",
-    "cannonball", "ballistaBolt", "harpoonRound", "bellowsCanister"].map(key => ({ key })),
+  armas: [...["simple", "martial", "advanced", "exotic"].map(key => ({ key, children: [{ key: `${key}M`, label: "melee" }, { key: `${key}R`, label: "ranged" }] })), MAGIC_FOLDER],
+  armaduras: [...["clothing", "light", "medium", "heavy", "shield"].map(key => ({ key })), MAGIC_FOLDER],
+  municion: [...["arrow", "crossbowBolt", "slingBullet", "blowgunNeedle", "firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound",
+    "cannonball", "ballistaBolt", "harpoonRound", "bellowsCanister"].map(key => ({ key })), MAGIC_FOLDER],
   equipo: ["bombs", "traps", "potions", "weaponOils", "poisons", "gear"].map(key => ({ key })),
   materiales: ["ingots", "gems", "upgrades", "enchants", "runestones"].map(key => ({ key })),
   paquetes: ["starter", "class", "bundles", "racial", "contents"].map(key => ({ key }))
@@ -966,6 +974,8 @@ export function folderKeyOf(entry) {
     return "gems";
   }
   if (entry.folder) return entry.folder;
+  // Los objetos mágicos con nombre propio (tesoro, no equipo de tienda) van en «Objetos mágicos», por rareza.
+  if (["weapon", "armor", "shield", "ammo"].includes(entry.kind) && isMagicItem(entry)) return `magic-${magicRarity(entry)}`;
   if (entry.kind === "weapon") return entry.category;
   if (entry.kind === "shield") return "shield";
   if (entry.kind === "armor") return entry.category;

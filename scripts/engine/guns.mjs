@@ -114,8 +114,19 @@ export async function llReloadWeapon(item) {
   await item.update(upd);
   return next;
 }
+/** ¿Lleva el actor un kit de armero de fuego? (el del módulo, o una herramienta llamada así en inglés o castellano). */
+export function hasGunsmithKit(actor) {
+  return Boolean(actor?.items?.find?.(i => i.type === "tool" && (i.flags?.[MODULE_ID]?.id === "ll-gunsmiths-kit"
+    || /gunsmith|kit de armero/i.test(`${i.system?.identifier ?? ""} ${i.name ?? ""}`))));
+}
+
+/** Mantenimiento (Locked & Loaded): 1 hora con kit de armero y 1 aceite de arma; la fiabilidad vuelve al máximo. */
 export async function llMaintainWeapon(actor, item) {
   const maxRel = llMaxRel(item);
+  if (!hasGunsmithKit(actor)) {
+    ui.notifications?.warn?.(loc("Guns.NoGunsmithKit", { name: item.name }));
+    return false;
+  }
   const oil = actor?.items?.find?.(i => i.flags?.[MODULE_ID]?.id === "ll-gun-oil" && Number(i.system?.quantity) > 0);
   if (!oil) {
     ui.notifications?.warn?.(loc("Guns.NoGunOil", { name: item.name }));

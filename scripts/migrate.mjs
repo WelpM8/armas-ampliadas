@@ -155,7 +155,8 @@ export async function migrateMissingActivities() {
 
 export const UPDATE_NOTES = {
   "1.71.1": [
-    "<strong>Apuntar, más fiable:</strong> el bonificador ya no se pierde al pulsar el ataque de la misma arma antes de tirar (pasaba con armas de fuego que no son del compendio del módulo), y sólo lo borra el cliente de quien mueve el token.",
+    "<strong>Apuntar, más fiable:</strong> el bonificador ya no se pierde al pulsar el ataque de la misma arma antes de tirar (pasaba con armas de fuego que no son del compendio del módulo), y sólo lo borra el cliente de quien mueve el token. Además ya funciona en todas las armas de fuego que tienen el botón, también la pistola de palma, el bastón-pistola, el rifle de ráfagas de Expanded, la recortada y las de Forged in Magic (antes el botón salía pero no sumaba).",
+    "<strong>Cerrojo sin bloqueos:</strong> un rifle «de cerrojo» que no trae la acción de accionarlo (de otro compendio o hecho a mano) ya no se queda sin poder disparar.",
     "<strong>Manual y README al día:</strong> el manual del módulo explica las manos, el arma de reserva, los conjuntos I / II, la barra desplazable y las reglas de Arcane Artillery, con los accesorios descritos como en el libro."
   ],
   "1.71.0": [

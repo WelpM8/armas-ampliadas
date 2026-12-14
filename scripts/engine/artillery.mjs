@@ -20,6 +20,7 @@ import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { distance, note, targetsOf, tokenOf, turnKey } from "./util.mjs";
 import { asGM, isAuthority, register } from "../socket.mjs";
+import { isFirearmWeapon } from "./guns.mjs";
 
 export const AIM = "aaAim00000000000";
 export const CYCLE = "aaCycleAction000";
@@ -34,8 +35,8 @@ const nowKey = () => turnKey() ?? `t${Math.floor(Date.now() / 60000)}`;
 const roundKey = () => game.combat ? `${game.combat.id}.${game.combat.round}` : `t${Math.floor(Date.now() / 60000)}`;
 const isRanged = (i) => CONFIG.DND5E?.weaponTypeMap?.[i?.system?.type?.value] === "ranged" || String(i?.system?.type?.value ?? "").endsWith("R");
 /** ¿Arma de fuego para estas reglas? (o un arma a distancia con accesorios de Arcane Artillery). */
-export const isArtilleryGun = (i) => i?.type === "weapon" && isRanged(i) && !hasProp(i, "thr")
-  && (hasProp(i, "aaBlackpowder") || hasProp(i, "aaMisfire") || hasProp(i, "aaLLReload") || i.flags?.[MODULE_ID]?.book === "arcaneArtillery"
+export const isArtilleryGun = (i) => i?.type === "weapon" && !hasProp(i, "thr")
+  && (isFirearmWeapon(i) || (isRanged(i) && (hasProp(i, "aaMisfire") || i.flags?.[MODULE_ID]?.book === "arcaneArtillery"))
     || ["aaStock", "aaPistolGrip", "aaTelescopicSight", "aaLongshotSight", "aaGlowingDot", "aaForegrip", "aaHeavyBarrel", "aaMuzzleBrake"].some(k => hasProp(i, k)));
 
 /* ---------------- estado (banderas del actor) ---------------- */
@@ -198,7 +199,9 @@ export async function onArtilleryAttackRolled(rolls, data = {}) {
     await setFlag(actor, "shots", s);
   }
   // Cerrojo, palanca, corredera: hay que accionarlo otra vez.
-  if (cycleKind(item)) await item.setFlag?.(MODULE_ID, "unchambered", true);
+  // (sólo si el arma trae la acción de accionarlo; si no, no habría forma de volver a disparar).
+  const hasCycle = item.system?.activities?.has?.(CYCLE) ?? Boolean(item.system?.activities?.[CYCLE]);
+  if (cycleKind(item) && hasCycle) await item.setFlag?.(MODULE_ID, "unchambered", true);
   // Contra el objetivo.
   const tActor = targetsOf(data)[0]?.actor;
   if (!roll || !tActor) return;

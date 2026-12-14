@@ -249,6 +249,7 @@ assert.equal(PROP.aaRail.how, "info", "riel: requisito de accesorios");
   assert.ok(!buildItem(byId("aa-musket")).system.activities.aaCycleAction000, "el mosquete no tiene cerrojo");
   const a = mkActor("Cazadora"), t = mkActor("Blanco");
   const r = gun(a, [], { id: "aa-bolt-action-rifle" });
+  r.system.activities = new Map([["aaCycleAction000", { id: "aaCycleAction000" }]]);
   assert.notEqual(art.onArtilleryPreAttack(proc(r, a, [t])), false, "listo para el primer disparo");
   await art.onArtilleryAttackRolled([roll(15)], proc(r, a, [t]));
   warns.length = 0;
@@ -256,6 +257,11 @@ assert.equal(PROP.aaRail.how, "info", "riel: requisito de accesorios");
   assert.ok(warns.length);
   await use({ id: "aaCycleAction000", item: r, actor: a });
   assert.notEqual(art.onArtilleryPreAttack(proc(r, a, [t])), false, "accionado");
+  // Un rifle «de cerrojo» que no trae la acción de accionar (de otro compendio, hecho a mano) no se queda bloqueado.
+  const foreign = gun(a, [], { id: null });
+  foreign.name = "Bolt-Action Rifle (homebrew)";
+  await art.onArtilleryAttackRolled([roll(15)], proc(foreign, a, [t]));
+  assert.notEqual(art.onArtilleryPreAttack(proc(foreign, a, [t])), false, "sin la acción, no se bloquea");
   // Cerrojo recto: la mejora lo pasa a acción adicional.
   const { applyUpgrade } = await importScript("upgrades.mjs");
   assert.equal(typeof applyUpgrade, "function");

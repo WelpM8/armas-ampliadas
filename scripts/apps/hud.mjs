@@ -1506,11 +1506,52 @@ export function bg3BarHTML(m) {
   const empty = m.weapons.length ? "" : `<span class="aa-bg3-empty-msg">${esc(loc("Hud.Empty"))}</span>`;
   const showPop = Boolean(m.unequipped?.length && (arsenalOpen || !m.weapons.length));
   // Las armas van en una franja que se desplaza a lo ancho cuando no caben (barra, arrastre o rueda del ratón).
-  const scroll = groups.length ? `<div class="aa-bg3-scroll" tabindex="-1">${groups.join(sep)}${sep}</div>` : "";
-  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid" data-rows="${rows}" data-size="${size}">${scroll}${fill}${empty}${zoom}</div>`;
+  const scroll = groups.length ? `<div class="aa-bg3-scroll" id="aa-bg3-scroll" tabindex="-1">${groups.join(sep)}${sep}</div>` : "";
+  // Barra propia, siempre visible cuando las armas no caben (la nativa puede ser invisible en Windows/Electron).
+  const hbar = groups.length
+    ? `<div class="aa-bg3-hbar" role="scrollbar" aria-controls="aa-bg3-scroll" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="${esc(loc("Hud.ScrollWeapons"))}" hidden><div class="aa-bg3-hbar-thumb"></div></div>`
+    : "";
+  return `${showPop ? deckArsenalHTML(m) : ""}${rail}<div class="aa-bg3-grid" data-rows="${rows}" data-size="${size}">${scroll}${fill}${empty}${zoom}${hbar}</div>`;
 }
 
 /** HTML del panel. */
+/** Ancho mínimo del asa de la barra de armas, para poder agarrarla aunque haya muchas armas. */
+const HBAR_MIN_THUMB = 24;
+
+/** Coloca la barra de desplazamiento propia según la franja de armas: visible sólo si no caben. */
+export function syncDeckBar(root) {
+  const grid = root?.querySelector?.(".aa-bg3-grid");
+  const sc = grid?.querySelector?.(".aa-bg3-scroll");
+  const hbar = grid?.querySelector?.(".aa-bg3-hbar");
+  if (!sc || !hbar) return;
+  const max = sc.scrollWidth - sc.clientWidth;
+  const over = max > 1;
+  grid.classList.toggle("is-overflow", over);
+  hbar.hidden = !over;
+  if (!over) return;
+  const track = sc.clientWidth;
+  const tw = Math.max(HBAR_MIN_THUMB, Math.round(track * sc.clientWidth / sc.scrollWidth));
+  const frac = Math.min(1, Math.max(0, sc.scrollLeft / max));
+  hbar.style.left = `${sc.offsetLeft}px`;
+  hbar.style.width = `${track}px`;
+  const thumb = hbar.querySelector(".aa-bg3-hbar-thumb");
+  if (thumb) {
+    thumb.style.width = `${tw}px`;
+    thumb.style.transform = `translateX(${Math.round((track - tw) * frac)}px)`;
+  }
+  hbar.setAttribute("aria-valuenow", String(Math.round(frac * 100)));
+}
+
+/** Lleva el centro del asa a la posición x de la barra (pulsación o arrastre). */
+export function deckBarScrollTo(sc, x, track) {
+  const max = sc.scrollWidth - sc.clientWidth;
+  if (max <= 0 || track <= 0) return;
+  const tw = Math.max(HBAR_MIN_THUMB, track * sc.clientWidth / sc.scrollWidth);
+  const span = Math.max(1, track - tw);
+  const frac = Math.min(1, Math.max(0, (x - tw / 2) / span));
+  sc.scrollLeft = Math.round(frac * max);
+}
+
 export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
   if (!m) return "";
   const guard = m.guard ? ` <span class="aa-hud-guard" data-tooltip="${esc(loc("Hud.GuardTip", { n: m.guard }))}">+${m.guard}</span>` : "";
@@ -2011,6 +2052,33 @@ export function renderHud() {
         ev.preventDefault();
         sc.scrollLeft += ev.deltaY;
       }, { passive: false });
+      // La barra propia sigue a la franja (el evento «scroll» no burbujea: se escucha en captura).
+      el.addEventListener("scroll", (ev) => { if (ev.target?.classList?.contains("aa-bg3-scroll")) syncDeckBar(el); }, true);
+      // Pulsar o arrastrar en la barra lleva las armas a esa posición.
+      el.addEventListener("pointerdown", (ev) => {
+        const hbar = ev.target.closest?.(".aa-bg3-hbar");
+        const sc = el.querySelector(".aa-bg3-scroll");
+        if (!hbar || !sc || ev.button !== 0) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        // Si se agarra el asa, se arrastra desde donde se cogió (sin saltar a centrarla en el puntero).
+        const tr = hbar.querySelector(".aa-bg3-hbar-thumb")?.getBoundingClientRect?.();
+        const grab = tr && ev.clientX >= tr.left && ev.clientX <= tr.right ? ev.clientX - (tr.left + tr.width / 2) : 0;
+        const go = (e) => { const r = hbar.getBoundingClientRect(); deckBarScrollTo(sc, e.clientX - grab - r.left, r.width); };
+        go(ev);
+        hbar.classList.add("is-dragging");
+        hbar.setPointerCapture?.(ev.pointerId);
+        const move = (e) => go(e);
+        const up = () => {
+          hbar.classList.remove("is-dragging");
+          hbar.removeEventListener("pointermove", move);
+          hbar.removeEventListener("pointerup", up);
+          hbar.removeEventListener("pointercancel", up);
+        };
+        hbar.addEventListener("pointermove", move);
+        hbar.addEventListener("pointerup", up);
+        hbar.addEventListener("pointercancel", up);
+      });
       el.addEventListener("contextmenu", async (ev) => {
         const slot = ev.target.closest?.(".aa-bg3-slot[data-item]");
         if (!slot) return;
@@ -2040,6 +2108,9 @@ export function renderHud() {
     el.style.maxWidth = "100%";
     el.style.minHeight = "";
     el.style.maxHeight = "";
+    syncDeckBar(el);
+    // Tras el reparto del ancho (y si cargan las fuentes o cambia la ventana), volver a medir.
+    globalThis.requestAnimationFrame?.(() => syncDeckBar(el));
     return;
   }
 

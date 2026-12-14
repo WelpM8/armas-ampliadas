@@ -2042,6 +2042,7 @@
       "Bg3Switch": "Weapons",
       "Bg3SwitchTip": "Swap the BG3 bar to Expanded Weapons",
       "Bg3Back": "BG3",
+      "ScrollWeapons": "Scroll weapons",
       "Bg3BackTip": "Return to the normal BG3 bar",
       "ManualBtn": "Module Manual",
       "OilBtn": "Apply weapon oil",

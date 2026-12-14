@@ -166,6 +166,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.73.2": [
+    "<strong>Barra de armas en el HUD de BG3:</strong> cuando las armas no caben, aparece debajo de las casillas una barra para moverlas de izquierda a derecha. Arrastra el asa o pulsa en la barra para saltar a esa parte; la rueda del ratón sigue funcionando. Antes dependía de la barra del navegador, que en Foundry podía no verse."
+  ],
   "1.73.1": [
     "<strong>Expedición por Chult, pólvora y lluvia:</strong> el aviso para mojar las armas de pólvora con lluvia fuerte o tormenta sólo salía una vez en toda la campaña. Expedición guarda el día en Tomb of Annihilation y el módulo no lo encontraba, así que creía que ya había avisado «hoy». Ahora avisa cada día de lluvia; sin Tomb of Annihilation, usa el día del calendario de Foundry. Comprobado también el aviso de los alijos y la cola de compendios compartida: siguen funcionando."
   ],

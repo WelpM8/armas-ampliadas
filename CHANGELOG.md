@@ -1,3 +1,9 @@
+## 1.73.2 — Barra de desplazamiento en la barra de armas de BG3
+
+- La franja de armas (`.aa-bg3-scroll`) ya se desplazaba, pero con la barra nativa, que en Foundry (Windows/Electron, barras superpuestas) no se veía: no había forma visible de llegar a las armas de la derecha. Ahora la nativa se oculta y hay una barra propia (`.aa-bg3-hbar`, `role="scrollbar"`) debajo de las casillas, visible sólo cuando no caben: asa proporcional (mínimo 24 px), arrastre desde donde se agarra, pulsación para saltar y la rueda como antes.
+- `syncDeckBar` / `deckBarScrollTo` en `apps/hud.mjs`; se recolocan al pintar, al desplazar y en el siguiente fotograma.
+- Pruebas: `tests/deck-scrollbar.test.mjs` (31 suites).
+
 ## 1.73.1 — Compatibilidad con Expedición por Chult
 
 - **Aviso de lluvia** (`onExpeditionState` en `engine/cards.mjs`): buscaba el día en `state.day` / `state.startDay`, que Expedición ya no guarda (el día vive en el ajuste `day` de `dnd-tomb-annihilation`). Con el día siempre `null`, la marca `rainDay` quedaba en «null:heavy» y el aviso no volvía a salir nunca. Nuevo `expeditionDay`: `state.day`, si no el ajuste de Tomb of Annihilation y, sin él, el día del calendario de Foundry.

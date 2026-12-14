@@ -628,12 +628,27 @@
 .aa-bg3-deck .aa-bg3-scroll {
   flex: 0 1 auto; min-width: 0; display: flex; align-items: center;
   overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-behavior: auto; outline: none;
-  scrollbar-width: thin; scrollbar-color: var(--bg3-border-color-hover, #666) transparent;
+  /* Sin barra nativa (en Windows/Electron puede ser invisible): la propia va debajo, en .aa-bg3-hbar. */
+  scrollbar-width: none;
 }
-.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar { height: 6px; }
-.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-track { background: transparent; }
-.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--bg3-border-color-hover, #666); }
-.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar-thumb:hover { background: var(--bg3-text-color, #ddd); }
+.aa-bg3-deck .aa-bg3-scroll::-webkit-scrollbar { display: none; }
+/* Con armas que no caben, sitio debajo de las casillas para la barra. */
+.aa-bg3-deck .aa-bg3-grid.is-overflow { padding-bottom: 12px; }
+.aa-bg3-deck .aa-bg3-hbar {
+  position: absolute; bottom: 1px; height: 10px; box-sizing: border-box;
+  border-radius: 5px; background: rgb(0 0 0 / 35%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  cursor: pointer; touch-action: none; z-index: 2;
+}
+.aa-bg3-deck .aa-bg3-hbar[hidden] { display: none; }
+.aa-bg3-deck .aa-bg3-hbar-thumb {
+  position: absolute; top: 2px; left: 0; height: 6px; border-radius: 3px;
+  background: var(--bg3-border-color-hover, #666);
+  transition: background-color 0.15s ease;
+  pointer-events: none;
+}
+.aa-bg3-deck .aa-bg3-hbar:hover .aa-bg3-hbar-thumb,
+.aa-bg3-deck .aa-bg3-hbar.is-dragging .aa-bg3-hbar-thumb { background: var(--bg3-text-color, #ddd); }
 .aa-bg3-deck .aa-bg3-group {
   flex: none;
   display: grid;

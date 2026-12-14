@@ -1,3 +1,15 @@
+## 1.70.0 — Conjuntos de armas, modos de fuego y arreglo de Expanded Armoury
+
+- **Conjuntos de armas I / II** (`weaponSetsOf`, `swapWeaponSet`, acción `swapSet`): botón junto a la CA en la barra de BG3 y en la cabecera del panel. Cambiar guarda en el conjunto activo lo equipado y equipa el otro en una sola actualización; sólo armas y escudos que se empuñan (no armadura, ni naturales, ni «No ocupa mano»). Lo que ya no está en la ficha se olvida. Bandera `weaponSets` por actor.
+- **Arreglo (desde 1.57)**: `armouryActivities` existía pero no se llamaba al construir armas. Ahora la espada-bastón tiene «Doble extremo» (acción adicional), las armas con bayoneta su ataque, y la partisana y la espada de parada «Parada» (reacción). `migrateMissingActivities` (sustituye a `migrateRepeating`) añade a las armas del mundo y de las fichas las acciones tardías que les faltan: Repetición (L&L), Doble extremo, Bayoneta y Parada; sólo lo que falta, una vez.
+- **Modos de fuego L&L** (`scripts/engine/firemodes.mjs`):
+  - *Automática (N)*: tarjeta tras el daño con «Repetir 1…N» (hasta las balas que queden y los dados que haya); repite los más bajos, gasta las balas y deja escrito el daño nuevo frente al viejo. Sustituye al aviso de texto.
+  - *Ráfaga (área)*: `onGunPreAttack` exige una bala por objetivo; `onGunRolled` las gasta; tarjeta con el reparto del daño entre los alcanzados y los fallados.
+- **Carga lenta**: `llReloadWeapon` carga 1 por uso; la fiabilidad se gasta al completar la carga.
+- **Propiedades automatizadas**: Palas curvas (+1/+2 contra los estados de cobertura media/tres cuartos de dnd5e), Cuerda silenciosa y Supresor (más de 30 pies) en el aviso de fallo oculto, Cañón aturdidor (el DJ aplica Inconsciente y 3 éxitos de muerte si un objetivo del disparo queda a 0 PG en el minuto siguiente), Estrangulador martillo (ya en la tarjeta de Dispersión).
+- **Limpieza**: 0 avisos del linter (antes 18): imports y variables sin uso, y la función vieja de existencias de la tienda.
+- Pruebas ampliadas: `hands` (19), `props-auto` (6–11).
+
 ## 1.69.3 — Propiedad «No ocupa mano»
 
 - **`aaHandless`** («No ocupa mano» / «Handless», icono de manos atadas): propiedad de arma del módulo que fuerza 0 manos en `handCost`, aunque el arma sea a dos manos. Para lo que el módulo no puede adivinar por el tipo ni por el nombre. Sin ella, nada cambia. Aparece entre las propiedades de la ficha del arma, como las demás del módulo.

@@ -154,6 +154,14 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.70.0": [
+    "<strong>Conjuntos de armas, como en BG3:</strong> junto a la CA de la barra (y en el panel) hay un botón «⇄ I / II». Al pulsarlo, lo que llevas en la mano se guarda en el conjunto actual y se equipa el otro: por ejemplo, I espada y escudo, II arco largo. La primera vez el II está vacío; equipa lo que quieras y quedará guardado en él. La armadura, los ataques naturales y lo que no ocupa mano no se tocan.",
+    "<strong>Arreglo heredado:</strong> la espada-bastón (ataque con el otro extremo), las armas con bayoneta (ataque de bayoneta) y la partisana y la espada de parada (Parada) no recibían su acción desde la versión 1.57. Ya la tienen, también las que ya estaban en fichas.",
+    "<strong>Automática (L&amp;L):</strong> tras tirar el daño sale una tarjeta para repetir hasta N dados, los más bajos, gastando 1 bala del cargador por dado; dice el daño nuevo que hay que aplicar.",
+    "<strong>Ráfaga (L&amp;L):</strong> con varios objetivos marcados, gasta 1 bala por objetivo (no dispara si no hay suficientes), compara la tirada con la CA de cada uno y reparte el daño total a partes iguales entre los alcanzados.",
+    "<strong>Carga lenta:</strong> cada uso de «Recargar» mete una sola bala, así que llenar el arma cuesta tantas acciones como balas tiene (la escopeta de palanca, 4; el cañón de ráfaga, 7).",
+    "<strong>Más propiedades automáticas:</strong> <em>Palas curvas</em> suma +1 contra cobertura media y +2 contra tres cuartos (la cobertura cuenta la mitad); <em>Cuerda silenciosa</em>, y el <em>Supresor</em> a más de 30 pies, hacen que fallar estando oculto no te delate; con el <em>Cañón aturdidor</em>, si el disparo deja a alguien a 0 PG, cae inconsciente y estable (lo aplica el DJ)."
+  ],
   "1.69.3": [
     "<strong>Nueva propiedad «No ocupa mano»:</strong> márcala en la ficha de un arma (entre sus propiedades) para que cuente 0 manos, se llame como se llame: la cola de un tiefling, un arma montada al hombro, un ataque con la cabeza. Las armas que no la tienen siguen como siempre; el golpe desarmado y los ataques naturales ya se detectan solos."
   ],

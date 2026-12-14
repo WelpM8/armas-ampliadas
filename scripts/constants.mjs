@@ -1,6 +1,6 @@
 /** Identificadores y utilidades compartidas de Armas y Armaduras Ampliadas. */
 export const MODULE_ID = "armas-ampliadas";
-export const VERSION = "1.69.3";
+export const VERSION = "1.70.0";
 
 /** Texto traducido (claves bajo `AA.`). */
 export const loc = (key, data) => data ? game.i18n.format(`AA.${key}`, data) : game.i18n.localize(`AA.${key}`);

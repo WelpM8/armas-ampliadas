@@ -1,3 +1,9 @@
+## 1.73.1 — Compatibilidad con Expedición por Chult
+
+- **Aviso de lluvia** (`onExpeditionState` en `engine/cards.mjs`): buscaba el día en `state.day` / `state.startDay`, que Expedición ya no guarda (el día vive en el ajuste `day` de `dnd-tomb-annihilation`). Con el día siempre `null`, la marca `rainDay` quedaba en «null:heavy» y el aviso no volvía a salir nunca. Nuevo `expeditionDay`: `state.day`, si no el ajuste de Tomb of Annihilation y, sin él, el día del calendario de Foundry.
+- Revisado con Expedición por Chult 1.17.4: el gancho `expedicion-chult.cacheOpened` (los mismos campos), `expedicion-chult.state` (`weather.sky`) y `pack-lock.mjs` (idéntico en los dos módulos). Pruebas de Expedición: todas en verde.
+- Pruebas: `tests/expedition-rain.test.mjs` (30 suites).
+
 ## 1.73.0 — Banco de armero
 
 - **`scripts/engine/gunsmith.mjs`** (nuevo): `maintainLimit` (modificador de DES, mín. 1), `maintainFirearms`, `sabotageFirearm` (propia o, sin permiso, por el DM con el socket `aaSabotage`; aviso susurrado al DM y a quien sabotea), `repairFirearm` / `gunsmithCheck` (d20 + DES + competencia del propio kit; CD 10 simple / 15 marcial / 20 artillería; calidad rota: éxito → pobre, fallo → `llRuined`), `modSlotsOf`, `attachableMods`, `attachMod` (gasta el mod del inventario vía `applyUpgrade`), `detachMod` (`removeUpgrade` y devuelve el mod al inventario), `modChangeLimit`.

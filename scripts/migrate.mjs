@@ -166,6 +166,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.73.1": [
+    "<strong>Expedición por Chult, pólvora y lluvia:</strong> el aviso para mojar las armas de pólvora con lluvia fuerte o tormenta sólo salía una vez en toda la campaña. Expedición guarda el día en Tomb of Annihilation y el módulo no lo encontraba, así que creía que ya había avisado «hoy». Ahora avisa cada día de lluvia; sin Tomb of Annihilation, usa el día del calendario de Foundry. Comprobado también el aviso de los alijos y la cola de compendios compartida: siguen funcionando."
+  ],
   "1.73.0": [
     "<strong>Banco de armero:</strong> si un personaje lleva un kit de armero de fuego, su panel de armas muestra un botón nuevo (llave y destornillador). Abre una ventana para trabajar con las armas de fuego como dice Locked & Loaded.",
     "<strong>Mantener varias armas a la vez:</strong> tantas como el modificador de Destreza (mínimo 1), con 1 aceite de arma cada una. El mantenimiento también quita el sabotaje y el encasquillado.",

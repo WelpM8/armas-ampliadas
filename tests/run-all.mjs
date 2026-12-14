@@ -30,7 +30,8 @@ const SUITES = [
   "sheet-props.test.mjs",
   "descriptions.test.mjs",
   "magic-items.test.mjs",
-  "gunsmith.test.mjs"
+  "gunsmith.test.mjs",
+  "expedition-rain.test.mjs"
 ];
 
 for (const file of SUITES) {

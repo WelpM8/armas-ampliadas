@@ -109,12 +109,25 @@ export async function toggleGlow(item) {
 
 const playerOwned = (a) => a.hasPlayerOwner ?? Object.entries(a.ownership ?? {}).some(([id, lvl]) => lvl >= 3 && game.users.get(id) && !game.users.get(id).isGM);
 
+/**
+ * Día de la expedición: Expedición por Chult lo guarda en el ajuste «day» de Tomb of Annihilation (no en su estado);
+ * sin ese módulo, el día del calendario de Foundry.
+ */
+function expeditionDay(state) {
+  if (Number.isFinite(Number(state?.day)) && state?.day !== null && state?.day !== undefined) return Number(state.day);
+  try {
+    const d = Number(game.settings.get("dnd-tomb-annihilation", "day"));
+    if (Number.isFinite(d) && d > 0) return d;
+  } catch { /* sin Tomb of Annihilation */ }
+  return Math.floor((Number(game.time?.worldTime) || 0) / 86400);
+}
+
 /** Expedición por Chult cambió su estado: con lluvia fuerte o tormenta, aviso al DJ (una vez por día). */
 export async function onExpeditionState(state) {
   if (!isAuthority() || !state) return null;
   const sky = state.weather?.sky;
   if (!["heavy", "storm"].includes(sky)) return null;
-  const day = state.day ?? state.startDay ?? null;
+  const day = expeditionDay(state);
   if (getSetting("rainDay") === `${day}:${sky}` || (getSetting("rainDay") ?? "").startsWith(`${day}:`)) return null;
   const guns = game.actors.filter(a => a.type === "character" && playerOwned(a))
     .flatMap(a => a.items.filter(i => i.type === "weapon" && hasProp(i, "aaBlackpowder")).map(i => ({ uuid: i.uuid, actor: a.id, id: i.id, label: `${i.name} (${a.name})` })));

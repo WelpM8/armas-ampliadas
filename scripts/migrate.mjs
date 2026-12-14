@@ -154,6 +154,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.71.2": [
+    "<strong>Propiedades y mejoras, cada una en su sitio:</strong> una propiedad que el arma trae de serie (el Brutal del Zweihänder, el Desviar de la katana, la Defensiva del estoque…) o que el DJ le da a una arma improvisada ya no sale como «mejora» en el panel ni en la Forja. Sólo cuenta como mejora lo que se forjó, y la Forja ya no ofrece «retirar» una propiedad de serie.",
+    "<strong>Manual: propiedades por su origen:</strong> la página «Propiedades» separa las propiedades de serie de armas, armaduras y escudos de los encantamientos de munición (E), los materiales (Acero cristalino, Hierro frío…), las mejoras de la Forja y los mods de armas de fuego. Antes salían todas juntas como si fueran del arma.",
+    "<strong>Runas de Arcanis en el manual:</strong> la tabla de Forged in Magic salía vacía y la de piedras rúnicas daba un texto genérico para estas runas; ahora salen las 25 con su efecto."
+  ],
   "1.71.1": [
     "<strong>Apuntar, más fiable:</strong> el bonificador ya no se pierde al pulsar el ataque de la misma arma antes de tirar (pasaba con armas de fuego que no son del compendio del módulo), y sólo lo borra el cliente de quien mueve el token. Además ya funciona en todas las armas de fuego que tienen el botón, también la pistola de palma, el bastón-pistola, el rifle de ráfagas de Expanded, la recortada y las de Forged in Magic (antes el botón salía pero no sumaba).",
     "<strong>Cerrojo sin bloqueos:</strong> un rifle «de cerrojo» que no trae la acción de accionarlo (de otro compendio o hecho a mano) ya no se queda sin poder disparar.",

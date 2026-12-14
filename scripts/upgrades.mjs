@@ -1,4 +1,4 @@
-import { LL_BRAND_BY_KEY } from "./data/locked-loaded.mjs";
+import { LL_BRAND_BY_KEY, LL_PROPERTIES } from "./data/locked-loaded.mjs";
 /**
  * Forjadora de mejoras (Expanded Armoury): permite a un herrero, armero, arquero/flechero,
  * peletero, maestro armero o arcanista añadir propiedades permanentes a armas, munición y armaduras.
@@ -930,10 +930,17 @@ const UPGRADE_ACTIVITY_IDS = {
   aaBurstMech: "aaBurstFire00000", aaDeflect: "aaDeflect0000000", aaDoubleEnded: "aaDoubleEnded000", aaLucky: "aaLucky000000000", aaBloodied: "aaBloodied000000"
 };
 
-/** Lista de propiedades de mejora aplicadas actualmente al objeto. */
+/**
+ * Mejoras de la Forja aplicadas al objeto. Muchas mejoras comparten clave con una propiedad que el arma puede traer de serie
+ * (Brutal, Desviar, Defensiva…), así que sólo cuenta lo que pasó por la Forja: applyUpgrade deja su rastro en upgradeHistory.
+ * Lo que el arma trae de serie, lo que el DJ le da a una arma improvisada o lo añadido a mano en la ficha es propiedad del arma.
+ * Los mods de arma de fuego (con ranura) son siempre piezas montadas: ninguna arma los trae de serie.
+ */
+const MOD_KEYS = new Set(LL_PROPERTIES.filter(p => p.modSlot).map(p => p.key));
 export function appliedUpgrades(item) {
   if (!item) return [];
-  return [...(item.system?.properties ?? [])].filter(p => UPGRADE_KEYS.has(p));
+  const hist = item.flags?.[MODULE_ID]?.upgradeHistory ?? {};
+  return [...(item.system?.properties ?? [])].filter(p => UPGRADE_KEYS.has(p) && (hist[p] || MOD_KEYS.has(p)));
 }
 
 /** Retira una mejora de forja concreta del objeto, limpiando sus flags, actividades y efectos. */

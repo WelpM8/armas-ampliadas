@@ -24,7 +24,8 @@ const SUITES = [
   "improvised.test.mjs",
   "hud-polish.test.mjs",
   "props-auto.test.mjs",
-  "artillery.test.mjs"
+  "artillery.test.mjs",
+  "upgrade-provenance.test.mjs"
 ];
 
 for (const file of SUITES) {

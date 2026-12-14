@@ -82,7 +82,7 @@ const COST = {
   zardazik: { weapon: 1200 }
 };
 
-const PROPS = {
+export const MATERIAL_PROPS = {
   adamantine: "ada",
   silver: "sil",
   coldIron: "aaColdIron",
@@ -353,7 +353,7 @@ export async function applyMaterial(item, material, choice = null) {
     [`flags.${MODULE_ID}.materialOrig`]: orig
   };
   if (chosen) update[`flags.${MODULE_ID}.materialChoice`] = chosen;
-  if (PROPS[material]) props.add(PROPS[material]);
+  if (MATERIAL_PROPS[material]) props.add(MATERIAL_PROPS[material]);
   if (material === "mithral" || material === "fervidite") { props.delete("stealthDisadvantage"); update["system.strength"] = null; }
   if (material === "glassSteel") {
     props.add("foc");
@@ -510,7 +510,7 @@ export async function removeMaterial(item) {
 
   const orig = f.materialOrig ?? null;
   const props = new Set(item.system?.properties ?? []);
-  if (m && PROPS[m]) props.delete(PROPS[m]);
+  if (m && MATERIAL_PROPS[m]) props.delete(MATERIAL_PROPS[m]);
   if ((m === "deepCrystal" || m === "flametouchedIron") && !orig?.hadFoc && !props.has("aaDecorated")) props.delete("foc");
   if ((m === "githsilver" || m === "thinaun") && !orig?.hadMgc) props.delete("mgc");
   if (["mithral", "fervidite", "blueIce", "chitin", "entropium", "firebrass"].includes(m) && orig?.stealthDis) props.add("stealthDisadvantage");

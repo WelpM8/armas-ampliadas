@@ -1,0 +1,146 @@
+/* Libro de referencia de Armas y Armaduras Ampliadas: aire de manual de D&D, maquetación moderna, pensado para pantalla. */
+:root {
+  --ink: #2a2118;
+  --ink-soft: #5b4d3d;
+  --red: #7a1f12;
+  --red-2: #9b2c1a;
+  --gold: #b48a3c;
+  --gold-soft: #e3cf9e;
+  --paper-2: #efe3c6;
+  --row: rgba(180, 138, 60, .09);
+  --line: rgba(122, 31, 18, .22);
+  --serif: "Crimson Text", "Cardo", Georgia, serif;
+  --display: "Lora Static", "Crimson Text", Georgia, serif;
+  --sans: "Fira Sans", "Inter", "DejaVu Sans", sans-serif;
+}
+@font-face { font-family: "Lora Static"; font-weight: 600; font-style: normal; src: url("fonts/Lora-SemiBold.ttf"); }
+@font-face { font-family: "Lora Static"; font-weight: 500; font-style: italic; src: url("fonts/Lora-MediumItalic.ttf"); }
+@page { size: A4; margin: 17mm 15mm 19mm 15mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); font: 10.6pt/1.42 var(--serif); hyphens: auto; text-align: left; }
+a { color: inherit; text-decoration: none; }
+a.xref { color: var(--red-2); border-bottom: .5pt dotted var(--red-2); }
+strong { font-weight: 700; color: #1d150e; }
+small { font-size: .82em; color: var(--ink-soft); }
+code { font: .86em var(--sans); background: rgba(122, 31, 18, .07); padding: 0 .25em; border-radius: 2px; }
+p { margin: .35em 0 .55em; }
+ul { margin: .3em 0 .6em; padding-left: 1.15em; }
+li { margin: .14em 0; }
+li::marker { color: var(--red); }
+.fa-solid, .fa-regular, .fa-brands { color: var(--red); }
+
+/* ---------- portada (hueco; la portada real se dibuja aparte) ---------- */
+.cover-slot { height: 297mm; break-after: page; }
+
+/* ---------- índice ---------- */
+.toc { break-after: page; }
+.toc-title { font: 600 26pt/1.1 var(--display); color: var(--red); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.4pt solid var(--gold); }
+.toc-list { column-count: 2; column-gap: 9mm; }
+.toc-list a { display: flex; align-items: baseline; gap: 2mm; break-inside: avoid; }
+.toc-part { font: 600 8.6pt/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: 4.5mm 0 1.4mm; padding: 1.2mm 0 1mm; border-bottom: .6pt solid var(--gold-soft); justify-content: space-between; }
+.toc-part:first-child { margin-top: 0; }
+.toc-ch { font: 10.2pt/1.25 var(--serif); padding: .55mm 0; }
+.toc-ch .tn { flex: 0 0 auto; min-width: 6.5mm; font: 600 8pt var(--sans); color: var(--gold); }
+.toc-ch .tt { flex: 0 1 auto; }
+.toc-ch .dots { flex: 1 1 auto; border-bottom: .6pt dotted rgba(90, 70, 50, .45); transform: translateY(-1mm); min-width: 4mm; }
+.pn { font: 600 8.6pt var(--sans); color: var(--ink-soft); min-width: 6mm; text-align: right; }
+
+/* ---------- partes ---------- */
+.part { break-before: page; break-after: page; height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 18mm; }
+.part-no { font: 600 11pt var(--sans); letter-spacing: .4em; text-transform: uppercase; color: var(--gold); }
+.part-title { font: 600 34pt/1.08 var(--display); color: var(--red); margin: 5mm 0 3mm; }
+.orn { color: var(--gold); letter-spacing: .5em; font-size: 10pt; margin: 2mm 0 6mm; }
+.part-blurb { font: italic 13pt/1.45 var(--serif); color: var(--ink-soft); max-width: 120mm; }
+
+/* ---------- capítulos ---------- */
+.chapter { break-before: page; }
+.ch-head { margin: 0 0 5mm; padding-bottom: 2.2mm; border-bottom: 1.6pt solid var(--gold); position: relative; }
+.ch-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2.6pt; border-bottom: .5pt solid var(--gold); }
+.ch-kicker { font: 600 8.4pt var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.ch-head h1 { font: 600 25pt/1.1 var(--display); color: var(--red); margin: 1mm 0 0; }
+h2 { font: 600 15pt/1.2 var(--display); color: var(--red); margin: 6mm 0 2.2mm; padding-bottom: 1mm; border-bottom: .7pt solid var(--line); break-after: avoid; }
+h2 .fa-solid { font-size: .78em; margin-right: 1.2mm; }
+h3 { font: 600 12pt/1.25 var(--display); color: var(--red-2); margin: 4.5mm 0 1.6mm; break-after: avoid; }
+h3 .fa-solid { font-size: .8em; margin-right: 1mm; }
+h4 { font: 700 8.8pt/1.3 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--red); margin: 0 0 1.6mm; }
+h4 .fa-solid { margin-right: 1mm; }
+
+/* ---------- tablas ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; font: 8.5pt/1.32 var(--sans); }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { background: var(--red); color: #fbf3e1; font-weight: 600; font-size: 7.8pt; letter-spacing: .05em; text-transform: uppercase; text-align: left; padding: 1.5mm 1.8mm; }
+th:first-child { border-top-left-radius: 2px; }
+th:last-child { border-top-right-radius: 2px; }
+td { padding: 1.15mm 1.8mm; vertical-align: top; border-bottom: .4pt solid rgba(122, 31, 18, .14); }
+tbody tr:nth-child(even) td { background: var(--row); }
+td small { display: block; font-size: 7.1pt; color: #7a6a57; margin-top: .2mm; }
+td strong { font-weight: 600; }
+td ul { margin: 0; }
+.aa-manual-table-wrap { overflow: visible; }
+
+table.weapons td.name { width: 27%; }
+table.weapons td.name small { display: block; }
+table.weapons td.num { width: 8.5%; white-space: nowrap; }
+table.weapons td.dmg { width: 15%; white-space: nowrap; font-weight: 600; color: var(--red); }
+table.weapons td.props { color: #3b3024; }
+table.weapons .rng { color: var(--ink-soft); }
+table.weapons tr:target td { background: rgba(180, 138, 60, .3); }
+
+/* ---------- llamadas, tarjetas, insignias ---------- */
+.aa-manual-callout, .note { display: flex; gap: 3mm; margin: 2.5mm 0 4mm; padding: 2.6mm 3.6mm; background: rgba(239, 227, 198, .75); border-left: 2.2pt solid var(--gold); border-radius: 0 3px 3px 0; break-inside: avoid; }
+.note { display: block; }
+.aa-manual-callout > .fa-solid { font-size: 13pt; margin-top: 1mm; color: var(--gold); flex: 0 0 auto; }
+.aa-manual-callout > div > p:first-child { margin-top: 0; }
+.aa-manual-callout > div > *:last-child { margin-bottom: 0; }
+.aa-manual-callout.is-tip { border-left-color: #4f6b3a; background: rgba(214, 222, 190, .55); }
+.aa-manual-callout.is-tip > .fa-solid { color: #4f6b3a; }
+.aa-manual-callout.is-brand, .aa-manual-callout.is-warn { border-left-color: var(--red); background: rgba(232, 205, 190, .5); }
+.aa-manual-callout.is-brand > .fa-solid, .aa-manual-callout.is-warn > .fa-solid { color: var(--red); }
+
+.aa-manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 3mm 0 4mm; }
+.aa-manual-card { background: rgba(251, 246, 234, .82); border: .6pt solid var(--gold-soft); border-top: 2pt solid var(--red); border-radius: 3px; padding: 2.8mm 3.4mm; break-inside: avoid; font-size: 10pt; }
+.aa-manual-card ul { padding-left: 1em; }
+.aa-manual-card > :last-child { margin-bottom: 0; }
+
+.aa-manual-badge { display: inline-block; font: 600 6.8pt/1.25 var(--sans); letter-spacing: .02em; padding: .45mm 1.6mm; border-radius: 8pt; white-space: nowrap; background: #e7dcc4; color: #4d4031; }
+.aa-manual-badge.is-auto { background: #dbe6cf; color: #34502a; }
+.aa-manual-badge.is-mode { background: #f1dcc0; color: #7a4510; }
+.aa-manual-badge.is-act { background: #d9e2ee; color: #284768; }
+.aa-manual-badge.is-fx { background: #e6d8ec; color: #563168; }
+.aa-manual-badge.is-info { background: #ece4d4; color: #5b4d3d; }
+
+.aa-manual-stats, .stats { display: flex; flex-wrap: wrap; gap: 1.6mm 2mm; margin: 2.4mm 0 1mm; }
+.aa-manual-stat, .stats > span { font: 500 8pt var(--sans); background: rgba(251, 246, 234, .9); border: .5pt solid var(--gold-soft); border-radius: 10pt; padding: .8mm 2.6mm; white-space: nowrap; }
+.stats strong { color: var(--red); }
+.aa-manual-hero { font-size: 11pt; }
+.aa-manual-kicker, .aa-manual-nav, .aa-manual-toc { display: none; }
+
+.roll { font: 600 .9em var(--sans); color: var(--red-2); white-space: nowrap; }
+
+/* ---------- índice alfabético ---------- */
+.aindex { column-count: 3; column-gap: 6mm; font: 8.4pt/1.25 var(--sans); }
+.aindex section { break-inside: auto; }
+.aindex h3 { font: 600 13pt var(--display); color: var(--red); margin: 2.4mm 0 .8mm; border-bottom: .6pt solid var(--gold-soft); break-after: avoid; }
+.aindex h3:first-child { margin-top: 0; }
+.arow { display: flex; gap: 1.5mm; align-items: baseline; padding: .35mm 0; break-inside: avoid; }
+.arow .an { flex: 1 1 auto; color: var(--ink); }
+.arow .ac { flex: 0 0 auto; color: #8a7a66; font-size: 6.9pt; }
+.arow .ap { flex: 0 0 6mm; text-align: right; font-weight: 600; color: var(--red); }
+td.name { hyphens: manual; }
+table.props td.name { width: 21%; }
+table.props td.how { width: 15%; }
+table.gear td.name { width: 25%; }
+table.gear td.num { width: 8%; white-space: nowrap; }
+table.gear td.desc { font-size: 8.1pt; color: #3b3024; }
+.stats a span { display: inline-block; }
+.stats > a > span { display: inline-block; font: 500 8pt var(--sans); background: rgba(251, 246, 234, .9); border: .5pt solid var(--gold-soft); border-radius: 10pt; padding: .8mm 2.6mm; white-space: nowrap; }
+th, td { hyphens: manual; }
+td.desc, table.props td:nth-child(2) { hyphens: auto; }
+table.forge-up td:first-child { width: 50%; }
+table.forge-up td:nth-child(2) { width: 17%; }
+table.forge-up td:nth-child(3) { width: 12%; white-space: nowrap; }
+table.armor td:not(:first-child) { white-space: nowrap; }
+table.books td.num { text-align: center; width: 13%; } table.books th:not(:first-child) { text-align: center; }

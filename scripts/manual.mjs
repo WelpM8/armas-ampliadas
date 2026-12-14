@@ -13,6 +13,7 @@ import { ROUND_AMMO } from "./rounds.mjs";
 import { propText } from "./build.mjs";
 import { ENCHANT_COST } from "./enchant.mjs";
 import { UPGRADE_DEFS } from "./upgrades.mjs";
+import { propOrigin } from "./prop-origin.mjs";
 import { ARCANE_ENCHANTS, DISENCHANT_COST } from "./data/arcane.mjs";
 import { RUNESTONES } from "./data/runestones.mjs";
 import { WEAPON_OILS } from "./data/weapon-oils.mjs";
@@ -297,9 +298,28 @@ export function manualPages() {
   );
 
   const howCounts = ["auto", "mode", "activity", "effect", "info"].map(k => STAT("fa-circle-check", `${HOW[k]}: ${PROPERTIES.filter(p => p.how === k).length}`)).join("");
+  const ORIGIN_SECTIONS = [
+    ["property", "fa-khanda", "Propiedades de armas, armaduras y escudos", "Las trae el objeto de serie (o se las da el DJ a una arma improvisada)."],
+    ["enchant", "fa-wand-magic-sparkles", "Encantamientos de munición (E)", "Encantamientos de flechas, virotes y balas (Enchanted Ammunition 101 y The Archer's Armory)."],
+    ["material", "fa-gem", "Materiales", "No son propiedades del arma: las da el material del que está hecha (se elige en la Forja, pestaña Materiales)."],
+    ["upgrade", "fa-hammer", "Mejoras de la Forja", "No son propiedades de serie: se forjan sobre el objeto (precio y días en «La Forja»)."],
+    ["mod", "fa-gun", "Mods de armas de fuego", "Piezas que se montan en una ranura del arma de fuego (Locked & Loaded)."]
+  ];
+  const propRow = (p) => {
+    const o = propOrigin(p.key);
+    const sub = [esc(p.en), o.alsoUpgrade ? "también se puede forjar como mejora" : ""].filter(Boolean).join(" · ");
+    return [`${B(loc(`Prop.${p.key}`))}<br><small>${sub}</small>`, esc(loc(`PropDesc.${p.key}`)), BADGE(p.how)];
+  };
+  const bySection = (origin) => PROPERTIES.filter(p => propOrigin(p.key).origin === origin)
+    .sort((a, b) => loc(`Prop.${a.key}`).localeCompare(loc(`Prop.${b.key}`), "es"));
   page("props", "Propiedades",
     CALLOUT("fa-tags", P(`Las propiedades base del manual (munición, sutil, ligera, carga, alcance, especial, arrojadiza, a dos manos y versátil) siguen funcionando como en <code>dnd5e</code>, y ${B("Pesada")} añade la regla de las criaturas pequeñas. Aquí tienes las ${B(`${PROPERTIES.length} propiedades ampliadas`)} y cómo las automatiza el módulo:`) + `<div class="aa-manual-stats">${howCounts}</div>`)
-    + T(["Propiedad", "Qué hace", "En el módulo"], PROPERTIES.map(p => [`${B(loc(`Prop.${p.key}`))}<br><small>${esc(p.en)}</small>`, esc(loc(`PropDesc.${p.key}`)), BADGE(p.how)]))
+    + CALLOUT("fa-circle-info", P(`En la ficha todo sale como «propiedad», pero no todo es del arma: van separadas por ${B("de dónde salen")}. Las propiedades de serie son del arma; los materiales, las mejoras de la Forja y los mods se añaden después.`), "is-tip")
+    + ORIGIN_SECTIONS.map(([origin, icon, title, note]) => {
+      const list = bySection(origin);
+      return list.length ? `<h2 id="aa-props-${origin}"><i class="fa-solid ${icon}"></i> ${esc(title)} (${list.length})</h2>` + P(esc(note))
+        + T(["Propiedad", "Qué hace", "En el módulo"], list.map(propRow)) : "";
+    }).join("")
     + CALLOUT("fa-weight-hanging", P(`${B(loc("SysProp.hvy"))}: ${esc(loc("PropDesc.hvy"))} El ajuste «Armas pesadas y criaturas pequeñas» la apaga; un arma con la marca «versión pequeña» no la sufre.`), "is-tip")
   );
 
@@ -469,7 +489,7 @@ export function manualPages() {
       `${B(r.es)}<br><small>${esc(r.en)}</small>`,
       esc(r.slot === "weapon" ? "Arma" : r.slot === "armor" ? "Armadura" : r.slot === "shield" ? "Escudo" : "Armadura / Escudo"),
       `${esc(loc(`Rarity.${r.rarity}`) || r.rarity)} · ${r.cost.toLocaleString("es-ES")} po`,
-      esc(loc(`Gear.${r.itemId}`))
+      esc(loc(`Rune.Desc.${r.key}`))
     ]))
   );
 
@@ -718,7 +738,7 @@ export function manualPages() {
   const fimrGearCount = GEAR.filter(g => g.book === "fimr").length;
   const fimrSpellsCount = SPELLS.filter(s => s.book === "fimr").length;
   const fimrTotal = fimrCatCount + fimrGearCount + fimrSpellsCount;
-  const fimrRunes = GEAR.filter(g => g.book === "fimr" && g.forRunestone?.startsWith("fimr-"));
+  const fimrRunes = GEAR.filter(g => g.book === "fimr" && g.forRunestone?.startsWith("fimr:"));
   page("fimr", "Forged in Magic: REFORGED (Arcanis 5E)",
     CALLOUT("fa-dragon", P(`De ${B("Forged in Magic: REFORGED")} (Paradigm Concepts / Arcanis 5E) se integran ${B(`${fimrTotal} entradas oficiales`)}, 100% traducidas al español e integradas en La Forja, Mercaderes y Botín:`)
       + `<div class="aa-manual-stats">${[
@@ -746,7 +766,7 @@ export function manualPages() {
     + T(["Runa de Arcanis", "Rareza", "Efecto"], fimrRunes.map(r => [
       `${B(r.es)}<br><small>${esc(r.en)}</small>`,
       esc(loc(`Rarity.${r.rarity}`) || r.rarity),
-      esc(loc(`Gear.${r.id}`))
+      esc(loc(`Rune.Desc.${r.forRunestone}`))
     ]))
     + H2("fa-khanda", `Armas y Armaduras Mágicas de Arcanis (${FIMR_MAGIC_WEAPONS.length + FIMR_ARMORS.length})`)
     + T(["Objeto", "Tipo", "Rareza y Coste", "Descripción"], [...FIMR_MAGIC_WEAPONS.map(i => ({ ...i, _cat: "Arma" })), ...FIMR_ARMORS.map(i => ({ ...i, _cat: "Armadura / Escudo" }))].map(i => [

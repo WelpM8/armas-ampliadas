@@ -1,3 +1,12 @@
+## 1.71.2 — Propiedad de serie ≠ mejora
+
+- **`appliedUpgrades`** sólo devuelve las mejoras que pasaron por la Forja (`flags.upgradeHistory`, que escribe `applyUpgrade`) y los mods de arma de fuego con ranura. Antes devolvía cualquier propiedad cuya clave coincidiera con una mejora, así que más de 100 piezas del catálogo (Brutal, Desviar, Defensiva, Desgarradora, Retorno, Encubierta, piezas de Ghesh en armaduras…) y las armas improvisadas listaban sus propiedades como «Mejora» en el panel, y la Forja dejaba «retirarlas» (borraba la propiedad de serie).
+- **`scripts/prop-origin.mjs`** (nuevo): `propOrigin(key)` → `property` / `enchant` / `material` / `upgrade` / `mod` (+ `alsoUpgrade` para las de serie que también se forjan). Sale del catálogo, `UPGRADE_DEFS`, `MATERIAL_PROPS` (ahora exportado desde `materials.mjs`) y los mods con ranura de Locked & Loaded. Recuento: 110 de serie (29 también se forjan), 15 encantamientos de munición, 65 materiales, 123 mejoras, 26 mods.
+- **Manual, «Propiedades»**: secciones por origen en vez de una sola tabla; antes Acero cristalino, Hierro frío o las miras de Arcane Artillery aparecían como propiedades del arma.
+- **Manual, Forged in Magic**: la tabla «Runas de Arcanis» filtraba `forRunestone` por `fimr-` (las claves son `fimr:…`) y salía vacía; ahora lista las 25 con `Rune.Desc`. La tabla de piedras rúnicas usa también `Rune.Desc` (antes, texto genérico de objeto para las de Arcanis).
+- Pruebas: `tests/upgrade-provenance.test.mjs` (25 suites).
+- Herramienta: `tools/reference/` genera el libro de referencia en PDF desde los datos del módulo (`python3 tools/reference/render-reference.py salida.pdf`); no va en el zip del módulo.
+
 ## 1.71.1 — Pulido
 
 - **Apuntar**: `onArtilleryUsed` ya no borra el apuntado al usar una actividad de ataque de la misma arma (cualquier id; la tirada llega después en dnd5e), y sí al atacar con otra. `onArtilleryTokenMove` sólo actúa en el cliente del usuario que movió el token (antes podían escribir varios dueños a la vez).

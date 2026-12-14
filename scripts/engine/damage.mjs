@@ -371,7 +371,6 @@ export function onPreDamage(config) {
     extra("2d6", "fire");
     if (base) notes(base, loc("Engine.LLExplosive"));
   }
-  if (hasProp(item, "aaLLAuto") && base) notes(base, loc("Engine.LLAuto", { n: propValue(item, "aaLLAuto") || 2 }));
   if (hasProp(item, "aaLLScatter") && base) notes(base, loc(hasProp(item, "aaModHammerheadChoke") ? "Engine.LLScatterChoke" : "Engine.LLScatter"));
   if (hasProp(item, "aaModHexBreakerRifling") && base) notes(base, loc("Engine.LLModHexBreaker"));
   if (hasProp(item, "aaModKnockOutBarrel") && base) notes(base, loc("Engine.LLNonlethal"));

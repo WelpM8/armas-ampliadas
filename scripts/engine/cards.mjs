@@ -9,6 +9,7 @@ import { hasProp } from "../registry.mjs";
 import { tokenOf } from "./util.mjs";
 import { actorFromUuid } from "./onhit.mjs";
 import { chatCard, closeCard } from "../chat-card.mjs";
+import { onFireModeAction } from "./firemodes.mjs";
 import { itemFromUuid, repair } from "./guns.mjs";
 import { setWet } from "./attack.mjs";
 import { openForge } from "../apps/forge-app.mjs";
@@ -171,6 +172,7 @@ export async function onCardAction(message, action, data = {}) {
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);
   if (action === "aa-contest") return resolveContest(message.id, data.skill);
+  if (action === "aa-ll-auto") return onFireModeAction(message, action, data);
   if (action === "aa-rain-wet") return wetAll(message.id);
   if (action === "aa-repair") {
     const item = itemFromUuid(data.item);

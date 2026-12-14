@@ -14,7 +14,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { distance, note, unsetPath } from "./util.mjs";
+import { distance, note, targetsOf, unsetPath } from "./util.mjs";
 
 const DRAKE = ["aaDrakeCone00000", "aaDrakeLine00000"];
 const RELOAD = "aaReload00000000", REPAIR = "aaRepair00000000";
@@ -277,7 +277,13 @@ export function onGunPreAttack(process) {
   if (isLLMalfunctioned(item)) { ui.notifications?.warn?.(loc("Guns.LLMalfunctioned", { name: item.name })); return false; }
   if (capacityOf(item) && loadedOf(item) <= 0) { ui.notifications?.warn?.(loc("Guns.Empty", { name: item.name })); return false; }
   if (llMaxReload(item) && llReloadOf(item) <= 0) { ui.notifications?.warn?.(loc("Guns.Empty", { name: item.name })); return false; }
+  // Ráfaga (L&L): una bala por objetivo.
+  const shots = burstShots(item, process);
+  if (shots > 1 && llMaxReload(item) && llReloadOf(item) < shots) { ui.notifications?.warn?.(loc("Guns.LLBurstShort", { name: item.name, n: shots, have: llReloadOf(item) })); return false; }
 }
+
+/** Balas que gasta un disparo: 1, o una por objetivo con Ráfaga (L&L). */
+const burstShots = (item, ctx) => hasProp(item, "aaLLBurst") ? Math.max(1, targetsOf(ctx).length) : 1;
 
 /** Al montar la tirada: el fallo como umbral de pifia, y cuántos disparos quedan. */
 export function onGunBuildAttack(process, config) {
@@ -306,7 +312,7 @@ export async function onGunRolled(rolls, data = {}) {
   const item = subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon") return;
   if (llMaxReload(item)) {
-    await item.setFlag(MODULE_ID, "llReload", Math.max(0, llReloadOf(item) - 1));
+    await item.setFlag(MODULE_ID, "llReload", Math.max(0, llReloadOf(item) - burstShots(item, data)));
   }
   if (isLLFirearm(item) && llQualityOf(item) === "poor") {
     const r0 = rolls?.[0];

@@ -67,9 +67,9 @@ export const LL_SPECIAL = [
 ];
 
 export const LL_PROPERTIES = [
-  { key: "aaLLAuto", en: "Auto", kind: "weapon", param: "number", book: "lockedLoaded", how: "note" },
+  { key: "aaLLAuto", en: "Auto", kind: "weapon", param: "number", book: "lockedLoaded", how: "auto" },
   { key: "aaLLBulky", en: "Bulky (L&L)", kind: "weapon", book: "lockedLoaded", how: "auto" },
-  { key: "aaLLBurst", en: "Burst", kind: "weapon", param: "text", book: "lockedLoaded", how: "note" },
+  { key: "aaLLBurst", en: "Burst", kind: "weapon", param: "text", book: "lockedLoaded", how: "auto" },
   { key: "aaLLExplosive", en: "Explosive", kind: "weapon", param: "text", book: "lockedLoaded", how: "auto" },
   { key: "aaLLReliability", en: "Reliability", kind: "weapon", book: "lockedLoaded", how: "auto" },
   { key: "aaLLReload", en: "Reload (L&L)", kind: "weapon", param: "number", book: "lockedLoaded", how: "activity" },

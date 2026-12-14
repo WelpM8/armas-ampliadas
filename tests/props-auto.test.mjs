@@ -165,4 +165,67 @@ for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aa
   assert.equal(Object.keys(updates[0]).length, 1, "sólo lo que falta");
 }
 
+// 8. Automática (L&L, N): tras el daño, tarjeta para repetir hasta N dados (los más bajos), 1 bala por dado; la nueva
+// tirada manda aunque salga peor.
+{
+  const { onFireModeDamage, onFireModeAttack, onFireModeAction } = await importScript("engine/firemodes.mjs");
+  let next = [6, 2, 4];
+  globalThis.Roll = class { constructor(f) { this.formula = f; } async evaluate() { this.total = next.shift(); return this; } };
+  const target = mkActor("Blanco");
+  const gunner = mkActor("Pistolera");
+  const smg = mkWeapon(gunner, ["aaLLAuto", "aaLLReload"], { values: { aaLLAuto: "2", aaLLReload: "6" } });
+  globalThis.fromUuidSync = (u) => (u === smg.uuid ? smg : null);
+  smg.flags[MODULE_ID].llReload = 3;
+  smg.setFlag = async (ns, k, v) => { smg.flags[ns][k] = v; };
+  const dmgRoll = { total: 9, dice: [{ faces: 6, results: [{ result: 1, active: true }, { result: 5, active: true }] }, { faces: 4, results: [{ result: 2, active: true }] }] };
+  chat.length = 0;
+  onFireModeDamage([dmgRoll], atk(smg, gunner, target));
+  const card = chat.find(c => String(c.content).includes(L("Prop.aaLLAuto")));
+  assert.ok(card, "tarjeta de Automática");
+  assert.equal((String(card.content).match(/data-aa-action="aa-ll-auto"/g) ?? []).length, 2, "repetir 1 o 2 (N = 2)");
+  // Repetir 2: los dos más bajos (el 1 del d6 y el 2 del d4) → 6 y 2; total 9 − 3 + 8 = 14; gasta 2 balas.
+  const msg = { id: "m1", flags: card.flags, content: card.content, update: async (u) => { msg.content = u.content ?? msg.content; msg.updated = u; } };
+  next = [6, 2];
+  await onFireModeAction(msg, "aa-ll-auto", { k: "2" });
+  assert.equal(smg.flags[MODULE_ID].llReload, 1, "gasta 2 balas");
+  assert.match(msg.content, /\b14\b/, "daño nuevo 14");
+  assert.match(msg.content, /\b9\b/, "en vez de 9");
+  // Sin balas suficientes en el cargador, sólo deja repetir las que haya.
+  smg.flags[MODULE_ID].llReload = 1;
+  chat.length = 0;
+  onFireModeDamage([dmgRoll], atk(smg, gunner, target));
+  assert.equal((String(chat.at(-1).content).match(/data-aa-action="aa-ll-auto"/g) ?? []).length, 1, "con 1 bala, sólo repetir 1");
+  smg.flags[MODULE_ID].llReload = 0;
+  chat.length = 0;
+  onFireModeDamage([dmgRoll], atk(smg, gunner, target));
+  assert.ok(!chat.some(c => String(c.content).includes("aa-ll-auto")), "sin balas, nada");
+
+  // 9. Ráfaga (L&L): contra varios objetivos, 1 bala más por cada uno extra; una tirada contra la CA de cada uno y el
+  // daño total a partes iguales entre los alcanzados.
+  const { onGunPreAttack, onGunRolled } = await importScript("engine/guns.mjs");
+  const a1 = mkActor("Uno"), a2 = mkActor("Dos"), a3 = mkActor("Tres");
+  a1.system.attributes.ac.value = 12; a2.system.attributes.ac.value = 14; a3.system.attributes.ac.value = 20;
+  const rifle = mkWeapon(gunner, ["aaLLBurst", "aaLLReload"], { values: { aaLLBurst: "10 ft cube", aaLLReload: "8" } });
+  rifle.setFlag = async (ns, k, v) => { rifle.flags[ns][k] = v; };
+  const three = { subject: { item: rifle, actor: gunner }, workflow: { targets: new Set([{ actor: a1 }, { actor: a2 }, { actor: a3 }]) } };
+  rifle.flags[MODULE_ID].llReload = 2;
+  assert.equal(onGunPreAttack(three), false, "3 objetivos con 2 balas: no dispara");
+  rifle.flags[MODULE_ID].llReload = 5;
+  assert.notEqual(onGunPreAttack(three), false);
+  await onGunRolled([roll(15)], three);
+  assert.equal(rifle.flags[MODULE_ID].llReload, 2, "gasta 3 (1 + 2 objetivos más)");
+  chat.length = 0;
+  await onFireModeAttack([roll(15)], three);
+  onFireModeDamage([{ total: 11, dice: [] }], three);
+  const burst = chat.find(c => String(c.content).includes(L("Prop.aaLLBurst")));
+  assert.ok(burst, "tarjeta de ráfaga");
+  assert.match(String(burst.content), /Uno/); assert.match(String(burst.content), /Dos/);
+  assert.match(String(burst.content), /\b5\b/, "11 entre 2 alcanzados: 5 a cada uno");
+  assert.match(String(burst.content), /Tres/, "y dice a quién falla");
+  // Con un solo objetivo, ráfaga no hace nada especial (gasta 1).
+  rifle.flags[MODULE_ID].llReload = 5;
+  await onGunRolled([roll(15)], { subject: { item: rifle, actor: gunner }, workflow: { targets: new Set([{ actor: a1 }]) } });
+  assert.equal(rifle.flags[MODULE_ID].llReload, 4);
+}
+
 console.log("props-auto: ok");

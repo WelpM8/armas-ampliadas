@@ -594,7 +594,6 @@ export function onPreDamage(config) {
   if (ammoId === "explosive-arrows") extra("2d6", "force");
   const eaExtra = ammo?.flags?.[MODULE_ID]?.extraDamage;
   if (eaExtra) {
-    const tType = String(tActor?.system?.details?.type?.value ?? "").toLowerCase();
     if (ammoId === "hemmorhaging-ammo") {
       extra(eaExtra.formula, typeOf(item, ref));
     } else if (ammoId === "blackshard" && matchesCreatureType(tActor, "undead")) {
@@ -697,14 +696,14 @@ export function onPreDamage(config) {
     for (const eb of aBrands.filter(b => b.key === "elementalStrike" && !isBaked(`brand_${b.level}_${b.key}`))) {
       extra("1d4", eb.choice || "fire");
     }
-    for (const fb of aBrands.filter(b => b.key === "forceDart" && !isBaked(`brand_${b.level}_${b.key}`))) {
+    for (const _fb of aBrands.filter(b => b.key === "forceDart" && !isBaked(`brand_${b.level}_${b.key}`))) {
       extra("1d4", "force");
     }
-    for (const mb of aBrands.filter(b => b.key === "mentalWound" && !isBaked(`brand_${b.level}_${b.key}`))) {
+    for (const _mb of aBrands.filter(b => b.key === "mentalWound" && !isBaked(`brand_${b.level}_${b.key}`))) {
       extra("1d4", "psychic");
     }
     if (aBrands.some(b => b.key === "mentalWound")) notes(ref, loc("Engine.BrandMentalWound"));
-    for (const sb of aBrands.filter(b => b.key === "sappingStrike" && !isBaked(`brand_${b.level}_${b.key}`))) {
+    for (const _sb of aBrands.filter(b => b.key === "sappingStrike" && !isBaked(`brand_${b.level}_${b.key}`))) {
       extra("1d6", "necrotic");
     }
     if (aBrands.some(b => b.key === "sappingStrike")) notes(ref, loc("Engine.BrandSapping"));

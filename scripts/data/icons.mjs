@@ -9,7 +9,6 @@ import { EA_ICONS } from "./enchanted-ammo.mjs";
 import { GOBLIN_ICONS } from "./goblin.mjs";
 import { AA_ARTILLERY_ICONS } from "./arcane-artillery.mjs";
 import { NYBOR_ICONS } from "./nybor.mjs";
-import { GHESH_ICONS } from "./ghesh.mjs";
 import { FIMR_WEAPON_ICONS } from "./fimr-weapons.mjs";
 import { FIMR_GEAR, fimrGearIcon } from "./fimr-gear.mjs";
 import { FIMR_SPELLS } from "./fimr-spells.mjs";

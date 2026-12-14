@@ -5,7 +5,6 @@
  * y evita duplicar esos dados en `engine/damage.mjs`.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { ARCANE_BY_KEY } from "./data/arcane.mjs";
 import { hasProp, propValue } from "./registry.mjs";
 import { asGM, register } from "./socket.mjs";
 import { isOilActive } from "./engine/oils.mjs";

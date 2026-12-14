@@ -336,7 +336,6 @@ export function upgradePlan(actor, item, prop, option = null, pay = true) {
   if (def.conflicts?.some(c => hasProp(item, c))) {
     return { cost: 0, name: item.name, craft: loc(`Upgrade.Craft.${def.craft}`), time: loc(`Upgrade.Time.${def.time}`), nextLevel: null, error: loc("Upgrade.Err.conflict") };
   }
-  const isArm = !!armorCat(item);
   let nextLevel = null;
   if (def.maxLevel) {
     const cur = armorTier(item, prop);

@@ -118,20 +118,34 @@ export async function migrateIcons() {
   return n;
 }
 
+/** Acciones que se añadieron después a armas del catálogo y que las ya repartidas no tienen. */
+const LATE_ACTIVITIES = ["aaRepeater000000", "aaDoubleEnded000", "aaBayonet0000000", "aaParrying000000"];
+
 /**
- * 1.69: Repetición (L&L) ya da su ataque adicional con la acción adicional. Las armas que ya estaban en fichas o en el
- * mundo lo reciben aquí (las del compendio, al sincronizarlo). Devuelve cuántas se tocaron.
+ * Da a las armas del mundo y de las fichas las acciones que les faltan: Repetición (L&L) desde 1.69 (también en
+ * armas que no son del catálogo pero tienen la propiedad) y las de Expanded Armoury que no se creaban hasta 1.70
+ * (doble extremo, bayoneta, parada). Sólo añade lo que falta. Devuelve cuántas armas tocó.
  */
-export async function migrateRepeating() {
-  let n = 0, act = null;
+export async function migrateMissingActivities() {
+  let n = 0, repeater = null;
+  const built = new Map();
+  const has = (item, key) => item.system?.activities?.has?.(key) ?? Boolean(item.system?.activities?.[key]);
+  const hasPropOf = (item, key) => item.system?.properties?.has?.(key) ?? [...(item.system?.properties ?? [])].includes(key);
   const fix = async (item) => {
     if (item?.type !== "weapon") return;
-    const props = item.system?.properties;
-    if (!(props?.has?.("aaLLRepeating") ?? [...(props ?? [])].includes("aaLLRepeating"))) return;
-    const acts = item.system?.activities;
-    if (acts?.has?.("aaRepeater000000") ?? acts?.aaRepeater000000) return;
-    act ??= buildItem(CATALOG.find(e => e.id === "ll-repeating-carbine")).system.activities.aaRepeater000000;
-    await item.update({ "system.activities.aaRepeater000000": foundry.utils.deepClone(act) });
+    const update = {};
+    const id = item.flags?.[MODULE_ID]?.id;
+    const entry = id ? CATALOG.find(e => e.id === id) : null;
+    if (entry) {
+      if (!built.has(id)) built.set(id, buildItem(entry).system.activities ?? {});
+      const acts = built.get(id);
+      for (const key of LATE_ACTIVITIES) if (acts[key] && !has(item, key)) update[`system.activities.${key}`] = foundry.utils.deepClone(acts[key]);
+    } else if (hasPropOf(item, "aaLLRepeating") && !has(item, "aaRepeater000000")) {
+      repeater ??= buildItem(CATALOG.find(e => e.id === "ll-repeating-carbine")).system.activities.aaRepeater000000;
+      update["system.activities.aaRepeater000000"] = foundry.utils.deepClone(repeater);
+    }
+    if (!Object.keys(update).length) return;
+    await item.update(update);
     n++;
   };
   for (const item of all(game.items)) await fix(item);
@@ -768,7 +782,7 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
   const previous = getSetting("migrated");
-  const n = await migrateIcons() + await migrateRepeating().catch(err => { console.warn(`${MODULE_ID} | repetición`, err); return 0; });
+  const n = await migrateIcons() + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; });
   await notifyUpdate(VERSION, previous);
   await setSetting("migrated", VERSION);
   return n;

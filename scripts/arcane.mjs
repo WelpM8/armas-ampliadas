@@ -201,7 +201,6 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
   if (plan.error) throw new Error(plan.error);
   if (pay && plan.cost > 0 && !(await payGold(actor, plan.cost))) throw new Error(loc("Arcane.Err.gold", { cost: plan.cost }));
 
-  const def = ARCANE_BY_KEY[key];
   const baseName = baseNameOf(item);
   const prevList = arcaneListOf(item);
   const nextList = plan.isUpgrade

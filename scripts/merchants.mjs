@@ -447,23 +447,6 @@ export function merchantDailyItems(merchant, category = "all") {
   return out;
 }
 
-async function consumeStockOnWorld(merchantId, itemId, qty) {
-  const list = [...getMerchants()];
-  const idx = list.findIndex(m => m.id === merchantId);
-  if (idx < 0) return { ok: true };
-  const m = normalizeMerchant(list[idx]);
-  if (!m.dailyStock?.length) return { ok: true };
-  const row = m.dailyStock.find(x => x.id === itemId);
-  if (!row) return { ok: true };
-  if (row.qty < qty) throw new Error(loc("Merchant.OutOfStock", { stock: row.qty }));
-  row.qty -= qty;
-  list[idx] = m;
-  await saveMerchants(list);
-  try { emit("merchantUpdated", { merchantId: m.id }, "all"); } catch { /* noop */ }
-  return { ok: true, remaining: row.qty };
-}
-
-
 export function inspectShopEntry(shopEntry) {
   if (!shopEntry?.entry && !shopEntry?.built) return null;
   const built = shopEntry.built ?? (shopEntry.source === "catalog" ? buildItem(shopEntry.entry) : buildGear(shopEntry.entry));

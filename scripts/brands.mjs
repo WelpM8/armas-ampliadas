@@ -114,13 +114,8 @@ export function buildDescriptionWithBrandsAndLore(baseHtml, brands, loreText) {
 
 /** Construye el parche de partes de daño en las actividades de ataque para todas las Marcas activas del arma. */
 export function buildBrandPartsPatch(item, actor, list = null) {
-  const brands = Array.isArray(list) ? list : brandsOf(item);
-  const lvl = actorLevel(actor);
-  const active = brands.filter(b => (Number(b.level) || 1) <= lvl);
   const prevMap = item?.flags?.[MODULE_ID]?.bakedParts ?? {};
   const nextBrandParts = {};
-  const bDen = Number(item?.system?.damage?.base?.denomination) || 0;
-  const baseType = item?.system?.damage?.base?.types?.[0] ?? "bludgeoning";
 
   // Las Marcas activas se aplican dinámicamente en damage.mjs según el nivel actual del actor;
   // aquí solo limpiamos partes heredadas en `bakedParts.brand_*` para evitar duplicados o marcas dormidas activas.

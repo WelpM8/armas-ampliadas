@@ -4,7 +4,6 @@
 
 const W = (p) => `icons/weapons/${p}.webp`;
 const E = (p) => `icons/equipment/${p}.webp`;
-const M = (p) => `icons/magic/${p}.webp`;
 
 // ── Cap. 9: Armas base nuevas ────────────────────────────────────────────────
 export const FIMR_BASE_WEAPONS = Object.freeze([

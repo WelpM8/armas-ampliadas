@@ -842,7 +842,6 @@ export function manualPages() {
     + CALLOUT("fa-shield", P("Al lanzarlos, el módulo pone a cada objetivo marcado (o a ti) el efecto de CA durante 8 horas con tu modificador de lanzamiento, salvo que lleve armadura o ya tenga la CA base más alta. Se quita automáticamente al ponerse armadura."), "is-tip")
   );
 
-  const PACK_FOLDERS = ["starter", "class", "bundles", "racial"];
   page("packsTables", "Paquetes de equipo y Tablas aleatorias",
     CALLOUT("fa-box-open", P(`El módulo incluye ${B(`${PACKS.length} paquetes de equipo`)} completos (con ${B("557 entradas")} listas en el compendio ${B("Paquetes")}) y ${B(`${TABLE_IDS.length} tablas aleatorias`)} para generar recompensas, munición y materiales en un clic.`))
     + H2("fa-suitcase", "Paquetes de equipo por categoría")
@@ -907,7 +906,6 @@ export function manualPages() {
     ])
   );
 
-  const motrIngotByMat = new Map(MOTR_INGOTS.map(i => [i.forMaterial, i]));
   const rarLabel = (r) => loc(`Rarity.${r ?? "common"}`);
   const poisonEnrich = (p) => {
     const bits = [`[[/save con ${p.dc}]]`];

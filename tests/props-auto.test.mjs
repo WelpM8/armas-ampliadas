@@ -137,20 +137,32 @@ for (const k of ["aaLLRepeating", "aaPunting", "aaKnockback", "aaLLScatter", "aa
   assert.ok(String(m2.content).includes("Carabina"));
 }
 
-// 6. Las armas con Repetición (L&L) que ya estaban en fichas reciben su ataque adicional al actualizar (una vez).
+// 6. Acciones de Expanded Armoury que no se creaban (fallo heredado de 1.57): doble extremo, bayoneta y parada.
 {
-  const { migrateRepeating } = await importScript("migrate.mjs");
+  const sw = buildItem(byId("swordstaff")).system.activities;
+  assert.equal(sw.aaDoubleEnded000?.activation?.type, "bonus", "espada-bastón: ataque con el otro extremo");
+  assert.equal(buildItem(byId("bayonetted-light-crossbow")).system.activities.aaBayonet0000000?.type, "attack", "bayoneta");
+  assert.equal(buildItem(byId("partisan")).system.activities.aaParrying000000?.activation?.type, "reaction", "parada");
+}
+
+// 7. Las armas que ya estaban en fichas reciben las acciones que les faltan al actualizar (una vez): Repetición (L&L)
+// y las de Expanded Armoury. No se toca lo que ya las tiene ni lo que no es del módulo.
+{
+  const { migrateMissingActivities } = await importScript("migrate.mjs");
   const updates = [];
-  const mkOwned = (props, acts = {}) => ({ type: "weapon", name: "Carabina", system: { properties: new Set(props), activities: new Map(Object.entries(acts)) }, flags: {},
-    update: async (u) => { updates.push(u); } });
+  const mkOwned = (props, acts = {}, flagId = null) => ({ type: "weapon", name: "Arma", system: { properties: new Set(props), activities: new Map(Object.entries(acts)) },
+    flags: flagId ? { [MODULE_ID]: { id: flagId } } : {}, update: async (u) => { updates.push(u); } });
   const a = mkOwned(["aaLLRepeating"]), b = mkOwned(["aaLLRepeating"], { aaRepeater000000: {} }), c = mkOwned(["amm"]);
-  game.items = [];
-  game.actors = [{ items: [a, b, c], effects: [] }];
-  const n = await migrateRepeating();
-  assert.equal(n, 1, "sólo la que no la tenía");
-  assert.equal(updates.length, 1);
-  assert.equal(updates[0]["system.activities.aaRepeater000000"]?.activation?.type, "bonus");
-  assert.equal(updates[0]["system.activities.aaRepeater000000"]?.attack?.type?.value, "ranged");
+  const d = mkOwned(["aaDoubleEnded", "two"], { aaAttack00000000: {} }, "swordstaff");
+  const e = mkOwned(["aaParrying"], { aaAttack00000000: {}, aaParrying000000: {} }, "partisan");
+  game.items = [d];
+  game.actors = [{ items: [a, b, c, e], effects: [] }];
+  const n = await migrateMissingActivities();
+  assert.equal(n, 2, "la de repetición sin su ataque y la espada-bastón");
+  assert.equal(updates[0]["system.activities.aaDoubleEnded000"]?.activation?.type, "bonus");
+  assert.equal(updates[1]["system.activities.aaRepeater000000"]?.activation?.type, "bonus");
+  assert.equal(updates[1]["system.activities.aaRepeater000000"]?.attack?.type?.value, "ranged");
+  assert.equal(Object.keys(updates[0]).length, 1, "sólo lo que falta");
 }
 
 console.log("props-auto: ok");

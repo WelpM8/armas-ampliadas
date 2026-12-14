@@ -138,4 +138,71 @@ assert.deepEqual(maximizeParts(["1d6min6"]), ["1d6min6"], "no lo repite");
   assert.ok(!without.includes("aa-imp-feat"));
 }
 
+// 10. Con Automated Conditions 5e: el «Destrozar» es una casilla en la ventana del daño (tras impactar), con un efecto
+//     en la improvisada; el modo de ataque desaparece para no tener dos maneras de hacerlo.
+{
+  const { syncShatterEffect, shatterModeAvailable, SHATTER_FLAG } = await imp("improvised-fighting.mjs");
+  const ac5e = { active: true };
+  game.modules = { get: (id) => (id === "automated-conditions-5e" ? ac5e : null) };
+  CONFIG.ActiveEffect = { changeTypes: { add: {}, override: {}, custom: {}, ac5e: { label: "AC5E" } } };
+  const mkEffItem = (actor, props = [], die = 8) => {
+    const it = mkImp(actor, props, { die });
+    it.img = "icons/weapons/clubs/club-simple-brown.webp";
+    it.effects = [];
+    it.createEmbeddedDocuments = async (_t, list) => { for (const e of list) it.effects.push({ ...structuredClone(e), id: `e${it.effects.length}` }); return list; };
+    it.updateEmbeddedDocuments = async (_t, list) => { for (const u of list) Object.assign(it.effects.find(e => e.id === u._id), structuredClone(u)); return list; };
+    it.deleteEmbeddedDocuments = async (_t, ids) => { it.effects = it.effects.filter(e => !ids.includes(e.id)); return ids; };
+    return it;
+  };
+  const actor = mkActor([feat]);
+  const item = mkEffItem(actor, [], 8);
+  assert.equal(shatterModeAvailable(item), false, "con AC5E, sin modo de ataque");
+  await syncShatterEffect(item);
+  assert.equal(item.effects.length, 1);
+  const eff = item.effects[0];
+  assert.equal(eff.flags["armas-ampliadas"][SHATTER_FLAG], true);
+  assert.equal(eff.transfer, true);
+  const ch = eff.changes[0];
+  assert.equal(ch.key, "flags.automated-conditions-5e.damage.modifier");
+  assert.equal(ch.type, "ac5e", "el tipo de cambio de AC5E");
+  for (const part of ["modifier=min8", "addTo=base", "optin", "oncePerTurn", "itemLimited"]) assert.ok(ch.value.split(";").map(x => x.trim()).some(x => x === part || x.startsWith(`${part}`)), `${part} en «${ch.value}»`);
+  assert.match(ch.value, /name=[^;]+/);
+  // Cambia el dado → el efecto se pone al día (sin duplicarse).
+  item.flags["armas-ampliadas"].improvised.die = 12;
+  await syncShatterEffect(item);
+  assert.equal(item.effects.length, 1);
+  assert.match(item.effects[0].changes[0].value, /modifier=min12/);
+  // Se vuelve mágico, o se quita AC5E → fuera el efecto (y sin AC5E vuelve el modo).
+  item.system.properties.add("mgc");
+  await syncShatterEffect(item);
+  assert.equal(item.effects.length, 0, "objeto mágico: sin efecto");
+  item.system.properties.delete("mgc");
+  await syncShatterEffect(item);
+  assert.equal(item.effects.length, 1);
+  ac5e.active = false;
+  await syncShatterEffect(item);
+  assert.equal(item.effects.length, 0, "sin AC5E: sin efecto");
+  assert.equal(shatterModeAvailable(item), true, "sin AC5E: vuelve el modo");
+  // Sin tipo propio de AC5E registrado: cambio «custom».
+  ac5e.active = true;
+  CONFIG.ActiveEffect = { changeTypes: { add: {}, custom: {} } };
+  await syncShatterEffect(item);
+  assert.equal(item.effects[0].changes[0].type, "custom");
+
+  // 11. El daño sale con el dado al máximo («1d8min8», lo puso AC5E): el objeto se rompe; si no, nada.
+  const { onDamageRolled } = await imp("engine/damage.mjs");
+  const it2 = mkEffItem(actor, [], 8);
+  it2.isOwner = true;
+  let broke = 0;
+  it2.update = async () => { broke++; return it2; };
+  globalThis.ChatMessage = { create: async (d) => d, getSpeaker: () => ({}) };
+  onDamageRolled([{ formula: "1d8 + 2", options: {} }], { subject: { item: it2 } });
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(broke, 0, "tirada normal: no se rompe");
+  onDamageRolled([{ formula: "2d8min8 + 2", options: {} }], { subject: { item: it2 } });
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(broke, 1, "con el dado al máximo: se rompe");
+  game.modules = { get: () => null };
+}
+
 console.log("improvised-fighting: OK");

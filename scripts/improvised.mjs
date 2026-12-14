@@ -14,7 +14,7 @@ import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { buildItem } from "./build.mjs";
 import { unsetPath } from "./engine/util.mjs";
-import { hasImprovisedFighting } from "./improvised-fighting.mjs";
+import { hasImprovisedFighting, syncShatterEffect } from "./improvised-fighting.mjs";
 
 export const IMPROVISED_ID = "improvised-weapon";
 export const IMPROVISED_DICE = [4, 6, 8, 10, 12];
@@ -194,6 +194,8 @@ export async function applyImprovised(item, cfg) {
   const c = normalizeImprovised(cfg);
   const prev = item.flags?.[MODULE_ID]?.improvised;
   await item.update(improvisedUpdate(item, c));
+  // Lucha improvisada con AC5E: el efecto del «Destrozar» con el dado nuevo (o fuera si ya no toca).
+  await syncShatterEffect(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
   if (!game.user?.isGM && (!prev || !sameCfg(prev, c)) && typeof ChatMessage !== "undefined") {
     const gms = [...(game.users ?? [])].filter(u => u?.isGM).map(u => u.id);
     if (gms.length) {
@@ -263,7 +265,11 @@ export function onImprovisedPreUse(activity, usageConfig = {}, dialogConfig, mes
   }
   if (activity.type !== "attack") return undefined;
   if (usageConfig?.aaImprovisedReady) return undefined;
-  if (item.flags?.[MODULE_ID]?.improvised?.keep) return undefined;
+  if (item.flags?.[MODULE_ID]?.improvised?.keep) {
+    // Sin ventana: al menos que el efecto del «Destrozar» esté al día (la dote o AC5E pueden haber cambiado).
+    syncShatterEffect(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
+    return undefined;
+  }
   lastRun = (async () => {
     const cfg = await askImprovised(actor, item, { attack: true });
     if (!cfg) return;

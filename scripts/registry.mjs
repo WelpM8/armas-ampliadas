@@ -8,7 +8,7 @@ import { getSetting } from "./settings.mjs";
 import { ATTACK_MODES, PROPERTIES } from "./data/properties.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { stableId } from "./build.mjs";
-import { canShatter } from "./improvised-fighting.mjs";
+import { shatterModeAvailable } from "./improvised-fighting.mjs";
 
 /**
  * La tarjeta de ataque de dnd5e nombra el modo con «DND5E.ATTACK.Mode.<Modo>» (aaMomentum → AaMomentum). Los modos del
@@ -123,7 +123,7 @@ function wrapWeaponData() {
     configurable: true,
     get() {
       const list = modes.get.call(this);
-      const extra = Object.entries(ATTACK_MODES).filter(([, m]) => (m.improvisedFighting ? canShatter(this.parent) : this.properties?.has?.(m.prop)))
+      const extra = Object.entries(ATTACK_MODES).filter(([, m]) => (m.improvisedFighting ? shatterModeAvailable(this.parent) : this.properties?.has?.(m.prop)))
         .map(([value]) => ({ value, label: CONFIG.DND5E.attackModes[value].label }));
       if (!extra.length) return list;
       // Los modos del módulo van tras los de empuñar y antes de «Arrojadiza».

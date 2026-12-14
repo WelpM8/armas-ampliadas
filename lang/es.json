@@ -1305,6 +1305,7 @@
       "Wet": "{name} está mojada: no dispara hasta un descanso corto en seco.",
       "Unwieldy": "{name} es difícil de manejar: sólo un ataque por turno (salvo Fuerza 24).",
       "Quadflail": "Mayal cuádruple: golpean {n} cabezas.",
+      "ShatterOptin": "Destroza el objeto (no mágico) para hacer el daño máximo con su dado. Una vez por turno; el objeto se rompe.",
       "Shatter": "Lucha improvisada: destrozas {object} y haces el daño máximo.",
       "ShatterUsed": "Lucha improvisada: ya destrozaste un objeto este turno; el daño se tira normal.",
       "Shattered": "{object} de {actor} se hace pedazos: ya no sirve para atacar.",

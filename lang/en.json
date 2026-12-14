@@ -1305,6 +1305,7 @@
       "Wet": "{name} is wet: it can't fire until a short rest in dry conditions.",
       "Unwieldy": "{name} is unwieldy: only one attack per turn (unless Strength 24).",
       "Quadflail": "Quadflail: {n} heads hit.",
+      "ShatterOptin": "Shatter the (non-magical) object to deal maximum damage with its die. Once per turn; the object breaks.",
       "Shatter": "Improvised Fighting: you shatter {object} and deal maximum damage.",
       "ShatterUsed": "Improvised Fighting: you already shattered an object this turn; damage is rolled normally.",
       "Shattered": "{actor}'s {object} breaks apart: it can no longer be used to attack.",

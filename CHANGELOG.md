@@ -1,3 +1,9 @@
+## 1.74.1 — Lucha improvisada con Automated Conditions 5e
+
+- `improvised-fighting.mjs`: con AC5E activo, `syncShatterEffect` pone en la improvisada un efecto transferido con `flags.automated-conditions-5e.damage.modifier` = `modifier=minN; addTo=base; optin; oncePerTurn; itemLimited; name=…; description=…` (N = dado elegido; tipo de cambio de AC5E si está registrado, si no `custom`). Se actualiza al cambiar de objeto o de dado y se quita si el objeto es mágico, si falta la dote o si AC5E no está activo. El modo `aaShatter` sólo aparece sin AC5E (`shatterModeAvailable`).
+- Rotura unificada (`rolledShatter`): el objeto se rompe si el daño sale con `dNminN` del dado del arma, lo ponga AC5E o el modo Destrozar.
+- Pruebas: `improvised-fighting.test.mjs` (efecto, actualización, retirada, tipo de cambio y rotura).
+
 ## 1.74.0 — Lucha improvisada, Diestra, Ejecutora y descripciones
 
 - **Lucha improvisada** (`scripts/improvised-fighting.mjs`): la dote se reconoce por nombre (inglés/español) o identificador `improvised-fighting`. Competencia con las improvisadas (`improvisedUpdate`, ventana con la casilla bloqueada y un aviso) y modo de ataque `aaShatter` («Destrozar (daño máximo)») en las improvisadas no mágicas de quien la tiene. Una vez por turno de combate: dados con `minN` (también los del crítico); tras tirar, `breakImprovised` deja la improvisada sin objeto, olvida el último modo y lo cuenta en el chat.

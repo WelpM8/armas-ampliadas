@@ -18,7 +18,7 @@ import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
-import { SHATTER_MODE, breakImprovised, canShatter, markShatter, maximizeParts, shatterLabel, shatterUsed } from "../improvised-fighting.mjs";
+import { SHATTER_MODE, breakImprovised, canShatter, markShatter, maximizeParts, rolledShatter, shatterLabel, shatterUsed } from "../improvised-fighting.mjs";
 
 const TWF_FEAT = /two-weapon fighting|lucha con dos armas/i;
 const hasTWF = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
@@ -1185,7 +1185,7 @@ export function onDamageRolled(rolls, data = {}) {
   const item = data?.subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon" || (!game?.user?.isGM && !item?.isOwner)) return;
   // Lucha improvisada: el objeto destrozado se rompe (sólo quien lo tiró, para no romperlo dos veces).
-  if (item.uuid && rolls?.some?.(r => r?.options?.aaShatter === item.uuid)) {
+  if (item.uuid && rolledShatter(item, rolls)) {
     lastAttackMode.delete(item.uuid);
     breakImprovised(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
   }

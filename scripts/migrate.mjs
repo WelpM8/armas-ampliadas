@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.74.1": [
+    "<strong>Lucha improvisada con Automated Conditions 5e:</strong> si ese módulo está activo, «Destrozar» ya no se elige al atacar: la improvisada lleva un efecto y, al tirar el daño tras impactar (como dice la dote), aparece la casilla opcional <em>Destrozar (daño máximo)</em> en la ventana del daño. Pone al máximo sólo el dado del arma (también en crítico), una vez por turno y sólo con esa arma. Si el daño sale al máximo, el objeto se rompe. Con Midi-QOL, la ventana del daño tiene que mostrarse para poder marcar la casilla. Sin Automated Conditions 5e sigue el modo de ataque «Destrozar»."
+  ],
   "1.74.0": [
     "<strong>Lucha improvisada (Improvised Fighting):</strong> si el personaje tiene la dote, es competente con todas las armas improvisadas y aparece el modo de ataque <em>Destrozar (daño máximo)</em> en las improvisadas no mágicas. Una vez por turno hace el daño máximo sin tirar; si el golpe entra, el objeto se rompe y la improvisada vuelve a preguntar qué coges.",
     "<strong>Diestra con la mano torpe:</strong> ahora suma siempre tu modificador al daño del ataque con la mano torpe (antes, un ataque reciente a una mano con la misma arma podía quitárselo) y lo indica en la tarjeta.",

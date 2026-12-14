@@ -2781,6 +2781,9 @@
         },
         "fimr-fetish-remorhaz": {
           "use": "Remorhaz Heat (3d6 fire, reaction)"
+        },
+        "ll-gunsmiths-kit": {
+          "use": "Gunsmith's bench"
         }
       },
       "adamantine-ingot": "Refined adamantine ingot. Can be consumed in the Forge (Materials tab) to craft adamantine weapons or reduce armour cost by 500 gp.",
@@ -5369,6 +5372,66 @@
       "Status": {
         "prone": "prone"
       }
+    },
+    "Gunsmith": {
+      "Title": "Gunsmith's bench",
+      "HudTip": "Gunsmith's bench: maintenance, repairs, mods and sabotage",
+      "NoKit": "You need a gunsmith's kit in your inventory.",
+      "Proficient": "Proficient with the kit (from the character sheet)",
+      "NotProficient": "Not proficient: grant it on the character sheet, Tools → Gunsmith's Kit",
+      "DexLimit": "up to {n} firearms or mod changes",
+      "OilsHave": "{n} gun oil",
+      "SecFirearms": "Firearms and maintenance",
+      "MaintainHint": "Maintenance: 1 hour (light activity). Choose up to {n} firearms (your Dexterity modifier, minimum 1); each uses 1 gun oil and has its reliability die restored to its highest value. It also clears sabotage and jams.",
+      "MaintainPick": "Maintain {name}",
+      "MaintainBtn": "Maintain ({n}/{max})",
+      "NoOil": "You have no gun oil.",
+      "NoFirearms": "You carry no firearms.",
+      "NoReliability": "no reliability die",
+      "LimitReached": "You can only maintain {n} firearms at once (your Dexterity modifier).",
+      "Class": {
+        "simple": "Simple firearm · repair DC 10",
+        "martial": "Martial firearm · repair DC 15",
+        "ordnance": "Piece of ordnance · repair DC 20"
+      },
+      "RepairBtn": "Repair (DC {dc})",
+      "RepairTip": "Dexterity check with the gunsmith's kit. Broken quality: on a success it becomes poor quality; on a failure it breaks permanently.",
+      "RepairFlavor": "Repair {name} with a gunsmith's kit (DC {dc})",
+      "Repaired": "{name} repaired ({total} vs DC {dc}).",
+      "RepairedPoor": "{name} repaired: it is now poor quality ({total} vs DC {dc}).",
+      "RepairFailed": "You fail to repair {name} ({total} vs DC {dc}).",
+      "RuinedNow": "{name} breaks permanently ({total} vs DC {dc}): it is now worthless.",
+      "Ruined": "{name} is permanently broken: it can't be used or repaired.",
+      "RelTip": "Reliability die: current / maximum",
+      "ChipRuined": "Ruined",
+      "ChipSabotaged": "Sabotaged",
+      "SabotagedTip": "It can't make ranged weapon attacks until it is maintained or repaired.",
+      "ChipBroken": "Broken",
+      "ChipJammed": "Jammed",
+      "ChipMods": "{n} mods",
+      "SecMods": "Mods",
+      "ModGun": "Firearm",
+      "Maintaining": "During maintenance",
+      "MaintainingTip": "During maintenance (1 hour) you can attach or detach any number of mods; otherwise, up to your Dexterity modifier over 1 minute.",
+      "ChangesFree": "Mod changes: unlimited",
+      "ChangesLeft": "Mod changes: {n} of {max} (1 minute)",
+      "ChangesUsed": "You've already made {n} mod changes this minute. Tick “During maintenance” if you are maintaining the firearm.",
+      "Attach": "Attach",
+      "Detach": "Detach",
+      "NoModsForSlot": "No mods of this type in your inventory",
+      "ModsHint": "Only one mod of each type per firearm. A detached mod goes back to your inventory (it weighs 1 lb). A rare or better magical mod requires attunement to the firearm.",
+      "Attached": "{mod} attached to {name}.",
+      "Detached": "{mod} detached from {name} and stored in your inventory.",
+      "NotAMod": "That isn't a firearm mod.",
+      "SlotTaken": "The {slot} slot already has a mod.",
+      "NotInInventory": "That mod isn't in your inventory.",
+      "NotMounted": "The firearm doesn't have that mod.",
+      "SecSabotage": "Sabotage",
+      "SabotageHint": "With 1 minute and the kit you sabotage a firearm (or a cannon): it isn't obvious unless inspected, and it can't make ranged weapon attacks until it is maintained or repaired. Target the creature carrying it.",
+      "SabotageBtn": "Sabotage",
+      "NoTargets": "Target a creature carrying firearms to sabotage them.",
+      "Sabotaged": "{actor} sabotages {name}. It isn't obvious unless inspected.",
+      "SabotagedAttack": "{name} is sabotaged: it can't make ranged weapon attacks until it is maintained or repaired."
     }
   }
 }

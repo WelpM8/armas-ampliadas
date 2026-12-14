@@ -975,3 +975,47 @@ fieldset.aa-momentum-damage legend {
 .aa-loot-assign { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.82em; }
 .aa-loot-assign > select { width: auto; max-width: 180px; height: auto; padding: 1px 4px; font-size: 1em; }
 .aa-loot-split { margin: 0; padding-left: 18px; }
+
+/* Banco de armero (kit de armero de fuego, Locked & Loaded) */
+.aa-gunsmith-app .window-content { padding: 10px 12px; }
+.aa-gs { display: flex; flex-direction: column; gap: 10px; }
+.aa-gs-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border, #7a7971); }
+.aa-gs-head img { border: none; border-radius: 4px; flex: none; }
+.aa-gs-head div { display: flex; flex-direction: column; min-width: 0; }
+.aa-gs-head small { opacity: 0.8; }
+.aa-gs-sec { border: 1px solid var(--color-border, #7a7971); border-radius: 6px; padding: 8px 10px; background: rgb(0 0 0 / 5%); }
+.aa-gs-sec > h3 { margin: 0 0 4px; font-size: 1em; display: flex; align-items: center; gap: 6px; border: none; }
+.aa-gs-sec > h3 i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-gs-hint { margin: 2px 0 8px; font-size: 0.86em; opacity: 0.85; }
+.aa-gs-empty { margin: 4px 0; opacity: 0.8; font-style: italic; }
+.aa-gs-guns, .aa-gs-targets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.aa-gs-gun { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 5px; border: 1px solid transparent; }
+.aa-gs-gun.is-selected { border-color: var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 12%); }
+.aa-gs-gun img, .aa-gs-targets img { border: none; border-radius: 3px; flex: none; }
+.aa-gs-pick { display: flex; align-items: center; }
+.aa-gs-gun-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.aa-gs-gun-name { font-weight: 600; }
+.aa-gs-gun-info small { opacity: 0.75; }
+.aa-gs-gun-btns button, .aa-gs-targets button { width: auto; white-space: nowrap; font-size: 0.86em; padding: 2px 8px; }
+.aa-gs-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+.aa-gs-chip { font-size: 0.78em; padding: 0 6px; border-radius: 8px; background: rgb(0 0 0 / 10%); white-space: nowrap; }
+.aa-gs-chip.is-warn { background: rgb(201 141 38 / 22%); }
+.aa-gs-chip.is-bad { background: rgb(176 52 37 / 22%); }
+.aa-gs-chip.is-good { background: rgb(82 128 62 / 22%); }
+.aa-gs-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.aa-gs-primary { width: auto; font-weight: 600; }
+.aa-gs-warn { font-size: 0.86em; color: var(--dnd5e-color-red, #9b2c1a); }
+.aa-gs-modbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.aa-gs-modbar select { flex: 1; min-width: 140px; }
+.aa-gs-counter { margin-left: auto; font-size: 0.86em; opacity: 0.85; }
+.aa-gs-counter.is-warn { color: var(--dnd5e-color-red, #9b2c1a); opacity: 1; }
+.aa-gs-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.aa-gs-slot { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 5px; border: 1px dashed var(--color-border, #7a7971); }
+.aa-gs-slot.is-full { border-style: solid; background: rgb(159 146 117 / 12%); }
+.aa-gs-slot header { font-weight: 600; font-size: 0.86em; display: flex; align-items: center; gap: 5px; }
+.aa-gs-slot header i { color: var(--dnd5e-color-gold, #9f9275); width: 1em; text-align: center; }
+.aa-gs-slot button { font-size: 0.86em; padding: 2px 6px; }
+.aa-gs-mod { font-weight: 600; }
+.aa-gs-none { font-size: 0.82em; opacity: 0.7; font-style: italic; }
+.aa-gs-targets li { display: flex; align-items: center; gap: 8px; }
+.aa-gs-targets li span:not(.aa-gs-chip) { flex: 1; }

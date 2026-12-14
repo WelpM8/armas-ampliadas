@@ -20,8 +20,6 @@ globalThis.game = {
   i18n: { lang: "es", localize: (k) => k, format: (k, d) => `${k}:${JSON.stringify(d)}` }
 };
 
-const { applyUpgrade, removeUpgrade, appliedUpgrades } = await importScript("upgrades.mjs");
-const { applyMaterial, removeMaterial } = await importScript("materials.mjs");
 const { hudModel, hudHTML, bg3BarHTML, toggleEquipItem, handsOf, handCost, setActorHands, stowPlan, hudAction, warnHandsOverflow, weaponDetailsHTML } = await importScript("apps/hud.mjs");
 
 function makeItem(init) {

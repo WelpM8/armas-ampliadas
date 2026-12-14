@@ -142,6 +142,19 @@ for (const k of ["aaLLRepeating", "aaKnockback", "aaLLScatter", "aaVerticalGrip"
   assert.equal(updates[1]["system.activities.aaRepeater000000"]?.activation?.type, "bonus");
   assert.equal(updates[1]["system.activities.aaRepeater000000"]?.attack?.type?.value, "ranged");
   assert.equal(Object.keys(updates[0]).length, 1, "sólo lo que falta");
+
+  // 1.73.0: un kit de armero ya importado pasa a ser la herramienta «gunsmith» y gana la acción del banco de armero.
+  updates.length = 0;
+  const kit = { type: "tool", name: "Kit de armero de fuego", system: { type: { value: "art", baseItem: "" }, ability: "int", proficient: 0, activities: new Map() },
+    flags: { [MODULE_ID]: { id: "ll-gunsmiths-kit" } }, update: async (u) => { updates.push(u); } };
+  const kitOk = { ...kit, system: { type: { value: "art", baseItem: "gunsmith" }, ability: "dex", proficient: 1, activities: new Map([["aaGearUse0000000", {}]]) } };
+  game.items = [];
+  game.actors = [{ items: [kit, kitOk], effects: [] }];
+  assert.equal(await migrateMissingActivities(), 1, "sólo el kit viejo");
+  assert.equal(updates[0]["system.type.baseItem"], "gunsmith");
+  assert.equal(updates[0]["system.ability"], "dex");
+  assert.equal(updates[0]["system.proficient"], null, "la competencia pasa a salir de la ficha");
+  assert.ok(updates[0]["system.activities.aaGearUse0000000"], "acción «Banco de armero»");
 }
 
 // 8. Automática (L&L, N): tras el daño, tarjeta para repetir hasta N dados (los más bajos), 1 bala por dado; la nueva

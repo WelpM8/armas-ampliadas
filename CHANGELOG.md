@@ -1,3 +1,14 @@
+## 1.73.0 — Banco de armero
+
+- **`scripts/engine/gunsmith.mjs`** (nuevo): `maintainLimit` (modificador de DES, mín. 1), `maintainFirearms`, `sabotageFirearm` (propia o, sin permiso, por el DM con el socket `aaSabotage`; aviso susurrado al DM y a quien sabotea), `repairFirearm` / `gunsmithCheck` (d20 + DES + competencia del propio kit; CD 10 simple / 15 marcial / 20 artillería; calidad rota: éxito → pobre, fallo → `llRuined`), `modSlotsOf`, `attachableMods`, `attachMod` (gasta el mod del inventario vía `applyUpgrade`), `detachMod` (`removeUpgrade` y devuelve el mod al inventario), `modChangeLimit`.
+- **`guns.mjs`**: `gunsmithKitOf`; el mantenimiento quita `llSabotaged`; `onGunPreAttack` bloquea las armas inservibles y los ataques a distancia de las saboteadas.
+- **`scripts/apps/gunsmith-app.mjs`** (nuevo): ventana «Banco de armero» (armas con su estado y selección hasta el límite, reparar, mods por ranura con contador de cambios y casilla «Durante el mantenimiento», sabotaje de objetivos marcados). Se refresca al cambiar los objetos del actor o los objetivos.
+- **HUD**: botón del banco (barra BG3 y panel) cuando el actor lleva el kit, con el número de armas que piden atención.
+- **Herramienta «gunsmith» de dnd5e** (`registerTools` en `registry.mjs`): `CONFIG.DND5E.tools.gunsmith = { ability: "dex", id: <kit del compendio Equipo> }`. Sale en Herramientas de la ficha (competencia/pericia). El kit se construye con `type.baseItem: "gunsmith"`, Destreza y `proficient: null` (competencia desde la ficha), y una acción «Banco de armero» que abre la ventana (`registerGunsmithApp`, `dnd5e.postUseActivity`). `migrateMissingActivities` actualiza los kits ya importados. `gunsmithCheck` usa `actor.rollToolCheck({ tool: "gunsmith", ability: "dex", target })` (cancelar no cambia nada) y, fuera de dnd5e, d20 + DES + competencia del kit.
+- **Nombres de las acciones de equipo**: `gearActivity` comprobaba `Gear.Act.<id>` sin el prefijo `AA.`, así que las 131 acciones con nombre propio salían como «Usar».
+- Tests: sin avisos del linter (importes sin usar, condición constante, `process`/`Buffer` importados de `node:`).
+- Manual (Locked & Loaded): cómo se usa el banco y dónde se da la competencia. Pruebas: `tests/gunsmith.test.mjs` (29 suites).
+
 ## 1.72.0 — Objetos mágicos aparte
 
 - **`scripts/magic-items.mjs`** (nuevo): `isMagicItem` (propiedad Mágica o rareza de poco común en adelante; la munición alquímica común no cuenta), `magicRarity` y `magicItemText` (texto de efecto `Special`/`ItemDesc`). 469 objetos del catálogo: 129 armas, 61 armaduras y escudos, 279 municiones.

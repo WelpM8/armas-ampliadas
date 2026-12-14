@@ -1,3 +1,4 @@
+import process from "node:process";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,8 @@ const SUITES = [
   "upgrade-provenance.test.mjs",
   "sheet-props.test.mjs",
   "descriptions.test.mjs",
-  "magic-items.test.mjs"
+  "magic-items.test.mjs",
+  "gunsmith.test.mjs"
 ];
 
 for (const file of SUITES) {

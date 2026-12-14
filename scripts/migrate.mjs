@@ -132,6 +132,18 @@ export async function migrateMissingActivities() {
   const has = (item, key) => item.system?.activities?.has?.(key) ?? Boolean(item.system?.activities?.[key]);
   const hasPropOf = (item, key) => item.system?.properties?.has?.(key) ?? [...(item.system?.properties ?? [])].includes(key);
   const fix = async (item) => {
+    // 1.73.0: el kit de armero pasa a ser la herramienta «gunsmith» de dnd5e (competencia desde la ficha, Destreza) y
+    // su acción abre el banco de armero.
+    if (item?.type === "tool" && item.flags?.[MODULE_ID]?.id === "ll-gunsmiths-kit") {
+      const kit = buildGear(GEAR.find(g => g.id === "ll-gunsmiths-kit"));
+      const update = {};
+      if (item.system?.type?.baseItem !== "gunsmith") update["system.type.baseItem"] = "gunsmith";
+      if (item.system?.ability === "int") update["system.ability"] = "dex";
+      if (item.system?.proficient === 0) update["system.proficient"] = null;
+      if (!has(item, "aaGearUse0000000")) update["system.activities.aaGearUse0000000"] = foundry.utils.deepClone(kit.system.activities.aaGearUse0000000);
+      if (Object.keys(update).length) { await item.update(update); n++; }
+      return;
+    }
     if (item?.type !== "weapon") return;
     const update = {};
     const id = item.flags?.[MODULE_ID]?.id;
@@ -154,6 +166,15 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.73.0": [
+    "<strong>Banco de armero:</strong> si un personaje lleva un kit de armero de fuego, su panel de armas muestra un botón nuevo (llave y destornillador). Abre una ventana para trabajar con las armas de fuego como dice Locked & Loaded.",
+    "<strong>Mantener varias armas a la vez:</strong> tantas como el modificador de Destreza (mínimo 1), con 1 aceite de arma cada una. El mantenimiento también quita el sabotaje y el encasquillado.",
+    "<strong>Reparar:</strong> un arma rota o saboteada se repara con una prueba de Destreza con el kit: CD 10 si es simple, 15 si es marcial y 20 si es artillería. Si un arma de calidad rota falla la prueba, se rompe para siempre y queda inservible.",
+    "<strong>Mods por ranura:</strong> se acoplan desde el inventario y, al quitarlos, vuelven a él. Sin mantenimiento se pueden hacer tantos cambios como el modificador de Destreza; durante el mantenimiento, sin límite.",
+    "<strong>Sabotear:</strong> se sabotea el arma de fuego de una criatura marcada como objetivo. Sólo lo ven el DJ y quien sabotea, y el arma no puede disparar hasta que se mantenga o se repare.",
+    "<strong>Competencia con el kit de armero:</strong> ahora es una herramienta de dnd5e. En la ficha del personaje, Herramientas → «Kit de armero de fuego» (Destreza): ahí se le da competencia o pericia. El kit la toma sola, y la reparación usa la tirada de herramienta de dnd5e, con ventaja, bonificadores y Midi-QOL. Usar el kit desde la ficha también abre el banco. Los kits que ya tengan tus jugadores se actualizan solos.",
+    "<strong>Nombres de las acciones del equipo:</strong> 131 objetos tenían un nombre propio para su acción («Soplar el silbato», «Aplicar aceite», «Lanzar»…) pero salían todos como «Usar». Ya sale cada uno con el suyo."
+  ],
   "1.72.0": [
     "<strong>Objetos mágicos, aparte:</strong> las 469 armas, armaduras, escudos y municiones mágicas con nombre propio (Forged in Magic, Nybor, The Archer's Armory, munición encantada, Legendary Locker) son tesoro para dar como recompensa, no equipo de tienda. En los compendios pasan a una carpeta «Objetos mágicos» por rareza, dentro de armas, armaduras y munición.",
     "<strong>Manual:</strong> las páginas de armas, armaduras y munición sólo muestran equipo, con un aviso que lleva a la página nueva «Objetos mágicos (recompensas)», que los reúne por tipo y rareza con su valor y su efecto.",

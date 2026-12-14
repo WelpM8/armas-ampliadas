@@ -89,7 +89,6 @@ function makeActor(id, name) {
   actors.push(actor);
   return actor;
 }
-const lastChat = () => String(chats.at(-1)?.content ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
 const { placeCommission, commissionPreviewNote, commissionsPanelHTML } = await importScript("commissions.mjs");
 const ana = makeActor("ana", "Ana");

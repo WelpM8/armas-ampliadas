@@ -22,7 +22,7 @@ globalThis.game = {
 
 const { applyUpgrade, removeUpgrade, appliedUpgrades } = await importScript("upgrades.mjs");
 const { applyMaterial, removeMaterial } = await importScript("materials.mjs");
-const { hudModel, hudHTML, bg3BarHTML, attackWith, toggleEquipItem } = await importScript("apps/hud.mjs");
+const { hudModel, bg3BarHTML, attackWith, toggleEquipItem } = await importScript("apps/hud.mjs");
 
 function makeItem(init) {
   const doc = structuredClone(init);

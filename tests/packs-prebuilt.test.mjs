@@ -1,5 +1,6 @@
 // Compendios incluidos en el módulo (1.63.2): los nueve existen, se leen, están al día con esta versión y llevan una
 // marca que no coincide con la del juego (así el DJ, al entrar, los rehace con la API de Foundry como siempre).
+import { Buffer } from "node:buffer";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import os from "node:os";

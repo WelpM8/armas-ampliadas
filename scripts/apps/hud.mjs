@@ -25,6 +25,8 @@ import { AD_GEAR_BY_ID, SECONDS_PER_DAY, clearAddictionState, getIntoxicationSta
 import { targetsOf, unsetPath } from "../engine/util.mjs";
 import { getMerchants } from "../merchants.mjs";
 import { openForge, openForgeManual } from "./forge-app.mjs";
+import { openGunsmith } from "./gunsmith-app.mjs";
+import { gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
 import { openLoot } from "./loot-app.mjs";
 
 const SHOWN_SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "mgc", "sil", "ada"];
@@ -1081,6 +1083,11 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryOilsOf(actor),
+    // Banco de armero: sólo con kit de armero. El número: armas de fuego que piden atención (rotas, saboteadas o con
+    // la fiabilidad en 2 o menos).
+    gunsmith: gunsmithKitOf(actor) ? {
+      attention: gunsmithFirearms(actor).filter(i => !isRuined(i) && (needsRepair(i) || (llMaxRel(i) && llRelOf(i) <= 2))).length
+    } : null,
     hands: handsTracked(actor) ? (() => {
       const h = handsLoad(actor);
       return { ...h, reserve: h.reserve.map(i => ({ id: i.id, name: i.name, cost: handCost(i) })), items: heldItems(actor, h.reserve) };
@@ -1467,6 +1474,7 @@ export function bg3BarHTML(m) {
     rb("forge", "fa-solid fa-hammer", loc("Forge.Title")),
     m.unequipped?.length ? rb("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
     m.oils?.length ? rb("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+    m.gunsmith ? rb("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention, tone: m.gunsmith.attention ? "warn" : "" }) : "",
     getMerchants().length ? rb("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
     game.user?.isGM ? rb("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
     rb("manual", "fa-solid fa-book-open", loc("Hud.ManualBtn"))
@@ -1524,6 +1532,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       getMerchants().length ? icon("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
       game.user?.isGM ? icon("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
       m.oils?.length ? icon("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+      m.gunsmith ? icon("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention || null }) : "",
       icon("togglePrefs", "fa-solid fa-ellipsis", loc("Hud.MoreTip"), { active: prefsOpen })
     ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
@@ -1725,6 +1734,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "inspect": return item?.sheet?.render?.({ force: true });
     case "shop": { const m = getMerchants()[0]; return m ? openForge(actor, m) : openForge(actor); }
     case "forge": return openForge(actor);
+    case "gunsmith": return openGunsmith(actor);
     case "loot": return openLoot();
     case "manual": return openForgeManual();
     case "useOil": return pickAndUseOil(actor, event);

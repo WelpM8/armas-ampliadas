@@ -5,7 +5,7 @@
 import { MODULE_ID } from "./constants.mjs";
 import { registerSettings } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
-import { labelAttackModes, registerProperties } from "./registry.mjs";
+import { labelAttackModes, registerProperties, registerTools } from "./registry.mjs";
 import { registerPacks } from "./packs.mjs";
 import { registerFirearms } from "./firearms.mjs";
 import { registerAttack } from "./engine/attack.mjs";
@@ -23,6 +23,8 @@ import { registerHud, renderHud } from "./apps/hud.mjs";
 import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, llUseHexBreaker } from "./engine/guns.mjs";
 import { registerFireModes } from "./engine/firemodes.mjs";
 import { registerArtillery } from "./engine/artillery.mjs";
+import { registerGunsmith } from "./engine/gunsmith.mjs";
+import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
 import { registerImprovised } from "./improvised.mjs";
 import { applyFirearmQuality } from "./upgrades.mjs";
 import { registerAsinine } from "./engine/asinine.mjs";
@@ -45,6 +47,7 @@ import { toggleGlow } from "./engine/cards.mjs";
 Hooks.once("init", () => {
   registerSettings();
   registerProperties();
+  registerTools();
   registerPacks();
   registerFirearms();
   registerAttack();
@@ -58,6 +61,8 @@ Hooks.once("init", () => {
   registerGuns();
   registerFireModes();
   registerArtillery();
+  registerGunsmith();
+  registerGunsmithApp();
   registerImprovised();
 });
 

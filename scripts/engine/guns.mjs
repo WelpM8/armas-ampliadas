@@ -114,11 +114,12 @@ export async function llReloadWeapon(item) {
   await item.update(upd);
   return next;
 }
-/** ¿Lleva el actor un kit de armero de fuego? (el del módulo, o una herramienta llamada así en inglés o castellano). */
-export function hasGunsmithKit(actor) {
-  return Boolean(actor?.items?.find?.(i => i.type === "tool" && (i.flags?.[MODULE_ID]?.id === "ll-gunsmiths-kit"
-    || /gunsmith|kit de armero/i.test(`${i.system?.identifier ?? ""} ${i.name ?? ""}`))));
+/** El kit de armero de fuego del actor (el del módulo, o una herramienta llamada así en inglés o castellano), o null. */
+export function gunsmithKitOf(actor) {
+  return actor?.items?.find?.(i => i.type === "tool" && (i.flags?.[MODULE_ID]?.id === "ll-gunsmiths-kit"
+    || /gunsmith|kit de armero/i.test(`${i.system?.identifier ?? ""} ${i.name ?? ""}`))) ?? null;
 }
+export const hasGunsmithKit = (actor) => Boolean(gunsmithKitOf(actor));
 
 /** Mantenimiento (Locked & Loaded): 1 hora con kit de armero y 1 aceite de arma; la fiabilidad vuelve al máximo. */
 export async function llMaintainWeapon(actor, item) {
@@ -140,6 +141,7 @@ export async function llMaintainWeapon(actor, item) {
   unsetPath(upd, `flags.${MODULE_ID}.hummingbirdUsed`);
   if (maxRel) upd[`flags.${MODULE_ID}.llRel`] = maxRel;
   if (item.flags?.[MODULE_ID]?.llMalfunction) unsetPath(upd, `flags.${MODULE_ID}.llMalfunction`);
+  if (item.flags?.[MODULE_ID]?.llSabotaged) unsetPath(upd, `flags.${MODULE_ID}.llSabotaged`);
   await item.update(upd);
   ui.notifications?.info?.(loc("Guns.Maintained", { name: item.name }));
   return true;
@@ -289,6 +291,12 @@ export function onGunPreAttack(process) {
   const item = weaponOf(process);
   if (!item) return;
   if (isBroken(item)) { ui.notifications?.warn?.(loc("Guns.Broken", { name: item.name })); return false; }
+  if (item.flags?.[MODULE_ID]?.llRuined) { ui.notifications?.warn?.(loc("Gunsmith.Ruined", { name: item.name })); return false; }
+  // Saboteada con un kit de armero: no hace ataques a distancia hasta que se mantenga o se repare.
+  if (item.flags?.[MODULE_ID]?.llSabotaged && (process?.subject?.attack?.type?.value ?? "ranged") === "ranged") {
+    ui.notifications?.warn?.(loc("Gunsmith.SabotagedAttack", { name: item.name }));
+    return false;
+  }
   if (isLLFirearm(item) && llQualityOf(item) === "broken") { ui.notifications?.warn?.(loc("Guns.LLBroken", { name: item.name })); return false; }
   if (isLLMalfunctioned(item)) { ui.notifications?.warn?.(loc("Guns.LLMalfunctioned", { name: item.name })); return false; }
   if (capacityOf(item) && loadedOf(item) <= 0) { ui.notifications?.warn?.(loc("Guns.Empty", { name: item.name })); return false; }

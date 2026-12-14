@@ -115,6 +115,11 @@ assert.equal(await llMaintainWeapon(actor, gun), false, "Sin kit de armero no se
 assert.equal(llRelOf(gun), 1);
 assert.equal(oilInv.system.quantity, 2, "Sin kit no se gasta aceite");
 actor.items.push(makeItem(buildGear(GEAR.find(g => g.id === "ll-gunsmiths-kit")), actor));
+// 1.73.0: con el kit, el panel ofrece el banco de armero y cuenta las armas que piden atención (fiabilidad ≤ 2).
+const gm = hudModel(actor);
+assert.ok(gm?.gunsmith, "el modelo del panel sabe que hay kit de armero");
+assert.equal(gm.gunsmith.attention, 1, "el ciclón con fiabilidad 1 pide atención");
+assert.match(hudHTML(gm), /data-aa-hud="gunsmith"/, "botón del banco de armero en el panel");
 
 // Maintain restores reliability and consumes 1 gun oil
 const maintained = await llMaintainWeapon(actor, gun);
@@ -454,7 +459,7 @@ onBuildAttack({ subject: { item: gun, actor, type: "attack" } }, dragonAtk);
 
 const dragonSword = makeItem({
   name: "Espada larga", type: "weapon",
-  flags: { [MODULE_ID]: { coatedOil: { id: "oil-dragonslayer-1", baseKey: "slaying" === "x" ? "x" : "dragonslayer", name: "Dragonslayer's Oil", creature: "dragon", dmg: "1d6" } } },
+  flags: { [MODULE_ID]: { coatedOil: { id: "oil-dragonslayer-1", baseKey: "dragonslayer", name: "Dragonslayer's Oil", creature: "dragon", dmg: "1d6" } } },
   system: { properties: ["mgc"], damage: { base: { number: 1, denomination: 8, types: ["slashing"] } } }
 }, actor);
 globalThis.game.user = { targets: new Set(), isGM: true };

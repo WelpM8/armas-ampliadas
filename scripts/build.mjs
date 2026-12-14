@@ -785,7 +785,7 @@ const gearActivity = (entry, id, spec, primary) => {
     damage: { onSave: parts.length ? "half" : "none", parts } });
   if (spec.type === "damage") Object.assign(extra, { damage: { critical: { allow: false, bonus: "" }, parts } });
   if (spec.type === "heal") Object.assign(extra, { healing: damagePart({ number: spec.heal[0], denomination: spec.heal[1], bonus: spec.heal[2] ?? "", types: ["healing"] }) });
-  const act = activity(id, spec.type, { name: game.i18n?.has?.(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) ? loc(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) : loc(primary ? "Build.Act.use" : "Build.Act.extra"), activation: spec.activation ?? "action", range, target, extra });
+  const act = activity(id, spec.type, { name: game.i18n?.has?.(`AA.Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) ? loc(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) : loc(primary ? "Build.Act.use" : "Build.Act.extra"), activation: spec.activation ?? "action", range, target, extra });
   if (primary && entry.kind === "consumable") act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
   const stKey = spec.fear ? "fear" : spec.blind ? "blind" : spec.restrain ? "restrain" : spec.stun ? "stun" : spec.poison ? "poison" : spec.paralyze ? "paralyze" : spec.unconscious ? "unconscious" : spec.incapacitated ? "incapacitated" : spec.invisible ? "invisible" : spec.deaf ? "deaf" : null;
   if (stKey) act.effects = [{ _id: stableId(`${entry.id}-${stKey}`) }];
@@ -937,7 +937,8 @@ export function buildGear(entry) {
   const system = entry.kind === "consumable"
     ? { ...common, type: { value: entry.subtype ?? "trinket", subtype: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [], autoDestroy: entry.uses.autoDestroy ?? true } : { max: "1", spent: 0, recovery: [], autoDestroy: true }, properties: [], damage: { base: damagePart({ number: null, denomination: 0, types: [] }), replace: false } }
     : entry.kind === "tool"
-      ? { ...common, type: { value: entry.subtype ?? "art", baseItem: "" }, ability: "int", proficient: 0, bonus: "", chat: "" }
+      // Con `baseItem` (una herramienta registrada en dnd5e, como el kit de armero) la competencia sale de la ficha.
+      ? { ...common, type: { value: entry.subtype ?? "art", baseItem: entry.baseItem ?? "" }, ability: entry.ability ?? "int", proficient: entry.baseItem ? null : 0, bonus: "", chat: "" }
       : { ...common, type: { value: "trinket", baseItem: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] }, armor: { value: null, dex: null, magicalBonus: null }, strength: null, proficient: null, properties: entry.props ?? [] };
   return { _id: stableId(entry.id), name: itemName(entry), type: entry.kind, img: IMG(entry.id), system, effects,
     flags: { [MODULE_ID]: { id: entry.id, source: entry.en, book: entry.book ?? "galore", ...(entry.book ? {} : { proposedPrice: true }) } } };

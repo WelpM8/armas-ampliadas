@@ -2,7 +2,7 @@
  * 1.57.1 — ids y nombres únicos en los compendios, nombres de los modos de ataque en la tarjeta de dnd5e,
  * sin el aviso antiguo `renderChatMessage` y el Iluminador devolviendo la luz que tenía el token.
  */
-import assert from "node:assert/strict";
+import process from "node:process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

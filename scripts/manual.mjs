@@ -858,9 +858,10 @@ export function manualPages() {
         `${B("Ruido (Loud)")}: se oye a ${B("daño máximo × 100 pies")} (p. ej. 2d6 → 1.200 pies). El ${B("Supresor")} lo reduce a ${B("30 pies")} y el ${B("Aceite de silencio")} a ${B("0 pies")}.`
       ])),
       CARD("fa-toolbox", "Kit de armero de fuego (25 po, 6 lb)", UL([
+        `${B("Banco de armero")}: con el kit en el inventario, el panel de armas muestra el botón <i class="fa-solid fa-screwdriver-wrench"></i>. Desde ahí se mantienen varias armas a la vez, se reparan las rotas o saboteadas con su tirada, se acoplan y quitan mods por ranura (y vuelven al inventario) y se sabotea el arma de una criatura marcada como objetivo. El número del botón: armas que piden atención.`,
         `${B("Reparar")} un arma rota o saboteada: CD ${B("10")} arma simple, ${B("15")} marcial, ${B("20")} pieza de artillería. Un arma de calidad ${B("Rota")} se repara en 1 hora con una prueba de Destreza (kit de armero): con éxito queda de calidad Pobre; si fallas, se rompe para siempre.`,
         `${B("Sabotear")}: con 1 minuto y el kit, un arma de fuego o similar (un cañón) queda saboteada: no se nota sin examinarla y no puede hacer ataques a distancia hasta que se mantenga o se arregle.`,
-        `${B("Competencia")}: ayuda en Arcanos e Historia (identificar armas de fuego y mods mágicos), Investigación (la escena de un tiroteo) y Medicina (heridas de bala).`,
+        `${B("Competencia")}: es una herramienta de dnd5e más. En la ficha del personaje, ${B("Herramientas")} → ${B("Kit de armero de fuego")} (Destreza): ahí se da la competencia o la pericia, y el kit la toma solo. Ayuda en Arcanos e Historia (identificar armas de fuego y mods mágicos), Investigación (la escena de un tiroteo) y Medicina (heridas de bala).`,
         `${B("Equipo de pistolero")} (45 po): bandolera, kit de armero, farol con capucha, espejo de acero, 40 disparos, 4 saquitos, 2 frascos de aceite, 5 aceites de arma, 5 días de raciones, yesquero y odre.`
       ])),
       CARD("fa-hammer", "Servicios de Armería y Ballestas", UL([

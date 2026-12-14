@@ -36,6 +36,16 @@ export const propValue = (item, key) => item?.flags?.[MODULE_ID]?.props?.[key] ?
 /** Guarda el valor de una propiedad con parámetro. */
 export const setPropValue = (item, key, value) => item.update({ [`flags.${MODULE_ID}.props.${key}`]: value });
 
+/**
+ * Herramientas nuevas de dnd5e: el kit de armero de fuego (Locked & Loaded), con Destreza. Sale en «Herramientas» de la
+ * ficha del personaje para darle competencia o pericia, y el kit del compendio es su objeto base.
+ */
+export function registerTools() {
+  const tools = CONFIG.DND5E?.tools;
+  if (!tools) return;
+  tools.gunsmith ??= { ability: "dex", id: `Compendium.${MODULE_ID}.equipo.Item.${stableId("ll-gunsmiths-kit")}` };
+}
+
 export function registerProperties() {
   const D = CONFIG.DND5E;
   for (const p of PROPERTIES) D.itemProperties[p.key] = { label: `AA.Prop.${p.key}`, abbreviation: `AA.Prop.${p.key}` };

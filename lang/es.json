@@ -2781,6 +2781,9 @@
         },
         "fimr-fetish-remorhaz": {
           "use": "Calor de remorhaz (3d6 fuego, reacción)"
+        },
+        "ll-gunsmiths-kit": {
+          "use": "Banco de armero"
         }
       },
       "adamantine-ingot": "Lingote de adamantina refinada. Puede entregarse en la Forja (pestaña Materiales) para forjar armas de adamantina o reducir en 500 po el coste de una armadura.",
@@ -5369,6 +5372,66 @@
       "Status": {
         "prone": "derribado"
       }
+    },
+    "Gunsmith": {
+      "Title": "Banco de armero",
+      "HudTip": "Banco de armero: mantener, reparar, mods y sabotaje",
+      "NoKit": "Necesitas un kit de armero de fuego en el inventario.",
+      "Proficient": "Competente con el kit (desde la ficha)",
+      "NotProficient": "Sin competencia: dásela en la ficha del personaje, Herramientas → Kit de armero de fuego",
+      "DexLimit": "hasta {n} armas o cambios de mods",
+      "OilsHave": "{n} aceites de arma",
+      "SecFirearms": "Armas de fuego y mantenimiento",
+      "MaintainHint": "Mantenimiento: 1 hora (actividad ligera). Elige hasta {n} armas (tu modificador de Destreza, mínimo 1); cada una gasta 1 aceite de arma y recupera su dado de fiabilidad al máximo. También quita el sabotaje y el encasquillado.",
+      "MaintainPick": "Mantener {name}",
+      "MaintainBtn": "Mantener ({n}/{max})",
+      "NoOil": "No tienes aceite de arma.",
+      "NoFirearms": "No llevas armas de fuego.",
+      "NoReliability": "sin dado de fiabilidad",
+      "LimitReached": "Sólo puedes mantener {n} armas a la vez (tu modificador de Destreza).",
+      "Class": {
+        "simple": "Arma de fuego simple · reparar CD 10",
+        "martial": "Arma de fuego marcial · reparar CD 15",
+        "ordnance": "Pieza de artillería · reparar CD 20"
+      },
+      "RepairBtn": "Reparar (CD {dc})",
+      "RepairTip": "Prueba de Destreza con el kit de armero. Calidad rota: con éxito queda pobre; si fallas, se rompe para siempre.",
+      "RepairFlavor": "Reparar {name} con el kit de armero (CD {dc})",
+      "Repaired": "{name} reparada ({total} contra CD {dc}).",
+      "RepairedPoor": "{name} reparada: ahora es de calidad pobre ({total} contra CD {dc}).",
+      "RepairFailed": "No consigues reparar {name} ({total} contra CD {dc}).",
+      "RuinedNow": "{name} se rompe para siempre ({total} contra CD {dc}): ya no vale nada.",
+      "Ruined": "{name} está rota para siempre: no se puede usar ni reparar.",
+      "RelTip": "Dado de fiabilidad: actual / máximo",
+      "ChipRuined": "Inservible",
+      "ChipSabotaged": "Saboteada",
+      "SabotagedTip": "No hace ataques a distancia hasta que se mantenga o se repare.",
+      "ChipBroken": "Rota",
+      "ChipJammed": "Encasquillada",
+      "ChipMods": "{n} mods",
+      "SecMods": "Mods",
+      "ModGun": "Arma de fuego",
+      "Maintaining": "Durante el mantenimiento",
+      "MaintainingTip": "Durante el mantenimiento (1 hora) puedes acoplar o quitar cualquier número de mods; si no, tantos como tu modificador de Destreza en 1 minuto.",
+      "ChangesFree": "Cambios de mods: sin límite",
+      "ChangesLeft": "Cambios de mods: {n} de {max} (1 minuto)",
+      "ChangesUsed": "Ya has hecho {n} cambios de mods en este minuto. Marca «Durante el mantenimiento» si estás manteniendo el arma.",
+      "Attach": "Acoplar",
+      "Detach": "Quitar",
+      "NoModsForSlot": "Sin mods de este tipo en el inventario",
+      "ModsHint": "Sólo un mod de cada tipo por arma. El que quitas vuelve al inventario (pesa 1 lb). Un mod mágico raro o mejor pide sintonía con el arma.",
+      "Attached": "{mod} acoplado en {name}.",
+      "Detached": "{mod} quitado de {name} y guardado en el inventario.",
+      "NotAMod": "Eso no es un mod de arma de fuego.",
+      "SlotTaken": "La ranura {slot} ya tiene un mod.",
+      "NotInInventory": "Ese mod no está en tu inventario.",
+      "NotMounted": "El arma no tiene ese mod.",
+      "SecSabotage": "Sabotear",
+      "SabotageHint": "Con 1 minuto y el kit saboteas un arma de fuego (o un cañón): no se nota sin examinarla y no hace ataques a distancia hasta que se mantenga o se repare. Marca como objetivo a la criatura que la lleva.",
+      "SabotageBtn": "Sabotear",
+      "NoTargets": "Marca como objetivo a una criatura con armas de fuego para sabotearlas.",
+      "Sabotaged": "{actor} sabotea {name}. No se nota sin examinarla.",
+      "SabotagedAttack": "{name} está saboteada: no puede hacer ataques a distancia hasta que se mantenga o se repare."
     }
   }
 }

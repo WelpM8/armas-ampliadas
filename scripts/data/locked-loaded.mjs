@@ -266,7 +266,8 @@ export const LL_GEAR = [
   { id: "ll-bandolier", en: "Bandolier (L&L)", es: "Bandolera (L&L)", cost: 2, weight: 2, kind: "equipment", folder: "gear", book: "lockedLoaded" },
   { id: "ll-gun-oil", en: "Gun Oil", es: "Aceite de mantenimiento", cost: 1, weight: 0.5, kind: "consumable", folder: "gear", book: "lockedLoaded",
     use: { type: "utility", activation: "special" } },
-  { id: "ll-gunsmiths-kit", en: "Gunsmith's Kit", es: "Kit de armero de fuego", cost: 25, weight: 6, kind: "tool", folder: "gear", book: "lockedLoaded" },
+  { id: "ll-gunsmiths-kit", en: "Gunsmith's Kit", es: "Kit de armero de fuego", cost: 25, weight: 6, kind: "tool", folder: "gear", book: "lockedLoaded",
+    baseItem: "gunsmith", ability: "dex", use: { type: "utility", activation: "special" } },
   { id: "ll-gunners-pack", en: "Gunner's Pack", es: "Equipo de pistolero", cost: 45, weight: 39, kind: "equipment", folder: "gear", book: "lockedLoaded" },
   // Apéndice A: Objetos mágicos
   { id: "ll-duergar-gunner-hat", en: "Duergar Gunner Hat", es: "Sombrero de artillero duergar", cost: 2500, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", attunement: true, book: "lockedLoaded",

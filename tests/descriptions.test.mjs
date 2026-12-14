@@ -46,4 +46,7 @@ const pack = buildGear(byId("ll-gunners-pack"));
 assert.match(text(pack), /farol/); assert.doesNotMatch(text(pack), /cuerda/, "el paquete de pistolero no lleva cuerda");
 assert.equal(pack.system.weight.value, 39, "peso del paquete de pistolero con su contenido");
 assert.match(text(buildGear(byId("mod-suppressor"))), /1 minuto/, "los mods se acoplan en 1 minuto o durante el mantenimiento");
+// Las acciones de equipo con nombre propio lo usan (antes salían todas como «Usar»).
+assert.equal(buildGear(byId("death-whistle")).system.activities.aaGearUse0000000.name, "Soplar el silbato");
+assert.equal(buildGear(byId("ll-gunsmiths-kit")).system.activities.aaGearUse0000000.name, "Banco de armero");
 console.log("descriptions: OK");

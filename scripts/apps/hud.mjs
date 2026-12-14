@@ -39,7 +39,7 @@ const SECONDARY_ACTS = new Set([
 const MODE_ICONS = {
   oneHanded: "fa-solid fa-hand", twoHanded: "fa-solid fa-hands", offhand: "fa-solid fa-hand-back-fist",
   thrown: "fa-solid fa-share", "thrown-offhand": "fa-solid fa-share-from-square", ranged: "fa-solid fa-bullseye",
-  aaMomentum: PROP_ICONS.aaMomentum, aaMounted: PROP_ICONS.aaMount, aaOpportunity: PROP_ICONS.aaAdaptable, aaUnderwater: PROP_ICONS.aaLiquidate,
+  aaShatter: "fa-solid fa-burst", aaMomentum: PROP_ICONS.aaMomentum, aaMounted: PROP_ICONS.aaMount, aaOpportunity: PROP_ICONS.aaAdaptable, aaUnderwater: PROP_ICONS.aaLiquidate,
   aaVolley: PROP_ICONS.aaVolley, aaSteady: PROP_ICONS.aaSteady, aaKi: PROP_ICONS.aaKi, aaSplit: PROP_ICONS.aaSplit, aaJunk: PROP_ICONS.aaJunk, aaDoubleDecked: PROP_ICONS.aaDoubleDecked, aaBurstSpray: "fa-solid fa-grip-lines", aaBurstFocus: "fa-solid fa-bullseye", aaAutoSpray: "fa-solid fa-bars-staggered", aaAutoFocus: "fa-solid fa-crosshairs", twinNock: "fa-solid fa-angles-right"
 };
 const ACTION_ICONS = {

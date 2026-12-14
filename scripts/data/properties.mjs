@@ -295,5 +295,7 @@ export const ATTACK_MODES = Object.freeze({
   aaBurstFocus: { prop: "aaBurstFire" },
   aaAutoSpray: { prop: "aaAutomatic" },
   aaAutoFocus: { prop: "aaAutomatic" },
-  aaVersatileDamage: { prop: "aaVersatileDamage" }
+  aaVersatileDamage: { prop: "aaVersatileDamage" },
+  // Lucha improvisada: sin propiedad; sale en la improvisada no mágica de quien tiene la dote (improvised-fighting.mjs).
+  aaShatter: { prop: null, improvisedFighting: true }
 });

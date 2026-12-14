@@ -323,7 +323,7 @@ export const LL_ICONS = {
   "ll-firearm-ammo": W("ammunition/bullets-cartridge-shell-gray"),
   "ll-bandolier": "icons/sundries/survival/leather-strap-brown.webp",
   "ll-gun-oil": "icons/commodities/materials/liquid-orange.webp",
-  "ll-gunsmiths-kit": "icons/tools/smith/tongs-steel-grey.webp",
+  "ll-gunsmiths-kit": "icons/tools/hand/wrench-steel.webp",
   "ll-gunners-pack": "icons/containers/bags/pack-leather-brown.webp",
   "ll-duergar-gunner-hat": E("head/hat-wide-brim-leather-brown"),
   "ll-efficient-bandolier": "icons/sundries/survival/leather-strap-brown.webp",

@@ -32,7 +32,9 @@ const SUITES = [
   "magic-items.test.mjs",
   "gunsmith.test.mjs",
   "expedition-rain.test.mjs",
-  "deck-scrollbar.test.mjs"
+  "deck-scrollbar.test.mjs",
+  "nimble-execute.test.mjs",
+  "improvised-fighting.test.mjs"
 ];
 
 for (const file of SUITES) {

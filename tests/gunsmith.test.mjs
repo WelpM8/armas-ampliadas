@@ -196,4 +196,6 @@ for (const slot of ["Cañón", "Armazón", "Equipo", "Receptor", "Mira"]) assert
 assert.match(html, /Cambios de mods: 2 de 2/);
 assert.match(html, /Marca como objetivo/, "sin objetivos, explica cómo sabotear");
 assert.match(gunsmithHTML({ ...actor, items: [] }, { selected: new Set(), maintaining: false, changes: 0 }), /kit de armero/, "sin kit, lo dice");
+// 1.74.0: el icono del kit existe en Foundry (el de tenazas daba 404).
+assert.equal(buildGear(GEAR.find(g => g.id === "ll-gunsmiths-kit")).img, "icons/tools/hand/wrench-steel.webp");
 console.log("gunsmith: OK");

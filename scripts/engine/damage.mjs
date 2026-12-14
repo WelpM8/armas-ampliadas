@@ -18,12 +18,14 @@ import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
+import { SHATTER_MODE, breakImprovised, canShatter, markShatter, maximizeParts, shatterLabel, shatterUsed } from "../improvised-fighting.mjs";
 
 const TWF_FEAT = /two-weapon fighting|lucha con dos armas/i;
 const hasTWF = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
   .some(i => i.type === "feat" && (TWF_FEAT.test(i.name ?? "") || i.system?.identifier === "two-weapon-fighting"));
 
-const EXECUTE = ["incapacitated", "paralyzed", "restrained", "surprised", "unconscious"];
+// Aturdido y petrificado incluyen incapacitado (no todos los módulos de estados lo añaden aparte).
+const EXECUTE = ["incapacitated", "paralyzed", "petrified", "restrained", "stunned", "surprised", "unconscious"];
 const isMelee = (i) => i?.type === "weapon" && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
 const DICE = /^(\d+)d(\d+)$/;
 const DICE_LEAD = /^(\d+)d(\d+)\b/;
@@ -35,6 +37,8 @@ const actorOf = (c) => subjectOf(c)?.actor ?? itemOf(c)?.actor ?? itemOf(c)?.par
 function resolveAttackMode(item, subject, rawMode) {
   const isCustom = (m) => typeof m === "string" && m.startsWith("aa");
   if (isCustom(rawMode)) return rawMode;
+  // Mano torpe: lo que dice dnd5e en esta tirada manda (por eso ya quitó el modificador), aunque quede guardado otro modo.
+  if (typeof rawMode === "string" && rawMode.endsWith("offhand")) return rawMode;
   const saved = item?.uuid ? lastAttackMode.get(item.uuid) : null;
   const freshRolled = saved?.rolled && (Date.now() - saved.ts < 60000) ? saved.mode : null;
   if (freshRolled) return freshRolled;
@@ -120,6 +124,22 @@ const weaponDie = (item) => {
   const b = item?.system?.damage?.base;
   return b?.denomination ? `1d${b.denomination}` : null;
 };
+/** El flujo de Midi-QOL de esta tirada, si lo hay. */
+function midiWorkflowOf(config) {
+  const W = globalThis.MidiQOL?.Workflow;
+  if (typeof W?.getWorkflow !== "function") return null;
+  const ids = [config?.midiOptions?.workflowId, config?.workflow?.id, subjectOf(config)?.uuid, itemOf(config)?.uuid].filter(Boolean);
+  for (const id of ids) { try { const wf = W.getWorkflow(id); if (wf) return wf; } catch { /* sigue */ } }
+  return null;
+}
+/** Objetivos del daño: los de la tirada o del usuario; si no hay, los que impactó el flujo de Midi-QOL. */
+function damageTargets(config) {
+  const own = targetsOf(config);
+  if (own.length) return own;
+  const wf = midiWorkflowOf(config);
+  const raw = wf?.hitTargets?.size ? wf.hitTargets : wf?.targets;
+  return raw ? targetsOf({ options: { targets: raw } }) : [];
+}
 const typeOf = (item, roll) => roll?.options?.type ?? item?.system?.damage?.base?.types?.[0] ?? "bludgeoning";
 const statusesOf = (actor) => actor?.statuses ?? new Set();
 const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
@@ -164,8 +184,8 @@ export function onPreDamage(config) {
   const hasEqNyb = eqItems.some(eq => Array.isArray(eq.flags?.[MODULE_ID]?.nybor) && eq.flags[MODULE_ID].nybor.length);
   const hasEqBalanced = isMelee(item) && eqItems.some(eq => hasProp(eq, "aaBalanced"));
   const hasEqUnarmedMod = eqItems.some(eq => hasProp(eq, "aaFingerblades") || hasProp(eq, "aaSparkBracers"));
-  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
-  const tActor = targetsOf(config)[0]?.actor ?? null;
+  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
+  const tActor = damageTargets(config)[0]?.actor ?? null;
   const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
 
   if (base) {
@@ -210,8 +230,10 @@ export function onPreDamage(config) {
     }
     // Diestra o Lucha con dos armas: en mano torpe o ataque secundario de Desmontable, suma @mod.
     const offhandSplit = subject?.id === "aaSplitOffhand00";
-    if ((hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || offhandSplit)) || (offhandSplit && hasTWF(actorOf(config)))) {
+    const nimble = hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || offhandSplit);
+    if (nimble || (offhandSplit && hasTWF(actorOf(config)))) {
       if (!base.parts.includes("@mod")) base.parts.push("@mod");
+      if (nimble) notes(base, loc("Engine.Nimble"));
     }
     // Montado y Ejecutora: un dado más.
     if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
@@ -235,6 +257,17 @@ export function onPreDamage(config) {
       }
     }
     // Demoledora: doble contra objetos y estructuras.
+    // Lucha improvisada, «Destrozar»: una vez por turno, daño máximo; el objeto se rompe al tirar (onDamageRolled).
+    if (mode === SHATTER_MODE && canShatter(item)) {
+      if (shatterUsed(atkActor)) notes(base, loc("Engine.ShatterUsed"));
+      else {
+        base.parts = maximizeParts(base.parts);
+        base.options ??= {};
+        base.options.aaShatter = item.uuid;
+        markShatter(atkActor);
+        notes(base, loc("Engine.Shatter", { object: shatterLabel(item) }));
+      }
+    }
     // Obra maestra: los dados del arma repiten los 1 una vez.
     if (hasProp(item, "aaMasterwork")) base.parts = base.parts.map(p => DICE.test(String(p)) ? `${p}r1` : p);
 
@@ -1151,6 +1184,11 @@ export function registerDamage() {
 export function onDamageRolled(rolls, data = {}) {
   const item = data?.subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon" || (!game?.user?.isGM && !item?.isOwner)) return;
+  // Lucha improvisada: el objeto destrozado se rompe (sólo quien lo tiró, para no romperlo dos veces).
+  if (item.uuid && rolls?.some?.(r => r?.options?.aaShatter === item.uuid)) {
+    lastAttackMode.delete(item.uuid);
+    breakImprovised(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
+  }
   const tActor = targetsOf(data)[0]?.actor ?? null;
   if (!tActor) return;
   const ammo = (data?.ammunition?.flags ? data.ammunition : null) ?? item?.actor?.items?.get?.(item?.system?.ammunition?.consume?.target ?? data?.ammunition?.id) ?? null;

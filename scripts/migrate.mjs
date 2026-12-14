@@ -140,6 +140,8 @@ export async function migrateMissingActivities() {
       if (item.system?.type?.baseItem !== "gunsmith") update["system.type.baseItem"] = "gunsmith";
       if (item.system?.ability === "int") update["system.ability"] = "dex";
       if (item.system?.proficient === 0) update["system.proficient"] = null;
+      // 1.74.0: el icono de tenazas no existe en Foundry (404); el de la llave sí.
+      if (item.img === "icons/tools/smith/tongs-steel-grey.webp") update.img = kit.img;
       if (!has(item, "aaGearUse0000000")) update["system.activities.aaGearUse0000000"] = foundry.utils.deepClone(kit.system.activities.aaGearUse0000000);
       if (Object.keys(update).length) { await item.update(update); n++; }
       return;
@@ -166,6 +168,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.74.0": [
+    "<strong>Lucha improvisada (Improvised Fighting):</strong> si el personaje tiene la dote, es competente con todas las armas improvisadas y aparece el modo de ataque <em>Destrozar (daño máximo)</em> en las improvisadas no mágicas. Una vez por turno hace el daño máximo sin tirar; si el golpe entra, el objeto se rompe y la improvisada vuelve a preguntar qué coges.",
+    "<strong>Diestra con la mano torpe:</strong> ahora suma siempre tu modificador al daño del ataque con la mano torpe (antes, un ataque reciente a una mano con la misma arma podía quitárselo) y lo indica en la tarjeta.",
+    "<strong>Ejecutora:</strong> el dado extra sale también si quien tira el daño no tiene el objetivo marcado (se usa el objetivo que impactó Midi-QOL), y contra criaturas aturdidas o petrificadas, que también están incapacitadas.",
+    "<strong>Descripciones:</strong> objetos mágicos, pociones, aceites, alcoholes y drogas con descripciones nuevas y ordenadas (tipo, rareza, sintonización, cargas, maldición).",
+    "<strong>Kit de armero:</strong> su icono ya no da error 404 en la consola."
+  ],
   "1.73.3": [
     "<strong>Arranque tras actualizar:</strong> la primera vez que se abre el mundo con una versión nueva, el módulo rehace sus compendios (unos 3000 objetos). Ahora lo hace por tandas, así Foundry no se queda congelado, y avisa con un mensaje mientras tanto. En los arranques siguientes no hace nada.",
     "<strong>Consola más limpia:</strong> quitados los avisos «No ability, skill, tool…» y «No valid rule found…» que salían al cargar: venían de textos del Manual y de estas novedades."

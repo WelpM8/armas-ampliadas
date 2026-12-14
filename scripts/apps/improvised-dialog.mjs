@@ -5,6 +5,7 @@
 import { esc, loc } from "../constants.mjs";
 import { PROPERTIES } from "../data/properties.mjs";
 import { damageTypeLabel, propName, propTooltip } from "../badges.mjs";
+import { hasImprovisedFighting } from "../improvised-fighting.mjs";
 import { IMPROVISED_DICE, IMPROVISED_PRESETS, IMPROVISED_SYSTEM_PROPS, PARAM_DEFAULTS, normalizeImprovised, paramOf, presetConfig, resembleConfig, resembleOptions } from "../improvised.mjs";
 
 const PHYSICAL = ["bludgeoning", "slashing", "piercing"];
@@ -50,7 +51,10 @@ export function improvisedDialogHTML(actor, item, cfg) {
   const modKeys = PROPERTIES.filter(p => p.kind === "weapon").map(p => p.key)
     .sort((a, b) => propName(a).localeCompare(propName(b), game.i18n?.lang ?? "es"));
   const modRows = modKeys.map(k => propRow(k, c)).join("");
-  const check = (name, label, on) => `<label class="aa-check"><input type="checkbox" name="${name}"${on ? " checked" : ""}> ${esc(label)}</label>`;
+  const check = (name, label, on, lock = "") => `<label class="aa-check"${lock ? ` data-tooltip="${esc(lock)}"` : ""}><input type="checkbox" name="${name}"${on ? " checked" : ""}${lock ? " disabled" : ""}> ${esc(label)}</label>`;
+  // Lucha improvisada: competente siempre, y el modo «Destrozar» al atacar.
+  const fighter = hasImprovisedFighting(actor ?? item?.actor);
+  const fighterHint = fighter ? `<p class="aa-imp-hint aa-imp-feat"><i class="fa-solid fa-burst" inert></i> ${esc(loc("Improvised.FightingHint"))}</p>` : "";
   return `<div class="aa-imp">`
     + `<p class="aa-imp-hint">${esc(loc("Improvised.Hint"))}</p>`
     // Atajos: objetos típicos y «se parece a…» un arma del compendio. Sólo rellenan la ventana; no atacan.
@@ -62,7 +66,7 @@ export function improvisedDialogHTML(actor, item, cfg) {
     + `<div class="form-group"><label for="aa-imp-label">${esc(loc("Improvised.Object"))}</label><input id="aa-imp-label" type="text" name="label" value="${esc(c.label)}" placeholder="${esc(loc("Improvised.ObjectPlaceholder"))}" maxlength="60"></div>`
     + `<div class="aa-imp-dmg"><span class="aa-imp-lbl">${esc(loc("Improvised.Damage"))}</span><div class="aa-seg" role="radiogroup" aria-label="${esc(loc("Improvised.Damage"))}">${dice}</div>`
     + `<select name="type" aria-label="${esc(loc("Improvised.DamageType"))}">${types}</select></div>`
-    + `<div class="aa-imp-flags">${check("thrown", loc("Improvised.Thrown"), c.thrown)}${check("proficient", loc("Improvised.Proficient"), c.proficient)}${check("keep", loc("Improvised.Keep"), c.keep)}</div>`
+    + `<div class="aa-imp-flags">${check("thrown", loc("Improvised.Thrown"), c.thrown)}${check("proficient", loc("Improvised.Proficient"), c.proficient || fighter, fighter ? loc("Improvised.FightingProficient") : "")}${check("keep", loc("Improvised.Keep"), c.keep)}</div>${fighterHint}`
     + `<section class="aa-imp-props"><header><h4>${esc(loc("Improvised.Props"))}</h4><span class="aa-imp-count">${esc(loc("Improvised.Chosen", { n: c.props.length }))}</span>`
     + `<button type="button" class="aa-imp-clear" data-tooltip="${esc(loc("Improvised.ClearTip"))}"${c.props.length ? "" : " disabled"}><i class="fa-solid fa-eraser" inert></i> ${esc(loc("Improvised.Clear"))}</button></header>`
     + `<p class="aa-imp-chosen"${c.props.length ? "" : " hidden"}>${esc(chosenText(c.props, c.values))}</p>`

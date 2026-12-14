@@ -356,8 +356,8 @@ const MARTIAL_M_MH = [
 ];
 const MARTIAL_R_MH = [
   ["knightly-crossbow", "Knightly crossbow", "Ballesta caballeresca", "100 gp", "1d8 piercing", "4 lb.", "Ammunition (range 30/120), light, loading, point-blank, special", null, MH],
-  ["rogueish-crossbow", "Rogueish crossbow", "Ballesta picaresca", "100 gp", "1d6 piercing", "2 lb.", "Ammunition (range 15/60), light, loading, point-blank, special", null, MH],
-  ["assassins-crossbow", "Assassin's crossbow", "Ballesta de asesino", "100 gp", "1d6 piercing", "3 lb.", "Ammunition (range 30/120), light, loading, point-blank, special", null, MH]
+  ["rogueish-crossbow", "Rogueish crossbow", "Ballesta picaresca", "100 gp", "1d6 piercing", "2 lb.", "Ammunition (range 15/60), light, loading, point-blank, covert, special", null, MH],
+  ["assassins-crossbow", "Assassin's crossbow", "Ballesta de asesino", "100 gp", "1d6 piercing", "3 lb.", "Ammunition (range 30/120), light, loading, point-blank, covert, special", null, MH]
 ];
 const SIMPLE_M_WF = [
   ["bladed-knuckle-duster", "Bladed knuckle duster", "Puño americano con hoja", "5 sp", "1d4 slashing", "0.5 lb.", "Light, finesse, gripped", null, WF],
@@ -378,7 +378,7 @@ const EXOTIC_M_FM = [
 ];
 
 const EXOTIC_M_ZT = [
-  ["bladed-gauntlet", "Bladed gauntlet", "Guantelete con hoja", "10 gp", "1d6 slashing", "3 lb.", "gripped, special", null, ZT],
+  ["bladed-gauntlet", "Bladed gauntlet", "Guantelete con hoja", "10 gp", "1d6 slashing", "3 lb.", "gripped, disarm, special", null, ZT],
   ["godendag", "Godendag", "Godendag", "10 gp", "1d6 piercing", "10 lb.", "two-handed, double (1d6)", null, ZT],
   ["gythka", "Gythka", "Gythka", "5 gp", "1d8 slashing", "6 lb.", "double (1d6), heavy, two-handed", null, ZT],
   ["ravens-beak", "Raven's beak", "Pico de cuervo", "5 gp", "1d10 bludgeoning", "6 lb.", "heavy, two-handed, reach, special", null, { ...ZT, damageTypes: ["bludgeoning", "piercing"] }],
@@ -419,13 +419,13 @@ const MARTIAL_M_TM = [
 const EXOTIC_M_TM = [
   ["crescent-axe", "Crescent axe", "Hacha creciente", "40 gp", "1d10 slashing", "7 lb.", "heavy, bleeding", null, TM],
   ["tepoztopilli", "Tepoztopilli", "Tepoztopilli", "30 gp", "1d10 piercing", "7 lb.", "reach", null, TM],
-  ["bagh-nakh", "Bagh nakh", "Bagh nakh", "25 gp", "1d6 slashing", "0.5 lb.", "finesse, light, bleeding", null, TM],
+  ["bagh-nakh", "Bagh nakh", "Bagh nakh", "25 gp", "1d6 slashing", "0.5 lb.", "finesse, light, bleeding, covert", null, TM],
   ["hooked-spear", "Hooked spear", "Lanza con garfio", "35 gp", "1d10 piercing", "6 lb.", "reach, drag", null, TM],
   ["net-blade", "Net-blade", "Red con cuchillas", "30 gp", "1d4 slashing", "4 lb.", "special", null, TM],
   ["hook-chain", "Hook chain", "Cadena con gancho", "45 gp", "1d8 piercing", "7 lb.", "reach, drag", null, TM]
 ];
 const SIMPLE_R_TM = [
-  ["throwing-spike", "Throwing spike", "Púa arrojadiza", "1 sp", "1d4 piercing", "0.5 lb.", "thrown (range 15/45)", null, TM],
+  ["throwing-spike", "Throwing spike", "Púa arrojadiza", "1 sp", "1d4 piercing", "0.5 lb.", "thrown (range 15/45), covert", null, TM],
   ["staff-sling", "Staff sling", "Honda de bastón", "5 sp", "1d6 bludgeoning", "2 lb.", "ammunition (range 50/200), two-handed", null, TM],
   ["hunting-bow", "Hunting bow", "Arco de caza", "15 gp", "1d6 piercing", "2 lb.", "ammunition (range 60/240), two-handed", null, TM],
   ["throwing-ring", "Throwing ring", "Anillo arrojadizo", "1 gp", "1d4 slashing", "0.5 lb.", "finesse, thrown (range 20/60), bleeding", null, TM]
@@ -442,7 +442,7 @@ const MARTIAL_R_TM = [
   ["atlatl", "Atlatl", "Átlatl", "15 gp", "1d8 piercing", "2 lb.", "ammunition (range 60/240)", null, TM]
 ];
 const EXOTIC_R_TM = [
-  ["wrist-bow", "Wrist bow", "Arco de muñeca", "50 gp", "1d4 piercing", "1 lb.", "light, range (30/120)", null, TM],
+  ["wrist-bow", "Wrist bow", "Arco de muñeca", "50 gp", "1d4 piercing", "1 lb.", "light, range (30/120), covert", null, TM],
   ["sleeve-darts", "Sleeve darts", "Dardos de manga", "35 gp", "1d4 piercing", "0.5 lb.", "finesse, thrown (range 20/60), covert", null, TM],
   ["spring-loaded-javelin-thrower", "Spring-loaded javelin thrower", "Lanzador de jabalinas de resorte", "120 gp", "1d10 piercing", "8 lb.", "ammunition (range 60/240)", null, TM],
   ["returning-chakram", "Returning chakram", "Chakram retornable", "60 gp", "1d8 slashing", "2 lb.", "finesse, thrown (range 40/120), return, bleeding", null, TM],
@@ -528,11 +528,11 @@ const MARTIAL_M_HH = [
 ];
 
 const MARTIAL_M_AG = [
-  ["claw-bracer", "Claw bracer", "Brazalete con garras", "30 gp", "1d6 piercing", "2 lb.", "finesse, light, gripped", null, { ...AG, damageTypes: ["piercing", "slashing"] }],
+  ["claw-bracer", "Claw bracer", "Brazalete con garras", "30 gp", "1d6 piercing", "2 lb.", "finesse, light, gripped, disarm", null, { ...AG, damageTypes: ["piercing", "slashing"] }],
   ["full-blade", "Full blade", "Mandoble colosal", "1500 gp", "2d8 slashing", "20 lb.", "heavy, two-handed, strength (20)", null, AG],
   ["jitte", "Jitte", "Jitte", "5 sp", "1d4 bludgeoning", "2 lb.", "finesse, light, monk, disarm", null, AG],
-  ["kama", "Kama", "Kama", "2 gp", "1d4 slashing", "2 lb.", "finesse, light, monk", null, AG],
-  ["nekode", "Nekode", "Nekode", "5 gp", "1d4 piercing", "2 lb.", "light, gripped", null, AG],
+  ["kama", "Kama", "Kama", "2 gp", "1d4 slashing", "2 lb.", "finesse, light, monk, disarm", null, AG],
+  ["nekode", "Nekode", "Nekode", "5 gp", "1d4 piercing", "2 lb.", "light, gripped, disarm", null, AG],
   ["jian", "Jian", "Jian", "20 gp", "1d8 piercing", "2 lb.", "finesse, light", null, { ...AG, damageTypes: ["piercing", "slashing"] }],
   ["kopis", "Kopis", "Kopis", "10 gp", "1d6 slashing", "3 lb.", "finesse, light", null, AG],
   ["orc-double-axe", "Orc double axe", "Hacha doble orca", "60 gp", "1d8 slashing", "15 lb.", "heavy, two-handed, double", null, AG],

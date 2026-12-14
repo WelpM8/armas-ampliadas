@@ -36,7 +36,7 @@ export const GOBLIN_MARTIAL_R = [
 export const GOBLIN_EXOTIC_R = [
   ["ratcatchers-net", "Ratcatcher's Net", "Red cazarratas", "10 gp", null, "2 lb.", "special, thrown (5/15), goblin fit", "net", { book: "goblinArsenal" }],
   ["sticky-bomb", "Sticky Bomb", "Bomba pegajosa", "12 gp", null, "1 lb.", "special, thrown (20/60), goblin fit", null, { book: "goblinArsenal" }],
-  ["gobblerang", "Gobblerang", "Goblerán", "8 gp", "1d6 bludgeoning", "1 lb.", "thrown (20/60), goblin fit", null, { book: "goblinArsenal" }],
+  ["gobblerang", "Gobblerang", "Goblerán", "8 gp", "1d6 bludgeoning", "1 lb.", "thrown (20/60), return, goblin fit", null, { book: "goblinArsenal" }],
   ["big-rock", "Big Rock", "Piedra gorda", "0 gp", "1d4 piercing", "0.5 lb.", "thrown (20/60), goblin fit", null, { book: "goblinArsenal" }]
 ];
 

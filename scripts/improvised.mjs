@@ -1,7 +1,8 @@
 /**
  * Arma improvisada: lo que se coge del entorno (una pata de mesa, una botella, un ancla).
  *
- * Antes de atacar, el jugador dice qué objeto es, su dado (1d4–1d12), el tipo de daño, si se arroja, si es competente y
+ * Antes de atacar, el jugador dice qué objeto es, su dado (1d4–1d12), el tipo de daño, si se arroja, si es competente (con
+ * Camorrista de taberna o Lucha improvisada lo es siempre) y
  * las propiedades que el DJ le haya concedido. Esa configuración se convierte en una entrada de catálogo y pasa por el
  * mismo constructor que todas las armas del compendio (buildItem), así que funcionan todas las propiedades: también las
  * que crean su actividad (Desarmar, Gancho…), las que añaden un modo de ataque (Momentum…) y las que llevan valor.
@@ -13,6 +14,7 @@ import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { buildItem } from "./build.mjs";
 import { unsetPath } from "./engine/util.mjs";
+import { hasImprovisedFighting } from "./improvised-fighting.mjs";
 
 export const IMPROVISED_ID = "improvised-weapon";
 export const IMPROVISED_DICE = [4, 6, 8, 10, 12];
@@ -72,8 +74,9 @@ const actorItems = (actor) => actor?.items?.contents ?? [...(actor?.items ?? [])
 export function defaultImprovised(actor, item) {
   const saved = item?.flags?.[MODULE_ID]?.improvised;
   if (saved) return normalizeImprovised(saved);
-  const brawler = actorItems(actor ?? item?.actor).some(i => i?.type === "feat" && BRAWLER.test(i.name ?? ""));
-  return normalizeImprovised({ die: 4, type: "bludgeoning", proficient: brawler });
+  const who = actor ?? item?.actor;
+  const brawler = actorItems(who).some(i => i?.type === "feat" && BRAWLER.test(i.name ?? ""));
+  return normalizeImprovised({ die: 4, type: "bludgeoning", proficient: brawler || hasImprovisedFighting(who) });
 }
 
 /**
@@ -147,7 +150,8 @@ export function improvisedUpdate(item, cfg) {
     "system.properties": [...(sys.properties ?? [])],
     "system.range.value": c.thrown ? 20 : null,
     "system.range.long": c.thrown ? 60 : null,
-    "system.proficient": c.proficient ? 1 : 0,
+    // Lucha improvisada da competencia con todas las improvisadas.
+    "system.proficient": c.proficient || hasImprovisedFighting(item?.actor ?? item?.parent) ? 1 : 0,
     "system.description.value": sys.description?.value ?? "",
     [`flags.${MODULE_ID}.improvised`]: c
   };

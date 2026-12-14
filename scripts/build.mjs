@@ -71,15 +71,179 @@ const propLabel = (key, entry) => {
 /** Las propiedades de una entrada del catálogo, en texto («Flexible (1d4), Versátil (1d10)»). */
 export const propText = (entry) => [...entry.props].sort((a, b) => propLabel(a, entry).localeCompare(propLabel(b, entry), "es")).map(k => propLabel(k, entry)).join(", ");
 
+function gearTypeLabel(entry) {
+  const f = entry.folder ?? "";
+  if (entry.kind === "weapon") return loc(`Build.WeaponCat.${entry.category ?? "martialM"}`);
+  if (entry.kind === "armor") return loc(`Build.ArmorCat.${entry.category ?? "medium"}`);
+  if (entry.kind === "shield") return loc("Build.GearType.equipment");
+  if (entry.kind === "ammo") return loc("Build.GearType.ammo");
+  if (f === "rings") return loc("Build.GearType.ring");
+  if (f === "artifacts") return loc("Build.GearType.artifact");
+  if (f === "fetishes") return loc("Build.GearType.fetish");
+  if (f === "wondrous") return loc("Build.GearType.wondrous");
+  if (f === "potions" || entry.subtype === "potion") return loc("Build.GearType.potion");
+  if (f === "rods") {
+    const en = String(entry.en ?? "").toLowerCase();
+    if (en.includes("staff")) return loc("Build.GearType.staff");
+    if (en.includes("wand")) return loc("Build.GearType.wand");
+    return loc("Build.GearType.rod");
+  }
+  if (entry.kind === "tool") return loc("Build.GearType.tool");
+  if (entry.kind === "loot") return loc("Build.GearType.loot");
+  if (entry.kind === "consumable") return loc("Build.GearType.consumable");
+  return loc("Build.GearType.equipment");
+}
+
+function itemMetaBar(entry, magic) {
+  const pills = [];
+  const typeLabel = gearTypeLabel(entry);
+  if (typeLabel) pills.push(`<span class="aa-meta-pill aa-meta-type">${esc(typeLabel)}</span>`);
+  if (entry.rarity && (magic || entry.rarity !== "common" || entry.book === "fimr" || entry.book === "nybor")) {
+    const rKey = `Rarity.${entry.rarity}`;
+    const rLabel = loc(rKey);
+    pills.push(`<span class="aa-meta-pill aa-rarity-pill aa-r-${esc(entry.rarity)}">${esc(rLabel !== rKey ? rLabel : entry.rarity)}</span>`);
+  }
+  if (entry.attunement) {
+    const att = entry.attunement === "required" ? loc("Build.Attunement") : `${loc("Build.Attunement")} (${entry.attunement})`;
+    pills.push(`<span class="aa-meta-pill aa-meta-attune"><i class="fa-solid fa-sparkles"></i> ${esc(att)}</span>`);
+  }
+  if (entry.uses?.max) {
+    const max = String(entry.uses.max);
+    const uLabel = entry.kind === "consumable"
+      ? (max === "1" ? loc("Build.UseSingle") : loc("Build.Uses", { max }))
+      : loc("Build.Charges", { max });
+    pills.push(`<span class="aa-meta-pill aa-meta-uses"><i class="fa-solid fa-bolt"></i> ${esc(uLabel)}</span>`);
+  }
+  if (entry.cursed) pills.push(`<span class="aa-meta-pill aa-meta-curse"><i class="fa-solid fa-skull"></i> ${esc(loc("Build.Cursed"))}</span>`);
+  return pills.length ? `<div class="aa-item-meta">${pills.join("")}</div>` : "";
+}
+
+function formatInlineMd(s) {
+  let out = esc(s);
+  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  out = out.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
+  return out;
+}
+
+function formatRichBody(rawText) {
+  const txt = String(rawText ?? "").trim();
+  if (!txt) return "";
+  const curseMatch = txt.match(/(?:^|\n|\s)(Maldición|Maldita|Maldito|Curse)\s*:\s*([\s\S]+)$/i);
+  const mainText = curseMatch ? txt.slice(0, curseMatch.index).trim() : txt;
+  const curseText = curseMatch ? curseMatch[2].trim() : "";
+  const out = [];
+
+  if (mainText) {
+    if (mainText.includes("\n")) {
+      const lines = mainText.split(/\r?\n/);
+      let i = 0;
+      let firstPara = true;
+      while (i < lines.length) {
+        const line = lines[i].trim();
+        if (!line) { i++; continue; }
+        if (line.startsWith("### ")) {
+          out.push(`<h4 class="aa-item-subhead">${formatInlineMd(line.slice(4).trim())}</h4>`);
+          i++;
+        } else if (line.startsWith("- ")) {
+          const items = [];
+          while (i < lines.length && lines[i].trim().startsWith("- ")) {
+            items.push(`<li>${formatInlineMd(lines[i].trim().slice(2).trim())}</li>`);
+            i++;
+          }
+          out.push(`<ul class="aa-item-list">${items.join("")}</ul>`);
+        } else if (line.startsWith("|")) {
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            rows.push(lines[i].trim());
+            i++;
+          }
+          const parseRow = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+          const bodyRows = rows.filter((r) => !/^\|[\s:\-|]+\|$/.test(r));
+          if (bodyRows.length) {
+            const head = parseRow(bodyRows[0]).map((c) => `<th>${formatInlineMd(c)}</th>`).join("");
+            const body = bodyRows.slice(1).map((r) => `<tr>${parseRow(r).map((c) => `<td>${formatInlineMd(c)}</td>`).join("")}</tr>`).join("");
+            out.push(`<table class="aa-item-table"><thead><tr>${head}</tr></thead>${body ? `<tbody>${body}</tbody>` : ""}</table>`);
+          }
+        } else {
+          const paraLines = [];
+          while (i < lines.length) {
+            const l = lines[i].trim();
+            if (!l || l.startsWith("### ") || l.startsWith("- ") || l.startsWith("|")) break;
+            paraLines.push(l);
+            i++;
+          }
+          const pText = paraLines.join(" ");
+          const cls = firstPara && lines.length > 1 && !pText.includes(":") ? ` class="aa-item-lead"` : "";
+          firstPara = false;
+          out.push(`<p${cls}>${formatInlineMd(pText)}</p>`);
+        }
+      }
+    } else {
+      const sentences = mainText.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¡¿+\d])/);
+      const hasLabeled = sentences.some((s, idx) => idx > 0 && /^[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9'()\/+\- ]{1,42}:\s+/.test(s));
+      if (sentences.length >= 3 && mainText.length >= 220) {
+        out.push(`<p class="aa-item-lead">${formatInlineMd(sentences[0])}</p>`);
+        const rest = sentences.slice(1);
+        if (hasLabeled) {
+          let buf = [];
+          let features = [];
+          const flushBuf = () => {
+            if (!buf.length) return;
+            for (let j = 0; j < buf.length; j += 2) {
+              out.push(`<p>${formatInlineMd(buf.slice(j, j + 2).join(" "))}</p>`);
+            }
+            buf = [];
+          };
+          const flushFeat = () => {
+            if (!features.length) return;
+            if (features.length === 1) {
+              const [lbl, body] = features[0];
+              out.push(`<p><strong>${esc(lbl)}:</strong> ${formatInlineMd(body)}</p>`);
+            } else {
+              out.push(`<ul class="aa-item-list">${features.map(([lbl, body]) => `<li><strong>${esc(lbl)}:</strong> ${formatInlineMd(body)}</li>`).join("")}</ul>`);
+            }
+            features = [];
+          };
+          for (const s of rest) {
+            const m = s.match(/^([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9'()\/+\- ]{1,42}):\s+([\s\S]+)$/);
+            if (m) {
+              flushBuf();
+              features.push([m[1].trim(), m[2].trim()]);
+            } else {
+              flushFeat();
+              buf.push(s);
+            }
+          }
+          flushBuf();
+          flushFeat();
+        } else {
+          for (let j = 0; j < rest.length; j += 2) {
+            out.push(`<p>${formatInlineMd(rest.slice(j, j + 2).join(" "))}</p>`);
+          }
+        }
+      } else {
+        out.push(`<p>${formatInlineMd(mainText)}</p>`);
+      }
+    }
+  }
+  if (curseText) {
+    out.push(`<div class="aa-item-curse"><strong><i class="fa-solid fa-skull"></i> ${esc(loc("Build.CurseLabel"))}:</strong> ${formatInlineMd(curseText)}</div>`);
+  }
+  return out.join("");
+}
+
 function describe(entry) {
   const refId = entry.baseId ?? entry.id;
+  const magic = isMagicItem(entry);
   const parts = [];
-  if (entry.proposed) parts.push(`<p><em>${esc(loc("Build.Proposed"))}</em></p>`);
-  if (SPECIAL.includes(refId)) parts.push(`<p>${esc(loc(`Special.${refId}`))}</p>`);
+  const meta = itemMetaBar(entry, magic);
+  if (meta) parts.push(meta);
+  if (entry.proposed) parts.push(`<div class="aa-item-rule"><em>${esc(loc("Build.Proposed"))}</em></div>`);
+  if (SPECIAL.includes(refId)) parts.push(formatRichBody(loc(`Special.${refId}`)));
   else {
     const dk = `ItemDesc.${refId}`;
     const dv = loc(dk);
-    if (dv && dv !== dk && dv !== `AA.${dk}`) parts.push(`<p>${esc(dv)}</p>`);
+    if (dv && dv !== dk && dv !== `AA.${dk}`) parts.push(formatRichBody(dv));
     else if (entry.kind === "weapon" && entry.damage) {
       const dmg = entry.damage.bonus && !entry.damage.die ? String(entry.damage.bonus) : `${entry.damage.number ?? 1}d${entry.damage.die ?? 4}`;
       const ver = entry.versatile ? ` / ${entry.versatile.number ?? 1}d${entry.versatile.die}` : "";
@@ -95,15 +259,15 @@ function describe(entry) {
     }
   }
   const keys = [...entry.props].filter(k => PROP[k] || k === "hvy");
-  if (entry.props.size) parts.push(`<p><strong>${esc(loc("Build.Props"))}:</strong> ${esc(propText(entry))}</p>`);
+  if (entry.props.size) parts.push(`<p class="aa-props-summary"><strong>${esc(loc("Build.Props"))}:</strong> ${esc(propText(entry))}</p>`);
   if (keys.length) parts.push(`<dl class="aa-props">${keys.map(k => `<dt>${propIcon(k)} ${esc(propLabel(k, entry))}</dt><dd>${esc(loc(`PropDesc.${k}`))}</dd>`).join("")}</dl>`);
-  if (entry.spikes) parts.push(`<p>${esc(loc(entry.kind === "shield" ? "Build.ShieldBash" : "Build.Spikes", { damage: `${entry.spikes.number}d${entry.spikes.die}` }))}</p>`);
-  if (entry.category?.startsWith("advanced")) parts.push(`<p>${esc(loc("Build.Advanced"))}</p>`);
-  if (entry.category?.startsWith("exotic")) parts.push(`<p>${esc(loc("Build.Exotic"))}</p>`);
+  if (entry.spikes) parts.push(`<div class="aa-item-rule">${esc(loc(entry.kind === "shield" ? "Build.ShieldBash" : "Build.Spikes", { damage: `${entry.spikes.number}d${entry.spikes.die}` }))}</div>`);
+  if (entry.category?.startsWith("advanced")) parts.push(`<div class="aa-item-rule">${esc(loc("Build.Advanced"))}</div>`);
+  if (entry.category?.startsWith("exotic")) parts.push(`<div class="aa-item-rule">${esc(loc("Build.Exotic"))}</div>`);
   if (entry.adjust) parts.push(`<p><em>${esc(loc(`Adjust.${refId}`))}</em></p>`);
   const source = SOURCE_KEYS[entry.book] ?? "Build.Source";
   parts.push(`<p class="aa-source">${esc(loc(source, { name: entry.original ?? englishName(entry.en) }))}</p>`);
-  return parts.join("");
+  return `<div class="aa-item-desc${magic ? " aa-item-magic" : ""}">${parts.join("")}</div>`;
 }
 
 const baseFlags = (entry, extra = {}) => ({ [MODULE_ID]: { id: entry.id, ...(entry.baseId ? { baseId: entry.baseId } : {}), source: entry.en, props: { ...entry.values },
@@ -803,7 +967,7 @@ export function buildGear(entry) {
   if (entry.kind === "loot") {
     const srcKey = LOOT_SOURCE_KEYS[entry.book] ?? (entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury");
     const lootDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
-    const description = `<p>${esc(lootDesc)}</p><p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p>`;
+    const description = `<div class="aa-item-desc">${itemMetaBar(entry, false)}${formatRichBody(lootDesc)}<p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p></div>`;
     const system = {
       description: { value: description, chat: "" }, identifier: entry.id, quantity: 1,
       weight: { value: entry.weight, units: "lb" }, price: { value: entry.cost, denomination: "gp" },
@@ -930,8 +1094,9 @@ export function buildGear(entry) {
   }
   const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
   const priceNote = (entry.book === "armoryGear" || entry.book === "merchant" || entry.book === "monsterHunter" || entry.book === "mrhexx" || entry.book === "clockwork" || entry.book === "packs" || entry.book === "armorer" || entry.book === "oriental" || entry.book === "ghesh" || entry.book === "monsterHunterOils" || entry.book === "martialUpgrades" || entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded" || entry.book === "materialsRealms" || entry.book === "alcoholDrugs") ? "" : `<p><em>${esc(loc("Gear.Price"))}</em></p>`;
-  const description = `<p>${esc(gearDesc)}</p>${priceNote}`
-    + `<p class="aa-source">${esc(loc(gSrc, { name: englishName(entry.en) }))}</p>`;
+  const isGearMagic = Boolean(entry.attunement || entry.cursed || (entry.rarity && entry.rarity !== "common") || entry.folder === "artifacts" || entry.folder === "rings" || entry.folder === "rods" || entry.folder === "fetishes");
+  const description = `<div class="aa-item-desc${isGearMagic ? " aa-item-magic" : ""}">${itemMetaBar(entry, isGearMagic)}${formatRichBody(gearDesc)}${priceNote}`
+    + `<p class="aa-source">${esc(loc(gSrc, { name: englishName(entry.en) }))}</p></div>`;
   const common = { description: { value: description, chat: "" }, identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" },
     price: { value: entry.cost, denomination: "gp" }, attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true, activities: acts };
   const system = entry.kind === "consumable"

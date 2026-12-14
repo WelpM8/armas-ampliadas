@@ -1,3 +1,12 @@
+## 1.74.0 — Lucha improvisada, Diestra, Ejecutora y descripciones
+
+- **Lucha improvisada** (`scripts/improvised-fighting.mjs`): la dote se reconoce por nombre (inglés/español) o identificador `improvised-fighting`. Competencia con las improvisadas (`improvisedUpdate`, ventana con la casilla bloqueada y un aviso) y modo de ataque `aaShatter` («Destrozar (daño máximo)») en las improvisadas no mágicas de quien la tiene. Una vez por turno de combate: dados con `minN` (también los del crítico); tras tirar, `breakImprovised` deja la improvisada sin objeto, olvida el último modo y lo cuenta en el chat.
+- **Diestra** (`engine/damage.mjs`): si dnd5e dice «mano torpe» en la tirada, manda sobre un modo guardado de un ataque anterior con la misma arma; nota en la tarjeta.
+- **Ejecutora**: objetivos del daño con respaldo en el flujo de Midi-QOL (`hitTargets`) si quien tira no tiene objetivos marcados; aturdido y petrificado cuentan.
+- **Descripciones** de objetos mágicos, pociones, aceites, alcohol y drogas con barra de tipo, rareza, sintonización, cargas y maldición (`build.mjs`, `styles/armas.css`, datos de MotR, aceites, alcohol y drogas).
+- **Kit de armero**: icono `icons/tools/hand/wrench-steel.webp` (el de tenazas no existe); la migración lo cambia en los kits que ya hay.
+- Pruebas: `nimble-execute.test.mjs`, `improvised-fighting.test.mjs` (33 suites).
+
 ## 1.73.3 — Arranque tras actualizar y consola limpia
 
 - `packs.mjs`: la reescritura de un compendio (sólo cuando cambió: tras actualizar el módulo, o si el idioma de Foundry no es el de los compendios precompilados) borra y crea de 100 en 100 con un respiro entre tandas, en vez de cientos de documentos de una vez; y avisa una vez al DJ («poniendo al día los compendios»).

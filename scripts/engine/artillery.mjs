@@ -101,14 +101,17 @@ export async function onArtilleryUsed(activity) {
     return;
   }
   if (activity.id === CYCLE && item) { await item.setFlag?.(MODULE_ID, "unchambered", false); return; }
-  if (ATTACK_IDS.has(activity.id)) return;
   const a = flagOf(actor, "aim");
+  // El ataque de la misma arma no lo quita (la tirada llega después); el de otra arma, sí.
+  if (ATTACK_IDS.has(activity.id) && (!a || a.item === item?.id)) return;
+  if (activity.type === "attack" && a && a.item === item?.id) return;
   if (a && !a.spent) await setFlag(actor, "aim", null);
 }
 
 /** Moverse quita el apuntado. */
-export async function onArtilleryTokenMove(tokenDoc, change) {
+export async function onArtilleryTokenMove(tokenDoc, change, _options = {}, userId = null) {
   if (change?.x === undefined && change?.y === undefined) return;
+  if (userId && userId !== game.user?.id) return;
   const actor = tokenDoc?.actor;
   const a = flagOf(actor, "aim");
   if (a && !a.spent) await setFlag(actor, "aim", null);
@@ -264,7 +267,7 @@ export function registerArtillery() {
   });
   Hooks.on("dnd5e.preUseActivity", (activity) => onArtilleryPreUse(activity));
   Hooks.on("dnd5e.postUseActivity", (activity) => { onArtilleryUsed(activity).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });
-  Hooks.on("updateToken", (doc, change) => { if (doc?.actor?.isOwner) onArtilleryTokenMove(doc, change).catch(() => {}); });
+  Hooks.on("updateToken", (doc, change, options, userId) => { if (doc?.actor?.isOwner) onArtilleryTokenMove(doc, change, options, userId).catch(() => {}); });
   Hooks.on("dnd5e.preRollAttackV2", (process) => onArtilleryPreAttack(process));
   Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config) => { try { onArtilleryBuildAttack(process, config); } catch (err) { console.warn(`${MODULE_ID} | artillería`, err); } });
   Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { onArtilleryAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });

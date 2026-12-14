@@ -86,13 +86,28 @@ assert.equal(PROP.aaRail.how, "info", "riel: requisito de accesorios");
   assert.deepEqual(c.parts, [], "se gasta al disparar (también para el Ataque extra)");
   // Moverse o usar otra acción lo quita.
   await use(aim);
-  await art.onArtilleryTokenMove({ actor: a }, { x: 100 });
+  await art.onArtilleryTokenMove({ actor: a }, { x: 100 }, {}, "u1");
   c = cfg(); art.onArtilleryBuildAttack(proc(rifle, a, [t]), c);
   assert.deepEqual(c.parts, [], "moverse quita el apuntado");
   await use(aim);
   await use({ id: "dnd5eDash00000000", item: { id: "x", type: "feat" }, actor: a });
   c = cfg(); art.onArtilleryBuildAttack(proc(rifle, a, [t]), c);
   assert.deepEqual(c.parts, [], "otra acción también");
+  // Usar la actividad de ataque de la misma arma (cualquier id, como las de armas que no son del catálogo) no lo quita:
+  // en dnd5e la tirada llega después de usarla. Atacar con otra arma, sí.
+  await use(aim);
+  await use({ id: "dnd5eattack12345", type: "attack", item: rifle, actor: a });
+  c = cfg(); art.onArtilleryBuildAttack(proc(rifle, a, [t]), c);
+  assert.deepEqual(c.parts, ["1"], "su propio ataque no lo gasta antes de tirar");
+  await use({ id: "dnd5eattack12345", type: "attack", item: { id: "otra", type: "weapon" }, actor: a });
+  c = cfg(); art.onArtilleryBuildAttack(proc(rifle, a, [t]), c);
+  assert.deepEqual(c.parts, [], "atacar con otra arma lo quita");
+  // Sólo quien mueve el token borra el apuntado (no los demás dueños a la vez).
+  await use(aim);
+  await art.onArtilleryTokenMove({ actor: a }, { x: 5 }, {}, "otro-usuario");
+  c = cfg(); art.onArtilleryBuildAttack(proc(rifle, a, [t]), c);
+  assert.deepEqual(c.parts, ["1"], "lo movió otro usuario: este cliente no toca nada");
+  await art.onArtilleryAttackRolled([roll(18)], proc(rifle, a, [t]));
   // No se puede apuntar con dos armas ligeras.
   const p1 = gun(a, ["lgt"]), p2 = gun(a, ["lgt"]);
   rifle.system.equipped = false;

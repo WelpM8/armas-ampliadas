@@ -2,7 +2,7 @@
  * Compendios del módulo: se llenan desde el catálogo al cargar (el DJ responsable), y sólo cuando cambia su contenido
  * o la versión (marca en cada documento).
  */
-import { MODULE_ID } from "./constants.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
 import { buildAll, buildFolders, buildTables } from "./build.mjs";
 import { manualDoc } from "./manual.mjs";
 import { isAuthority } from "./socket.mjs";
@@ -44,15 +44,35 @@ export async function syncPack(nameOrPack, docs, { force = false, folders = [] }
   const entries = await indexOf(pack);
   const current = entries.length === docs.length && entries.every(e => foundry.utils.getProperty(e, HASH_PATH) === hash) && foldersMatch(pack, folders);
   if (current && !force) return "current";
+  noticeUpdating();
   await withUnlocked(pack, () => rewrite(pack, docs, folders, hash));
   return "updated";
+}
+
+/** Documentos por llamada al servidor: de 100 en 100, con un respiro entre tandas, Foundry no se queda congelado. */
+const BATCH = 100;
+const breathe = () => new Promise(r => setTimeout(r, 0));
+async function inBatches(list, fn) {
+  for (let i = 0; i < list.length; i += BATCH) {
+    if (i) await breathe();
+    await fn(list.slice(i, i + BATCH));
+  }
+}
+
+/** Aviso al DJ (una vez por sesión) de que los compendios se están poniendo al día: tras actualizar el módulo tarda un poco. */
+let noticed = false;
+function noticeUpdating() {
+  const info = globalThis.ui?.notifications?.info;
+  if (noticed || typeof info !== "function") return;
+  noticed = true;
+  info.call(globalThis.ui.notifications, loc("Packs.Updating"));
 }
 
 /** Vacía y vuelve a llenar el compendio. Se puede repetir: relee lo que hay cada vez. */
 async function rewrite(pack, docs, folders, hash) {
   const cls = pack.documentClass;
   const ids = (await indexOf(pack)).map(e => e._id);
-  if (ids.length) await cls.deleteDocuments(ids, { pack: pack.collection });
+  await inBatches(ids, (part) => cls.deleteDocuments(part, { pack: pack.collection }));
   // Las carpetas: fuera las que haya y dentro las del módulo, primero las de arriba (las hijas apuntan a ellas).
   // Se borran las de arriba con todo lo que cuelga de ellas (así no se pide borrar una hija que ya no está).
   const existing = foldersOf(pack), present = new Set(existing.map(idOf));
@@ -64,8 +84,9 @@ async function rewrite(pack, docs, folders, hash) {
   const stamped = docs.map(d => { const c = foundry.utils.deepClone(d); foundry.utils.setProperty(c, HASH_PATH, hash); return c; });
   const topDocs = stamped.filter(d => !d.system?.container);
   const childDocs = stamped.filter(d => d.system?.container);
-  if (topDocs.length) await cls.createDocuments(topDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
-  if (childDocs.length) await cls.createDocuments(childDocs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
+  const opts = { pack: pack.collection, keepId: true, keepEmbeddedIds: true };
+  await inBatches(topDocs, (part) => cls.createDocuments(part, opts));
+  await inBatches(childDocs, (part) => cls.createDocuments(part, opts));
 }
 
 /**

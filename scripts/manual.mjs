@@ -466,10 +466,10 @@ export function manualPages() {
     + CARD("fa-dragon", "Armas exóticas", P(`Las que ya estaban en Expanded o en Galore entran como ${B("Armas exóticas")} con nombre propio: ${asinine.filter(e => e.category?.startsWith("exotic")).map(e => `${B(e.es)}${e.original ? ` (${esc(e.original)})` : ""}`).join(", ")}.`))
     + H2("fa-gears", "Lo que hace el módulo solo") + UL([
       `${B("A medida")}: el arma sale con un tipo de daño; la actividad ${B("Reconfigurar")} (descanso largo, [[/tool smith]]) pregunta contundente, perforante o cortante y lo cambia.`,
-      `${B("Acorralar")}: actividad (acción adicional) con el objetivo marcado, Mediano o más pequeño: tira tu [[/check ath]] y sale la tarjeta enfrentada para que el objetivo tire [[/check acr/ath]].`,
+      `${B("Acorralar")}: actividad (acción adicional) con el objetivo marcado, Mediano o más pequeño: tira tu [[/check ath]] y sale la tarjeta enfrentada para que el objetivo tire [[/check acr]] o [[/check ath]].`,
       `${B("Sujeta")}: mientras la llevas equipada, un efecto del módulo te da desventaja en &Reference[slt]; si intentan desarmarte, la tarjeta recuerda que no te la pueden quitar.`,
       `${B("Escudo")} (n): +n a la CA con el arma equipada, con un efecto del módulo (no si llevas un escudo de verdad; con varias, cuenta la mayor).`,
-      `${B("Explosiva")}, ${B("Gancho")}, ${B("Elevar")} y ${B("Retorno")}: actividades del arma — [[/save dex]] con plantilla de 5 pies y [[/damage 1d8 fire]]; prueba de [[/check acr/ath]] contra 8 + competencia + Fuerza; [[/save str]] que deja &Reference[grappled]; y el daño del arma otra vez al volver.`,
+      `${B("Explosiva")}, ${B("Gancho")}, ${B("Elevar")} y ${B("Retorno")}: actividades del arma — [[/save dex]] con plantilla de 5 pies y [[/damage 1d8 fire]]; prueba de [[/check acr]] o [[/check ath]] contra 8 + competencia + Fuerza; [[/save str]] que deja &Reference[grappled]; y el daño del arma otra vez al volver.`,
       `${B("Chatarra")}: modo de ataque ${B("Con chatarra")} con los dados del paréntesis. ${B("Retroceso")}: aviso en la tirada con los pies que te desplazas.`,
       `${B("Armas de fuego")} (${asinine.filter(e => e.props.has("aaMisfire")).map(e => esc(e.es)).join(", ")}): como las de Galore (Capacidad, Recarga, Fallo, Encasquillada), pero el libro las arregla con ${B("una acción y [[/tool tinker]] o [[/tool smith]], sin prueba")}: «Reparar» lo hace directamente.`,
       `${B("Munición viva")}, ${B("Subacuática")}: van en la descripción (el DJ decide).`

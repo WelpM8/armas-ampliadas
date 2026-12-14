@@ -1,5 +1,8 @@
 {
   "AA": {
+    "Packs": {
+      "Updating": "Armas Ampliadas: poniendo al día los compendios tras la actualización. Puede tardar unos segundos."
+    },
     "Title": "Armas y Armaduras Ampliadas",
     "Settings": {
       "smallHeavy": {

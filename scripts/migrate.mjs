@@ -166,6 +166,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.73.3": [
+    "<strong>Arranque tras actualizar:</strong> la primera vez que se abre el mundo con una versión nueva, el módulo rehace sus compendios (unos 3000 objetos). Ahora lo hace por tandas, así Foundry no se queda congelado, y avisa con un mensaje mientras tanto. En los arranques siguientes no hace nada.",
+    "<strong>Consola más limpia:</strong> quitados los avisos «No ability, skill, tool…» y «No valid rule found…» que salían al cargar: venían de textos del Manual y de estas novedades."
+  ],
   "1.73.2": [
     "<strong>Barra de armas en el HUD de BG3:</strong> cuando las armas no caben, aparece debajo de las casillas una barra para moverlas de izquierda a derecha. Arrastra el asa o pulsa en la barra para saltar a esa parte; la rueda del ratón sigue funcionando. Antes dependía de la barra del navegador, que en Foundry podía no verse."
   ],
@@ -361,7 +365,7 @@ export const UPDATE_NOTES = {
   ],
   "1.51.2": [
     "<strong>Corrección de esquema en Munición de asedio (<code>dnd5e 6.1.1</code>):</strong> Añadida la propiedad <code>quantity: 1</code> a los 10 proyectiles de asedio (20 objetos con su variante de virote) en <code>scripts/data/fimr-weapons.mjs</code> y blindado <code>buildAmmo</code>/<code>unitPrice</code> en <code>scripts/build.mjs</code> para evitar <code>NaN</code> en <code>system.weight.value</code> y <code>system.price.value</code> durante la sincronización del compendio.",
-    "<strong>Enrichers del Manual:</strong> Corregidos <code>[[/check acr/ath]]</code> y <code>&amp;Reference[slt]</code> en <code>scripts/manual.mjs</code> para evitar avisos en consola al abrir el diario."
+    "<strong>Enrichers del Manual:</strong> Corregidos los enrichers de la prueba de Acrobacias o Atletismo y de la referencia a Juego de manos en <code>scripts/manual.mjs</code> para evitar avisos en consola al abrir el diario."
   ],
   "1.51.1": [
     "<strong>Marcas de Arma en Midi-QOL e icono 404 (<code>brands.mjs</code>, <code>engine/damage.mjs</code>):</strong> Las armas con Marcas de Arma (incluidas las del generador de Botín) ahora hornean sus dados elementales/extra activos según el nivel del portador y aplican el <code>+1</code> de <em>Mágica +1</em> directamente en <code>postBuildDamageRollConfig</code> para Midi-QOL; además se corrige el icono 404 <code>fog-envelope-smoke-blue.webp</code>."
@@ -403,7 +407,7 @@ export const UPDATE_NOTES = {
     "<strong>HUD anclado abajo y pulido visual (<code>apps/hud.mjs</code>, <code>styles/armas.css</code>, <code>data/properties.mjs</code>):</strong> Al desplegar el Panel de armas desde la flecha (<code>▲</code>), ahora se expande siempre <strong>hacia arriba</strong> desde su borde inferior (incluso tras arrastrarlo) sin tapar la barra de macros; añadida barra de desplazamiento dorada fina en la lista de armas, cabecera fija en modo compacto y diferenciado el icono de <em>Sutil</em> (<code>fa-wind</code>) frente a <em>Ligera</em> (<code>fa-feather-pointed</code>)."
   ],
   "1.46.0": [
-    "<strong>Manual dividido por categorías y Enrichers de <code>dnd5e</code> (<code>scripts/manual.mjs</code>, <code>packs/manual</code>):</strong> La página de armas se ha organizado en cuatro secciones independientes (<strong>Armas: Simples</strong>, <strong>Armas: Marciales</strong>, <strong>Armas: Avanzadas</strong> y <strong>Armas: Exóticas y Especiales</strong>) con contadores por tipo y notas de competencia; además, el Manual integra <em>enrichers</em> nativos de <code>dnd5e</code> (<code>&amp;Reference[...]</code>, <code>[[/damage ...]]</code>, <code>[[/heal ...]]</code>, <code>[[/save ...]]</code>, <code>[[/check ...]]</code> y <code>[[/tool ...]]</code>) para mostrar tooltips de reglas/daños/estados y lanzar tiradas directamente desde el diario."
+    "<strong>Manual dividido por categorías y Enrichers de <code>dnd5e</code> (<code>scripts/manual.mjs</code>, <code>packs/manual</code>):</strong> La página de armas se ha organizado en cuatro secciones independientes (<strong>Armas: Simples</strong>, <strong>Armas: Marciales</strong>, <strong>Armas: Avanzadas</strong> y <strong>Armas: Exóticas y Especiales</strong>) con contadores por tipo y notas de competencia; además, el Manual integra <em>enrichers</em> nativos de <code>dnd5e</code> (referencias de reglas, daño, curación, salvaciones, pruebas y herramientas) para mostrar tooltips de reglas/daños/estados y lanzar tiradas directamente desde el diario."
   ],
   "1.45.1": [
     "<strong>Limpieza de aceites, Foundry v14 y Manual (<code>engine/oils.mjs</code>, <code>main.mjs</code>, <code>manual.mjs</code>):</strong> Al caducar un aceite tras un descanso, se retira la propiedad <code>mgc</code> si la añadió el aceite y el objeto no tiene otra magia; <code>ArmasAmpliadas.openUpdate()</code> usa <code>render({ force: true })</code>; y completada la maquetación con tarjetas en las páginas de <em>Galore</em> y <em>Asinine</em> del Manual."

@@ -1,5 +1,8 @@
 {
   "AA": {
+    "Packs": {
+      "Updating": "Expanded Weapons & Armor: updating the compendiums after the update. This may take a few seconds."
+    },
     "Title": "Expanded Weapons & Armor",
     "Settings": {
       "smallHeavy": {

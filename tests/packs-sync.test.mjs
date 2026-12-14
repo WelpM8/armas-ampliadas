@@ -108,4 +108,39 @@ const { syncPack, pruneBaseWeapons } = await importScript("packs.mjs");
   assert.deepEqual(Object.keys(CONFIG.DND5E.weaponIds).sort(), ["hay", "longsword"]);
 }
 
+/* 6. (1.73.3) Reescribir un compendio grande va por tandas (no congela Foundry con 700 documentos de golpe) y avisa una
+   sola vez al DJ de que se están poniendo al día. */
+{
+  world = {};
+  const notes = [];
+  globalThis.ui = { notifications: { info: (m) => notes.push(m), warn() {}, error() {} } };
+  const old = Array.from({ length: 230 }, (_, i) => ({ _id: `old${i}`, flags: {} }));
+  const pack = makePack("armas-ampliadas.armas", old);
+  const docs = Array.from({ length: 250 }, (_, i) => ({ _id: `aa${i}`, name: `Arma ${i}` }));
+  const sizes = { create: [], delete: [] };
+  const cls = pack.documentClass, del = cls.deleteDocuments, cre = cls.createDocuments;
+  cls.deleteDocuments = (ids, o) => { sizes.delete.push(ids.length); return del(ids, o); };
+  cls.createDocuments = (list, o) => { sizes.create.push(list.length); return cre(list, o); };
+  assert.equal(await syncPack(pack, docs, {}), "updated");
+  assert.equal(pack.store.size, 250);
+  assert.ok(sizes.create.every(n => n <= 100) && sizes.create.length === 3, `tandas de creación: ${sizes.create}`);
+  assert.ok(sizes.delete.every(n => n <= 100) && sizes.delete.length === 3, `tandas de borrado: ${sizes.delete}`);
+  const pack2 = makePack("armas-ampliadas.equipo", [{ _id: "x", flags: {} }]);
+  await syncPack(pack2, [{ _id: "e1" }], {});
+  assert.equal(notes.length, 1, "un solo aviso aunque se pongan al día varios compendios");
+  assert.equal(notes[0], "AA.Packs.Updating");
+  // Si ya está al día, ni se toca ni se avisa.
+  assert.equal(await syncPack(pack, docs, {}), "current");
+  assert.equal(notes.length, 1);
+}
+
+/* 7. (1.73.3) Sin enrichers de dnd5e mal escritos (avisos «No ability, skill…» en la consola al cargar). */
+{
+  const { readFileSync } = await import("node:fs");
+  const src = ["scripts/manual.mjs", "scripts/migrate.mjs"].map(f => readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  assert.doesNotMatch(src, /\[\[\/(check|save|tool|damage|heal)[^\]]*\.\.\.\]\]/, "ejemplos «[[/x ...]]» en las novedades");
+  assert.doesNotMatch(src, /&(amp;)?Reference\[\.\.\.\]/, "ejemplo «&Reference[...]»");
+  assert.doesNotMatch(src, /\[\[\/check [a-z]{3}\/[a-z]{3}\]\]/, "«[[/check acr/ath]]» no es válido en dnd5e");
+}
+
 console.log("packs-sync.test.mjs: all assertions passed");

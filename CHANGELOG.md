@@ -1,3 +1,9 @@
+## 1.73.3 — Arranque tras actualizar y consola limpia
+
+- `packs.mjs`: la reescritura de un compendio (sólo cuando cambió: tras actualizar el módulo, o si el idioma de Foundry no es el de los compendios precompilados) borra y crea de 100 en 100 con un respiro entre tandas, en vez de cientos de documentos de una vez; y avisa una vez al DJ («poniendo al día los compendios»).
+- Enrichers de dnd5e mal formados que daban avisos en la consola: `[[/check acr/ath]]` en el Manual (ahora `[[/check acr]] o [[/check ath]]`) y ejemplos `[[/save ...]]`, `[[/check ...]]`, `[[/tool ...]]`, `&Reference[...]` en las novedades.
+- Pruebas: `packs-sync.test.mjs` (tandas, aviso único, sin enrichers rotos).
+
 ## 1.73.2 — Barra de desplazamiento en la barra de armas de BG3
 
 - La franja de armas (`.aa-bg3-scroll`) ya se desplazaba, pero con la barra nativa, que en Foundry (Windows/Electron, barras superpuestas) no se veía: no había forma visible de llegar a las armas de la derecha. Ahora la nativa se oculta y hay una barra propia (`.aa-bg3-hbar`, `role="scrollbar"`) debajo de las casillas, visible sólo cuando no caben: asa proporcional (mínimo 24 px), arrastre desde donde se agarra, pulsación para saltar y la rueda como antes.

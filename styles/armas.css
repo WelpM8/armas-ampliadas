@@ -123,6 +123,120 @@ fieldset.aa-momentum-damage legend {
   padding: 0 6px;
 }
 
+/* Propiedades de la ficha del objeto agrupadas por origen (Tidy 5e / dnd5e) */
+.aa-prop-groups { grid-column: 1 / -1; width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.aa-prop-group { border: 1px solid var(--color-border, #7a7971); border-radius: 5px; background: rgb(0 0 0 / 6%); padding: 4px 8px; }
+.aa-prop-group > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9em; user-select: none; padding: 2px 0; list-style: none; }
+.aa-prop-group > summary::-webkit-details-marker { display: none; }
+.aa-prop-group > summary i { color: var(--dnd5e-color-gold, #9f9275); width: 1.1em; text-align: center; }
+.aa-prop-group-count { margin-left: auto; font-weight: 500; font-size: 0.9em; opacity: 0.75; }
+.aa-prop-group > summary::after { content: "▾"; margin-left: 6px; opacity: 0.75; transition: transform 0.15s ease; }
+.aa-prop-group[open] > summary::after { transform: rotate(180deg); }
+.aa-prop-group-other { border-color: var(--dnd5e-color-red, #9b2c1a); }
+.aa-props-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 4px 8px; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(122 121 113 / 30%); }
+.aa-props-grid > label { text-align: unset; }
+
+.aa-forge-head { display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--color-border, #7a7971); }
+.aa-forge-head img { border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 4px; object-fit: cover; }
+.aa-forge-who { display: flex; flex-direction: column; gap: 2px; }
+.aa-forge-who strong { font-size: 1.1em; }
+.aa-purse { color: var(--color-text-secondary, #6b6b6b); }
+.aa-purse i, .aa-preview i, .aa-prop-rule i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-forge-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.aa-forge-tab { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; border: 1px solid var(--color-border, #7a7971); border-radius: 4px; background: rgb(0 0 0 / 12%); cursor: pointer; font-size: 0.9em; }
+.aa-forge-tab.is-active { border-color: var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 22%); font-weight: 600; }
+.aa-forge-section { display: flex; flex-direction: column; gap: 6px; }
+.aa-forge-section legend i { margin-right: 4px; }
+.aa-hint, .aa-prop-rule { margin: 0; color: var(--color-text-secondary, #6b6b6b); font-size: 0.9em; }
+.aa-preview { margin: 2px 0; padding: 4px 8px; border-left: 3px solid var(--dnd5e-color-gold, #9f9275); background: rgb(159 146 117 / 10%); }
+.aa-preview.aa-bad { border-left-color: var(--dnd5e-color-failure, #8a2f24); color: var(--dnd5e-color-failure, #8a2f24); background: rgb(138 47 36 / 8%); }
+.aa-preview.aa-bad i { color: inherit; }
+.aa-check { display: flex; align-items: center; gap: 6px; }
+.aa-empty { display: flex; align-items: center; gap: 6px; padding: 12px; color: var(--color-text-secondary, #6b6b6b); }
+/* Actualizar */
+.aa-update-actor legend label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.aa-update-actor legend img { border-radius: 3px; border: none; }
+.aa-update-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.aa-update-row { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 4px; }
+.aa-update-row:hover { background: rgb(159 146 117 / 10%); }
+.aa-update-row label { display: flex; align-items: center; gap: 8px; }
+.aa-update-row img { border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 3px; flex: none; }
+.aa-arrow { color: var(--color-text-secondary, #6b6b6b); }
+.aa-diff { padding-left: 62px; font-size: 0.88em; color: var(--color-text-secondary, #6b6b6b); }
+.aa-diff-part i { color: var(--dnd5e-color-gold, #9f9275); }
+.aa-diff-part.aa-gain { color: var(--dnd5e-color-success, #2f6b3a); }
+.aa-diff-part.aa-lose { color: var(--dnd5e-color-failure, #8a2f24); }
+.aa-update-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aa-update-count { color: var(--color-text-secondary, #6b6b6b); font-size: 0.9em; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.aa-chip { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid rgb(201 170 113 / 45%); border-radius: 50%; color: #c9aa71; font-size: 10px; cursor: help; }
+.aa-chip:hover { background: rgb(201 170 113 / 20%); }
+
+
+
+
+
+
+
+
+
+
+/* Ventanas del módulo: nunca más altas que la pantalla; lo largo se desplaza con su barra y lo de arriba y abajo queda fijo */
+.armas-ampliadas .window-content { display: flex; flex-direction: column; gap: 8px; max-height: calc(100vh - 90px); overflow: hidden; }
+.armas-ampliadas .window-content > :not(.aa-scroll) { flex: none; }
+.armas-ampliadas .aa-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--dnd5e-color-gold, #9f9275) transparent; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar { width: 8px; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar-thumb { background: var(--dnd5e-color-gold, #9f9275); border-radius: 4px; }
+.armas-ampliadas .aa-scroll::-webkit-scrollbar-track { background: transparent; }
+.aa-update-footer { padding-top: 6px; border-top: 1px solid var(--color-border, #7a7971); }
+
+.aa-momentum-damage[hidden] { display: none !important; }
+.aa-momentum-damage .form-fields { display: flex; gap: 6px; align-items: center; }
+.aa-momentum-damage .aa-mom-num { max-width: 64px; }
+.aa-momentum-damage .aa-mom-die { max-width: 82px; }
+
+
+
+
+
+
+
+
+fieldset.aa-momentum-damage {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+fieldset.aa-momentum-damage legend {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 0 6px;
+}
+
 /* Propiedades ampliadas plegables en ficha de objeto (Tidy 5e / dnd5e) */
 .aa-props-collapse { grid-column: 1 / -1; width: 100%; margin-top: 6px; border: 1px solid var(--color-border, #7a7971); border-radius: 5px; background: rgb(0 0 0 / 8%); padding: 4px 8px; }
 .aa-props-collapse > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9em; user-select: none; padding: 2px 0; list-style: none; }

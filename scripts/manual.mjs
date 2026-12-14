@@ -642,7 +642,7 @@ export function manualPages() {
       CARD("fa-bullseye", "Reglas de Arcane Artillery", UL([
         `${B("Apuntar")} (acción adicional): +1 al siguiente disparo, +2 si apuntas otra vez; se pierde al moverte, al hacer otra acción o al disparar. No con dos armas ligeras.`,
         `${B("Ráfaga")}: en línea, hasta 3 tiradas (las siguientes con desventaja), o a un objetivo con desventaja y ⌈1d6/2⌉ tiradas de daño; dos ataques por ronda. ${B("Automática")}: salva de hasta 6, o a un objetivo con 1d6 tiradas de daño y el modificador dos veces; un ataque por ronda.`,
-        `${B("Multidisparo")}: −1 acumulado por disparo tras el primero. ${B("Desgarradora")}: −1 CA a la armadura (se rompe a −3/−5/−8). ${B("Culatazo")}: salvación de CON o derribado.`,
+        `${B("Multidisparo")}: −1 acumulado por disparo tras el primero. ${B("Destrozadora")}: −1 CA a la armadura (se rompe a −3/−5/−8). ${B("Culatazo")}: salvación de CON o derribado.`,
         `${B("Cerrojo, palanca y corredera")}: accionar el mecanismo tras cada disparo (cerrojo: acción; palanca, corredera o Cerrojo recto: acción adicional). ${B("Carga lenta")}: una bala por recarga.`
       ])),
       CARD("fa-crosshairs", "Accesorios de Arcane Artillery (La Forja)", UL([

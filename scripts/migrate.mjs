@@ -154,6 +154,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.71.3": [
+    "<strong>Propiedades de la ficha, ordenadas:</strong> en la ficha de un objeto, debajo de las propiedades de dnd5e, las del módulo van en grupos plegables según de dónde salen: propiedades del arma (o de la armadura o la munición), encantamientos (E), materiales, mejoras de la Forja y mods de armas de fuego. Cada grupo dice cuántas tiene activas y se abre solo si tiene alguna marcada.",
+    "<strong>Cada propiedad donde corresponde:</strong> la ficha de un arma ya no ofrece las 81 propiedades que sólo valen para armaduras. Y al revés, armaduras, escudos y munición aceptan ahora todo lo que el catálogo y la Forja les ponen.",
+    "<strong>Ninguna propiedad se pierde al guardar:</strong> dnd5e guarda como propiedades sólo las casillas que salen en la ficha. Antes, editar una munición de plata o de Hierro frío forjada le quitaba el material, y editar algunos escudos les quitaba Sigilosa, Sujeta o Retorno. Ahora, si un objeto tiene una propiedad que su tipo no ofrece, sale marcada en el grupo «Otras» y se conserva.",
+    "<strong>Nombres sin repetir:</strong> propiedades distintas que se llamaban igual tienen ahora nombre propio. Por ejemplo, Crippling pasa a «Mutiladora» y Shredding a «Destrozadora» (Lacerate sigue siendo «Desgarradora»), y en inglés Balanced Throw, Explosive (L&L), Repeating (L&L) y Nimble (Armor)."
+  ],
   "1.71.2": [
     "<strong>Propiedades y mejoras, cada una en su sitio:</strong> una propiedad que el arma trae de serie (el Brutal del Zweihänder, el Desviar de la katana, la Defensiva del estoque…) o que el DJ le da a una arma improvisada ya no sale como «mejora» en el panel ni en la Forja. Sólo cuenta como mejora lo que se forjó, y la Forja ya no ofrece «retirar» una propiedad de serie.",
     "<strong>Manual: propiedades por su origen:</strong> la página «Propiedades» separa las propiedades de serie de armas, armaduras y escudos de los encantamientos de munición (E), los materiales (Acero cristalino, Hierro frío…), las mejoras de la Forja y los mods de armas de fuego. Antes salían todas juntas como si fueran del arma.",

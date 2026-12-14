@@ -2,6 +2,7 @@
  * Registro en dnd5e: propiedades de objeto, categoría «Avanzada», modos de ataque nuevos y las habilidades de Ágil y
  * Engorrosa. Todo se hace en `init`, antes de que dnd5e traduzca su configuración.
  */
+import { propTypeEntries } from "./prop-origin.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { getSetting } from "./settings.mjs";
 import { ATTACK_MODES, PROPERTIES } from "./data/properties.mjs";
@@ -37,11 +38,15 @@ export const setPropValue = (item, key, value) => item.update({ [`flags.${MODULE
 
 export function registerProperties() {
   const D = CONFIG.DND5E;
-  for (const p of PROPERTIES) {
-    D.itemProperties[p.key] = { label: `AA.Prop.${p.key}`, abbreviation: `AA.Prop.${p.key}` };
-    D.validProperties.weapon.add(p.key);
-    if (p.on?.includes("equipment")) D.validProperties.equipment.add(p.key);
-    if (p.on?.includes("ammo")) (D.validProperties.consumable.ammo ??= new Set()).add(p.key);
+  for (const p of PROPERTIES) D.itemProperties[p.key] = { label: `AA.Prop.${p.key}`, abbreviation: `AA.Prop.${p.key}` };
+  // Cada propiedad sólo en los tipos de objeto donde puede ir (la ficha de un arma no ofrece las de armadura), y en todos
+  // donde el catálogo o la Forja la ponen: dnd5e guarda como propiedades sólo las casillas de la ficha, así que una que no
+  // tenga casilla se perdería al editar el objeto (pasaba con plata o Hierro frío en munición, o Sigilosa en armaduras).
+  D.validProperties.consumable.ammo ??= new Set();
+  const target = { weapon: D.validProperties.weapon, equipment: D.validProperties.equipment, ammo: D.validProperties.consumable.ammo };
+  for (const [key, types] of propTypeEntries()) {
+    if (!D.itemProperties[key] && !Object.values(D.validProperties).some(v => v?.has?.(key))) continue;
+    for (const t of types) target[t]?.add(key);
   }
   // «Pesada» también vale para armaduras y escudos (Armadura con pinchos pesada, Escudo torre).
   D.validProperties.equipment.add("hvy");

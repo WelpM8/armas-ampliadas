@@ -11,7 +11,7 @@
  *   y «a un objetivo» (con desventaja; ⌈1d6/2⌉ o 1d6 tiradas de daño). Ráfaga, dos ataques por ronda; Automática,
  *   uno; Armazón ligero, dos. El compensador de retroceso quita la desventaja.
  * - Multidisparo: varias tiradas al mismo objetivo en el turno, −1 acumulado tras la primera, hasta los cañones.
- * - Desgarradora: CA −1 a la armadura del objetivo al impactar; se destroza en −3 / −5 / −8. Rompecoberturas: aviso.
+ * - Destrozadora (Shredding): CA −1 a la armadura del objetivo al impactar; se destroza en −3 / −5 / −8. Rompecoberturas: aviso.
  * - Culatazo: salvación de CON (CD 8 + comp. + DES), con desventaja con armadura pesada, o derribado.
  * - Cerrojo, palanca y corredera: accionar el mecanismo tras cada disparo.
  */

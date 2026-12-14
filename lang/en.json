@@ -198,7 +198,7 @@
       "aaFingerblades": "Fingerblades",
       "aaFinned": "Finned",
       "aaFrightening": "Frightening",
-      "aaNimbleArmor": "Nimble",
+      "aaNimbleArmor": "Nimble (Armor)",
       "aaSkewering": "Skewering",
       "aaArrowCatcher": "Arrow Catcher",
       "aaDefiant": "Defiant",
@@ -212,7 +212,7 @@
       "aaWoundClosing": "Wound Closing",
       "aaShadowWreathed": "Shadow Wreathed",
       "aaSpeedy": "Speedy",
-      "aaBalancedThrow": "Balanced",
+      "aaBalancedThrow": "Balanced Throw",
       "aaCompositeDraw": "Composite",
       "aaHalting": "Halting",
       "aaTripper": "Tripper",
@@ -313,10 +313,10 @@
       "aaLLAuto": "Auto",
       "aaLLBulky": "Bulky (L&L)",
       "aaLLBurst": "Burst",
-      "aaLLExplosive": "Explosive",
+      "aaLLExplosive": "Explosive (L&L)",
       "aaLLReliability": "Reliability",
       "aaLLReload": "Reload (L&L)",
-      "aaLLRepeating": "Repeating",
+      "aaLLRepeating": "Repeating (L&L)",
       "aaLLScatter": "Scatter (L&L)",
       "aaLLSiege": "Siege",
       "aaModBayonet": "Bayonet (Mod)",
@@ -3637,8 +3637,25 @@
       "AimingName": "Aiming penalty (−1 AC)"
     },
     "Sheet": {
-      "ExtraProps": "Expanded Properties ({n} more)",
-      "ExtraPropsActive": "Expanded Properties ({n} more · {active} active above)"
+      "PropGroup": {
+        "property_weapon": "Weapon properties",
+        "property_equipment": "Armor or shield properties",
+        "property_consumable": "Ammunition properties",
+        "enchant": "Enchantments (E)",
+        "material": "Materials",
+        "upgrade": "Forge upgrades",
+        "mod": "Firearm mods",
+        "other": "Other"
+      },
+      "PropGroupActive": "{n} of {total} active",
+      "PropGroupHint": {
+        "property": "Properties the item has by default (or that the GM gives an improvised weapon).",
+        "enchant": "Enchantments (E): applied at the Forge, or built into enchanted ammunition.",
+        "material": "Granted by the material the item is made of: chosen at the Forge, Materials tab.",
+        "upgrade": "Upgrades forged onto the item at the Forge.",
+        "mod": "Mods mounted in a firearm slot (Forge).",
+        "other": "Properties the item has even though its type doesn't offer them; they're kept when saving. Uncheck them to remove them."
+      }
     },
     "Table": {
       "smith-kits": {

@@ -1,5 +1,6 @@
 import { MODULE_ID, loc, esc } from "./constants.mjs";
 import { PROP, PROP_ICONS } from "./data/properties.mjs";
+import { propGroup } from "./prop-origin.mjs";
 
 /**
  * Las propiedades con su icono y su regla al pasar el ratón: en las descripciones, en las tarjetas, en el panel de
@@ -97,48 +98,86 @@ export function decorateProperties(root) {
 }
 
 /**
- * Agrupa las propiedades no marcadas de Armas Ampliadas en un desplegable `<details>` para no saturar
- * la sección de Propiedades en Tidy 5e y en la hoja estándar de dnd5e.
+ * Ordena la lista de casillas de propiedades de la ficha del objeto por su origen: arriba las de dnd5e; debajo, en
+ * desplegables, las propiedades del módulo, encantamientos (E), materiales, mejoras de la Forja y mods. Un desplegable
+ * se abre solo si tiene alguna marcada (y recuerda si lo abriste). Sólo mueve las casillas: el nombre y el valor de cada
+ * una no cambian, así que guardar, la Forja y la automatización leen lo mismo.
+ * Además, en la hoja estándar, si el objeto tiene una propiedad que su tipo no ofrece, le añade la casilla (marcada) en
+ * «Otras»: dnd5e guarda como propiedades sólo las casillas que hay en la ficha, y sin ella se perdería al editar.
  */
-export function collapseModuleProperties(app, root, item) {
-  if (!root?.querySelectorAll || root.querySelector(".aa-props-collapse")) return;
+const PROP_GROUP_ORDER = ["property", "enchant", "material", "upgrade", "mod", "other"];
+const PROP_GROUP_ICONS = { property: "fa-solid fa-tags", enchant: "fa-solid fa-wand-magic-sparkles", material: "fa-solid fa-gem",
+  upgrade: "fa-solid fa-hammer", mod: "fa-solid fa-gun", other: "fa-solid fa-circle-question" };
+
+/** Grupo de cada casilla: null = se queda arriba con las de dnd5e. */
+export function sheetPropGroup(key) {
+  const g = propGroup(key);
+  if (g === "property" && !PROP[key]) return null;
+  return g;
+}
+
+function orphanRow(key) {
+  const label = document.createElement("label");
+  label.className = "checkbox aa-prop-orphan";
+  const cfg = CONFIG.DND5E?.itemProperties?.[key];
+  const text = cfg?.label ? game.i18n.localize(cfg.label) : key;
+  label.innerHTML = `<dnd5e-checkbox name="system.properties.${esc(key)}" checked></dnd5e-checkbox><span>${esc(text)}</span>`;
+  return label;
+}
+
+export function groupSheetProperties(app, root, item) {
+  if (!root?.querySelectorAll || root.querySelector(".aa-prop-groups")) return;
   const boxes = [...root.querySelectorAll('dnd5e-checkbox[name^="system.properties."], input[name^="system.properties."], [data-tidy-field^="system.properties."]')];
-  const aaRows = [];
-  let container = null;
+  if (!boxes.length) return;
+  const container = (boxes[0].closest("label") ?? boxes[0]).parentElement;
+  if (!container) return;
+  const source = item?._source?.system?.properties ?? item?.system?.properties ?? [];
+  const active = new Set(source);
+  const groups = Object.fromEntries(PROP_GROUP_ORDER.map(g => [g, []]));
+  const seen = new Set();
   for (const box of boxes) {
     const key = propKeyOfBox(box);
-    if (!PROP[key]) continue;
-    const row = box.closest("label") ?? box;
-    const checked = Boolean(box.checked || item?.system?.properties?.has?.(key));
-    if (!container) container = row.parentElement;
-    aaRows.push({ key, row, checked });
+    seen.add(key);
+    const g = sheetPropGroup(key);
+    if (g) groups[g].push({ key, row: box.closest("label") ?? box, checked: Boolean(box.checked || active.has(key)) });
   }
-  const hiddenRows = aaRows.filter(r => !r.checked);
-  if (aaRows.length < 8 || !hiddenRows.length || !container) return;
+  // Casillas que faltan (sólo en la hoja estándar, que usa <dnd5e-checkbox>).
+  if (boxes[0].tagName === "DND5E-CHECKBOX") {
+    for (const key of active) {
+      if (seen.has(key) || !key) continue;
+      const row = orphanRow(key);
+      container.appendChild(row);
+      groups.other.push({ key, row, checked: true });
+    }
+  }
+  if (!PROP_GROUP_ORDER.some(g => groups[g].length)) return;
 
+  const wrap = document.createElement("div");
+  wrap.className = "aa-prop-groups";
   const panelKey = item?.uuid ?? app?.id ?? "default";
-  const details = document.createElement("details");
-  details.className = "aa-props-collapse";
-  details.open = openPropsPanels.has(panelKey);
-  details.addEventListener("toggle", () => {
-    if (details.open) openPropsPanels.add(panelKey);
-    else openPropsPanels.delete(panelKey);
-  });
-
-  const activeCount = aaRows.length - hiddenRows.length;
-  const summaryText = activeCount
-    ? loc("Sheet.ExtraPropsActive", { n: hiddenRows.length, active: activeCount })
-    : loc("Sheet.ExtraProps", { n: hiddenRows.length });
-
-  const summary = document.createElement("summary");
-  summary.innerHTML = `<i class="fa-solid fa-hammer" inert></i> <span>${esc(summaryText)}</span>`;
-  const grid = document.createElement("div");
-  grid.className = "aa-props-grid";
-  for (const { row } of hiddenRows) grid.appendChild(row);
-
-  details.appendChild(summary);
-  details.appendChild(grid);
-  container.appendChild(details);
+  const typeLabel = item?.type === "equipment" ? "equipment" : item?.type === "consumable" ? "consumable" : "weapon";
+  for (const g of PROP_GROUP_ORDER) {
+    const rows = groups[g];
+    if (!rows.length) continue;
+    rows.sort((x, y) => Number(y.checked) - Number(x.checked));
+    const n = rows.filter(r => r.checked).length;
+    const id = `${panelKey}:${g}`;
+    const details = document.createElement("details");
+    details.className = `aa-prop-group aa-prop-group-${g}`;
+    details.open = n > 0 || openPropsPanels.has(id);
+    details.addEventListener("toggle", () => details.open ? openPropsPanels.add(id) : openPropsPanels.delete(id));
+    const title = loc(g === "property" ? `Sheet.PropGroup.property_${typeLabel}` : `Sheet.PropGroup.${g}`);
+    const count = n ? loc("Sheet.PropGroupActive", { n, total: rows.length }) : String(rows.length);
+    const summary = document.createElement("summary");
+    summary.innerHTML = `<i class="${PROP_GROUP_ICONS[g]}" inert></i> <span>${esc(title)}</span><span class="aa-prop-group-count">${esc(count)}</span>`;
+    summary.dataset.tooltip = loc(`Sheet.PropGroupHint.${g}`);
+    const grid = document.createElement("div");
+    grid.className = "aa-props-grid";
+    for (const { row } of rows) grid.appendChild(row);
+    details.append(summary, grid);
+    wrap.appendChild(details);
+  }
+  container.appendChild(wrap);
 }
 
 function parseMomentumFormula(raw, item) {
@@ -263,7 +302,7 @@ function handleItemSheetRender(app, html) {
   const run = () => {
     if (item.type === "weapon" || item.type === "equipment" || item.type === "consumable") {
       decorateProperties(root);
-      collapseModuleProperties(app, root, item);
+      groupSheetProperties(app, root, item);
       injectMomentumDamageField(app, root, item);
     }
   };
@@ -274,7 +313,7 @@ function handleItemSheetRender(app, html) {
     root.dataset.aaObserverAttached = "1";
     const obs = new MutationObserver(() => {
       const needMom = item.type === "weapon" && !root.querySelector(".aa-momentum-damage");
-      const needProps = !root.querySelector(".aa-props-collapse") && root.querySelector('[name^="system.properties."], [data-tidy-field^="system.properties."]');
+      const needProps = !root.querySelector(".aa-prop-groups") && root.querySelector('[name^="system.properties."], [data-tidy-field^="system.properties."]');
       if (needMom || needProps) run();
     });
     obs.observe(root, { childList: true, subtree: true });

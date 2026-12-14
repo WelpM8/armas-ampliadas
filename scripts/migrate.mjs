@@ -154,6 +154,16 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.71.0": [
+    "<strong>Reglas de Arcane Artillery (Definitive Edition), sacadas del libro:</strong> las propiedades de sus armas de fuego y accesorios ya hacen lo que dice el libro, no sólo avisan.",
+    "<strong>Apuntar:</strong> las armas de fuego tienen la acción «Apuntar» (acción adicional): +1 al siguiente disparo y +2 si apuntas otra vez. Se pierde al moverte, al usar otra acción o al disparar. La culata, la empuñadura de pistola y las miras suben ese bono; el freno de boca lo baja 1; el punto luminoso da además ventaja en alcance normal; la empuñadura delantera da +1 sin apuntar y el cañón pesado, desventaja sin apuntar. Con mira telescópica o de largo alcance hay que apuntar antes de disparar.",
+    "<strong>Ráfaga y Automática:</strong> nuevos modos de ataque «en línea» (la primera tirada normal y las siguientes de la misma salva con desventaja: 3 objetivos la ráfaga, 6 la automática) y «a un objetivo» (con desventaja; si acierta, varias tiradas de daño). La ráfaga deja dos ataques por ronda y la automática uno. El compensador de retroceso quita la desventaja.",
+    "<strong>Multidisparo:</strong> cada disparo tras el primero en el turno lleva −1 acumulado (−1, −2…), hasta los cañones del arma.",
+    "<strong>Desgarradora y Rompecoberturas:</strong> al impactar, la armadura del objetivo pierde 1 de CA y se destroza a −3 (ligera), −5 (intermedia) o −8 (pesada); Rompecoberturas avisa de que daña la cobertura y cuenta como arma de asedio.",
+    "<strong>Culatazo, corregido:</strong> ahora sigue el libro. El objetivo alcanzado hace una salvación de Constitución (CD 8 + competencia + Destreza), con desventaja si lleva armadura pesada, o queda derribado: sale una tarjeta con el botón de la salvación.",
+    "<strong>Cerrojo, palanca y corredera:</strong> el rifle de cerrojo, el antimaterial, los de palanca y la escopeta de corredera tienen que accionar el mecanismo tras cada disparo (acción el cerrojo; acción adicional la palanca, la corredera y el cerrojo con Cerrojo recto). Hasta entonces no disparan.",
+    "<strong>Riel:</strong> las miras, empuñaduras, bípode, freno de boca y acoples se forjan sólo en armas con riel de accesorios, como dice el libro. Lo ya montado no cambia."
+  ],
   "1.70.0": [
     "<strong>Conjuntos de armas, como en BG3:</strong> junto a la CA de la barra (y en el panel) hay un botón «⇄ I / II». Al pulsarlo, lo que llevas en la mano se guarda en el conjunto actual y se equipa el otro: por ejemplo, I espada y escudo, II arco largo. La primera vez el II está vacío; equipa lo que quieras y quedará guardado en él. La armadura, los ataques naturales y lo que no ocupa mano no se tocan.",
     "<strong>Arreglo heredado:</strong> el bastón espada (ataque con el otro extremo), las armas con bayoneta (ataque de bayoneta) y la partesana y la espada de parada (Parada) no recibían su acción desde la versión 1.57. Ya la tienen, también las que ya estaban en fichas.",

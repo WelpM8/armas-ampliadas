@@ -1,3 +1,17 @@
+## 1.71.0 — Reglas de Arcane Artillery (Definitive Edition)
+
+Fuente: *Arcane Artillery: Grit N' Glory Edition* (Definitive Edition), la que coincide con las armas y precios del módulo. Motor nuevo en `scripts/engine/artillery.mjs`.
+
+- **Apuntar** (`aaAim00000000000`, acción adicional, en las armas de fuego del catálogo; migración para las de fichas): +1 y +2 con un segundo uso (tope +2). Se gasta al disparar, al moverse (`updateToken`) o al usar otra actividad. No con dos armas ligeras a distancia. Accesorios: culata, empuñadura de pistola, mira telescópica y punto luminoso +1, mira de largo alcance +2, freno de boca −1 (al apuntar); punto luminoso: ventaja en alcance normal apuntando; empuñadura delantera +1 sin apuntar; cañón pesado: desventaja sin apuntar; cañón ligero: ventaja en alcance normal. Telescópica y largo alcance bloquean el disparo sin apuntar (después de apuntar se puede seguir disparando ese turno).
+- **Ráfaga / Automática**: modos `aaBurstSpray`, `aaBurstFocus`, `aaAutoSpray`, `aaAutoFocus`. Salva: tiradas 2.ª en adelante con desventaja (hasta 3 / 6) sin contar como ataque nuevo. A un objetivo: desventaja; daño ×⌈1d6/2⌉ (ráfaga, modificador una vez) o ×1d6 (automática, modificador dos veces). Límite por ronda: ráfaga 2, automática 1, Armazón ligero 2. Compensador: sin desventaja. El Mecanismo de ráfaga/automático sigue añadiendo la propiedad.
+- **Multidisparo**: −1 acumulado por disparo tras el primero en el turno, hasta los cañones (Carga lenta o Recarga del arma).
+- **Desgarradora**: −1 a la CA de la armadura equipada del objetivo (bandera `shred`); a −3/−5/−8 se desequipa y pasa a «(destrozada)». **Rompecoberturas**: aviso de asedio.
+- **Culatazo**: sustituye la regla de 1.69 (empujón al fallar por 5, que no era del libro) por la del libro: tarjeta con botón `aa-save-status` (salvación de CON CD 8 + comp. + DES, desventaja con armadura pesada, Derribado al fallar).
+- **Cerrojo / palanca / corredera** (`aaCycleAction000`): tras cada disparo el arma queda sin accionar (bandera `unchambered`) y no dispara hasta usar la actividad. Cerrojo recto la pasa a acción adicional.
+- **Riel**: `RAIL_ATTACHMENTS` en la Forja exige `aaRail`; el riel no se puede poner en el cañón de hombro ni en el fusil Nock.
+- **Textos**: descripciones de 19 propiedades y accesorios reescritas con la regla del libro (antes había resúmenes inventados en Culatazo, miras, empuñadura delantera y compensador). Ánima rayada y Riel pasan a «información».
+- Pruebas: `tests/artillery.test.mjs` (24 suites).
+
 ## 1.70.0 — Conjuntos de armas, modos de fuego y arreglo de Expanded Armoury
 
 - **Conjuntos de armas I / II** (`weaponSetsOf`, `swapWeaponSet`, acción `swapSet`): botón junto a la CA en la barra de BG3 y en la cabecera del panel. Cambiar guarda en el conjunto activo lo equipado y equipa el otro en una sola actualización; sólo armas y escudos que se empuñan (no armadura, ni naturales, ni «No ocupa mano»). Lo que ya no está en la ficha se olvida. Bandera `weaponSets` por actor.

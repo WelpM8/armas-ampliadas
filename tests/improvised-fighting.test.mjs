@@ -202,7 +202,11 @@ assert.deepEqual(maximizeParts(["1d6min6"]), ["1d6min6"], "no lo repite");
   onDamageRolled([{ formula: "2d8min8 + 2", options: {} }], { subject: { item: it2 } });
   await new Promise(r => setTimeout(r, 10));
   assert.equal(broke, 1, "con el dado al máximo: se rompe");
+  // 12. Con AC5E, la ventana explica la casilla del daño (no el modo de ataque).
+  const { improvisedDialogHTML } = await imp("apps/improvised-dialog.mjs");
+  assert.ok(improvisedDialogHTML(actor, mkImp(actor), { die: 6 }).includes(ES["AA.Improvised.FightingHintAC5E"]));
   game.modules = { get: () => null };
+  assert.ok(improvisedDialogHTML(actor, mkImp(actor), { die: 6 }).includes(ES["AA.Improvised.FightingHint"]));
 }
 
 console.log("improvised-fighting: OK");

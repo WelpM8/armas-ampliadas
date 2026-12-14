@@ -5571,6 +5571,7 @@
       "MeleeShort": "cuerpo a cuerpo",
       "ProficientShort": "competente",
       "NotProficientShort": "sin competencia",
+      "FightingHintAC5E": "Lucha improvisada: al guardar, el arma recibe el efecto «Destrozar (daño máximo)». Una vez por turno, cuando impactes, marca esa casilla en la ventana del daño para hacer el daño máximo; el objeto se rompe (sólo objetos no mágicos).",
       "FightingHint": "Lucha improvisada: una vez por turno, elige el modo «Destrozar» al atacar para hacer el daño máximo; si impactas, el objeto se rompe (sólo objetos no mágicos).",
       "FightingProficient": "Lucha improvisada te da competencia con las armas improvisadas.",
       "Hint": "¿Qué has cogido? Elige el dado y el tipo de daño que diga el DJ y las propiedades que te conceda. El DJ verá en el chat lo que elijas.",

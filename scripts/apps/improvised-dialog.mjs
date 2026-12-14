@@ -5,7 +5,7 @@
 import { esc, loc } from "../constants.mjs";
 import { PROPERTIES } from "../data/properties.mjs";
 import { damageTypeLabel, propName, propTooltip } from "../badges.mjs";
-import { hasImprovisedFighting } from "../improvised-fighting.mjs";
+import { ac5eActive, hasImprovisedFighting } from "../improvised-fighting.mjs";
 import { IMPROVISED_DICE, IMPROVISED_PRESETS, IMPROVISED_SYSTEM_PROPS, PARAM_DEFAULTS, normalizeImprovised, paramOf, presetConfig, resembleConfig, resembleOptions } from "../improvised.mjs";
 
 const PHYSICAL = ["bludgeoning", "slashing", "piercing"];
@@ -54,7 +54,7 @@ export function improvisedDialogHTML(actor, item, cfg) {
   const check = (name, label, on, lock = "") => `<label class="aa-check"${lock ? ` data-tooltip="${esc(lock)}"` : ""}><input type="checkbox" name="${name}"${on ? " checked" : ""}${lock ? " disabled" : ""}> ${esc(label)}</label>`;
   // Lucha improvisada: competente siempre, y el modo «Destrozar» al atacar.
   const fighter = hasImprovisedFighting(actor ?? item?.actor);
-  const fighterHint = fighter ? `<p class="aa-imp-hint aa-imp-feat"><i class="fa-solid fa-burst" inert></i> ${esc(loc("Improvised.FightingHint"))}</p>` : "";
+  const fighterHint = fighter ? `<p class="aa-imp-hint aa-imp-feat"><i class="fa-solid fa-burst" inert></i> ${esc(loc(ac5eActive() ? "Improvised.FightingHintAC5E" : "Improvised.FightingHint"))}</p>` : "";
   return `<div class="aa-imp">`
     + `<p class="aa-imp-hint">${esc(loc("Improvised.Hint"))}</p>`
     // Atajos: objetos típicos y «se parece a…» un arma del compendio. Sólo rellenan la ventana; no atacan.

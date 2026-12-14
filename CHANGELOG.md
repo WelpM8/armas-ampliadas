@@ -1,3 +1,7 @@
+## 1.74.2 — Aviso de Lucha improvisada según Automated Conditions 5e
+
+- La ventana de la improvisada usa `Improvised.FightingHintAC5E` con AC5E activo (casilla en la ventana del daño) y `Improvised.FightingHint` sin él (modo de ataque).
+
 ## 1.74.1 — Lucha improvisada con Automated Conditions 5e
 
 - `improvised-fighting.mjs`: con AC5E activo, `syncShatterEffect` pone en la improvisada un efecto transferido con `flags.automated-conditions-5e.damage.modifier` = `modifier=minN; addTo=base; optin; oncePerTurn; itemLimited; name=…; description=…` (N = dado elegido; tipo de cambio de AC5E si está registrado, si no `custom`). Se actualiza al cambiar de objeto o de dado y se quita si el objeto es mágico, si falta la dote o si AC5E no está activo. El modo `aaShatter` sólo aparece sin AC5E (`shatterModeAvailable`).

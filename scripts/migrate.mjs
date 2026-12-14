@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.74.2": [
+    "<strong>Lucha improvisada:</strong> con Automated Conditions 5e, la ventana del arma improvisada ya explica que «Destrozar» es una casilla en la ventana del daño (antes hablaba del modo de ataque, que con ese módulo no aparece)."
+  ],
   "1.74.1": [
     "<strong>Lucha improvisada con Automated Conditions 5e:</strong> si ese módulo está activo, «Destrozar» ya no se elige al atacar: la improvisada lleva un efecto y, al tirar el daño tras impactar (como dice la dote), aparece la casilla opcional <em>Destrozar (daño máximo)</em> en la ventana del daño. Pone al máximo sólo el dado del arma (también en crítico), una vez por turno y sólo con esa arma. Si el daño sale al máximo, el objeto se rompe. Con Midi-QOL, la ventana del daño tiene que mostrarse para poder marcar la casilla. Sin Automated Conditions 5e sigue el modo de ataque «Destrozar»."
   ],

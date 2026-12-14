@@ -5571,6 +5571,7 @@
       "MeleeShort": "melee",
       "ProficientShort": "proficient",
       "NotProficientShort": "not proficient",
+      "FightingHintAC5E": "Improvised Fighting: on save, the weapon gets the «Shatter (max damage)» effect. Once per turn, when you hit, tick that box in the damage dialog to deal maximum damage; the object breaks (non-magical objects only).",
       "FightingHint": "Improvised Fighting: once per turn, pick the «Shatter» mode when attacking to deal maximum damage; on a hit, the object breaks (non-magical objects only).",
       "FightingProficient": "Improvised Fighting grants proficiency with improvised weapons.",
       "Hint": "What did you grab? Pick the die and damage type your GM says and the properties they grant. Your GM will see your choice in chat.",

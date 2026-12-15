@@ -137,9 +137,14 @@ export class ForgeApp extends ApplicationV2 {
       },
       addToCart: function (_ev, target) { this.addItemToCart(target?.dataset?.id); },
       cartInc: function (_ev, target) {
-        const entry = this.cart.get(target?.dataset?.id);
+        const id = target?.dataset?.id;
+        const entry = this.cart.get(id);
         if (!entry) return;
-        const max = entry.maxStock ?? 99;
+        const st = this.state();
+        const live = st.shopItems.find(x => x.id === id);
+        const max = (!st.shopAllCatalog && (live?.stock ?? entry.stock) !== undefined)
+          ? (live?.stock ?? entry.stock)
+          : (entry.maxStock ?? 99);
         if (entry.qty < max) { entry.qty += 1; this.render(); }
       },
       cartDec: function (_ev, target) {
@@ -179,11 +184,16 @@ export class ForgeApp extends ApplicationV2 {
         this.sel.shopAmmoType = "all";
         this.sel.shopSearch = "";
         this.sel.shopAffordable = false;
+        this.sel.shopLimit = 60;
+        this.render();
+      },
+      showMoreShop: function () {
+        this.sel.shopLimit = Math.max(60, Number(this.sel.shopLimit) || 60) + 60;
         this.render();
       },
       selectAllSell: function () {
         const st = this.state();
-        for (const x of st.sellItems) this.sellSelected.add(x.id);
+        for (const x of st.sellItems) { if (!x.equipped && !x.attuned) this.sellSelected.add(x.id); }
         this.render();
       },
       clearSellSelect: function () { this.sellSelected.clear(); this.render(); },
@@ -477,9 +487,11 @@ export class ForgeApp extends ApplicationV2 {
     }
     if (shopRarity !== "all") shopItems = shopItems.filter(x => (x.rarity || "common") === shopRarity);
     if (shopAffordable) shopItems = shopItems.filter(x => x.cost <= playerGpNow);
-    if (shopSort === "priceAsc") shopItems.sort((x, y) => x.cost - y.cost);
-    else if (shopSort === "priceDesc") shopItems.sort((x, y) => y.cost - x.cost);
-    else if (shopSort === "rarity") shopItems.sort((x, y) => RARITY_ORDER.indexOf(y.rarity) - RARITY_ORDER.indexOf(x.rarity));
+    const isEsLang = (game.i18n?.lang ?? "es").startsWith("es");
+    if (shopSort === "priceAsc") shopItems.sort((x, y) => x.cost - y.cost || (isEsLang ? x.es.localeCompare(y.es, "es") : x.en.localeCompare(y.en, "en")));
+    else if (shopSort === "priceDesc") shopItems.sort((x, y) => y.cost - x.cost || (isEsLang ? x.es.localeCompare(y.es, "es") : x.en.localeCompare(y.en, "en")));
+    else if (shopSort === "rarity") shopItems.sort((x, y) => RARITY_ORDER.indexOf(y.rarity) - RARITY_ORDER.indexOf(x.rarity) || (isEsLang ? x.es.localeCompare(y.es, "es") : x.en.localeCompare(y.en, "en")));
+    else shopItems.sort((x, y) => (isEsLang ? x.es.localeCompare(y.es, "es") : x.en.localeCompare(y.en, "en")));
     const shopItem = shopItems.find(x => x.id === s.shopItem) ?? shopItems[0] ?? null;
     const shopQty = Math.max(1, Math.floor(Number(s.shopQty) || 1));
     const shopPay = s.shopPay ?? true;
@@ -662,7 +674,7 @@ export class ForgeApp extends ApplicationV2 {
         const isGun = isLLFirearm(st.uitem);
         const curLLB = st.uitem?.flags?.[MODULE_ID]?.llBrand ?? "";
         const selLLB = this.sel.llBrand ?? (curLLB || LL_BRANDS[0].key);
-        const brandCost = Math.max(1, Math.round((Number(st.uitem?.system?.price?.value) || 100) * 0.25));
+        const brandCost = st.upay ? merchantPrice(Math.max(1, Math.round((Number(st.uitem?.system?.price?.value) || 100) * 0.25)), st.m) : 0;
         const curLLQ = llQualityOf(st.uitem);
         const selLLQ = this.sel.llQuality ?? curLLQ;
         const llQuals = ["broken", "poor", "average", "premium"];
@@ -900,16 +912,20 @@ export class ForgeApp extends ApplicationV2 {
       </div>`;
 
       if (st.shopMode === "buy") {
+        const availCats = st.m ? new Set(merchantShopItems(st.m, "all").map(i => i.cat)) : null;
+        const catPairs = [
+          ["weapons", opt("weapons", loc("Merchant.ShopCat.weapons"), st.shopCat)],
+          ["armor", opt("armor", loc("Merchant.ShopCat.armor"), st.shopCat)],
+          ["oils", opt("oils", loc("Merchant.ShopCat.oils"), st.shopCat)],
+          ["bombs", opt("bombs", loc("Merchant.ShopCat.bombs"), st.shopCat)],
+          ["potions", opt("potions", loc("Merchant.ShopCat.potions"), st.shopCat)],
+          ["ammo", opt("ammo", loc("Merchant.ShopCat.ammo"), st.shopCat)],
+          ["materials", opt("materials", loc("Merchant.ShopCat.materials"), st.shopCat)],
+          ["wondrous", opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)]
+        ];
         const catOpts = [
           opt("all", loc("Merchant.ShopCat.all"), st.shopCat),
-          opt("weapons", loc("Merchant.ShopCat.weapons"), st.shopCat),
-          opt("armor", loc("Merchant.ShopCat.armor"), st.shopCat),
-          opt("oils", loc("Merchant.ShopCat.oils"), st.shopCat),
-          opt("bombs", loc("Merchant.ShopCat.bombs"), st.shopCat),
-          opt("potions", loc("Merchant.ShopCat.potions"), st.shopCat),
-          opt("ammo", loc("Merchant.ShopCat.ammo"), st.shopCat),
-          opt("materials", loc("Merchant.ShopCat.materials"), st.shopCat),
-          opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)
+          ...catPairs.filter(([c]) => !availCats || availCats.has(c) || st.shopCat === c).map(([, o]) => o)
         ].join("");
         const sortOpts = [
           opt("name", loc("Merchant.Sort.name"), st.shopSort),
@@ -924,7 +940,22 @@ export class ForgeApp extends ApplicationV2 {
           ? `<label class="aa-check"><input type="checkbox" name="shopPay"${st.shopPay ? " checked" : ""}> ${esc(loc("Forge.Pay"))}</label>`
           : "";
         const affToggle = `<label class="aa-check"><input type="checkbox" name="shopAffordable"${st.shopAffordable ? " checked" : ""}> ${esc(loc("Merchant.AffordableOnly"))}</label>`;
-        const rows = st.shopItems.slice(0, 60).map(x => {
+        const shopLimit = Math.max(60, Number(this.sel.shopLimit) || 60);
+        if (!st.shopAllCatalog && st.m && this.cart.size) {
+          const liveById = new Map(merchantDailyItems(st.m, "all").map(x => [x.id, x]));
+          for (const [cid, c] of [...this.cart.entries()]) {
+            const live = liveById.get(cid);
+            if (!live || live.stock <= 0) this.cart.delete(cid);
+            else {
+              c.stock = live.stock;
+              c.maxStock = live.stock;
+              c.cost = live.cost;
+              if (c.qty > live.stock) c.qty = live.stock;
+            }
+          }
+        }
+        const visibleShopItems = st.shopItems.slice(0, shopLimit);
+        const rows = visibleShopItems.map(x => {
           const name = isEs ? x.es : x.en;
           const rawDesc = isEs ? x.entry.esDesc : x.entry.enDesc;
           const gearKey = `Gear.${x.id}`;
@@ -1008,7 +1039,9 @@ export class ForgeApp extends ApplicationV2 {
           + (st.shopCat === "ammo" ? `<select name="shopAmmoType" aria-label="${esc(loc("Merchant.ShopAmmoType"))}">${ammoFilterOpts}</select>` : "")
           + `</div>`
           + `<div class="aa-shop-toggles">${affToggle}${gmAllToggle}${payToggle}</div>`
-          + (st.shopItems.length ? `<div class="aa-shop-list">${rows}</div>` : `<div class="aa-muted">${esc(loc("Merchant.ShopEmpty"))} ${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="aa-filter-chip" data-action="resetShopFilters" style="margin-left:6px;"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`)
+          + (st.shopItems.length
+            ? `<div class="aa-shop-list">${rows}${st.shopItems.length > visibleShopItems.length ? `<div class="aa-preset-row" style="justify-content:center;padding:6px 0;"><span class="aa-muted">${esc(loc("Merchant.ShowingCount", { shown: visibleShopItems.length, total: st.shopItems.length }))}</span><button type="button" data-action="showMoreShop"><i class="fa-solid fa-angles-down" inert></i> ${esc(loc("Merchant.ShowMore", { n: Math.min(60, st.shopItems.length - visibleShopItems.length) }))}</button></div>` : ""}</div>`
+            : `<div class="aa-muted">${esc(loc("Merchant.ShopEmpty"))} ${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="aa-filter-chip" data-action="resetShopFilters" style="margin-left:6px;"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`)
           + cartHTML;
       } else {
         const sellPct = Math.round((st.m?.sellMult ?? 0.5) * 100);
@@ -1016,7 +1049,7 @@ export class ForgeApp extends ApplicationV2 {
           <input type="checkbox" class="aa-sell-check" data-action="toggleSellSelect" data-id="${esc(x.id)}"${this.sellSelected.has(x.id) ? " checked" : ""}>
           <img src="${esc(x.img)}" alt="" width="32" height="32">
           <div class="aa-shop-info">
-            <div class="aa-shop-title"><strong>${esc(x.name)}</strong> <span class="aa-forge-pill">×${x.qty}</span>${x.equipped ? ` <span class="aa-forge-pill">${esc(loc("Forge.EquippedTag"))}</span>` : ""}</div>
+            <div class="aa-shop-title"><strong>${esc(x.name)}</strong> <span class="aa-forge-pill">×${x.qty}</span>${x.equipped ? ` <span class="aa-forge-pill">${esc(loc("Forge.EquippedTag"))}</span>` : ""}${x.attuned ? ` <span class="aa-forge-pill is-magic">${esc(loc("Forge.AttunedTag"))}</span>` : ""}</div>
             <div class="aa-shop-meta"><span>${esc(loc("Merchant.BasePrice", { gp: x.baseGp }))}</span></div>
           </div>
           <span class="aa-shop-price">+${x.unitGp.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
@@ -1031,7 +1064,7 @@ export class ForgeApp extends ApplicationV2 {
         for (const sid of [...this.sellSelected]) if (!rawSell.some(x => x.id === sid)) this.sellSelected.delete(sid);
         const selEntries = rawSell.filter(x => this.sellSelected.has(x.id));
         const selGp = Math.round(selEntries.reduce((s, x) => s + x.unitGp * x.qty, 0) * 100) / 100;
-        const lootEntries = st.sellItems.filter(x => x.item.type === "loot" && !x.equipped);
+        const lootEntries = rawSell.filter(x => x.item.type === "loot" && !x.equipped);
         const lootGp = Math.round(lootEntries.reduce((s, x) => s + x.unitGp * x.qty, 0) * 100) / 100;
         const sellBarBtns = [
           st.sellItems.length ? `<button type="button" data-action="selectAllSell"><i class="fa-solid fa-check-square" inert></i> ${esc(loc("Merchant.SelectVisible"))}</button>` : "",
@@ -1062,7 +1095,31 @@ export class ForgeApp extends ApplicationV2 {
     const focusName = (active && this.element?.contains(active) && ["shopSearch", "sellSearch", "uSearch", "nSearch", "rsSearch", "aSearch", "mSearch", "bSearch"].includes(active.name)) ? active.name : null;
     const selStart = focusName ? active.selectionStart : null;
     const selEnd = focusName ? active.selectionEnd : null;
+    const buyQtys = new Map();
+    const sellQtys = new Map();
+    for (const inp of content.querySelectorAll?.("input[data-qty-for]") ?? []) {
+      const v = Math.floor(Number(inp.value) || 1);
+      if (v > 1) buyQtys.set(inp.dataset.qtyFor, v);
+    }
+    for (const inp of content.querySelectorAll?.("input[data-sell-qty]") ?? []) {
+      const v = Math.floor(Number(inp.value) || 1);
+      if (v > 1) sellQtys.set(inp.dataset.sellQty, v);
+    }
     content.innerHTML = result;
+    for (const inp of content.querySelectorAll?.("input[data-qty-for]") ?? []) {
+      const saved = buyQtys.get(inp.dataset.qtyFor);
+      if (saved) {
+        const max = Number(inp.max) || 99;
+        inp.value = String(Math.max(1, Math.min(max, saved)));
+      }
+    }
+    for (const inp of content.querySelectorAll?.("input[data-sell-qty]") ?? []) {
+      const saved = sellQtys.get(inp.dataset.sellQty);
+      if (saved) {
+        const max = Number(inp.max) || 9999;
+        inp.value = String(Math.max(1, Math.min(max, saved)));
+      }
+    }
     if (focusName) {
       const next = content.querySelector(`[name="${focusName}"]`);
       if (next) {
@@ -1086,6 +1143,7 @@ export class ForgeApp extends ApplicationV2 {
         return;
       }
       this.sel[t.name] = t.type === "checkbox" ? t.checked : t.value;
+      if (["shopCat", "shopRarity", "shopAmmoType", "shopAffordable", "shopAllCatalog"].includes(t.name)) this.sel.shopLimit = 60;
       if (ITEM_SELS.includes(t.name)) {
         for (const k of ITEM_SELS) this.sel[k] = t.value;
         const tab = this._shownTab ?? this.sel.tab;
@@ -1100,6 +1158,7 @@ export class ForgeApp extends ApplicationV2 {
       const t = ev.target;
       if (!t?.name || !["shopSearch", "sellSearch", "uSearch", "nSearch", "rsSearch", "aSearch", "mSearch", "bSearch"].includes(t.name)) return;
       this.sel[t.name] = t.value;
+      if (t.name === "shopSearch") this.sel.shopLimit = 60;
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => this.render(), 140);
     });
@@ -1130,7 +1189,7 @@ export class ForgeApp extends ApplicationV2 {
    */
   async _finishService(kind, plan, before, done, pay, service = "") {
     if (!done || !isTimedMerchant(this.merchant) || !COMMISSION_KINDS.includes(kind)) return null;
-    const paidGp = !pay ? 0 : kind === "material" ? (Number(plan?.cost) || 0) : merchantPrice(Number(plan?.cost) || 0, this.merchant);
+    const paidGp = !pay ? 0 : merchantPrice(Number(plan?.cost) || 0, this.merchant);
     const materials = [plan?.kitItem, plan?.ingotItem, plan?.runeItem, plan?.stoneItem].filter(Boolean).map(d => d.name);
     const days = commissionDays(kind, plan, before ?? done);
     const c = await placeCommission(this.actor, { before, item: done, merchant: this.merchant, kind, service: service || done.name, days, paidGp, materials });
@@ -1166,8 +1225,8 @@ export class ForgeApp extends ApplicationV2 {
       const st = this.state();
       if (!st.uitem) return;
       const key = this.sel.llBrand ?? LL_BRANDS[0].key;
-      if (this.pay.upgrade && this.actor) {
-        const cost = Math.max(1, Math.round((Number(st.uitem?.system?.price?.value) || 100) * 0.25));
+      if (st.upay && this.actor) {
+        const cost = merchantPrice(Math.max(1, Math.round((Number(st.uitem?.system?.price?.value) || 100) * 0.25)), st.m);
         const { spendGold } = await import("../upgrades.mjs");
         await spendGold(this.actor, cost);
       }
@@ -1334,14 +1393,15 @@ export class ForgeApp extends ApplicationV2 {
   async submitMaterial() {
     try {
       const st = this.state();
-      const plan = this._adjPlan(materialPlan(this.actor, st.mitem, st.material, st.pay, st.mchoice, st.mUseIngot));
-      if (plan.error) throw new Error(plan.error);
-      if (st.pay) {
-        if (plan.cost > 0 && !(await payGold(this.actor, plan.cost))) throw new Error(loc("Enchant.Err.gold", { cost: plan.cost }));
-        if (plan.ingotItem) await consumeOne(plan.ingotItem);
-      }
+      const plan = materialPlan(this.actor, st.mitem, st.material, st.pay, st.mchoice, st.mUseIngot);
       const before = st.mitem?.toObject?.();
-      const done = await applyMaterial(st.mitem, st.material, st.mchoice);
+      const done = await this._runWithMerchantPay(plan, st.pay, async (p) => {
+        if (p) {
+          if (plan.cost > 0 && !(await payGold(this.actor, plan.cost))) throw new Error(loc("Enchant.Err.gold", { cost: plan.cost }));
+          if (plan.ingotItem) await consumeOne(plan.ingotItem);
+        }
+        return applyMaterial(st.mitem, st.material, st.mchoice);
+      });
       if (!(await this._finishService("material", plan, before, done, st.pay, game.i18n?.has?.(`AA.Material.${st.material}`) ? loc(`Material.${st.material}`) : done.name))) ui.notifications.info(loc("Forge.Made", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
@@ -1366,7 +1426,8 @@ export class ForgeApp extends ApplicationV2 {
     const prev = this.cart.get(id)?.qty ?? 0;
     const nextQty = (!st.shopAllCatalog && entry.stock !== undefined) ? Math.min(entry.stock, prev + qty) : (prev + qty);
     if (nextQty <= 0) return;
-    this.cart.set(id, { ...entry, qty: nextQty });
+    const maxStock = (!st.shopAllCatalog && entry.stock !== undefined) ? entry.stock : 99;
+    this.cart.set(id, { ...entry, qty: nextQty, maxStock });
     this.render();
   }
 
@@ -1383,6 +1444,7 @@ export class ForgeApp extends ApplicationV2 {
         if (rem <= 0) this.cart.delete(id);
         else this.cart.get(id).qty = Math.min(this.cart.get(id).qty, rem);
       }
+      if (inp) inp.value = "1";
       if (st.m?.id) this.merchant = getMerchantById(st.m.id) ?? st.m;
       ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty }));
       if (st.shopPay) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty, cost: (entry.cost * qty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
@@ -1412,6 +1474,8 @@ export class ForgeApp extends ApplicationV2 {
       const inp = this.element?.querySelector?.(`[data-sell-qty="${CSS?.escape?.(id) ?? id}"]`);
       const qty = sellAll ? entry.qty : Math.max(1, Math.floor(Number(inp?.value) || 1));
       const res = await sellActorItem(this.actor, entry.item, qty, st.m);
+      if (res.qty >= entry.qty) this.sellSelected.delete(id);
+      if (inp) inp.value = "1";
       ui.notifications.info(loc("Merchant.Sold", { name: res.name, qty: res.qty, gp: res.gp }));
       await logShopTransaction(loc("Merchant.ChatSold", { actor: this.actor?.name ?? "?", name: res.name, qty: res.qty, gp: res.gp, merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
     } catch (err) { ui.notifications.error(err.message); }
@@ -1424,6 +1488,7 @@ export class ForgeApp extends ApplicationV2 {
       const created = await buyShopItem(this.actor, st.m, st.shopItem, st.shopQty, st.shopPay, !st.shopAllCatalog);
       if (st.m?.id) this.merchant = getMerchantById(st.m.id) ?? st.m;
       ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty: st.shopQty }));
+      if (st.shopPay && st.shopItem) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty: st.shopQty, cost: (st.shopItem.cost * st.shopQty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }

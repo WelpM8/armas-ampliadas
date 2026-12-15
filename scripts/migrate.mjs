@@ -168,6 +168,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.75.0": [
+    "<strong>Descripciones completas (ES/EN):</strong> completadas y unificadas contra sus libros originales todas las descripciones y reglas especiales del catálogo (incluidos los suplementos de armas, armaduras, objetos mágicos, virotes y equipo base, hasta 5.398 claves en ambos idiomas).",
+    "<strong>Propiedades automáticas ajustadas:</strong> añadidas <em>Desarmar</em> (kama, brazalete con garras, nekode, guantelete con hoja), <em>Retorno</em> (goblerán) y <em>Oculta</em> (bagh nakh, púa arrojadiza, arco de muñeca y ballestas picaresca y de asesino).",
+    "<strong>Tienda, Forja y Mercaderes:</strong> corregido el cobro de marcas de fabricante de armas de fuego, limitado el carrito al stock diario real, sincronizado el inventario al instante tras editar un mercader, añadida la plantilla <em>Vendedor de armas</em> (armas, flechas y virotes) y botón de entrega masiva de encargos listos.",
+    "<strong>Junto con todo lo de la 1.74:</strong> Lucha improvisada (con Automated Conditions 5e), Diestra y Ejecutora con Midi-QOL y la barra de armas del HUD."
+  ],
   "1.74.3": [
     "<strong>Diestra y Ejecutora con Midi-QOL, de verdad:</strong> Midi-QOL rehace la tirada de daño al abrir la ventana y se perdía lo que el módulo había añadido (la mano torpe salía «1d6 + 1» sin tu modificador). Ahora se vuelve a asegurar al final, sin duplicar: Diestra suma tu modificador con la característica explícita (por ejemplo <code>@abilities.dex.mod</code>) y Ejecutora, Montado, Rompecargas, el machete y la ballesta del asesino recuperan su dado extra."
   ],

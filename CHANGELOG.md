@@ -1,3 +1,10 @@
+## 1.75.0 — Descripciones completas, Vendedor de armas y tienda pulida (aportación del usuario)
+
+- **Descripciones y traducciones (ES/EN)**: completado el 100 % del catálogo, equipo, propiedades y 171 variantes de virotes frente a sus libros fuente (`5,398` claves en `lang/es.json` y `lang/en.json`).
+- **Propiedades automáticas**: añadidas `aaDisarm` (`kama`, `claw-bracer`, `nekode`, `bladed-gauntlet`), `aaReturn` (`gobblerang`) y `aaCovert` (`bagh-nakh`, `throwing-spike`, `wrist-bow`, `rogueish-crossbow`, `assassins-crossbow`).
+- **Tienda y Forja** (`apps/forge-app.mjs`): el carrito no pasa del stock diario real (se ajusta si el mercader cambia), «Mostrar más» de 60 en 60, orden secundario por nombre, sólo las categorías que vende el mercader, «Seleccionar todo» no marca lo equipado ni lo sintonizado (que se señala), y la marca de fabricante de armas de fuego se cobra con el precio del mercader y sólo si se paga.
+- **Mercaderes** (`merchants.mjs`, `apps/merchant-app.mjs`): especialidad y plantilla *Vendedor de armas* (armas sin armas de fuego, flechas y virotes; mejoras de armero y arquero), aviso a todos al guardar un mercader, munición común en lotes de 5, botón para entregar todos los encargos listos y el borrador se guarda antes de tocar el stock.
+
 ## 1.74.3 — Diestra y Ejecutora sobreviven a la reconstrucción de Midi-QOL
 
 - Diagnóstico en la mesa: en `preRollDamageV2` la tirada llevaba `@mod` y la nota de Diestra, pero la ventana de daño mostraba «1d6 + 1»: Midi-QOL rehace la configuración y se pierde lo añadido.

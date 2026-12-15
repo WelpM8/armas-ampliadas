@@ -21,7 +21,7 @@ import {
   upsertMerchant
 } from "../merchants.mjs";
 import { openForge } from "./forge-app.mjs";
-import { allCommissions, cancelCommission, commissionsPanelHTML, deliverCommission } from "../commissions.mjs";
+import { allCommissions, cancelCommission, commissionsPanelHTML, deliverCommission, deliverDue } from "../commissions.mjs";
 
 const MERCHANT_PRESETS = {
   villageSmith: { settlement: "village", specialty: "smith", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
@@ -30,6 +30,7 @@ const MERCHANT_PRESETS = {
   alchemistShop: { settlement: "town", specialty: "alchemist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
   jewelerShop: { settlement: "city", specialty: "jeweler", priceMult: 1.1, sellMult: 0.6, allowBuy: true, allowCraft: false },
   tavernShop: { settlement: "town", specialty: "tavern", priceMult: 1, sellMult: 0.4, allowBuy: true, allowCraft: false },
+  weaponsDealerShop: { settlement: "town", specialty: "weaponsDealer", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
   gunsmithShop: { settlement: "town", specialty: "gunsmith", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
   monsterHunterGuild: { settlement: "city", specialty: "monsterHunter", priceMult: 1.1, sellMult: 0.55, allowBuy: true, allowCraft: true },
   blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true }
@@ -47,10 +48,16 @@ export class MerchantCreatorApp extends ApplicationV2 {
     window: { title: "AA.Merchant.Title", icon: "fa-solid fa-store", resizable: true },
     position: { width: 600, height: "auto" },
     actions: {
-      newMerchant: function () { this.draft = normalizeMerchant({ id: "", name: "" }); this.render(); },
+      newMerchant: function () { this.stockSearch = ""; this.draft = normalizeMerchant({ id: "", name: "" }); this.render(); },
       commissionDeliver: async function (_ev, target) { await this._commissionAction(target, "deliver"); },
       commissionCancel: async function (_ev, target) { await this._commissionAction(target, "cancel"); },
+      deliverAllReady: async function () {
+        const n = await deliverDue();
+        if (n) ui.notifications?.info?.(loc("Commission.DeliveredAllToast", { n }));
+        this.render();
+      },
       duplicateMerchant: async function () {
+        this._syncDraftFromDOM();
         const copy = normalizeMerchant({ ...(this.draft ?? {}), id: "", name: `${this.draft?.name || loc("Merchant.DefaultName")} (2)` });
         this.draft = await upsertMerchant(copy);
         ui.notifications?.info?.(loc("Merchant.Duplicated", { name: this.draft.name }));
@@ -59,13 +66,13 @@ export class MerchantCreatorApp extends ApplicationV2 {
       applyPreset: function (_ev, target) {
         const p = MERCHANT_PRESETS[target?.dataset?.preset];
         if (!p) return;
-        this.draft = normalizeMerchant({ ...(this.draft ?? {}), ...p, dailyStock: [], name: loc(`Merchant.PresetName.${target.dataset.preset}`) });
+        this.draft = normalizeMerchant({ ...(this.draft ?? {}), workMode: "timed", ...p, dailyStock: [], name: loc(`Merchant.PresetName.${target.dataset.preset}`) });
         this.render();
       },
       filterSpec: function (_ev, target) { this.specFilter = target?.dataset?.spec || "all"; this.render(); },
       selectMerchant: function (_ev, target) {
         const m = getMerchantById(target?.dataset?.id);
-        if (m) { this.draft = normalizeMerchant(m); this.render(); }
+        if (m) { this.stockSearch = ""; this.draft = normalizeMerchant(m); this.render(); }
       },
       saveMerchant: async function () {
         this._syncDraftFromDOM();
@@ -99,6 +106,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
         this.render();
       },
       stockInc: function (_ev, target) {
+        this._syncDraftFromDOM();
         const id = target?.dataset?.id;
         const row = this.draft?.dailyStock?.find(x => x.id === id);
         if (!row) return;
@@ -106,6 +114,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
         this.render();
       },
       stockDec: function (_ev, target) {
+        this._syncDraftFromDOM();
         const id = target?.dataset?.id;
         if (!this.draft?.dailyStock) return;
         const row = this.draft.dailyStock.find(x => x.id === id);
@@ -115,17 +124,20 @@ export class MerchantCreatorApp extends ApplicationV2 {
         this.render();
       },
       stockRemove: function (_ev, target) {
+        this._syncDraftFromDOM();
         const id = target?.dataset?.id;
         if (!this.draft?.dailyStock) return;
         this.draft.dailyStock = this.draft.dailyStock.filter(x => x.id !== id);
         this.render();
       },
       clearStock: function () {
+        this._syncDraftFromDOM();
         if (!this.draft) return;
         this.draft.dailyStock = [];
         this.render();
       },
       addStockItem: function (_ev, target) {
+        this._syncDraftFromDOM();
         const id = target?.dataset?.id;
         if (!this.draft || !id) return;
         this.draft.dailyStock ??= [];
@@ -273,7 +285,10 @@ export class MerchantCreatorApp extends ApplicationV2 {
     </fieldset>`;
 
     const pending = allCommissions();
-    const pendingHTML = pending.length ? `<details class="aa-commission-box" open><summary><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Commission.Pending"))} (${pending.length})</summary>${commissionsPanelHTML(pending, { gm: true, showActor: true })}</details>` : "";
+    const nowTime = Number(globalThis.game?.time?.worldTime) || 0;
+    const readyCount = pending.filter(x => x.c.readyAt <= nowTime).length;
+    const deliverAllBtn = readyCount ? ` <button type="button" class="aa-filter-chip" data-action="deliverAllReady" style="margin-left:auto;"><i class="fa-solid fa-hand-holding" inert></i> ${esc(loc("Commission.DeliverAllReady", { n: readyCount }))}</button>` : "";
+    const pendingHTML = pending.length ? `<details class="aa-commission-box" open><summary style="display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-hourglass-half" inert></i> <span>${esc(loc("Commission.Pending"))} (${pending.length})</span>${deliverAllBtn}</summary>${commissionsPanelHTML(pending, { gm: true, showActor: true })}</details>` : "";
     return `<div class="aa-scroll">${pendingHTML}${listHTML}${formHTML}</div>`;
   }
 

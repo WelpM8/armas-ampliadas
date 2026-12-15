@@ -97,6 +97,7 @@ export const MERCHANT_SPECIALTIES = {
   jeweler: { key: "jeweler", tabs: ["shop"] },
   tavern: { key: "tavern", tabs: ["shop"] },
   gunsmith: { key: "gunsmith", tabs: ["upgrades", "materials", "rounds", "shop"] },
+  weaponsDealer: { key: "weaponsDealer", tabs: ["upgrades", "materials", "rounds", "shop"] },
   monsterHunter: { key: "monsterHunter", tabs: ["upgrades", "materials", "rounds", "shop"] },
   blackMarket: { key: "blackMarket", tabs: ["upgrades", "enchant", "nybor", "runestones", "materials", "rounds", "shop"] }
 };
@@ -160,7 +161,7 @@ export function normalizeMerchant(data = {}) {
 
 function stockQtyFor(entry) {
   const r = rarityIdx(entry.rarity);
-  if (entry.cat === "ammo") return (1 + Math.floor(Math.random() * 4)) * 5;
+  if (entry.cat === "ammo") return r >= 2 ? (1 + Math.floor(Math.random() * 3)) : r === 1 ? ((1 + Math.floor(Math.random() * 2)) * 5) : ((1 + Math.floor(Math.random() * 4)) * 5);
   if (entry.cat === "weapons" || entry.cat === "armor") return r >= 2 ? 1 : (1 + Math.floor(Math.random() * 2));
   return r >= 2 ? (1 + Math.floor(Math.random() * 2)) : (1 + Math.floor(Math.random() * 4));
 }
@@ -211,6 +212,7 @@ export async function upsertMerchant(data) {
   if (idx >= 0) list[idx] = m;
   else list.push(m);
   await saveMerchants(list);
+  try { emit("merchantUpdated", { merchantId: m.id }, "all"); } catch { /* noop */ }
   return m;
 }
 
@@ -262,8 +264,9 @@ export function filterUpgradeOptions(opts, item, merchant, currentTierFn) {
   const tier = tierOf(merchant);
   return opts.filter(d => {
     if (merchant.specialty === "arcanist" && d.craft !== "arcanist" && d.key !== "aaPathArcane") return false;
-    if ((merchant.specialty === "smith" || merchant.specialty === "gunsmith" || merchant.specialty === "monsterHunter") && d.craft === "arcanist") return false;
+    if ((merchant.specialty === "smith" || merchant.specialty === "gunsmith" || merchant.specialty === "monsterHunter" || merchant.specialty === "weaponsDealer") && d.craft === "arcanist") return false;
     if (merchant.specialty === "gunsmith" && !["weaponsmith", "bowyer", "alchemist"].includes(d.craft)) return false;
+    if (merchant.specialty === "weaponsDealer" && !["weaponsmith", "bowyer"].includes(d.craft)) return false;
     if (!tier.crafts.includes(d.craft)) return false;
     if (d.key === "aaMartialImp") {
       const cur = currentTierFn ? currentTierFn(item, d.key) : 0;
@@ -344,11 +347,12 @@ export function merchantShopItems(merchant, category = "all") {
   const imgOf = (id, cat, baseId = null) => ITEM_ICONS[id] ?? (baseId && ITEM_ICONS[baseId]) ?? DEFAULT_IMG[cat];
   const sp = merchant.specialty;
   const isFirearmWeapon = (c) => c.book === "lockedLoaded" || c.book === "arcaneArtillery" || c.props?.has?.("aaLLReload") || c.props?.has?.("aaBlackpowder") || c.props?.has?.("aaMisfire");
-  if ((category === "all" || category === "weapons") && ["all", "smith", "arcanist", "gunsmith", "monsterHunter", "blackMarket"].includes(sp)) {
+  if ((category === "all" || category === "weapons") && ["all", "smith", "arcanist", "gunsmith", "monsterHunter", "blackMarket", "weaponsDealer"].includes(sp)) {
     for (const c of CATALOG) {
       if (c.kind !== "weapon") continue;
       if (sp === "arcanist" && !c.rarity && !c.props?.has?.("mgc")) continue;
       if (sp === "gunsmith" && !isFirearmWeapon(c)) continue;
+      if (sp === "weaponsDealer" && isFirearmWeapon(c)) continue;
       if (sp === "blackMarket" && !(c.props?.has?.("lgt") || c.props?.has?.("fin") || c.props?.has?.("aaConcealable") || c.book === "nybor" || c.book === "exotic" || c.book === "lockedLoaded")) continue;
       if (rarityIdx(c.rarity) > maxR) continue;
       const gp = entryCostGp(c.cost);
@@ -367,7 +371,7 @@ export function merchantShopItems(merchant, category = "all") {
       items.push({ id: c.id, source: "catalog", cat: "armor", en: c.en, es: c.es, img: imgOf(c.id, "armor"), rarity: c.rarity || "common", cost: merchantPrice(gp, merchant), entry: c });
     }
   }
-  if ((category === "all" || category === "oils") && !["smith", "jeweler", "tavern"].includes(sp)) {
+  if ((category === "all" || category === "oils") && !["smith", "jeweler", "tavern", "weaponsDealer"].includes(sp)) {
     for (const g of GEAR) {
       const isOil = g.book === "monsterHunterOils" || g.folder === "weaponOils";
       if (!isOil) continue;
@@ -376,7 +380,7 @@ export function merchantShopItems(merchant, category = "all") {
       items.push({ id: g.id, source: "gear", cat: "oils", en: g.en, es: g.es, img: imgOf(g.id, "oils"), rarity: g.rarity || "common", cost: merchantPrice(g.cost, merchant), entry: g });
     }
   }
-  if ((category === "all" || category === "bombs") && !["arcanist", "jeweler", "tavern"].includes(sp)) {
+  if ((category === "all" || category === "bombs") && !["arcanist", "jeweler", "tavern", "weaponsDealer"].includes(sp)) {
     for (const g of GEAR) {
       const isTrap = g.folder === "traps" && ["all", "smith", "monsterHunter", "blackMarket"].includes(sp);
       if (g.folder !== "bombs" && !isTrap) continue;
@@ -384,7 +388,7 @@ export function merchantShopItems(merchant, category = "all") {
       items.push({ id: g.id, source: "gear", cat: "bombs", en: g.en, es: g.es, img: imgOf(g.id, "bombs"), rarity: g.rarity || "common", cost: merchantPrice(g.cost, merchant), entry: g });
     }
   }
-  if ((category === "all" || category === "potions") && !["smith", "jeweler", "gunsmith"].includes(sp)) {
+  if ((category === "all" || category === "potions") && !["smith", "jeweler", "gunsmith", "weaponsDealer"].includes(sp)) {
     for (const g of GEAR) {
       const isMotrAlchGear = g.book === "materialsRealms" && g.kind === "consumable" && g.folder === "gear";
       if (g.folder !== "potions" && g.folder !== "poisons" && !isMotrAlchGear) continue;
@@ -401,13 +405,14 @@ export function merchantShopItems(merchant, category = "all") {
       if (sp === "smith" && c.book === "enchantedAmmo") continue;
       if (sp === "arcanist" && c.book !== "enchantedAmmo") continue;
       if (sp === "gunsmith" && !["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound", "cannonball"].includes(c.ammoType)) continue;
+      if (sp === "weaponsDealer" && ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound", "cannonball"].includes(c.ammoType)) continue;
       if (rarityIdx(c.rarity) > maxR) continue;
       const gp = entryCostGp(c.cost);
       if (gp <= 0) continue;
       items.push({ id: c.id, source: "catalog", cat: "ammo", ammoType: c.ammoType, en: c.en, es: c.es, img: imgOf(c.id, "ammo", c.baseId), rarity: c.rarity || "common", cost: merchantPrice(gp, merchant), entry: c });
     }
   }
-  if ((category === "all" || category === "materials") && !["alchemist", "tavern"].includes(sp)) {
+  if ((category === "all" || category === "materials") && !["alchemist", "tavern", "weaponsDealer"].includes(sp)) {
     for (const g of GEAR) {
       if (g.folder !== "materials") continue;
       if (sp === "jeweler" && g.book !== "materialsRealms") continue;
@@ -658,13 +663,14 @@ export function sellableItems(actor, merchant = null) {
     const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
     if (baseGp <= 0) continue;
     const qty = Math.max(1, Math.floor(Number(item.system?.quantity) || 1));
-    const unitGp = Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+    const unitGp = mult <= 0 ? 0 : Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
     out.push({
       id: item.id,
       name: item.name,
       img: item.img || "icons/containers/bags/coinpouch-simple-leather-brown.webp",
       qty,
       equipped: !!item.system?.equipped,
+      attuned: !!item.system?.attuned,
       baseGp: Math.round(baseGp * 100) / 100,
       unitGp,
       item
@@ -683,7 +689,7 @@ export async function sellActorItem(actor, item, qty = 1, merchant = null) {
   const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
   if (baseGp <= 0) throw new Error(loc("Merchant.NoSellValue"));
   const mult = merchant?.sellMult ?? 0.5;
-  const unitGp = Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+  const unitGp = mult <= 0 ? 0 : Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
   const totalGp = Math.round(unitGp * amount * 100) / 100;
   if (amount >= curQty) await item.delete();
   else await item.update({ "system.quantity": curQty - amount });

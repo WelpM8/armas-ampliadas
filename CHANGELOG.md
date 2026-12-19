@@ -1,3 +1,8 @@
+## 2.4.9 — Textos compartidos con Expedición por Chult
+
+- `lang`: `EXP.Guide.Act.herbs`, `EXP.Guide.Act.forage`, `EXP.Guide.Day.help`, `EXP.Rules.Extra.navHelp` y `EXP.Remedy.mist.Desc` con el texto de Expedición (su dueña); con los dos módulos activos, el último en cargar pisaba al otro. Prueba en `chult-integration.test.mjs` que compara todos los `EXP.*` con Expedición.
+- Con Expedición 1.39, sus botones del Herbolario abren el Herbolario y Botica de este módulo (`HerbolarioAlquimia.openHerbalism`).
+
 ## 2.4.8 — Repaso: errores de ejecución, descripciones vacías y pulido
 
 - **Errores que rompían cosas en Foundry** (los encontró el lint, `no-undef`): `hamund-app.mjs` usaba `owned` (no existe; era `items`) al pintar la pestaña de uso de Hamund; `engine/damage.mjs` usaba `actor` en *Tiro fuerte* y lanzaba al calcular el daño (ahora `actorOf(config)`). Prueba `regressions-2-4.test.mjs`.

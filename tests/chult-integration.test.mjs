@@ -114,4 +114,18 @@ assert.equal(buildChultItem(sampleEntry.id), null);
 const fallbackLoot = generateLoot({ theme: "herbalist", equipmentCount: 0, materialsCount: 0, consumablesCount: 2 });
 assert.equal(fallbackLoot.items.length, 2);
 
+// 2.4.9: los textos EXP.* compartidos con Expedición tienen que ser idénticos: con los dos módulos activos, el último en
+// cargar pisa los del otro (antes 7 diferían: ayuda al orientador, forrajeo, catálogo vacío…).
+{
+  const { readFileSync } = await import("node:fs");
+  const flat = (o, p = "") => Object.entries(o).reduce((a, [k, v]) => (v && typeof v === "object" ? Object.assign(a, flat(v, p ? `${p}.${k}` : k)) : (a[p ? `${p}.${k}` : k] = v, a)), {});
+  const ecRoot = path.resolve(path.dirname(ecFile), "..");
+  for (const lang of ["es", "en"]) {
+    const aa = flat(JSON.parse(readFileSync(path.resolve(HERE, `../lang/${lang}.json`), "utf8")));
+    const ec = flat(JSON.parse(readFileSync(path.join(ecRoot, `lang/${lang}.json`), "utf8")));
+    const diff = Object.keys(aa).filter(k => k.startsWith("EXP.") && k in ec && aa[k] !== ec[k]);
+    assert.deepEqual(diff, [], `${lang}: textos EXP.* distintos entre Armería y Expedición`);
+  }
+}
+
 console.log("CHULT_INTEGRATION_OK");

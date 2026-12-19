@@ -7606,7 +7606,7 @@
         "stormForage": "Storm: foraging and hunting at disadvantage",
         "campInspiration": "A natural 20 at camp grants inspiration",
         "magicItems": "The party's magic jugs (endless water, alchemy) at supper",
-        "navHelp": "Helping the navigator (+1d6, + Survival proficiency)",
+        "navHelp": "Helping the navigator (scaling die based on Survival)",
         "marchForage": "Foraging on the march (with disadvantage)",
         "freshFood": "Hunted, fished or foraged food doesn't keep",
         "altGoodberry": "Goodberry (Alternate): fresh berries must be found; cast through the activity",
@@ -7936,7 +7936,7 @@
       "Storm": "with disadvantage for the storm",
       "Day": {
         "navigate": "Rolls to avoid getting lost. Chosen in the DM's panel.",
-        "help": "Adds 1d6 to the navigation roll (1d6 + proficiency if proficient in Survival). Only the best helper counts.",
+        "help": "Adds a scaling die based on their total Survival bonus (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Only one person can take this role.",
         "map": "−{n} to today's navigation DC; if proficient in Survival, also minus their proficiency bonus.",
         "watch": "Keeps watch while walking: their passive Perception counts to spot encounters.",
         "none": "Just walks. Not tiring."
@@ -7944,11 +7944,11 @@
       "Act": {
         "hunt": "2d6 + Wis lb of food{bonus}.",
         "fish": "1d6 + Wis lb of food{bonus}. With fishing tackle, at advantage.",
-        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water.",
+        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water. With Herbalism active, also rolls biome herbs (16–20: 1 common; 21+: 1 common + 1 rare), wild Herbal Medicine finds, a 35% chance for 1 Medica Plantarum ingredient, and (with Apothecary/Codex) 1d6 + Wis lb of medicinal herbs.",
         "findWater": "2d6 + Wis gallons of water (drinkable if it rains; otherwise unboiled).",
         "camp": "Boils the unboiled water so it can be drunk.",
         "explore": "On a success, 1d20 ≥ {cache}: finds a cache (at advantage if proficient in the skill used).",
-        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit).",
+        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit). For biome herbs (Hamund, Barovia), Herbal Medicine, and Medica Plantarum, use Forages or the Herbalism window.",
         "goodberry": "Only with the spell prepared and a slot. If fresh berries are found, the spell is cast: 10 berries (a day of food each; they wither in 24 hours). On a failure nothing is spent. On a natural 1 the spell is cast on bad \"berries\": the DM will know what they are.",
         "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
         "rest": "Rests. No roll.",
@@ -8527,7 +8527,7 @@
       },
       "mist": {
         "Name": "Blue lotus tea",
-        "Desc": "Dried blue lotus petals from misty lakes and swamps. Clears the head of the mist fever."
+        "Desc": "Dried blue lotus petals from the lakes of Chult. Clears the head of the mist fever."
       }
     },
     "Hamund": {

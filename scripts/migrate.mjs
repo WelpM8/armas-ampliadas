@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.9": [
+    "<strong>Con Expedición por Chult:</strong> los textos del herbolario que comparten los dos módulos son idénticos (antes 7 diferían, como la ayuda al orientador o el forrajeo, y salía uno u otro según cuál cargara último). Expedición 1.39 abre este Herbolario y Botica desde sus propios botones, así que con los dos activos sólo hay un herbolario."
+  ],
   "2.4.8": [
     "<strong>Arreglos de un repaso completo:</strong> la pestaña de uso de Hamund del Herbolario daba error al abrirse (variable inexistente) y <em>Tiro fuerte</em> (Grim Hollow) rompía todo el cálculo de daño del arma; los dos funcionan.",
     "<strong>Descripciones de la botica:</strong> las 24 plantas y hongos del Cap. 13 y los objetos de herboristería y alcohol de <em>Amethyst Dragon</em> salían con la tarjeta vacía; ahora muestran su texto, rareza, bioma y toxicidad. La flora del Cap. 13 también está en el compendio del Herbolario, en la carpeta de su bioma.",

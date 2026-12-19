@@ -7606,7 +7606,7 @@
         "stormForage": "Tormenta: forrajear y cazar con desventaja",
         "campInspiration": "Un 20 natural en el campamento da inspiración",
         "magicItems": "Jarras mágicas del grupo (agua infinita, alquímica) en la cena",
-        "navHelp": "Ayuda al orientador (+1d6, + competencia en Supervivencia)",
+        "navHelp": "Ayuda al orientador (dado escalable según Supervivencia)",
         "marchForage": "Forrajear en marcha (con desventaja)",
         "freshFood": "La comida cazada, pescada o forrajeada no se guarda",
         "altGoodberry": "Bayas del bien (alternativa): hay que buscar bayas frescas; se lanza desde la actividad",
@@ -7936,7 +7936,7 @@
       "Storm": "con desventaja por la tormenta",
       "Day": {
         "navigate": "Tira para no perderse. Lo eliges en el panel del DM.",
-        "help": "Suma 1d6 a la tirada de orientación (1d6 + competencia si es competente en Supervivencia). Sólo cuenta el que más suma.",
+        "help": "Suma un dado escalable según su bono total de Supervivencia (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Sólo una persona puede tomar este rol.",
         "map": "−{n} a la CD de orientación de hoy; si es competente en Supervivencia, resta además su bonificador de competencia.",
         "watch": "Vigila mientras caminan: su Percepción pasiva cuenta para ver venir los encuentros.",
         "none": "Camina sin más. No cansa."
@@ -7944,11 +7944,11 @@
       "Act": {
         "hunt": "2d6 + Sab lb de comida{bonus}.",
         "fish": "1d6 + Sab lb de comida{bonus}. Con aparejos de pesca, con ventaja.",
-        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir.",
+        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir. Con Herbolario activo, además tira hierbas del bioma (16–20: 1 común; 21+: 1 común + 1 rara), hierbas silvestres de Medicina Herbal, 35 % de hallar 1 ingrediente de Medica Plantarum y, con Boticario/Códice, 1d6 + Sab lb de hierbas medicinales.",
         "findWater": "2d6 + Sab galones de agua (potable si llueve; si no, sin hervir).",
         "camp": "Hierve el agua sin hervir para que se pueda beber.",
         "explore": "Si lo consigue, 1d20 ≥ {cache}: encuentra un alijo (con ventaja si es competente en la habilidad con la que buscó).",
-        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves).",
+        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves). Para hierbas de bioma (Hamund, Barovia), Medicina Herbal y Medica Plantarum usa Forrajear o la ventana del Herbolario.",
         "goodberry": "Sólo con el conjuro preparado y un espacio. Si encuentra bayas frescas, lanza el conjuro: 10 bayas (un día de comida cada una; se pasan en 24 horas). Si falla, no gasta nada. Con un 1 natural, lanza el conjuro sobre «bayas» malas: el DM sabrá qué son.",
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
@@ -8527,7 +8527,7 @@
       },
       "mist": {
         "Name": "Infusión de loto azul",
-        "Desc": "Pétalos secos de loto azul de lagos y pantanos brumosos. Despeja la cabeza de la fiebre de la bruma."
+        "Desc": "Pétalos secos de loto azul de los lagos de Chult. Despeja la cabeza de la fiebre de la bruma."
       }
     },
     "Hamund": {

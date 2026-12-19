@@ -1,3 +1,9 @@
+## 2.4.10 — Fichas completas de Enchanted Ammunition
+
+- `lang` (`AA.Special.*`, es y en): las 138 municiones de *Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts* y *The Legendary Locker* reescritas desde los PDF: entradilla con el aspecto de la pieza y después todas las reglas (antes, resúmenes de una línea; 140 de 226 y 14 de 46 objetos por debajo del umbral). Los virotes heredan la ficha de su flecha (`baseId`). Tablas en las variantes (auxilio, pólvora negra, matanubes, elemental, cegadora, control mental, ligada a conjuro), con la fila de la variante en negrita; tablas de tipo de daño en diente de dragón y elemental.
+- Prueba `enchanted-ammo-descriptions.test.mjs`: cada ficha tiene entradilla y reglas, y menciona la CD, el bonificador mágico y los dados de daño que usa su automatización, en los dos idiomas; la maldición sólo en la munición de traición.
+- *Chispa pegajosa* sigue marcada como propuesta del módulo (el libro la lista sin descripción), ahora con una propuesta completa. *Disparo solar*: el libro no da la CD; la ficha avisa de que el módulo usa CD 17.
+
 ## 2.4.9 — Textos compartidos con Expedición por Chult
 
 - `lang`: `EXP.Guide.Act.herbs`, `EXP.Guide.Act.forage`, `EXP.Guide.Day.help`, `EXP.Rules.Extra.navHelp` y `EXP.Remedy.mist.Desc` con el texto de Expedición (su dueña); con los dos módulos activos, el último en cargar pisaba al otro. Prueba en `chult-integration.test.mjs` que compara todos los `EXP.*` con Expedición.

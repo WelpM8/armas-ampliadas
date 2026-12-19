@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.10": [
+    "<strong>Munición encantada con fichas completas:</strong> las 138 municiones de <em>Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts</em> y <em>The Legendary Locker</em> (y sus versiones en virote) tienen ahora su descripción entera, en español e inglés: el aspecto de cada pieza y todas sus reglas, en lugar del resumen de una línea. Las que tienen variantes (auxilio, pólvora negra, matanubes, munición elemental, cegadora, control mental, ligada a conjuro, devastación) traen su tabla con la variante resaltada."
+  ],
   "2.4.9": [
     "<strong>Con Expedición por Chult:</strong> los textos del herbolario que comparten los dos módulos son idénticos (antes 7 diferían, como la ayuda al orientador o el forrajeo, y salía uno u otro según cuál cargara último). Expedición 1.39 abre este Herbolario y Botica desde sus propios botones, así que con los dos activos sólo hay un herbolario."
   ],

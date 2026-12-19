@@ -1,3 +1,9 @@
+## 2.4.11 — Fichas completas de Tome of Heroes
+
+- `lang` (`AA.Gear.*`, `AA.Special.*`, `AA.ItemDesc.*`, es y en): 105 fichas de *Tome of Heroes* reescritas desde el PDF (Cap. 4, pp. 194–206; Cap. 7, pp. 309–316). Varias de las anteriores no correspondían al libro: la *jabalina de teletransporte* mueve al objetivo (Sabiduría CD 13), el *hacha de muchos golpes* almacena ataques, los *cestos* son vendas para ataques sin armas, la *linterna de fulgor del corazón* tiene tres variantes con cargas de vitalidad. La *bolsa de piedras rúnicas* trae sus dos tablas d12.
+- `data/tome-of-heroes.mjs`: venenos con la CD y el daño del libro (abeja 15; gu 19, 10d10; karaskara 13, 3d6; ceguera enloquecedora 15; acónito 13, 4d6; hacedor de sombras 19 sin daño; dulce venganza 17 sin daño; upas sin daño) y su estado; sueño oscuro se lanza a 20 pies con radio 10; bomba de mano como ataque (`utility`); pesos de manteletes (100/50), deslizador de arena (50) y cilindro de disolvente (1,5).
+- Prueba `tome-of-heroes-descriptions.test.mjs`.
+
 ## 2.4.10 — Fichas completas de Enchanted Ammunition
 
 - `lang` (`AA.Special.*`, es y en): las 138 municiones de *Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts* y *The Legendary Locker* reescritas desde los PDF: entradilla con el aspecto de la pieza y después todas las reglas (antes, resúmenes de una línea; 140 de 226 y 14 de 46 objetos por debajo del umbral). Los virotes heredan la ficha de su flecha (`baseId`). Tablas en las variantes (auxilio, pólvora negra, matanubes, elemental, cegadora, control mental, ligada a conjuro), con la fila de la variante en negrita; tablas de tipo de daño en diente de dragón y elemental.

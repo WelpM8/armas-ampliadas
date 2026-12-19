@@ -42,7 +42,7 @@ const SUITES = [
   "tome-of-heroes.test.mjs",
   "amethyst-dragon.test.mjs", "herbolario-merge.test.mjs",
   "regressions-2-4.test.mjs", "herbolario-descriptions.test.mjs",
-  "enchanted-ammo-descriptions.test.mjs"
+  "enchanted-ammo-descriptions.test.mjs", "tome-of-heroes-descriptions.test.mjs"
 ];
 
 for (const file of SUITES) {

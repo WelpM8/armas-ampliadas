@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.11": [
+    "<strong>Tome of Heroes con fichas completas:</strong> las 105 fichas del libro (herramientas, bombas, pólvora, botellas, equipo, venenos, creaciones y mejoras de relojería, vehículos, materiales de forja, munición y objetos y armas mágicas) están reescritas desde el PDF, en español e inglés. Antes eran resúmenes de una línea y varios no eran del libro.",
+    "<strong>Datos corregidos con el libro:</strong> los venenos tienen sus CD y daños reales (p. ej. gu CD 19 y 10d10, veneno de abeja CD 15 con parálisis, acónito CD 13 y 4d6) y aplican su estado (paralizado, inconsciente, incapacitado, cegado, apresado); la bomba de mano es un ataque sin salvación; pesos de los manteletes, el deslizador de arena y el cilindro de disolvente."
+  ],
   "2.4.10": [
     "<strong>Munición encantada con fichas completas:</strong> las 138 municiones de <em>Enchanted Ammunition: 101 Alchemical Arrows and Booming Bolts</em> y <em>The Legendary Locker</em> (y sus versiones en virote) tienen ahora su descripción entera, en español e inglés: el aspecto de cada pieza y todas sus reglas, en lugar del resumen de una línea. Las que tienen variantes (auxilio, pólvora negra, matanubes, munición elemental, cegadora, control mental, ligada a conjuro, devastación) traen su tabla con la variante resaltada."
   ],

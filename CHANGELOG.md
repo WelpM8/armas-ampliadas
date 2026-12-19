@@ -1,3 +1,9 @@
+## 2.4.12 — Fichas completas de Amethyst Dragon (Armería)
+
+- `lang` (`AA.Gear.ad-*`, es y en): 99 fichas reescritas desde *The Amethyst Dragon's Hoard of Everything* (pp. 157–168 del libro para alquimia y equipo; Cap. 13 para minerales, materiales y metales). Muchas de las anteriores no eran del libro.
+- `data/amethyst-dragon-gear.mjs`: precios y pesos de las tablas del libro; automatización corregida (huevo de dragón CD 15, 4d6 fuego + 4d6 trueno, radio 20; piedra de trueno solo ensordece, radio 15; cristal voltaico y escarcha de bruja como ataque con 2d6; bomba de Limburg sin salvación, radio 30; orbe rebotador CD 15 envenenado; flecha de ácido 1d4; el error de Vendar sin bomba). `Keth (pelota orca)`.
+- Prueba `amethyst-dragon-descriptions.test.mjs`.
+
 ## 2.4.11 — Fichas completas de Tome of Heroes
 
 - `lang` (`AA.Gear.*`, `AA.Special.*`, `AA.ItemDesc.*`, es y en): 105 fichas de *Tome of Heroes* reescritas desde el PDF (Cap. 4, pp. 194–206; Cap. 7, pp. 309–316). Varias de las anteriores no correspondían al libro: la *jabalina de teletransporte* mueve al objetivo (Sabiduría CD 13), el *hacha de muchos golpes* almacena ataques, los *cestos* son vendas para ataques sin armas, la *linterna de fulgor del corazón* tiene tres variantes con cargas de vitalidad. La *bolsa de piedras rúnicas* trae sus dos tablas d12.

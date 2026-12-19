@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.12": [
+    "<strong>Amethyst Dragon con fichas completas:</strong> los 99 objetos de Armería sacados de <em>The Amethyst Dragon's Hoard of Everything</em> (alquimia, munición, calzado, herramientas, equipo, minerales, materiales y metales) están reescritos desde el PDF, en español e inglés, con las reglas de armadura y arma de cada material.",
+    "<strong>Datos corregidos con el libro:</strong> el huevo de dragón es CD 15 con 4d6 de fuego y 4d6 de trueno en 20 pies; la piedra de trueno solo ensordece; el cristal voltaico y la escarcha de bruja son ataques sin salvación; el orbe rebotador envenena (alucinaciones); el error púrpura de Vendar es una bebida; el keth es una pelota orca. Precios y pesos según las tablas del libro."
+  ],
   "2.4.11": [
     "<strong>Tome of Heroes con fichas completas:</strong> las 105 fichas del libro (herramientas, bombas, pólvora, botellas, equipo, venenos, creaciones y mejoras de relojería, vehículos, materiales de forja, munición y objetos y armas mágicas) están reescritas desde el PDF, en español e inglés. Antes eran resúmenes de una línea y varios no eran del libro.",
     "<strong>Datos corregidos con el libro:</strong> los venenos tienen sus CD y daños reales (p. ej. gu CD 19 y 10d10, veneno de abeja CD 15 con parálisis, acónito CD 13 y 4d6) y aplican su estado (paralizado, inconsciente, incapacitado, cegado, apresado); la bomba de mano es un ataque sin salvación; pesos de los manteletes, el deslizador de arena y el cilindro de disolvente."

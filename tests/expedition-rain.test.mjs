@@ -56,4 +56,10 @@ game.settings.get = ((orig) => (mod, key) => { if (mod === "dnd-tomb-annihilatio
 game.time = { worldTime: 10 * 86400 };
 await onExpeditionState(state("heavy"));
 assert.equal(cards.length, 3, "con el día del calendario");
+// 2.4.8: Expedición por Chult ya moja la pólvora sola al amanecer con lluvia fuerte (antes de guardar el estado). Si todas
+// las armas están mojadas, la tarjeta de «mojar» sobraría: no sale.
+gun.getFlag = (mod, key) => (mod === "armas-ampliadas" && key === "wet") ? true : undefined;
+game.time = { worldTime: 11 * 86400 };
+await onExpeditionState(state("storm"));
+assert.equal(cards.length, 3, "todo mojado ya: sin tarjeta");
 console.log("expedition-rain: OK");

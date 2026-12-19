@@ -2,6 +2,7 @@
 
 - **Errores que rompían cosas en Foundry** (los encontró el lint, `no-undef`): `hamund-app.mjs` usaba `owned` (no existe; era `items`) al pintar la pestaña de uso de Hamund; `engine/damage.mjs` usaba `actor` en *Tiro fuerte* y lanzaba al calcular el daño (ahora `actorOf(config)`). Prueba `regressions-2-4.test.mjs`.
 - **Descripciones vacías**: `adFloraItemData` (24 plantas del Cap. 13) y `ad_herbItemData` (herboristería y alcohol de Amethyst Dragon) llamaban a `expCard` con argumentos sueltos; `expCard` espera un objeto y devolvía la tarjeta vacía. Ahora con insignias (tipo, rareza, bioma), lista de datos, caja de toxicidad o de Heridas Graves y fuente. Prueba `herbolario-descriptions.test.mjs`.
+- **Lluvia con Expedición por Chult** (`engine/cards.mjs`): `onExpeditionState` sólo lista armas de pólvora secas; Expedición 1.38 ya las moja al amanecer (`wetBlackpowderParty`), así que normalmente no sale tarjeta redundante. Prueba en `expedition-rain.test.mjs`.
 - **Compendio del Herbolario**: `amethystFloraDocs()` añade la flora del Cap. 13 (ids `expAdFlora…`) en la carpeta de Hamund de su bioma; antes sólo salía en tiendas y botín.
 - **Pruebas**: `chult-integration` encuentra Expedición al lado (o `AA_EXPEDICION_PATH`) en vez de una ruta fija, y el catálogo de Chult se comprueba sin número fijo (ahora 439); `herbolario-merge` compara la versión con `constants.mjs`.
 - **Lint limpio**: fuera importaciones y variables sin usar. `package.json` con la versión del módulo. CHANGELOG con las entradas 1.78.8–2.4.7 (sacadas de las novedades del juego).

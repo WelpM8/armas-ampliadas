@@ -171,6 +171,7 @@ export const UPDATE_NOTES = {
   "2.4.8": [
     "<strong>Arreglos de un repaso completo:</strong> la pestaña de uso de Hamund del Herbolario daba error al abrirse (variable inexistente) y <em>Tiro fuerte</em> (Grim Hollow) rompía todo el cálculo de daño del arma; los dos funcionan.",
     "<strong>Descripciones de la botica:</strong> las 24 plantas y hongos del Cap. 13 y los objetos de herboristería y alcohol de <em>Amethyst Dragon</em> salían con la tarjeta vacía; ahora muestran su texto, rareza, bioma y toxicidad. La flora del Cap. 13 también está en el compendio del Herbolario, en la carpeta de su bioma.",
+    "<strong>Lluvia en Expedición por Chult:</strong> Expedición ya moja la pólvora sola al amanecer con lluvia fuerte o tormenta; el aviso de Armas Ampliadas sólo lista las armas que sigan secas y, si no queda ninguna, no sale (antes ofrecía mojar armas ya mojadas).",
     "<strong>Pulido:</strong> el historial de cambios recupera las versiones 1.78.8 a 2.4.7 y la prueba de integración con Expedición por Chult ya no depende de una carpeta concreta."
   ],
   "2.4.7": [

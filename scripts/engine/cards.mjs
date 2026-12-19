@@ -124,7 +124,11 @@ function expeditionDay(state) {
   return Math.floor((Number(game.time?.worldTime) || 0) / 86400);
 }
 
-/** Expedición por Chult cambió su estado: con lluvia fuerte o tormenta, aviso al DJ (una vez por día). */
+/**
+ * Expedición por Chult cambió su estado: con lluvia fuerte o tormenta, aviso al DJ (una vez por día) con las armas de
+ * pólvora que siguen secas. Expedición ya las moja sola al amanecer si su regla está activa: entonces no queda ninguna y
+ * no sale tarjeta.
+ */
 export async function onExpeditionState(state) {
   if (!isAuthority() || !state) return null;
   const sky = state.weather?.sky;
@@ -132,7 +136,7 @@ export async function onExpeditionState(state) {
   const day = expeditionDay(state);
   if (getSetting("rainDay") === `${day}:${sky}` || (getSetting("rainDay") ?? "").startsWith(`${day}:`)) return null;
   const guns = game.actors.filter(a => a.type === "character" && playerOwned(a))
-    .flatMap(a => a.items.filter(i => i.type === "weapon" && hasProp(i, "aaBlackpowder")).map(i => ({ uuid: i.uuid, actor: a.id, id: i.id, label: `${i.name} (${a.name})` })));
+    .flatMap(a => a.items.filter(i => i.type === "weapon" && hasProp(i, "aaBlackpowder") && !i.getFlag?.(MODULE_ID, "wet")).map(i => ({ uuid: i.uuid, actor: a.id, id: i.id, label: `${i.name} (${a.name})` })));
   await setSetting("rainDay", `${day}:${sky}`);
   if (!guns.length) return null;
   const body = `<p>${esc(loc("Rain.Body"))}</p><ul>${guns.map(g => `<li>${esc(g.label)}</li>`).join("")}</ul>`;

@@ -12,6 +12,7 @@
  * Todo funciona desde la ficha (actividades «Recargar» y «Reparar» del arma), desde el panel y desde el chat.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { isMeatgrinder } from "../settings.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { distance, note, targetsOf, unsetPath } from "./util.mjs";
@@ -71,7 +72,7 @@ export const llReloadOf = (item) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : max;
 };
 export const llMaxRel = (item) => {
-  if (!usesLLRules(item) || llBrandOf(item) === "progressCo") return 0;
+  if (!usesLLRules(item) || llBrandOf(item) === "progressCo" || item?.flags?.[MODULE_ID]?.fbBody === "mechanusCopper" || item?.flags?.[MODULE_ID]?.fbAttachments?.includes?.("fbSlipperiness")) return 0;
   const b = llBrandOf(item);
   if (b === "shootersStock") return 8;
   if (b === "youngJunker") return 4;
@@ -88,7 +89,22 @@ export const llRelOf = (item) => {
   const n = item?.flags?.[MODULE_ID]?.llRel;
   return Number.isFinite(n) ? Math.min(max, Math.max(1, n)) : max;
 };
+
+/** ¿Tiene una mano libre para recargar (Gunpowder Codex p. 4)? Escudo u otra arma equipada ocupan la otra mano. */
+export function hasFreeHandForReload(actor, item) {
+  if (!actor?.items) return true;
+  const items = actor.items.contents ?? [...actor.items];
+  let otherHands = 0;
+  for (const it of items) {
+    if (!it?.system?.equipped || it === item || (item?.id && it.id === item.id)) continue;
+    if (it.type === "equipment" && it.system?.type?.value === "shield") otherHands += 1;
+    else if (it.type === "weapon") otherHands += hasProp(it, "two") ? 2 : 1;
+  }
+  return otherHands === 0;
+}
+
 export async function llReloadWeapon(item) {
+  if (item?.actor && !hasFreeHandForReload(item.actor, item)) { ui.notifications?.warn?.(loc("Guns.ReloadNoFreeHand", { name: item.name })); return 0; }
   const max = llMaxReload(item);
   if (!max) return 0;
   const maxRel = llMaxRel(item);
@@ -219,11 +235,15 @@ export async function llTriggerSpellSink(activity) {
 /** Disparos que caben (0 = el arma no lleva la cuenta). */
 export const capacityOf = (item) => usesLLRules(item) ? 0 : (hasProp(item, "aaCapacity") ? (Number(propValue(item, "aaCapacity")) || 1) : 0);
 /** Número de fallo (0 = no falla). */
+const hasOutlawFeat = (actor) => !!actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-outlaw" || /outlaw|forajido/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)));
 const hasFineFlask = (actor) => !!actor?.items?.some?.(i => i.flags?.[MODULE_ID]?.id === "fine-powder-flask" && Number(i.system?.quantity) > 0);
-export const misfireOf = (item, actor = item?.actor) => {
+export const misfireOf = (item, actor = item?.actor, ammo = null) => {
   if (usesLLRules(item) || !hasProp(item, "aaMisfire")) return 0;
+  if (item?.flags?.[MODULE_ID]?.fbBody === "mechanusCopper" || item?.flags?.[MODULE_ID]?.fbAttachments?.includes?.("fbSlipperiness")) return 0;
   const base = Number(propValue(item, "aaMisfire")) || 1;
-  return hasFineFlask(actor) ? Math.max(0, base - 1) : base;
+  const ammoMf = Number(ammo?.flags?.[MODULE_ID]?.gcAmmo?.misfire) || 0;
+  const mgMf = isMeatgrinder("guns") ? 1 : 0;
+  return (hasFineFlask(actor) ? Math.max(0, base - 1) : base) + ammoMf + mgMf;
 };
 /** Disparos cargados ahora. */
 export const loadedOf = (item) => { const n = item?.flags?.[MODULE_ID]?.loaded; return Number.isFinite(n) ? n : capacityOf(item); };
@@ -232,7 +252,7 @@ export const isBroken = (item) => !!item?.flags?.[MODULE_ID]?.broken;
 
 const setLoaded = (item, n) => item.setFlag(MODULE_ID, "loaded", Math.max(0, n));
 /** Llena el arma hasta su capacidad. */
-export async function reload(item) { const cap = capacityOf(item); if (cap) await setLoaded(item, cap); return cap; }
+export async function reload(item) { if (item?.actor && !hasFreeHandForReload(item.actor, item)) { ui.notifications?.warn?.(loc("Guns.ReloadNoFreeHand", { name: item.name })); return 0; } const cap = capacityOf(item); if (cap) await setLoaded(item, cap); return cap; }
 
 const repairsWithoutCheck = (item) => item?.flags?.[MODULE_ID]?.book === "asinine";
 
@@ -252,7 +272,7 @@ export async function repair(actor, item) {
     ui.notifications?.info?.(loc("Guns.RepairedOil", { name: item.name }));
     return true;
   }
-  const dc = 10 + misfireOf(item, actor);
+  const dc = 10 + misfireOf(item, actor) + (isMeatgrinder("guns") ? 2 : 0);
   const rolls = await actor.rollToolCheck({ tool: "tinker", target: dc }, {}, { flavor: loc("Guns.RepairFlavor", { name: item.name, dc }) });
   const total = Number(rolls?.[0]?.total);
   if (!Number.isFinite(total)) return false;
@@ -262,7 +282,7 @@ export async function repair(actor, item) {
 }
 
 async function misfireCard(actor, item, natural) {
-  const body = `<p>${esc(loc(repairsWithoutCheck(item) ? "Guns.MisfireBodyTools" : "Guns.MisfireBody", { name: item.name, n: natural, dc: 10 + misfireOf(item, actor) }))}</p>`;
+  const body = `<p>${esc(loc(repairsWithoutCheck(item) ? "Guns.MisfireBodyTools" : "Guns.MisfireBody", { name: item.name, n: natural, dc: 10 + misfireOf(item, actor) + (isMeatgrinder("guns") ? 2 : 0) }))}</p>`;
   return ChatMessage.create({ content: chatCard({ img: item.img, title: loc("Guns.MisfireTitle"), subtitle: item.name, body,
     buttons: [{ action: "aa-repair", icon: "fa-solid fa-screwdriver-wrench", label: loc("Guns.RepairButton"), data: { item: item.uuid } }] }),
   speaker: ChatMessage.getSpeaker?.({ actor }) ?? { alias: actor?.name }, flags: { [MODULE_ID]: { kind: "misfire", item: item.uuid } } });
@@ -292,6 +312,10 @@ export function onGunPreAttack(process) {
   if (!item) return;
   if (isBroken(item)) { ui.notifications?.warn?.(loc("Guns.Broken", { name: item.name })); return false; }
   if (item.flags?.[MODULE_ID]?.llRuined) { ui.notifications?.warn?.(loc("Gunsmith.Ruined", { name: item.name })); return false; }
+  if ((item.flags?.[MODULE_ID]?.id === "gc-smoking-gun" || item.flags?.[MODULE_ID]?.gcAct === "smoking") && Number(item.system?.uses?.spent) >= 1) {
+    ui.notifications?.warn?.(loc("Guns.GcSmokingSpent", { name: item.name }));
+    return false;
+  }
   // Saboteada con un kit de armero: no hace ataques a distancia hasta que se mantenga o se repare.
   if (item.flags?.[MODULE_ID]?.llSabotaged && (process?.subject?.attack?.type?.value ?? "ranged") === "ranged") {
     ui.notifications?.warn?.(loc("Gunsmith.SabotagedAttack", { name: item.name }));
@@ -313,8 +337,11 @@ const burstShots = (item, ctx) => hasProp(item, "aaLLBurst") ? Math.max(1, targe
 export function onGunBuildAttack(process, config) {
   const item = weaponOf(process);
   if (!item || !config?.options) return;
-  const mf = misfireOf(item, process?.subject?.actor ?? process?.config?.subject?.actor ?? item.actor);
+  const ammo = process?.ammunition ?? config?.ammunition ?? null;
+  const mf = misfireOf(item, process?.subject?.actor ?? process?.config?.subject?.actor ?? item.actor, ammo);
   if (mf) { config.options.criticalFailure = mf; note(config, "aaReasons", loc("Guns.MisfireRange", { n: mf })); }
+  if (item.flags?.[MODULE_ID]?.gcCowboyAdv) { config.advantage = true; note(config, "aaReasons", loc("Guns.GcCowboyAdv")); }
+  if (item.flags?.[MODULE_ID]?.gcSongfireBonus) { if (Array.isArray(config.parts)) config.parts.push("@abilities.cha.mod"); note(config, "aaReasons", loc("Guns.GcSongfireNote")); }
   const cap = capacityOf(item);
   if (cap) note(config, "aaNotes", loc("Guns.Loaded", { n: Math.max(0, loadedOf(item) - 1), max: cap }));
   const llMax = llMaxReload(item);
@@ -335,8 +362,13 @@ export async function onGunRolled(rolls, data = {}) {
   const subject = data?.subject ?? data?.config?.subject ?? null;
   const item = subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon") return;
+  const rolledMode = rolls?.[0]?.options?.attackMode ?? subject?.attackMode ?? data?.attackMode;
+  const doubleShot = rolledMode === "aaDoubleDecked" ? 2 : 1;
+  if (item.flags?.[MODULE_ID]?.gcCowboyAdv && typeof item.setFlag === "function") {
+    await item.setFlag(MODULE_ID, "gcCowboyAdv", false);
+  }
   if (llMaxReload(item)) {
-    await item.setFlag(MODULE_ID, "llReload", Math.max(0, llReloadOf(item) - burstShots(item, data)));
+    await item.setFlag(MODULE_ID, "llReload", Math.max(0, llReloadOf(item) - Math.max(doubleShot, burstShots(item, data))));
   }
   if (isLLFirearm(item) && llQualityOf(item) === "poor") {
     const r0 = rolls?.[0];
@@ -348,11 +380,29 @@ export async function onGunRolled(rolls, data = {}) {
   }
   if (!capacityOf(item) && !misfireOf(item)) return;
   const mode = rolls?.[0]?.options?.attackMode ?? subject?.attackMode ?? data?.attackMode;
-  const spend = mode === "aaDoubleDecked" ? 2 : 1;
+  const spend = Number(item.flags?.[MODULE_ID]?.fbMeta?.shotsPerAttack) || (mode === "aaDoubleDecked" ? 2 : 1);
   if (capacityOf(item)) await setLoaded(item, loadedOf(item) - spend);
-  const roll = rolls?.[0], mf = misfireOf(item, subject?.actor ?? item.actor);
+  const roll = rolls?.[0], mf = misfireOf(item, subject?.actor ?? item.actor, data?.ammunition ?? subject?.ammunition ?? null);
   const natural = Number(roll?.d20?.total ?? roll?.dice?.[0]?.total);
   if (mf && (roll?.isFumble || (Number.isFinite(natural) && natural <= mf))) await breakGun(subject?.actor ?? item.actor, item, Number.isFinite(natural) ? natural : mf);
+  const atkActor = subject?.actor ?? item.actor;
+  if (roll?.isCritical && hasOutlawFeat(atkActor)) {
+    const cap = capacityOf(item);
+    if (cap > 0) {
+      const next = Math.min(cap, loadedOf(item) + 2);
+      if (next > loadedOf(item)) {
+        await setLoaded(item, next);
+        ui.notifications?.info?.(loc("Guns.OutlawCritReload", { name: item.name, n: next - loadedOf(item) }));
+      }
+    } else if (llMaxReload(item) > 0) {
+      const cur = llReloadOf(item);
+      const next = Math.min(llMaxReload(item), cur + 2);
+      if (next > cur) {
+        await item.setFlag(MODULE_ID, "llReload", next);
+        ui.notifications?.info?.(loc("Guns.OutlawCritReload", { name: item.name, n: next - cur }));
+      }
+    }
+  }
 }
 
 /** Antes de usar una actividad: el cañón dracónico tira su fallo y gasta bombona. Devuelve `false` para pararla. */
@@ -377,6 +427,8 @@ export async function onGunUsed(activity) {
   const item = activity?.item;
   if (!item) return;
   if (item.type === "spell") return llTriggerSpellSink(activity);
+  if (activity.id === "aaGcCowboy000000") { await item.setFlag(MODULE_ID, "gcCowboyAdv", true); ui.notifications?.info?.(loc("Guns.GcCowboyReady", { name: item.name })); return true; }
+  if (activity.id === "aaGcSongfire0000") { await item.setFlag(MODULE_ID, "gcSongfireBonus", true); ui.notifications?.info?.(loc("Guns.GcSongfireReady", { name: item.name })); return true; }
   if (activity.id === RELOAD) return llMaxReload(item) ? llReloadWeapon(item) : reload(item);
   if (activity.id === MAINTAIN) return llMaintainWeapon(activity.actor ?? item.actor, item);
   if (activity.id === REPAIR) return repair(activity.actor ?? item.actor, item);

@@ -31,10 +31,16 @@ const SUITES = [
   "descriptions.test.mjs",
   "magic-items.test.mjs",
   "gunsmith.test.mjs",
+  "gunpowder-codex.test.mjs",
+  "faz-bindlestick.test.mjs",
   "expedition-rain.test.mjs",
   "deck-scrollbar.test.mjs",
   "nimble-execute.test.mjs",
-  "improvised-fighting.test.mjs"
+  "improvised-fighting.test.mjs",
+  "meatgrinder.test.mjs",
+  "chult-integration.test.mjs",
+  "tome-of-heroes.test.mjs",
+  "amethyst-dragon.test.mjs", "herbolario-merge.test.mjs"
 ];
 
 for (const file of SUITES) {

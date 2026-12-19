@@ -182,4 +182,47 @@ assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la lín
   assert.match(merchSrc, /loc\("Merchant\.DailyStockEdit", \{ count: /, "el título del stock rellena {count}");
 }
 
+// ---------- Task 7: paquetes de munición, descuentos de mercader y marcas L&L ----------
+{
+  const { buyShopItem, buyCartItems } = await importScript("merchants.mjs");
+  const { ForgeApp } = await importScript("apps/forge-app.mjs");
+  const arrows = shopItem("arrows");
+  const created = [];
+  const buyer = {
+    name: "Arquero",
+    system: { currency: { pp: 0, gp: 50, ep: 0, sp: 0, cp: 0 } },
+    items: [],
+    update: async (upd) => {
+      if (upd["system.currency"]) buyer.system.currency = upd["system.currency"];
+    },
+    createEmbeddedDocuments: async (_t, docs) => {
+      created.push(...docs);
+      return docs;
+    }
+  };
+  const bought = await buyShopItem(buyer, null, arrows, 2, true, false);
+  assert.equal(bought.system.quantity, 40, "comprar 2 paquetes de 20 flechas entrega 40 flechas");
+  assert.equal(buyer.system.currency.gp, 48, "descuenta 2 po por los 2 paquetes");
+
+  const cartDocs = await buyCartItems(buyer, null, [{ ...arrows, qty: 1 }], true, false);
+  assert.equal(cartDocs[0].system.quantity, 20, "el carrito también conserva la cantidad del paquete");
+  assert.equal(buyer.system.currency.gp, 47);
+
+  // _adjPlan con descuento (priceMult < 1) y recargo (priceMult > 1)
+  const fakeApp = Object.create(ForgeApp.prototype);
+  fakeApp.actor = { system: { currency: { pp: 0, gp: 60, ep: 0, sp: 0, cp: 0 } } };
+  fakeApp.merchant = { priceMult: 0.5 };
+  const disc = fakeApp._adjPlan({ cost: 100, error: flat["AA.Enchant.Err.gold"].replace("{cost}", "100") }, true);
+  assert.equal(disc.cost, 50);
+  assert.equal(disc.error, null, "descuento del mercader limpia el error de oro si alcanza con el precio rebajado");
+  assert.equal(fakeApp._adjPlan(disc, true).cost, 50, "_adjPlan es idempotente");
+
+  fakeApp.merchant = { priceMult: 1.5 };
+  const markup = fakeApp._adjPlan({ cost: 50, error: null }, true);
+  assert.equal(markup.cost, 75);
+  assert.equal(markup.error, flat["AA.Enchant.Err.gold"].replace("{cost}", "75"), "recargo del mercader valida el oro frente al coste final");
+
+  assert.doesNotMatch(forgeSrc, /\bspendGold\b/, "submitLLBrand usa payGold en lugar del inexistente spendGold");
+}
+
 console.log("shop-forge-loot.test.mjs: all assertions passed");

@@ -14,6 +14,12 @@ import { FIMR_GEAR, fimrGearIcon } from "./fimr-gear.mjs";
 import { FIMR_SPELLS } from "./fimr-spells.mjs";
 import { LL_ICONS } from "./locked-loaded.mjs";
 import { AD_ICONS } from "./alcohol-drugs.mjs";
+import { GC_ICONS } from "./gunpowder-codex.mjs";
+import { FB_ICONS } from "./faz-bindlestick.mjs";
+import { GH_ICONS } from "./grim-hollow.mjs";
+import { TOH_ICONS } from "./tome-of-heroes.mjs";
+import { AMETHYST_ICONS } from "./amethyst-dragon.mjs";
+import { AMETHYST_GEAR_ICONS } from "./amethyst-dragon-gear.mjs";
 const W = (p) => `icons/weapons/${p}.webp`;
 const E = (p) => `icons/equipment/${p}.webp`;
 const M = (p) => `icons/magic/${p}.webp`;
@@ -513,7 +519,7 @@ export const ITEM_ICONS = Object.freeze({
   "kit-illuminating": M("light/beam-rays-yellow-blue"),
   "kit-tripper": W("daggers/dagger-crooked-ice-blue"),
   "kit-unbreakable-wpn": "icons/commodities/metal/barstock-broken-steel.webp",
-  "kit-vaulting": W("bows/longbow-curved-ornate"),
+  "kit-vaulting": W("bows/longbow-recurve-brown"),
   "kit-venomous": M("acid/dissolve-pool-bubbles"),
   "kit-beast-singer": W("bows/longbow-leather-green"),
   "kit-blazing": M("fire/beam-jet-stream-embers"),
@@ -598,7 +604,7 @@ export const ITEM_ICONS = Object.freeze({
   "lynx-eye": "icons/magic/life/heart-area-circle-red-green.webp",
   "malacon": "icons/magic/symbols/runes-star-pentagon-orange-purple.webp",
   "moss-agate": "icons/commodities/materials/liquid-green.webp",
-  "mundus-stone": "icons/magic/earth/construct-stone-golem.webp",
+  "mundus-stone": "icons/commodities/stone/ore-chunk-black.webp",
   "mynteer": "icons/magic/symbols/runes-star-pentagon-blue.webp",
   "onyx": "icons/commodities/stone/ore-chunk-black.webp",
   "ophealine": "icons/magic/control/buff-flight-wings-runes-blue-white.webp",
@@ -623,7 +629,7 @@ export const ITEM_ICONS = Object.freeze({
   "shadowlight-oil": "icons/magic/unholy/silhouette-robe-evil-power.webp",
   "smoke-powder": "icons/commodities/tech/smoke-bomb-purple.webp",
   "stonefire": "icons/magic/fire/explosion-fireball-small-orange.webp",
-  "stone-salve": "icons/magic/earth/construct-stone-golem.webp",
+  "stone-salve": "icons/commodities/stone/ore-chunk-black.webp",
   "suregrip": "icons/commodities/materials/liquid-orange.webp",
   "weapon-black": "icons/commodities/stone/ore-chunk-black.webp",
   "abyssal-bloodiron-ingot": "icons/skills/wounds/blood-drip-droplet-red.webp",
@@ -648,7 +654,13 @@ export const ITEM_ICONS = Object.freeze({
   "solarian-truesteel-ingot": "icons/magic/light/explosion-star-glow-orange.webp",
   "thinaun-ingot": "icons/magic/unholy/silhouette-robe-evil-power.webp",
   ...LL_ICONS,
-  ...AD_ICONS
+  ...AD_ICONS,
+  ...GC_ICONS,
+  ...FB_ICONS,
+  ...GH_ICONS,
+  ...TOH_ICONS,
+  ...AMETHYST_ICONS,
+  ...AMETHYST_GEAR_ICONS
 });
 
 /**

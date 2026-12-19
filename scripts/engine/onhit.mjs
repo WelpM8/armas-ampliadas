@@ -45,6 +45,33 @@ async function applyImpl({ targetUuid, props, attackerUuid }) {
 
 export const applyOnHit = (target, props, attacker) => asGM("applyOnHit", { targetUuid: target.uuid, props, attackerUuid: attacker?.uuid ?? null });
 
+async function applyWaveWashedImpl({ targetUuid, attackerUuid } = {}) {
+  const target = actorFromUuid(targetUuid);
+  if (!target?.createEmbeddedDocuments) return 0;
+  const attacker = attackerUuid ? actorFromUuid(attackerUuid) : null;
+  const existing = target.effects?.find?.(e => e.flags?.[MODULE_ID]?.tohWaveWashed);
+  if (existing?.update) {
+    const prev = Number(existing.flags?.[MODULE_ID]?.stacks ?? 1) || 1;
+    const next = prev + 1;
+    const changes = [{ key: "system.attributes.ac.bonus", mode: 2, value: String(-next) }];
+    await existing.update({
+      name: `${loc("Prop.aaWaveWashedSteel")} (-${next} CA)`,
+      changes,
+      "flags": { ...existing.flags, [MODULE_ID]: { ...(existing.flags?.[MODULE_ID] ?? {}), tohWaveWashed: true, stacks: next } }
+    });
+    return next;
+  }
+  await target.createEmbeddedDocuments("ActiveEffect", [{
+    name: `${loc("Prop.aaWaveWashedSteel")} (-1 CA)`,
+    icon: "icons/magic/water/wave-water-blue.webp",
+    changes: [{ key: "system.attributes.ac.bonus", mode: 2, value: "-1" }],
+    flags: { [MODULE_ID]: { tohWaveWashed: true, stacks: 1, origin: attacker?.name ?? null } }
+  }]);
+  return 1;
+}
+
+export const applyWaveWashedCrit = (target, attacker) => asGM("applyWaveWashed", { targetUuid: target.uuid, attackerUuid: attacker?.uuid ?? null });
+
 /** Distractora: se gasta en la siguiente salvación. */
 export async function onSaveRolled(_rolls, { subject } = {}) {
   const actor = subject?.actor ?? subject;
@@ -54,6 +81,7 @@ export async function onSaveRolled(_rolls, { subject } = {}) {
 
 export function registerOnHit() {
   register("applyOnHit", applyImpl);
+  register("applyWaveWashed", applyWaveWashedImpl);
   for (const h of ["dnd5e.rollSavingThrow", "dnd5e.rollSavingThrowV2"]) Hooks.on(h, (rolls, data) => { onSaveRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | distractora`, err)); });
   Hooks.on("dnd5e.postUseActivity", (activity) => {
     const item = activity?.item;

@@ -7,6 +7,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { rarityPill } from "./ui.mjs";
 import { BRAND_MILESTONES } from "../data/brands.mjs";
 import { RARITY_ORDER } from "../merchants.mjs";
+import { chultCatalog } from "../chult-bridge.mjs";
 import {
   LOOT_THEMES,
   LOOT_TIERS,
@@ -27,21 +28,23 @@ import {
 } from "../loot.mjs";
 
 const LOOT_PRESETS = {
-  minion: { tier: "t1", maxRarity: "uncommon", theme: "any", equipmentCount: 1, equipmentScope: "all", materialsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.25, brandMaxMilestone: 1 },
-  boss: { tier: "t2", maxRarity: "rare", theme: "any", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 1, consumablesCount: 2, includeCoins: true, coinMult: 1.5, includeMaterials: true, includeBrands: true, brandChance: 0.6, brandMaxMilestone: 5 },
-  hoard: { tier: "t4", maxRarity: "legendary", theme: "any", equipmentCount: 3, equipmentScope: "all", materialsCount: 2, consumablesCount: 2, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.8, brandMaxMilestone: 17 },
-  tavernBrawl: { tier: "t1", maxRarity: "uncommon", theme: "tavern", equipmentCount: 1, equipmentScope: "weapon", materialsCount: 0, consumablesCount: 3, includeCoins: true, coinMult: 0.75, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
-  alchemistStash: { tier: "t2", maxRarity: "rare", theme: "alchemist", equipmentCount: 0, equipmentScope: "all", materialsCount: 2, consumablesCount: 4, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
-  gunpowderCache: { tier: "t2", maxRarity: "rare", theme: "gunpowder", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 1, consumablesCount: 3, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 },
-  hunterPack: { tier: "t2", maxRarity: "rare", theme: "monsterHunter", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, consumablesCount: 3, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.4, brandMaxMilestone: 5 },
-  relicVault: { tier: "t3", maxRarity: "veryRare", theme: "realms", equipmentCount: 2, equipmentScope: "wondrous", materialsCount: 3, consumablesCount: 2, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.5, brandMaxMilestone: 11 }
+  minion: { tier: "t1", maxRarity: "uncommon", theme: "any", equipmentCount: 1, equipmentScope: "all", materialsCount: 0, ammoCount: 1, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.25, brandMaxMilestone: 1 },
+  boss: { tier: "t2", maxRarity: "rare", theme: "any", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 2, ammoCount: 1, herbsCount: 1, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 1.5, includeMaterials: true, includeBrands: true, brandChance: 0.6, brandMaxMilestone: 5 },
+  hoard: { tier: "t4", maxRarity: "legendary", theme: "any", equipmentCount: 3, equipmentScope: "all", materialsCount: 3, ammoCount: 2, herbsCount: 2, drugsCount: 1, consumablesCount: 2, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.8, brandMaxMilestone: 17 },
+  tavernBrawl: { tier: "t1", maxRarity: "uncommon", theme: "tavern", equipmentCount: 1, equipmentScope: "weapon", materialsCount: 0, ammoCount: 0, herbsCount: 0, drugsCount: 3, consumablesCount: 1, includeCoins: true, coinMult: 0.75, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  alchemistStash: { tier: "t2", maxRarity: "rare", theme: "alchemist", equipmentCount: 0, equipmentScope: "all", materialsCount: 2, ammoCount: 0, herbsCount: 2, drugsCount: 2, consumablesCount: 2, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  gunpowderCache: { tier: "t2", maxRarity: "rare", theme: "gunpowder", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 1, ammoCount: 3, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 },
+  hunterPack: { tier: "t2", maxRarity: "rare", theme: "monsterHunter", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, ammoCount: 2, herbsCount: 1, drugsCount: 0, consumablesCount: 2, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.4, brandMaxMilestone: 5 },
+  relicVault: { tier: "t3", maxRarity: "veryRare", theme: "realms", equipmentCount: 2, equipmentScope: "wondrous", materialsCount: 3, ammoCount: 1, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.5, brandMaxMilestone: 11 },
+  herbalistSatchel: { tier: "t1", maxRarity: "rare", theme: "herbalist", equipmentCount: 0, equipmentScope: "all", materialsCount: 1, ammoCount: 0, herbsCount: 4, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 0.75, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  chultExpedition: { tier: "t2", maxRarity: "rare", theme: "chult", equipmentCount: 1, equipmentScope: "all", materialsCount: 1, ammoCount: 1, herbsCount: 2, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 }
 };
 
 const { ApplicationV2 } = foundry.applications.api;
 const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(l)}</option>`;
 const field = (label, input) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
 /** Campos que se recuerdan entre sesiones (el nombre del encuentro y el destinatario, no). */
-const REMEMBERED = ["tier", "maxRarity", "equipmentCount", "equipmentScope", "materialsCount", "consumablesCount", "includeCoins", "coinMult", "includeMaterials", "includeBrands", "brandChance", "brandMaxMilestone", "theme", "scale"];
+const REMEMBERED = ["tier", "maxRarity", "equipmentCount", "equipmentScope", "materialsCount", "ammoCount", "herbsCount", "drugsCount", "consumablesCount", "includeCoins", "coinMult", "includeMaterials", "includeBrands", "brandChance", "brandMaxMilestone", "theme", "scale"];
 function savedLootConfig() {
   try {
     const v = game.settings.get(MODULE_ID, "lootConfig");
@@ -173,6 +176,9 @@ export class LootCreatorApp extends ApplicationV2 {
     equipmentCount: 1,
     equipmentScope: "all",
     materialsCount: 1,
+    ammoCount: 1,
+    herbsCount: 1,
+    drugsCount: 1,
     consumablesCount: 1,
     includeCoins: true,
     coinMult: 1,
@@ -242,6 +248,9 @@ export class LootCreatorApp extends ApplicationV2 {
         <summary><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Loot.MoreOptions"))}</summary>
         ${field(loc("Loot.EquipmentCount"), `<div class="aa-loot-pair"><input type="number" name="equipmentCount" min="0" max="10" step="1" value="${c.equipmentCount}"><select name="equipmentScope">${scopeOpts}</select></div>`)}
         ${field(loc("Loot.MaterialsCount"), `<input type="number" name="materialsCount" min="0" max="10" step="1" value="${c.materialsCount}">`)}
+        ${field(loc("Loot.AmmoCount"), `<input type="number" name="ammoCount" min="0" max="10" step="1" value="${c.ammoCount ?? 0}">`)}
+        ${field(loc("Loot.HerbsCount"), `<input type="number" name="herbsCount" min="0" max="10" step="1" value="${c.herbsCount ?? 0}">`)}
+        ${field(loc("Loot.DrugsCount"), `<input type="number" name="drugsCount" min="0" max="10" step="1" value="${c.drugsCount ?? 0}">`)}
         ${field(loc("Loot.ConsumablesCount"), `<input type="number" name="consumablesCount" min="0" max="10" step="1" value="${c.consumablesCount}">`)}
         <div class="aa-merchant-checks">
           <label class="aa-check"><input type="checkbox" name="includeCoins"${c.includeCoins ? " checked" : ""}> ${esc(loc("Loot.IncludeCoins"))}</label>
@@ -258,14 +267,16 @@ export class LootCreatorApp extends ApplicationV2 {
     if (this.loot) {
       const coinsTxt = formatCoins(this.loot.coins);
       const catOf = (x) => {
+        if (x.category === "herbs") return "herbs";
+        if (x.category === "drugs" || x.book === "alcoholDrugs") return "drugs";
         if (x.category === "material" || x.itemData?.system?.type?.value === "material") return "material";
-        if (x.itemData?.type === "consumable" && x.itemData?.system?.type?.value === "ammo") return "ammo";
+        if (x.category === "ammo" || (x.itemData?.type === "consumable" && x.itemData?.system?.type?.value === "ammo")) return "ammo";
         if (x.itemData?.type === "consumable" || x.category === "consumable") return "consumable";
         return "equipment";
       };
       const bookOf = (x) => {
         const b = x.book ?? x.itemData?.flags?.[MODULE_ID]?.book ?? "expanded";
-        return ["materialsRealms", "alcoholDrugs", "lockedLoaded", "fimr", "nybor"].includes(b) ? b : "other";
+        return ["materialsRealms", "alcoholDrugs", "lockedLoaded", "gunpowderCodex", "fazBindlestick", "grimHollow", "tomeOfHeroes", "amethystDragon", "fimr", "nybor", "hamund", "herbalMedicine", "medicaPlantarum", "expedicionChult"].includes(b) ? b : "other";
       };
       const visibleItems = this.loot.items.filter(x =>
         (this.catFilter === "all" || catOf(x) === this.catFilter)
@@ -274,10 +285,10 @@ export class LootCreatorApp extends ApplicationV2 {
       );
       const hasFilter = this.catFilter !== "all" || this.rarityFilter !== "all" || this.bookFilter !== "all";
       const filterBar = (this.loot.items.length > 4 || hasFilter)
-        ? `<div class="aa-loot-toolbar">${[["all", "Loot.FilterAll"], ["equipment", "Loot.FilterEquip"], ["material", "Loot.FilterMat"], ["consumable", "Loot.FilterCons"], ["ammo", "Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-filter-chip${this.catFilter === k ? " is-active" : ""}" data-action="filterCat" data-cat="${k}">${esc(loc(lk))}</button>`).join("")}`
+        ? `<div class="aa-loot-toolbar">${[["all", "Loot.FilterAll"], ["equipment", "Loot.FilterEquip"], ["material", "Loot.FilterMat"], ["consumable", "Loot.FilterCons"], ["herbs", "Loot.FilterHerbs"], ["drugs", "Loot.FilterDrugs"], ["ammo", "Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-filter-chip${this.catFilter === k ? " is-active" : ""}" data-action="filterCat" data-cat="${k}">${esc(loc(lk))}</button>`).join("")}`
           + `<span class="aa-toolbar-sep" aria-hidden="true"></span>`
           + `<select name="lootRarity" aria-label="${esc(loc("Loot.RarityLabel"))}">${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => opt(r, lbl, this.rarityFilter)).join("")}</select>`
-          + `<select name="lootBook" aria-label="${esc(loc("Loot.Book.all"))}">${[["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["other", "Loot.Book.other"]].map(([bk, lk]) => opt(bk, loc(lk), this.bookFilter)).join("")}</select>`
+          + `<select name="lootBook" aria-label="${esc(loc("Loot.Book.all"))}">${[["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["gunpowderCodex", "Loot.Book.gunpowderCodex"], ["fazBindlestick", "Loot.Book.fazBindlestick"], ["grimHollow", "Loot.Book.grimHollow"], ["tomeOfHeroes", "Loot.Book.tomeOfHeroes"], ["amethystDragon", "Loot.Book.amethystDragon"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["hamund", "Loot.Book.hamund"], ["herbalMedicine", "Loot.Book.herbalMedicine"], ["medicaPlantarum", "Loot.Book.medicaPlantarum"], ["expedicionChult", "Loot.Book.expedicionChult"], ["other", "Loot.Book.other"]].map(([bk, lk]) => opt(bk, loc(lk), this.bookFilter)).join("")}</select>`
           + `</div>`
         : "";
       const party = partyMembers();
@@ -302,7 +313,7 @@ export class LootCreatorApp extends ApplicationV2 {
             <img src="${esc(x.img || "icons/commodities/treasure/chest-wooden-gold.webp")}" alt="" width="36" height="36" onerror="this.onerror=null;this.src='icons/commodities/treasure/chest-wooden-gold.webp'">
             <div class="aa-forge-item-info">
               <div class="aa-loot-card-title"><button type="button" class="aa-link-btn" data-action="inspectItem" data-uid="${esc(x.uid)}" aria-expanded="${isOpen}">${esc(x.name)}</button>${rarityPill(x.rarity)}${x.priceGp ? `<span class="aa-loot-card-price">${(x.priceGp * qtyN).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>` : ""}</div>
-              ${brandPills ? `<div class="aa-forge-pills">${brandPills}</div>` : ""}
+              ${(brandPills || x.source === "chult") ? `<div class="aa-forge-pills">${brandPills}${x.source === "chult" ? `<span class="aa-forge-pill">${esc(loc(`ChultTag.${x.book || "expedicionChult"}`))}</span>` : ""}</div>` : ""}
               ${x.lore ? `<div class="aa-loot-lore${isOpen ? " is-open" : ""}">${esc(x.lore)}</div>` : ""}
               ${party.length ? `<label class="aa-loot-assign"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AssignTo"))} <select data-assign="${esc(x.uid)}" aria-label="${esc(`${loc("Loot.AssignTo")}: ${x.name}`)}">${opt("", loc("Loot.AssignNone"), this.assign[x.uid] ?? "")}${party.map(p => opt(p.id, p.name, this.assign[x.uid] ?? "")).join("")}</select></label>` : ""}
             </div>
@@ -329,6 +340,8 @@ export class LootCreatorApp extends ApplicationV2 {
           <button type="button" data-action="addExtra" data-cat="brandedWeapon"><i class="fa-solid fa-fire-flame-curved" inert></i> ${esc(loc("Loot.AddBranded"))}</button>
           <button type="button" data-action="addExtra" data-cat="material"><i class="fa-solid fa-gem" inert></i> ${esc(loc("Loot.AddMat"))}</button>
           <button type="button" data-action="addExtra" data-cat="consumable"><i class="fa-solid fa-flask" inert></i> ${esc(loc("Loot.AddCons"))}</button>
+          ${chultCatalog().length ? `<button type="button" data-action="addExtra" data-cat="herbs"><i class="fa-solid fa-leaf" inert></i> ${esc(loc("Loot.AddHerbs"))}</button>` : ""}
+          <button type="button" data-action="addExtra" data-cat="drugs"><i class="fa-solid fa-wine-bottle" inert></i> ${esc(loc("Loot.AddDrugs"))}</button>
           <button type="button" data-action="addExtra" data-cat="ammo"><i class="fa-solid fa-bullseye" inert></i> ${esc(loc("Loot.AddAmmo"))}</button>
           ${this.loot.items.length ? `<button type="button" data-action="clearLoot" data-tooltip="${esc(loc("Merchant.ClearCart"))}" aria-label="${esc(loc("Merchant.ClearCart"))}"><i class="fa-solid fa-trash" inert></i></button>` : ""}
           <span class="aa-loot-total">${esc(loc("Loot.TotalValue"))}: <strong>${lootTotalValueGp(this.loot).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</strong></span>
@@ -379,7 +392,7 @@ export class LootCreatorApp extends ApplicationV2 {
       if (!t?.name) return;
       if (t.name === "addSearch") { this.addSearch = t.value; this.render(); return; }
       if (t.type === "checkbox") this.cfg[t.name] = t.checked;
-      else if (["equipmentCount", "materialsCount", "consumablesCount", "coinMult", "brandChance", "brandMaxMilestone", "scale"].includes(t.name)) {
+      else if (["equipmentCount", "materialsCount", "ammoCount", "herbsCount", "drugsCount", "consumablesCount", "coinMult", "brandChance", "brandMaxMilestone", "scale"].includes(t.name)) {
         this.cfg[t.name] = Number(t.value) || 0;
       } else {
         this.cfg[t.name] = t.value;

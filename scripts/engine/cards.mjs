@@ -70,8 +70,10 @@ export async function resolveContest(messageId, skill) {
   if (!f || f.kind !== "contest" || f.result) return null;
   const target = actorFromUuid(f.target);
   if (!target?.isOwner && !game.user.isGM) throw new Error(loc("Errors.notOwner"));
-  const [roll] = await target.rollSkill({ skill, advantage: f.mode === "adv", disadvantage: f.mode === "dis" }, { configure: false });
-  return asGM("contestResult", { messageId, total: roll?.total ?? 0, skill });
+  const rolls = await target.rollSkill?.({ skill, advantage: f.mode === "adv", disadvantage: f.mode === "dis" }, { configure: false });
+  const roll = rolls?.[0];
+  if (!roll) return null;
+  return asGM("contestResult", { messageId, total: roll.total ?? 0, skill });
 }
 
 async function contestResultImpl({ messageId, total, skill }) {
@@ -92,7 +94,7 @@ async function contestResultImpl({ messageId, total, skill }) {
 /** Enciende o apaga la luz del arma en el token de quien la lleva (guarda la que tenía). */
 export async function toggleGlow(item) {
   const token = tokenOf(item?.actor);
-  const doc = token?.document ?? token;
+  const doc = token?.documentName === "Token" ? token : (token?.document ?? token);
   if (!doc) throw new Error(loc("Errors.noToken"));
   const saved = item.getFlag(MODULE_ID, "glow");
   if (saved) {
@@ -210,8 +212,10 @@ export async function onCardAction(message, action, data = {}) {
   if (action === "aa-berserk-save") {
     const actor = actorFromUuid(data.actor);
     if (!actor?.isOwner && !game.user.isGM) throw new Error(loc("Errors.notOwner"));
-    const [roll] = await actor.rollSavingThrow({ ability: "wis", target: 15 }, { configure: false });
-    const total = roll?.total ?? 0;
+    const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: 15 }, { configure: false });
+    const roll = rolls?.[0];
+    if (!roll) return null;
+    const total = roll.total ?? 0;
     const pass = total >= 15;
     await asGM("closeNyborCard", { messageId: message.id, text: loc(pass ? "Engine.NyborBerserkPass" : "Engine.NyborBerserkFail", { name: actor.name, total }) });
     return pass;
@@ -239,11 +243,13 @@ export async function onCardAction(message, action, data = {}) {
     return passed;
   }
   if (action === "aa-ll-save") {
-    const tgt = await fromUuid(data.target);
-    if (!tgt) return;
+    const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    const tgt = doc?.actor ?? doc;
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
     const dc = Number(data.dc) || 10;
     const ability = data.ability || "con";
-    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc }, {}, {});
+    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
     const total = Number(rolls?.[0]?.total);
     const passed = Number.isFinite(total) ? total >= dc : false;
     if (data.kind === "walloping") {

@@ -252,7 +252,7 @@ export const AD_DRUGS = [
 export const AD_GEAR = [...AD_ALCOHOL, ...AD_DRUGS];
 
 const MAGICAL_ALCOHOL_ICONS = {
-  "hanseath-rock-stout": "icons/magic/earth/construct-stone-golem.webp",
+  "hanseath-rock-stout": "icons/consumables/potions/potion-flask-corked-orange.webp",
   "glitter-mead": "icons/magic/life/heart-cross-green.webp",
   "ambrosia-ad": "icons/magic/holy/prayer-hands-glowing-yellow.webp",
   "blood-is-victory": "icons/skills/wounds/blood-drip-droplet-red.webp",

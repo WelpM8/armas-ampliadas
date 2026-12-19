@@ -1002,7 +1002,7 @@ fieldset.aa-momentum-damage legend {
 .aa-gs-chip.is-warn { background: rgb(201 141 38 / 22%); }
 .aa-gs-chip.is-bad { background: rgb(176 52 37 / 22%); }
 .aa-gs-chip.is-good { background: rgb(82 128 62 / 22%); }
-.aa-gs-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.aa-gs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
 .aa-gs-primary { width: auto; font-weight: 600; }
 .aa-gs-warn { font-size: 0.86em; color: var(--dnd5e-color-red, #9b2c1a); }
 .aa-gs-modbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }

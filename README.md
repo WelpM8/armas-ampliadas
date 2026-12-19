@@ -5,7 +5,7 @@ munición y propiedades de **Expanded Weapons & Armor [5E]** (GM Binder), tambi�
 propiedades nuevas, y las de **Armour, Items, and Weapons Galore** (Michael Williams) y **The Asinine Armory**
 (Christopher Zito) adaptadas sobre esa base, con sus reglas funcionando solas. Suma además *Locked & Loaded*, *Arcane
 Artillery: Grit N' Glory*, *Goblin Arsenal*, *Forged in Magic: REFORGED*, *Materials of the Realms*, *Nybor's Tome of
-Enchantments*, *Enchanted Ammunition*, *Legendary Locker* y otros suplementos. Los objetos se llaman en español si
+Enchantments*, *Enchanted Ammunition*, *Legendary Locker*, *The Gunpowder Codex*, *Faz Bindlestick's Guide to Firearms* y otros suplementos. Los objetos se llaman en español si
 Foundry está en español, y en inglés si no.
 
 ## Instalación
@@ -18,7 +18,7 @@ Foundry está en español, y en inglés si no.
 
 ## Qué trae
 
-- **Compendios completos**: **617 armas** (simples, marciales, avanzadas y exóticas), **134 armaduras y escudos**, **402 municiones**, **733 objetos y consumibles**, **295 materiales, kits y runas**, **557 paquetes de equipo**, **43 conjuros**, **15 tablas aleatorias** y un **Manual interactivo** con páginas divididas por categoría y *enrichers* nativos de `dnd5e` (`&Reference[...]`, `[[/damage]]`, `[[/save]]`, `[[/check]]`, `[[/tool]]`, `[[/heal]]`). Incluye *Forged in Magic: REFORGED (Arcanis 5E)*.
+- **Compendios completos**: **665 armas** (simples, marciales, avanzadas y exóticas), **134 armaduras y escudos**, **421 municiones**, **751 objetos, consumibles y dotes**, **295 materiales, kits y runas**, **557 paquetes de equipo**, **43 conjuros**, **15 tablas aleatorias** y un **Manual interactivo** con páginas divididas por categoría y *enrichers* nativos de `dnd5e` (`&Reference[...]`, `[[/damage]]`, `[[/save]]`, `[[/check]]`, `[[/tool]]`, `[[/heal]]`). Incluye *Forged in Magic: REFORGED (Arcanis 5E)*.
 - **Arma improvisada**: para lo que se coja del entorno. Al atacar se elige el objeto, el dado (1d4–1d12), el tipo de daño, si se arroja y las propiedades que conceda el DJ —cualquiera de las del módulo, y funcionan—; el DJ lo ve en privado en el chat.
 - **La Forja, Mercaderes y Botín**: taller de **9 pestañas** (Mejoras, Encantar, Arcanos, Nybor, Piedras rúnicas, Marcas de Arma, Materiales, Munición especial y Tienda) con buscadores, filtros «Solo lo que puedo pagar» y reversión individual; además de generadores de **Mercaderes** y **Botín** por grado de encuentro.
 - **Barra integrada estilo BG3**: con *BG3 Inspired HUD* activo, el botón «Armas» de su columna derecha cambia su barra central por la de armas, en el mismo sitio y con la misma altura, casillas, colores y contadores que BG3 (sigue el tema que tengas puesto). Cada arma es un bloque de casillas: el ataque con la imagen del arma (bonificador arriba a la izquierda, munición o carga arriba a la derecha), sus acciones con su propio icono (dorado acción, verde adicional, morado reacción) y la munición elegida. Los bordes avisan: ámbar fiabilidad baja, rojo sin carga o encasquillada. Con − y + (en la esquina, al pasar el ratón) eliges el tamaño de las casillas: Como BG3, Grande (por defecto, 2 filas en la misma altura), Muy grande o Enorme. Al pasar el ratón, la ficha del arma como las de BG3 (ataque, daño, propiedades, Mejoras y Marcas, estado del arma de fuego). Clic derecho en una casilla: detalles del arma (mejoras, carga, fiabilidad, renombrar, guardar). A la izquierda, la CA, las manos ocupadas, los avisos (intoxicación, adicción) y las herramientas; el arsenal se abre en una bandeja encima de la barra. Sin BG3, el panel propio flota sobre la barra de macros.
@@ -37,6 +37,7 @@ Foundry está en español, y en inglés si no.
   tarjeta con Reparar; las de Asinine se arreglan sin prueba), Recargar y Reparar desde la ficha, el panel o el chat.
 - **Locked & Loaded**: cargador, fiabilidad, calidad, marcas, aceites, mods y modos de fuego (Automática repite dados
   gastando balas; Ráfaga reparte el daño entre varios objetivos; Dispersión salpica a la criatura de al lado).
+- **Faz Bindlestick's Guide to Firearms (v1.77.0)**: sistema modular completo (`buildFazFirearm`) con 5 clases, 6 mecanismos, 12 materiales de cuerpo (7 maderas + 5 metales, incluido *Cobre forjado de Mechanus*, compatibles también con **arcos y ballestas** en la Forja), 5 cañones, 5 culatas, 21 accesorios, 20 armas de muestra, 14 municiones (con conos nativos en *Cerámico* y *Aliento de dragón*), 6 objetos tácticos, 9 dotes jugables en el compendio de equipo y constructor modular integrado en el Banco de Armero.
 - **Arcane Artillery** (Definitive Edition): acción **Apuntar** (+1/+2) con sus accesorios (culata, empuñaduras, miras,
   freno de boca, cañones), Ráfaga y Automática en línea o a un objetivo con su límite por ronda, Multidisparo,
   Desgarradora, Culatazo, Carga lenta (una bala por recarga), cerrojo/palanca/corredera tras cada disparo y el riel como

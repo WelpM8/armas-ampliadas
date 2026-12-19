@@ -168,8 +168,287 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.7": [
+    "<strong>Identificación de hierbas en descansos:</strong> nueva mecánica opcional (ajuste <em>Identificar hierbas en descansos</em>, activado por defecto). Las hierbas forrajeadas o halladas llegan como <em>Hierba sin identificar (rareza)</em> con <code>system.identified = false</code>; desde el HUD de Herbolario puedes intentar identificarlas con <strong>Naturaleza o Supervivencia</strong> (CD 10 común / 13 poco común / 16 rara / 19 muy rara; suma competencia con Kit de Herbolario o rasgos de herbolista). <strong>1 intento</strong> en descanso corto y <strong>3 intentos</strong> en descanso largo (más botón <em>Revelar</em> solo para DJ). Comprar a Harry entrega las hierbas ya identificadas."
+  ],
+  "2.4.6": [
+    "<strong>Descripciones completas al 100% en <code>CATALOG</code>:</strong> añadidas las <strong>72 descripciones faltantes</strong> en español e inglés (<code>ItemDesc</code>) para <em>Grim Hollow</em> (37 armas, incluida <em>Arbalesta (GH)</em>), <em>Gunpowder Codex</em> (17 armas de fuego) y <em>Tome of Heroes</em> (18 armas y municiones). Ahora las <strong>1.373 entradas</strong> de <code>CATALOG</code> tienen descripción propia."
+  ],
+  "2.4.5": [
+    "<strong>Generador de Botín ampliado (munición, hierbas, drogas/alcohol y minerales/materiales):</strong> añadidos pools dedicados (<code>ammoPool</code>, <code>herbsPool</code>, <code>drugsAlcoholPool</code>), contadores independientes en <em>Más opciones</em>, filtro <em>Drogas y alcohol</em>, botón rápido <em>+ Drogas / Alcohol</em> y presets enriquecidos (<em>Botín de jefe</em>, <em>Tesoro de dragón</em>, <em>Alijo alquímico</em>, <em>Bolsa de herbolario</em>, <em>Pelea de taberna</em>, <em>Alijo de pólvora</em>, <em>Expedición a Chult</em>).",
+    "<strong>Drogas y alcohol integrados en consumibles generales:</strong> ahora <code>alcoholDrugs</code> entra en <code>consumablesPool()</code> y en el filtro dedicado <em>Drogas y alcohol</em>.",
+    "<strong>Hotfix en <code>lootThemeMatches</code>:</strong> eliminada una condición duplicada muerta para el tema <code>barovia</code> que referenciaba una variable <code>txt</code> fuera de ámbito."
+  ],
+  "2.4.4": [
+    "<strong>23 variantes de virotes especiales (<code>crossbowBolt</code>):</strong> todas las flechas especiales de <em>Archer's Armory</em> (hielo, rayo, veneno, ácido, trueno, cuerda, humo, perforacorazas, hechizo, marca del cazador, supresora, destello, sagrada, corrupción, drenavida, cobardía, polimorfia, cuchilla, explosiva, boxeo, teletransporte, disruptora y buscadora) ahora tienen su equivalente en virote con la misma automatización de ataque, daño, actividades y estados.",
+    "<strong>4 virotes pesados exclusivos de arbalesta:</strong> añadidos <em>Rompecorazas</em> (+1 ataque, +1d4 perforante, Perforadora), <em>Asedio</em> (+1d6 perforante, doble daño a objetos/estructuras), <em>Choque cinético</em> (+1d6 fuerza, salvación FUE CD 14 o derribado y empujado 10 pies) y <em>Silbantes</em> (+1d4 trueno, ignora cobertura media).",
+    "<strong>Fix elemental de trueno:</strong> añadido <code>thunder-arrows</code> / <code>thunder-bolts</code> al mapa de conversión elemental en <code>damage.mjs</code>."
+  ],
+  "2.4.3": [
+    "<strong>Hotfix iconos 404 de armas y etiqueta de <code>aaStrongDraw</code>:</strong> reemplazadas las 12 rutas de iconos rotas en <em>Armas</em> (16 entradas en <code>archers</code>, <code>grim-hollow</code>, <code>gunpowder-codex</code>, <code>icons</code>, <code>nybor</code> y <code>tome-of-heroes</code>) por iconos nativos válidos de Foundry v14, y actualizada la ficha de <em>Tiro fuerte</em> (<code>aaStrongDraw</code>) de <code>info</code> a <code>auto</code> porque ya se automatiza en <code>attack.mjs</code> y <code>damage.mjs</code>."
+  ],
+  "2.4.2": [
+    "<strong>Hotfix validación de página 9 del Manual e iconos 404:</strong> corregida la firma de <code>page()</code> en <code>manual-pack.mjs</code> (ID alfanumérico válido de 16 caracteres <code>hyaManualPage009</code>) y reemplazados los 9 iconos rotos de <em>Amethyst Dragon Herbalism</em> por iconos nativos válidos de Foundry v14."
+  ],
+  "2.4.1": [
+    "<strong>Hotfix compendio Herbolario y Botica:</strong> añadido <code>herbolario</code> a <code>packFolders</code> (ahora aparece dentro de la carpeta <em>Armería y Botica Ampliadas</em>) y activada la sincronización automática <code>syncItemsPack()</code> + <code>syncManualPack()</code> al iniciar como DJ para poblarlo con todas las hierbas, flora Cap. 13 y botica."
+  ],
+  "2.4.0": [
+    "<strong>Compendio visible «Armas Ampliadas · Herbolario y Botica»:</strong> nuevo compendio propio <code>armas-ampliadas.herbolario</code> con todas las hierbas de Hamund, Flora de <em>Amethyst Dragon Cap. 13</em>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em> y botica/alcohol.",
+    "<strong>Manual de Herbolario y Botica renovado (sin pisar el manual principal):</strong> ahora <code>manual-pack.mjs</code> gestiona solo su propia entrada dentro de <code>armas-ampliadas.manual</code>, actualiza los conteos a la versión fusionada y añade la página 9 con la tabla completa de las 24 plantas/hongos de <em>Amethyst Dragon</em>.",
+    "<strong>Correcciones de consola y tienda:</strong> corregido el icono roto <code>icons/magic/earth/construct-stone-golem.webp</code> (404, incluida <em>Hanseath Rock Stout</em>) y añadida la clave faltante <code>AA.ChultTag.herbolarioAlquimia</code>."
+  ],
+  "2.3.1": [
+    "<strong>Pulidora de drogas y hoja de coca (<code>coca-leaf</code>):</strong> las tarjetas de consumo ahora muestran el resumen de fases (inicial, secundario, bajón y sobredosis) y añaden botones directos para <strong>+2d4 PG temp.</strong> y <strong>Bajón (1d3 inevitable / -1 salvaciones 1 h)</strong>.",
+    "<strong>Sincronización con Heridas Graves:</strong> estabilizar una adicción en la Clínica ahora reinicia <code>updatedAt</code> y limpia <code>warnedAt</code> para reiniciar correctamente el reloj de abstinencia."
+  ],
+  "2.3.0": [
+    "<strong>UI de Herbolario aislada y unificada:</strong> eliminado el bloque <code>:root</code> global de <code>styles/herbolario.css</code> para evitar conflictos con las variables <code>--exp-*</code> de <em>Expedición por Chult</em> v1.29.0+, y armonizada la paleta (botica oscura + latón envejecido).",
+    "<strong>Chips de toxicidad y origen:</strong> el catálogo y la tienda muestran etiquetas compactas de toxicidad/CD y fuente (<em>Amethyst</em>)."
+  ],
+  "2.2.0": [
+    "Forrajeo orgánico con Capítulo 13: rollBiomeHerb() en hamund.mjs ahora incluye las 24 plantas/hongos de Amethyst Dragon en el sorteo aleatorio por bioma y rareza (271 hierbas totales en forrajeo).",
+    "Nueva página buscable en el manual: «Alcoholes, Toxicidad y Drogas» con las 22 bebidas (alcoholDC / toxicity), los 10 niveles de Intoxicación y la tabla de Adicción."
+  ],
+  "2.1.0": [
+    "Manual unificado actualizado («Armería y Botica Ampliadas — Manual»): añadida nueva página con buscador en vivo para las 24 plantas/hongos del Capítulo 13, tabla de zonas de Chult → biomas de Hamund y guía de integración.",
+    "Iconos de las 24 plantas del Capítulo 13 unificados a SVG nativos de Foundry (0 enlaces rotos garantizados en cualquier instalación)."
+  ],
+  "2.0.8": [
+    "Protección anti-duplicados en Foundry: añadido herbolario-y-alquimia a relationships.conflicts en module.json para avisar si ambos módulos quedan activos a la vez.",
+    "Añadido aviso amable en consola/notificación si se detecta herbolario-y-alquimia independiente activo junto con Armería y Botica Ampliadas."
+  ],
+  "2.0.7": [
+    "Sincronización de biomas con Expedición por Chult: scripts/herbolario/zones.mjs ahora detecta automáticamente la zona del hexágono activo de ToA (coastalJungle, jungle, deepJungle, coast, lake, river, swamp, mountain, hill, grassland, wasteland, ruins) y la traduce al bioma de Hamund correspondiente.",
+    "Verificada paridad exacta 1:1 (247/247) de hierbas de Hamund entre expedicion-chult y Armería y Botica Ampliadas."
+  ],
+  "2.0.6": [
+    "Compatibilidad total con Expedición por Chult (v1.26.0): chult-bridge.mjs ahora enruta automáticamente cualquier ID legado ec_* hacia ExpedicionChult.buildCatalogItem() mientras mantiene los IDs hya_* y hya_adflora_* como fuente única sin duplicados en Tienda y Botín.",
+    "Preservado id armas-ampliadas y globalThis.ArmasAmpliadas.setWet() para las mecánicas de lluvia de expedicion-chult."
+  ],
+  "2.0.5": [
+    "Panel de Herbolario y Botica (Shift+B): integradas las 24 plantas/hongos del Capítulo 13 de Amethyst Dragon directamente en el catálogo, búsqueda por sabor/descripción y filtros por bioma (271 hierbas visibles: 247 Hamund + 24 Cap. 13).",
+    "giveHamundHerb() ahora soporta entrega directa de las 24 plantas nuevas con sus Actividades dnd5e 6.1+, toxicidad Hamund y flags Midi-QOL/AC5e.",
+    "Verificados los 81 ítems de AD_HERB_ITEMS: 0 descripciones vacías/cortas, 0 iconos faltantes y 0 precios ≤ 0."
+  ],
+  "2.0.4": [
+    "Pulido de balance y erratas: corregida 'Ballas rojas' → 'Bayas rojas' en Acebo de bayas invernales y sincronizado el texto de Tejo azul con Zafiriato / Sapphiriate (Alcohol CD 14).",
+    "Auditada la curva de las 22 bebidas alcohólicas (baja CD 8–11, media CD 12–14, alta CD 15–17) y verificados 0 ítems sin precio en los 99 artículos de Amethyst Dragon."
+  ],
+  "2.0.3": [
+    "Descripciones profesionales de mesa y adaptación completa a Hamund en las 24 plantas/hongos del Capítulo 13: texto ambientado (flavor), toxicidad (ninguna/baja/media/alta) y CD de Constitución.",
+    "Compatibilidad nativa con dnd5e 6.1+ Activities (save/heal/utility), Midi-QOL (autoTarget y flags) y AC5e (automated-conditions-5e / ac5e riderStatuses)."
+  ],
+  "2.0.2": [
+    "Implementación completa de flora de Amethyst Dragon Cap. 13: adFloraItemData() genera ítems dnd5e 6.1+ con tarjeta estilizada, bioma/rareza de Hamund, vínculos a licores/forja y flags duales para Heridas Graves.",
+    "Conectadas las 24 plantas/hongos a buildCatalogItem() (aa-bridge.mjs) para creación real desde Botín y Tiendas, y añadidas a itemDocs() (items-pack.mjs)."
+  ],
+  "2.0.1": [
+    "Pulidora completa v2.0.1: auditados los 6 compendios de ítems (746 armas, 146 armaduras, 477 municiones, 878 equipo, 360 materiales) con 0 duplicados y 0 descripciones vacías.",
+    "Conectadas las 24 plantas y hongos del Capítulo 13 de Amethyst Dragon (formato Hamund) al catálogo de botín y tiendas (aa-bridge.mjs).",
+    "Eliminado scripts/herbolario/main.mjs huérfano (reemplazado por register.mjs) y verificada la ausencia total de imports rotos."
+  ],
+  "2.0.0": [
+    "Unificación completa en «Armería y Botica Ampliadas» manteniendo el id técnico armas-ampliadas para cero roturas con mundos activos, macros, Expedición por Chult y Heridas Graves.",
+    "Integrado el pilar completo de herbolario-y-alquimia (v1.9.1): 247 hierbas de Hamund, Herbal Medicine, Medica Plantarum, 81 ítems de botica/alquimia/alcohol de Amethyst Dragon (incluyendo Orcish Rotgut CD 17 / alta) y compatibilidad globalThis.HerbolarioAlquimia.",
+    "Añadidas 24 plantas y hongos del Capítulo 13 de The Amethyst Dragon's Hoard of Everything adaptadas al formato de biomas y rareza de Hamund (Blue Yew, Ice Land Poppy, Dark Opal Tea, Green Faerie Mushroom, Skullcap Mushroom, Umbraleaf, etc.).",
+    "Conservado íntegro el motor de Alcohol & Drugs (niveles 1–10 de intoxicación, tabla de adicción y 84 ítems) junto con todo el sistema de Forja, armas, armaduras y materiales."
+  ],
+  "1.94.0": [
+    "Reorganización limpia de The Amethyst Dragon's Hoard of Everything entre los 3 módulos (sin duplicados y conservando intactas todas las plantas de Hamund, Herbal Medicine y Medica Plantarum).",
+    "Migrados a herbolario-y-alquimia (v1.9.0): 81 ítems (Herboristería, Alquimia de taller/brebajes, equipos de destilación/fermentación y bebidas con Alcohol CD / toxicidad).",
+    "Migrados a expedicion-chult (v1.26.0): 23 ítems (Comidas de ambientación, ropa climática, Water Bead, raciones y Warboar Wagon).",
+    "Mantenidos en armas-ampliadas (v1.94.0): 8 armaduras/escudos + 6 propiedades, Forja magistral, Madera tratada y 99 ítems de combate, munición, bombas tácticas, equipo y materiales del Cap. 13."
+  ],
+  "1.93.0": [
+    "Automatización completa para Amethyst Dragon en Foundry v14 + dnd5e 6 + AC5e.",
+    "Armaduras y escudos: Escudo torre de bastión con actividad de acción adicional y efecto real de Cobertura ¾ (+5 CA y salv. Destreza); Protección de seda interior con efecto pasivo (+1 CA y ventaja vs. venenos de contacto); Abrigada (aaColdWeather) con ventaja automática AC5e contra frío extremo; Forja magistral (aaMasterforged) con reducción real de daño B/P/S (1/2/3) tanto de serie como desde la forja.",
+    "Equipo y consumibles: Zapatos acolchados (+2 Sigilo pasivo), Pieles de invierno y Túnicas del desierto con efectos pasivos AC5e, y 10 consumibles alquímicos/herbales (Berserker Juice, Jolt Juice, Antitoxin, Bloodlust Mist, Cheese of Burning Protection, Courage Extract, Drops of Enlightenment, Eyebright, Iron Lung, Coughstop) con efectos activos automáticos."
+  ],
+  "1.92.0": [
+    "The Amethyst Dragon's Hoard of Everything — Expansión completa (198 nuevos ítems): equipo de aventuras (Cap. 5) y materiales (Cap. 13).",
+    "Alquimia (28): kit, 5 laboratorios (común–legendario), surtido de reactivos y 21 consumibles (Dragon's Egg, Jolt Crystal, Thunderstone, Witch's Frost, flechas de ácido/fuego/señal, Smokestick, Water Bead, etc.).",
+    "Alcohol y Comidas (40): equipos de destilación/fermentación, 23 bebidas con Alcohol DC (Blackroot Ale, Orcish Rotgut, Sapphiriate, Shadowkarst Vodka, alcohol de limpieza/desinfectante) y 15 platos/bebidas.",
+    "Herboristería (41): kit, 5 boticas (común–legendario) y 35 remedios (Burn Salve, Snakeroot Poultice, Soothing Balm, Iron Lung Bundle, Tincture of Wakefulness, Garlic Essence Oil, etc.).",
+    "Equipo general (28): munición barbed y glass, Saaf Nreth, calzado (incluye Zapatos acolchados +2 Sigilo), ropa climática, herramientas, Red (AD), cinturones/bandoleras de pociones y Warboar Wagon.",
+    "Capítulo 13 (61): 27 minerales (Blood of Magic, Green Cloudstone, Sparkstone, Weirdrock...), 17 otros materiales (Bone, Chitin, Dragon Hide/Scale, Ghostfeather Weave, Unicorn Horn, Wyvernskin...) y 17 metales/aleaciones (Adamansten, Elven Silversteel, Dark Elf Steel, Ironglass, Vulcanium...)."
+  ],
+  "1.91.0": [
+    "The Amethyst Dragon's Hoard of Everything (Cap. 5: Armaduras y escudos): añadidas 8 piezas/variantes sin eliminar equipo base, incluyendo Cuero tachonado polar (ad-winter-studded-leather) y la propiedad Abrigada (aaColdWeather) en Pieles (hide).",
+    "Propiedades formalizadas: Ocultable (aaConcealed), Ruidosa (aaNoisy), Aparatosa (aaCumbersomeArmor, separada de Engorrosa de armas), Abrigada (aaColdWeather), Forja magistral (aaMasterforged) y Madera tratada (aaWoodenArmor).",
+    "Calidades de armadura en la forja: Forja magistral (reduce daño B/P/S no mágico en 1/2/3, distinta de Obra maestra de armas) y Madera tratada (mitad de precio y peso, -1 CA, sin requisito de Fuerza e inflamable).",
+    "Nuevas piezas con identidad propia: Camisote de malla ligero, Protección de seda interior (+1 CA ocultable), Semiplacas de púas de acometida, Placas con cuchillas, Broquel de duelo, Escudo de púas de carga y Escudo torre de bastión (+3 CA y cobertura 3/4 como acción adicional).",
+    "Filtro de libro Amethyst Dragon en el generador de botín, descripciones bilingües ES/EN y suite dedicada tests/amethyst-dragon.test.mjs."
+  ],
+  "1.90.0": [
+    "Automatizaciones completas de Tome of Heroes: dados explosivos en Pólvora explosiva (aaGunpowder), actividad de ataque secundaria en Doble cabeza (aaDoubleHeaded), reacción 1/DL en Acero ligado al alma, -1 CA acumulativo en crítico para Acero lavado por las olas, peso -25 % en Acero forjado por el viento y detección de no muertos para Madera de melocotonero.",
+    "Suite de pruebas dedicada tests/tome-of-heroes.test.mjs (38/38 pruebas pasando)."
+  ],
+  "1.89.2": [
+    "Manual actualizado: nueva página «Tome of Heroes: Equipo y Materiales» con las propiedades nuevas y los 4 materiales especiales.",
+    "Armas y flechas mágicas de Tome of Heroes pulidas: las 8 armas mágicas del Cap. 7 reciben propiedades tácticas aa* y las 10 entradas tienen descripciones especiales ES/EN completas.",
+    "La Forja: los 4 materiales especiales de Tome of Heroes quedan clasificados en los filtros de categoría y efecto."
+  ],
+  "1.89.1": [
+    "Rebalanceo táctico de Tome of Heroes: las 31 armas y las 4 armaduras/escudos reciben propiedades aa* del módulo para que ninguna se sienta simplona.",
+    "Buffs y precios corregidos: Puño de granito (10 po, 1d6, brawler/demolish/glove), Látigo de seda de gusano (25 po, disarm/entangling/tripping), Khopesh (15 po, bypass/disarm/hook), Hoja de duelo élfica (agile/defensive/parry), Mosquete giratorio enano (350 po), Cota de monedas en seda (750 po) y Armadura de acero pétreo (4.500 po, bolstered/bulky/cumbersome/plated/rooted)."
+  ],
+  "1.89.0": [
+    "Tome of Heroes (Kobold Press, 2022): 31 armas nuevas/variantes (sencillas y marciales), 4 armaduras y escudos nuevos (Cota de monedas en seda, Acero pétreo, Escudo cometa y Mánica), 2 propiedades nuevas (Doble cabeza, Pólvora) y 4 materiales especiales (Madera de melocotonero, Acero ligado al alma, Acero lavado por las olas y Acero forjado por el viento).",
+    "Equipo y objetos mágicos ToH: 4 municiones, 8 armas mágicas del Cap. 7, 4 herramientas de artesano, 3 bombas, 4 envases de pólvora, 6 botellas elementales, 23 piezas de equipo, 10 venenos, 7 creaciones y 9 mejoras de relojería, 4 vehículos y 19 objetos maravillosos/pociones.",
+    "Filtro «Tome of Heroes» en el generador de botín, traducciones ES/EN completas y compendios reconstruidos."
+  ],
+  "1.88.2": [
+    { es: "Ajuste fino FIMR: León del invierno actualizado de 1d6 a 2d8 de frío adicional (según su descripción) y Lantas Dalo pasado a actividad condicional Vs. trol (+2d6 fuego).", en: "FIMR fine-tuning: Lion of Winter updated from 1d6 to 2d8 bonus cold damage (matching description) and Lantas Dalo moved to a conditional Vs. Troll (+2d6 fire) activity." }
+  ],
+  "1.88.1": [
+    { es: "Pulida de armas mágicas FIMR: corregidos 13 bonificadores mágicos desincronizados con su descripción (León del invierno +2 y 2d8 frío automático, Muerte silenciosa +3, Brazalete escama esmeralda +1, Gladio del gladiador indomable +1, Armonía/Lantas Dalo/Hoja lunar/Espada aullante/Don de Althares/Cradok Durass/Heraldo/Diente de Kur/Látigo del Rey Demonio +1 base).", en: "FIMR magic weapon polish: fixed 13 magicalBonus values out of sync with descriptions (Lion of Winter +2 & auto 2d8 cold, Silent Death +3, Emerald Scale Tail Bracer +1, Gladius of the Indomitable Gladiator +1, Harmony/Lantas Dalo/Moon Blade/Screaming Sword/Althares' Gift/Cradok Durass/Doomherald/Kur's Tooth/Devil King's Lash +1 base)." },
+    { es: "Añadida propiedad Retornable (`ret`) a Clavas del doble, Daga de los mil cortes y Heraldo de la perdición.", en: "Added Returning (`ret`) property to Clubs of Deuce, Dagger of One Thousand Cuts, and Doomherald." }
+  ],
+  "1.88.0": [
+    { es: "Soporte de actividades condicionales (`baneActs`) en `build.mjs` para armas mágicas con daño extra contra tipos de criatura específicos.", en: "Added conditional creature-type activity support (`baneActs`) in `build.mjs` for magic weapons." },
+    { es: "Corregidas propiedades y automatizaciones en 8 armas mágicas (FIMR): Bandolera de dagas enemigas (retornable + actividad +1d6 perforante vs sus 8 tipos), Arco argénteo (+1 y 1d6 frío automático), Canción sombría (retornable + acción adicional +3d6), Mayal de Kihuk-Mak (alcance +2d8 necr. vs infernales), Beso de Beltine (versátil 1d8 + 2d6 rad. vs no muertos + salv. SAB CD 15), Colmillo del corazón (+3d6 vs celestial/val), Gladio de luz (+1d10 rad. vs no muerto/infernal) y Matademonios (+3 total vs infernal).", en: "Fixed properties and automation on 8 magic weapons (FIMR): Bandoleer of Foe Daggers (returning + +1d6 piercing vs 8 creature types), Silverbow (+1 & automatic 1d6 cold), Shadowsong (returning + +3d6 bonus strike), Flail of Kihuk-Mak (reach + +2d8 nec. vs fiends), Beltine's Kiss (versatile 1d8 + +2d6 rad. vs undead + WIS DC 15 save), Heart's Fang (+3d6 vs celestial/val), Gladius of Light (+1d10 rad. vs undead/fiend), and Demonsbane (+3 total vs fiends)." }
+  ],
+  "1.87.0": [
+    { es: "Rebalanceo de precios en 41 municiones tácticas y alquímicas (Grim Hollow y Archers Armory): alquímicas 75→35 po (honda 55→25 po), especializadas ×5 100→55 po (cartuchos 250→125 po) y explosivas de un uso 60→25 po.", en: "Price rebalance across 41 tactical and alchemical munitions (Grim Hollow and Archers Armory): alchemical 75→35 gp (sling 55→25 gp), specialized ×5 100→55 gp (cartridges 250→125 gp), and single-use explosives 60→25 gp." },
+    { es: "Añadidas las 7 descripciones que faltaban (ES/EN) para munición de Grim Hollow (flecha contundente/cortante, bala perforante, depósito de fuelle, postas de dragón, cargador vacío y cartuchos de papel).", en: "Added the 7 missing descriptions (ES/EN) for Grim Hollow ammunition (bludgeoning/slashing arrows, piercing sling bullet, bellows canister, dragon shot, empty magazine, and paper cartridges)." }
+  ],
+  "1.86.2": [
+    { es: "Pulida de descripciones (ES/EN): añadidas las 5 descripciones que faltaban (plated-chainmail, spiked-shield, steel-buckler, pavise y aspis).", en: "Description polish (ES/EN): added the 5 missing descriptions (plated-chainmail, spiked-shield, steel-buckler, pavise, and aspis)." },
+    { es: "Corregida errata en fimr-ssressen-scale (EN) y limpiados bloques parentéticos redundantes en heater-shield, wooden-cuirass, segmented-plate y metal-cuirass.", en: "Fixed typo in fimr-ssressen-scale (EN) and cleaned redundant parenthetical stat blocks in heater-shield, wooden-cuirass, segmented-plate, and metal-cuirass." }
+  ],
+  "1.86.1": [
+    { es: "Actualizadas las descripciones (ES/EN) de las 5 armaduras que conservaban precios o desventaja de Sigilo antiguos (coin-armor, lamellar-armor, wooden-cuirass, segmented-plate y bronze-plate-mail).", en: "Updated descriptions (ES/EN) for the 5 armors that still listed old prices or Stealth disadvantage (coin-armor, lamellar-armor, wooden-cuirass, segmented-plate, and bronze-plate-mail)." }
+  ],
+  "1.86.0": [
+    { es: "Rebalanceo táctico de 35 armaduras, escudos y ropa táctica: propiedades mundanas coherentes con su lore y precios corregidos en piezas de gama alta.", en: "Tactical rebalance of 35 armors, shields, and tactical clothing: fitting mundane properties and corrected prices on high-end pieces." },
+    { es: "La tienda y los 9 compendios preconstruidos reflejan los nuevos precios, propiedades y ausencia de desventaja de Sigilo en la armadura de monedas.", en: "The shop and all 9 prebuilt compendia reflect the new prices, properties, and removed Stealth disadvantage on coin armor." }
+  ],
+  "1.85.1": [
+    { es: "Sincronizadas las descripciones estáticas (ES/EN) de las armas rebalanceadas: eliminados los resúmenes entre paréntesis desactualizados para que solo se muestren los dados, precios y propiedades tácticas reales.", en: "Synced static descriptions (ES/EN) of rebalanced weapons: removed stale parenthetical stat summaries so sheets always reflect live dice, prices, and tactical properties." }
+  ],
+  "1.85.0": [
+    { es: "Rebalance táctico permanente en 111 armas: precios coherentes en Grim Hollow, mejoras de daño/momentum en armas pesadas y caras (Wrath maul/axe, Claymore, Sheathed staff versátil 1d8/1d10, Arco compuesto, Hacha/Martillo de dos cabezas, Ballesta de repetición/doble) y propiedades tácticas propias para armas simples, exóticas y marciales.", en: "Permanent tactical rebalance across 111 weapons: fair Grim Hollow pricing, damage/momentum buffs for underwhelming heavy/pricey weapons (Wrath maul/axe, Claymore, Sheathed staff versatile 1d8/1d10, Composite bows, Double-headed axe/hammer, Repeater/Double crossbow), and fitting tactical properties for simple, exotic, and martial weapons." },
+    { es: "Precios de tienda y los 9 compendios preconstruidos actualizados y sincronizados con el rebalance.", en: "Shop pricing and all 9 prebuilt compendia rebuilt and synced with the rebalance." }
+  ],
+  "1.82.1": [
+    "Grim Hollow: añadidas descripciones completas bilingües (ES/EN) a las 32 variantes de munición alquímica y especializada."
+  ],
+  "1.82.0": [
+    "Nuevo ajuste del mundo «Armas de fuego en el botín de Chult» (desactivado por defecto).",
+    "Cuando está activo, el botín de Chult incluye armas de fuego y su munición, y las armas halladas llegan automáticamente marcadas como rotas (broken), mojadas (wet, si usan pólvora negra) y con calidad pobre (llQuality: \"poor\", si usan fiabilidad L&L), listas para repararse/mantenerse con el armero."
+  ],
+  "1.81.2": [
+    "Tienda y botín: las armas marcadas como group: \"firearm\" (incluido el Fuelle de llamas / Flame bellows de Grim Hollow) ahora se clasifican correctamente en Armero de fuego (gunsmith) y quedan fuera de mercaderes sin pólvora."
+  ],
+  "1.81.1": [
+    "Pulido de Grim Hollow: la munición especializada Brutal ahora añade automáticamente +1 dado en críticos (igual que la propiedad Brutal en armas).",
+    "Documentado en el manual interno que Cavalry hammer, Cavalry pick y Punching dagger (GH) usan Perforadora (E) de serie (ventaja automática contra CA 20+)."
+  ],
+  "1.81.0": [
+    "Grim Hollow: automatizaciones activas para Tiro fuerte (desventaja con FUE < 13 y +1 + ⌊mod FUE / 2⌋ al daño), Retornante (aviso en chat según d20 par/impar), Afianzada y munición de largo alcance (+50%).",
+    "Actividades reales en los objetos para Defensiva, Desarmadora, Enredadora, Guardia, Con asta, Afianzada y Zancadilla.",
+    "12 variantes de munición alquímica (Ácido, Fuego de alquimista, Agua bendita, Aceite de guerra) y 20 variantes especializadas (Perforadora, Bendita, Brutal, Incendiaria, Plateada) listas para usar.",
+    "Nueva página de referencia de Grim Hollow en el manual interno y filtro de pólvora en botín actualizado para aaBlackpowder."
+  ],
+  "1.79.2": [
+    "<strong>Manual actualizado:</strong> actualizada la sección de integraciones para reflejar la compatibilidad con <em>Herbolario y Alquimia 1.8.2+</em> / <em>Expedición por Chult 1.24.0+</em> (439 entradas) y la nueva temática <strong>Barovia (nieblas y horror)</strong> del Generador de Botín."
+  ],
+  "1.79.1": [
+    "<strong>Pulidora de i18n y manual:</strong> colocada la etiqueta inglesa <code>AA.Loot.Theme.barovia</code> en su bloque correcto de <code>lang/en.json</code> (eliminando cualquier entrada fuera de lugar) y pulida la redacción del manual sobre las 439 entradas del puente con <em>Herbolario y Alquimia</em>."
+  ],
+  "1.79.0": [
+    "<strong>Generador de Botín — temática <em>Barovia</em> y puente <em>Herbolario y Alquimia</em> (439 entradas):</strong> añadida la temática <code>barovia</code> en <code>LOOT_THEMES</code> para filtrar plantas, venenos, aceites y objetos de horror gótico de Barovia.",
+    "<strong>Compatibilidad completa con <code>source: &quot;herbolario&quot;</code>:</strong> corregido <code>lootThemeMatches()</code> para reconocer tanto <code>herbolario</code> como <code>chult</code> en todas las temáticas (Herbolario, Alquimista, Cazador, Taberna, Inframundo y Barovia)."
+  ],
+  "1.78.8": [
+    "<strong>Puente con <em>Herbolario y Alquimia</em>:</strong> <code>chult-bridge.mjs</code> ahora prioriza <code>herbolario-y-alquimia</code> (con respaldo a <em>Expedición por Chult</em>) para incluir sus 360 hierbas, ingredientes, remedios y pociones en el Generador de Botín, Tiendas y Alijos."
+  ],
+  "1.78.7": [
+    "<strong>Pulido Foundry v14 (ActiveEffects):</strong> migrados los efectos de armas <em>Fancy</em>, <em>Reaper</em> y <em>Seer</em> en <code>build.mjs</code> a <code>aeChange()</code> y reconstruidos los compendios."
+  ],
+  "1.78.6": [
+    "<strong>Corrección del susurro de actualización:</strong> solucionado el texto <code>[object Object]</code> en la tarjeta de novedades de la <code>v1.78.5</code>."
+  ],
+  "1.78.5": [
+    "<strong>Integración con Expedición por Chult (1.22.4+):</strong> el Generador de Botín y las Tiendas ahora incluyen sus 360 hierbas de Hamund, ingredientes y pociones de <em>Medica Plantarum</em>, <em>Medicina Herbal</em> y remedios/pociones de expedición.",
+    "<strong>Nuevas etiquetas y filtros:</strong> temática y plantilla «Herbolario y Botánica» / «Expedición por Chult» en botín, nuevas especialidades («Herbolario y Boticario», «Mercader de Chult») y categoría «Hierbas e ingredientes» en tiendas."
+  ],
+  "1.78.4": [
+    "Ampliada y traducida al detalle la sección de <strong>Materiales de Faz Bindlestick</strong> en el Manual (peso, límite de carga, Ligera/Pesada/FUE, inmunidad a encasquillamiento del Cobre de Mechanus y efectos en arcos/ballestas)."
+  ],
+  "1.78.3": [
+    "Actualizado el Manual integrado con la documentación del <strong>Modo Picadora de carne modular</strong>, el puente de adicciones con <strong>Heridas Graves</strong> y <code>isMeatgrinder()</code> en la API."
+  ],
+  "1.78.2": [
+    "Añadidas insignias visuales de Picadora de carne en Mercaderes/Forja (+25 %) y en el Banco de Armero (+1 encasquillamiento / +2 CD reparación), y expuesta <code>isMeatgrinder()</code> en <code>game.modules.get(\"armas-ampliadas\").api</code>."
+  ],
+  "1.78.1": [
+    "<strong>Picadora de carne modular:</strong> ahora puedes activar o desactivar por separado las reglas de Picadora de carne para <strong>Alcohol y drogas</strong> (<code>meatgrinderDrugs</code>), <strong>Armas de fuego</strong> (<code>meatgrinderGuns</code>) y <strong>Mercaderes</strong> (<code>meatgrinderMerchants</code>)."
+  ],
+  "1.78.0": [
+    "<strong>Modo Picadora de carne (<code>meatgrinder</code>):</strong> nuevo ajuste del mundo (Desactivado / Activado / Auto sincronizado con Expedición por Chult, Heridas Graves o Tomb of Annihilation) que añade +2 CD y mitad de días de saciedad en Alcohol y drogas, +1 encasquillamiento y +2 CD de reparación en armas de fuego, y +25 % de escasez en mercaderes."
+  ],
+  "1.77.4": [
+    "Integración con Heridas Graves: las adicciones activas de Alcohol & Drugs aparecen en la Clínica para tratarlas o estabilizar la abstinencia con Medicina."
+  ],
+  "1.77.3": [
+    "Actualizado midiWorkflowOf() para usar MidiQOL.Workflow.workflowFor(activity) en lugar de pasar UUIDs de actividad/arma a Workflow.getWorkflow(), eliminando el aviso de Midi-QOL 14.6.9+."
+  ],
+  "1.77.2": [
+    "Corregida la importación de buildFazFeat en main.mjs para eliminar el error de arranque en el hook ready."
+  ],
+  "1.77.1": [
+    "Corregida la lectura segura de propiedades en el constructor de ítems (build.mjs).",
+    "Corregida la referencia del arma seleccionada al instalar accesorios de Faz Bindlestick en el Banco de Armero."
+  ],
+  "1.77.0": [
+    "<strong>Faz Bindlestick's Guide to Firearms:</strong> sistema modular completo (<code>buildFazFirearm</code>) con 5 clases, 6 mecanismos, 12 materiales de cuerpo, 5 cañones, 5 culatas y accesorios (ópticas, bocachas y bajos de cañón), además de 20 armas de ejemplo (11 simples y 9 marciales), 6 municiones base + 8 variantes, equipo táctico y 9 dotes.",
+    "<strong>Materiales exclusivos para armas de fuego, arcos y ballestas:</strong> <code>applyFazBodyMaterial</code> aplica 7 maderas especiales y 5 metales/especiales (incluidos mithral, adamantina y cobre forjado en Mechanus) con bonificadores en ataque, daño y resistencia a encasquillamiento.",
+    "<strong>Motor de combate integrado:</strong> desventaja por requisito de FUE, modificadores de culata y mira telescópica, munición FMJ (+2 vs armadura pesada), Éter (+1d8 fuerza) y Punta hueca (+1 dado vs sin armadura), Potenciador elemental (+1d6) y cañón de deslizamiento / cobre de Mechanus inmunes a encasquillamiento."
+  ],
+  "1.76.1": [
+    "<strong>Armas encantadas de <em>The Gunpowder Codex</em> al completo:</strong> <em>Arma humeante</em> (<code>+1d10</code> necrótico y bloqueo tras sobrecarga hasta el amanecer), <em>Aliento del invierno</em> (<code>+1d6</code> frío), <em>Revólver del vaquero</em> (ventaja automática al gastar carga) y <em>Cantofuego</em> (<code>+CAR</code> en ataque y daño).",
+    "<strong>Pulido de cartuchos, botín y mercaderes:</strong> Los cartuchos concusivos y explosivos aplican su daño en cualquier arma, los filtros de botín y armero de fuego incluyen el catálogo del Codex y la botonera de fabricación en el Banco de Armero se adapta sin desbordar."
+  ],
+  "1.76.0": [
+    "The Gunpowder Codex v1.1: añadidas 17 armas de fuego (adaptadas con Fiabilidad L&L + Misfire), Bayoneta, 5 municiones (incluidos cartuchos concusivo y explosivo), pólvora, bomba y 10 armas encantadas.",
+    "Recarga y mano libre (engine/guns.mjs): recarga rápida con comprobación de mano libre y efectos automáticos de cartuchos alquímicos y armas encantadas.",
+    "Fabricación en Banco de Armero (engine/gunsmith.mjs, apps/gunsmith-app.mjs): modos Simple y Gritty para munición, pólvora, bombas, cartuchos alquímicos y armas de fuego desde cero."
+  ],
+  "1.75.8": [
+    "Encantamientos arcanos y de Nybor (arcane.mjs, nybor.mjs): limpieza correcta de actividades aaArc* y aaNyb* en ActivityCollection/Map al actualizar, desencantar o retirar encantamientos."
+  ],
+  "1.75.7": [
+    "<strong>Venenos personalizados y descansos:</strong> los venenos creados a mano en Foundry leen correctamente su CD y daño desde las actividades de <code>dnd5e</code> 6, y la limpieza al descansar se ejecuta una sola vez en mesa multijugador.",
+    "<strong>Armas A medida:</strong> la ventana de reconfiguración preselecciona el tipo de daño actual del arma."
+  ],
+  "1.75.6": [
+    "<strong>Limpiar aceite en el HUD:</strong> al quitar un aceite desde el HUD, las armas encantadas conservan correctamente su propiedad mágica (<code>mgc</code>)."
+  ],
+  "1.75.5": [
+    "<strong>Tarjetas de chat más seguras:</strong> las salvaciones de munición especial (<code>aa-ll-save</code>) resuelven fichas no enlazadas, comprueban permisos y pasan el CD nativo de dnd5e 6; cancelar una tirada enfrentada o de frenesí ya no produce error.",
+    "<strong>Descansos e intoxicación sin duplicados:</strong> la recuperación de intoxicación y los avisos de abstinencia tras un descanso se ejecutan una sola vez en mesa multijugador, y los botones de tarjetas validan permisos."
+  ],
+  "1.75.4": [
+    "<strong>Cero daño duplicado con Bane Weapons 5e:</strong> corregido <code>isBaneHandled()</code> para la API asíncrona real de <em>Bane Weapons 5e</em> (<code>BaneWeapons.getBane</code> devuelve una promesa), de modo que el dado extra contra tipos de criatura ya no se suma dos veces.",
+    "<strong>Puente seguro sin Midi-QOL:</strong> el puente con <em>Bane Weapons 5e</em> solo sincroniza cuando <em>Midi-QOL</em> también está activo."
+  ],
+  "1.75.3": [
+    "<strong>Matadora de Nybor (mayor):</strong> el encantamiento de Nybor <em>Matador de enemigos</em> en rango raro aplica correctamente <code>2d6</code> en lugar de <code>1d6</code> al sincronizarse con <em>Bane Weapons 5e</em>.",
+    "<strong>Sincronización limpia en Arcanos, Nybor y Runas:</strong> aplicar un encantamiento arcano de matadora o retirar runas y propiedades de Nybor actualiza al instante los efectos automáticos contra tipos de criatura.",
+    "<strong>Sintonización protegida al quitar runas:</strong> retirar una piedra rúnica ya no borra la sintonización requerida si el arma conserva encantamientos de Nybor o receptores arcanos."
+  ],
+  "1.75.2": [
+    "<strong>Tienda y munición por paquetes:</strong> comprar munición u objetos en paquete en la tienda (como flechas de 20 en 20) ahora entrega el paquete completo multiplicado por las cajas compradas, tanto en compra directa como en carrito.",
+    "<strong>Forja con mercaderes (descuentos y recargos):</strong> los servicios de forja, encantamiento, arcanos, Nybor, runas y materiales validan y cobran correctamente el oro con el multiplicador del mercader sin rechazar compras con descuento ni cobrar de menos o duplicar el cálculo en encargos.",
+    "<strong>Marcas de armas de fuego y encantamientos:</strong> corregido el cobro al aplicar una marca de fabricante de <em>Locked &amp; Loaded</em> desde la Forja, y el encantamiento <em>Matadora</em> sincroniza ahora sus efectos automáticos al aplicarse."
+  ],
   "1.75.1": [
-    "<strong>Compatibilidad con Nik's DnD5e Tweaks:</strong> su desglose de tiradas etiqueta los términos de la fórmula en la ventana del daño (por ejemplo <code>@abilities.dex.mod[DEX]</code>). Diestra ya los reconoce y no suma el modificador dos veces. Los dados extra de Ejecutora, Montado, Rompecargas, el machete y la ballesta del asesino van marcados con su tipo de daño (<code>1d4[piercing]</code>), así no se confunden con un bono de daño de un efecto que use el mismo dado."
+    "<strong>Tiradas blindadas con Midi-QOL, AC5E y Nik's Tweaks:</strong> cuando la ventana de daño se reconstruye al abrirse o cambiar opciones, se conservan sin duplicarse <em>Diestra</em> (mano torpe y desmontable), <em>Obra maestra</em>, <em>Arma de monje</em>, <em>Demoledora</em>, <em>Pólvora común</em>, <em>Munición especial</em>, <em>Armadura equilibrada</em>, <em>Liquidadora</em>, <em>Cruel de Nybor</em> y los dados extra de crítico.",
+    "<strong>Ataques, represalia y arrojadizas:</strong> corregido el motivo de <em>Emboscada</em> en el chat, la runa de <em>Represalia</em> ya no se gasta si cancelas el diálogo de ataque, y lanzar armas arrojadizas ya no activa efectos exclusivos de cuerpo a cuerpo como <em>Vibrante</em>.",
+    "<strong>Armas de fuego y objetivos de Midi-QOL:</strong> <em>Doble carga</em> gasta 2 balas también en el sistema unificado, y los efectos al dañar (como el <em>Cañón aturdidor</em> o las defensas de adamantina) leen los objetivos directamente del flujo de Midi-QOL.",
+    "<strong>Foundry 14.371 limpio:</strong> distancias y luz de token compatibles con <code>TokenDocument</code> sin avisos de compatibilidad, y actualización de objetos protegida contra IDs de efectos duplicados."
   ],
   "1.75.0": [
     "<strong>Descripciones completas (ES/EN):</strong> completadas y unificadas contra sus libros originales todas las descripciones y reglas especiales del catálogo (incluidos los suplementos de armas, armaduras, objetos mágicos, virotes y equipo base, hasta 5.398 claves en ambos idiomas).",

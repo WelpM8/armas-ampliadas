@@ -1,0 +1,292 @@
+/**
+ * Rebalance Táctico integrado de forma permanente en Armas Ampliadas:
+ * - Las 13 armas marciales «peladas» reciben propiedades tácticas coherentes de Armas Ampliadas.
+ * - Las armas avanzadas de Grim Hollow con precios inflados (200–1000 po) bajan a rangos razonables.
+ * - Las armas pesadas/caras que se sentían por debajo de Greatsword/Longbow reciben cariño real.
+ */
+export const isTacticalRebalanceEnabled = () => true;
+
+/**
+ * Parches puntuales por ID de arma.
+ * Campos soportados:
+ * - damage: { number, die, types? }
+ * - costGp: número entero en piezas de oro
+ * - addProps: array de claves de propiedad válidas (ej. ["aaBrutal", "aaGuard"])
+ * - values: mapa de valores de propiedad (ej. { aaMomentum: "2d10" })
+ */
+export const REBALANCE_PATCHES = Object.freeze({
+  // --- Grim Hollow: armas cuerpo a cuerpo y a distancia que necesitaban cariño ---
+  "gh-wrath-maul":          { damage: { number: 2, die: 8 }, values: { aaMomentum: "2d10" }, costGp: 120 },
+  "gh-wrath-axe":           { damage: { number: 2, die: 8 }, values: { aaMomentum: "2d10" }, costGp: 120 },
+  "gh-claymore":            { addProps: ["aaGuard", "aaMomentum"], values: { aaMomentum: "2d8" }, costGp: 100 },
+  "gh-chakram":             { damage: { number: 1, die: 6 }, costGp: 60 },
+  "gh-returning-club":      { damage: { number: 1, die: 6 }, costGp: 45 },
+  "gh-sheathed-staff":      { damage: { number: 1, die: 8 }, addProps: ["aaDefending"], values: { ver: "1d10" }, costGp: 75 },
+  "gh-side-handle-baton":   { damage: { number: 1, die: 6 }, costGp: 65 },
+  "gh-repeater-needler":    { damage: { number: 1, die: 4 }, costGp: 90 },
+  "gh-composite-longbow":   { damage: { number: 1, die: 10 }, costGp: 150 },
+  "gh-composite-shortbow":  { damage: { number: 1, die: 8 }, costGp: 90 },
+  "gh-arbalest":            { damage: { number: 2, die: 8 }, costGp: 200 },
+  "gh-gladiator-net":       { costGp: 50 },
+  "gh-catchpole":           { costGp: 85 },
+  "gh-cavalry-flail":       { costGp: 90 },
+  "gh-cavalry-hammer":      { costGp: 100 },
+  "gh-cavalry-pick":        { costGp: 100 },
+  "gh-double-blade":        { costGp: 95 },
+  "gh-double-spear":        { costGp: 90 },
+  "gh-elite-rapier":        { costGp: 110 },
+  "gh-fighting-chain":      { costGp: 75 },
+  "gh-fighting-chain-2h":   { costGp: 120 },
+  "gh-fighting-chain-hook": { costGp: 90 },
+  "gh-fighting-chain-sickle": { costGp: 90 },
+  "gh-guardian-poleaxe":    { costGp: 150 },
+  "gh-knightly-lance":      { costGp: 120 },
+  "gh-knightly-sword":      { costGp: 140 },
+  "gh-military-fork":       { costGp: 95 },
+  "gh-parrying-dagger":     { costGp: 55 },
+  "gh-polearm":             { costGp: 110 },
+  "gh-punching-dagger":     { costGp: 50 },
+  "gh-sabre":               { costGp: 95 },
+  "gh-blackpowder-pistol":  { costGp: 120 },
+  "gh-blackpowder-rifle":   { costGp: 220 },
+  "gh-blunderbuss":         { costGp: 250 },
+  "gh-hand-blunderbuss":    { costGp: 160 },
+  "gh-dragon-pistol":       { costGp: 180 },
+  "gh-dragon-rifle":        { costGp: 260 },
+  "gh-flame-bellows":       { costGp: 280 },
+  "gh-repeater-crossbow":   { costGp: 200 },
+  "gh-repeater-crossbow-hand":  { costGp: 150 },
+  "gh-repeater-crossbow-heavy": { costGp: 280 },
+  "gh-repeater-slinger":    { costGp: 140 },
+
+  // --- Core / Galore: armas pesadas a dos manos flojas ---
+  "double-headed-axe":    { damage: { number: 1, die: 8 }, costGp: 65 },
+  "double-headed-hammer": { damage: { number: 1, die: 8 }, costGp: 65 },
+  "double-bladed-axe":    { damage: { number: 1, die: 8 }, costGp: 50 },
+  "warbow":               { damage: { number: 1, die: 10 }, costGp: 110 },
+
+  // --- 13 armas marciales «peladas» (sin propiedades tácticas propias) ---
+  "bearded-axe":          { addProps: ["aaHook", "aaLacerate"] },
+  "falcata":              { addProps: ["aaBrutal"] },
+  "gladius":              { addProps: ["aaArmorPiercing"] },
+  "tulwar":               { addProps: ["aaLacerate", "aaSwift"] },
+  "kodachi":              { addProps: ["aaParry"] },
+  "kusarigama":           { addProps: ["aaEntangling", "aaTripping"] },
+  "jian":                 { addProps: ["aaParry"] },
+  "kopis":                { addProps: ["aaBrutal"] },
+  "ikwa":                 { addProps: ["aaArmorPiercing"] },
+  "silver-katzbalger":    { addProps: ["aaParry", "aaDisarming"] },
+  "fimr-khopesh":         { addProps: ["aaHook", "aaDisarming"] },
+  "fimr-man-catcher":     { addProps: ["aaEntangling", "aaRestraining"] },
+  "fimr-spiked-chain":    { addProps: ["aaTripping", "aaLacerate"] },
+
+  // --- Segunda pasada de balance: 20 armas marciales/exóticas sin props tácticas ---
+  "greatscythe":           { addProps: ["aaTripping", "aaLacerate"] },
+  "longspear":             { addProps: ["aaSet", "aaGuard"] },
+  "changdao":              { addProps: ["aaLacerate", "aaMomentum"], values: { aaMomentum: "3d6" } },
+  "falchion":              { addProps: ["aaBrutal", "aaLacerate"] },
+  "heavy-flail":           { addProps: ["aaArmorPiercing", "aaTripping"] },
+  "nodachi":               { addProps: ["aaBrutal", "aaMomentum"], values: { aaMomentum: "3d6" } },
+  "scourge":               { addProps: ["aaLacerate", "aaTripping"] },
+  "ulfberht-sword":        { addProps: ["aaArmorPiercing", "aaDefending"] },
+  "sidesword":             { addProps: ["aaParry", "aaSwift"] },
+  "hand-and-a-half-sword": { addProps: ["aaGuard", "aaParry"] },
+  "ring-blade":            { addProps: ["aaReturning", "aaLacerate"] },
+  "ravens-beak":           { addProps: ["aaArmorPiercing", "aaHook"] },
+  "bec-de-corbin":         { addProps: ["aaArmorPiercing", "aaHafted"] },
+  "dwarven-waraxe":        { addProps: ["aaBrutal", "aaHook"] },
+  "orc-cleaver":           { addProps: ["aaBrutal", "aaLacerate"] },
+  "tepoztopilli":          { addProps: ["aaLacerate", "aaSet"] },
+  "net-blade":             { addProps: ["aaEntangling", "aaRestraining", "aaLacerate"] },
+  "silver-long-sabre":     { addProps: ["aaSwift", "aaParry"] },
+  "darn-den":              { addProps: ["aaBrutal", "aaLacerate"] },
+  "fimr-war-scythe":       { addProps: ["aaTripping", "aaLacerate"] },
+
+  // --- Segunda pasada de balance: armas a distancia, 2H y 1H flojas ---
+  "repeater-crossbow":     { damage: { number: 1, die: 8 }, costGp: 100 },
+  "heavy-draw-bow":        { damage: { number: 1, die: 10 }, addProps: ["aaStrongDraw"] },
+  "double-crossbow":       { damage: { number: 1, die: 10 }, costGp: 120 },
+  "knightly-crossbow":     { addProps: ["aaArmorPiercing"] },
+  "woodsmans-axe":         { damage: { number: 1, die: 10 }, addProps: ["aaBrutal"] },
+  "hunting-spear":         { addProps: ["aaSet"] },
+  "meteor-hammer":         { addProps: ["aaEntangling", "aaTripping"] },
+  "reapers-scythe":        { addProps: ["aaLacerate", "aaTripping"] },
+  "sai":                   { addProps: ["aaDisarming", "aaParry"] },
+
+  // --- Tercera pasada: identidad táctica para armas simples, exóticas y a distancia ---
+  "kukri":                         { addProps: ["aaLacerate"] },
+  "macuahuitl":                    { addProps: ["aaBrutal"] },
+  "ninjato":                       { addProps: ["aaSwift"] },
+  "horn-bow":                      { addProps: ["aaStrongDraw", "aaArmorPiercing"] },
+  "pitchfork":                     { addProps: ["aaSet"] },
+  "bolas":                         { addProps: ["aaEntangling", "aaTripping"] },
+  "machete":                       { addProps: ["aaLacerate"] },
+  "stunner":                       { addProps: ["aaRestraining"] },
+  "chakcha":                       { addProps: ["aaReturning"] },
+  "boar-spear":                    { addProps: ["aaSet"] },
+  "studded-mace":                  { addProps: ["aaArmorPiercing"] },
+  "walking-stick":                 { addProps: ["aaDefending"] },
+  "truncheon":                     { addProps: ["aaDisarming"] },
+  "sap":                           { addProps: ["aaDisarming"] },
+  "staff-sling":                   { addProps: ["aaMomentum"], values: { aaMomentum: "1d8" } },
+  "arbalest":                      { addProps: ["aaArmorPiercing", "aaStrongDraw"] },
+  "windlass-crossbow":             { addProps: ["aaArmorPiercing"] },
+  "crank-crossbow":                { addProps: ["aaStrongDraw"] },
+  "pilum":                         { addProps: ["aaArmorPiercing"] },
+  "heavy-javelin":                 { addProps: ["aaArmorPiercing"] },
+  "heavy-throwing-axe":            { addProps: ["aaBrutal"] },
+  "atlatl":                        { addProps: ["aaStrongDraw"] },
+  "spring-loaded-javelin-thrower": { addProps: ["aaArmorPiercing"] },
+});
+
+/**
+ * Parches puntuales de armaduras, escudos y ropa táctica por ID.
+ * Campos soportados:
+ * - ac: CA base (número)
+ * - dexMax: máximo de Destreza (número o null)
+ * - str: requisito de Fuerza (número)
+ * - stealth: booleano (desventaja en Sigilo)
+ * - costGp: número entero en piezas de oro
+ * - addProps: array de claves de propiedad tácticas mundanas
+ * - values: mapa de valores de propiedad
+ */
+export const ARMOR_REBALANCE_PATCHES = Object.freeze({
+  // --- Armaduras ligeras ---
+  "bark-armor":             { addProps: ["aaCamouflaged", "aaBreathable"] },
+  "wicker-armor":           { addProps: ["aaBreathable"] },
+  "bone-armor":             { addProps: ["aaFrightening"] },
+  "cord-armor":             { addProps: ["aaClimbingHarness", "aaComfortable"] },
+  "puff-and-slash":         { addProps: ["aaDecorated", "aaPocketed"] },
+  "fimr-armored-coat":      { addProps: ["aaPocketed", "aaQuickRelease"] },
+  "fimr-ssressen-scale":    { addProps: ["aaSlick", "aaBreathable"] },
+  "brigandine":             { costGp: 350, addProps: ["aaReinforcedArmor", "aaPocketed"] },
+  "light-spiked":           { costGp: 600, addProps: ["aaSpikedArmor"] },
+  "light-carapace":         { costGp: 1800, addProps: ["aaProofed", "aaReinforcedArmor"] },
+
+  // --- Armaduras medias ---
+  "coin-armor":             { costGp: 35, stealth: false, addProps: ["aaDecorated"] },
+  "lamellar-armor":         { costGp: 180, addProps: ["aaBalanced", "aaQuickRelease"] },
+  "wooden-cuirass":         { costGp: 45, addProps: ["aaBreathable", "aaInsulated"] },
+  "segmented-plate":        { costGp: 350, addProps: ["aaBalanced"] },
+  "metal-cuirass":          { addProps: ["aaBolstered", "aaProofed"] },
+  "hunters-short-coat":     { addProps: ["aaCamouflaged", "aaPocketed"] },
+  "fimr-lorica-segmentata": { addProps: ["aaReinforcedArmor", "aaQuickRelease"] },
+  "laminar-plate":          { costGp: 950, addProps: ["aaBalanced", "aaChainLinked"] },
+  "medium-spiked":          { costGp: 1200, addProps: ["aaSpikedArmor"] },
+  "medium-carapace":        { costGp: 2800, addProps: ["aaProofed", "aaReinforcedArmor"] },
+
+  // --- Armaduras pesadas ---
+  "bronze-plate-mail":      { costGp: 120, addProps: ["aaBurnished", "aaDecorated"] },
+  "ring-mail":              { addProps: ["aaInsulated", "aaComfortable"] },
+  "lamellan-plate":         { addProps: ["aaMuffled", "aaBalanced"] },
+  "plated-chainmail":       { addProps: ["aaReinforcedArmor", "aaBalanced"] },
+  "heavy-spiked":           { costGp: 2400, addProps: ["aaSpikedArmor"] },
+  "heavy-carapace":         { costGp: 4500, addProps: ["aaProofed", "aaRooted", "aaReinforcedArmor"] },
+
+  // --- Escudos y ropa táctica ---
+  "rattan-shield":          { addProps: ["lgt"] },
+  "round":                  { addProps: ["aaBashing"] },
+  "tower":                  { costGp: 180, addProps: ["aaTowerShield", "aaRooted"] },
+  "spiked-shield":          { addProps: ["aaSpikedArmor", "aaBashing"] },
+  "pavise":                 { addProps: ["aaRooted"] },
+  "heater-shield":          { addProps: ["aaDecorated", "aaBlock"] },
+  "aspis":                  { costGp: 60 },
+  "bashing-shield":         { costGp: 40, addProps: ["aaBashing"] },
+  "spiked-clothing":        { addProps: ["aaSpikedArmor", "aaFrightening"] },
+});
+
+/**
+ * Parches puntuales de precios para munición táctica y alquímica (Grim Hollow y Archers Armory).
+ */
+export const AMMO_REBALANCE_PATCHES = Object.freeze({
+  // --- Grim Hollow: munición alquímica de un disparo ---
+  "gh-alchemical-arrow":        { costGp: 35 },
+  "gh-alchemical-bolt":         { costGp: 35 },
+  "gh-alch-arrow-acid":         { costGp: 35 },
+  "gh-alch-arrow-fire":         { costGp: 35 },
+  "gh-alch-arrow-holy":         { costGp: 35 },
+  "gh-alch-arrow-oil":          { costGp: 35 },
+  "gh-alch-bolt-acid":          { costGp: 35 },
+  "gh-alch-bolt-fire":          { costGp: 35 },
+  "gh-alch-bolt-holy":          { costGp: 35 },
+  "gh-alch-bolt-oil":           { costGp: 35 },
+  "gh-alchemical-sling-bullet": { costGp: 25 },
+  "gh-alch-sling-acid":         { costGp: 25 },
+  "gh-alch-sling-fire":         { costGp: 25 },
+  "gh-alch-sling-holy":         { costGp: 25 },
+  "gh-alch-sling-oil":          { costGp: 25 },
+
+  // --- Grim Hollow: munición especializada (paquetes de 5) ---
+  "gh-spec-arrows":             { costGp: 55 },
+  "gh-spec-bolts":              { costGp: 55 },
+  "gh-spec-sling-bullets":      { costGp: 55 },
+  "gh-spec-arrow-ap":           { costGp: 55 },
+  "gh-spec-arrow-blessed":      { costGp: 55 },
+  "gh-spec-arrow-brutal":       { costGp: 55 },
+  "gh-spec-arrow-incendiary":   { costGp: 55 },
+  "gh-spec-arrow-silvered":     { costGp: 55 },
+  "gh-spec-bolt-ap":            { costGp: 55 },
+  "gh-spec-bolt-blessed":       { costGp: 55 },
+  "gh-spec-bolt-brutal":        { costGp: 55 },
+  "gh-spec-bolt-incendiary":    { costGp: 55 },
+  "gh-spec-bolt-silvered":      { costGp: 55 },
+  "gh-spec-sling-ap":           { costGp: 55 },
+  "gh-spec-sling-blessed":      { costGp: 55 },
+  "gh-spec-sling-brutal":       { costGp: 55 },
+  "gh-spec-sling-incendiary":   { costGp: 55 },
+  "gh-spec-sling-silvered":     { costGp: 55 },
+  "gh-spec-paper-cartridges":   { costGp: 125 },
+  "gh-spec-cart-ap":            { costGp: 125 },
+  "gh-spec-cart-blessed":       { costGp: 125 },
+  "gh-spec-cart-brutal":        { costGp: 125 },
+  "gh-spec-cart-incendiary":    { costGp: 125 },
+  "gh-spec-cart-silvered":      { costGp: 125 },
+
+  // --- Archers Armory: explosivos de un solo uso ---
+  "explosive-arrows":           { costGp: 25 },
+  "explosive-bolts":            { costGp: 25 },
+});
+
+/**
+ * Devuelve una copia del `entry` con el Rebalance Táctico aplicado (armas, armaduras, escudos y munición).
+ * Nunca muta el objeto original de CATALOG.
+ */
+export function applyTacticalRebalance(entry) {
+  if (!entry) return entry;
+  const isWeapon = entry.kind === "weapon";
+  const isArmor = entry.kind === "armor" || entry.kind === "shield";
+  const isAmmo = entry.kind === "ammo";
+  if (!isWeapon && !isArmor && !isAmmo) return entry;
+  const patch = isWeapon ? REBALANCE_PATCHES[entry.id]
+    : isArmor ? ARMOR_REBALANCE_PATCHES[entry.id]
+    : AMMO_REBALANCE_PATCHES[entry.id];
+  if (!patch) return entry;
+
+  const out = { ...entry };
+  if (isWeapon && patch.damage) {
+    out.damage = {
+      ...(entry.damage ?? {}),
+      number: patch.damage.number ?? entry.damage?.number,
+      die: patch.damage.die ?? entry.damage?.die,
+      types: patch.damage.types ?? entry.damage?.types
+    };
+  }
+  if (isArmor) {
+    if (typeof patch.ac === "number") out.ac = patch.ac;
+    if ("dexMax" in patch) out.dexMax = patch.dexMax;
+    if (typeof patch.str === "number") out.str = patch.str;
+    if (typeof patch.stealth === "boolean") out.stealth = patch.stealth;
+  }
+  if (typeof patch.costGp === "number") {
+    out.cost = { value: patch.costGp, denomination: "gp" };
+  }
+  if (patch.addProps?.length) {
+    const nextProps = new Set(entry.props ?? []);
+    for (const k of patch.addProps) nextProps.add(k);
+    out.props = nextProps;
+  }
+  if (patch.values) {
+    out.values = { ...(entry.values ?? {}), ...patch.values };
+  }
+  return out;
+}

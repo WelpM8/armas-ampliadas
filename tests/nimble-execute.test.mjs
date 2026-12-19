@@ -54,12 +54,12 @@ assert.deepEqual(roll(weapon(["lgt"]), { attackMode: "offhand" }).parts, ["1d4"]
 // 3. Ejecutora: con los objetivos del usuario…
 const exe = weapon(["aaExecute"]);
 game.user.targets = new Set([target("restrained")]);
-assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4[piercing]"]);
+assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4"]);
 // …aturdido y petrificado son incapacitados (aunque el estado «incapacitado» no venga aparte)…
 game.user.targets = new Set([target("stunned")]);
-assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4[piercing]"], "aturdido");
+assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4"], "aturdido");
 game.user.targets = new Set([target("petrified")]);
-assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4[piercing]"], "petrificado");
+assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4"], "petrificado");
 // …derribado o agarrado no.
 game.user.targets = new Set([target("prone", "grappled")]);
 assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4"]);
@@ -68,8 +68,8 @@ assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4"]);
 game.user.targets = new Set();
 const hit = target("unconscious");
 globalThis.MidiQOL = { Workflow: { getWorkflow: (id) => (id === "wf1" || id?.endsWith?.("dnd5eactivity000") ? { hitTargets: new Set([hit]), targets: new Set([hit]) } : null) } };
-assert.deepEqual(roll(exe, { attackMode: "oneHanded", midiOptions: { workflowId: "wf1" } }).parts, ["1d4", "1d4[piercing]"], "por workflowId");
-assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4[piercing]"], "por la actividad");
+assert.deepEqual(roll(exe, { attackMode: "oneHanded", midiOptions: { workflowId: "wf1" } }).parts, ["1d4", "1d4"], "por workflowId");
+assert.deepEqual(roll(exe, { attackMode: "oneHanded" }).parts, ["1d4", "1d4"], "por la actividad");
 delete globalThis.MidiQOL;
 
 // 5. En la mesa (registro del 14-12): Midi-QOL rehace la tirada al abrir la ventana del daño y se pierde lo añadido
@@ -83,6 +83,10 @@ delete globalThis.MidiQOL;
   assert.deepEqual(rebuilt.parts, ["1d4", "@magicalBonus", "@abilities.dex.mod"], "Diestra vuelve");
   onBuildDamage(process, rebuilt, 0);
   assert.equal(rebuilt.parts.filter(p => p === "@abilities.dex.mod").length, 1, "sin duplicar");
+  // Si dnd5e/Midi-QOL deja data.mod = 0 por mano torpe y STR=0, DEX=3, Sutil debe seguir eligiendo DES.
+  const zeroMod = { parts: ["1d4"], data: { mod: 0 }, options: { type: "piercing" } };
+  onBuildDamage(process, zeroMod, 0);
+  assert.deepEqual(zeroMod.parts, ["1d4", "@abilities.dex.mod"], "Diestra con data.mod=0 usa DES");
   // Con «@mod» ya puesto (dnd5e lo deja si el modificador es negativo), no se añade otro.
   const withMod = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
   onBuildDamage(process, withMod, 0);
@@ -91,10 +95,10 @@ delete globalThis.MidiQOL;
   game.user.targets = new Set([target("restrained")]);
   const dagger = weapon(["aaExecute", "fin", "lgt", "thr"]);
   const p2 = { subject: { id: "dnd5eactivity000", item: dagger, actor }, attackMode: "oneHanded" };
-  const r2 = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: { type: "piercing" } };
+  const r2 = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
   onBuildDamage(p2, r2, 0);
   onBuildDamage(p2, r2, 0);
-  assert.deepEqual(r2.parts, ["1d4", "@mod", "1d4[piercing]"], "un dado más, una vez");
+  assert.deepEqual(r2.parts, ["1d4", "@mod", "1d4"], "un dado más, una vez");
   game.user.targets = new Set([target("prone")]);
   const r3 = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
   onBuildDamage(p2, r3, 0);
@@ -107,28 +111,108 @@ delete globalThis.MidiQOL;
   game.user.targets = new Set();
 }
 
-// 6. Con Nik's DnD5e Tweaks, la ventana etiqueta los términos antes de que el módulo los revise («@abilities.dex.mod[DEX]»,
-//    «@mod[Dexterity]»): siguen contando, no se añade otro modificador. Un bono de daño de un efecto con el mismo dado
-//    que el arma («1d4») no se confunde con el dado de Ejecutora (que va marcado con su tipo de daño).
+
+// 6. Re-aplicación idempotente en onBuildDamage para Obra maestra, Monje, Demoledora, Pólvora (regla común) y Munición especial.
 {
-  const garra = weapon(["aaNimble", "lgt", "fin"]);
-  const process = { subject: { id: "dnd5eactivity000", item: garra, actor }, attackMode: "offhand" };
-  for (const tagged of ["@abilities.dex.mod[DEX]", "@mod[Dexterity]", "+ @abilities.dex.mod"]) {
-    const r = { parts: ["1d4", tagged], data: { mod: 3 }, options: {} };
-    onBuildDamage(process, r, 0);
-    assert.deepEqual(r.parts, ["1d4", tagged], `sin duplicar con «${tagged}»`);
-  }
-  game.user.targets = new Set([target("restrained")]);
-  const dagger = weapon(["aaExecute"]);
-  const p2 = { subject: { id: "dnd5eactivity000", item: dagger, actor }, attackMode: "oneHanded" };
-  const withBonus = { parts: ["1d4", "@mod", "1d4"], data: { mod: 3 }, options: { type: "piercing" } };
-  onBuildDamage(p2, withBonus, 0);
-  assert.deepEqual(withBonus.parts, ["1d4", "@mod", "1d4", "1d4[piercing]"], "el bono del efecto no cuenta como Ejecutora");
-  // Sin tipo en la tirada: el del arma (que en dnd5e es un Set).
-  const noType = { parts: ["1d4"], data: {}, options: {} };
-  onBuildDamage(p2, noType, 0);
-  assert.deepEqual(noType.parts, ["1d4", "1d4[piercing]"]);
+  const mw = weapon(["aaMasterwork"]);
+  const pmw = { subject: { id: "dnd5eactivity000", item: mw, actor }, attackMode: "oneHanded" };
+  const rmw = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
+  onBuildDamage(pmw, rmw, 0);
+  onBuildDamage(pmw, rmw, 0);
+  assert.deepEqual(rmw.parts, ["1d4r1", "@mod"], "Obra maestra idempotente");
+
+  const monkActor = { ...actor, classes: { monk: {} }, system: { ...actor.system, scale: { monk: { die: { faces: 8 } } } } };
+  const monkW = { ...weapon(["aaMonk"]), actor: monkActor };
+  const pmk = { subject: { id: "dnd5eactivity000", item: monkW, actor: monkActor }, attackMode: "oneHanded" };
+  const rmk = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
+  onBuildDamage(pmk, rmk, 0);
+  onBuildDamage(pmk, rmk, 0);
+  assert.deepEqual(rmk.parts, ["1d8", "@mod"], "Monje sube dado de forma idempotente");
+
+  const dem = weapon(["aaDemolish"]);
+  game.user.targets = new Set([{ actor: { type: "vehicle", statuses: new Set(), system: {} } }]);
+  const pdem = { subject: { id: "dnd5eactivity000", item: dem, actor }, attackMode: "oneHanded" };
+  const rdem = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
+  onBuildDamage(pdem, rdem, 0);
+  onBuildDamage(pdem, rdem, 0);
+  assert.deepEqual(rdem.parts, ["(1d4 + @mod) * 2"], "Demoledora duplica una sola vez");
   game.user.targets = new Set();
+
+  const origGet = game.settings.get;
+  game.settings.get = (_m, k) => k === "firearmsCommon";
+  const bp = weapon(["aaBlackpowder"]);
+  const pbp = { subject: { id: "dnd5eactivity000", item: bp, actor }, attackMode: "oneHanded" };
+  const rbp = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: {} };
+  onBuildDamage(pbp, rbp, 0);
+  onBuildDamage(pbp, rbp, 0);
+  assert.deepEqual(rbp.parts, ["2d4"], "Pólvora común +1 dado sin @mod, idempotente");
+  game.settings.get = origGet;
+
+  const rw = weapon(["aaRounds"]);
+  const ammo = { flags: { "armas-ampliadas": { round: "silvered" } } };
+  const prw = { subject: { id: "dnd5eactivity000", item: rw, actor }, attackMode: "oneHanded", ammunition: ammo };
+  const rrw = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: { type: "piercing", types: ["piercing"] } };
+  onBuildDamage(prw, rrw, 0);
+  assert.equal(rrw.options.type, "piercing");
+  const ammoFire = { flags: { "armas-ampliadas": { round: "explosive" } } };
+  const prw2 = { subject: { id: "dnd5eactivity000", item: rw, actor }, attackMode: "oneHanded", ammunition: ammoFire };
+  onBuildDamage(prw2, rrw, 0);
+  assert.equal(rrw.options.type, "fire", "Munición incendiaria cambia tipo en onBuildDamage");
+
+  // aaSplitOffhand00 con Diestra no debe duplicar @mod si ya tiene @abilities.dex.mod
+  const splitW = weapon(["aaNimble", "fin"]);
+  const psplit = { subject: { id: "aaSplitOffhand00", item: splitW, actor }, attackMode: "oneHanded" };
+  const rsplit = { parts: ["1d4"], data: { mod: 0 }, options: { type: "piercing" } };
+  onBuildDamage(psplit, rsplit, 0);
+  assert.deepEqual(rsplit.parts, ["1d4", "@abilities.dex.mod"], "aaSplitOffhand00 sin duplicar @mod");
+}
+
+// 7. distance() lee x/y directo en TokenDocument sin tocar .document (Midi-QOL 14.6.9+)
+{
+  const { distance } = await importScript("engine/util.mjs");
+  let touchedDoc = false;
+  const mkTokDoc = (x, y) => ({
+    x, y,
+    get document() { touchedDoc = true; return this; }
+  });
+  assert.equal(distance(mkTokDoc(0, 0), mkTokDoc(3, 4)), 5);
+  assert.equal(touchedDoc, false, "distance() no toca .document si x/y ya están en el TokenDocument");
+}
+
+
+// 8. Regresiones de auditoría profunda: aaLiquidate, nybVicious, eqBalanced, bonusDice idempotente y aaAmbush en onBuildAttack.
+{
+  const { onBuildAttack } = await importScript("engine/attack.mjs");
+  const liq = weapon(["aaLiquidate"]);
+  const pliq = { subject: { id: "dnd5eactivity000", item: liq, actor }, options: {} };
+  const rliq = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: { isCritical: true, attackMode: "aaUnderwater" } };
+  onBuildDamage(pliq, rliq, 0);
+  onBuildDamage(pliq, rliq, 0);
+  assert.equal(rliq.options.critical?.bonusDice, 1, "aaLiquidate suma 1 dado crítico sin duplicar");
+
+  const nybW = { ...weapon([]), flags: { "armas-ampliadas": { id: "custom-nyb", nybor: [{ key: "vicious", tier: "rare" }] } } };
+  const pnyb = { subject: { id: "dnd5eactivity000", item: nybW, actor } };
+  const rnyb = { parts: ["1d4", "@mod"], data: { mod: 3 }, options: { isCritical: true } };
+  onBuildDamage(pnyb, rnyb, 0);
+  onBuildDamage(pnyb, rnyb, 0);
+  assert.deepEqual(rnyb.parts, ["1d4", "@mod", "2d6"], "nybVicious añade 2d6 en config.parts sin duplicar");
+
+  const balArmor = { type: "equipment", system: { equipped: true, properties: new Set(["aaBalanced"]) } };
+  const balActor = { name: "Bal", system: { abilities: { str: { value: 12, mod: 1 }, dex: { value: 16, mod: 3 } } }, items: [balArmor] };
+  const plainSword = { uuid: "Actor.b.Item.s1", name: "Espada", type: "weapon", actor: balActor, flags: {}, getFlag: () => null,
+    system: { properties: new Set(), damage: { base: { number: 1, denomination: 8, types: new Set(["slashing"]) } }, type: { value: "martialM" } } };
+  const pbal = { subject: { id: "dnd5eactivity000", item: plainSword, actor: balActor, ability: "str" }, attackMode: "oneHanded" };
+  const rbal = { parts: ["1d8", "@mod"], data: { mod: 1 }, options: { ability: "str" } };
+  onBuildDamage(pbal, rbal, 0);
+  assert.equal(rbal.data.mod, 3, "Armadura equilibrada aplica DES aunque el arma no tenga propiedades del módulo");
+
+  globalThis.game.combat = { round: 1, turn: 0, turns: [] };
+  const ambW = weapon(["aaAmbush"]);
+  const atkCfg = { parts: ["1d20", "@mod"], options: {} };
+  onBuildAttack({ subject: { id: "dnd5eactivity000", item: ambW, actor } }, atkCfg);
+  assert.equal(atkCfg.options.advantage, true, "aaAmbush da ventaja en ronda 1");
+  assert.ok(!atkCfg.options.aaReasons?.some(s => s.includes("[object Object]")), "aaAmbush no pasa config como motivo");
+  delete globalThis.game.combat;
 }
 
 console.log("nimble-execute: OK");

@@ -496,7 +496,7 @@ export function fimrGearIcon(id) {
   if (id.includes("gloves") || id.includes("gauntlet") || id.includes("glove")) return E("hand/gloves-leather-tan");
   if (id.includes("amulet") || id.includes("necklace") || id.includes("pendant") || id.includes("periapt") || id.includes("collar") || id.includes("talisman")) return E("neck/pendant-gem-white");
   if (id.includes("mask") || id.includes("circlet") || id.includes("diadem") || id.includes("crown") || id.includes("tiara") || id.includes("hood") || id.includes("hat") || id.includes("headdress") || id.includes("coif")) return E("chest/vest-cloth-tattered-tan");
-  if (id.includes("figurine")) return M("earth/construct-stone-golem");
+  if (id.includes("figurine")) return "icons/commodities/stone/ore-chunk-black.webp";
   if (id.includes("whistle")) return T("instruments/lute-brown");
   if (id.includes("orb")) return M("lightning/orb-ball-blue");
   if (id.includes("horn")) return T("instruments/lute-brown");

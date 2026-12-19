@@ -289,3 +289,20 @@ assert.deepEqual(baneSpecOf({
 }), { source: "nybor:sacred", creatureTypes: ["fiend", "undead"], dieCount: 2, dieFaces: 6, damageType: "radiant", durationHours: 0 });
 
 console.log("fixes-poisons-brands.test.mjs: all assertions passed");
+
+// Regresión v1.75.7: poisonSpecOf con ActivityCollection (Map) en venenos personalizados
+{
+  const { poisonSpecOf } = await importScript("engine/poisons.mjs");
+  const customPoison = {
+    id: "custPoison1",
+    name: "Veneno de araña casero",
+    system: {
+      activities: new Map([
+        ["save1", { type: "save", save: { dc: { formula: "14" }, ability: ["con"] }, damage: { parts: [{ number: 2, denomination: 8, types: ["poison"] }] } }]
+      ])
+    }
+  };
+  const sp = poisonSpecOf(customPoison);
+  assert.equal(sp.dc, 14, "poisonSpecOf lee CD desde Map/ActivityCollection");
+  assert.equal(sp.damage, "2d8", "poisonSpecOf lee daño desde Map/ActivityCollection");
+}

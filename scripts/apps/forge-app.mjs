@@ -6,6 +6,7 @@
 import { rarityPill } from "./ui.mjs";
 import { applyUpdate, planUpdate } from "../match.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { isMeatgrinder } from "../settings.mjs";
 import { ELEMENTAL_TYPES, EXOTIC_TYPES, PROPERTIES } from "../data/properties.mjs";
 import { ENCHANT_COST, enchant, enchantPlan, enchantable } from "../enchant.mjs";
 import { DRAGONHIDE_TYPES, applyMaterial, findMaterialIngot, materialOptions, materialPlan, removeMaterial } from "../materials.mjs";
@@ -69,15 +70,15 @@ const itemOptLabel = (i) => `${i.name}${i.type === "consumable" ? ` ×${i.system
 const field = (label, input, hidden = false) => `<div class="form-group"${hidden ? " hidden" : ""}><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
 
 const MAT_CAT = {
-  wood: new Set(["darkwood", "ironwood", "bluewood", "bronzewood", "darkleaf", "deepCoral", "densewood", "duskwood", "livewood", "soarwood", "chitin"]),
+  wood: new Set(["darkwood", "ironwood", "bluewood", "bronzewood", "darkleaf", "deepCoral", "densewood", "duskwood", "livewood", "soarwood", "chitin", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "peachwood"]),
   cloth: new Set(["dragonhide", "shadowsilk", "elukianClay", "shadowstuff", "susalianChainweave", "targath"]),
   crystal: new Set(["deepCrystal", "blendedQuartz", "bloodGlass", "blueIce", "crysteel", "dendritic", "frystalline", "rimefireIce", "riverine", "stygianIce"])
 };
 const MAT_EFF = {
-  ac: new Set(["mithral", "adamantine", "darksteel", "azurite", "dragonhide", "fervidite", "sarishanSteel", "arambarium", "astralDriftmetal", "blendedQuartz", "blueIce", "chitin", "darkleaf", "deepCoral", "dendritic", "duskwood", "elukianClay", "entropium", "firebrass", "frystalline", "fyrite", "hizagkuur", "livewood", "riverine", "susalianChainweave", "targath", "urdukar", "ysgardianHeartwire"]),
-  crit: new Set(["masterwork", "tamahagane", "temperedSarishan", "abyssalBloodiron", "arandur", "baatorianGreenSteel", "bloodGlass", "bloodMetal", "calomel", "crysteel", "dlarun", "feverIron", "flametouchedIron", "gehennanMorghuth", "githsilver", "greenStarmetal", "kheferu", "orichalcum", "pandemicSilver", "rimefireIce", "serren", "solarianTruesteel", "stygianIce", "thinaun", "zardazik"]),
-  stealth: new Set(["mithral", "darkwood", "shadowsilk", "glassSteel", "fervidite", "blueIce", "bluewood", "bronzewood", "chitin", "duskwood", "entropium", "firebrass", "shadowstuff", "soarwood", "pearlsteel"]),
-  creature: new Set(["silver", "coldIron", "sarishanSteel", "temperedSarishan", "byeshk", "flametouchedIron", "githsilver", "greenStarmetal", "kheferu", "purpleMournlode", "serren", "thinaun", "bloodMetal"])
+  ac: new Set(["mithral", "adamantine", "darksteel", "azurite", "dragonhide", "fervidite", "sarishanSteel", "arambarium", "astralDriftmetal", "blendedQuartz", "blueIce", "chitin", "darkleaf", "deepCoral", "dendritic", "duskwood", "elukianClay", "entropium", "firebrass", "frystalline", "fyrite", "hizagkuur", "livewood", "riverine", "susalianChainweave", "targath", "urdukar", "ysgardianHeartwire", "soulboundSteel"]),
+  crit: new Set(["masterwork", "tamahagane", "temperedSarishan", "abyssalBloodiron", "arandur", "baatorianGreenSteel", "bloodGlass", "bloodMetal", "calomel", "crysteel", "dlarun", "feverIron", "flametouchedIron", "gehennanMorghuth", "githsilver", "greenStarmetal", "kheferu", "orichalcum", "pandemicSilver", "rimefireIce", "serren", "solarianTruesteel", "stygianIce", "thinaun", "zardazik", "waveWashedSteel"]),
+  stealth: new Set(["mithral", "darkwood", "shadowsilk", "glassSteel", "fervidite", "blueIce", "bluewood", "bronzewood", "chitin", "duskwood", "entropium", "firebrass", "shadowstuff", "soarwood", "pearlsteel", "windforgedSteel"]),
+  creature: new Set(["silver", "coldIron", "sarishanSteel", "temperedSarishan", "byeshk", "flametouchedIron", "githsilver", "greenStarmetal", "kheferu", "purpleMournlode", "serren", "thinaun", "bloodMetal", "peachwood"])
 };
 const matCatOf = (m) => MAT_CAT.wood.has(m) ? "wood" : MAT_CAT.cloth.has(m) ? "cloth" : MAT_CAT.crystal.has(m) ? "crystal" : "metal";
 
@@ -470,7 +471,7 @@ export class ForgeApp extends ApplicationV2 {
     // Suministros, stock del día y venta de equipo
     const shopMode = s.shopMode === "sell" ? "sell" : "buy";
     const shopAllCatalog = Boolean(game.user?.isGM && s.shopAllCatalog);
-    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "ammo", "materials"].includes(s.shopCat) ? s.shopCat : "all";
+    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "herbs", "ammo", "materials"].includes(s.shopCat) ? s.shopCat : "all";
     const shopRarity = ["all", ...RARITY_ORDER].includes(s.shopRarity) ? s.shopRarity : "all";
     const shopAmmoType = ["all", "arrow", "crossbowBolt", "other"].includes(s.shopAmmoType) ? s.shopAmmoType : "all";
     const sellCat = ["all", "loot", "weapon", "armor", "consumable"].includes(s.sellCat) ? s.sellCat : "all";
@@ -641,7 +642,8 @@ export class ForgeApp extends ApplicationV2 {
       ? `<select name="actorId" class="aa-actor-select">${actors.map(x => opt(x.id, x.name, a.id)).join("")}</select>`
       : `<strong>${esc(a.name)}</strong>`;
     const gmBtn = game.user?.isGM ? `<button type="button" class="aa-forge-manual-btn" data-action="openMerchants" data-tooltip="${esc(loc("Merchant.Title"))}"><i class="fa-solid fa-store" inert></i> ${esc(loc("Merchant.ShortBtn"))}</button><button type="button" class="aa-forge-manual-btn" data-action="openLoot" data-tooltip="${esc(loc("Loot.Title"))}"><i class="fa-solid fa-treasure-chest" inert></i> ${esc(loc("Loot.ShortBtn"))}</button>` : "";
-    const head = `<header class="aa-forge-head"><img src="${esc(a.img ?? "")}" alt="" width="42" height="42"><div class="aa-forge-who">${actorSel}${ForgeApp.purseHTML(a)}</div><div class="aa-forge-head-actions">${gmBtn}<button type="button" class="aa-forge-manual-btn" data-action="openManual" data-tooltip="${esc(loc("Forge.ManualTip"))}"><i class="fa-solid fa-book-open" inert></i> ${esc(loc("Forge.Manual"))}</button></div></header>`;
+    const mgBadge = (st.m && isMeatgrinder("merchants")) ? ` <span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Merchant.MeatgrinderTip"))}"><i class="fa-solid fa-skull-crossbones" inert></i> ${esc(loc("Merchant.MeatgrinderBadge"))}</span>` : "";
+    const head = `<header class="aa-forge-head"><img src="${esc(a.img ?? "")}" alt="" width="42" height="42"><div class="aa-forge-who">${actorSel}${ForgeApp.purseHTML(a)}${mgBadge}</div><div class="aa-forge-head-actions">${gmBtn}<button type="button" class="aa-forge-manual-btn" data-action="openManual" data-tooltip="${esc(loc("Forge.ManualTip"))}"><i class="fa-solid fa-book-open" inert></i> ${esc(loc("Forge.Manual"))}</button></div></header>`;
     const mGmCtrls = (st.m && game.user?.isGM)
       ? `<div class="aa-merchant-banner-acts"><button type="button" data-action="rerollShop" data-tooltip="${esc(loc("Merchant.RerollDayBtn"))}"><i class="fa-solid fa-dice" inert></i> ${esc(loc("Merchant.RerollDayBtn"))}</button><button type="button" data-action="openShopForAll" data-tooltip="${esc(loc("Merchant.OpenForAllBtn"))}"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllShort"))}</button></div>`
       : "";
@@ -731,7 +733,7 @@ export class ForgeApp extends ApplicationV2 {
         const slots = arcaneSlots(st.aitem);
         const list = arcaneListOf(st.aitem);
         const slotInfo = loc("Arcane.Slots", { minor: slots.minor, major: slots.major });
-        const dPlan = disenchantPlan(a, st.aitem, st.apay);
+        const dPlan = this._adjPlan(disenchantPlan(a, st.aitem, st.apay), st.apay);
         panel = `<p class="aa-hint">${esc(loc("Arcane.Hint"))}</p>`
           + field(loc("Forge.Item"), `<select name="aitem">${st.aItems.map(i => opt(i.id, itemOptLabel(i), st.aitem?.id)).join("")}</select>`)
           + ForgeApp.itemStatusHTML(st.aitem)
@@ -754,7 +756,7 @@ export class ForgeApp extends ApplicationV2 {
             + `<button type="button" class="aa-forge-cta" data-action="arcane"${plan.error ? " disabled" : ""}><i class="fa-solid fa-hat-wizard" inert></i> ${esc(loc("Arcane.Do"))}</button>`;
         }
         if (list.length) {
-          panel += `<button type="button" data-action="disenchant"${dPlan.error ? " disabled" : ""} style="margin-top:6px;"><i class="fa-solid fa-ban" inert></i> ${esc(loc("Arcane.DoDisenchant", { cost: st.apay ? DISENCHANT_COST.toLocaleString(game.i18n.lang) : 0 }))}</button>`;
+          panel += `<button type="button" data-action="disenchant"${dPlan.error ? " disabled" : ""} style="margin-top:6px;"><i class="fa-solid fa-ban" inert></i> ${esc(loc("Arcane.DoDisenchant", { cost: st.apay ? dPlan.cost.toLocaleString(game.i18n.lang) : 0 }))}</button>`;
         }
       }
     } else if (st.tab === "nybor") {
@@ -781,7 +783,7 @@ export class ForgeApp extends ApplicationV2 {
         if (!st.nOpts.length) {
           panel += `<p class="aa-muted">${esc(loc(st.nSearch || st.nAffordable ? "Nybor.NoMatch" : "Nybor.Full"))}</p>`;
         } else {
-          const plan = this._adjPlan(nyborPlan(a, st.nitem, st.nkey, st.ntier, st.nchoice, st.nmode, st.npay));
+          const plan = this._adjPlan(nyborPlan(a, st.nitem, st.nkey, st.ntier, st.nchoice, st.nmode, st.npay), st.npay, true);
           const nLabel = (d) => `${loc(`Nybor.Name.${d.key}`)} (${loc(`Nybor.Kind.${d.kind}`)})`;
           const tierDisabled = !st.ndef?.hasGreater || st.ndef?.forceRare || !!st.existingNyb;
           const descKey = st.ntier === "rare" && st.ndef?.hasGreater ? `Nybor.DescGreater.${st.nkey}` : `Nybor.Desc.${st.nkey}`;
@@ -919,6 +921,7 @@ export class ForgeApp extends ApplicationV2 {
           ["oils", opt("oils", loc("Merchant.ShopCat.oils"), st.shopCat)],
           ["bombs", opt("bombs", loc("Merchant.ShopCat.bombs"), st.shopCat)],
           ["potions", opt("potions", loc("Merchant.ShopCat.potions"), st.shopCat)],
+          ["herbs", opt("herbs", loc("Merchant.ShopCat.herbs"), st.shopCat)],
           ["ammo", opt("ammo", loc("Merchant.ShopCat.ammo"), st.shopCat)],
           ["materials", opt("materials", loc("Merchant.ShopCat.materials"), st.shopCat)],
           ["wondrous", opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)]
@@ -987,7 +990,7 @@ export class ForgeApp extends ApplicationV2 {
             <div class="aa-shop-row${outOfStock ? " is-soldout" : ""}">
               <img src="${esc(x.img)}" alt="" width="32" height="32">
               <div class="aa-shop-info">
-                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}" aria-expanded="${isOpen}" data-tooltip="${esc(loc("Merchant.InspectItem"))}"><strong>${esc(name)}</strong></button>${rarityPill(x.rarity)}${outOfStock ? stockBadge : ""}${cmpPill}</div>
+                <div class="aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}" aria-expanded="${isOpen}" data-tooltip="${esc(loc("Merchant.InspectItem"))}"><strong>${esc(name)}</strong></button>${rarityPill(x.rarity)}${x.source === "chult" ? `<span class="aa-forge-pill">${esc(loc(`ChultTag.${x.entry?.book || "expedicionChult"}`))}</span>` : ""}${outOfStock ? stockBadge : ""}${cmpPill}</div>
                 <div class="aa-shop-meta">${desc ? `<span title="${esc(desc)}">${esc(desc)}</span>` : "<span></span>"}${left}</div>
               </div>
               <span class="aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>
@@ -1164,16 +1167,26 @@ export class ForgeApp extends ApplicationV2 {
     });
   }
 
-  _adjPlan(plan) {
-    if (!this.merchant || !plan || plan.error || plan.cost <= 0) return plan;
-    return { ...plan, cost: merchantPrice(plan.cost, this.merchant) };
+  _adjPlan(plan, pay = true, isNybor = false) {
+    if (!this.merchant || !plan || plan._merchantAdjusted) return plan;
+    const baseCost = Number(plan.cost) || 0;
+    const goldErrKey = isNybor ? "Nybor.Err.gold" : "Enchant.Err.gold";
+    const onlyGoldErr = plan.error && plan.error === loc(goldErrKey, { cost: baseCost });
+    if (plan.error && !onlyGoldErr) return plan;
+    if (baseCost <= 0) return { ...plan, _merchantAdjusted: true };
+    const finalCost = merchantPrice(baseCost, this.merchant);
+    const error = (pay && this.actor && purseCp(this.actor) < Math.round(finalCost * 100))
+      ? loc(goldErrKey, { cost: finalCost })
+      : null;
+    return { ...plan, cost: finalCost, baseCost, error, _merchantAdjusted: true };
   }
 
-  async _runWithMerchantPay(plan, pay, fn) {
+  async _runWithMerchantPay(rawPlan, pay, fn, { isNybor = false } = {}) {
+    const plan = this._adjPlan(rawPlan, pay, isNybor);
     if (plan?.error) throw new Error(plan.error);
     if (this.merchant && this.merchant.priceMult !== 1 && pay && plan.cost > 0) {
-      const finalCost = merchantPrice(plan.cost, this.merchant);
-      if (purseCp(this.actor) < finalCost * 100) throw new Error(loc("Enchant.Err.gold", { cost: finalCost }));
+      const finalCost = plan.cost;
+      if (purseCp(this.actor) < Math.round(finalCost * 100)) throw new Error(loc(isNybor ? "Nybor.Err.gold" : "Enchant.Err.gold", { cost: finalCost }));
       const done = await fn(false);
       await payGold(this.actor, finalCost);
       const matDoc = plan.kitItem ?? plan.ingotItem ?? plan.runeItem ?? plan.stoneItem;
@@ -1189,7 +1202,7 @@ export class ForgeApp extends ApplicationV2 {
    */
   async _finishService(kind, plan, before, done, pay, service = "") {
     if (!done || !isTimedMerchant(this.merchant) || !COMMISSION_KINDS.includes(kind)) return null;
-    const paidGp = !pay ? 0 : merchantPrice(Number(plan?.cost) || 0, this.merchant);
+    const paidGp = !pay ? 0 : (plan?._merchantAdjusted ? (Number(plan?.cost) || 0) : merchantPrice(Number(plan?.cost) || 0, this.merchant));
     const materials = [plan?.kitItem, plan?.ingotItem, plan?.runeItem, plan?.stoneItem].filter(Boolean).map(d => d.name);
     const days = commissionDays(kind, plan, before ?? done);
     const c = await placeCommission(this.actor, { before, item: done, merchant: this.merchant, kind, service: service || done.name, days, paidGp, materials });
@@ -1227,8 +1240,9 @@ export class ForgeApp extends ApplicationV2 {
       const key = this.sel.llBrand ?? LL_BRANDS[0].key;
       if (st.upay && this.actor) {
         const cost = merchantPrice(Math.max(1, Math.round((Number(st.uitem?.system?.price?.value) || 100) * 0.25)), st.m);
-        const { spendGold } = await import("../upgrades.mjs");
-        await spendGold(this.actor, cost);
+        if (purseCp(this.actor) < Math.round(cost * 100) || !(await payGold(this.actor, cost))) {
+          throw new Error(loc("Enchant.Err.gold", { cost }));
+        }
       }
       await applyFirearmBrand(st.uitem, key);
       ui.notifications.info(loc("LLBrand.Done", { name: st.uitem.name, brand: LL_BRAND_BY_KEY[key]?.en ?? key }));
@@ -1281,7 +1295,7 @@ export class ForgeApp extends ApplicationV2 {
       const st = this.state();
       const plan = nyborPlan(this.actor, st.nitem, st.nkey, st.ntier, st.nchoice, st.nmode, st.npay);
       const before = st.nitem?.toObject?.();
-      const done = await this._runWithMerchantPay(plan, st.npay, (p) => applyNybor(this.actor, st.nitem, st.nkey, st.ntier, st.nchoice, { mode: st.nmode, pay: p }));
+      const done = await this._runWithMerchantPay(plan, st.npay, (p) => applyNybor(this.actor, st.nitem, st.nkey, st.ntier, st.nchoice, { mode: st.nmode, pay: p }), { isNybor: true });
       if (!(await this._finishService("nybor", plan, before, done, st.npay, plan.label))) ui.notifications.info(loc("Nybor.Done", { name: done.name }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
@@ -1446,8 +1460,9 @@ export class ForgeApp extends ApplicationV2 {
       }
       if (inp) inp.value = "1";
       if (st.m?.id) this.merchant = getMerchantById(st.m.id) ?? st.m;
-      ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty }));
-      if (st.shopPay) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty, cost: (entry.cost * qty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
+      const boughtQty = created?.system?.quantity ?? qty;
+      ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty: boughtQty }));
+      if (st.shopPay) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty: boughtQty, cost: (entry.cost * qty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }
@@ -1487,8 +1502,9 @@ export class ForgeApp extends ApplicationV2 {
       const st = this.state();
       const created = await buyShopItem(this.actor, st.m, st.shopItem, st.shopQty, st.shopPay, !st.shopAllCatalog);
       if (st.m?.id) this.merchant = getMerchantById(st.m.id) ?? st.m;
-      ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty: st.shopQty }));
-      if (st.shopPay && st.shopItem) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty: st.shopQty, cost: (st.shopItem.cost * st.shopQty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
+      const boughtQty = created?.system?.quantity ?? st.shopQty;
+      ui.notifications.info(loc("Merchant.Bought", { name: created.name, qty: boughtQty }));
+      if (st.shopPay && st.shopItem) await logShopTransaction(loc("Merchant.ChatBought", { actor: this.actor?.name ?? "?", name: created.name, qty: boughtQty, cost: (st.shopItem.cost * st.shopQty).toLocaleString(game.i18n.lang), merchant: st.m?.name ?? loc("Merchant.DefaultName") }));
     } catch (err) { ui.notifications.error(err.message); }
     this.render();
   }

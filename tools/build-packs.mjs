@@ -87,6 +87,7 @@ export async function buildPacks({ only = null, log = console.log, outDir = null
   const result = {};
   for (const pack of MODULE.packs) {
     if (only && !only.includes(pack.name)) continue;
+    if (pack.name === "herbolario") continue; // sincronizado en vivo por scripts/herbolario/items-pack.mjs
     const docs = docsByPack[pack.name];
     if (!docs) throw new Error(`Sin contenido para el compendio ${pack.name}`);
     const [collection, embedded] = pack.type === "JournalEntry" ? ["journal", ["pages"]] : pack.type === "RollTable" ? ["tables", ["results"]] : ["items", ["effects"]];

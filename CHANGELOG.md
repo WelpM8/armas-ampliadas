@@ -1,10 +1,260 @@
-## 1.75.1 — Compatibilidad con Nik's DnD5e Tweaks en el daño
+## 1.94.0
+- **Reorganización entre módulos (Amethyst Dragon)**:
+  - Migrados **81 ítems** (Herboristería, Alquimia de taller/brebajes, Alcohol/destilación y etiquetas de toxicidad) a **`herbolario-y-alquimia` v1.9.0**.
+  - Migrados **23 ítems** (Comidas, clima, raciones y `Warboar Wagon`) a **`expedicion-chult` v1.26.0**.
+  - Mantenidos en **`armas-ampliadas` v1.94.0** solo los ítems de combate, armaduras/escudos, propiedades, munición, bombas tácticas, equipo y los **61 materiales del Cap. 13** (**99 ítems**).
 
-- Revisado contra Nik's DnD5e Tweaks 14.176, Midi-QOL 14.7.4 y Automated Conditions 5e 14.612 (sus fuentes): el desglose de Nik's reescribe `rollConfig.parts` en `dnd5e.buildDamageRollConfig`, antes de `postBuild…`, y etiqueta `@mod`/`@abilities.*.mod`. `hasModTerm` compara sin signo ni etiqueta (`bareTerm`); sin esto, con la ventana abierta, Diestra podía sumar el modificador dos veces.
-- Dados extra del arma marcados con su tipo (`extraDie`: `1d4[piercing]`), en `onPreDamage` y al reponerlos en `onBuildDamage`: un bono de daño de un efecto con el mismo dado ya no cuenta como el de Ejecutora.
-- `typeOf` lee los tipos de daño del arma como `Set` (dnd5e) y no sólo como array.
-- Confirmado el tipo de cambio de AC5E: `ac5e` (lo que ya usaba Lucha improvisada).
-- Pruebas: `nimble-execute.test.mjs` (términos etiquetados, bono con el mismo dado, tipo desde el arma).
+## 1.93.0
+- **Automatización y pulido de Amethyst Dragon (Foundry v14 + dnd5e 6 + AC5e)**:
+  - **Escudo torre de bastión (`ad-tower-shield`)**: actividad real de acción adicional que aplica el efecto **Cobertura ¾** (+5 CA y +5 salv. de Destreza durante 1 ronda).
+  - **Protección de seda interior (`ad-silk-underguard`)**: efecto pasivo transferible (+1 CA y ventaja AC5e contra venenos de contacto/dardos).
+  - **Abrigada (`aaColdWeather`)**: ventaja automática AC5e en salvaciones de Constitución contra frío extremo/agotamiento en `hide` y `ad-winter-studded-leather`.
+  - **Forja magistral (`aaMasterforged`)**: reducción de daño B/P/S (-1 / -2 / -3 según peso) vía Active Effect tanto al construir ítems como al aplicarla desde la forja (`scripts/materials.mjs`).
+  - **Equipo pasivo**: `ad-shoes-padded` (+2 Sigilo), `ad-winter-furs` (ventaja AC5e vs. frío), `ad-desert-robes` (ventaja AC5e vs. calor).
+  - **Consumibles con `GEAR_BUFFS`**: `ad-berserker-juice`, `ad-jolt-juice`, `ad-herb-antitoxin`, `ad-herb-bloodlust-mist`, `ad-herb-cheese-burn`, `ad-herb-courage-extract`, `ad-herb-enlightenment-drops`, `ad-herb-eyebright`, `ad-herb-iron-lung` y `ad-herb-coughstop`.
+
+## 1.92.0
+- **The Amethyst Dragon's Hoard of Everything — Equipo, Alquimia, Alcohol, Comidas, Herboristería y Materiales (198 ítems)**:
+  - **Alquimia (Cap. 5, pp. 157–160)**: kit, 5 laboratorios (común–legendario), surtido de reactivos y 21 consumibles con actividades de daño/salvación/curación en Foundry VTT.
+  - **Alcohol (pp. 160–162)**: equipos de destilación/fermentación y 23 bebidas con Alcohol DC (incl. alcohol de limpieza y desinfectante).
+  - **Comidas y bebidas (pp. 162–163)**: 15 platos y bebidas de ambientación.
+  - **Herboristería (pp. 163–167)**: kit, 5 boticas (común–legendario) y 35 remedios herbales.
+  - **Equipo general (pp. 167–168)**: munición dentada/cristal, Saaf Nreth, calzado (Zapatos acolchados +2 Sigilo), ropa climática, herramientas, Red (AD) con salvación de Destreza, portapociones y Warboar Wagon.
+  - **Capítulo 13 (pp. 418–424)**: 27 minerales, 17 materiales orgánicos/no metálicos y 17 metales/aleaciones (sin duplicar Adamantine ni Mithral).
+
+## 1.91.0
+- **The Amethyst Dragon's Hoard of Everything (Cap. 5: Armaduras, escudos y calidades)**:
+  - **Variante de clima frío sin eliminar equipo base**: añade `ad-winter-studded-leather` (*Cuero tachonado polar*, 12 + Des, 55 po, ventaja contra agotamiento por frío extremo) y asigna la propiedad `aaColdWeather` (*Abrigada*) a `hide` (*Pieles*), manteniendo intactos `leather` y `studded-leather`.
+  - **Propiedades formalizadas**: `aaConcealed` (*Ocultable*), `aaNoisy` (*Ruidosa*), `aaCumbersomeArmor` (*Aparatosa*, separada de `aaCumbersome` de armas), `aaColdWeather` (*Abrigada*), `aaMasterforged` (*Forja magistral*) y `aaWoodenArmor` (*Madera tratada*).
+  - **7 piezas nuevas/adaptadas con rasgos propios**: `ad-light-chain-shirt`, `ad-silk-underguard`, `ad-spiked-half-plate`, `ad-bladed-plate`, `ad-buckler`, `ad-spiked-shield` y `ad-tower-shield` (+3 CA y cobertura 3/4 como acción adicional).
+  - **Calidades y materiales de armadura en la forja (`scripts/materials.mjs`)**:
+    - **Forja magistral** (`masterforged` / `aaMasterforged`): distinta de *Obra maestra* de armas (`masterwork`). Reduce el daño B/P/S no mágico en 1/2/3 (ligera/media/pesada; +250/+750/+1500 po).
+    - **Madera tratada** (`woodenArmor` / `aaWoodenArmor`): ½ precio y ½ peso, -1 CA, sin requisito de Fuerza e inflamable (1d4 fuego/turno y -1 CA; destruida en CA 10).
+  - Filtro de libro **Amethyst Dragon** en el generador de botín (`loot-app.mjs`), descripciones bilingües ES/EN y suite de pruebas `tests/amethyst-dragon.test.mjs`.
+
+## 1.90.0 — 2026-12-18
+- **Automatizaciones completas de *Tome of Heroes***:
+  - **Pólvora explosiva (`aaGunpowder`)**: motor `explodeGunpowderRolls` que encadena dados extra al sacar el máximo hasta tu bonificador por competencia por ataque y publica el desglose en el chat.
+  - **Doble cabeza (`aaDoubleHeaded`)**: genera automáticamente la actividad de ataque adicional **`Cabeza opuesta`** con el dado entre paréntesis (perforante para *lanza-hacha*).
+  - **Acero ligado al alma (`aaSoulboundSteel`)**: al aplicarlo en La Forja añade automáticamente la actividad de reacción **`Acero ligado al alma (1/DL)`**.
+  - **Acero lavado por las olas (`aaWaveWashedSteel`)**: al asestar un crítico, aplica vía socket un efecto acumulativo `-1` a `system.attributes.ac.bonus` en el objetivo con aviso en el chat.
+  - **Acero forjado por el viento (`aaWindforgedSteel`)**: reduce automáticamente el peso un `-25 %` reversible en La Forja.
+  - **Madera de melocotonero (`aaPeachwood`)**: aviso automático en el chat distinguiendo no muertos (arma mágica daño completo) frente a criaturas vivas (`1d4` contundente).
+- **Suite de pruebas dedicada**: añadida `tests/tome-of-heroes.test.mjs` verificando todas las armas, armaduras, materiales y automatizaciones de *Tome of Heroes*.
+
+## 1.89.2 — 2026-12-18
+- **Pulido final de *Tome of Heroes***:
+  - Añadida la página **Tome of Heroes: Equipo y Materiales** al Manual del módulo (`scripts/manual.mjs`).
+  - Las **8 armas mágicas** del Cap. 7 ahora tienen propiedades tácticas `aa*` reales (`aaLacerate`, `aaMomentum`, `aaBrawler`, `aaDemolish`, `aaGlove`, `aaKnockback`, `aaPrecise`, `aaSwift`, `aaExecute`, `aaVolley`, `ret`) y descripciones `AA.Special` completas en ES/EN.
+  - Las **2 flechas mágicas** (*flecha de fase* y *flecha fragmentadora*) incluyen ahora sus descripciones `AA.Special` completas en ES/EN.
+  - Registrados los 4 materiales especiales de ToH (*Madera de melocotonero*, *Acero ligado al alma*, *Acero lavado por las olas*, *Acero forjado por el viento*) en los filtros de categoría y efecto de **La Forja** (`scripts/apps/forge-app.mjs`).
+
+## 1.89.1 — 2026-12-18
+- **Rebalanceo táctico de *Tome of Heroes***: las 31 armas y las 4 armaduras/escudos de ToH ahora cuentan con propiedades tácticas `aa*` reales del módulo (0 entradas simplonas).
+- **Buffs y ajustes de precio**:
+  - *Puño de granito*: `25→10 po`, `1d4→1d6` contundente, propiedades `bludgeon, brawler, demolish, glove`.
+  - *Látigo de seda de gusano*: `50→25 po`, propiedades `disarm, entangling, tripping`.
+  - *Khopesh (ToH)*: `25→15 po`, propiedades `bypass, disarm, hook`.
+  - *Hoja de duelo élfica*: propiedades `agile, defensive, parry`.
+  - *Bufanda con hojas* (`100→75 po`), *Shotel* (`50→35 po`), *Espada de templo* (`35→25 po`, `monk, precise`), *Cuchillo de muñeca* (`covert, execute, glove, hidden`), *Chakram (ToH)* (`lacerate, nimble, returning`), *Mosquete giratorio enano* (`200→350 po`, `steady`), *Red de seda de gusano* (`60→45 po`, `entangling, restraining`).
+  - *Cota de monedas en seda*: `2.000→750 po`, propiedades `chain-linked, leathered`.
+  - *Armadura de acero pétreo*: `3.000→4.500 po`, propiedades `bolstered, bulky, cumbersome, plated, rooted`.
+  - *Escudo cometa (ToH)* (`block, mount`) y *Mánica* (`6→10 po`, `balanced, defensive`).
+
+## 1.89.0 — 2026-12-18
+- **Integración de *Tome of Heroes* (Kobold Press, 2022)**:
+  - **31 armas nuevas/variantes ToH** (sencillas y marciales, c/c y a distancia: *pértiga de barcaza*, *puño de granito*, *pico ligero*, *rastrillo de piedra*, *ballesta de relojería*, *pistola de pólvora*, *lanza-hacha*, *bufanda con hojas*, *hacha doble*, *gancho de cadena*, *chakram*, *azuela de escalada*, *escudo garrote*, *hacha enana*, *hoja de duelo élfica*, *puñales acoplables*, *khopesh*, *pico de guerra neumático*, *shashka*, *shotel*, *espada de templo*, *sierra látigo*, *látigo de seda de gusano*, *cuchillo de muñeca*, *trabuco*, *bolas*, *arcabuz enano*, *mosquete giratorio enano*, *trabuquete de mano*, *mosquete*, *red de seda de gusano*).
+  - **4 armaduras y escudos nuevos**: *Cota de monedas en seda* (CA 14 + Des máx 2, resistencia a perforante no mágico), *Armadura de acero pétreo* (CA 19, Fue 16), *Escudo cometa* (+2 CA aplicable a la montura) y *Mánica* (+1 CA dejando la mano libre).
+  - **2 propiedades de arma nuevas** (`aaDoubleHeaded`, `aaGunpowder`; reutiliza `aaMagazine` de Grim Hollow) y **4 materiales especiales nuevos** (`peachwood`, `soulboundSteel`, `waveWashedSteel`, `windforgedSteel`; reutiliza `coldIron`) con sus lingotes/madera en la Forja.
+  - **4 municiones** (virotes alquímicos, cartuchos de papel, *flecha de fase* y *flecha fragmentadora*) y **8 armas mágicas** del Cap. 7 (*Hacha de muchos golpes*, *Cestos*, *Jabalina de teletransporte*, *Hoja del instante*, *Daga enjambre óctuple*, *Arco corazón de tormenta*).
+  - **Equipo ampliado**: 4 herramientas de artesano, 3 bombas de pólvora, 4 envases de pólvora, 6 botellas elementales, 23 objetos de aventura, 10 venenos, 7 creaciones + 9 mejoras de relojería, 4 vehículos y 19 objetos maravillosos/pociones del Cap. 7.
+  - Traducciones completas simétricas ES/EN, filtro de libro **Tome of Heroes** en el generador de botín y compendios reconstruidos.
+
+## 1.88.2 — 2026-12-18
+- **León del invierno (`fimr-lion-of-winter`)**: `bonusDamage` actualizado de `1d6 cold` a **`2d8 cold`**.
+- **Lantas Dalo (`fimr-lantas-dalo`)**: `2d6 fire` movido a actividad condicional **`Vs. trol (+2d6 fuego)`** (`baneActs`).
+
+## 1.88.1 — 2026-12-18
+- **Pulida de armas mágicas FIMR**: corregidos 13 valores de `magicalBonus` desincronizados con la descripción del objeto (incluido **León del invierno** `+2` + `2d8` frío automático y **Muerte silenciosa** `+3`).
+- Añadida la propiedad **`ret` (Retornable)** a **Clavas del doble**, **Daga de los mil cortes** y **Heraldo de la perdición**.
+
+## 1.88.0 — 2026-12-18
+- **Automatización y propiedades de armas mágicas (FIMR)**: añadido soporte `baneActs` en `scripts/build.mjs` para actividades condicionales contra tipos de criatura.
+- **Bandolera de dagas enemigas**: añadida propiedad `ret` (Retornable) y actividad clicable `+1d6` perforante contra sus 8 tipos de criatura (aberraciones, bestias, constructos, goblinoides, gigantes, infernales, monstruosidades y sséthricos).
+- **Arco argénteo**: corregido `magicalBonus` de `+2` a `+1` y añadido `1d6` de daño de frío automático en cada impacto.
+- **Canción sombría**: añadida propiedad `ret` (Retornable) y actividad de acción adicional (`+3d6` perforante).
+- **Mayal de Kihuk-Mak**: añadida propiedad `rch` (Alcance) y actividad `+2d8` necrótico vs infernales.
+- **Beso de Beltine**: añadida propiedad `ver` (`1d8`) y actividades `+2d6` radiante vs no muertos + salvación SAB CD 15.
+- **Colmillo del corazón**, **Gladio de luz** y **Matademonios**: añadidas actividades dedicadas vs celestial/val (`+3d6`), no muerto/infernal (`+1d10` radiante) e infernal (`+3` total).
+
+## 1.78.7
+## 1.87.0 (2026-12-18)
+- **Rebalanceo de municiones:** ajustados los precios de 41 municiones tácticas y alquímicas (Grim Hollow alquímicas 75→35 po y honda 55→25 po; especializadas ×5 100→55 po y cartuchos ×5 250→125 po; explosivas de un uso de *Archers Armory* 60→25 po).
+- **Descripciones completas (Grim Hollow):** añadidas las 7 descripciones que faltaban (ES/EN) para `gh-arrow-bludgeoning`, `gh-arrow-slashing`, `gh-bullet-piercing`, `gh-bellows-canister`, `gh-dragon-shot`, `gh-magazine` y `gh-paper-cartridge`.
+
+## 1.86.2 (2026-12-18)
+- **Pulida de armaduras y escudos:** añadidas las 5 descripciones que faltaban (ES/EN) para `plated-chainmail`, `spiked-shield`, `steel-buckler`, `pavise` y `aspis`.
+- **Correcciones de texto:** errata corregida en `fimr-ssressen-scale` (EN) y bloques parentéticos redundantes limpiados en `heater-shield`, `wooden-cuirass`, `segmented-plate` y `metal-cuirass`.
+
+## 1.86.1 (2026-12-18)
+- **Textos de armaduras sincronizados:** actualizados los precios antiguos (y retirada la desventaja de Sigilo en `coin-armor`) en las descripciones ES/EN de `coin-armor`, `lamellar-armor`, `wooden-cuirass`, `segmented-plate` y `bronze-plate-mail`.
+
+## 1.86.0 (2026-12-18)
+- **Rebalanceo táctico de armaduras y escudos:** 35 armaduras, escudos y ropa táctica reciben propiedades mundanas acordes a su lore y precios corregidos en piezas de gama alta, conectados tanto a compendios como a la tienda.
+
+## 1.85.1 (2026-12-18)
+- **Descripciones de armas sincronizadas:** limpiados 42 resúmenes entre paréntesis desactualizados en `lang/es.json` y `lang/en.json` tras el rebalanceo táctico.
+
+## 1.85.0 (2026-12-18)
+- **Rebalanceo táctico permanente en 111 armas:** precios coherentes en Grim Hollow, mejoras de daño/momentum en armas pesadas y caras, y propiedades tácticas propias para armas simples, exóticas y marciales.
+
+## 1.82.1 (2026-12-17)
+- **Descripciones completas (Grim Hollow):** registradas las 12 municiones alquímicas y las 20 especializadas en `GH_SPECIAL` y `AA.Special.*` (ES/EN) para que cada proyectil muestre su ficha mecánica completa en lugar de una etiqueta genérica.
+
+## 1.82.0 (2026-12-17)
+- **Ajuste `chultFirearms`:** opción del mundo (desactivada por defecto) para permitir armas de fuego y munición de pólvora en el botín de Chult.
+- **Deterioro automático:** las armas de fuego generadas en botín de Chult llegan marcadas con `broken: true`, `wet: true` (si llevan `aaBlackpowder`), `llQuality: "poor"` (si llevan `aaLLReliability` / `aaLLReload`) y una nota visible indicando que necesitan mantenimiento o reparación.
+
+## 1.81.2 (2026-12-17)
+- **Tienda y botín:** incluido `group === "firearm"` en `isFirearmWeapon` (`merchants.mjs`) y en `isGunpowder` / `theme === "gunpowder"` (`loot.mjs`) para que *Flame bellows (GH)* aparezca en el armero de fuego (7/7 armas de fuego GH).
+
+## 1.81.1 (2026-12-17)
+- **Pulido Grim Hollow:** copiado el flag `ghSpec` en `build.mjs` y conectado `ghSpec === "brutal"` en `damage.mjs` para que las 4 variantes de munición Brutal den +1 dado en críticos.
+- **Documentación:** aclarado en el manual interno que *Cavalry hammer*, *Cavalry pick* y *Punching dagger (GH)* traen `aaArmorPiercing` (Perforadora (E)) de serie con ventaja automática contra CA 20+.
+
+## 1.81.0 (2026-12-17)
+- **Grim Hollow: Player's Guide (Cap. 10 — Armas avanzadas)** integrado al completo: 27 armas avanzadas cuerpo a cuerpo, 15 a distancia, munición avanzada/alquímica/especializada y 11 propiedades tácticas nuevas.
+- **Automatizaciones del motor:** `aaStrongDraw` (desventaja con FUE < 13 y `+1 + floor(mod FUE / 2)` al daño), `aaReturning` (aviso en chat con d20 par/impar), `aaSet` y `ranging` ammo (+50% de alcance).
+- **Actividades en objetos:** `aaDefending`, `aaDisarming`, `aaEntangling`, `aaGuard`, `aaHafted`, `aaSet` y `aaTripping`.
+- **Variantes de munición:** 12 alquímicas (Ácido, Fuego de alquimista, Agua bendita, Aceite de guerra) y 20 especializadas (Perforadora, Bendita, Brutal, Incendiaria, Plateada), sin duplicar virotes ni nombres.
+- **Manual e integración:** nueva página *Grim Hollow: Armas Avanzadas* en el diario interno y filtro de pólvora en botín actualizado para `aaBlackpowder`.
+
+- **Compatibilidad Foundry v14 (`build.mjs`):** migrados los efectos de armas (`gcFancy`, `gcReaper`, `gcSeer`) de `mode` numérico a `aeChange()` y reconstruidos los 9 compendios.
+
+## 1.78.6
+- Corregido el formato de `UPDATE_NOTES` para evitar `[object Object]` en la tarjeta de novedades susurrada al DJ.
+
+## 1.78.5
+- Integración completa con **Expedición por Chult (`1.22.4+`)**:
+  - **Generador de Botín:** Nueva temática *Herbolario y Botánica*, plantillas *Zurrón de herbolario* y *Expedición por Chult*, filtro *Hierbas*, selector de libro (*Hamund*, *Medicina Herbal*, *Medica Plantarum*, *Expedición Chult*) y búsqueda directa de sus 360 hierbas, ingredientes, remedios y pociones.
+  - **Tiendas y Mercaderes:** Nuevas especialidades (*Herbolario y Boticario* y *Mercader de Chult*), categoría de tienda *Hierbas e ingredientes*, nuevas plantillas de tienda y etiquetas de origen en escaparate.
+
+## 1.78.4 — Documentación detallada de materiales en el Manual
+
+- **Manual (`scripts/manual.mjs`, `packs/manual`)**: renovada la tabla de los 12 materiales de *Faz Bindlestick* con pesos, límites de carga, reglas de *Ligera* / *Pesada* / requisito de FUE, inmunidad a encasquillamiento del *Cobre forjado de Mechanus* y sus efectos exactos en arcos y ballestas.
+
+## 1.78.3 — Actualización del Manual
+
+- **Manual (`scripts/manual.mjs`, `packs/manual`)**: documentado el Modo Picadora de carne modular (interruptor maestro y toggles independientes), el puente de adicciones con Heridas Graves y `isMeatgrinder()` en la API pública.
+
+## 1.78.2 — Insignias visuales y API de Picadora de carne
+
+- **Interfaz (`scripts/apps/forge-app.mjs`, `scripts/apps/gunsmith-app.mjs`)**: añadidas insignias de *Picadora de carne* en la tienda/forja (`+25 %`) y en el Banco de Armero (`+1` encasquillamiento / `+2` CD reparación) cuando su respectivo interruptor está activo.
+- **API (`scripts/main.mjs`)**: expuesta `isMeatgrinder(part?)` en `globalThis.ArmasAmpliadas` y `game.modules.get("armas-ampliadas").api`.
+
+## 1.78.1 — Interruptores independientes de Picadora de carne
+
+- **Configuración modular (`scripts/settings.mjs`)**: añadidos los ajustes independientes `meatgrinderDrugs` (Alcohol y drogas), `meatgrinderGuns` (Armas de fuego) y `meatgrinderMerchants` (Mercaderes) para activar o desactivar cada subsistema sin afectar a los demás.
+
+## 1.78.0 — Modo Picadora de carne (Meatgrinder)
+
+- **Nuevo ajuste `meatgrinder` (`Desactivado` / `Activado` / `Auto`)**: sincronización automática con **Expedición por Chult**, **Heridas Graves** o **Tomb of Annihilation**.
+- **Alcohol y drogas (`scripts/engine/intoxication.mjs`)**: +2 a las CDs de intoxicación/adicción/abstinencia (también en el puente con Heridas Graves sin duplicar) y mitad de días de saciedad.
+- **Armas de fuego y Armero (`scripts/engine/guns.mjs`, `scripts/engine/gunsmith.mjs`)**: +1 al umbral de encasquillamiento y +2 a las CDs de reparación.
+- **Mercaderes y Forja (`scripts/merchants.mjs`)**: recargo de escasez del +25 % en compras y encargos.
+
+## 1.77.4 — Integración de adicciones con Heridas Graves
+
+- **Puente con la Clínica de Heridas Graves (`scripts/engine/intoxication.mjs`, `lang/*.json`)**:
+  - `registerHeridasGravesAddictions()` registra las adicciones activas de *Alcohol & Drugs* en `heridas-graves.api.afflictions` cuando ambos módulos están activos.
+  - La Clínica muestra cada adicción con su icono, riesgo, estado (*saciado* o *abstinencia activa*) y CD de salvación, permitiendo tratarla con Medicina y botiquines (`improve` cura la adicción, `advantage` estabiliza la abstinencia y `botch` desencadena síntomas).
+
+## 1.77.3 — Compatibilidad Midi-QOL 14.7+ (`Workflow.workflowFor`)
+
+- **`scripts/engine/damage.mjs` (`midiWorkflowOf`)**: usa `MidiQOL.Workflow.workflowFor(activity)` en lugar de pasar el UUID de la actividad o del arma a `Workflow.getWorkflow()`, eliminando el aviso de deprecación de Midi-QOL 14.6.9+.
+
+## 1.77.2 — Corrección de arranque en hook `ready`
+
+- **`scripts/main.mjs`**: añadida la importación faltante de `buildFazFeat` desde `./build.mjs` para evitar `ReferenceError: buildFazFeat is not defined` al inicializar `globalThis.ArmasAmpliadas`.
+
+## 1.77.1 — Correcciones en constructor de ítems y Banco de Armero
+
+- **`scripts/build.mjs` (`propLabel`)**: acceso seguro a `CONFIG.DND5E.itemProperties` cuando la propiedad aún no está registrada.
+- **`scripts/apps/gunsmith-app.mjs`**: corregida la referencia al arma seleccionada (`modGun`) al mostrar el selector de instalación de accesorios de *Faz Bindlestick*.
+
+## 1.77.0 — Faz Bindlestick's Guide to Firearms: armas modulares, materiales exclusivos (armas de fuego, arcos y ballestas) y munición especial
+
+- **Catálogo de *Faz Bindlestick's Guide to Firearms* (`data/faz-bindlestick.mjs`, `data/catalog.mjs`, `data/gear.mjs`)**:
+  - Añadidas las **20 armas de fuego de muestra** (11 simples y 9 marciales, incluyendo *Handcannon*, *Repurposed Ship Cannon*, *Bolt-Action Sniper* y *Crank Gun*), **6 municiones base**, **8 variantes de munición** (*Inscribed*, *Aether*, *Ceramic*, *Slug*, *Birdshot*, *Full Metal Jacket*, *Hollow-Point* y *Dragon's Breath*), equipo (*Crank Gun Stand*, *Ammunition Belt*, *Stripper-clip*, *Speedloader*, *Bayonets*) y las **9 dotes**.
+  - Constructor modular `buildFazFirearm({ cls, mech, body, barrel, stock, attachments })` expuesto en `ArmasAmpliadas.buildFazFirearm` con cálculo automático de peso máximo por material, coste, alcance, propiedad `light`/`heavy` y requisito de Fuerza.
+- **Materiales exclusivos para armas de fuego, arcos y ballestas (`materials.mjs`)**:
+  - Añadidos los **12 materiales de armazón** (7 maderas: *Cedro, Pino, Cerezo, Caoba, Nogal, Roble, Nogal americano*; 5 metales: *Hierro, Acero, Mithral, Adamantina, Cobre forjado de Mechanus*) con `ArmasAmpliadas.applyFazBodyMaterial(item, material)`.
+  - En **arcos y ballestas**, las maderas exclusivas y metales especiales ajustan peso, alcance, `+1` al ataque (*Mithral* / *Cobre de Mechanus*) o `+1` al daño (*Roble* / *Nogal americano* / *Adamantina*).
+- **Motor de combate (`engine/attack.mjs`, `engine/damage.mjs`, `engine/guns.mjs`)**:
+  - Desventaja por **Fuerza insuficiente** en armas pesadas (`≥ 30 lb`), bonificadores/penalizadores de **culatas** (*Sin culata*, *Corta*, *Ancha*, *Hidráulica* por ataques consecutivos en el turno) y **miras** (*Tube Sight*, *Scope*), `+2` de **FMJ** contra armadura pesada, `+1d8` de fuerza con **Aether**, dado extra de **Hollow-Point** contra objetivos sin armadura, `+1d6` de **Elemental Enhancer**, e inmunidad a encasquillarse con **Barrel of Slipperiness** o **Cobre de Mechanus**.
+- **Pruebas**: nueva suite `tests/faz-bindlestick.test.mjs` (35 suites en total).
+
+## 1.76.1 — Pulido de *The Gunpowder Codex v1.1*: daño extra, armas encantadas, botín y mercaderes
+
+- **Daño elemental en armas encantadas (`build.mjs`)**: `buildWeapon()` procesa ahora `entry.extraParts`, añadiendo el `+1d10` necrótico de *Arma humeante (Smoking Gun)* y el `+1d6` de frío de *Aliento del invierno (Winter's Breath)* directamente a su actividad de ataque base.
+- **Automatización de armas encantadas (`engine/guns.mjs`, `engine/damage.mjs`)**:
+  - *Revólver del vaquero (Cowboy's Sidearm)*: usar su carga otorga **ventaja** automática en la siguiente tirada de ataque y la consume tras lanzar el d20.
+  - *Cantofuego (Songfire)*: usar su actividad suma `@abilities.cha.mod` a la siguiente tirada de ataque y daño.
+  - *Arma humeante (Smoking Gun)*: bloquea los ataques del arma hasta el amanecer mientras su sobrecarga diaria esté gastada (`uses.spent >= 1`).
+- **Cartuchos alquímicos, botín, mercaderes y UI (`engine/util.mjs`, `loot.mjs`, `merchants.mjs`, `apps/loot-app.mjs`, `styles/armas.css`)**: `touched()` incluye el libro `gunpowderCodex` para aplicar `+2d6` de trueno/fuego incluso en armas sin propiedades `aa*`; los filtros de botín (`gunpowder` y selector de libro) y mercaderes (`gunsmith` y `blackMarket`) integran el catálogo del Codex, y los botones de fabricación del Banco de Armero se ajustan con `flex-wrap`.
+
+## 1.76.0 — The Gunpowder Codex v1.1: armas, recarga con mano libre, munición alquímica, 10 armas encantadas y fabricación
+
+- **Catálogo (`data/gunpowder-codex.mjs`, `data/catalog.mjs`, `data/gear.mjs`, `build.mjs`)**: incorporadas las **17 armas de fuego** (5 marciales y 12 avanzadas) y la **Bayoneta** de *The Gunpowder Codex v1.1*, adaptadas con **Fiabilidad y Recarga de Locked & Loaded** (`aaLLReliability`/`aaLLReload`) y respaldo de **Fallo/Capacidad** (`aaMisfire`/`aaCapacity`) para respetar cualquier modo configurado; incluidas también las 5 municiones (*Musketball*, *Cartridge*, *Buckshot*, *Concussive Cartridge* y *Explosive Cartridge*), *Gunpowder Horn*, *Gunpowder Keg*, *Bomb* y las **10 armas encantadas** (*Cowboy's Sidearm*, *Fancy Firearm*, *Fiercebane Rifle*, *Reaper's Hand*, *Seer's Pistol*, *Smoking Gun*, *Songfire*, *Traveller's Rifle*, *Wellspring Cannon*, *Winter's Breath*).
+- **Recarga y mano libre (`engine/guns.mjs`, `build.mjs`)**: recarga configurada como **acción adicional** (o acción) en las armas del Codex y comprobación de **mano libre** (`hasFreeHandForReload`), impidiendo recargar mientras se sostiene un escudo u otra arma en la otra mano; los cartuchos alquímicos suman `+2` al fallo y `+2d6` de trueno o fuego (`engine/damage.mjs`).
+- **Fabricación en el Banco de Armero (`engine/gunsmith.mjs`, `apps/gunsmith-app.mjs`)**: nueva sección de **Fabricación** acoplada al kit de armero y suministros de alquimista con modos **Simple** y **Detallado (Gritty)** para balas de mosquete, cartuchos, postas, pólvora (descuento automático de dosis de cuernos/barriles), bombas (con explosión en resultado ≤ 9), cartuchos concusivos/explosivos y fabricación de las 17 armas desde cero (con pérdida de 1/4 del coste y ventaja en el reintento tras un fallo).
+- **Pruebas**: nueva suite `tests/gunpowder-codex.test.mjs` (34 suites en total).
+
+## 1.75.8 — Limpieza de actividades arcanas y de Nybor en `ActivityCollection`
+
+- **Encantamientos arcanos y de Nybor (`arcane.mjs`, `nybor.mjs`)**: `applyArcane()`, `disenchant()` y `syncNyborUpdate()` leen los identificadores de `item.system.activities` mediante `.keys()` cuando es `ActivityCollection`/`Map` (formato nativo de dnd5e 6.x), evitando que queden actividades `aaArc*` o `aaNyb*` residuales al actualizar o retirar un encantamiento.
+
+## 1.75.7 — Venenos personalizados (`ActivityCollection`) y armas A medida
+
+- **Venenos personalizados y descansos (`engine/poisons.mjs`)**: `poisonSpecOf()` lee las actividades desde `ActivityCollection`/`Map` (no solo objetos planos) para obtener la CD, característica y daño reales de venenos propios, y `dnd5e.restCompleted` limpia el veneno solo en el cliente autoridad (GM activo o propietario sin GM).
+- **Armas A medida (`engine/asinine.mjs`)**: `reconfigure()` lee `system.damage.base.types` como `Set` (formato nativo de dnd5e 6.x) para preseleccionar el tipo de daño actual en el diálogo.
+
+## 1.75.6 — Limpieza de aceite segura en el HUD
+
+- **Limpiar aceite (`apps/hud.mjs`)**: `hudAction("cleanOil")` comprueba `flags["armas-ampliadas"].enchanted` (en lugar de `f.enchant`) para no retirar la propiedad mágica (`mgc`) de armas encantadas al limpiar un aceite.
+
+## 1.75.5 — Blindaje de tarjetas de chat e intoxicación en multijugador
+
+- **Tarjetas de chat (`engine/cards.mjs`)**: `aa-ll-save` normaliza `TokenDocument`/`Actor`, exige propiedad o rol de GM (`Errors.notOwner`) y pasa `target: dc` junto a `targetValue: dc` para dnd5e 6.x; `resolveContest()` y `aa-berserk-save` devuelven `null` sin lanzar error si el jugador cancela la tirada.
+- **Intoxicación y adicciones (`engine/intoxication.mjs`)**: los botones de las tarjetas verifican propiedad o GM antes de modificar al actor, y `dnd5e.restCompleted` ejecuta la recuperación y los avisos de abstinencia solo en el cliente autoridad (GM activo, o propietario si no hay GM conectado) para evitar duplicados en mesa multijugador.
+
+## 1.75.4 — Compatibilidad real con Bane Weapons 5e 1.0.0 (`getBane` asíncrono)
+
+- **Evita doble daño con `bane-weapons-5e` (`bane-bridge.mjs`)**: en *Bane Weapons 5e* 1.0.0, `BaneWeapons.getBane(item)` es asíncrono y devuelve una `Promise`. `isBaneHandled()` ahora ignora promesas pendientes y lee directamente `flags["bane-weapons-5e"].bane` (comprobando también `expiresAt` frente a `game.time.worldTime`), evitando que *Armas y Armaduras Ampliadas* vuelva a sumar el dado extra encima del de *Bane Weapons 5e*.
+- **Requisito de Midi-QOL en el puente (`bane-bridge.mjs`)**: `hasBaneWeapons()` comprueba también que `midi-qol` esté activo (requisito de *Bane Weapons 5e*) antes de intentar sincronizar armas.
+
+## 1.75.3 — Sincronización de Matadora (Bane), Nybor, Arcanos y Runas
+
+- **Puente con Bane Weapons 5e (`bane-bridge.mjs`)**: `baneSpecOf()` reconoce ahora `nybFoe.tier === "rare"` en el encantamiento de Nybor *Matador de enemigos* (*Foe Slayer* mayor), aplicando `2d6` en lugar de `1d6`.
+- **Sincronización de Bane al encantar o retirar (`arcane.mjs`, `nybor.mjs`, `runestones.mjs`)**: `applyArcane()`, `removeNybor()` y `removeRunestone()` llaman a `syncWeaponBane(item)` para registrar o limpiar los flags de `bane-weapons-5e` al instante.
+- **Sintonización y efectos al retirar mejoras (`runestones.mjs`, `nybor.mjs`)**: `removeRunestone()` conserva `system.attunement` cuando el arma mantiene encantamientos de Nybor o receptores arcanos (además de arcanos), y detecta `aaRuneAct0000000` tanto en `Map` como en objetos planos; `syncNyborUpdate()` normaliza `item.effects` con `contents` antes de filtrar.
+
+## 1.75.2 — Correcciones en Forja, Tienda, Encantamientos y Marcas de armas de fuego
+
+- **Marca de fabricante L&L (`apps/forge-app.mjs`)**: `submitLLBrand()` ahora cobra con `payGold` + `purseCp` en lugar de importar un `spendGold` inexistente de `upgrades.mjs`.
+- **Descuentos y recargos de mercader en Forja (`apps/forge-app.mjs`)**: `_adjPlan()` y `_runWithMerchantPay()` recalculan de forma idempotente el coste final con `priceMult` y validan el oro contra ese importe real (incluidos descuentos donde el precio base superaba la bolsa, recargos y *Desencantar*); `_finishService()` evita volver a multiplicar un plan ya ajustado al registrar encargos con plazo.
+- **Compra de paquetes de munición en tienda (`merchants.mjs`, `apps/forge-app.mjs`)**: `buyShopItem()` y `buyCartItems()` multiplican la cantidad base del paquete (por ejemplo, 20 flechas o 50 agujas por paquete) por las unidades compradas en lugar de sobrescribirla con `1`, y las notificaciones muestran la cantidad real recibida.
+- **Encantamiento Matadora (`enchant.mjs`)**: `enchant()` sincroniza `syncWeaponBane(target)` al terminar, igual que mejoras, materiales, marcas, arcanos, Nybor y runas.
+- **Limpieza segura de efectos (`upgrades.mjs`, `materials.mjs`)**: `removeUpgrade()` y `removeMaterial()` convierten `item.effects` con `[...(item.effects ?? [])]` antes de filtrar.
+
+## 1.75.1 — Blindaje de tiradas con Midi-QOL 14.7, AC5E, Nik's Tweaks y Foundry 14.371
+
+- **Diálogo de daño reconstruido (`engine/damage.mjs`)**: `onBuildDamage` (`dnd5e.postBuildDamageRollConfig`) re-aplica de forma idempotente **Obra maestra** (`aaMasterwork`), **Arma de monje** (`aaMonk`), **Demoledora** (`aaDemolish`), **Pólvora con regla común** (`aaBlackpowder` + `firearmsCommon`), **Munición especial** (`aaRounds`), **Armadura equilibrada** (`aaBalanced` equipada aunque el arma no tenga propiedades del módulo), **Liquidadora** (`aaLiquidate` usando el modo resuelto), **Cruel de Nybor** (`nybVicious` sobre `config.parts`), aceites `vicious` y dados extra de crítico (`critical.bonusDice`) sin duplicar ni perder nada al reconstruir la ventana con Midi-QOL, Automated Conditions 5e o Nik's DnD5e Tweaks.
+- **Mano torpe y Diestra (`engine/damage.mjs`)**: `modTerm` resuelve la característica correcta aunque `data.mod` venga a `0` por mano torpe (incluyendo armas cuerpo a cuerpo no sutiles y `abilityOverride` de AC5E) y `aaSplitOffhand00` ya no duplica `@mod` cuando `@abilities.<car>.mod` está presente.
+- **Motor de ataque (`engine/attack.mjs`, `engine/util.mjs`)**: corregido `adv(loc("Engine.FimrAmbush"))` en **Emboscada** (`aaAmbush`); **Represalia** (`retribution`) se consume al lanzar el ataque (`onAttackRolled`) y no al abrir o reconstruir el diálogo; los ataques arrojadizos (`thrown` / `thrown-offhand`) no disparan **Vibrante** (`aaJarring`); `note()` deduplica motivos y avisos.
+- **Armas de fuego y modos de fuego (`engine/guns.mjs`, `engine/firemodes.mjs`)**: **Doble carga** (`aaDoubleDecked`) gasta 2 balas también con el cargador unificado (`llReload`), y **Cañón aturdidor** (`aaModKnockOutBarrel`) más `onDamageRolled` y `onBuildDamage` usan `damageTargets()` con respaldo en el workflow de Midi-QOL.
+- **Foundry 14.371 y Midi-QOL 14.7.4 (`engine/util.mjs`, `engine/cards.mjs`, `match.mjs`)**: `distance()` y `toggleGlow()` priorizan `TokenDocument` sin tocar `.document` ni disparar avisos de compatibilidad; `applyUpdate()` filtra efectos ya presentes antes de usar `keepId: true`.
+- **Pruebas**: `nimble-execute.test.mjs` ampliado con regresiones de `onBuildDamage`, `aaLiquidate`, `nybVicious`, armadura equilibrada, `aaAmbush` y `TokenDocument` (33 suites OK).
 
 ## 1.75.0 — Descripciones completas, Vendedor de armas y tienda pulida (aportación del usuario)
 

@@ -65,6 +65,7 @@ const {
   recoverIntoxication,
   recordAddictionState,
   clearAddictionState,
+  registerHeridasGravesAddictions,
   SECONDS_PER_DAY,
   expiredAddictions,
   applyWithdrawalEffect,
@@ -246,3 +247,26 @@ await clearAddictionState(mockActor, "vodare");
 assert.ok(!mockActor.effects.list.some(e => e.flags?.[MODULE_ID]?.withdrawalEffect && e.flags?.[MODULE_ID]?.drugId === "vodare"), "Clearing addiction removes withdrawal ActiveEffect");
 
 console.log("alcohol-drugs.test.mjs: all assertions passed");
+
+// Puente de adicciones con Heridas Graves
+{
+  let registered = null;
+  globalThis.game.modules = new Map([["heridas-graves", {
+    active: true,
+    api: { afflictions: { register: (p) => { registered = p; }, log: async () => {} } }
+  }]]);
+  assert.equal(registerHeridasGravesAddictions(), true);
+  assert.ok(registered && typeof registered.list === "function" && typeof registered.treat === "function");
+  const abs = AD_DRUGS.find(d => d.id === "absinthe");
+  await recordAddictionState(mockActor, abs, true);
+  const listed = registered.list(mockActor);
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].key, "absinthe");
+  await registered.treat(mockActor, "absinthe", { result: "botch" });
+  assert.ok(mockActor.effects.list.some(e => e.flags?.[MODULE_ID]?.withdrawalEffect && e.flags?.[MODULE_ID]?.drugId === "absinthe"), "botch dispara abstinencia");
+  assert.equal(registered.list(mockActor)[0].stage, 2);
+  await registered.treat(mockActor, "absinthe", { result: "advantage" });
+  assert.ok(!mockActor.effects.list.some(e => e.flags?.[MODULE_ID]?.withdrawalEffect && e.flags?.[MODULE_ID]?.drugId === "absinthe"), "advantage alivia abstinencia");
+  await registered.treat(mockActor, "absinthe", { result: "improve" });
+  assert.equal(registered.list(mockActor).length, 0, "improve cura adicción");
+}

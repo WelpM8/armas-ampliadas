@@ -1,9 +1,13 @@
+import { FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_FEATS, FB_MECHANISMS, FB_STOCKS } from "./data/faz-bindlestick.mjs";
 import { LL_BRANDS, LL_MOD_ITEMS, LL_OILS, LL_PROPERTIES } from "./data/locked-loaded.mjs";
 /**
  * Manual del módulo (compendio «Manual»): se genera desde el catálogo y las propiedades, así siempre dice lo mismo que
  * los objetos.
  */
 import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { AMETHYST_FLORA_HERBS } from "./herbolario/data/amethyst-dragon-flora.mjs";
+import { CHULT_ZONE_TO_BIOME } from "./herbolario/zones.mjs";
+import { AD_HERB_ITEMS } from "./herbolario/data/amethyst-dragon-herbalism.mjs";
 import { CATALOG, SPECIAL } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
@@ -704,6 +708,83 @@ export function manualPages() {
     ]))
   );
 
+  page("fazBindlestick", "Faz Bindlestick's Guide to Firearms",
+    `<p>Sistema modular de armas de fuego, materiales exclusivos (compatibles también con <strong>arcos y ballestas</strong> en la Forja), munición táctica, equipo y dotes.</p>`
+    + `<h3>Clases y mecanismos</h3>`
+    + `<table><thead><tr><th>Clase</th><th>Daño</th><th>Munición</th></tr></thead><tbody>`
+    + Object.values(FB_CLASSES).map(c => `<tr><td><strong>${esc(c.es)}</strong> (${esc(c.en)})</td><td>${esc(c.dmg)}</td><td>${esc(c.ammo)}</td></tr>`).join("")
+    + `</tbody></table>`
+    + `<table><thead><tr><th>Mecanismo</th><th>Cargador</th><th>Recarga</th><th>Fiab / Fallo</th></tr></thead><tbody>`
+    + Object.values(FB_MECHANISMS).map(m => `<tr><td><strong>${esc(m.es)}</strong></td><td>${m.mag}</td><td>${esc(m.reload)}</td><td>${m.reliability} / ${m.misfire}</td></tr>`).join("")
+    + `</tbody></table>`
+    + H2("fa-layer-group", "Materiales exclusivos (armas de fuego, arcos y ballestas)")
+    + CALLOUT("fa-hammer", P(`En <strong>armas de fuego</strong>, el material determina el <strong>peso del armazón</strong>, su <strong>límite máximo de carga</strong> (clase × 10 lb) y si el arma resultante gana <em>Ligera</em> (≤ 5 lb) o <em>Pesada</em> (≥ 30 lb, con requisito de FUE 13 + 1 por cada 10 lb extra). El <strong>Cobre forjado de Mechanus</strong> otorga inmunidad total al encasquillamiento. En <strong>arcos y ballestas</strong> (maderas y metales mágicos), aplican bonificadores directos de peso, alcance, ataque, daño o asedio.`))
+    + T(["Material", "Tipo", "Peso / Límite", "Coste", "Efecto en armas de fuego", "Efecto en arcos y ballestas"], Object.values(FB_BODY_MATERIALS).map(b => {
+        const kind = b.kind === "wood" ? "Madera" : "Metal";
+        const lim = b.weightClass === Infinity ? "∞" : `${b.weightClass * 10} lb (clase ${b.weightClass})`;
+        const gunFx = b.key === "mechanusCopper"
+          ? "Soporte ilimitado · inmune a encasquillamiento"
+          : `Armazón ${b.weight} lb · máx. ${b.weightClass * 10} lb`;
+        let bowFx = "— (solo armas de fuego)";
+        if (b.bow) {
+          const parts = [];
+          if (b.bow.weightMult) parts.push(`peso ×${b.bow.weightMult}`);
+          else if (b.bow.weightDelta) parts.push(`${b.bow.weightDelta > 0 ? "+" : ""}${b.bow.weightDelta} lb`);
+          if (b.bow.rangeDelta) parts.push(`alcance +${b.bow.rangeDelta}/+${b.bow.rangeDelta * 2} ft`);
+          if (b.bow.atk) parts.push(`+${b.bow.atk} ataque`);
+          if (b.bow.dmg) parts.push(`+${b.bow.dmg} daño`);
+          if (b.bow.siege) parts.push("Asedio");
+          if (b.bow.noJam) parts.push("sin encasquillamiento");
+          bowFx = parts.join(" · ") || "Estándar";
+        }
+        return [B(esc(b.es)), kind, `${b.weight} lb / ${lim}`, `${b.cost.toLocaleString("es")} po`, gunFx, bowFx];
+      }))
+    + `<h3>Cañones, culatas y dotes</h3>`
+    + `<p><strong>Cañones:</strong> ${Object.values(FB_BARRELS).map(b => `${esc(b.es)} (${b.range[0]}/${b.range[1]} ft)`).join(" · ")}</p>`
+    + `<p><strong>Culatas:</strong> ${Object.values(FB_STOCKS).map(s => esc(s.es)).join(" · ")}</p>`
+    + `<p><strong>Dotes (compendio Equipo):</strong> ${FB_FEATS.map(f => esc(f.es)).join(", ")}.</p>`
+  );
+
+  page("grimHollow", "Grim Hollow: Armas Avanzadas",
+    `<p>Contenido integrado del capítulo 10 de <strong>Grim Hollow: Player's Guide</strong> (pp. 128–131): <strong>27 armas avanzadas cuerpo a cuerpo</strong>, <strong>15 a distancia</strong>, munición especial, alquímica y especializada, y <strong>11 propiedades tácticas</strong>.</p>`
+    + H2("fa-shield-halved", "11 propiedades tácticas nuevas")
+    + T(["Propiedad", "Uso", "Regla resumida"], [
+        [B("Defensiva (Defending)"), "Reacción", "Al recibir un impacto cuerpo a cuerpo, suma +1d4 a tu CA contra ese ataque."],
+        [B("Desarmadora (Disarming)"), "Reacción", "Si un rival falla un ataque cuerpo a cuerpo, tirada de ataque enfrentada; el perdedor suelta el arma a 5 pies (crítico: hasta 15 pies o la atrapas)."],
+        [B("Enredadora (Entangling)"), "Acción adicional", "Al impactar a un objetivo hasta 1 tamaño mayor, intenta apresarlo (el arma cuenta como mano libre). Escapar sin sujeción: CD 10."],
+        [B("Guardia (Guard)"), "Reacción", "Si no te moviste en tu último turno y un hostil entra en tu alcance, atácalo: 0 daño, pero su velocidad baja a 0."],
+        [B("Con asta (Hafted)"), "Acción adicional", "Si atacas sólo con un arma con asta, golpea con el extremo por 1d4 contundente + mod. característica (1d8 con dote)."],
+        [B("Cargador (Magazine)"), "Ficha", "Alberga X municiones; quitar o poner un cargador es interacción con objeto (ambas = acción). Recargar uno vacío lleva 1 min."],
+        [B("Apresadora (Restraining)"), "Pasiva", "Sólo en armas enredadoras: una segunda presa exitosa con la misma arma deja al objetivo Apresado (Restrained)."],
+        [B("Retornante (Returning)"), "Automática", "Al arrojarla, si el d20 natural es par regresa al final del turno (se avisa en el chat); si es impar, no."],
+        [B("Afianzada (Set)"), "Adicional / Reacción", "Afianza el arma; cuando un enemigo entra en tu alcance, reacciona con ataque (+1 dado de daño si se movió 20+ pies hacia ti)."],
+        [B("Tiro fuerte (Strong-Draw)"), "Automática", "Exige FUE 13+ (si no, desventaja). Añade DES + 1 + ⌊mod FUE / 2⌋ al daño."],
+        [B("Zancadilla (Tripping)"), "Acción adicional", "Al impactar a un objetivo hasta 1 tamaño mayor, salvación de FUE (CD 8 + comp. + FUE/DES) o queda Tumbado."]
+      ])
+    + H2("fa-bullseye", "Munición de Grim Hollow")
+    + P(`Incluye variantes listas para usar de <strong>munición alquímica</strong> (<em>Ácido, Fuego de alquimista, Agua bendita, Aceite de guerra</em> para flecha, virote y bala de honda) y <strong>munición especializada</strong> en paquetes de 5 (<em>Perforadora, Bendita, Brutal, Incendiaria, Plateada</em> para flechas, virotes, cartuchos de papel y balas de honda).`)
+    + CALLOUT("fa-circle-info", P(`Las 11 armas cuyo nombre en inglés coincidía con armas previas llevan el sufijo <strong>(GH)</strong> para evitar colisiones y distinguir sus estadísticas avanzadas. Las 7 armas de fuego negras (<em>Blackpowder pistol/rifle, Blunderbuss, Dragon pistol/rifle, Flame bellows</em>) heredan <code>aaBlackpowder</code> y aparecen en armeros y filtros de pólvora. Las armas <em>Cavalry hammer</em>, <em>Cavalry pick</em> y <em>Punching dagger (GH)</em> llevan <strong>Perforadora (E)</strong> (<code>aaArmorPiercing</code>) de serie por su diseño avanzado y obtienen ventaja automática contra CA 20+.`))
+  );
+
+
+  page("tomeOfHeroes", "Tome of Heroes: Equipo y Materiales",
+    `<p>Contenido integrado del capítulo 4 y capítulo 7 de <strong>Tome of Heroes</strong> (Kobold Press, 2022): <strong>31 armas</strong> sencillas y marciales con rebalanceo táctico, <strong>4 armaduras y escudos</strong>, <strong>4 materiales especiales</strong>, <strong>8 armas mágicas</strong>, munición, herramientas, bombas de pólvora, botellas elementales, 10 venenos, creaciones y mejoras de relojería, vehículos y objetos maravillosos.</p>`
+    + H2("fa-burst", "Propiedades nuevas")
+    + T(["Propiedad", "Uso", "Regla resumida"], [
+        [B("Doble cabeza (Double-Headed)"), "Acción adicional", "Permite luchar con dos armas usando sólo esta arma aunque no sea ligera; la cabeza opuesta inflige el daño entre paréntesis."],
+        [B("Pólvora explosiva (ToH)"), "Automática", "Al sacar el máximo en un dado de daño, tira un dado extra y súmalo (encadena) hasta tu bonificador por competencia por ataque."],
+        [B("Cargador (Magazine)"), "Reutilizada", "Usa la propiedad de Grim Hollow para albergar virotes o balas (ballesta de relojería: 6, mosquete giratorio enano: 8)."]
+      ])
+    + H2("fa-gem", "Materiales especiales (La Forja)")
+    + T(["Material", "Coste", "Efecto"], [
+        [B("Madera de melocotonero"), "100 po", "Inflige 1d4 contundente normalmente; contra no muertos cuenta como mágica e inflige su daño completo."],
+        [B("Acero ligado al alma"), "+500 po", "Reacción (1/descanso largo en total) para ventaja en una salvación de Int, Sab o Car."],
+        [B("Acero lavado por las olas"), "+250 po", "En armas metálicas: los críticos reducen la CA del objetivo en 1 acumulativo (mín. 10) hasta reparar o descanso largo."],
+        [B("Acero forjado por el viento"), "+25 %", "Un 25 % más ligero, doble de PG, inmune al óxido y ventaja en salvaciones contra daño o destrucción."]
+      ])
+    + CALLOUT("fa-circle-info", P(`Todas las armas y armaduras de <em>Tome of Heroes</em> incluyen propiedades tácticas <code>aa*</code> del módulo tras el rebalanceo de la <strong>1.89.1</strong>, y sus 8 armas mágicas y 2 flechas mágicas incluyen sus reglas especiales desde la <strong>1.89.2</strong>.`))
+  );
+
   page("brands", "Marcas de Arma y Lore",
     CALLOUT("fa-fire-flame-curved", P(`De ${B("Weapon Brands")} (Owl Preservation Society) llega un sistema ${B("totalmente independiente")} de las mejoras y encantamientos: las ${B("Marcas de Arma")} se graban en la pestaña ${B("Marcas")} de La Forja y despiertan progresivamente según el nivel de personaje del portador en los hitos de ${B("nivel 1, 5, 11 y 17")}.`), "is-brand")
     + UL([
@@ -946,13 +1027,13 @@ export function manualPages() {
     + GRID([
       CARD("fa-store", "Mercaderes y Tienda", UL([
         `${B("Asentamientos")}: Aldea (stock reducido), Villa, Pueblo, Ciudad y Metrópolis controlan rareza máxima y cantidad disponible.`,
-        `${B("Especialidades")}: Herrería, Arcanista, Alquimista y Forja completa.`,
+        `${B("Especialidades")}: Herrería, Arcanista, Alquimista, Joyero, Taberna, Armero de pólvora, Cazamonstruos, Mercado negro, Herbolario y Boticario, Mercader de Chult y Forja completa (con categoría <em>Hierbas e ingredientes</em> y etiquetas de origen).`,
         `${B("Stock y recompra")}: puedes fijar multiplicador de precios, refrescar stock diario, vender equipo del PJ y enviar ofertas al chat.`,
         `${B("Lo que ve el jugador")}: cada fila resume el objeto (dado y tipo de daño o CA, peso…) y, si lleva algo equipado del mismo tipo, una pastilla verde o roja con la diferencia (${B("+2 CA")}, ${B("Daño medio −2,5")}); la CA cuenta su Destreza según el tope de cada armadura. El carrito queda fijo al pie con el total, lo que le queda y ${B("Pagar")}.`
       ])),
       CARD("fa-treasure-chest", "Creador de Botín (Grados 1–4)", UL([
         `${B("Tesoros escalados")}: combina monedas repartibles al grupo, materiales/lingotes, aceites, bombas, objetos de Nybor y armas con Marcas + Lore.`,
-        `${B("Temática Chult (selva)")}: sin pólvora ni armadura media o pesada, con maderas, ámbar, obsidiana y escamas de dinosaurio, venenos y aceites; las Marcas llevan historia de Chult (Puerto Nyanzaru, Mezro, Omu, Kir Sabal…).`,
+        `${B("Temática Chult y Herbolario")}: sin pólvora ni armadura media o pesada, con maderas, ámbar, obsidiana y escamas de dinosaurio, venenos y aceites; las Marcas llevan historia de Chult (Puerto Nyanzaru, Mezro, Omu, Kir Sabal…). La temática ${B("Herbolario y Botánica")} prioriza hierbas, ingredientes, remedios y pociones.`,
         `${B("Rápido")}: las plantillas y ${B("Generar botín")} están arriba; cantidades, casillas, multiplicador de monedas y Marcas van en ${B("Más opciones")}. La configuración se recuerda entre sesiones (salvo el nombre del encuentro).`,
         `${B("Repartir")}: elige en cada objeto ${B("Para…")} qué personaje se lo lleva y pulsa ${B("Repartir (n)")}; lo asignado entra en su ficha, sale del botín y queda una tarjeta en el chat. Lo que no asignes sigue en el botín.`,
         `${B("Recogida en chat")}: los jugadores reclaman piezas o monedas directamente desde la tarjeta del chat sin editar inventario a mano.`
@@ -972,7 +1053,7 @@ export function manualPages() {
       `${B("Midi-QOL + AC5e + DAE")}: activa el manejo automático de efectos y tarjetas; las salvaciones de bombas, propiedades y runas se resuelven directamente en el flujo de Midi-QOL.`,
       `${B("BG3 Inspired HUD")}: deja el ajuste del Panel de armas en modo ${B("Automático")} para integrarlo dentro de su barra con casilla de ataque, mejoras y franja de fiabilidad.`,
       `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
-      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas. Y desde su 1.8.1, al abrir un ${B("alijo")} (de «Explorar» en el campamento o del encuentro «Alijo abandonado») puede aparecer algo del arsenal: una tarjeta sólo para el DJ con 1 hallazgo (2 con la picadora de carne) —arma con Marca e historia de Chult o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición, nunca pólvora— y los botones ${B("Entregar a…")} (a quien se quedó el alijo, con una línea pública en el chat), ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa y se ajusta la probabilidad (50 % por defecto) en los ajustes del módulo.`
+      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas. Y desde su 1.8.1, al abrir un ${B("alijo")} (de «Explorar» en el campamento o del encuentro «Alijo abandonado») puede aparecer algo del arsenal: una tarjeta sólo para el DJ con 1 hallazgo (2 con la picadora de carne) —arma con Marca e historia de Chult o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición, nunca pólvora— y los botones ${B("Entregar a…")} (a quien se quedó el alijo, con una línea pública en el chat), ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa y se ajusta la probabilidad (50 % por defecto) en los ajustes del módulo. Además, con Herbolario y Alquimia <code>1.8.2+</code> (o Expedición por Chult <code>1.24.0+</code>), sus <strong>439 entradas</strong> (247 hierbas de Hamund y expansiones de Barovia, ingredientes y pociones de <em>Medica Plantarum</em>, <em>Medicina Herbal</em> y remedios de expedición) aparecen directamente en el Creador de Botín y en las Tiendas, incluyendo la temática específica <strong>Barovia (nieblas y horror)</strong> para filtrar flora, venenos, aceites y equipo gótico.`
     ])
   );
 
@@ -1041,7 +1122,8 @@ export function manualPages() {
       CARD("fa-store", "Creador de Mercaderes y Tienda", P(`Sólo DJ (Ajustes del módulo o botón <em>Mercaderes</em> de La Forja). Genera herrerías, arcanistas, alquimistas, joyeros/gemólogos, tabernas o forjas completas por tamaño de asentamiento (<em>Aldea</em> a <em>Metrópolis</em>), con editor colapsable de stock diario, verificación previa al cobro, carrito, venta/recompra y envío al chat.`)),
       CARD("fa-coins", "Creador de Botín (Loot)", P(`Sólo DJ (Ajustes del módulo o botón <em>Botín</em> de La Forja). Genera botín para encuentros (grados 1–4), afinidad temática, rareza máxima y filtro por suplemento (<code>MotR</code>, <code>AyD</code>, <code>L&amp;L</code>, <code>FiMR</code>, <code>Nybor</code>) combinando armas, armaduras, objetos maravillosos, materiales/lingotes/runas, aceites/bombas/bebidas y reparto de monedas al grupo, con botón de <em>Recoger botín</em> en el chat.`)),
       CARD("fa-puzzle-piece", "Ajustes y compatibilidad", UL([
-        `${B("Ajustes del mundo")}: armas pesadas en criaturas pequeñas, regla opcional de armas de fuego comunes, competencia con armas exóticas y panel de armas del token (por jugador).`,
+        `${B("Ajustes del mundo")}: armas pesadas en criaturas pequeñas, regla opcional de armas de fuego comunes, competencia con armas exóticas, panel de armas del token (por jugador) y ${B("Modo Picadora de carne")} (interruptor maestro Desactivado/Activado/Auto más toggles independientes para Alcohol y drogas, Armas de fuego y Mercaderes).`,
+        `${B("Heridas Graves")}: puente automático para listar y tratar adicciones activas de <em>Alcohol y drogas</em> en la Clínica (sin duplicar el +2 de Picadora de carne).`,
         `${B("Foundry v14 · dnd5e 6.1+ · Midi-QOL y AC5e")}: trabaja sobre las tiradas nativas de <code>dnd5e</code>, usa el esquema moderno de <code>ActiveEffect</code> de v14, genera tarjetas interactivas de salvación en el chat y aplica efectos vía socket del DJ y DAE.`,
         `${B("BG3 Inspired HUD y Tidy 5e")}: en Tidy 5e el botón de La Forja aparece en la cabecera; con BG3 HUD el Panel de armas se integra en su barra con bono de ataque, casilla de mejoras, marcas y mantenimiento.`,
         `${B("bane-weapons-5e")}: sincroniza automáticamente los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites con Midi-QOL (protegiendo los compendios bloqueados).`
@@ -1049,7 +1131,7 @@ export function manualPages() {
     ])
     + H2("fa-code", "API de macros y objetos propios")
     + UL([
-      `${B("API disponible en <code>ArmasAmpliadas</code>")}: <code>openForge(actor, merchant?)</code>, <code>openMerchants()</code>, <code>openLoot()</code>, <code>openManual()</code>, <code>openUpdate()</code>, <code>enchant(actor, objeto, propiedad, tipo)</code>, <code>applyMaterial(objeto, material)</code>, <code>applyBrand(objeto, marca)</code>, <code>removeBrand(objeto, marca)</code>, <code>inscribeLore(objeto)</code>, <code>syncWeaponBane(objeto)</code>, <code>setWet(objeto, true|false)</code>, <code>toggleGlow(objeto)</code>, <code>syncPacks({force: true})</code>, <code>renderHud()</code>, <code>reload(objeto)</code>, <code>repair(actor, objeto)</code>, <code>applyFirearmQuality(objeto, calidad)</code>, <code>llFixMalfunction(objeto)</code>, <code>llHummingbirdReload(objeto)</code>, <code>llUseHexBreaker(objeto)</code>, <code>setIntoxicationLevel(actor, nivel)</code>, <code>adjustIntoxication(actor, delta)</code>, <code>recoverIntoxication(actor, niveles)</code>, <code>refreshImportedItems({dryRun})</code>.`,
+      `${B("API disponible en <code>ArmasAmpliadas</code>")}: <code>isMeatgrinder(part?)</code>, <code>openForge(actor, merchant?)</code>, <code>openMerchants()</code>, <code>openLoot()</code>, <code>openManual()</code>, <code>openUpdate()</code>, <code>enchant(actor, objeto, propiedad, tipo)</code>, <code>applyMaterial(objeto, material)</code>, <code>applyBrand(objeto, marca)</code>, <code>removeBrand(objeto, marca)</code>, <code>inscribeLore(objeto)</code>, <code>syncWeaponBane(objeto)</code>, <code>setWet(objeto, true|false)</code>, <code>toggleGlow(objeto)</code>, <code>syncPacks({force: true})</code>, <code>renderHud()</code>, <code>reload(objeto)</code>, <code>repair(actor, objeto)</code>, <code>applyFirearmQuality(objeto, calidad)</code>, <code>llFixMalfunction(objeto)</code>, <code>llHummingbirdReload(objeto)</code>, <code>llUseHexBreaker(objeto)</code>, <code>setIntoxicationLevel(actor, nivel)</code>, <code>adjustIntoxication(actor, delta)</code>, <code>recoverIntoxication(actor, niveles)</code>, <code>refreshImportedItems({dryRun})</code>.`,
       `${B("Para tus propias armas")}: marca en la hoja del arma las propiedades del módulo (Impulso, Ejecutora…) y funcionarán automáticamente. Las que llevan valor entre paréntesis (Flexible, Impulso, Dispersión, Elemental…) lo guardan en <code>flags.${MODULE_ID}.props</code>.`
     ])
   );
@@ -1064,6 +1146,64 @@ export function manualPages() {
       + `</nav>`;
     pages[i].text.content = pages[i].text.content.replace(/<\/div>$/, `${nav}</div>`);
   }
+
+  // Página unificada de Herbolario, Botica, Flora (Cap. 13) y Chult (v2.1.0)
+  const floraRows = AMETHYST_FLORA_HERBS.map(h => [
+    `<strong>${esc(h.name)}</strong><br><small>${esc(h.en)}</small>`,
+    esc(h.env),
+    esc(h.rarity === "rare" ? "Rara" : "Común"),
+    `${h.price} po`,
+    h.toxDC ? `${esc(h.toxicity)} (CD ${h.toxDC})` : esc(h.toxicity),
+    esc(h.summary)
+  ]);
+  const zoneRows = Object.entries(CHULT_ZONE_TO_BIOME).map(([z, b]) => [esc(z), esc(b)]);
+  const herbHtml = [
+    `<div class="aa-manual-hero"><h2>Armería y Botica Ampliadas — Herbolario, Flora y Alcohol</h2><p>Abre el panel unificado con <strong>Shift+B</strong> o el botón de hoja verde en la barra de controles. Reúne las <strong>247 hierbas de Hamund</strong>, las <strong>24 plantas y hongos del Capítulo 13 de Amethyst Dragon</strong>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em>, las <strong>22 bebidas con alcoholDC/toxicity</strong> y el motor de <strong>Alcohol &amp; Drugs</strong> (intoxicación 1–10 y adicción).</p></div>`,
+    `<div class="aa-manual-callout"><p><strong>Compatibilidad sin duplicados:</strong> el id técnico sigue siendo <code>armas-ampliadas</code>. <strong>Expedición por Chult</strong> aporta el bioma del hexágono activo automáticamente; <strong>Heridas Graves</strong> lee las hierbas curativas, botiquín de antídotos e intoxicación directamente desde este módulo.</p></div>`,
+    `<h3>Flora y hongos del Capítulo 13 (Amethyst Dragon · formato Hamund)</h3>`,
+    `<div class="aa-manual-table-wrap"><table><thead><tr><th>Planta / Hongo</th><th>Bioma</th><th>Rareza</th><th>Precio</th><th>Toxicidad</th><th>Efecto</th></tr></thead><tbody>${floraRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+    `<h3>Mapeo automático: zonas de Chult → biomas de Hamund</h3>`,
+    `<div class="aa-manual-table-wrap"><table><thead><tr><th>Zona de hexágono (ToA)</th><th>Bioma de Hamund</th></tr></thead><tbody>${zoneRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+  ].join("");
+  pages.push({
+    _id: "aaManHerbolario1",
+    name: "Herbolario, Flora y Chult",
+    type: "text",
+    title: { show: false, level: 1 },
+    text: { format: 1, content: herbHtml },
+    sort: (pages.length + 1) * 100
+  });
+
+
+  // Página de Alcoholes, Toxicidad y Drogas (v2.2.0)
+  const alcItems = AD_HERB_ITEMS.filter(i => i.alcoholDC != null).sort((a, b) => a.alcoholDC - b.alcoholDC);
+  const alcRows = alcItems.map(b => [
+    `<strong>${esc(b.name)}</strong><br><small>${esc(b.en || "")}</small>`,
+    `CD ${b.alcoholDC}`,
+    esc(b.toxicity || "—"),
+    `${b.cost} po`,
+    esc(b.desc || "")
+  ]);
+  const intoxRows = INTOXICATION_LEVELS.map(lv => [`Nivel ${lv.level}`, esc(lv.es)]);
+  const addRows = Object.entries(ADDICTION_RISKS).map(([k, v]) => [esc(k), `CD ${v.dc}`, `${v.satiationDays} días`, esc(v.esPenalty)]);
+  const alcHtml = [
+    `<div class="aa-manual-hero"><h2>Alcoholes, Toxicidad y Drogas</h2><p>Referencia unificada de las <strong>${alcItems.length} bebidas con alcoholDC y toxicidad</strong> (Amethyst Dragon) junto con los <strong>10 niveles de Intoxicación</strong> y la <strong>Tabla de Adicción</strong> de <em>Alcohol &amp; Drugs</em>.</p></div>`,
+    `<h3>Bebidas alcohólicas (Amethyst Dragon)</h3>`,
+    `<div class="aa-manual-table-wrap"><table><thead><tr><th>Bebida</th><th>Alcohol CD</th><th>Toxicidad</th><th>Precio</th><th>Descripción</th></tr></thead><tbody>${alcRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+    `<h3>Niveles de Intoxicación (1–10)</h3>`,
+    `<div class="aa-manual-table-wrap"><table><thead><tr><th>Nivel</th><th>Efecto</th></tr></thead><tbody>${intoxRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+    `<h3>Riesgos de Adicción</h3>`,
+    `<div class="aa-manual-table-wrap"><table><thead><tr><th>Riesgo</th><th>CD</th><th>Saciedad</th><th>Penalizador abstinencia</th></tr></thead><tbody>${addRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+  ].join("");
+  pages.push({
+    _id: "aaManAlcohol0001",
+    name: "Alcoholes, Toxicidad y Drogas",
+    type: "text",
+    title: { show: false, level: 1 },
+    text: { format: 1, content: alcHtml },
+    sort: (pages.length + 1) * 100
+  });
+
   return pages;
 }
 
@@ -1129,5 +1269,5 @@ export function registerManual() {
 }
 
 export function manualDoc() {
-  return { _id: "aaManual00000000", name: "Armas y Armaduras Ampliadas — Manual", pages: manualPages(), flags: { [MODULE_ID]: { manual: true } } };
+  return { _id: "aaManual00000000", name: "Armería y Botica Ampliadas — Manual", pages: manualPages(), flags: { [MODULE_ID]: { manual: true } } };
 }

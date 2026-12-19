@@ -1,0 +1,131 @@
+/**
+ * Integración del pilar de Herbolario, Forrajeo y Botica (reglas de Hamund +
+ * Medica Plantarum + Herbal Medicine + Amethyst Dragon) dentro de `armas-ampliadas` v2.0.0.
+ *
+ * Mantiene compatibilidad hacia atrás con `heridas-graves` y actores previos:
+ * - Expone `globalThis.HerbolarioAlquimia`
+ * - Lee tanto `flags["armas-ampliadas"]` como el legado `flags["herbolario-y-alquimia"]`
+ */
+import { LEGACY_HYA_ID, MODULE_ID, log, logError } from "./constants.mjs";
+import { getDCMod, getMpDCs, getPickDC, getRules, getSetting, getToxicityBaseDC, isToxicityEnabled, isUnifiedForage, registerSettings } from "./settings.mjs";
+import { itemDocs, itemFolders, syncItemsPack } from "./items-pack.mjs";
+import { openManual, syncManualPack } from "./manual-pack.mjs";
+import * as Hamund from "./hamund.mjs";
+import * as MedicaPlantarum from "./medica-plantarum.mjs";
+import { openHerbalism } from "./apps/hamund-app.mjs";
+import { buildCatalogItem, catalogEntries } from "./aa-bridge.mjs";
+import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS } from "./data/amethyst-dragon-flora.mjs";
+import { AD_HERB_ITEMS } from "./data/amethyst-dragon-herbalism.mjs";
+
+export const herbolarioApi = Object.freeze({
+  hamund: Hamund,
+  medicaPlantarum: MedicaPlantarum,
+  amethystFlora: AMETHYST_FLORA_HERBS,
+  amethystFloraById: AMETHYST_FLORA_BY_ID,
+  amethystHerbalism: AD_HERB_ITEMS,
+  openHerbalism,
+  openManual,
+  getRules,
+  getDCMod,
+  getPickDC,
+  getToxicityBaseDC,
+  getMpDCs,
+  isToxicityEnabled,
+  isUnifiedForage,
+  itemDocs,
+  itemFolders,
+  catalog: catalogEntries,
+  chultCatalog: catalogEntries,
+  buildCatalogItem
+});
+
+function readHerbFlags(doc) {
+  return doc?.flags?.[MODULE_ID]?.hamundHerb || doc?.flags?.[MODULE_ID]?.herbalMed
+    ? doc.flags[MODULE_ID]
+    : (doc?.flags?.[LEGACY_HYA_ID] ?? null);
+}
+
+export function registerHerbolarioInit() {
+  registerSettings();
+
+  game.keybindings?.register?.(MODULE_ID, "openHerbalism", {
+    name: "Abrir Herbolario y Botica",
+    hint: "Abre la ventana unificada de forrajeo (Hamund), herbolario, alquimia y botica.",
+    editable: [{ key: "KeyB", modifiers: ["Shift"] }],
+    onDown: () => { openHerbalism(); return true; }
+  });
+
+  // Compatibilidad directa con heridas-graves (clinic.mjs lee globalThis.HerbolarioAlquimia)
+  globalThis.HerbolarioAlquimia = herbolarioApi;
+}
+
+export function registerHerbolarioReady() {
+  if (globalThis.game?.modules?.get?.(LEGACY_HYA_ID)?.active) {
+    globalThis.ui?.notifications?.warn?.("Armería y Botica Ampliadas ya incluye Herbolario y Alquimia: desactiva el módulo independiente 'herbolario-y-alquimia' para evitar duplicados.");
+  }
+  globalThis.HerbolarioAlquimia = herbolarioApi;
+
+  Hooks.on("getSceneControlButtons", (controls) => {
+    const tokenControls = controls?.tokens ?? (Array.isArray(controls) ? controls.find(c => c.name === "token") : null);
+    if (!tokenControls?.tools) return;
+    const tool = {
+      name: "herbolario-y-alquimia",
+      title: "Herbolario y Botica (Hamund)",
+      icon: "fa-solid fa-seedling",
+      button: true,
+      order: 95,
+      onChange: () => openHerbalism()
+    };
+    if (Array.isArray(tokenControls.tools)) {
+      if (!tokenControls.tools.some(t => t.name === tool.name)) tokenControls.tools.push(tool);
+    } else {
+      tokenControls.tools[tool.name] = tool;
+    }
+  });
+
+  Hooks.on("dnd5e.postUseActivity", async (activity) => {
+    try {
+      const item = activity?.item;
+      const actor = item?.actor;
+      if (!item || !actor || !actor.isOwner) return;
+      const f = readHerbFlags(item);
+      if (!f?.hamundHerb && !f?.herbalMed) return;
+      const res = await Hamund.handleSheetHerbUse(actor, item);
+      if (res?.poisoned) ui.notifications?.warn(`¡${actor.name} se ha intoxicado al usar ${res.herb}! (${res.saveTotal} vs CD ${res.dc})`);
+    } catch (err) {
+      logError("error al procesar uso de hierba", err);
+    }
+  });
+
+  Hooks.on("deleteActiveEffect", (effect) => {
+    try {
+      const actor = effect?.parent;
+      const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect ?? effect?.flags?.[LEGACY_HYA_ID]?.hamundEffect;
+      if (!actor || !actor.isOwner || !herbId) return;
+      Hamund.handleEffectEnded(actor, effect);
+      const stillHas = (actor.effects ?? []).some(e =>
+        e.id !== effect.id && (e.flags?.[MODULE_ID]?.hamundEffect ?? e.flags?.[LEGACY_HYA_ID]?.hamundEffect)
+      );
+      if (!stillHas && actor.getFlag?.(MODULE_ID, "hamundActive")?.id === herbId) {
+        actor.unsetFlag?.(MODULE_ID, "hamundActive")?.catch?.(() => {});
+      }
+    } catch (err) {
+      logError("error al finalizar efecto de hierba", err);
+    }
+  });
+
+  Hooks.on("dnd5e.restCompleted", (actor, data) => {
+    try {
+      if (data?.longRest && actor?.isOwner) Hamund.resetHamundLongRest(actor);
+      else if (actor?.isOwner) Hamund.resetHerbIdentifyBudget(actor, "short");
+    } catch (err) {
+      logError("error al reiniciar toxicidad tras descanso largo", err);
+    }
+  });
+
+  if (globalThis.game?.user?.isGM) {
+    syncItemsPack().catch(err => logError("error sincronizando compendio herbolario", err));
+    syncManualPack().catch(err => logError("error sincronizando manual herbolario", err));
+  }
+  log(`pilar de herbolario listo (${AMETHYST_FLORA_HERBS.length} flora Cap. 13 + ${AD_HERB_ITEMS.length} ítems AD)`);
+}

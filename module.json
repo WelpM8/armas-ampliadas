@@ -1,8 +1,8 @@
 {
   "id": "armas-ampliadas",
-  "title": "Armas y Armaduras Ampliadas",
-  "description": "Las armas, armaduras, escudos y propiedades de Expanded Weapons & Armor [5E], Armour, Items, and Weapons Galore y The Asinine Armory para dnd5e, con sus reglas automáticas, compendios en español o inglés y herramientas para actualizar, encantar y cambiar de material.",
-  "version": "1.75.1",
+  "title": "Armería y Botica Ampliadas",
+  "description": "Módulo unificado de Armería, Forja, Forrajeo (reglas de Hamund), Herbolario, Alquimia, Alcohol y Drogas para dnd5e v14. Mantiene el id técnico armas-ampliadas para compatibilidad total con campañas activas, Expedición por Chult y Heridas Graves.",
+  "version": "2.4.7",
   "authors": [
     {
       "name": "Mesa de Tumba de la Aniquilación"
@@ -33,6 +33,13 @@
         "type": "module",
         "reason": "Duraciones especiales de los efectos."
       }
+    ],
+    "conflicts": [
+      {
+        "id": "herbolario-y-alquimia",
+        "type": "module",
+        "reason": "Ya está integrado dentro de Armería y Botica Ampliadas (v2.0+); desactiva el módulo independiente para evitar botones o ajustes duplicados."
+      }
     ]
   },
   "esmodules": [
@@ -41,7 +48,8 @@
   "styles": [
     "styles/armas.css",
     "styles/hud.css",
-    "styles/apps.css"
+    "styles/apps.css",
+    "styles/herbolario.css"
   ],
   "socket": true,
   "languages": [
@@ -163,11 +171,23 @@
         "ASSISTANT": "OWNER"
       },
       "flags": {}
+    },
+    {
+      "name": "herbolario",
+      "label": "Armas Ampliadas · Herbolario y Botica",
+      "path": "packs/herbolario",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
     }
   ],
   "packFolders": [
     {
-      "name": "Armas y Armaduras Ampliadas",
+      "name": "Armería y Botica Ampliadas",
       "sorting": "m",
       "packs": [
         "armas",
@@ -178,7 +198,8 @@
         "materiales",
         "paquetes",
         "tablas",
-        "manual"
+        "manual",
+        "herbolario"
       ]
     }
   ]

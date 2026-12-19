@@ -7,6 +7,14 @@ export function registerSettings() {
   reg("rainDay", { config: false, type: String, default: "" });
   reg("migrated", { config: false, type: String, default: "" });
   reg("merchants", { config: false, type: Array, default: [] });
+  reg("meatgrinder", {
+    name: "AA.Settings.meatgrinder.Name", hint: "AA.Settings.meatgrinder.Hint", type: String, default: "off",
+    choices: { off: "AA.Settings.meatgrinder.off", on: "AA.Settings.meatgrinder.on", auto: "AA.Settings.meatgrinder.auto" }
+  });
+  reg("meatgrinderDrugs", { name: "AA.Settings.meatgrinderDrugs.Name", hint: "AA.Settings.meatgrinderDrugs.Hint", type: Boolean, default: true });
+  reg("meatgrinderGuns", { name: "AA.Settings.meatgrinderGuns.Name", hint: "AA.Settings.meatgrinderGuns.Hint", type: Boolean, default: true });
+  reg("meatgrinderMerchants", { name: "AA.Settings.meatgrinderMerchants.Name", hint: "AA.Settings.meatgrinderMerchants.Hint", type: Boolean, default: true });
+  reg("chultFirearms", { name: "AA.Settings.chultFirearms.Name", hint: "AA.Settings.chultFirearms.Hint", type: Boolean, default: false });
   reg("chultCaches", { name: "AA.Settings.chultCaches.Name", hint: "AA.Settings.chultCaches.Hint", type: Boolean, default: true });
   reg("handsRule", {
     name: "AA.Settings.handsRule.Name", hint: "AA.Settings.handsRule.Hint", type: String, default: "pcs",
@@ -54,3 +62,40 @@ export function registerSettings() {
 
 export const getSetting = (key) => game.settings.get(MODULE_ID, key);
 export const setSetting = (key, value) => game.settings.set(MODULE_ID, key, value);
+
+const MG_PART_KEYS = { drugs: "meatgrinderDrugs", guns: "meatgrinderGuns", merchants: "meatgrinderMerchants" };
+
+/**
+ * ¿Está activo el modo Picadora de carne (global o para un subsistema: "drugs" | "guns" | "merchants")?
+ */
+export function isMeatgrinder(part = null, mode = null) {
+  let v = mode;
+  if (v === null || v === undefined) {
+    try { v = getSetting("meatgrinder"); } catch (_err) { v = "off"; }
+  }
+  let active = false;
+  if (v === "on") active = true;
+  else if (v === "auto") {
+    try {
+      const exp = globalThis.game?.modules?.get("expedicion-chult");
+      if (exp?.active && exp.api?.isMeatgrinder?.()) active = true;
+    } catch (_err) { /* noop */ }
+    if (!active) try {
+      const hg = globalThis.game?.modules?.get("heridas-graves");
+      if (hg?.active && hg.api?.isMeatgrinder?.()) active = true;
+    } catch (_err) { /* noop */ }
+    if (!active) try {
+      const toa = globalThis.game?.modules?.get("dnd-tomb-annihilation");
+      if (toa?.active && globalThis.game?.settings?.get("dnd-tomb-annihilation", "meatgrinder")) active = true;
+    } catch (_err) { /* noop */ }
+  }
+  if (!active) return false;
+  const subKey = part ? MG_PART_KEYS[part] : null;
+  if (!subKey) return true;
+  try {
+    const subVal = getSetting(subKey);
+    return subVal === undefined ? true : Boolean(subVal);
+  } catch (_err) {
+    return true;
+  }
+}

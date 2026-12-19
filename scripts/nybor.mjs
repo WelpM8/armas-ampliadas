@@ -23,6 +23,7 @@ const isShield = (i) => i?.type === "equipment" && i.system?.type?.value === "sh
 const isArmor = (i) => i?.type === "equipment" && ARMOR_TYPES.has(i.system?.type?.value);
 const isWeapon = (i) => i?.type === "weapon";
 const isMelee = (i) => isWeapon(i) && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
+const activityIds = (acts) => !acts ? [] : typeof acts.keys === "function" && !Array.isArray(acts) ? [...acts.keys()] : Object.keys(acts);
 
 export function nyborTargetOf(item) {
   if (isWeapon(item)) return "weapon";
@@ -388,7 +389,7 @@ function captureNyborOrig(item) {
 async function syncNyborUpdate(item, baseName, nextList) {
   const orig = captureNyborOrig(item);
   const built = buildNyborArtifacts(item, nextList);
-  const prevActs = Object.keys(item.system?.activities ?? {}).filter(id => id.startsWith("aaNyb"));
+  const prevActs = activityIds(item.system?.activities).filter(id => id.startsWith("aaNyb"));
   const actPatch = {};
   for (const id of prevActs) if (!built.activities[id]) unsetPath(actPatch, `system.activities.${id}`);
   for (const [id, act] of Object.entries(built.activities)) actPatch[`system.activities.${id}`] = act;
@@ -457,7 +458,7 @@ async function syncNyborUpdate(item, baseName, nextList) {
 
   await item.update(updateData);
 
-  const prevEffIds = (item.effects ?? []).filter(e => e.flags?.[MODULE_ID]?.nyborEffect).map(e => e.id);
+  const prevEffIds = (item.effects?.contents ?? [...(item.effects ?? [])]).filter(e => e.flags?.[MODULE_ID]?.nyborEffect).map(e => e.id);
   if (prevEffIds.length) await item.deleteEmbeddedDocuments("ActiveEffect", prevEffIds);
   if (built.effects.length) await item.createEmbeddedDocuments("ActiveEffect", built.effects);
 }
@@ -503,5 +504,6 @@ export async function removeNybor(actor, item, key) {
   const baseName = baseNameOf(item);
   const nextList = nyborListOf(item).filter(e => e.key !== key);
   await syncNyborUpdate(item, baseName, nextList);
+  await syncWeaponBane(item).catch(() => {});
   return item;
 }

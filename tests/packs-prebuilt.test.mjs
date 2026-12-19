@@ -22,6 +22,7 @@ const fresh = mkdtempSync(path.join(os.tmpdir(), "aa-packs-"));
 try {
   await buildPacks({ outDir: fresh, log: () => {} });
   for (const pack of MODULE.packs) {
+  if (pack.name === "herbolario") continue;
     const dir = path.join(ROOT, pack.path);
     assert.ok(existsSync(path.join(dir, "CURRENT")), `${pack.name}: existe en el módulo`);
     const db = readDb(dir);

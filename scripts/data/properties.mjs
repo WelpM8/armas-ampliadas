@@ -3,6 +3,9 @@ import { EA_PROPERTIES, EA_PROP_ICONS } from "./enchanted-ammo.mjs";
 import { FIMR_PROPERTIES, FIMR_PROP_ICONS } from "./fimr-properties.mjs";
 import { LL_PROPERTIES, LL_PROP_ICONS } from "./locked-loaded.mjs";
 import { MOTR_PROPERTIES, MOTR_PROP_ICONS } from "./motr.mjs";
+import { GH_PROPERTIES, GH_PROP_ICONS } from "./grim-hollow.mjs";
+import { TOH_PROPERTIES, TOH_PROP_ICONS } from "./tome-of-heroes.mjs";
+import { AD_PROPERTIES, AD_PROP_ICONS } from "./amethyst-dragon.mjs";
 /**
  * Las 41 propiedades de *Expanded Weapons & Armor*. Nombre y descripción en `lang/*.json` (`AA.Prop.<key>`,
  * `AA.PropDesc.<key>`). Las del sistema (munición, sutil, ligera, carga, alcance, especial, arrojadiza, a dos manos,
@@ -154,6 +157,9 @@ export const PROPERTIES = Object.freeze([
   ...FIMR_PROPERTIES,
   ...LL_PROPERTIES,
   ...MOTR_PROPERTIES,
+  ...GH_PROPERTIES,
+  ...TOH_PROPERTIES,
+  ...AD_PROPERTIES,
   // Goblin Arsenal & Arcane Artillery
   { key: "aaGoblinFit", en: "Goblin Fit", kind: "weapon", book: "goblinArsenal", how: "auto" },
   { key: "aaCloseQuarters", en: "Close Quarters", kind: "weapon", book: "arcaneArtillery", how: "auto" },
@@ -257,6 +263,9 @@ export const PROP_ICONS = Object.freeze({
   ...FIMR_PROP_ICONS,
   ...LL_PROP_ICONS,
   ...MOTR_PROP_ICONS,
+  ...GH_PROP_ICONS,
+  ...TOH_PROP_ICONS,
+  ...AD_PROP_ICONS,
   aaGoblinFit: "fa-solid fa-ear-listen", aaCloseQuarters: "fa-solid fa-crosshairs", aaPunting: "fa-solid fa-person-falling",
   aaLongLoad: "fa-solid fa-hourglass-half", aaRifling: "fa-solid fa-bullseye", aaBurstFire: "fa-solid fa-burst",
   aaAutomatic: "fa-solid fa-forward-fast", aaMultiShot: "fa-solid fa-layer-group", aaShredding: "fa-solid fa-scissors",

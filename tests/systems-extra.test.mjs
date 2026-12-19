@@ -469,3 +469,150 @@ import { materialOptions, materialCost, applyMaterial, removeMaterial } from "..
 }
 
 console.log("EXTRA SYSTEMS TESTS PASSED (AC, Runestones, Arcane, Brands)");
+
+// 6. Regresiones v1.75.3: baneSpecOf Nybor Greater foeSlayer, syncWeaponBane en applyArcane/removeNybor/removeRunestone y sintonización en removeRunestone
+{
+  const greaterFoe = {
+    type: "weapon",
+    system: { properties: new Set(["mgc"]), damage: { base: { types: new Set(["slashing"]) } } },
+    flags: { "armas-ampliadas": { nybor: [{ key: "foeSlayer", tier: "rare", choice: "fiend" }] } }
+  };
+  const foeSpec = baneSpecOf(greaterFoe);
+  assert.equal(foeSpec?.source, "nybor:foeSlayer", "baneSpecOf detecta nybor:foeSlayer");
+  assert.equal(foeSpec?.dieCount, 2, "baneSpecOf usa 2d6 cuando nybFoe.tier === 'rare'");
+
+  const { applyArcane } = await import("../scripts/arcane.mjs");
+  const { removeNybor } = await import("../scripts/nybor.mjs");
+  const { removeRunestone } = await import("../scripts/runestones.mjs");
+
+  const origMods2 = globalThis.game.modules;
+  const origUser2 = globalThis.game.user;
+  const origChat = globalThis.ChatMessage;
+  const origFromUuid = globalThis.fromUuid;
+  const origBane = globalThis.BaneWeapons;
+  const origDnd5e = globalThis.CONFIG.DND5E;
+  globalThis.CONFIG.DND5E = { ...(origDnd5e ?? {}), creatureTypes: { dragon: { label: "Dragon" }, fiend: { label: "Fiend" }, undead: { label: "Undead" } } };
+
+  const baneCalls = [];
+  const removeCalls = [];
+  const mkSyncItem = (extra = {}) => {
+    const it = {
+      id: "itSync1", uuid: "Item.sync1", name: "Espada larga", type: "weapon", img: "sword.webp",
+      system: { properties: new Set(), damage: { base: { types: new Set(["slashing"]) } }, activities: new Map(), attunement: "" },
+      flags: { "armas-ampliadas": {} },
+      effects: [],
+      update: async (patch) => {
+        for (const [k, v] of Object.entries(patch)) {
+          const parts = k.split(".");
+          const last = parts.at(-1);
+          if ((v && (v._isDeletion || v?.constructor?.name === "ForcedDeletion")) || last.startsWith("-=")) {
+            let cur = it;
+            for (let i = 0; i < parts.length - 1; i++) cur = cur?.[parts[i]];
+            if (cur) delete cur[last.startsWith("-=") ? last.slice(2) : last];
+            continue;
+          }
+          if (k === "system.properties") { it.system.properties = new Set(v); continue; }
+          if (k === "system.attunement") { it.system.attunement = v; continue; }
+          if (k === "name") { it.name = v; continue; }
+          let cur = it;
+          for (let i = 0; i < parts.length - 1; i++) {
+            cur[parts[i]] ??= {};
+            cur = cur[parts[i]];
+          }
+          cur[parts.at(-1)] = v;
+        }
+      },
+      setFlag: async (m, k, v) => { (it.flags[m] ??= {})[k] = v; },
+      unsetFlag: async (m, k) => { if (it.flags[m]) delete it.flags[m][k]; },
+      deleteEmbeddedDocuments: async () => [],
+      createEmbeddedDocuments: async () => [],
+      ...extra
+    };
+    return it;
+  };
+
+  let curItem = null;
+  globalThis.game.modules = { get: (id) => (id === "bane-weapons-5e" || id === "midi-qol") ? { active: true } : origMods2?.get?.(id) };
+  globalThis.game.user = { ...(origUser2 ?? {}), isGM: true };
+  globalThis.ChatMessage = { create: async () => ({}) };
+  globalThis.fromUuid = async (u) => (u === curItem?.uuid ? curItem : null);
+  globalThis.BaneWeapons = {
+    CreateBaneWeapon: async (uuid, types, faces, count) => {
+      baneCalls.push({ uuid, types, faces, count });
+      curItem.flags["bane-weapons-5e"] = { bane: { creatureTypes: types, dieFaces: faces, dieCount: count } };
+      return { ok: true };
+    },
+    RemoveBaneWeapon: async (uuid) => {
+      removeCalls.push(uuid);
+      delete curItem.flags["bane-weapons-5e"];
+      return { ok: true };
+    },
+    getBane: async (it) => it.flags?.["bane-weapons-5e"]?.bane ?? null
+  };
+
+  const richSmith = {
+    name: "Herrero", uuid: "Actor.smith1", type: "character",
+    items: [],
+    system: { currency: { pp: 0, gp: 5000, ep: 0, sp: 0, cp: 0 } }
+  };
+
+  // applyArcane creatureSlaying sincroniza BaneWeapons
+  curItem = mkSyncItem();
+  await applyArcane(richSmith, curItem, "creatureSlaying", 0, "dragon", { pay: false });
+  assert.equal(baneCalls.length, 1, "applyArcane sincroniza BaneWeapons al aplicar creatureSlaying");
+  assert.deepEqual(baneCalls[0].types, ["dragon"]);
+  assert.equal(isBaneHandled(curItem, "arcane:creatureSlaying"), true, "isBaneHandled funciona aunque BaneWeapons.getBane sea async");
+
+  // removeNybor limpia BaneWeapons
+  curItem = mkSyncItem({
+    flags: { "armas-ampliadas": { nybor: [{ key: "foeSlayer", tier: "rare", choice: "fiend" }], nyborBaseName: "Espada larga", baneSyncedSource: "nybor:foeSlayer" }, "bane-weapons-5e": { bane: { creatureTypes: ["fiend"], dieFaces: 6, dieCount: 2 } } }
+  });
+  await removeNybor(richSmith, curItem, "foeSlayer");
+  assert.equal(removeCalls.length, 1, "removeNybor limpia BaneWeapons al quitar foeSlayer");
+
+  // removeRunestone limpia BaneWeapons y conserva attunement si queda Nybor
+  curItem = mkSyncItem({
+    system: { properties: new Set(["mgc"]), damage: { base: { types: new Set(["slashing"]) } }, activities: new Map(), attunement: "required" },
+    flags: {
+      "armas-ampliadas": {
+        runestone: { key: "dragonbane" },
+        runestoneBaseName: "Espada larga",
+        baneSyncedSource: "rune:dragonbane",
+        nybor: [{ key: "keen", tier: "uncommon" }]
+      },
+      "bane-weapons-5e": { bane: { creatureTypes: ["dragon"], dieFaces: 6, dieCount: 2 } }
+    }
+  });
+  await removeRunestone(richSmith, curItem);
+  assert.equal(removeCalls.length, 2, "removeRunestone limpia BaneWeapons al quitar runa matadora");
+  assert.equal(curItem.system.attunement, "required", "removeRunestone conserva system.attunement cuando el arma mantiene Nybor");
+
+  // disenchant y removeNybor limpian actividades aaArc* / aaNyb* cuando system.activities es Map/ActivityCollection
+  const { disenchant } = await import("../scripts/arcane.mjs");
+  const arcActItem = mkSyncItem({
+    system: { properties: new Set(["mgc"]), damage: { base: { types: new Set(["slashing"]) } }, activities: new Map([["aaArcTest0000001", { _id: "aaArcTest0000001" }], ["keepAtk000000001", { _id: "keepAtk000000001" }]]) },
+    flags: { "armas-ampliadas": { arcane: [{ key: "creatureSlaying", tier: 0, choice: "dragon" }], arcaneBaseName: "Espada larga" } }
+  });
+  let arcPatchKeys = [];
+  arcActItem.update = async (patch) => { arcPatchKeys = Object.keys(patch); };
+  await disenchant(richSmith, arcActItem, { pay: false });
+  assert.ok(arcPatchKeys.some(k => k.includes("aaArcTest0000001")), "disenchant limpia aaArc* en ActivityCollection (Map)");
+  assert.ok(!arcPatchKeys.some(k => k.includes("keepAtk000000001")), "disenchant conserva actividades ajenas");
+
+  const nybActItem = mkSyncItem({
+    system: { properties: new Set(["mgc"]), damage: { base: { types: new Set(["slashing"]) } }, activities: new Map([["aaNybTest0000001", { _id: "aaNybTest0000001" }], ["keepAtk000000001", { _id: "keepAtk000000001" }]]) },
+    flags: { "armas-ampliadas": { nybor: [{ key: "foeSlayer", tier: "rare", choice: "fiend" }], nyborBaseName: "Espada larga" } }
+  });
+  let nybPatchKeys = [];
+  nybActItem.update = async (patch) => { nybPatchKeys = Object.keys(patch); };
+  await removeNybor(richSmith, nybActItem, "foeSlayer");
+  assert.ok(nybPatchKeys.some(k => k.includes("aaNybTest0000001")), "removeNybor limpia aaNyb* en ActivityCollection (Map)");
+  assert.ok(!nybPatchKeys.some(k => k.includes("keepAtk000000001")), "removeNybor conserva actividades ajenas");
+
+  globalThis.game.modules = origMods2;
+  globalThis.game.user = origUser2;
+  globalThis.ChatMessage = origChat;
+  globalThis.fromUuid = origFromUuid;
+  globalThis.BaneWeapons = origBane;
+  globalThis.CONFIG.DND5E = origDnd5e;
+}

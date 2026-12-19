@@ -53,7 +53,8 @@ export function poisonSpecOf(poisonItem) {
       status
     };
   }
-  const acts = Object.values(poisonItem?.system?.activities ?? {});
+  const rawActs = poisonItem?.system?.activities;
+  const acts = rawActs?.contents ?? (typeof rawActs?.values === "function" && rawActs?.constructor !== Object ? [...rawActs.values()] : Object.values(rawActs ?? {}));
   const saveAct = acts.find(a => a?.type === "save");
   const dmgPart = saveAct?.damage?.parts?.[0];
   const dmg = dmgPart?.number && dmgPart?.denomination ? `${dmgPart.number}d${dmgPart.denomination}` : "";
@@ -178,6 +179,9 @@ export function registerPoisons() {
   });
 
   Hooks.on("dnd5e.restCompleted", async (actor) => {
+    const activeGM = game.users?.activeGM;
+    const runHere = activeGM ? activeGM.isSelf : (game.user?.isGM || actor?.isOwner);
+    if (!runHere) return;
     for (const item of actor?.items ?? []) {
       if (item.flags?.[MODULE_ID]?.coatedPoison) {
         await cleanWeaponPoison(item).catch(() => {});

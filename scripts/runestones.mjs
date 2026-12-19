@@ -240,8 +240,17 @@ export async function removeRunestone(actor, item) {
     ...(String(item.name ?? "").includes(" [") ? { name: baseName } : {})
   };
   unsetPath(update, `flags.${MODULE_ID}.runestone`);
-  if (!item.flags?.[MODULE_ID]?.arcane?.length) update["system.attunement"] = "";
-  if (item.system?.activities?.get?.("aaRuneAct0000000")) {
+  const itemProps = item.system?.properties;
+  const hasModAttune = ["aaModArcaneReceiver1", "aaModArcaneReceiver2", "aaModArcaneReceiver3"]
+    .some(k => itemProps?.has?.(k) || (Array.isArray(itemProps) && itemProps.includes(k)));
+  const hasOtherAttune = Boolean(
+    item.flags?.[MODULE_ID]?.arcane?.length
+    || item.flags?.[MODULE_ID]?.nybor?.length
+    || hasModAttune
+  );
+  if (!hasOtherAttune) update["system.attunement"] = "";
+  const hasRuneAct = Boolean(item.system?.activities?.get?.("aaRuneAct0000000") ?? item.system?.activities?.aaRuneAct0000000);
+  if (hasRuneAct) {
     unsetPath(update, "system.activities.aaRuneAct0000000");
   }
   Object.assign(update, buildActivityPartPatch(item, "tempest", null));
@@ -262,5 +271,6 @@ export async function removeRunestone(actor, item) {
     speaker: { alias: actor.name },
     flags: { [MODULE_ID]: { kind: "runestone" } }
   });
+  await syncWeaponBane(item).catch(() => {});
   return item;
 }

@@ -13,6 +13,11 @@ import { ENCHANTED_AMMO, EA_SPECIAL } from "./enchanted-ammo.mjs";
 import { GOBLIN_SIMPLE_M, GOBLIN_MARTIAL_M, GOBLIN_SIMPLE_R, GOBLIN_MARTIAL_R, GOBLIN_EXOTIC_R, GOBLIN_SPECIAL } from "./goblin.mjs";
 import { AA_FIREARMS_R, AA_FIREARM_AMMO, AA_ARTILLERY_SPECIAL } from "./arcane-artillery.mjs";
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R, LL_AMMO, LL_SPECIAL } from "./locked-loaded.mjs";
+import { GC_SIMPLE_M, GC_MARTIAL_R, GC_ADVANCED_R, GC_AMMO, GC_ENCHANTED_WEAPONS, GC_SPECIAL } from "./gunpowder-codex.mjs";
+import { FB_SIMPLE_R, FB_MARTIAL_R, FB_AMMO, FB_SPECIAL } from "./faz-bindlestick.mjs";
+import { GH_ADVANCED_M, GH_ADVANCED_R, GH_AMMO, GH_SPECIAL } from "./grim-hollow.mjs";
+import { TOH_SIMPLE_M, TOH_SIMPLE_R, TOH_MARTIAL_M, TOH_MARTIAL_R, TOH_ARMOR, TOH_AMMO, TOH_MAGIC_WEAPONS, TOH_SPECIAL } from "./tome-of-heroes.mjs";
+import { AD_ARMOR } from "./amethyst-dragon.mjs";
 
 // [id, inglés, español, coste, daño, peso, propiedades, base?]
 const SIMPLE_M = [
@@ -601,7 +606,7 @@ const ARMOR = [
   ["brigandine", "Brigandine", "Brigantina", "light", "1500 gp", 13, null, 0, false, null, "", "15 lb."],
   ["light-spiked", "Light Spiked", "Armadura ligera con pinchos", "light", "2000 gp", 14, null, 11, false, "1d6 piercing", "", "18 lb."],
   ["light-carapace", "Light Carapace", "Caparazón ligero", "light", "10000 gp", 15, null, 11, false, null, "", "20 lb."],
-  ["hide", "Hide", "Pieles", "medium", "10 gp", 12, 2, 0, false, null, "", "12 lb.", "hide"],
+  ["hide", "Hide", "Pieles", "medium", "10 gp", 12, 2, 0, false, null, "cold-weather", "12 lb.", "hide"],
   ["chain-shirt", "Chain shirt", "Camisote de mallas", "medium", "50 gp", 13, 2, 0, false, null, "", "20 lb.", "chainshirt"],
   ["scale-mail", "Scale mail", "Cota de escamas", "medium", "50 gp", 14, 2, 0, true, null, "", "45 lb.", "scalemail"],
   ["breastplate", "Breastplate", "Coraza", "medium", "400 gp", 14, 2, 0, false, null, "", "20 lb.", "breastplate"],
@@ -634,7 +639,8 @@ const ARMOR = [
   ["tough-chain-mail", "Tough chain mail", "Mallas recias", "heavy", "100 gp", 17, 0, 13, true, null, "Bolstered", "60 lb.", null, EA],
   ["midnights-skin", "Midnight's Skin", "Piel de medianoche", "light", "200 gp", 10, null, 0, false, null, "Camouflaged, lightened, pocketed", "10 lb.", null, EA],
   ["sentinels-skin", "Sentinel's Skin", "Piel de centinela", "medium", "850 gp", 16, 2, 0, false, "1d4 piercing", "Balanced, bolstered, spiked", "30 lb.", null, EA],
-  ["shellskin", "Shellskin", "Caparazón blindado", "heavy", "2800 gp", 20, 0, 15, true, null, "Bolstered (2), lockable, rooted", "75 lb.", null, EA]
+  ["shellskin", "Shellskin", "Caparazón blindado", "heavy", "2800 gp", 20, 0, 15, true, null, "Bolstered (2), lockable, rooted", "75 lb.", null, EA],
+  ...AD_ARMOR
 ];
 
 /* -------------------------------------------- */
@@ -673,10 +679,19 @@ const NAMES = {
   // Oriental Campaigns
   "charge-breaker": "aaChargeBreaker", "dual-wielder": "aaDualWielder", tamahagane: "aaTamahagane",
   "tower shield": "aaTowerShield",
+  concealed: "aaConcealed", noisy: "aaNoisy", "cumbersome-armor": "aaCumbersomeArmor",
+  "cold-weather": "aaColdWeather", masterforged: "aaMasterforged", "wooden-armor": "aaWoodenArmor",
   "pop-out-knife": "aaPopOutKnife", "pop-out-spear": "aaPopOutSpear", "secret-compartment": "aaSecretCompartment",
   // Locked & Loaded
   "ll-auto": "aaLLAuto", "ll-bulky": "aaLLBulky", "ll-burst": "aaLLBurst", "ll-explosive": "aaLLExplosive",
   "ll-reliability": "aaLLReliability", "ll-reload": "aaLLReload", "ll-repeating": "aaLLRepeating", "ll-scatter": "aaLLScatter", "ll-siege": "aaLLSiege",
+  // Grim Hollow: Player's Guide (Ch. 10 Advanced Weapons)
+  "armor piercing": "aaArmorPiercing", precise: "aaPrecise",
+  defending: "aaDefending", disarming: "aaDisarming", entangling: "aaEntangling", guard: "aaGuard",
+  hafted: "aaHafted", magazine: "aaMagazine", restraining: "aaRestraining", "gh-returning": "aaReturning",
+  set: "aaSet", "strong-draw": "aaStrongDraw", tripping: "aaTripping",
+  // Tome of Heroes
+  "double-headed": "aaDoubleHeaded", gunpowder: "aaGunpowder",
 };
 const DMG = { slashing: "slashing", piercing: "piercing", bludgeoning: "bludgeoning", bludgeon: "bludgeoning", fire: "fire", cold: "cold", lightning: "lightning", acid: "acid", force: "force" };
 
@@ -768,7 +783,7 @@ function makeBoltVariants(baseList) {
   const existing = new Set(baseList.map(e => e.id));
   const out = [];
   for (const e of baseList) {
-    if (e.kind !== "ammo" || e.ammoType !== "arrow" || SKIP_BOLT_IDS.has(e.id)) continue;
+    if (e.kind !== "ammo" || e.ammoType !== "arrow" || e.book === "grimHollow" || SKIP_BOLT_IDS.has(e.id)) continue;
     const bid = boltIdFor(e.id);
     if (existing.has(bid)) continue;
     existing.add(bid);
@@ -820,6 +835,14 @@ const BASE_CATALOG = [
   ...GOBLIN_EXOTIC_R.map(weaponEntry("exoticR")),
   ...AA_FIREARMS_R.map(weaponEntry("martialR")), ...AA_FIREARM_AMMO.map(ammoEntry),
   ...LL_FIREARMS_SIMPLE_R.map(weaponEntry("simpleR")), ...LL_FIREARMS_MARTIAL_R.map(weaponEntry("martialR")), ...LL_AMMO.map(ammoEntry)
+  ,...GC_SIMPLE_M.map(weaponEntry("simpleM")), ...GC_MARTIAL_R.map(weaponEntry("martialR")), ...GC_ADVANCED_R.map(weaponEntry("advancedR")), ...GC_AMMO.map(ammoEntry),
+  ...FB_SIMPLE_R.map(weaponEntry("simpleR")), ...FB_MARTIAL_R.map(weaponEntry("martialR")), ...FB_AMMO.map(ammoEntry),
+  ...GH_ADVANCED_M.map(weaponEntry("advancedM")), ...GH_ADVANCED_R.map(weaponEntry("advancedR")), ...GH_AMMO.map(ammoEntry),
+  ...GC_ENCHANTED_WEAPONS.map(w => ({ values: {}, ...w, props: new Set(w.props ?? []), cost: typeof w.cost === "number" ? { value: w.cost, denomination: "gp" } : w.cost })),
+  ...TOH_SIMPLE_M.map(weaponEntry("simpleM")), ...TOH_SIMPLE_R.map(weaponEntry("simpleR")),
+  ...TOH_MARTIAL_M.map(weaponEntry("martialM")), ...TOH_MARTIAL_R.map(weaponEntry("martialR")),
+  ...TOH_ARMOR.map(armorEntry), ...TOH_AMMO.map(ammoEntry),
+  ...TOH_MAGIC_WEAPONS.map(w => ({ values: {}, ...w, props: new Set(w.props ?? []), cost: typeof w.cost === "number" ? { value: w.cost, denomination: "gp" } : w.cost }))
 ];
 const CATALOG_WITH_BOLTS = Object.freeze([...BASE_CATALOG, ...makeBoltVariants(BASE_CATALOG)]);
 export { CATALOG_WITH_BOLTS as CATALOG };
@@ -846,4 +869,8 @@ export const SPECIAL = Object.freeze(["bowblade", "harpoon", "net", "quadflail",
   ...EA_SPECIAL,
   ...GOBLIN_SPECIAL,
   ...AA_ARTILLERY_SPECIAL,
-  ...LL_SPECIAL]);
+  ...LL_SPECIAL,
+  ...GC_SPECIAL,
+  ...FB_SPECIAL,
+  ...GH_SPECIAL,
+  ...TOH_SPECIAL]);

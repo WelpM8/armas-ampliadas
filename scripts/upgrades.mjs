@@ -1032,7 +1032,7 @@ export async function removeUpgrade(actor, item, prop) {
   if (cleanBase && cleanBase !== item.name) update.name = cleanBase;
   await item.update(update);
 
-  const effIds = (item.effects ?? []).filter(e =>
+  const effIds = [...(item.effects ?? [])].filter(e =>
     e.flags?.[MODULE_ID]?.upgradeKey === prop
     || ((prop === "aaPathSwift" || prop === "aaMartialImp") && e.flags?.[MODULE_ID]?.upgradeKey === "aaPathSwiftInit")
   ).map(e => e.id);

@@ -9,6 +9,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard, closeCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { targetsOf } from "./util.mjs";
+import { damageTargets } from "./damage.mjs";
 import { itemFromUuid, llMaxReload, llReloadOf } from "./guns.mjs";
 import { asGM, isAuthority, register } from "../socket.mjs";
 
@@ -36,7 +37,7 @@ export function onFireModeDamage(rolls, data = {}) {
   if (!item) return;
   const actor = actorOf(data, item);
   if (hasProp(item, "aaModKnockOutBarrel")) {
-    const targets = targetsOf(data).map(t => t.actor?.uuid).filter(Boolean);
+    const targets = damageTargets(data).map(t => t.actor?.uuid).filter(Boolean);
     if (targets.length) asGM("aaKnockOutArm", { targets }).catch(() => {});
   }
   const total = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);

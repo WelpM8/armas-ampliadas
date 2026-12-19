@@ -1757,7 +1757,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
       const p = {};
       unsetPath(p, `flags.${MODULE_ID}.coatedOil`);
       unsetPath(p, `flags.${MODULE_ID}.llOils`);
-      const hasOtherMagic = f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone;
+      const hasOtherMagic = f.enchanted || f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone;
       if (oil?.addedMgc && !hasOtherMagic) {
         const props = new Set(item.system?.properties ?? []);
         if (props.delete("mgc")) p["system.properties"] = [...props];

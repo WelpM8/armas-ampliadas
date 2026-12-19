@@ -1,0 +1,74 @@
+/**
+ * Remedios de la selva: uno por enfermedad (las seis de la selva y las tres del libro), de herbolario. Dan +1d4 a la
+ * siguiente salvación de esa enfermedad. Con Heridas Graves 3.9+ se fabrican en su clínica (Suministros); sin él, con la
+ * actividad «Preparar pociones» del campamento. También están en el compendio y en algún alijo.
+ */
+import { MODULE_ID, loc } from "../constants.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
+
+/** Id fijo de la actividad «Tomar» (16 caracteres, como pide Foundry). */
+export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
+
+/** Por enfermedad: clave del remedio, icono, tipo de consumible y precio (po). */
+export const REMEDIES = Object.freeze({
+  malaria: { key: "bitterBark", img: "icons/commodities/wood/kindling-stick-brown.webp", type: "potion", price: 10 },
+  dysentery: { key: "rehydrationSalts", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 5 },
+  bogRot: { key: "dryingPowder", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 5 },
+  fungal: { key: "herbalVapour", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 10 },
+  flyPox: { key: "pustuleSalve", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
+  blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 },
+  // Las tres del libro.
+  shivering: { key: "gingerTonic", img: "icons/svg/heal.svg", type: "potion", price: 10 },
+  leeches: { key: "saltGargle", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 5 },
+  mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 }
+});
+
+/** Enfermedad que trata un objeto (por su bandera), o null. */
+export const remedyOf = (item) => {
+  const key = item?.flags?.[MODULE_ID]?.remedy;
+  return key && REMEDIES[key] ? key : null;
+};
+
+/** Datos de objeto del remedio de una enfermedad. */
+export function remedyItemData(disease, qty = 1) {
+  const r = REMEDIES[disease];
+  if (!r) return null;
+  return {
+    name: loc(`Remedy.${disease}.Name`),
+    type: "consumable",
+    img: r.img,
+    system: {
+      type: { value: r.type },
+      rarity: "common",
+      quantity: qty,
+      weight: { value: 0.25, units: "lb" },
+      price: { value: r.price, denomination: "gp" },
+      uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
+      description: {
+        value: expCard({
+          pills: [
+            { text: "Remedio herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
+            rarityPill("common"),
+            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+          ],
+          body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
+          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
+          source: `Herbolario y Alquimia · Enfermedades y remedios de la jungla`
+        })
+      },
+      // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.
+      activities: {
+        [REMEDY_ACTIVITY_ID]: {
+          _id: REMEDY_ACTIVITY_ID, type: "utility", name: "", sort: 0,
+          activation: { type: "minute", value: 1, condition: "", override: false },
+          consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
+          duration: { units: "inst", concentration: false, override: false },
+          range: { units: "self", override: false },
+          target: { template: { contiguous: false, units: "ft" }, affects: { choice: false, type: "self" }, override: false, prompt: false },
+          roll: { formula: "", name: "", prompt: false, visible: false }
+        }
+      }
+    },
+    flags: { [MODULE_ID]: { remedy: disease } }
+  };
+}

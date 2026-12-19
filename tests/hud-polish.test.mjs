@@ -148,3 +148,24 @@ assert.equal(railCols(bg3BarHTML({ ...m, unequipped: [], oils: [] })), 2);
 }
 
 console.log("hud-polish: ok");
+
+// cleanOil preserva propiedad mgc cuando el arma tiene flags.enchanted
+{
+  const enchSword = {
+    id: "itEnchOil",
+    name: "Espada encantada con aceite",
+    type: "weapon",
+    system: { properties: new Set(["mgc"]) },
+    flags: { "armas-ampliadas": { enchanted: "aaBlessed", coatedOil: { name: "Aceite", addedMgc: true } } },
+    update: async (patch) => {
+      if (patch["system.properties"]) enchSword.system.properties = new Set(patch["system.properties"]);
+      for (const k of Object.keys(patch)) {
+        if (k.includes("-=coatedOil") || patch[k]?.constructor?.name === "ForcedDeletion") delete enchSword.flags["armas-ampliadas"].coatedOil;
+      }
+    }
+  };
+  const { hudAction } = await import("../scripts/apps/hud.mjs");
+  const actorMock = { items: [enchSword] };
+  await hudAction(actorMock, "cleanOil", { item: enchSword.id });
+  assert.equal(enchSword.system.properties.has("mgc"), true, "cleanOil conserva mgc cuando el arma tiene flags.enchanted");
+}

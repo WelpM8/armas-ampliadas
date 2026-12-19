@@ -9,6 +9,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { getSetting } from "../settings.mjs";
 import { hasProp, isMonk, propValue } from "../registry.mjs";
+import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
 import { armorOf, creatureTypesOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
@@ -128,14 +129,26 @@ const weaponDie = (item) => {
  * El modificador de característica como término explícito («@abilities.dex.mod»): Midi-QOL rehace la tirada de la mano
  * torpe y quita «@mod»; la característica concreta se mantiene. La que da el mismo valor que dnd5e puso en `@mod`.
  */
-function modTerm(actor, roll, subject) {
+function modTerm(actor, roll, subject, item = null) {
   const abs = actor?.system?.abilities ?? {};
-  const want = Number(roll?.data?.mod);
-  const prefer = [roll?.options?.ability, subject?.ability, "dex", "str", ...Object.keys(abs)].filter(Boolean);
-  const ab = prefer.find(k => abs[k] && (!Number.isFinite(want) || Number(abs[k].mod) === want));
-  return ab ? `@abilities.${ab}.mod` : "@mod";
+  const explicit = [roll?.options?.ability, subject?.ability].find(k => k && abs[k]);
+  const rawWant = roll?.data?.mod;
+  const want = rawWant === undefined || rawWant === null || rawWant === "" ? NaN : Number(rawWant);
+  // Si dnd5e/Midi-QOL ya puso data.mod en 0 por ser mano torpe, manda la característica del arma/tirada (o la mayor en Sutil).
+  if (Number.isFinite(want) && want !== 0) {
+    const prefer = [explicit, "dex", "str", ...Object.keys(abs)].filter(Boolean);
+    const matched = prefer.find(k => abs[k] && Number(abs[k].mod) === want);
+    if (matched) return `@abilities.${matched}.mod`;
+  }
+  if (explicit) return `@abilities.${explicit}.mod`;
+  if (item && hasProp(item, "fin") && abs.dex && abs.str) {
+    return (Number(abs.dex.mod) || 0) >= (Number(abs.str.mod) || 0) ? "@abilities.dex.mod" : "@abilities.str.mod";
+  }
+  if (item && !hasProp(item, "fin") && isMelee(item) && abs.str) return "@abilities.str.mod";
+  const fallback = ["dex", "str", ...Object.keys(abs)].find(k => abs[k]);
+  return fallback ? `@abilities.${fallback}.mod` : "@mod";
 }
-const hasModTerm = (parts) => (parts ?? []).some(p => { const t = bareTerm(p); return t === "@mod" || /^@abilities\.[a-z]{3}\.mod$/.test(t); });
+const hasModTerm = (parts) => (parts ?? []).some(p => p === "@mod" || /^@abilities\.[a-z]{3}\.mod$/.test(String(p)));
 /** Diestra en la mano torpe (o el ataque secundario de Desmontable con Diestra o Lucha con dos armas). */
 const addsOffhandMod = (item, mode, subject, actor) => {
   const split = subject?.id === "aaSplitOffhand00";
@@ -155,29 +168,28 @@ function extraWeaponDice(item, mode, subject, tActor) {
 
 /** El flujo de Midi-QOL de esta tirada, si lo hay. */
 function midiWorkflowOf(config) {
+  if (config?.workflow && (config.workflow.hitTargets || config.workflow.targets)) return config.workflow;
   const W = globalThis.MidiQOL?.Workflow;
-  if (typeof W?.getWorkflow !== "function") return null;
-  const ids = [config?.midiOptions?.workflowId, config?.workflow?.id, subjectOf(config)?.uuid, itemOf(config)?.uuid].filter(Boolean);
+  if (!W) return null;
+  const act = subjectOf(config);
+  if (act && typeof W.workflowFor === "function") {
+    try { const wf = W.workflowFor(act); if (wf) return wf; } catch { /* sigue */ }
+  }
+  if (typeof W.getWorkflow !== "function") return null;
+  const cardIds = [config?.midiOptions?.itemCardUuid, config?.midiOptions?.workflowId, config?.workflow?.id, config?.messageId];
+  const ids = (typeof W.workflowFor === "function" ? cardIds : [...cardIds, act?.uuid, itemOf(config)?.uuid]).filter(Boolean);
   for (const id of ids) { try { const wf = W.getWorkflow(id); if (wf) return wf; } catch { /* sigue */ } }
   return null;
 }
 /** Objetivos del daño: los de la tirada o del usuario; si no hay, los que impactó el flujo de Midi-QOL. */
-function damageTargets(config) {
+export function damageTargets(config) {
   const own = targetsOf(config);
   if (own.length) return own;
   const wf = midiWorkflowOf(config);
   const raw = wf?.hitTargets?.size ? wf.hitTargets : wf?.targets;
   return raw ? targetsOf({ options: { targets: raw } }) : [];
 }
-const typeOf = (item, roll) => roll?.options?.type ?? [...(item?.system?.damage?.base?.types ?? [])][0] ?? "bludgeoning";
-/**
- * Dado extra del arma (Montado, Rompecargas, Ejecutora, machete, ballesta del asesino), marcado con su tipo de daño
- * («1d4[piercing]»): así no se confunde con un bono de daño de un efecto con el mismo dado, y Nik's DnD5e Tweaks no lo
- * vuelve a etiquetar.
- */
-const extraDie = (die, item, roll) => `${die}[${typeOf(item, roll)}]`;
-/** Un término sin signo ni etiqueta («+ @mod[Destreza]» → «@mod»). */
-const bareTerm = (p) => String(p ?? "").trim().replace(/^[+-]\s*/, "").replace(/\[[^\]]*\]$/, "").trim();
+const typeOf = (item, roll) => roll?.options?.type ?? item?.system?.damage?.base?.types?.[0] ?? "bludgeoning";
 const statusesOf = (actor) => actor?.statuses ?? new Set();
 const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
 
@@ -269,15 +281,15 @@ export function onPreDamage(config) {
     const offhandSplit = subject?.id === "aaSplitOffhand00";
     const nimble = hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || offhandSplit);
     if (addsOffhandMod(item, mode, subject, actorOf(config))) {
-      if (!hasModTerm(base.parts)) base.parts.push(modTerm(actorOf(config), base, subject));
+      if (!hasModTerm(base.parts)) base.parts.push(modTerm(actorOf(config), base, subject, item));
       if (nimble) notes(base, loc("Engine.Nimble"));
     }
     // Montado y Ejecutora: un dado más.
-    if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(extraDie(die, item, base));
-    if (die && hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.ChargeBreaker")); }
-    if (die && hasProp(item, "aaExecute") && EXECUTE.some(s => statusesOf(tActor).has(s))) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.Execute")); }
-    if (die && (item.flags?.[MODULE_ID]?.id === "machete" || item.system?.identifier === "machete") && matchesCreatureType(tActor, "plant")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.Machete")); }
-    if (die && (item.flags?.[MODULE_ID]?.id === "assassins-crossbow" || item.system?.identifier === "assassins-crossbow") && statusesOf(tActor).has("surprised")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.AssassinsCrossbow")); }
+    if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
+    if (die && hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) { base.parts.push(die); notes(base, loc("Engine.ChargeBreaker")); }
+    if (die && hasProp(item, "aaExecute") && EXECUTE.some(s => statusesOf(tActor).has(s))) { base.parts.push(die); notes(base, loc("Engine.Execute")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "machete" || item.system?.identifier === "machete") && matchesCreatureType(tActor, "plant")) { base.parts.push(die); notes(base, loc("Engine.Machete")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "assassins-crossbow" || item.system?.identifier === "assassins-crossbow") && statusesOf(tActor).has("surprised")) { base.parts.push(die); notes(base, loc("Engine.AssassinsCrossbow")); }
     if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && !base.parts.includes("@abilities.str.mod")) {
       const strMod = Number(actorOf(config)?.system?.abilities?.str?.mod) || 0;
       if (strMod !== 0) base.parts.push("@abilities.str.mod");
@@ -649,20 +661,71 @@ export function onPreDamage(config) {
     base.options.types = ["piercing"];
     notes(base, loc("Engine.Slug"));
   }
-  if (ammoId === "armor-piercing-arrows") {
+  const baseAmmoId = ammoId?.endsWith?.("-bolts") ? ammoId.replace(/-bolts$/, "-arrows") : ammoId;
+  if (baseAmmoId === "armor-piercing-arrows") {
     ref.parts.push("-4");
     notes(ref, loc("Engine.ArmorPiercingArrowsDmg"));
   }
-  const elemMap = { "ice-arrows": "cold", "lightning-arrows": "lightning", "poison-arrows": "poison", "acid-arrows": "acid" };
-  if (elemMap[ammoId] && ref?.options) {
-    ref.options.type = elemMap[ammoId];
-    if (Array.isArray(ref.options.types)) ref.options.types = [elemMap[ammoId]];
-    notes(ref, loc("Engine.ElementalArrow", { type: loc(`DamageType.${elemMap[ammoId]}`) }));
+  const elemMap = { "ice-arrows": "cold", "lightning-arrows": "lightning", "poison-arrows": "poison", "acid-arrows": "acid", "thunder-arrows": "thunder" };
+  if (elemMap[baseAmmoId] && ref?.options) {
+    ref.options.type = elemMap[baseAmmoId];
+    if (Array.isArray(ref.options.types)) ref.options.types = [elemMap[baseAmmoId]];
+    notes(ref, loc("Engine.ElementalArrow", { type: loc(`DamageType.${elemMap[baseAmmoId]}`) }));
   }
-  if (ammoId === "holy-arrows") extra("1d6", "radiant");
-  if (ammoId === "corruption-arrows") extra("1d6", "necrotic");
-  if (ammoId === "life-leeching-arrows") extra("2d6", "necrotic");
-  if (ammoId === "explosive-arrows") extra("2d6", "force");
+  if (baseAmmoId === "holy-arrows") extra("1d6", "radiant");
+  if (baseAmmoId === "corruption-arrows") extra("1d6", "necrotic");
+  if (baseAmmoId === "life-leeching-arrows") extra("2d6", "necrotic");
+  if (baseAmmoId === "explosive-arrows") extra("2d6", "force");
+  if (ammoId === "arbalest-punch-bolts") extra("1d4", "piercing");
+  if (ammoId === "arbalest-siege-bolts") {
+    extra("1d6", "piercing");
+    notes(ref, loc("Engine.ArbalestSiegeBolts"));
+  }
+  if (ammoId === "arbalest-impact-bolts") {
+    extra("1d6", "force");
+    notes(ref, loc("Engine.ArbalestImpactBolts"));
+  }
+  if (ammoId === "arbalest-whistler-bolts") extra("1d4", "thunder");
+  if (ammo?.flags?.[MODULE_ID]?.gcAmmo) {
+    const gca = ammo.flags[MODULE_ID].gcAmmo;
+    if (gca.dmg && gca.type) extra(gca.dmg, gca.type);
+  }
+  const fbAmmo = ammo?.flags?.[MODULE_ID]?.fbAmmo;
+  if (fbAmmo?.kind === "aether") extra(fbAmmo.dmg || "1d8", fbAmmo.type || "force");
+  if (fbAmmo?.kind === "hollowPoint" && base && damageTargets(config).some(t => !t.actor?.items?.some?.(i => i.type === "equipment" && i.system?.equipped && ["light", "medium", "heavy"].includes(i.system?.type?.value)))) {
+    const den = base.parts?.[0]?.match?.(/d(\d+)/)?.[1] ?? "8";
+    extra(`1d${den}`, base.options?.type || "piercing");
+  }
+  const fbFlagsD = item.flags?.[MODULE_ID] ?? {};
+  const fbAttsD = Array.isArray(fbFlagsD.fbAttachments) ? fbFlagsD.fbAttachments : [];
+  if (fbAttsD.includes("fbElementalEnhancer") || fbAttsD.includes("fbAdjElemEnhancer")) {
+    extra("1d6", fbFlagsD.fbElemType || "fire");
+  }
+  // Grim Hollow: Tiro fuerte añade +1 + floor(mod FUE / 2) al daño (además de DES).
+  if (hasProp(item, "aaStrongDraw") && base) {
+    const strMod = Number(actor?.system?.abilities?.str?.mod ?? Math.floor(((Number(actor?.system?.abilities?.str?.value) || 10) - 10) / 2));
+    const bonus = 1 + Math.floor(strMod / 2);
+    if (bonus !== 0) {
+      base.parts.push(String(bonus));
+      notes(base, loc("Engine.GhStrongDrawDmg", { n: bonus >= 0 ? `+${bonus}` : String(bonus) }));
+    }
+  }
+  if (hasProp(item, "aaSet") && (mode === "aaSet" || subject?.activation?.type === "reaction") && base) {
+    notes(base, loc("Engine.GhSetNote"));
+  }
+  if (["oak", "hickory", "adamantine"].includes(fbFlagsD.fbBody) && fbFlagsD.book !== "fazBindlestick" && !hasProp(item, "aaBlackpowder") && base) {
+    base.parts.push("1");
+    notes(base, loc("Engine.FazBowDmg"));
+  }
+  const gcItemId = item.flags?.[MODULE_ID]?.baseId ?? item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  if (gcItemId === "gc-reapers-hand" && targetsOf(config).some(t => /good|bueno/i.test(String(t.actor?.system?.details?.alignment ?? "")) && !/evil|malvado/i.test(String(t.actor?.system?.details?.alignment ?? "")))) {
+    extra("2d10", "psychic");
+  }
+  if (item.flags?.[MODULE_ID]?.gcSongfireBonus && base) {
+    base.parts.push("@abilities.cha.mod");
+    notes(base, loc("Guns.GcSongfireNote"));
+    if (typeof item.setFlag === "function") Promise.resolve(item.setFlag(MODULE_ID, "gcSongfireBonus", false)).catch(() => {});
+  }
   const eaExtra = ammo?.flags?.[MODULE_ID]?.extraDamage;
   if (eaExtra) {
     if (ammoId === "hemmorhaging-ammo") {
@@ -954,26 +1017,88 @@ export function onBuildDamage(process, config, index = 0) {
     return;
   }
   if (item.type !== "weapon") return;
+  const gcWId = item.flags?.[MODULE_ID]?.baseId ?? item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
+  if ((config.isCritical || process?.isCritical) && gcWId === "gc-fiercebane-rifle" && Array.isArray(config.parts) && !config.parts.includes("1d10[radiant]")) config.parts.push("1d10[radiant]");
   const subject = subjectOf(process);
   const rawMode = config.attackMode ?? config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode ?? null;
   const mode = resolveAttackMode(item, subject, rawMode);
-  if (!touched(item) && mode !== "twoHanded") return;
+  const atkActorEarly = actorOf(process);
+  const rawAmmoEarly = process.ammunition ?? process.config?.ammunition ?? config.ammunition ?? config.options?.ammunition ?? null;
+  const ammoEarly = rawAmmoEarly && typeof rawAmmoEarly === "object" ? rawAmmoEarly : (typeof rawAmmoEarly === "string" ? atkActorEarly?.items?.get?.(rawAmmoEarly) : null);
+  const hasEqBalancedEarly = isMelee(item) && atkActorEarly?.items && [...atkActorEarly.items].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
+  if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly) return;
   if (subject?.damage?.includeBase !== false) {
     applyModeDice(item, config, mode);
+    const atkActor = actorOf(process);
+    const needStr = (hasProp(item, "aaAgile") && mode !== "twoHanded") || (hasProp(item, "aaOneHandFinesse") && mode === "twoHanded");
+    if (needStr && (config.options?.ability ?? subject?.ability) === "dex" && config.data) {
+      config.data.mod = Number(atkActor?.system?.abilities?.str?.mod) || 0;
+    }
+    const eqBalanced = isMelee(item) && atkActor?.items && [...atkActor.items].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
+    if ((eqBalanced || (hasProp(item, "aaBalanced") && isMelee(item))) && atkActor) {
+      const strV = Number(atkActor.system?.abilities?.str?.value) || 10;
+      const dexV = Number(atkActor.system?.abilities?.dex?.value) || 10;
+      const strM = Number(atkActor.system?.abilities?.str?.mod) || 0;
+      const dexM = Number(atkActor.system?.abilities?.dex?.mod) || 0;
+      if (Math.abs(strV - dexV) <= 4 && dexM > strM && (config.options?.ability ?? subject?.ability) !== "dex" && config.data) {
+        config.data.mod = dexM;
+        if (!config.options?.aaNotes?.includes(loc("Engine.Balanced"))) notes(config, loc("Engine.Balanced"));
+      }
+    }
     // Midi-QOL rehace la tirada al abrir la ventana y se pierde lo que se añadió antes: se asegura aquí, sin duplicar.
     if (Array.isArray(config.parts)) {
       const note = (text) => { if (!config.options?.aaNotes?.includes(text)) notes(config, text); };
       if (addsOffhandMod(item, mode, subject, actorOf(process)) && !hasModTerm(config.parts)) {
-        config.parts.push(modTerm(actorOf(process), config, subject));
+        config.parts.push(modTerm(actorOf(process), config, subject, item));
         if (hasProp(item, "aaNimble")) note(loc("Engine.Nimble"));
+      }
+      if (getSetting("firearmsCommon") && hasProp(item, "aaBlackpowder")) {
+        const b = item.system?.damage?.base;
+        const baseDieStr = b?.denomination ? `${Number(b.number) || 1}d${b.denomination}` : null;
+        const i = config.parts.findIndex(p => DICE.test(String(p)));
+        if (i >= 0 && baseDieStr && String(config.parts[i]) === baseDieStr) {
+          config.parts[i] = `${(Number(b.number) || 1) + 1}d${b.denomination}`;
+        }
+        config.parts = config.parts.filter(p => p !== "@mod");
+      }
+      const at = config.parts.findIndex(p => DICE.test(String(p)));
+      if (at >= 0) {
+        const faces = Number(atkActor?.system?.scale?.monk?.die?.faces ?? atkActor?.system?.scale?.monk?.["martial-arts"]?.faces) || 0;
+        const cur = String(config.parts[at]).match(DICE);
+        if (hasProp(item, "aaMonk") && isMonk(atkActor) && cur && cur[1] === "1" && faces > Number(cur[2])) {
+          config.parts[at] = `1d${faces}`;
+          note(loc("Engine.MartialArts", { die: `1d${faces}` }));
+        }
       }
       const die = weaponDie(item);
       const tActor = damageTargets(process)[0]?.actor ?? null;
       const want = die ? extraWeaponDice(item, mode, subject, tActor) : 0;
-      const mark = die ? extraDie(die, item, config) : "";
-      const have = config.parts.slice(1).filter(p => String(p).trim() === mark).length;
-      for (let k = have; k < want; k++) config.parts.push(mark);
+      const have = config.parts.slice(1).filter(p => p === die).length;
+      for (let k = have; k < want; k++) config.parts.push(die);
       if (have < want && hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) note(loc("Engine.Execute"));
+      if (hasProp(item, "aaMasterwork")) {
+        config.parts = config.parts.map(p => DICE.test(String(p)) ? `${p}r1` : p);
+      }
+      if (hasProp(item, "aaDemolish") && isObject(tActor)) {
+        const joined = config.parts.join(" + ");
+        if (!/^\(.*\)\s*\*\s*2$/.test(joined)) {
+          config.parts = [`(${joined}) * 2`];
+          note(loc("Engine.Demolish"));
+        }
+      }
+      const rawAmmo = process.ammunition ?? process.config?.ammunition ?? config.ammunition ?? config.options?.ammunition ?? null;
+      const ammo = rawAmmo && typeof rawAmmo === "object" ? rawAmmo : (typeof rawAmmo === "string" ? atkActor?.items?.get?.(rawAmmo) : null);
+      const round = hasProp(item, "aaRounds") ? roundOf(ammo?.flags?.[MODULE_ID]?.round) : null;
+      if (round) {
+        const flame = item.flags?.[MODULE_ID]?.id === "flame-thrower" || item.system?.ammunition?.type === "bellowsCanister";
+        if (flame && !round.flame) note(loc("Engine.RoundNoFlame", { round: loc(`Round.${round.key}`) }));
+        else {
+          config.options ??= {};
+          config.options.type = round.type;
+          config.options.types = [round.type];
+          note(loc("Engine.Round", { round: loc(`Round.${round.key}`), type: loc(`DamageType.${round.type}`) }));
+        }
+      }
     }
   }
   if (mode === "twinNock" && Array.isArray(config.parts)) {
@@ -984,7 +1109,7 @@ export function onBuildDamage(process, config, index = 0) {
     }
     notes(config, loc("Mode.twinNock"));
   }
-  if (subject?.id === "aaSplitOffhand00" && (hasProp(item, "aaNimble") || hasTWF(actorOf(process))) && Array.isArray(config.parts) && !config.parts.includes("@mod")) config.parts.push("@mod");
+  if (subject?.id === "aaSplitOffhand00" && (hasProp(item, "aaNimble") || hasTWF(actorOf(process))) && Array.isArray(config.parts) && !hasModTerm(config.parts)) config.parts.push(modTerm(actorOf(process), config, subject, item));
   if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && Array.isArray(config.parts) && !config.parts.includes("@abilities.str.mod")) {
     const strMod = Number(actorOf(process)?.system?.abilities?.str?.mod) || 0;
     if (strMod !== 0) config.parts.push("@abilities.str.mod");
@@ -999,7 +1124,7 @@ export function onBuildDamage(process, config, index = 0) {
     }
   }
   if (!touched(item)) return;
-  const tActorPre = targetsOf(process)[0]?.actor ?? null;
+  const tActorPre = damageTargets(process)[0]?.actor ?? null;
   const preTokens = config.options?._aaBrandTokens;
   const partsRebuilt = !config.options?._aaBrandsApplied || (Array.isArray(preTokens) && preTokens.includes("1") && !config.parts?.includes?.("1"));
   if (partsRebuilt && Array.isArray(config.parts)) {
@@ -1029,7 +1154,7 @@ export function onBuildDamage(process, config, index = 0) {
   }
   const critical = config.options.isCritical ?? process.isCritical ?? process.config?.isCritical;
   if (!critical) return;
-  const tActor = targetsOf(process)[0]?.actor ?? null;
+  const tActor = damageTargets(process)[0]?.actor ?? null;
   // Armadura de adamantina del objetivo: el crítico es un golpe normal.
   const armor = tActor?.system?.attributes?.ac?.equippedArmor;
   const armorArcane = Array.isArray(armor?.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : [];
@@ -1048,14 +1173,14 @@ export function onBuildDamage(process, config, index = 0) {
   const nybVicious = (Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : []).find(e => e.key === "vicious");
   if (nybVicious) {
     const vDice = nybVicious.tier === "rare" ? "2d6" : "1d6";
-    if (Array.isArray(config.rolls) && config.rolls[0]?.parts) config.rolls[0].parts.push(vDice);
-    notes(config, loc("Engine.NyborVicious", { dice: vDice }));
+    if (Array.isArray(config.parts) && !config.parts.includes(vDice)) config.parts.push(vDice);
+    if (!config.options?.aaNotes?.includes(loc("Engine.NyborVicious", { dice: vDice }))) notes(config, loc("Engine.NyborVicious", { dice: vDice }));
   }
   for (const lo of llOilsOf(item)) {
     if (lo.baseKey === "vicious") {
       const vBonus = String(lo.critDmg || 7);
-      if (Array.isArray(config.parts)) config.parts.push(vBonus);
-      notes(config, `${lo.name} (+${vBonus})`);
+      if (Array.isArray(config.parts) && !config.parts.includes(vBonus)) config.parts.push(vBonus);
+      if (!config.options?.aaNotes?.includes(`${lo.name} (+${vBonus})`)) notes(config, `${lo.name} (+${vBonus})`);
     }
   }
   if (hasProp(armor, "aaReinforcedArmor")) {
@@ -1070,14 +1195,16 @@ export function onBuildDamage(process, config, index = 0) {
   if (critItemId === "fimr-earthbreaker") notes(config, loc("Engine.EarthbreakerCrit"));
   const kind = armorOf(tActor);
   let n = 0;
-  if (hasProp(item, "aaBrutal")) n++;
+  const ghCritAmmo = typeof process?.ammunition === "object" ? process.ammunition : (process?.ammunition ? actorOf(process)?.items?.get?.(process.ammunition) : null);
+  if (hasProp(item, "aaBrutal") || ghCritAmmo?.flags?.[MODULE_ID]?.ghSpec === "brutal") n++;
   const arcBrutal = (Array.isArray(item.flags?.[MODULE_ID]?.arcane) ? item.flags[MODULE_ID].arcane : []).filter(e => e.key === "brutalCritical").length;
   n += arcBrutal;
   if (hasProp(item, "aaBludgeon") && kind === "armor") n++;
   if (hasProp(item, "aaLacerate") && tActor && kind === "none") n++;
   if (hasProp(item, "aaPenetrate") && kind === "natural") n++;
-  if (hasProp(item, "aaLiquidate") && (process.attackMode === "aaUnderwater")) n++;
-  if (!n) return;
+  if (hasProp(item, "aaLiquidate") && mode === "aaUnderwater") n++;
+  if (!n || config.options._aaCritDiceApplied) return;
+  config.options._aaCritDiceApplied = true;
   config.options.critical ??= {};
   config.options.critical.bonusDice = (Number(config.options.critical.bonusDice) || 0) + n;
   notes(config, loc("Engine.CritDice", { n }));
@@ -1236,6 +1363,20 @@ export function registerDamage() {
 }
 
 export function onDamageRolled(rolls, data = {}) {
+  const cmItem = data?.subject?.item ?? data?.item;
+  const cmActor = data?.subject?.actor ?? cmItem?.actor;
+  const isStrRanged = cmItem?.type === "weapon" && (Number(cmItem?.flags?.[MODULE_ID]?.fbStrReq) > 0 || hasProp(cmItem, "aaCumbersome") || hasProp(cmItem, "aaLLBulky"));
+  if (isStrRanged && cmActor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-cannonmaster" || /cannonmaster|maestro\s*artillero/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
+    const r0 = rolls?.[0];
+    const dTerm = r0?.dice?.[0];
+    if (dTerm?.results?.some?.(r => r.active !== false && r.result === 1)) {
+      const den = dTerm.faces || 12;
+      if (typeof Roll === "function") {
+        const extraRoll = new Roll(`1d${den}`).evaluateSync({ strict: false });
+        extraRoll.toMessage?.({ speaker: ChatMessage?.getSpeaker?.({ actor: cmActor }), flavor: loc("Engine.FazCannonmaster", { name: cmItem.name, den }) });
+      }
+    }
+  }
   const item = data?.subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon" || (!game?.user?.isGM && !item?.isOwner)) return;
   // Lucha improvisada: el objeto destrozado se rompe (sólo quien lo tiró, para no romperlo dos veces).
@@ -1243,7 +1384,7 @@ export function onDamageRolled(rolls, data = {}) {
     lastAttackMode.delete(item.uuid);
     breakImprovised(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
   }
-  const tActor = targetsOf(data)[0]?.actor ?? null;
+  const tActor = damageTargets(data)[0]?.actor ?? null;
   if (!tActor) return;
   const ammo = (data?.ammunition?.flags ? data.ammunition : null) ?? item?.actor?.items?.get?.(item?.system?.ammunition?.consume?.target ?? data?.ammunition?.id) ?? null;
   const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
@@ -1460,4 +1601,99 @@ export function onDamageRolled(rolls, data = {}) {
       });
     }
   }
+}
+
+/**
+ * Tome of Heroes — Pólvora explosiva (`aaGunpowder`):
+ * Por cada dado que saca su valor máximo, añade una tirada extra (encadenando) hasta `profBonus` repeticiones.
+ */
+export function explodeGunpowderRolls(rolls, profBonus = 2, randFn = () => Math.floor(Math.random() * 1e6)) {
+  const maxRerolls = Math.max(1, Number(profBonus) || 2);
+  const queue = [];
+  for (const r of rolls ?? []) {
+    for (const d of r?.dice ?? []) {
+      const faces = Number(d?.faces) || 0;
+      if (faces <= 1) continue;
+      for (const res of d?.results ?? []) {
+        if (res?.active !== false && Number(res?.result) === faces) queue.push(faces);
+      }
+    }
+  }
+  const extra = [];
+  let i = 0;
+  while (i < queue.length && extra.length < maxRerolls) {
+    const faces = queue[i++];
+    const val = (Math.abs(Math.floor(randFn())) % faces) + 1;
+    extra.push({ faces, value: val });
+    if (val === faces && extra.length < maxRerolls) queue.push(faces);
+  }
+  return { extra, totalBonus: extra.reduce((s, e) => s + e.value, 0), count: extra.length };
+}
+
+/** Tome of Heroes — Madera de melocotonero (`aaPeachwood`): mágica contra no muertos, 1d4 cont. contra vivos. */
+export function peachwoodNote(item, targetActor) {
+  if (!hasProp(item, "aaPeachwood") || !targetActor) return null;
+  const types = creatureTypesOf(targetActor);
+  return types.includes("undead") ? "undead" : "mortal";
+}
+
+/** Registra los efectos post-daño de Tome of Heroes (Pólvora explosiva, Madera de melocotonero y Acero lavado por las olas). */
+export function registerTohDamage() {
+  Hooks.on("dnd5e.rollDamageV2", (rolls, data = {}) => {
+    const item = data?.subject?.item ?? data?.item;
+    if (!item) return;
+    const attacker = data?.subject?.actor ?? item?.actor ?? null;
+    const prof = Number(attacker?.system?.attributes?.prof ?? 2) || 2;
+    const targets = [...(game.user?.targets ?? [])].map(t => t?.actor).filter(Boolean);
+    const isCrit = Boolean(data?.isCritical || data?.subject?.isCritical || rolls?.some?.(r => r?.options?.critical));
+
+    if (hasProp(item, "aaGunpowder")) {
+      const burst = explodeGunpowderRolls(rolls, prof);
+      if (burst.count > 0) {
+        const detail = burst.extra.map(e => `${e.value} (d${e.faces})`).join(" + ");
+        ChatMessage.create?.({
+          speaker: { alias: attacker?.name ?? item.name },
+          content: chatCard({
+            icon: "fa-solid fa-burst",
+            title: loc("Prop.aaGunpowder"),
+            subtitle: item.name,
+            body: `<p>${loc("Engine.TohGunpowderBurst", { bonus: burst.totalBonus, detail, max: prof })}</p>`
+          }),
+          flags: { [MODULE_ID]: { kind: "tohGunpowder", bonus: burst.totalBonus } }
+        });
+      }
+    }
+
+    if (hasProp(item, "aaPeachwood") && targets.length) {
+      for (const tActor of targets) {
+        const mode = peachwoodNote(item, tActor);
+        if (!mode) continue;
+        ChatMessage.create?.({
+          speaker: { alias: attacker?.name ?? item.name },
+          content: chatCard({
+            icon: "fa-solid fa-tree",
+            title: loc("Prop.aaPeachwood"),
+            subtitle: tActor.name,
+            body: `<p>${loc(mode === "undead" ? "Engine.TohPeachwoodUndead" : "Engine.TohPeachwoodMortal", { target: tActor.name })}</p>`
+          })
+        });
+      }
+    }
+
+    if (isCrit && hasProp(item, "aaWaveWashedSteel") && targets.length) {
+      for (const tActor of targets) {
+        applyWaveWashedCrit(tActor, attacker).then?.(stacks => {
+          ChatMessage.create?.({
+            speaker: { alias: tActor.name },
+            content: chatCard({
+              icon: "fa-solid fa-water",
+              title: loc("Prop.aaWaveWashedSteel"),
+              subtitle: tActor.name,
+              body: `<p>${loc("Engine.TohWaveWashedCrit", { target: tActor.name, penalty: stacks || 1 })}</p>`
+            })
+          });
+        }).catch?.(() => {});
+      }
+    }
+  });
 }

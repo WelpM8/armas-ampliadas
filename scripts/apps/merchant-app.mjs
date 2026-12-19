@@ -33,7 +33,9 @@ const MERCHANT_PRESETS = {
   weaponsDealerShop: { settlement: "town", specialty: "weaponsDealer", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
   gunsmithShop: { settlement: "town", specialty: "gunsmith", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
   monsterHunterGuild: { settlement: "city", specialty: "monsterHunter", priceMult: 1.1, sellMult: 0.55, allowBuy: true, allowCraft: true },
-  blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true }
+  blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true },
+  herbalistShop: { settlement: "town", specialty: "herbalist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
+  chultTraderShop: { settlement: "city", specialty: "chultTrader", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true }
 };
 
 const { ApplicationV2 } = foundry.applications.api;

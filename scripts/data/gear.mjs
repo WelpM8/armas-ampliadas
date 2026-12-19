@@ -8,6 +8,10 @@ import { FIMR_GEAR } from "./fimr-gear.mjs";
 import { LL_GEAR } from "./locked-loaded.mjs";
 import { MOTR_GEAR } from "./motr.mjs";
 import { AD_GEAR } from "./alcohol-drugs.mjs";
+import { GC_GEAR } from "./gunpowder-codex.mjs";
+import { FB_GEAR } from "./faz-bindlestick.mjs";
+import { TOH_GEAR } from "./tome-of-heroes.mjs";
+import { AMETHYST_GEAR } from "./amethyst-dragon-gear.mjs";
 
 /**
  * Equipo de aventura de *Armour, Items, and Weapons Galore*. El PDF deja el precio y la rareza al DJ: los precios son
@@ -256,5 +260,9 @@ export const GEAR = Object.freeze([
   ...FIMR_GEAR,
   ...LL_GEAR,
   ...MOTR_GEAR,
-  ...AD_GEAR
+  ...AD_GEAR,
+  ...GC_GEAR,
+  ...FB_GEAR,
+  ...TOH_GEAR,
+  ...AMETHYST_GEAR
 ]);

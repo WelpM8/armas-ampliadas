@@ -13,7 +13,11 @@ const BANE_ID = "bane-weapons-5e";
 const VALID_FACES = new Set([4, 6, 8, 10, 12, 20]);
 
 export function hasBaneWeapons() {
-  return Boolean(game?.modules?.get?.(BANE_ID)?.active && globalThis.BaneWeapons?.CreateBaneWeapon);
+  return Boolean(
+    game?.modules?.get?.(BANE_ID)?.active
+    && game?.modules?.get?.("midi-qol")?.active
+    && globalThis.BaneWeapons?.CreateBaneWeapon
+  );
 }
 
 function baseDamageType(item) {
@@ -95,7 +99,7 @@ export function baneSpecOf(item) {
   // 5. Nybor (Foe Slayer + armas únicas)
   const nybFoe = Array.isArray(f.nybor) ? f.nybor.find(e => e.key === "foeSlayer" && isValidCreature(e.choice)) : null;
   if (nybFoe) {
-    const isRare = f.nyborTier === "rare";
+    const isRare = nybFoe.tier === "rare" || f.nyborTier === "rare";
     return { source: "nybor:foeSlayer", creatureTypes: [String(nybFoe.choice).toLowerCase()], dieCount: isRare ? 2 : 1, dieFaces: 6, damageType: baseType, durationHours: 0 };
   }
   const nybSacred = Array.isArray(f.nybor) ? f.nybor.find(e => e.key === "sacred") : null;
@@ -129,8 +133,11 @@ export function baneSpecOf(item) {
 export function isBaneHandled(item, source) {
   if (!hasBaneWeapons() || !item || !source) return false;
   if (item.flags?.[MODULE_ID]?.baneSyncedSource !== source) return false;
-  const bane = globalThis.BaneWeapons?.getBane?.(item) ?? item.flags?.[BANE_ID]?.bane;
-  return Boolean(bane && Array.isArray(bane.creatureTypes) && bane.creatureTypes.length);
+  const raw = globalThis.BaneWeapons?.getBane?.(item);
+  const bane = (raw && typeof raw.then !== "function" ? raw : null) ?? item.flags?.[BANE_ID]?.bane;
+  if (!bane || !Array.isArray(bane.creatureTypes) || !bane.creatureTypes.length) return false;
+  if (Number.isFinite(bane.expiresAt) && (globalThis.game?.time?.worldTime ?? 0) >= bane.expiresAt) return false;
+  return true;
 }
 
 async function syncWeaponBaneImpl({ itemUuid }) {

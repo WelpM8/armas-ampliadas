@@ -7,9 +7,10 @@
  */
 import { chatCard } from "../chat-card.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
-import { AD_GEAR, ADDICTION_RISKS, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
+import { AD_GEAR, AD_ICONS, ADDICTION_RISKS, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
+import { isMeatgrinder } from "../settings.mjs";
 import { actorLevel as resolveActorLevel } from "../brands.mjs";
-import { aeChange } from "./util.mjs";
+import { aeChange, moveKey } from "./util.mjs";
 
 export const AD_GEAR_BY_ID = Object.freeze(Object.fromEntries(AD_GEAR.map(g => [g.id, g])));
 export const SECONDS_PER_DAY = 86400;
@@ -60,7 +61,7 @@ export function intoxicationEffectChanges(level, actor = null) {
   const actorLevel = Math.max(1, resolveActorLevel(actor));
 
   if (lvl >= 3) {
-    changes.push(aeChange("system.attributes.movement.walk", "add", "-5"));
+    changes.push(aeChange(moveKey("walk"), "add", "-5"));
     changes.push(aeChange("flags.midi-qol.disadvantage.ability.check.cha", "override", "1"));
     changes.push(aeChange("flags.midi-qol.disadvantage.ability.save.cha", "override", "1"));
     changes.push(aeChange("flags.ac5e.disadvantage.ability.check.cha", "override", "1"));
@@ -186,6 +187,9 @@ export function withdrawalEffectChanges(riskKey) {
   return Object.entries(map).map(([ab, val]) => aeChange(`system.abilities.${ab}.value`, "add", String(val)));
 }
 
+const mgSatiationDays = (days) => isMeatgrinder("drugs") ? Math.max(1, Math.ceil(Number(days) / 2)) : Number(days);
+const mgDC = (dc) => Number(dc) + (isMeatgrinder("drugs") ? 2 : 0);
+
 export function expiredAddictions(actor, worldTime = game?.time?.worldTime) {
   if (worldTime == null) return [];
   const wt = Number(worldTime);
@@ -194,7 +198,7 @@ export function expiredAddictions(actor, worldTime = game?.time?.worldTime) {
   return Object.values(state.addictions ?? {}).filter(a => {
     if (!a?.addicted || !(Number(a.satiationDays) > 0)) return false;
     const elapsed = wt - Number(a.updatedAt ?? 0);
-    return elapsed >= Number(a.satiationDays) * SECONDS_PER_DAY;
+    return elapsed >= mgSatiationDays(a.satiationDays) * SECONDS_PER_DAY;
   });
 }
 
@@ -282,7 +286,7 @@ export async function checkAddictionWithdrawals(actor, { worldTime = game?.time?
         content: chatCard({
           icon: "fa-pills",
           title: `${actor.name} — ${loc("Engine.IntoxWithdrawalTitle")}`,
-          body: `<p>${esc(loc("Engine.IntoxWithdrawalBody", { days: a.satiationDays, drug: drugName, dc: a.dc, penalty }))} [[/save con ${esc(a.dc)}]]</p>`
+          body: `<p>${esc(loc("Engine.IntoxWithdrawalBody", { days: mgSatiationDays(a.satiationDays), drug: drugName, dc: mgDC(a.dc), penalty }))} [[/save con ${esc(mgDC(a.dc))}]]</p>`
             + `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">`
             + `<button type="button" data-aa-intox-act="withdrawal" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxWithdrawalBtn"))}</button>`
             + `<button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
@@ -300,7 +304,7 @@ function buildConsumptionCard(actor, item, entry) {
   const resistPoison = hasPoisonTrait(actor, "dr");
   const feyImmune = (entry.id === "fey-wine" && isFeyOrElf(actor, true)) || (entry.id === "cannabis" && isFeyOrElf(actor, false));
   const abl = String(entry.saveAbility || "con").toUpperCase();
-  const dc = Number(entry.dc) || 10;
+  const dc = mgDC(Number(entry.dc) || 10);
   const lines = [];
 
   if (feyImmune) {
@@ -321,7 +325,14 @@ function buildConsumptionCard(actor, item, entry) {
     const spec = addictionRiskSpec(entry.addiction);
     const riskLabel = loc(`Engine.AddictionRisk.${entry.addiction}`);
     const pen = isEs ? spec.esPenalty : spec.enPenalty;
-    lines.push(`<p>${esc(loc("Engine.IntoxAddiction", { risk: riskLabel, dc: spec.dc, days: spec.satiationDays, penalty: pen }))} [[/save con ${esc(spec.dc)}]]</p>`);
+    const addDc = mgDC(spec.dc);
+    const addDays = mgSatiationDays(spec.satiationDays);
+    lines.push(`<p>${esc(loc("Engine.IntoxAddiction", { risk: riskLabel, dc: addDc, days: addDays, penalty: pen }))} [[/save con ${esc(addDc)}]]</p>`);
+  }
+
+  const effectSummary = isEs ? entry.esDesc : entry.enDesc;
+  if (effectSummary && !feyImmune) {
+    lines.push(`<p class="aa-muted" style="font-size:11.5px;margin-top:4px">${esc(effectSummary)}</p>`);
   }
 
   const intoxBtns = !feyImmune && (!immunePoison || entry.addiction) && entry.intoxLevel > 0
@@ -332,8 +343,12 @@ function buildConsumptionCard(actor, item, entry) {
     ? `<button type="button" data-aa-intox-act="addict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(entry.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxAddictBtn"))}</button>
        <button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(entry.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
     : "";
-  const actions = (intoxBtns || addictBtns)
-    ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intoxBtns}${addictBtns}</div>`
+  const extraDrugBtns = (!feyImmune && entry.id === "coca-leaf")
+    ? `<button type="button" data-aa-intox-act="cocaTempHp" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">+2d4 PG temp.</button>
+       <button type="button" data-aa-intox-act="cocaCrash" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">Bajón (1d3 / -1 salv.)</button>`
+    : "";
+  const actions = (intoxBtns || addictBtns || extraDrugBtns)
+    ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intoxBtns}${addictBtns}${extraDrugBtns}</div>`
     : "";
 
   return chatCard({
@@ -354,8 +369,13 @@ function bindCardButtons(html) {
       const act = btn.dataset.aaIntoxAct;
       const uuid = btn.dataset.actorUuid;
       const delta = Number(btn.dataset.delta) || 1;
-      const actor = uuid ? await fromUuid(uuid).catch(() => null) : null;
+      const doc = uuid ? await fromUuid(uuid).catch(() => null) : null;
+      const actor = doc?.actor ?? doc;
       if (!actor) return;
+      if (!actor.isOwner && !game.user?.isGM) {
+        ui.notifications?.error?.(loc("Errors.notOwner"));
+        return;
+      }
       const drugId = btn.dataset.drugId;
       if (act === "addict" && drugId && AD_GEAR_BY_ID[drugId]) {
         const entry = AD_GEAR_BY_ID[drugId];
@@ -376,6 +396,36 @@ function bindCardButtons(html) {
         const entry = AD_GEAR_BY_ID[drugId];
         const drugName = entry ? (game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
         ui.notifications?.warn?.(loc("Engine.IntoxWithdrawalApplied", { name: actor.name, drug: drugName }));
+        return;
+      }
+      if (act === "cocaTempHp") {
+        const roll = await new Roll("2d4").evaluate();
+        const curTemp = Number(actor.system?.attributes?.hp?.temp) || 0;
+        const gained = Math.max(curTemp, roll.total);
+        if (actor.update) await actor.update({ "system.attributes.hp.temp": gained });
+        ui.notifications?.info?.(`${actor.name}: +${roll.total} PG temporales por hoja de coca (máximo actual: ${gained}).`);
+        return;
+      }
+      if (act === "cocaCrash") {
+        const roll = await new Roll("1d3").evaluate();
+        const curHp = Number(actor.system?.attributes?.hp?.value) || 0;
+        if (actor.update) {
+          await actor.update({
+            "system.attributes.hp.temp": 0,
+            "system.attributes.hp.value": Math.max(0, curHp - roll.total)
+          });
+        }
+        if (actor.createEmbeddedDocuments) {
+          await actor.createEmbeddedDocuments("ActiveEffect", [{
+            name: "Bajón de hoja de coca (-1 salvaciones)",
+            img: "icons/magic/unholy/silhouette-robe-evil-power.webp",
+            duration: { seconds: 3600 },
+            disabled: false,
+            changes: [aeChange("system.bonuses.abilities.save", "add", "-1")],
+            flags: { [MODULE_ID]: { cocaCrash: true } }
+          }]);
+        }
+        ui.notifications?.warn?.(`${actor.name}: bajón de hoja de coca (-${roll.total} PG inevitables, pierde PG temp. y -1 a salvaciones por 1 h).`);
         return;
       }
       const next = act === "recover"
@@ -429,6 +479,9 @@ export function registerIntoxication() {
   Hooks.on("dnd5e.restCompleted", async (actor, result) => {
     try {
       if (!actor) return;
+      const activeGM = game.users?.activeGM;
+      const runHere = activeGM ? activeGM.isSelf : (game.user?.isGM || actor.isOwner);
+      if (!runHere) return;
       const state = getIntoxicationState(actor);
       if (state.points > 0) {
         if (result?.longRest) {
@@ -474,4 +527,75 @@ export function registerIntoxication() {
   });
 
   Hooks.on("renderChatMessageHTML", (_msg, html) => bindCardButtons(html));
+  registerHeridasGravesAddictions();
 }
+
+/** Registra las adicciones activas de Armas Ampliadas como afecciones tratables en Heridas Graves (si está activo). */
+export function registerHeridasGravesAddictions() {
+  const hg = globalThis.game?.modules?.get?.("heridas-graves");
+  const affApi = hg?.active ? hg.api?.afflictions : null;
+  if (typeof affApi?.register !== "function") return false;
+  const currentDay = () => Math.floor((Number(globalThis.game?.time?.worldTime) || 0) / SECONDS_PER_DAY);
+  affApi.register({
+    id: MODULE_ID,
+    label: loc("Engine.HgAddictionProvider"),
+    list: (actor) => {
+      const state = getIntoxicationState(actor);
+      const day = currentDay();
+      return Object.entries(state.addictions ?? {})
+        .filter(([, a]) => Boolean(a?.addicted))
+        .map(([drugId, a]) => {
+          const entry = AD_GEAR_BY_ID[drugId];
+          const risk = a.risk ?? entry?.addiction ?? "medium";
+          const effs = Array.isArray(actor?.effects) ? actor.effects : (actor?.effects?.list ?? [...(actor?.effects ?? [])]);
+          const hasWithdrawal = effs.some(e => Boolean(e?.flags?.[MODULE_ID]?.withdrawalEffect) && e?.flags?.[MODULE_ID]?.drugId === drugId);
+          const name = entry ? (globalThis.game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
+          const hgMg = Boolean(affApi?.isMeatgrinder?.() || globalThis.game?.modules?.get("heridas-graves")?.api?.isMeatgrinder?.());
+          const baseDc = Number(a.dc) || Number(entry?.dc) || 12;
+          return {
+            key: drugId,
+            name,
+            dc: (isMeatgrinder("drugs") && !hgMg) ? baseDc + 2 : baseDc,
+            stage: hasWithdrawal ? 2 : 1,
+            maxStage: 2,
+            icon: "fa-solid fa-pills",
+            img: AD_ICONS[drugId] ?? "icons/consumables/potions/potion-bottle-corked-red.webp",
+            since: a.updatedAt ?? a.lastDoseTime ?? null,
+            summary: loc(hasWithdrawal ? "Engine.HgAddictionWithdrawal" : "Engine.HgAddictionSatiated", {
+              risk: loc(`Engine.IntoxRisk.${risk}`),
+              days: mgSatiationDays(a.satiationDays ?? 0)
+            }),
+            treated: a.treatedDay === day
+          };
+        });
+    },
+    treat: async (patient, key, { result } = {}) => {
+      const state = getIntoxicationState(patient);
+      const add = state.addictions?.[key];
+      if (!add?.addicted) return;
+      const entry = AD_GEAR_BY_ID[key];
+      const name = entry ? (globalThis.game?.i18n?.lang === "en" ? entry.en : entry.es) : key;
+      const day = currentDay();
+      if (result === "improve") {
+        await clearAddictionState(patient, key);
+        await affApi.log?.(patient, loc("Engine.HgAddictionCured", { name }), { tone: "good" });
+      } else if (result === "advantage") {
+        await removeWithdrawalEffect(patient, key);
+        const now = Number(globalThis.game?.time?.worldTime) || 0;
+        const addictions = { ...state.addictions, [key]: { ...add, updatedAt: now, lastDoseTime: now, warnedAt: null, treatedDay: day } };
+        await patient.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+        await affApi.log?.(patient, loc("Engine.HgAddictionStabilized", { name }), { tone: "good" });
+      } else if (result === "botch") {
+        await applyWithdrawalEffect(patient, key);
+        const addictions = { ...state.addictions, [key]: { ...add, treatedDay: day } };
+        await patient.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+        await affApi.log?.(patient, loc("Engine.HgAddictionWorsened", { name }), { tone: "bad" });
+      } else {
+        const addictions = { ...state.addictions, [key]: { ...add, treatedDay: day } };
+        await patient.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+      }
+    }
+  });
+  return true;
+}
+

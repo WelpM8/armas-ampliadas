@@ -33,7 +33,8 @@ export async function setKittedType(item, type) {
 
 /** «Reconfigurar»: pregunta el tipo y lo aplica. Devuelve el tipo elegido (o null si se cancela). */
 export async function reconfigure(item, actor = item?.actor) {
-  const current = item.system?.damage?.base?.types?.[0] ?? null;
+  const rawTypes = item.system?.damage?.base?.types;
+  const current = (rawTypes instanceof Set ? [...rawTypes][0] : rawTypes?.[0]) ?? null;
   const type = await foundry.applications.api.DialogV2.wait({
     window: { title: loc("Asinine.KittedTitle", { name: item.name }), icon: "fa-solid fa-toolbox" },
     content: `<p>${esc(loc("Asinine.KittedAsk"))}</p>`,

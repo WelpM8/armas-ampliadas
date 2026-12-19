@@ -7,10 +7,14 @@
  * 3. Sabotear el arma de fuego de una criatura marcada como objetivo.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
 import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf, usesLLRules } from "../engine/guns.mjs";
+import { byId } from "../data/catalog.mjs";
+import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MECHANISMS, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import {
-  MOD_SLOTS, attachMod, attachableMods, detachMod, gunsmithFirearms, gunsmithKitOf, isRuined, isSabotaged, maintainFirearms,
+  ALL_CRAFT_FIREARMS, GC_CRAFT_FIREARMS, craftFazModularFirearm, installFazAttachment, MOD_SLOTS, attachMod, attachableMods, cartridgeCountOf, craftCodexAmmo, craftCodexFirearm,
+  detachMod, gunpowderDosesOf, gunsmithFirearms, gunsmithKitOf, isRuined, isSabotaged, maintainFirearms,
   maintainLimit, modChangeLimit, modSlotsOf, needsRepair, repairDC, repairClass, repairFirearm, sabotageFirearm
 } from "../engine/gunsmith.mjs";
 
@@ -57,7 +61,8 @@ export function gunsmithHTML(actor, st) {
   const limit = maintainLimit(actor);
   const oils = gunOilQty(actor);
   const prof = Number(kit.system?.proficiencyMultiplier ?? kit.system?.proficient) || 0;
-  const head = `<header class="aa-gs-head"><img src="${esc(kit.img ?? "")}" alt="" width="36" height="36"><div><strong>${esc(kit.name)}</strong>`
+  const mgChip = isMeatgrinder("guns") ? ` <span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Gunsmith.MeatgrinderTip"))}"><i class="fa-solid fa-skull-crossbones" inert></i> ${esc(loc("Gunsmith.MeatgrinderBadge"))}</span>` : "";
+  const head = `<header class="aa-gs-head"><img src="${esc(kit.img ?? "")}" alt="" width="36" height="36"><div><strong>${esc(kit.name)}</strong>${mgChip}`
     + `<small>${esc(loc(prof ? "Gunsmith.Proficient" : "Gunsmith.NotProficient"))} · ${esc(loc("Gunsmith.DexLimit", { n: limit }))} · ${esc(loc("Gunsmith.OilsHave", { n: oils }))}</small></div></header>`;
 
   // 1. Armas y mantenimiento.
@@ -120,7 +125,65 @@ export function gunsmithHTML(actor, st) {
         : `<button type="button" data-action="sabotage" data-uuid="${esc(it.uuid)}"><i class="fa-solid fa-screwdriver-wrench" inert></i> ${esc(loc("Gunsmith.SabotageBtn"))}</button>`) + `</li>`).join("")}</ul>`
       : `<p class="aa-gs-empty">${esc(loc("Gunsmith.NoTargets"))}</p>`)
     + `</section>`;
-  return `<div class="aa-gs">${head}${sec1}${sec2}${sec3}</div>`;
+  // 4. Fabricación (The Gunpowder Codex).
+  const craftMode = st.craftMode ?? "gritty";
+  const craftRest = st.craftRest ?? "long";
+  const doses = gunpowderDosesOf(actor);
+  const carts = cartridgeCountOf(actor);
+  const ammoBtns = craftMode === "simple"
+    ? [["bullet", "Gunsmith.CraftBtn.bullet"]]
+    : [
+        ["musketball", "Gunsmith.CraftBtn.musketball"],
+        ["cartridge", "Gunsmith.CraftBtn.cartridge"],
+        ["buckshot", "Gunsmith.CraftBtn.buckshot"],
+        ["gunpowder", "Gunsmith.CraftBtn.gunpowder"],
+        ["bomb", "Gunsmith.CraftBtn.bomb"],
+        ["concussive", "Gunsmith.CraftBtn.concussive"],
+        ["explosive", "Gunsmith.CraftBtn.explosive"]
+      ];
+  const failMap = actor?.flags?.[MODULE_ID]?.gcCraftFail ?? {};
+  const gunOpts = ALL_CRAFT_FIREARMS.map(f => {
+    const e = byId(f.id);
+    const label = game.i18n?.lang === "en" ? (e?.en ?? f.id) : (e?.es ?? e?.en ?? f.id);
+    const advMark = failMap[f.id] ? ` (${loc("Gunsmith.CraftAdvShort")})` : "";
+    return `<option value="${esc(f.id)}"${st.craftGunId === f.id ? " selected" : ""}>${esc(label)} · ${f.costGp} gp · ${f.days}d · ${f.checks}×CD ${f.dc}${esc(advMark)}</option>`;
+  }).join("");
+  const sec4 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Gunsmith.SecCrafting"))}</h3>`
+    + `<div class="aa-gs-modbar">`
+    + `<select name="craftMode" aria-label="${esc(loc("Gunsmith.CraftMode"))}"><option value="gritty"${craftMode === "gritty" ? " selected" : ""}>${esc(loc("Gunsmith.CraftModeGritty"))}</option><option value="simple"${craftMode === "simple" ? " selected" : ""}>${esc(loc("Gunsmith.CraftModeSimple"))}</option></select>`
+    + `<select name="craftRest" aria-label="${esc(loc("Gunsmith.CraftRest"))}"><option value="long"${craftRest === "long" ? " selected" : ""}>${esc(loc("Gunsmith.CraftRestLong"))}</option><option value="short"${craftRest === "short" ? " selected" : ""}>${esc(loc("Gunsmith.CraftRestShort"))}</option></select>`
+    + `<span class="aa-gs-counter">${esc(loc("Gunsmith.CraftStock", { doses, carts }))}</span></div>`
+    + `<div class="aa-gs-actions">${ammoBtns.map(([k, lk]) => `<button type="button" data-action="craftAmmo" data-kind="${k}">${esc(loc(lk))}</button>`).join("")}</div>`
+    + `<div class="aa-gs-modbar"><select name="craftGun" aria-label="${esc(loc("Gunsmith.CraftGun"))}">${gunOpts}</select>`
+    + `<button type="button" class="aa-gs-primary" data-action="craftFirearm"><i class="fa-solid fa-industry" inert></i> ${esc(loc("Gunsmith.CraftGunBtn"))}</button></div>`
+    + `</section>`;
+
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  const fb = st.fb ??= { cls: "pistol", mech: "flintlock", body: "cedar", barrel: "normal", stock: "standardStock", att: "" };
+  const fbOpt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(isEs ? v.es : v.en)}</option>`).join("");
+  let fbPreview = "";
+  let fbInvalid = false;
+  try {
+    const b = buildFazFirearm({ ...fb, attachments: fb.att ? [fb.att] : [] });
+    fbPreview = `<p class="aa-gs-counter">${esc(`${b.damage} · ${b.range[0]}/${b.range[1]} ft · ${b.weight} lb · ${Math.round(b.cost / 2)} gp (${loc("Gunsmith.FbRel")}: ${b.reliability}/${b.misfire})`)}</p>`;
+  } catch (err) {
+    fbInvalid = true;
+    fbPreview = `<p class="aa-gs-warn">${esc(err.message)}</p>`;
+  }
+  const fbAttOpts = `<option value="">— ${esc(loc("Gunsmith.FbNoAtt"))} —</option>` + fbOpt(FB_ATTACHMENTS, fb.att);
+  const sec5 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Gunsmith.SecFazModular"))}</h3>`
+    + `<div class="aa-gs-modbar">`
+    + `<select name="fbCls">${fbOpt(FB_CLASSES, fb.cls)}</select>`
+    + `<select name="fbMech">${fbOpt(FB_MECHANISMS, fb.mech)}</select>`
+    + `<select name="fbBody">${fbOpt(FB_BODY_MATERIALS, fb.body)}</select>`
+    + `<select name="fbBarrel">${fbOpt(FB_BARRELS, fb.barrel)}</select>`
+    + `<select name="fbStock">${fbOpt(FB_STOCKS, fb.stock)}</select>`
+    + `<select name="fbAtt">${fbAttOpts}</select>`
+    + `</div>${fbPreview}`
+    + `<div class="aa-gs-actions"><button type="button" class="aa-gs-primary" data-action="craftFazModular"${fbInvalid ? " disabled" : ""}><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.CraftFazBtn"))}</button></div>`
+    + (modGun ? `<div class="aa-gs-modbar"><select name="fbInstallAtt" aria-label="${esc(loc("Gunsmith.FbInstallAtt"))}">${fbOpt(FB_ATTACHMENTS, st.fbInstallAtt ?? "fbScope")}</select><button type="button" data-action="installFbAtt"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.FbInstallBtn"))}</button></div>` : "")
+    + `</section>`;
+  return `<div class="aa-gs">${head}${sec1}${sec2}${sec3}${sec4}${sec5}</div>`;
 }
 
 export class GunsmithApp extends ApplicationV2 {
@@ -161,6 +224,33 @@ export class GunsmithApp extends ApplicationV2 {
         const it = typeof fromUuid === "function" ? await fromUuid(t.dataset.uuid) : null;
         if (it) { try { await sabotageFirearm(this.actor, it); } catch (err) { ui.notifications?.warn?.(err.message); } }
         this.render();
+      },
+      craftAmmo: async function (_ev, t) {
+        const r = await craftCodexAmmo(this.actor, t.dataset.kind, { mode: this.st.craftMode ?? "gritty", rest: this.st.craftRest ?? "long" });
+        if (r?.error && r.error !== "cancelled" && r.error !== "noKit") ui.notifications?.warn?.(loc(`Gunsmith.CraftErr.${r.error}`));
+        this.render();
+      },
+      installFbAtt: async function () {
+        const gun = this.modGun();
+        const sel = this.element.querySelector('select[name="fbInstallAtt"]');
+        const key = sel?.value;
+        if (!gun || !key) return;
+        const r = await installFazAttachment(this.actor, gun, key);
+        if (!r.ok) ui.notifications?.warn?.(r.error);
+        else ui.notifications?.info?.(loc("Gunsmith.Attached", { mod: FB_ATTACHMENTS[key]?.es ?? key, name: gun.name }));
+        this.render();
+      },
+      craftFazModular: async function () {
+        const r = await craftFazModularFirearm(this.actor, { ...(this.st.fb ?? {}), attachments: this.st.fb?.att ? [this.st.fb.att] : [] });
+        if (r?.error && r.error !== "cancelled" && r.error !== "noKit" && r.error !== "invalid") ui.notifications?.warn?.(loc(`Gunsmith.CraftErr.${r.error}`));
+        this.render();
+      },
+      craftFirearm: async function () {
+        const sel = this.element.querySelector('select[name="craftGun"]');
+        const id = sel?.value ?? this.st.craftGunId ?? GC_CRAFT_FIREARMS[0]?.id;
+        const r = await craftCodexFirearm(this.actor, id);
+        if (r?.error && r.error !== "cancelled" && r.error !== "noKit") ui.notifications?.warn?.(loc(`Gunsmith.CraftErr.${r.error}`));
+        this.render();
       }
     }
   };
@@ -199,6 +289,16 @@ export class GunsmithApp extends ApplicationV2 {
       this.render();
     }));
     content.querySelector('select[name="modGun"]')?.addEventListener("change", (ev) => { this.st.modItemId = ev.target.value; this.render(); });
+    content.querySelector('select[name="craftMode"]')?.addEventListener("change", (ev) => { this.st.craftMode = ev.target.value; this.render(); });
+    content.querySelector('select[name="craftRest"]')?.addEventListener("change", (ev) => { this.st.craftRest = ev.target.value; this.render(); });
+    for (const [sel, key] of [["fbCls", "cls"], ["fbMech", "mech"], ["fbBody", "body"], ["fbBarrel", "barrel"], ["fbStock", "stock"], ["fbAtt", "att"]]) {
+      content.querySelector(`select[name="${sel}"]`)?.addEventListener("change", (ev) => {
+        this.st.fb ??= {};
+        this.st.fb[key] = ev.target.value;
+        this.render();
+      });
+    }
+    content.querySelector('select[name="craftGun"]')?.addEventListener("change", (ev) => { this.st.craftGunId = ev.target.value; });
     content.querySelector('input[name="maintaining"]')?.addEventListener("change", (ev) => {
       this.st.maintaining = ev.target.checked;
       if (!this.st.maintaining) this.st.changes = 0;

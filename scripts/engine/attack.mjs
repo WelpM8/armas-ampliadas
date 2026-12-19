@@ -29,7 +29,8 @@ const isGoblin = (actor) => {
 };
 const SMALL = ["tiny", "sm"];
 const isMelee = (i) => i?.type === "weapon" && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
-const usedThisTurn = new Map(); // uuid del arma → turno en que atacó
+const usedThisTurn = new Map();
+const hydraulicCount = new Map(); // uuid del arma → turno en que atacó
 export const lastAttackMode = new Map(); // uuid del arma → último attackMode elegido
 const knockbackTurn = new Map(); // uuid del arma → turno en que ya se avisó el retroceso
 /** Impactos de armas con Dispersión (L&L) a la espera de su tirada de daño: uuid del arma → { target, ts }. */
@@ -58,6 +59,17 @@ export function onPreAttack(process) {
     ui.notifications?.warn?.(loc("Engine.Wet", { name: item.name }));
     return false;
   }
+  const fbMech = item.flags?.[MODULE_ID]?.fbMeta?.mech;
+  const isUnderwater = actor?.statuses?.has?.("underwater") || actor?.flags?.[MODULE_ID]?.underwater;
+  const isHeavyRain = actor?.flags?.[MODULE_ID]?.heavyRain;
+  if (fbMech === "matchlock" && (isUnderwater || isHeavyRain)) {
+    ui.notifications?.warn?.(loc("Engine.FazMatchlockWet", { name: item.name }));
+    return false;
+  }
+  if (fbMech === "flintlock" && isUnderwater) {
+    ui.notifications?.warn?.(loc("Engine.FazFlintlockUnderwater", { name: item.name }));
+    return false;
+  }
   if (hasProp(item, "aaUnwieldy") && (Number(actor?.system?.abilities?.str?.value) || 0) < 24) {
     const key = turnKey();
     if (key && usedThisTurn.get(item.uuid) === key) {
@@ -81,7 +93,7 @@ export function onBuildAttack(process, config) {
     }
   }
   const ammo = ammoOf(actor, config, process);
-  const hasBalancedArmor = isMelee(item) && (actor?.items ?? []).some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
+  const hasBalancedArmor = isMelee(item) && [...(actor?.items ?? [])].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
   const retFlag = actor?.getFlag?.(MODULE_ID, "retribution");
   if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const tgt = targetsOf(process)[0] ?? null;
@@ -104,7 +116,7 @@ export function onBuildAttack(process, config) {
     const tType = String(tActor.system?.details?.type?.value ?? "").toLowerCase() || (tActor.type === "character" ? "humanoid" : "");
     if (tType === retFlag.type) {
       adv(loc("Rune.Name.retribution"));
-      actor.unsetFlag?.(MODULE_ID, "retribution")?.catch?.(() => {});
+      config.options._aaConsumeRetribution = true;
     }
   }
   // Pincho de la empuñadura (Trampa): con ventaja.
@@ -113,6 +125,9 @@ export function onBuildAttack(process, config) {
   if (hasProp(item, "aaStrength")) {
     const need = Number(propValue(item, "aaStrength")) || 0;
     if ((Number(actor?.system?.abilities?.str?.value) || 0) < need) dis(`${loc("Prop.aaStrength")} (${loc("Engine.StrShort")} ${need})`);
+  }
+  if (hasProp(item, "aaStrongDraw") && (Number(actor?.system?.abilities?.str?.value) || 0) < 13) {
+    dis(loc("Engine.GhStrongDrawDis"));
   }
   if (hasProp(item, "aaBulky") && tgt && distance(tokenOf(actor), tgt) <= 10) dis(loc("Prop.aaBulky"));
   if (hasProp(item, "aaGoblinFit") && !isGoblin(actor)) dis(loc("Engine.GoblinFitDis"));
@@ -149,7 +164,7 @@ export function onBuildAttack(process, config) {
   if (hasProp(item, "aaAmbush")) {
     const round1 = game?.combat?.round === 1;
     const notActed = tActor && game?.combat?.turns?.some?.(c => c.actor?.id === tActor.id && game.combat.turns.indexOf(c) > (game.combat.turn ?? -1));
-    if (round1 || notActed) adv(config, loc("Engine.FimrAmbush"));
+    if (round1 || notActed) adv(loc("Engine.FimrAmbush"));
   }
   if (hasProp(item, "aaMeleeUse") && ranged) {
     note(config, "aaNotes", loc("Engine.FimrMeleeUse"));
@@ -171,6 +186,62 @@ export function onBuildAttack(process, config) {
   }
   if (hasProp(item, "aaPathSwift") && ranged) {
     note(config, "aaNotes", loc("Engine.PathSwiftRanged"));
+  }
+  // Faz Bindlestick: requisito de FUE, culatas, miras, FMJ y armazón de arco/ballesta.
+  const fbFlags = item.flags?.[MODULE_ID] ?? {};
+  const strReq = Number(fbFlags.fbStrReq) || 0;
+  const hasCrankStand = fbFlags.fbMeta?.cls === "crankGun" && actor?.items?.some?.(i => i.flags?.[MODULE_ID]?.id === "fb-crank-stand" && i.system?.equipped);
+  if (strReq > 0 && !hasCrankStand && (Number(actor?.system?.abilities?.str?.value) || 0) < strReq) {
+    dis(loc("Engine.FazStrReq", { n: strReq }));
+  }
+  const distTarget = (tgt && tokenOf(actor)) ? distance(tokenOf(actor), tgt) : null;
+  const rNorm = Number(item.system?.range?.value) || 0;
+  const atLong = distTarget != null && rNorm > 0 && distTarget > rNorm;
+  const atClose = distTarget != null && distTarget <= 5;
+  if (fbFlags.fbStock === "noStock" && atClose) {
+    note(config, "aaNotes", loc("Engine.FazNoStockClose"));
+  }
+  if (fbFlags.fbStock === "noStock" && atLong) {
+    config.parts.push("-3");
+    note(config, "aaReasons", loc("Engine.FazStockNoLong"));
+  } else if (fbFlags.fbStock === "shortStock") {
+    if (atLong) { config.parts.push("-2"); note(config, "aaReasons", loc("Engine.FazStockShortLong")); }
+    else if (ranged) { config.parts.push("1"); note(config, "aaReasons", loc("Engine.FazStockShortNorm")); }
+  } else if (fbFlags.fbStock === "wideStock") {
+    if (atClose) { config.parts.push("-2"); note(config, "aaReasons", loc("Engine.FazStockWideClose")); }
+    else if (atLong) { config.parts.push("1"); note(config, "aaReasons", loc("Engine.FazStockWideLong")); }
+  } else if (fbFlags.fbStock === "hydraulicStock") {
+    const tk = turnKey();
+    if (tk) {
+      const k = `${tk}:${item.uuid}`;
+      const n = hydraulicCount.get(k) ?? 0;
+      if (n > 0) { config.parts.push(String(n)); note(config, "aaReasons", loc("Engine.FazStockHydraulic", { n })); }
+      hydraulicCount.set(k, n + 1);
+    }
+  }
+  const fbAtts = Array.isArray(fbFlags.fbAttachments) ? fbFlags.fbAttachments : [];
+  if (atLong && fbAtts.includes("fbScope")) { config.parts.push("2"); note(config, "aaReasons", loc("Engine.FazScope")); }
+  else if (atLong && fbAtts.includes("fbTubeSight")) { config.parts.push("1"); note(config, "aaReasons", loc("Engine.FazTubeSight")); }
+  if (atLong && fbAtts.includes("fbGunLegs") && actor?.statuses?.has?.("prone")) note(config, "aaNotes", loc("Engine.FazGunLegs"));
+  const csPart = item.getFlag?.(MODULE_ID, "fbCalledShot");
+  if (csPart && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-called-shots" || /called\s*shots|disparos\s*precisos/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
+    config.parts.push("-5");
+    if (csPart === "torso") config.critical = Math.max(1, (Number(config.critical) || 20) - 1);
+    note(config, "aaReasons", loc("Engine.FazCalledShot", { part: csPart }));
+  }
+  if (atClose && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-frontliner" || /frontliner|primera\s*l[ií]nea/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
+    note(config, "aaNotes", loc("Engine.FazFrontliner"));
+  }
+  if (ranged && actor?.statuses?.has?.("prone") && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-mud-lover" || /mud\s*lover|ground\s*hitter|cuerpo\s*a\s*tierra/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
+    note(config, "aaNotes", loc("Engine.FazMudLover"));
+  }
+  if (ammo?.flags?.[MODULE_ID]?.fbAmmo?.kind === "fmj" && tActor && armorOf(tActor) === "armor") {
+    const eqArmor = [...(tActor.items ?? [])].find(i => i.type === "equipment" && i.system?.equipped && i.system?.type?.value === "heavy");
+    if (eqArmor) { config.parts.push("2"); note(config, "aaReasons", loc("Engine.FazFmj")); }
+  }
+  if ((fbFlags.fbBody === "mithral" || fbFlags.fbBody === "mechanusCopper") && fbFlags.book !== "fazBindlestick" && !hasProp(item, "aaBlackpowder")) {
+    config.parts.push("1");
+    note(config, "aaReasons", loc("Engine.FazBowAtk"));
   }
   const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
   if (coatedOil && isOilActive(coatedOil)) {
@@ -201,15 +272,23 @@ export function onBuildAttack(process, config) {
     note(config, "aaReasons", loc("Engine.CloseQuarters"));
   }
   const _aaAmmoId = ammo?.flags?.[MODULE_ID]?.id ?? ammo?.system?.identifier;
-  if (_aaAmmoId === "armor-piercing-arrows") {
+  const _aaBaseAmmo = _aaAmmoId?.endsWith?.("-bolts") ? _aaAmmoId.replace(/-bolts$/, "-arrows") : _aaAmmoId;
+  if (_aaBaseAmmo === "armor-piercing-arrows") {
     config.parts.push("2");
     note(config, "aaReasons", loc("Engine.ArmorPiercingArrows"));
   }
-  if (_aaAmmoId === "seeker-arrows") {
+  if (_aaBaseAmmo === "seeker-arrows") {
     config.parts.push("10");
     const cur = Number(config.options.criticalSuccess) || 20;
     config.options.criticalSuccess = Math.min(cur, 18);
     note(config, "aaReasons", loc("Engine.SeekerArrows"));
+  }
+  if (_aaAmmoId === "arbalest-punch-bolts") {
+    config.parts.push("1");
+    note(config, "aaReasons", loc("Engine.ArbalestPunchBolts"));
+  }
+  if (_aaAmmoId === "arbalest-whistler-bolts") {
+    note(config, "aaReasons", loc("Engine.ArbalestWhistlerBolts"));
   }
   if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "quickshot-crossbow" && process?.subject?.id === "aaRepeater000000") {
     dis(loc("Engine.QuickshotDis"));
@@ -418,6 +497,11 @@ export function onBuildAttack(process, config) {
     note(config, "aaNotes", loc("Engine.HeavyAmmo", { short: rShort, long: rLong ?? rShort }));
   }
   if (hasProp(ammo, "aaImpact")) note(config, "aaNotes", loc("Engine.ImpactAmmo"));
+  if ((ammoId === "gh-arrow-ranging" || ammoId === "gh-bullet-ranging") && item.system?.range?.value) {
+    const rShort = Math.floor(Number(item.system.range.value) * 1.5);
+    const rLong = item.system.range.long ? Math.floor(Number(item.system.range.long) * 1.5) : null;
+    note(config, "aaNotes", loc("Engine.GhRangingAmmo", { short: rShort, long: rLong ?? rShort }));
+  }
   if (ammoId === "backbiting-ammo") note(config, "aaNotes", loc("Engine.BackbitingAmmo"));
   if (ammoId === "hemmorhaging-ammo") {
     const cur = Number(config.options.criticalSuccess) || 20;
@@ -554,6 +638,7 @@ export async function onAttackRolled(rolls, data = {}) {
   const flagMode = actId ? item?.getFlag?.("dnd5e", `last.${actId}.attackMode`) : null;
   const rolledMode = roll?.options?.attackMode ?? subject?.attackMode ?? data?.attackMode ?? flagMode ?? null;
   if (item?.uuid && rolledMode) lastAttackMode.set(item.uuid, { mode: rolledMode, rolled: true, ts: Date.now() });
+  if (roll?.options?._aaConsumeRetribution && actor?.isOwner) actor.unsetFlag?.(MODULE_ID, "retribution")?.catch?.(() => {});
   if (activeBrands(item, actor).some(b => b.key === "frugal") && actor?.isOwner && globalThis.Roll) {
     try {
       const fRoll = await new Roll("1d20").evaluate();
@@ -605,7 +690,7 @@ export async function onAttackRolled(rolls, data = {}) {
     if (hit && (!Number.isFinite(d) || !normal || d <= normal)) scatterHits.set(item.uuid, { target: tActor.name, ts: Date.now() });
     else scatterHits.delete(item.uuid);
   }
-  const isMeleeAtk = subject?.type === "attack" && subject?.attack?.type?.value !== "ranged" && item.system?.type?.value !== "simpleR" && item.system?.type?.value !== "martialR";
+  const isMeleeAtk = subject?.type === "attack" && subject?.attack?.type?.value !== "ranged" && item.system?.type?.value !== "simpleR" && item.system?.type?.value !== "martialR" && !["ranged", "thrown", "thrown-offhand"].includes(rolledMode);
   if (!hit && isMeleeAtk && (ac - roll.total) >= 5) {
     const jArmor = (tActor.items?.contents ?? [...(tActor.items ?? [])]).find(i => i.system?.equipped && hasProp(i, "aaJarring"));
     if (jArmor) {
@@ -649,6 +734,18 @@ export async function onAttackRolled(rolls, data = {}) {
       speaker: { alias: actor?.name ?? item.name },
       content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-eye-slash"></i> ${loc("Engine.CovertMiss", { name: actor?.name ?? item.name })}</div>`
     });
+  }
+  // Grim Hollow: Retornante (par en el d20 natural → regresa; impar → no regresa).
+  if (hasProp(item, "aaReturning") && actor?.isOwner) {
+    const d20 = roll?.dice?.[0]?.total;
+    if (Number.isFinite(d20)) {
+      const returns = d20 % 2 === 0;
+      const msgKey = returns ? "Engine.GhReturningEven" : "Engine.GhReturningOdd";
+      ChatMessage.create?.({
+        speaker: { alias: actor?.name ?? item.name },
+        content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-rotate-left"></i> ${loc(msgKey, { item: item.name, d20 })}</div>`
+      });
+    }
   }
   if (hasProp(item, "aaSwift") && actor?.isOwner) {
     if (!hit) await actor.setFlag(MODULE_ID, "swift", { item: item.id, target: tActor.uuid });

@@ -74,7 +74,7 @@ export function distance(a, b) {
   if (!a || !b) return Infinity;
   const grid = globalThis.canvas?.grid;
   if (grid?.measurePath && a.center && b.center) return grid.measurePath([a.center, b.center]).distance;
-  const ax = a.document?.x ?? a.x, ay = a.document?.y ?? a.y, bx = b.document?.x ?? b.x, by = b.document?.y ?? b.y;
+  const ax = a.x ?? a.document?.x, ay = a.y ?? a.document?.y, bx = b.x ?? b.document?.x, by = b.y ?? b.document?.y;
   return Math.hypot(ax - bx, ay - by);
 }
 
@@ -98,10 +98,10 @@ export function shieldBonus(actor) {
 export const turnKey = () => game.combat ? `${game.combat.id}.${game.combat.round}.${game.combat.turn}` : null;
 
 /** Apunta un motivo o un aviso en las opciones de la tirada (se ven en la tarjeta del chat). */
-export const note = (config, kind, text) => { (config.options[kind] ??= []).push(text); };
+export const note = (config, kind, text) => { const arr = (config.options[kind] ??= []); if (!arr.includes(text)) arr.push(text); };
 
 /** ¿Tiene el objeto alguna propiedad del módulo o una que el módulo cambia? */
-export const touched = (item) => [...(item?.system?.properties ?? [])].some(p => p.startsWith?.("aa") || p === "hvy") || ["machete", "heavy-draw-bow", "assassins-crossbow", "piercing-bolt", "precision-bolt", "bodkin-arrows", "broadhead-arrows", "shadow-ammo", "berserk-dart", "sleep-dart", "fimr-beltines-kiss", "fimr-blade-of-natus", "fimr-earthbreaker"].includes(item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) || Boolean(item?.flags?.[MODULE_ID]?.arcane?.length) || Boolean(item?.flags?.[MODULE_ID]?.runestone) || Boolean(item?.flags?.[MODULE_ID]?.coatedOil) || Boolean(item?.flags?.[MODULE_ID]?.llOils?.length) || Boolean(item?.flags?.[MODULE_ID]?.llBrand) || Boolean(item?.flags?.[MODULE_ID]?.brands?.length) || Boolean(item?.flags?.[MODULE_ID]?.nybor?.length) || item?.flags?.[MODULE_ID]?.book === "nybor" || ["enchantedAmmo", "legendaryLocker", "archersArmory", "fimr", "lockedLoaded"].includes(item?.flags?.[MODULE_ID]?.book);
+export const touched = (item) => [...(item?.system?.properties ?? [])].some(p => p.startsWith?.("aa") || p === "hvy") || ["machete", "heavy-draw-bow", "assassins-crossbow", "piercing-bolt", "precision-bolt", "bodkin-arrows", "broadhead-arrows", "shadow-ammo", "berserk-dart", "sleep-dart", "fimr-beltines-kiss", "fimr-blade-of-natus", "fimr-earthbreaker"].includes(item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) || Boolean(item?.flags?.[MODULE_ID]?.arcane?.length) || Boolean(item?.flags?.[MODULE_ID]?.runestone) || Boolean(item?.flags?.[MODULE_ID]?.coatedOil) || Boolean(item?.flags?.[MODULE_ID]?.llOils?.length) || Boolean(item?.flags?.[MODULE_ID]?.llBrand) || Boolean(item?.flags?.[MODULE_ID]?.brands?.length) || Boolean(item?.flags?.[MODULE_ID]?.nybor?.length) || item?.flags?.[MODULE_ID]?.book === "nybor" || ["enchantedAmmo", "legendaryLocker", "archersArmory", "fimr", "lockedLoaded", "gunpowderCodex", "fazBindlestick", "grimHollow", "tomeOfHeroes", "amethystDragon"].includes(item?.flags?.[MODULE_ID]?.book) || Boolean(item?.flags?.[MODULE_ID]?.fbBody || item?.flags?.[MODULE_ID]?.fbStock || item?.flags?.[MODULE_ID]?.fbMeta || item?.flags?.[MODULE_ID]?.fbAmmo);
 
 export const flagOf = (doc, key) => doc?.getFlag?.(MODULE_ID, key);
 const AE_MODES = { custom: 0, multiply: 1, add: 2, downgrade: 3, upgrade: 4, override: 5 };
@@ -154,3 +154,9 @@ export function buildActivityPartPatch(item, sourceKey, nextPart) {
   else if (prev) unsetPath(patch, `flags.${MODULE_ID}.bakedParts.${sourceKey}`);
   return patch;
 }
+
+export const dnd61 = () => {
+  const [maj, min] = String(globalThis.game?.system?.version ?? "").split(".").map(Number);
+  return maj > 6 || (maj === 6 && (min || 0) >= 1);
+};
+export const moveKey = (kind = "walk") => dnd61() ? `system.attributes.movement.speeds.${kind}` : `system.attributes.movement.${kind}`;

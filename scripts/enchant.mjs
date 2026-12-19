@@ -11,6 +11,7 @@ import { hasProp } from "./registry.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { consumeOne } from "./upgrades.mjs";
 import { buildActivityPartPatch } from "./engine/util.mjs";
+import { syncWeaponBane } from "./bane-bridge.mjs";
 
 export const ENCHANT_COST = Object.freeze({ weapon: 1000, ammo: 250 });
 const AMMO_BATCH = 5;
@@ -130,6 +131,7 @@ export async function enchant(actor, item, prop, choice = null, { mode = "craft"
   const body = `<p>${esc(text)}</p><p>${propBadge(prop, choice ? choiceLabel(prop, choice) : undefined)}</p><p class="aa-muted">${esc(loc(`PropDesc.${prop}`))}</p>`;
   await ChatMessage.create({ content: chatCard({ img: target.img, title: loc("Enchant.Title"), subtitle: target.name, body }),
     speaker: { alias: actor.name }, flags: { [MODULE_ID]: { kind: "enchant" } } });
+  await syncWeaponBane(target).catch(() => {});
   return target;
 }
 

@@ -157,7 +157,10 @@ export async function applyUpdate(actor, plan) {
   for (const { item, entry } of plan) {
     await item.update(updateData(item, entry));
     const effects = buildItem(entry).effects ?? [];
-    if (effects.length && item.createEmbeddedDocuments) await item.createEmbeddedDocuments("ActiveEffect", effects, { keepId: true }).catch(() => null);
+    if (effects.length && item.createEmbeddedDocuments) {
+      const freshEffects = effects.filter(e => !e?._id || !item.effects?.has?.(e._id));
+      if (freshEffects.length) await item.createEmbeddedDocuments("ActiveEffect", freshEffects, { keepId: true }).catch(() => null);
+    }
     n++;
   }
   return n;

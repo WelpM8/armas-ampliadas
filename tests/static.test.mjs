@@ -35,6 +35,8 @@ const esJson = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/es.json"), "utf8
 const enJson = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/en.json"), "utf8"));
 const esFlat = flatten(esJson.AA ?? esJson);
 const enFlat = flatten(enJson.AA ?? enJson);
+const expEsFlat = flatten(esJson.EXP ?? {});
+const expEnFlat = flatten(enJson.EXP ?? {});
 
 const missingInEn = Object.keys(esFlat).filter(k => !(k in enFlat));
 const missingInEs = Object.keys(enFlat).filter(k => !(k in esFlat));
@@ -47,8 +49,12 @@ const missingLoc = [];
 for (const file of mjsFiles) {
   const src = fs.readFileSync(file, "utf8");
   for (const m of src.matchAll(/\bloc\(\s*"([A-Za-z0-9_.-]+)"\s*[,)]/g)) {
+    const rel = path.relative(ROOT, file);
     const key = m[1];
-    if (!(key in esFlat) || !(key in enFlat)) {
+    const isHerb = rel.startsWith("scripts/herbolario/") || rel.startsWith("scripts\\herbolario\\");
+    const bareKey = isHerb && key.startsWith("EXP.") ? key.slice(4) : key;
+    const ok = isHerb ? ((bareKey in expEsFlat) && (bareKey in expEnFlat)) : ((key in esFlat) && (key in enFlat));
+    if (!ok) {
       missingLoc.push(`${path.relative(ROOT, file)} -> ${key}`);
     }
   }

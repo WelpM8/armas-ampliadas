@@ -7,7 +7,7 @@
  */
 import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { chatCard, closeCard } from "./chat-card.mjs";
-import { getSetting } from "./settings.mjs";
+import { getSetting, isMeatgrinder } from "./settings.mjs";
 import { RARITY_ORDER } from "./merchants.mjs";
 import { actorLevel } from "./brands.mjs";
 import { LOOT_TIERS, awardLootToActor, buildLootEntry, consumablesPool, equipmentPool, lootThemeMatches, materialsPool, partyMembers } from "./loot.mjs";
@@ -123,7 +123,7 @@ export async function onCacheOpened(data = {}) {
   if (!getSetting("chultCaches")) return null;
   const chance = Math.max(0, Math.min(100, Number(getSetting("chultCacheChance")) || 0));
   if (!(Math.random() * 100 < chance)) return null;
-  const loot = rollChultFind({ total: data.total, meatgrinder: data.meatgrinder, level: partyLevel(), day: data.day, terrain: data.terrain, terrainLabel: data.terrainLabel });
+  const loot = rollChultFind({ total: data.total, meatgrinder: data.meatgrinder ?? isMeatgrinder(), level: partyLevel(), day: data.day, terrain: data.terrain, terrainLabel: data.terrainLabel });
   if (!loot.items.length) return null;
   const recipient = data.recipientId ? game.actors?.get?.(data.recipientId) ?? null : null;
   const subtitle = [data.name, data.terrainLabel, data.day ? loc("Chult.Day", { day: data.day }) : ""].filter(Boolean).join(" · ");

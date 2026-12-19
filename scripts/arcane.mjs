@@ -16,6 +16,7 @@ const isShield = (i) => i?.type === "equipment" && i.system?.type?.value === "sh
 const isArmor = (i) => i?.type === "equipment" && ARMOR_TYPES.has(i.system?.type?.value);
 const isWeapon = (i) => i?.type === "weapon";
 const isMelee = (i) => isWeapon(i) && CONFIG.DND5E.weaponTypeMap?.[i.system?.type?.value] === "melee";
+const activityIds = (acts) => !acts ? [] : typeof acts.keys === "function" && !Array.isArray(acts) ? [...acts.keys()] : Object.keys(acts);
 
 export function arcaneTargetOf(item) {
   if (isWeapon(item)) return "weapon";
@@ -208,7 +209,7 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
     : [...prevList, { key, tier: plan.tierIdx, choice }];
 
   const built = buildArcaneArtifacts(item, nextList);
-  const prevArcaneActs = Object.keys(item.system?.activities ?? {}).filter(id => id.startsWith("aaArc"));
+  const prevArcaneActs = activityIds(item.system?.activities).filter(id => id.startsWith("aaArc"));
   const actPatch = {};
   for (const id of prevArcaneActs) if (!built.activities[id]) unsetPath(actPatch, `system.activities.${id}`);
   for (const [id, act] of Object.entries(built.activities)) actPatch[`system.activities.${id}`] = act;
@@ -263,6 +264,7 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
     content: chatCard({ img: item.img, title: loc("Arcane.Title"), subtitle: item.name, body }),
     speaker: { alias: actor.name }, flags: { [MODULE_ID]: { kind: "arcane" } }
   });
+  await syncWeaponBane(item).catch(() => {});
   return item;
 }
 
@@ -281,7 +283,7 @@ export async function disenchant(actor, item, { pay = true } = {}) {
   if (pay && !(await payGold(actor, DISENCHANT_COST))) throw new Error(loc("Arcane.Err.gold", { cost: DISENCHANT_COST }));
 
   const actPatch = {};
-  for (const id of Object.keys(item.system?.activities ?? {})) {
+  for (const id of activityIds(item.system?.activities)) {
     if (id.startsWith("aaArc")) unsetPath(actPatch, `system.activities.${id}`);
   }
   const prevReach = Number(item.flags?.[MODULE_ID]?.arcaneReachAdded) || 0;

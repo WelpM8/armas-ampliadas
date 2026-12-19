@@ -135,7 +135,7 @@ function modTerm(actor, roll, subject) {
   const ab = prefer.find(k => abs[k] && (!Number.isFinite(want) || Number(abs[k].mod) === want));
   return ab ? `@abilities.${ab}.mod` : "@mod";
 }
-const hasModTerm = (parts) => (parts ?? []).some(p => p === "@mod" || /^@abilities\.[a-z]{3}\.mod$/.test(String(p)));
+const hasModTerm = (parts) => (parts ?? []).some(p => { const t = bareTerm(p); return t === "@mod" || /^@abilities\.[a-z]{3}\.mod$/.test(t); });
 /** Diestra en la mano torpe (o el ataque secundario de Desmontable con Diestra o Lucha con dos armas). */
 const addsOffhandMod = (item, mode, subject, actor) => {
   const split = subject?.id === "aaSplitOffhand00";
@@ -169,7 +169,15 @@ function damageTargets(config) {
   const raw = wf?.hitTargets?.size ? wf.hitTargets : wf?.targets;
   return raw ? targetsOf({ options: { targets: raw } }) : [];
 }
-const typeOf = (item, roll) => roll?.options?.type ?? item?.system?.damage?.base?.types?.[0] ?? "bludgeoning";
+const typeOf = (item, roll) => roll?.options?.type ?? [...(item?.system?.damage?.base?.types ?? [])][0] ?? "bludgeoning";
+/**
+ * Dado extra del arma (Montado, Rompecargas, Ejecutora, machete, ballesta del asesino), marcado con su tipo de daño
+ * («1d4[piercing]»): así no se confunde con un bono de daño de un efecto con el mismo dado, y Nik's DnD5e Tweaks no lo
+ * vuelve a etiquetar.
+ */
+const extraDie = (die, item, roll) => `${die}[${typeOf(item, roll)}]`;
+/** Un término sin signo ni etiqueta («+ @mod[Destreza]» → «@mod»). */
+const bareTerm = (p) => String(p ?? "").trim().replace(/^[+-]\s*/, "").replace(/\[[^\]]*\]$/, "").trim();
 const statusesOf = (actor) => actor?.statuses ?? new Set();
 const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
 
@@ -265,11 +273,11 @@ export function onPreDamage(config) {
       if (nimble) notes(base, loc("Engine.Nimble"));
     }
     // Montado y Ejecutora: un dado más.
-    if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
-    if (die && hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) { base.parts.push(die); notes(base, loc("Engine.ChargeBreaker")); }
-    if (die && hasProp(item, "aaExecute") && EXECUTE.some(s => statusesOf(tActor).has(s))) { base.parts.push(die); notes(base, loc("Engine.Execute")); }
-    if (die && (item.flags?.[MODULE_ID]?.id === "machete" || item.system?.identifier === "machete") && matchesCreatureType(tActor, "plant")) { base.parts.push(die); notes(base, loc("Engine.Machete")); }
-    if (die && (item.flags?.[MODULE_ID]?.id === "assassins-crossbow" || item.system?.identifier === "assassins-crossbow") && statusesOf(tActor).has("surprised")) { base.parts.push(die); notes(base, loc("Engine.AssassinsCrossbow")); }
+    if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(extraDie(die, item, base));
+    if (die && hasProp(item, "aaChargeBreaker") && (mode === "aaBrace" || mode === "aaSet" || subject?.activation?.type === "reaction")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.ChargeBreaker")); }
+    if (die && hasProp(item, "aaExecute") && EXECUTE.some(s => statusesOf(tActor).has(s))) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.Execute")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "machete" || item.system?.identifier === "machete") && matchesCreatureType(tActor, "plant")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.Machete")); }
+    if (die && (item.flags?.[MODULE_ID]?.id === "assassins-crossbow" || item.system?.identifier === "assassins-crossbow") && statusesOf(tActor).has("surprised")) { base.parts.push(extraDie(die, item, base)); notes(base, loc("Engine.AssassinsCrossbow")); }
     if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && !base.parts.includes("@abilities.str.mod")) {
       const strMod = Number(actorOf(config)?.system?.abilities?.str?.mod) || 0;
       if (strMod !== 0) base.parts.push("@abilities.str.mod");
@@ -962,8 +970,9 @@ export function onBuildDamage(process, config, index = 0) {
       const die = weaponDie(item);
       const tActor = damageTargets(process)[0]?.actor ?? null;
       const want = die ? extraWeaponDice(item, mode, subject, tActor) : 0;
-      const have = config.parts.slice(1).filter(p => p === die).length;
-      for (let k = have; k < want; k++) config.parts.push(die);
+      const mark = die ? extraDie(die, item, config) : "";
+      const have = config.parts.slice(1).filter(p => String(p).trim() === mark).length;
+      for (let k = have; k < want; k++) config.parts.push(mark);
       if (have < want && hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) note(loc("Engine.Execute"));
     }
   }

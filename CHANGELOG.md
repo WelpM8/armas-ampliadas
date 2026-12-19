@@ -1,3 +1,11 @@
+## 1.75.1 — Compatibilidad con Nik's DnD5e Tweaks en el daño
+
+- Revisado contra Nik's DnD5e Tweaks 14.176, Midi-QOL 14.7.4 y Automated Conditions 5e 14.612 (sus fuentes): el desglose de Nik's reescribe `rollConfig.parts` en `dnd5e.buildDamageRollConfig`, antes de `postBuild…`, y etiqueta `@mod`/`@abilities.*.mod`. `hasModTerm` compara sin signo ni etiqueta (`bareTerm`); sin esto, con la ventana abierta, Diestra podía sumar el modificador dos veces.
+- Dados extra del arma marcados con su tipo (`extraDie`: `1d4[piercing]`), en `onPreDamage` y al reponerlos en `onBuildDamage`: un bono de daño de un efecto con el mismo dado ya no cuenta como el de Ejecutora.
+- `typeOf` lee los tipos de daño del arma como `Set` (dnd5e) y no sólo como array.
+- Confirmado el tipo de cambio de AC5E: `ac5e` (lo que ya usaba Lucha improvisada).
+- Pruebas: `nimble-execute.test.mjs` (términos etiquetados, bono con el mismo dado, tipo desde el arma).
+
 ## 1.75.0 — Descripciones completas, Vendedor de armas y tienda pulida (aportación del usuario)
 
 - **Descripciones y traducciones (ES/EN)**: completado el 100 % del catálogo, equipo, propiedades y 171 variantes de virotes frente a sus libros fuente (`5,398` claves en `lang/es.json` y `lang/en.json`).

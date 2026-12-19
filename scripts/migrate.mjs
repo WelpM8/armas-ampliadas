@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "1.75.1": [
+    "<strong>Compatibilidad con Nik's DnD5e Tweaks:</strong> su desglose de tiradas etiqueta los términos de la fórmula en la ventana del daño (por ejemplo <code>@abilities.dex.mod[DEX]</code>). Diestra ya los reconoce y no suma el modificador dos veces. Los dados extra de Ejecutora, Montado, Rompecargas, el machete y la ballesta del asesino van marcados con su tipo de daño (<code>1d4[piercing]</code>), así no se confunden con un bono de daño de un efecto que use el mismo dado."
+  ],
   "1.75.0": [
     "<strong>Descripciones completas (ES/EN):</strong> completadas y unificadas contra sus libros originales todas las descripciones y reglas especiales del catálogo (incluidos los suplementos de armas, armaduras, objetos mágicos, virotes y equipo base, hasta 5.398 claves en ambos idiomas).",
     "<strong>Propiedades automáticas ajustadas:</strong> añadidas <em>Desarmar</em> (kama, brazalete con garras, nekode, guantelete con hoja), <em>Retorno</em> (goblerán) y <em>Oculta</em> (bagh nakh, púa arrojadiza, arco de muñeca y ballestas picaresca y de asesino).",

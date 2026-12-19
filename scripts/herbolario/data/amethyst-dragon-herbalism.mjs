@@ -2,7 +2,7 @@
  * Amethyst Dragon — Herboristería, Alquimia de taller, Alcohol y Toxicidad para Herbolario y Alquimia
  * Total: 81 ítems (conviven con todas las plantas de Hamund, Herbal Medicine y Medica Plantarum).
  */
-import { expCard } from "./item-card.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
 
 const makeId = (seed) => {
   let h1 = 0xdeadbeef ^ seed.length, h2 = 0x41c6ce57 ^ seed.length;
@@ -1051,11 +1051,17 @@ export function ad_herbItemData(entry, moduleId) {
   const meta = [];
   const hg = HG_SUPPORT[entry.id] ?? null;
   if (entry.alcoholDC) meta.push(`<strong>Toxicidad / Alcohol CD:</strong> ${entry.alcoholDC} (${entry.toxicity})`);
-  if (hg) meta.push(`<strong>Heridas Graves:</strong> ${hg.note}`);
   meta.push(`<strong>Origen:</strong> The Amethyst Dragon's Hoard of Everything`);
   const body = `<p>${entry.desc}</p><p>${meta.join(" · ")}</p>`;
+  // expCard recibe un objeto; con argumentos sueltos la tarjeta salía vacía.
+  const card = expCard({
+    pills: [rarityPill(entry.rarity === "veryRare" ? "veryRare" : (entry.rarity || "common"))],
+    body,
+    rule: hg ? `<strong>Heridas Graves:</strong> ${hg.note.replace(/^Compatible con Heridas Graves:\s*/, "")}` : "",
+    source: "The Amethyst Dragon's Hoard of Everything"
+  });
   const sys = {
-    description: { value: expCard(entry.name, body, "amethyst") },
+    description: { value: card },
     source: { custom: "The Amethyst Dragon's Hoard of Everything" },
     price: { value: Number(entry.cost) || 0, denomination: "gp" },
     weight: { value: Number(entry.weight) || 0, units: "lb" },

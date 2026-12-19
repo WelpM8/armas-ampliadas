@@ -7,7 +7,7 @@ import { card, postCard } from "../chat.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
 import { AMETHYST_FLORA_HERBS } from "../data/amethyst-dragon-flora.mjs";
-import { HAMUND_TABLES, herbIconFor } from "../data/hamund-herbs.mjs";
+import { HAMUND_TABLES } from "../data/hamund-herbs.mjs";
 import {
   HAMUND_HERBS,
   HERBS_BY_ID,
@@ -44,7 +44,6 @@ import {
   MP_BIOMES,
   MP_ING_BY_ID,
   MP_INGREDIENTS,
-  MP_REC_BY_ID,
   MP_RECIPES,
   giveMpIngredient,
   mpCraftPotion,
@@ -55,7 +54,7 @@ import {
   mpRollForage,
   zoneToMpBiomes
 } from "../medica-plantarum.mjs";
-import { getDCMod, getPickDC, getRules, getSetting, isUnifiedForage, setSetting } from "../settings.mjs";
+import { getDCMod, getPickDC, getRules, isUnifiedForage, setSetting } from "../settings.mjs";
 import { members } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
 import { openManual } from "../manual-pack.mjs";
@@ -392,7 +391,7 @@ export class HamundApp extends ApplicationV2 {
           <span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${active ? `${esc(active.name)} <button type="button" class="exp-btn exp-mini" data-action="clearActive">${esc(loc("Hamund.ClearActive"))}</button>` : esc(loc("Hamund.None"))}</span>
           <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${Number(actor?.system?.currency?.gp ?? 0)} po</span>
           ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> CD ${toxicityDC(used + 1)}</span>` : ""}
-          ${owned.some(i => !isHerbIdentified(i)) ? `<span><strong>Identificaciones:</strong> ${herbIdentifyBudget(actor)} restantes</span>` : ""}
+          ${items.some(i => !isHerbIdentified(i)) ? `<span><strong>Identificaciones:</strong> ${herbIdentifyBudget(actor)} restantes</span>` : ""}
           ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>Adicción:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
         </div>
         <ul class="exp-hamund-list">${rows}</ul>`;

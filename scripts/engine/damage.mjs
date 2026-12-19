@@ -703,7 +703,8 @@ export function onPreDamage(config) {
   }
   // Grim Hollow: Tiro fuerte añade +1 + floor(mod FUE / 2) al daño (además de DES).
   if (hasProp(item, "aaStrongDraw") && base) {
-    const strMod = Number(actor?.system?.abilities?.str?.mod ?? Math.floor(((Number(actor?.system?.abilities?.str?.value) || 10) - 10) / 2));
+    const sdActor = actorOf(config);
+    const strMod = Number(sdActor?.system?.abilities?.str?.mod ?? Math.floor(((Number(sdActor?.system?.abilities?.str?.value) || 10) - 10) / 2));
     const bonus = 1 + Math.floor(strMod / 2);
     if (bonus !== 0) {
       base.parts.push(String(bonus));

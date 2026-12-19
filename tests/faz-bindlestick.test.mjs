@@ -7,7 +7,7 @@ globalThis.ui ??= { notifications: { info() {}, warn() {}, error() {} } };
 globalThis.CONFIG ??= { DND5E: { weaponTypeMap: { simpleM: "melee", martialM: "melee", simpleR: "ranged", martialR: "ranged" }, itemProperties: {} } };
 
 const {
-  FB_CLASSES, FB_MECHANISMS, FB_BODY_MATERIALS, FB_BARRELS, FB_STOCKS, FB_ATTACHMENTS,
+  FB_CLASSES, FB_MECHANISMS, FB_BODY_MATERIALS, FB_BARRELS, FB_STOCKS,
   FB_SIMPLE_R, FB_MARTIAL_R, FB_AMMO, FB_GEAR, FB_FEATS, buildFazFirearm
 } = await import("../scripts/data/faz-bindlestick.mjs");
 

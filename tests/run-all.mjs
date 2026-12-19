@@ -40,7 +40,8 @@ const SUITES = [
   "meatgrinder.test.mjs",
   "chult-integration.test.mjs",
   "tome-of-heroes.test.mjs",
-  "amethyst-dragon.test.mjs", "herbolario-merge.test.mjs"
+  "amethyst-dragon.test.mjs", "herbolario-merge.test.mjs",
+  "regressions-2-4.test.mjs", "herbolario-descriptions.test.mjs"
 ];
 
 for (const file of SUITES) {

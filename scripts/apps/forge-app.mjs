@@ -20,7 +20,7 @@ import { ATTRACT_CREATURES, DETECT_CREATURES, GHESH_ELEM_DAMAGE, GHESH_RESIST_DA
 import { LL_BRANDS, LL_BRAND_BY_KEY } from "../data/locked-loaded.mjs";
 import { isLLFirearm, llQualityOf } from "../engine/guns.mjs";
 import { applyArcane, arcaneListOf, arcaneOptions, arcanePlan, arcaneSlots, arcaneable, disenchant, disenchantPlan } from "../arcane.mjs";
-import { ARCANE_CREATURE_TYPES, ARCANE_DAMAGE_TYPES, DISENCHANT_COST } from "../data/arcane.mjs";
+import { ARCANE_CREATURE_TYPES, ARCANE_DAMAGE_TYPES } from "../data/arcane.mjs";
 import { applyNybor, nyborListOf, nyborOptions, nyborPlan, nyborSlots, nyborable, removeNybor } from "../nybor.mjs";
 import { NYBOR_BY_KEY, NYBOR_CREATURE_TYPES } from "../data/nybor.mjs";
 import { BRAND_ELEMENTS, BRAND_MILESTONES } from "../data/brands.mjs";

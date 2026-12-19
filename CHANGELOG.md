@@ -1,3 +1,110 @@
+## 2.4.8 — Repaso: errores de ejecución, descripciones vacías y pulido
+
+- **Errores que rompían cosas en Foundry** (los encontró el lint, `no-undef`): `hamund-app.mjs` usaba `owned` (no existe; era `items`) al pintar la pestaña de uso de Hamund; `engine/damage.mjs` usaba `actor` en *Tiro fuerte* y lanzaba al calcular el daño (ahora `actorOf(config)`). Prueba `regressions-2-4.test.mjs`.
+- **Descripciones vacías**: `adFloraItemData` (24 plantas del Cap. 13) y `ad_herbItemData` (herboristería y alcohol de Amethyst Dragon) llamaban a `expCard` con argumentos sueltos; `expCard` espera un objeto y devolvía la tarjeta vacía. Ahora con insignias (tipo, rareza, bioma), lista de datos, caja de toxicidad o de Heridas Graves y fuente. Prueba `herbolario-descriptions.test.mjs`.
+- **Compendio del Herbolario**: `amethystFloraDocs()` añade la flora del Cap. 13 (ids `expAdFlora…`) en la carpeta de Hamund de su bioma; antes sólo salía en tiendas y botín.
+- **Pruebas**: `chult-integration` encuentra Expedición al lado (o `AA_EXPEDICION_PATH`) en vez de una ruta fija, y el catálogo de Chult se comprueba sin número fijo (ahora 439); `herbolario-merge` compara la versión con `constants.mjs`.
+- **Lint limpio**: fuera importaciones y variables sin usar. `package.json` con la versión del módulo. CHANGELOG con las entradas 1.78.8–2.4.7 (sacadas de las novedades del juego).
+
+## 2.4.7
+- **Identificación de hierbas en descansos:** nueva mecánica opcional (ajuste *Identificar hierbas en descansos*, activado por defecto). Las hierbas forrajeadas o halladas llegan como *Hierba sin identificar (rareza)* con `system.identified = false`; desde el HUD de Herbolario puedes intentar identificarlas con **Naturaleza o Supervivencia** (CD 10 común / 13 poco común / 16 rara / 19 muy rara; suma competencia con Kit de Herbolario o rasgos de herbolista). **1 intento** en descanso corto y **3 intentos** en descanso largo (más botón *Revelar* solo para DJ). Comprar a Harry entrega las hierbas ya identificadas.
+
+## 2.4.6
+- **Descripciones completas al 100% en `CATALOG`:** añadidas las **72 descripciones faltantes** en español e inglés (`ItemDesc`) para *Grim Hollow* (37 armas, incluida *Arbalesta (GH)*), *Gunpowder Codex* (17 armas de fuego) y *Tome of Heroes* (18 armas y municiones). Ahora las **1.373 entradas** de `CATALOG` tienen descripción propia.
+
+## 2.4.5
+- **Generador de Botín ampliado (munición, hierbas, drogas/alcohol y minerales/materiales):** añadidos pools dedicados (`ammoPool`, `herbsPool`, `drugsAlcoholPool`), contadores independientes en *Más opciones*, filtro *Drogas y alcohol*, botón rápido *+ Drogas / Alcohol* y presets enriquecidos (*Botín de jefe*, *Tesoro de dragón*, *Alijo alquímico*, *Bolsa de herbolario*, *Pelea de taberna*, *Alijo de pólvora*, *Expedición a Chult*).
+- **Drogas y alcohol integrados en consumibles generales:** ahora `alcoholDrugs` entra en `consumablesPool()` y en el filtro dedicado *Drogas y alcohol*.
+- **Hotfix en `lootThemeMatches`:** eliminada una condición duplicada muerta para el tema `barovia` que referenciaba una variable `txt` fuera de ámbito.
+
+## 2.4.4
+- **23 variantes de virotes especiales (`crossbowBolt`):** todas las flechas especiales de *Archer's Armory* (hielo, rayo, veneno, ácido, trueno, cuerda, humo, perforacorazas, hechizo, marca del cazador, supresora, destello, sagrada, corrupción, drenavida, cobardía, polimorfia, cuchilla, explosiva, boxeo, teletransporte, disruptora y buscadora) ahora tienen su equivalente en virote con la misma automatización de ataque, daño, actividades y estados.
+- **4 virotes pesados exclusivos de arbalesta:** añadidos *Rompecorazas* (+1 ataque, +1d4 perforante, Perforadora), *Asedio* (+1d6 perforante, doble daño a objetos/estructuras), *Choque cinético* (+1d6 fuerza, salvación FUE CD 14 o derribado y empujado 10 pies) y *Silbantes* (+1d4 trueno, ignora cobertura media).
+- **Fix elemental de trueno:** añadido `thunder-arrows` / `thunder-bolts` al mapa de conversión elemental en `damage.mjs`.
+
+## 2.4.3
+- **Hotfix iconos 404 de armas y etiqueta de `aaStrongDraw`:** reemplazadas las 12 rutas de iconos rotas en *Armas* (16 entradas en `archers`, `grim-hollow`, `gunpowder-codex`, `icons`, `nybor` y `tome-of-heroes`) por iconos nativos válidos de Foundry v14, y actualizada la ficha de *Tiro fuerte* (`aaStrongDraw`) de `info` a `auto` porque ya se automatiza en `attack.mjs` y `damage.mjs`.
+
+## 2.4.2
+- **Hotfix validación de página 9 del Manual e iconos 404:** corregida la firma de `page()` en `manual-pack.mjs` (ID alfanumérico válido de 16 caracteres `hyaManualPage009`) y reemplazados los 9 iconos rotos de *Amethyst Dragon Herbalism* por iconos nativos válidos de Foundry v14.
+
+## 2.4.1
+- **Hotfix compendio Herbolario y Botica:** añadido `herbolario` a `packFolders` (ahora aparece dentro de la carpeta *Armería y Botica Ampliadas*) y activada la sincronización automática `syncItemsPack()` + `syncManualPack()` al iniciar como DJ para poblarlo con todas las hierbas, flora Cap. 13 y botica.
+
+## 2.4.0
+- **Compendio visible «Armas Ampliadas · Herbolario y Botica»:** nuevo compendio propio `armas-ampliadas.herbolario` con todas las hierbas de Hamund, Flora de *Amethyst Dragon Cap. 13*, *Herbal Medicine*, *Medica Plantarum* y botica/alcohol.
+- **Manual de Herbolario y Botica renovado (sin pisar el manual principal):** ahora `manual-pack.mjs` gestiona solo su propia entrada dentro de `armas-ampliadas.manual`, actualiza los conteos a la versión fusionada y añade la página 9 con la tabla completa de las 24 plantas/hongos de *Amethyst Dragon*.
+- **Correcciones de consola y tienda:** corregido el icono roto `icons/magic/earth/construct-stone-golem.webp` (404, incluida *Hanseath Rock Stout*) y añadida la clave faltante `AA.ChultTag.herbolarioAlquimia`.
+
+## 2.3.1
+- **Pulidora de drogas y hoja de coca (`coca-leaf`):** las tarjetas de consumo ahora muestran el resumen de fases (inicial, secundario, bajón y sobredosis) y añaden botones directos para **+2d4 PG temp.** y **Bajón (1d3 inevitable / -1 salvaciones 1 h)**.
+- **Sincronización con Heridas Graves:** estabilizar una adicción en la Clínica ahora reinicia `updatedAt` y limpia `warnedAt` para reiniciar correctamente el reloj de abstinencia.
+
+## 2.3.0
+- **UI de Herbolario aislada y unificada:** eliminado el bloque `:root` global de `styles/herbolario.css` para evitar conflictos con las variables `--exp-*` de *Expedición por Chult* v1.29.0+, y armonizada la paleta (botica oscura + latón envejecido).
+- **Chips de toxicidad y origen:** el catálogo y la tienda muestran etiquetas compactas de toxicidad/CD y fuente (*Amethyst*).
+
+## 2.2.0
+- Forrajeo orgánico con Capítulo 13: rollBiomeHerb() en hamund.mjs ahora incluye las 24 plantas/hongos de Amethyst Dragon en el sorteo aleatorio por bioma y rareza (271 hierbas totales en forrajeo).
+- Nueva página buscable en el manual: «Alcoholes, Toxicidad y Drogas» con las 22 bebidas (alcoholDC / toxicity), los 10 niveles de Intoxicación y la tabla de Adicción.
+
+## 2.1.0
+- Manual unificado actualizado («Armería y Botica Ampliadas — Manual»): añadida nueva página con buscador en vivo para las 24 plantas/hongos del Capítulo 13, tabla de zonas de Chult → biomas de Hamund y guía de integración.
+- Iconos de las 24 plantas del Capítulo 13 unificados a SVG nativos de Foundry (0 enlaces rotos garantizados en cualquier instalación).
+
+## 2.0.8
+- Protección anti-duplicados en Foundry: añadido herbolario-y-alquimia a relationships.conflicts en module.json para avisar si ambos módulos quedan activos a la vez.
+- Añadido aviso amable en consola/notificación si se detecta herbolario-y-alquimia independiente activo junto con Armería y Botica Ampliadas.
+
+## 2.0.7
+- Sincronización de biomas con Expedición por Chult: scripts/herbolario/zones.mjs ahora detecta automáticamente la zona del hexágono activo de ToA (coastalJungle, jungle, deepJungle, coast, lake, river, swamp, mountain, hill, grassland, wasteland, ruins) y la traduce al bioma de Hamund correspondiente.
+- Verificada paridad exacta 1:1 (247/247) de hierbas de Hamund entre expedicion-chult y Armería y Botica Ampliadas.
+
+## 2.0.6
+- Compatibilidad total con Expedición por Chult (v1.26.0): chult-bridge.mjs ahora enruta automáticamente cualquier ID legado ec_* hacia ExpedicionChult.buildCatalogItem() mientras mantiene los IDs hya_* y hya_adflora_* como fuente única sin duplicados en Tienda y Botín.
+- Preservado id armas-ampliadas y globalThis.ArmasAmpliadas.setWet() para las mecánicas de lluvia de expedicion-chult.
+
+## 2.0.5
+- Panel de Herbolario y Botica (Shift+B): integradas las 24 plantas/hongos del Capítulo 13 de Amethyst Dragon directamente en el catálogo, búsqueda por sabor/descripción y filtros por bioma (271 hierbas visibles: 247 Hamund + 24 Cap. 13).
+- giveHamundHerb() ahora soporta entrega directa de las 24 plantas nuevas con sus Actividades dnd5e 6.1+, toxicidad Hamund y flags Midi-QOL/AC5e.
+- Verificados los 81 ítems de AD_HERB_ITEMS: 0 descripciones vacías/cortas, 0 iconos faltantes y 0 precios ≤ 0.
+
+## 2.0.4
+- Pulido de balance y erratas: corregida 'Ballas rojas' → 'Bayas rojas' en Acebo de bayas invernales y sincronizado el texto de Tejo azul con Zafiriato / Sapphiriate (Alcohol CD 14).
+- Auditada la curva de las 22 bebidas alcohólicas (baja CD 8–11, media CD 12–14, alta CD 15–17) y verificados 0 ítems sin precio en los 99 artículos de Amethyst Dragon.
+
+## 2.0.3
+- Descripciones profesionales de mesa y adaptación completa a Hamund en las 24 plantas/hongos del Capítulo 13: texto ambientado (flavor), toxicidad (ninguna/baja/media/alta) y CD de Constitución.
+- Compatibilidad nativa con dnd5e 6.1+ Activities (save/heal/utility), Midi-QOL (autoTarget y flags) y AC5e (automated-conditions-5e / ac5e riderStatuses).
+
+## 2.0.2
+- Implementación completa de flora de Amethyst Dragon Cap. 13: adFloraItemData() genera ítems dnd5e 6.1+ con tarjeta estilizada, bioma/rareza de Hamund, vínculos a licores/forja y flags duales para Heridas Graves.
+- Conectadas las 24 plantas/hongos a buildCatalogItem() (aa-bridge.mjs) para creación real desde Botín y Tiendas, y añadidas a itemDocs() (items-pack.mjs).
+
+## 2.0.1
+- Pulidora completa v2.0.1: auditados los 6 compendios de ítems (746 armas, 146 armaduras, 477 municiones, 878 equipo, 360 materiales) con 0 duplicados y 0 descripciones vacías.
+- Conectadas las 24 plantas y hongos del Capítulo 13 de Amethyst Dragon (formato Hamund) al catálogo de botín y tiendas (aa-bridge.mjs).
+- Eliminado scripts/herbolario/main.mjs huérfano (reemplazado por register.mjs) y verificada la ausencia total de imports rotos.
+
+## 2.0.0
+- Unificación completa en «Armería y Botica Ampliadas» manteniendo el id técnico armas-ampliadas para cero roturas con mundos activos, macros, Expedición por Chult y Heridas Graves.
+- Integrado el pilar completo de herbolario-y-alquimia (v1.9.1): 247 hierbas de Hamund, Herbal Medicine, Medica Plantarum, 81 ítems de botica/alquimia/alcohol de Amethyst Dragon (incluyendo Orcish Rotgut CD 17 / alta) y compatibilidad globalThis.HerbolarioAlquimia.
+- Añadidas 24 plantas y hongos del Capítulo 13 de The Amethyst Dragon's Hoard of Everything adaptadas al formato de biomas y rareza de Hamund (Blue Yew, Ice Land Poppy, Dark Opal Tea, Green Faerie Mushroom, Skullcap Mushroom, Umbraleaf, etc.).
+- Conservado íntegro el motor de Alcohol & Drugs (niveles 1–10 de intoxicación, tabla de adicción y 84 ítems) junto con todo el sistema de Forja, armas, armaduras y materiales.
+
+## 1.79.2
+- **Manual actualizado:** actualizada la sección de integraciones para reflejar la compatibilidad con *Herbolario y Alquimia 1.8.2+* / *Expedición por Chult 1.24.0+* (439 entradas) y la nueva temática **Barovia (nieblas y horror)** del Generador de Botín.
+
+## 1.79.1
+- **Pulidora de i18n y manual:** colocada la etiqueta inglesa `AA.Loot.Theme.barovia` en su bloque correcto de `lang/en.json` (eliminando cualquier entrada fuera de lugar) y pulida la redacción del manual sobre las 439 entradas del puente con *Herbolario y Alquimia*.
+
+## 1.79.0
+- **Generador de Botín — temática *Barovia* y puente *Herbolario y Alquimia* (439 entradas):** añadida la temática `barovia` en `LOOT_THEMES` para filtrar plantas, venenos, aceites y objetos de horror gótico de Barovia.
+- **Compatibilidad completa con `source: &quot;herbolario&quot;`:** corregido `lootThemeMatches()` para reconocer tanto `herbolario` como `chult` en todas las temáticas (Herbolario, Alquimista, Cazador, Taberna, Inframundo y Barovia).
+
+## 1.78.8
+- **Puente con *Herbolario y Alquimia*:** `chult-bridge.mjs` ahora prioriza `herbolario-y-alquimia` (con respaldo a *Expedición por Chult*) para incluir sus 360 hierbas, ingredientes, remedios y pociones en el Generador de Botín, Tiendas y Alijos.
+
 ## 1.94.0
 - **Reorganización entre módulos (Amethyst Dragon)**:
   - Migrados **81 ítems** (Herboristería, Alquimia de taller/brebajes, Alcohol/destilación y etiquetas de toxicidad) a **`herbolario-y-alquimia` v1.9.0**.

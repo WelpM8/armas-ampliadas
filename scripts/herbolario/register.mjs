@@ -7,7 +7,7 @@
  * - Lee tanto `flags["armas-ampliadas"]` como el legado `flags["herbolario-y-alquimia"]`
  */
 import { LEGACY_HYA_ID, MODULE_ID, log, logError } from "./constants.mjs";
-import { getDCMod, getMpDCs, getPickDC, getRules, getSetting, getToxicityBaseDC, isToxicityEnabled, isUnifiedForage, registerSettings } from "./settings.mjs";
+import { getDCMod, getMpDCs, getPickDC, getRules, getToxicityBaseDC, isToxicityEnabled, isUnifiedForage, registerSettings } from "./settings.mjs";
 import { itemDocs, itemFolders, syncItemsPack } from "./items-pack.mjs";
 import { openManual, syncManualPack } from "./manual-pack.mjs";
 import * as Hamund from "./hamund.mjs";

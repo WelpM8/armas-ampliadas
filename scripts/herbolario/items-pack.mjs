@@ -140,6 +140,16 @@ export function hamundHerbDocs() {
   }));
 }
 
+/** Las 24 plantas y hongos del Cap. 13 de Amethyst Dragon, en la carpeta de Hamund de su bioma. */
+export function amethystFloraDocs() {
+  return AMETHYST_FLORA_HERBS.map((h, idx) => ({
+    ...adFloraItemData(h.id, 1),
+    _id: `expAdFlora${String(idx + 1).padStart(6, "0")}`,
+    folder: FOLDER_ID_BY_KEY[`hamund:${h.env}`] ?? FOLDER_ID_BY_KEY["hamund:forest"],
+    ownership: { default: 2 }
+  }));
+}
+
 /** Los 34 preparados de Medicina Herbal. */
 export function herbalMedicineDocs() {
   const folder = FOLDER_ID_BY_KEY.herbalMed;
@@ -286,6 +296,7 @@ export const itemDocs = () => [
   ...potionDocs(),
   ...remedyDocs(),
   ...hamundHerbDocs(),
+  ...amethystFloraDocs(),
   ...hamundExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...hmCoreExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...AD_HERB_ITEMS.map(d => ({ ...ad_herbItemData(d, MODULE_ID), folder: FOLDER_ID_BY_KEY.extras })),

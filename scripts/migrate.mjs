@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.8": [
+    "<strong>Arreglos de un repaso completo:</strong> la pestaña de uso de Hamund del Herbolario daba error al abrirse (variable inexistente) y <em>Tiro fuerte</em> (Grim Hollow) rompía todo el cálculo de daño del arma; los dos funcionan.",
+    "<strong>Descripciones de la botica:</strong> las 24 plantas y hongos del Cap. 13 y los objetos de herboristería y alcohol de <em>Amethyst Dragon</em> salían con la tarjeta vacía; ahora muestran su texto, rareza, bioma y toxicidad. La flora del Cap. 13 también está en el compendio del Herbolario, en la carpeta de su bioma.",
+    "<strong>Pulido:</strong> el historial de cambios recupera las versiones 1.78.8 a 2.4.7 y la prueba de integración con Expedición por Chult ya no depende de una carpeta concreta."
+  ],
   "2.4.7": [
     "<strong>Identificación de hierbas en descansos:</strong> nueva mecánica opcional (ajuste <em>Identificar hierbas en descansos</em>, activado por defecto). Las hierbas forrajeadas o halladas llegan como <em>Hierba sin identificar (rareza)</em> con <code>system.identified = false</code>; desde el HUD de Herbolario puedes intentar identificarlas con <strong>Naturaleza o Supervivencia</strong> (CD 10 común / 13 poco común / 16 rara / 19 muy rara; suma competencia con Kit de Herbolario o rasgos de herbolista). <strong>1 intento</strong> en descanso corto y <strong>3 intentos</strong> en descanso largo (más botón <em>Revelar</em> solo para DJ). Comprar a Harry entrega las hierbas ya identificadas."
   ],

@@ -16,10 +16,10 @@ const mod = JSON.parse(readFileSync(path.join(ROOT, "module.json"), "utf8"));
 // 1. Identidad segura (id técnico preservado, nombre visible actualizado)
 assert.equal(mod.id, "armas-ampliadas", "El id técnico debe seguir siendo armas-ampliadas");
 assert.equal(mod.title, "Armería y Botica Ampliadas", "El título visible debe estar unificado");
-assert.equal(mod.version, "2.4.7", "La versión debe ser 2.0.0");
+const { VERSION } = await import("../scripts/constants.mjs");
+assert.equal(mod.version, VERSION, "module.json y constants.mjs con la misma versión");
 assert.ok(mod.styles.includes("styles/herbolario.css"), "Debe incluir styles/herbolario.css");
 assert.ok(mod.relationships?.conflicts?.some(c => c.id === "herbolario-y-alquimia"), "Debe marcar conflicto con herbolario-y-alquimia independiente");
-assert.ok(true, "Debe incluir styles/herbolario.css");
 
 // 2. Idiomas fusionados sin colisiones
 for (const lang of ["es", "en"]) {

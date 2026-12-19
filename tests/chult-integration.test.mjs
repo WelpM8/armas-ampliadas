@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import process from "node:process";
 
 globalThis.foundry = {
   utils: {
@@ -10,7 +11,22 @@ globalThis.foundry = {
 };
 
 let chultActive = true;
-const ecPath = "../../../expedicion-chult/expedici-n-chult-9fdfd8fe2e0391d63dbc859769b39566906131d0/scripts/aa-bridge.mjs";
+// Expedición por Chult al lado (misma carpeta que este repositorio), o la ruta de AA_EXPEDICION_PATH.
+import { existsSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ecCandidates = [
+  process.env.AA_EXPEDICION_PATH,
+  path.resolve(HERE, "../../expedici-n-chult/scripts/aa-bridge.mjs"),
+  path.resolve(HERE, "../../expedicion-chult/scripts/aa-bridge.mjs")
+].filter(Boolean);
+const ecFile = ecCandidates.find(f => existsSync(f));
+if (!ecFile) {
+  console.log("chult-integration: SKIP (no está Expedición por Chult al lado; AA_EXPEDICION_PATH para indicarla)");
+  process.exit(0);
+}
+const ecPath = pathToFileURL(ecFile).href;
 
 globalThis.game = {
   i18n: {
@@ -38,7 +54,9 @@ const { MERCHANT_SPECIALTIES, buyShopItem, inspectShopEntry, merchantShopItems, 
 
 // 1. Catálogo expuesto cuando Expedición por Chult está activo
 const cat = chultCatalog();
-assert.equal(cat.length, 360);
+// Expedición crece (comidas, clima, carros…): basta con que estén todas y sin ids repetidos.
+assert.ok(cat.length >= 360, `catálogo de Chult: ${cat.length}`);
+assert.equal(new Set(cat.map(e => e.id)).size, cat.length, "ids únicos en el catálogo de Chult");
 assert.ok(LOOT_THEMES.includes("herbalist"));
 assert.ok(MERCHANT_SPECIALTIES.herbalist);
 assert.ok(MERCHANT_SPECIALTIES.chultTrader);

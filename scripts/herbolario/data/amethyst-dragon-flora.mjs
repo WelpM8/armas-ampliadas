@@ -5,7 +5,7 @@
  * cargas, toxicidad con CD) e integrados con Actividades dnd5e 6.1+, Midi-QOL y AC5e.
  */
 import { LEGACY_HYA_ID, MODULE_ID } from "../constants.mjs";
-import { expCard, rarityPill } from "./item-card.mjs";
+import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 
 const ICONS = Object.freeze({
   arctic: "icons/svg/ice-aura.svg",
@@ -17,6 +17,11 @@ const ICONS = Object.freeze({
   grassland: "icons/svg/oak.svg",
   mountain: "icons/svg/oak.svg",
   swamp: "icons/svg/acid.svg"
+});
+
+const FLORA_BIOME_ES = Object.freeze({
+  arctic: "Ártico", cave: "Cuevas", coast: "Costa", desert: "Desierto", forest: "Bosque / Jungla",
+  grassland: "Pradera", mountain: "Montaña", swamp: "Pantano", barovia: "Barovia"
 });
 
 const TOX_LABELS = Object.freeze({
@@ -312,20 +317,32 @@ export function adFloraItemData(id, qty = 1) {
   if (!h) return null;
   const q = Math.max(1, Number(qty) || 1);
   const toxText = h.toxDC ? `${TOX_LABELS[h.toxicity]} (CON CD ${h.toxDC})` : TOX_LABELS[h.toxicity];
-  const meta = [
-    `Bioma: ${h.env}`,
-    `Preparación: ${h.prep ? "Sí (botica/alquimia)" : "No"}`,
-    toxText,
-    ...(h.charges ? [`Cargas: ${h.charges}`] : []),
-    ...(h.alcoholLink ? [`Licor: ${h.alcoholLink}`] : []),
-    ...(h.forgeLink ? [`Forja: ${h.forgeLink}`] : [])
-  ].join(" · ");
-  const flavorHtml = h.flavor ? `<p class="exp-flavor"><em>${h.flavor}</em></p>` : "";
-  const desc = expCard(
-    `${h.name} (${h.en})`,
-    `${rarityPill(h.rarity)} · Amethyst Dragon Cap. 13 (Hamund)`,
-    `${flavorHtml}<p>${h.summary}</p><p class="exp-meta"><em>${meta}</em></p>`
-  );
+  const biome = FLORA_BIOME_ES[h.env] ?? h.env;
+  const isFungus = /hongo|seta|mushroom|fung/i.test(`${h.name} ${h.en}`);
+  // expCard recibe un objeto (pills, lead, body, rule, warn, source); antes se llamaba con argumentos sueltos y la
+  // tarjeta salía vacía.
+  const desc = expCard({
+    pills: [
+      { text: isFungus ? "Hongo" : "Planta", kind: "type", icon: isFungus ? "fa-solid fa-disease" : "fa-solid fa-seedling" },
+      rarityPill(h.rarity),
+      { text: biome, kind: "biome", icon: "fa-solid fa-map-pin" }
+    ],
+    lead: h.en,
+    body: [
+      h.flavor ? `<p class="exp-flavor"><em>${h.flavor}</em></p>` : "",
+      `<p>${h.summary}</p>`,
+      expSubhead("Datos de campo"),
+      expList([
+        `<strong>Bioma:</strong> ${biome}`,
+        `<strong>Preparación:</strong> ${h.prep ? "Sí (botica o alquimia)" : "No, se usa directamente"}`,
+        h.charges ? `<strong>Cargas:</strong> ${h.charges}` : "",
+        h.alcoholLink ? `<strong>Licor:</strong> ${h.alcoholLink}` : "",
+        h.forgeLink ? `<strong>Forja:</strong> ${h.forgeLink}` : ""
+      ])
+    ].join(""),
+    warn: h.toxicity && h.toxicity !== "ninguna" ? `<strong>${toxText}</strong>` : "",
+    source: "The Amethyst Dragon's Hoard of Everything, Cap. 13 · Hamund"
+  });
   const flags = {
     hamundHerb: h.id,
     env: h.env,

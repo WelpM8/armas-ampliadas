@@ -16,7 +16,7 @@ import { applyUpgrade, removeUpgrade, upgradePlan } from "../upgrades.mjs";
 import { buildGear } from "../build.mjs";
 import { byId } from "../data/catalog.mjs";
 import { GC_CRAFT_FIREARMS } from "../data/gunpowder-codex.mjs";
-import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MARTIAL_R, FB_MECHANISMS, FB_SIMPLE_R, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
+import { FB_ATTACHMENTS, FB_BARRELS, FB_CLASSES, FB_MARTIAL_R, FB_MECHANISMS, FB_SIMPLE_R, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import { buildItem } from "../build.mjs";
 import { payGold, purseCp } from "../money.mjs";
 

@@ -7,6 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import process from "node:process";
 
 const flat = (o, p = "") => Object.entries(o).reduce((a, [k, v]) => (v && typeof v === "object" ? Object.assign(a, flat(v, `${p}${k}.`)) : (a[`${p}${k}`] = v, a)), {});
 const SPANISH = /[áéíóúñ¿¡]|\b(de la|del|para|una|los|las|que|por|tirada|salvación|daño|arma|armadura|hierba|durante|puedes)\b/;

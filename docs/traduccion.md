@@ -79,9 +79,9 @@ Auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expe
 | `lang/*.json` de los tres módulos | Completo: 0 claves sin inglés, 0 textos ingleses con español |
 | Compendios de Armería (armas, armaduras, munición, equipo, materiales, paquetes, conjuros, tablas) | Se rehacen al arrancar en el idioma de Foundry; en inglés, sin español (solo nombres propios de *Arcanis* con tilde) |
 | Herbolario: 247 hierbas, flora y herbolario AD, Herbal Medicine, Medica Plantarum, útiles, dotes, pociones, remedios, ventana | Completo en los dos idiomas |
-| **Manual de Armería** (`scripts/manual.mjs`, 37 páginas) | **Solo en español** — pendiente |
-| **Manual del Herbolario** (`scripts/herbolario/manual-pack.mjs`, 10 páginas) | **Solo en español** — pendiente |
-| **Manual de Expedición** (`expedici-n-chult/scripts/data/manual-pages.mjs`) | **Solo en español** — pendiente |
+| Manual de Armería (`scripts/manual.mjs`, 37 páginas) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |
+| Manual del Herbolario (`scripts/herbolario/manual-pack.mjs`, 10 páginas) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |
+| Manual de Expedición (`expedici-n-chult/scripts/data/manual-pages.mjs`) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |
 | Revisión de las hierbas contra los libros originales (Hamund, *Plants & Fungi of the Realms*, *Barovian Plant Companion*, *Botanical Guide to Barovia*) | Pendiente; necesita los PDF. Primero lista de diferencias, revisada contra los rebalanceos, antes de tocar nada |
 
-Los manuales se traducen igual que el resto: el texto inglés va junto al español con el mismo criterio de `L({ es, en })` o un gemelo, en el idioma de Foundry, con una prueba que falle si queda una página sin inglés.
+No queda nada pendiente de traducción. Si algún día se piden los manuales en inglés, se hacen igual que el resto: el inglés junto al español (`L({ es, en })` o un gemelo), en el idioma de Foundry, con una prueba que falle si queda una página sin inglés.

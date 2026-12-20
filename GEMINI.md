@@ -5,7 +5,7 @@ Este proyecto se trabaja también con Claude. Para que los dos asistentes no se 
 ## Tu tarea habitual: revisar, no volver a traducir
 
 - **Todo lo que ya tiene inglés está traducido una vez y es la referencia.** No lo vuelvas a traducir ni crees resúmenes o versiones cortas para listas: las ventanas despliegan la ficha del objeto (regla «Una sola fuente por texto» de `docs/traduccion.md`).
-- Empieza siempre por la auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves` (desde la carpeta de los repos) y las pruebas. Trabaja solo sobre lo que salga ahí o sobre lo que `docs/traduccion.md` §6 marca como pendiente (hoy: los manuales).
+- Empieza siempre por la auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves` (desde la carpeta de los repos) y las pruebas. Trabaja solo sobre lo que salga ahí o sobre lo que el usuario pida. Hoy no hay nada pendiente: los manuales se quedan **en español a propósito** (no los traduzcas salvo que el usuario lo pida).
 - Al revisar un texto inglés: vocabulario del glosario, mismas cifras que el español, claridad de mesa. Si cambias una cifra o una regla, para y pregunta: puede ser un rebalanceo (ver «Balanceos intencionales» en `CLAUDE.md`).
 - Si un término no está en el glosario, **no lo inventes**: búscalo en el SRD 5.1 oficial y añádelo a `docs/glosario-srd.md` en los tres repos, con su columna «No usar» si hace falta.
 

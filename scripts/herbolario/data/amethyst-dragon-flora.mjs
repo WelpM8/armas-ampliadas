@@ -6,6 +6,8 @@
  */
 import { LEGACY_HYA_ID, MODULE_ID } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
+import { AMETHYST_FLORA_EN } from "./amethyst-dragon-flora.en.mjs";
+import { L, LBL, herbLang, herbName } from "../i18n.mjs";
 
 const ICONS = Object.freeze({
   arctic: "icons/svg/ice-aura.svg",
@@ -20,15 +22,17 @@ const ICONS = Object.freeze({
 });
 
 const FLORA_BIOME_ES = Object.freeze({
-  arctic: "Ártico", cave: "Cuevas", coast: "Costa", desert: "Desierto", forest: "Bosque / Jungla",
-  grassland: "Pradera", mountain: "Montaña", swamp: "Pantano", barovia: "Barovia"
+  arctic: { es: "Ártico", en: "Arctic" }, cave: { es: "Cuevas", en: "Caves" }, coast: { es: "Costa", en: "Coast" },
+  desert: { es: "Desierto", en: "Desert" }, forest: { es: "Bosque / Jungla", en: "Forest / Jungle" },
+  grassland: { es: "Pradera", en: "Grassland" }, mountain: { es: "Montaña", en: "Mountain" }, swamp: { es: "Pantano", en: "Swamp" },
+  barovia: { es: "Barovia", en: "Barovia" }
 });
 
 const TOX_LABELS = Object.freeze({
-  ninguna: "Sin toxicidad",
-  baja: "Toxicidad baja",
-  media: "Toxicidad media",
-  alta: "Toxicidad alta"
+  ninguna: { es: "Sin toxicidad", en: "No toxicity" },
+  baja: { es: "Toxicidad baja", en: "Low toxicity" },
+  media: { es: "Toxicidad media", en: "Moderate toxicity" },
+  alta: { es: "Toxicidad alta", en: "High toxicity" }
 });
 
 const f = (id, name, en, env, rarity, price, prep, summary, extra = {}) => ({
@@ -316,32 +320,33 @@ export function adFloraItemData(id, qty = 1) {
   const h = AMETHYST_FLORA_BY_ID[id];
   if (!h) return null;
   const q = Math.max(1, Number(qty) || 1);
-  const toxText = h.toxDC ? `${TOX_LABELS[h.toxicity]} (CON CD ${h.toxDC})` : TOX_LABELS[h.toxicity];
-  const biome = FLORA_BIOME_ES[h.env] ?? h.env;
+  const en = herbLang() === "en" ? (AMETHYST_FLORA_EN[id] ?? {}) : {};
+  const toxText = h.toxDC ? `${L(TOX_LABELS[h.toxicity])} (${L({ es: "CON CD", en: "Con DC" })} ${h.toxDC})` : L(TOX_LABELS[h.toxicity]);
+  const biome = L(FLORA_BIOME_ES[h.env]) ?? h.env;
   const isFungus = /hongo|seta|mushroom|fung/i.test(`${h.name} ${h.en}`);
   // expCard recibe un objeto (pills, lead, body, rule, warn, source); antes se llamaba con argumentos sueltos y la
   // tarjeta salía vacía.
   const desc = expCard({
     pills: [
-      { text: isFungus ? "Hongo" : "Planta", kind: "type", icon: isFungus ? "fa-solid fa-disease" : "fa-solid fa-seedling" },
+      { text: L(isFungus ? { es: "Hongo", en: "Fungus" } : { es: "Planta", en: "Plant" }), kind: "type", icon: isFungus ? "fa-solid fa-disease" : "fa-solid fa-seedling" },
       rarityPill(h.rarity),
       { text: biome, kind: "biome", icon: "fa-solid fa-map-pin" }
     ],
-    lead: h.en,
+    lead: herbLang() === "en" ? "" : h.en,
     body: [
-      h.flavor ? `<p class="exp-flavor"><em>${h.flavor}</em></p>` : "",
-      `<p>${h.summary}</p>`,
-      expSubhead("Datos de campo"),
+      (en.flavor ?? h.flavor) ? `<p class="exp-flavor"><em>${en.flavor ?? h.flavor}</em></p>` : "",
+      `<p>${en.summary ?? h.summary}</p>`,
+      expSubhead(L({ es: "Datos de campo", en: "Field notes" })),
       expList([
-        `<strong>Bioma:</strong> ${biome}`,
-        `<strong>Preparación:</strong> ${h.prep ? "Sí (botica o alquimia)" : "No, se usa directamente"}`,
-        h.charges ? `<strong>Cargas:</strong> ${h.charges}` : "",
-        h.alcoholLink ? `<strong>Licor:</strong> ${h.alcoholLink}` : "",
-        h.forgeLink ? `<strong>Forja:</strong> ${h.forgeLink}` : ""
+        `<strong>${L({ es: "Bioma", en: "Biome" })}:</strong> ${biome}`,
+        `<strong>${L(LBL.preparation)}:</strong> ${h.prep ? L({ es: "Sí (botica o alquimia)", en: "Yes (apothecary or alchemy)" }) : L({ es: "No, se usa directamente", en: "No, it is used as is" })}`,
+        h.charges ? `<strong>${L({ es: "Cargas", en: "Charges" })}:</strong> ${h.charges}` : "",
+        h.alcoholLink ? `<strong>${L({ es: "Licor", en: "Liquor" })}:</strong> ${en.alcoholLink ?? h.alcoholLink}` : "",
+        h.forgeLink ? `<strong>${L({ es: "Forja", en: "Forge" })}:</strong> ${en.forgeLink ?? h.forgeLink}` : ""
       ])
     ].join(""),
     warn: h.toxicity && h.toxicity !== "ninguna" ? `<strong>${toxText}</strong>` : "",
-    source: "The Amethyst Dragon's Hoard of Everything, Cap. 13 · Hamund"
+    source: L({ es: "The Amethyst Dragon's Hoard of Everything, Cap. 13 · Hamund", en: "The Amethyst Dragon's Hoard of Everything, Ch. 13 · Hamund" })
   });
   const flags = {
     hamundHerb: h.id,
@@ -361,7 +366,7 @@ export function adFloraItemData(id, qty = 1) {
       }
     : {};
   return {
-    name: h.name,
+    name: herbName(h),
     type: "consumable",
     img: h.img || ICONS[h.env] || "icons/svg/oak.svg",
     system: {

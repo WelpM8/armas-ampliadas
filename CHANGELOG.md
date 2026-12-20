@@ -1,3 +1,12 @@
+## 2.6.1 — Herbolario bilingüe (interfaz y piezas de ficha)
+
+- **`scripts/herbolario/i18n.mjs`:** `herbLang()` (es/en según `game.i18n.lang`), `L({ es, en })` con respaldo al español, `HT(clave)` para `AA.Herbal.*`, `rarityLabel`, `herbName`, rótulos compartidos `LBL`.
+- **Interfaz:** avisos y tarjetas de identificación, chips de toxicidad, adicción y envenenamiento, atajo de teclado, botón de la barra, aviso del módulo antiguo y los 11 ajustes con sus biomas pasan a claves `AA.Herbal.*` (es/en).
+- **Piezas de ficha bilingües:** rarezas (`item-card`), hierba sin identificar, efecto de adicción, tablas aleatorias (`RANDOM_TABLE_HERBS`), `herbItemData` (nombre, tintura, preparación, cargas, efecto, actividades, etiquetas, fuente), flora y objetos de *Amethyst Dragon* (etiquetas, toxicidad, notas de Heridas Graves), carpetas del compendio.
+- **Gemelos en inglés** listos para las descripciones: `hamund-descriptions.en.mjs`, `amethyst-dragon-flora.en.mjs`, `amethyst-dragon-herbalism.en.mjs` (vacíos: si falta una entrada se usa el español).
+- El compendio del Herbolario se rehace solo al cambiar el idioma (la huella de contenido cambia); las carpetas se renombran.
+- Prueba `herbal-i18n.test.mjs`.
+
 ## 2.6.0 — Vocabulario oficial del SRD 5.1
 
 - **Glosario** `docs/glosario-srd.md` (también en Expedición y Heridas Graves): términos de reglas del SRD 5.1 en inglés y en la traducción oficial española de Wizards, con la columna «No usar». Atribución CC-BY-4.0 en el README.

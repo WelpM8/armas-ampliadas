@@ -5,6 +5,8 @@
 import { MODULE_ID } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
 import { HAMUND_DESCRIPTIONS } from "./hamund-descriptions.mjs";
+import { HAMUND_DESCRIPTIONS_EN } from "./hamund-descriptions.en.mjs";
+import { L, LBL, Ln, herbLang, herbName } from "../i18n.mjs";
 
 export const HERB_ACTIVITY_ID = "expHamundUse0001";
 
@@ -433,14 +435,14 @@ export function herbRarityLabel(rarity) {
 }
 
 const BIOME_ES = Object.freeze({
-  arctic: "Ártico",
-  cave: "Cuevas",
-  coast: "Costa",
-  desert: "Desierto",
-  forest: "Bosque / Jungla",
-  grassland: "Pradera",
-  mountain: "Montaña",
-  swamp: "Pantano"
+  arctic: { es: "Ártico", en: "Arctic" },
+  cave: { es: "Cuevas", en: "Caves" },
+  coast: { es: "Costa", en: "Coast" },
+  desert: { es: "Desierto", en: "Desert" },
+  forest: { es: "Bosque / Jungla", en: "Forest / Jungle" },
+  grassland: { es: "Pradera", en: "Grassland" },
+  mountain: { es: "Montaña", en: "Mountain" },
+  swamp: { es: "Pantano", en: "Swamp" }
 });
 
 const SAVE_HERBS = Object.freeze({
@@ -488,8 +490,8 @@ const SAVE_HERBS = Object.freeze({
 });
 
 const CHECK_HERBS = Object.freeze({
-  foolsMoss: { skill: "sur", dc: 12, name: "Orientarse (Supervivencia)" },
-  ghostOrchid: { skill: "sur", dc: 14, name: "Evitar hundirse (Supervivencia)" }
+  foolsMoss: { skill: "sur", dc: 12, name: { es: "Orientarse (Supervivencia)", en: "Find your way (Survival)" } },
+  ghostOrchid: { skill: "sur", dc: 14, name: { es: "Evitar hundirse (Supervivencia)", en: "Avoid sinking (Survival)" } }
 });
 
 const EXTRA_ACTIVITIES = Object.freeze({
@@ -497,7 +499,7 @@ const EXTRA_ACTIVITIES = Object.freeze({
     hyatinderdust001: {
       _id: "hyatinderdust001",
       type: "save",
-      name: "Polvo yesca azul (cegar)",
+      name: { es: "Polvo yesca azul (cegar)", en: "Blue tinder dust (blind)" },
       sort: 1,
       activation: { type: "action", value: 1, condition: "", override: false },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -512,7 +514,7 @@ const EXTRA_ACTIVITIES = Object.freeze({
     hyaklobspike0001: {
       _id: "hyaklobspike0001",
       type: "damage",
-      name: "Sacudir frutos (púas)",
+      name: { es: "Sacudir frutos (púas)", en: "Shake the fruit (spines)" },
       sort: 1,
       activation: { type: "action", value: 1, condition: "", override: false },
       consumption: { targets: [], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -555,19 +557,19 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
     if (!m) return Math.max(1, Number(h.charges) || 1);
     return Math.max(1, Number(m[1]) * Number(m[2]) + (m[3] ? (m[3] === "-" ? -Number(m[4]) : Number(m[4])) : 0));
   })();
-  const name = tincture ? `Tintura de ${h.name}` : h.name;
+  const name = tincture ? L({ es: `Tintura de ${h.name}`, en: `${h.en} tincture` }) : herbName(h);
   const price = tincture ? h.price * 2 : h.price;
   const prepText = tincture
-    ? "Tintura destilada (1 acción, sin preparación previa)."
+    ? L({ es: "Tintura destilada (1 acción, sin preparación previa).", en: "Distilled tincture (1 action, no preparation needed)." })
     : h.prep
-      ? "Requiere preparación (1 hora durante un descanso corto o largo con útiles de herborista)."
-      : "Uso directo (sin preparación previa).";
-  const chargesNote = !tincture && h.charges ? `<p><strong>Cargas iniciales:</strong> ${h.charges}</p>` : "";
-  const full = HAMUND_DESCRIPTIONS[h.id];
+      ? L({ es: "Requiere preparación (1 hora durante un descanso corto o largo con útiles de herborista).", en: "Needs preparing (1 hour during a short or long rest, with an herbalism kit)." })
+      : L({ es: "Uso directo (sin preparación previa).", en: "Used as is (no preparation needed)." });
+  const chargesNote = !tincture && h.charges ? `<p><strong>${L(LBL.initialCharges)}:</strong> ${h.charges}</p>` : "";
+  const full = (herbLang() === "en" ? HAMUND_DESCRIPTIONS_EN[h.id] : null) ?? HAMUND_DESCRIPTIONS[h.id];
   const loreHtml = full?.lore ? `<p>${full.lore}</p>` : "";
-  const effHtml = full?.effect ? `<p><strong>Efecto:</strong> ${full.effect}</p>` : `<p>${h.summary}</p>`;
+  const effHtml = full?.effect ? `<p><strong>${L(LBL.effect)}:</strong> ${full.effect}</p>` : `<p>${(herbLang() === "en" ? HAMUND_DESCRIPTIONS_EN[h.id]?.summary : null) ?? h.summary}</p>`;
   const noteHtml = full?.note ? `<blockquote><p><em>${full.note}</em></p></blockquote>` : "";
-  const biomeLabel = BIOME_ES[h.env] ?? h.env;
+  const biomeLabel = L(BIOME_ES[h.env]) ?? h.env;
 
   const saveSpec = SAVE_HERBS[h.id];
   const healSpec = HEAL_HERBS[h.id];
@@ -576,7 +578,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
     ? {
       _id: HERB_ACTIVITY_ID,
       type: "save",
-      name: tincture ? "Beber / usar tintura" : "Usar hierba",
+      name: tincture ? L({ es: "Beber / usar tintura", en: "Drink / use tincture" }) : L({ es: "Usar hierba", en: "Use herb" }),
       sort: 0,
       activation: { type: h.prep && !tincture ? "hour" : "action", value: 1, condition: "", override: false },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -592,7 +594,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
       ? {
         _id: HERB_ACTIVITY_ID,
         type: "heal",
-        name: tincture ? "Beber tintura curativa" : "Usar hierba curativa",
+        name: tincture ? L({ es: "Beber tintura curativa", en: "Drink healing tincture" }) : L({ es: "Usar hierba curativa", en: "Use healing herb" }),
         sort: 0,
         activation: { type: h.prep && !tincture ? "hour" : "action", value: 1, condition: "", override: false },
         consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -605,7 +607,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
         ? {
           _id: HERB_ACTIVITY_ID,
           type: "check",
-          name: checkSpec.name,
+          name: L(checkSpec.name),
           sort: 0,
           activation: { type: "action", value: 1, condition: "", override: false },
           consumption: { targets: [], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -617,7 +619,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
         : {
           _id: HERB_ACTIVITY_ID,
           type: "utility",
-          name: tincture ? "Beber tintura" : "Usar hierba",
+          name: tincture ? L({ es: "Beber tintura", en: "Drink tincture" }) : L({ es: "Usar hierba", en: "Use herb" }),
           sort: 0,
           activation: { type: h.prep && !tincture ? "hour" : "action", value: 1, condition: "", override: false },
           consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
@@ -641,21 +643,21 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
       description: {
         value: expCard({
           pills: [
-            { text: tincture ? "Tintura alquímica" : "Hierba medicinal", kind: "type", icon: tincture ? "fa-solid fa-flask" : "fa-solid fa-leaf" },
+            { text: L(tincture ? LBL.tincture : LBL.medicinalHerb), kind: "type", icon: tincture ? "fa-solid fa-flask" : "fa-solid fa-leaf" },
             rarityPill(herbRarityLabel(h.rarity)),
             { text: biomeLabel, kind: "biome", icon: "fa-solid fa-seedling" },
-            { text: maxUses > 1 ? `${maxUses} cargas` : "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+            { text: maxUses > 1 ? Ln(LBL.charges, maxUses) : L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
-          lead: `${h.name} (${h.en})`,
+          lead: herbLang() === "en" ? h.en : `${h.name} (${h.en})`,
           body: `${loreHtml}${effHtml}${chargesNote}`,
-          rule: `<strong>Preparación:</strong> ${prepText}`,
+          rule: `<strong>${L(LBL.preparation)}:</strong> ${prepText}`,
           warn: noteHtml ? noteHtml.replace(/^<p>|<\/p>$/g, "") : "",
-          source: `Hamund's Herbalism Handbook · Herbolario y Alquimia`
+          source: `Hamund's Herbalism Handbook · ${L(LBL.herbolario)}`
         })
       },
       activities: {
         [HERB_ACTIVITY_ID]: activity,
-        ...(EXTRA_ACTIVITIES[h.id] || {})
+        ...Object.fromEntries(Object.entries(EXTRA_ACTIVITIES[h.id] || {}).map(([k, a]) => [k, { ...a, name: L(a.name) }]))
       }
     },
     flags: { [MODULE_ID]: { hamundHerb: h.id, tincture: !!tincture } }

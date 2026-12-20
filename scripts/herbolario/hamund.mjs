@@ -4,6 +4,8 @@ import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS, adFloraItemData } from "./d
  * forrajeo por bioma, recolección dirigida (Picking CD 25), uso, toxicidad opcional,
  * elaboración de tinturas y reparto en alijos/botín.
  */
+import { HT, L, herbName, rarityLabel } from "./i18n.mjs";
+export { herbName };
 import { MODULE_ID } from "./constants.mjs";
 import { aeChange } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
@@ -71,7 +73,6 @@ export const hasNaturesBounty = (actor) => hasFeature(actor, /nature'?s bounty|g
 export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|maestría en tinturas|tinctureMaster/i);
 
 export const HERB_IDENTIFY_DC = Object.freeze({ common: 10, uncommon: 13, rare: 16, veryRare: 19, legendary: 21 });
-const RARITY_LABEL_ES = { common: "Común", uncommon: "Poco común", rare: "Rara", veryRare: "Muy rara", legendary: "Legendaria" };
 
 export const isHerbIdentified = (item) => !(item?.flags?.[MODULE_ID]?.identified === false || item?.system?.identified === false);
 
@@ -122,16 +123,16 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
   const data = adSpec ? adFloraItemData(herbId, totalQty) : herbItemData(herbId, totalQty, { charges });
   if (!data) return [];
   if (needId) {
-    const rLabel = RARITY_LABEL_ES[spec.rarity ?? "common"] ?? "Común";
+    const rLabel = rarityLabel(spec.rarity ?? "common");
     data.flags ??= {};
     data.flags[MODULE_ID] ??= {};
     data.flags[MODULE_ID].identified = false;
     data.flags[MODULE_ID].trueName = data.name;
-    data.name = `Hierba sin identificar (${rLabel})`;
+    data.name = HT("UnidentifiedName", { rarity: rLabel });
     data.system ??= {};
     data.system.identified = false;
     data.system.description = {
-      value: `<p><em>Planta silvestre aún sin identificar (${rLabel}). Examínala desde el HUD de Herbolario durante un descanso corto (1 intento) o largo (3 intentos) con una prueba de <strong>Naturaleza</strong> o <strong>Supervivencia</strong>.</em></p>`
+      value: `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`
     };
   }
   const created = await actor.createEmbeddedDocuments("Item", [data]);
@@ -270,7 +271,7 @@ async function _applyHmSideEffects(actor, spec, { rollConSave = null } = {}) {
           );
         }
         await actor.createEmbeddedDocuments("ActiveEffect", [{
-          name: `Adicción: ${spec.name}`,
+          name: `${HT("Addiction")}: ${herbName(spec)}`,
           ...(isV14 ? { type: "base" } : {}),
           img: spec.img,
           origin: actor.uuid ?? null,
@@ -318,53 +319,53 @@ export async function handleEffectEnded(actor, effect) {
 export const RANDOM_TABLE_HERBS = Object.freeze({
   blightedPollen: {
     die: "1d6",
-    title: "Reacción alérgica grave (10 min, si falla salv. CON CD 16)",
+    title: { es: "Reacción alérgica grave (10 min, si falla salv. CON CD 16)", en: "Severe allergic reaction (10 min, on a failed DC 16 Constitution save)" },
     results: [
-      { text: "Cegada", status: "blinded" },
-      { text: "Ensordecida", status: "deafened" },
-      { text: "Aturdida por vértigo", status: "stunned" },
-      { text: "Paralizada por choque anafiláctico", status: "paralyzed" },
-      { text: "Ataques contra ella tienen ventaja (tos y estornudos)", status: null },
-      { text: "Velocidad reducida a 0", status: null }
+      { text: { es: "Cegada", en: "Blinded" }, status: "blinded" },
+      { text: { es: "Ensordecida", en: "Deafened" }, status: "deafened" },
+      { text: { es: "Aturdida por vértigo", en: "Stunned by vertigo" }, status: "stunned" },
+      { text: { es: "Paralizada por choque anafiláctico", en: "Paralyzed by anaphylactic shock" }, status: "paralyzed" },
+      { text: { es: "Ataques contra ella tienen ventaja (tos y estornudos)", en: "Attacks against it have advantage (coughing and sneezing)" }, status: null },
+      { text: { es: "Velocidad reducida a 0", en: "Speed reduced to 0" }, status: null }
     ],
-    footer: "Además queda Envenenada y puede repetir la salvación de CON CD 16 al final de cada turno."
+    footer: { es: "Además queda Envenenada y puede repetir la salvación de CON CD 16 al final de cada turno.", en: "It is also poisoned and can repeat the DC 16 Constitution saving throw at the end of each of its turns." }
   },
   tailorsGamble: {
     die: "1d8",
-    title: "Color del tinte permanente",
+    title: { es: "Color del tinte permanente", en: "Permanent dye color" },
     results: [
-      { text: "Rojo", status: null },
-      { text: "Naranja", status: null },
-      { text: "Amarillo", status: null },
-      { text: "Verde", status: null },
-      { text: "Azul", status: null },
-      { text: "Índigo", status: null },
-      { text: "Violeta", status: null },
-      { text: "Blanco", status: null }
+      { text: { es: "Rojo", en: "Red" }, status: null },
+      { text: { es: "Naranja", en: "Orange" }, status: null },
+      { text: { es: "Amarillo", en: "Yellow" }, status: null },
+      { text: { es: "Verde", en: "Green" }, status: null },
+      { text: { es: "Azul", en: "Blue" }, status: null },
+      { text: { es: "Índigo", en: "Indigo" }, status: null },
+      { text: { es: "Violeta", en: "Violet" }, status: null },
+      { text: { es: "Blanco", en: "White" }, status: null }
     ],
     footer: ""
   },
   sillypad: {
     die: "1d6",
-    title: "Transformación cómica (4 horas o Restablecimiento menor)",
+    title: { es: "Transformación cómica (4 horas o Restablecimiento menor)", en: "Comic transformation (4 hours or lesser restoration)" },
     results: [
-      { text: "Nariz grande, redonda y roja", status: null },
-      { text: "Mata de pelo rizado verde brillante", status: null },
-      { text: "Voz muy aguda", status: null },
-      { text: "Tus pies chirrían al caminar (salvo en sigilo)", status: null },
-      { text: "Rostro blanco pálido", status: null },
-      { text: "Euforia y risa inoportuna", status: null }
+      { text: { es: "Nariz grande, redonda y roja", en: "Big, round red nose" }, status: null },
+      { text: { es: "Mata de pelo rizado verde brillante", en: "Mop of bright green curly hair" }, status: null },
+      { text: { es: "Voz muy aguda", en: "Very high-pitched voice" }, status: null },
+      { text: { es: "Tus pies chirrían al caminar (salvo en sigilo)", en: "Your feet squeak as you walk (except when sneaking)" }, status: null },
+      { text: { es: "Rostro blanco pálido", en: "Pale white face" }, status: null },
+      { text: { es: "Euforia y risa inoportuna", en: "Euphoria and untimely laughter" }, status: null }
     ],
     footer: ""
   },
   faeRingMushroom: {
     die: "1d4",
-    title: "Bendición del círculo feérico (si supera Naturaleza CD 14)",
+    title: { es: "Bendición del círculo feérico (si supera Naturaleza CD 14)", en: "Fairy ring blessing (on a successful DC 14 Nature check)" },
     results: [
-      { text: "Cura una maldición o enfermedad", status: null },
-      { text: "Aparece una poción de curación", status: null },
-      { text: "Puede lanzar Remendar una vez", status: null },
-      { text: "+1 a pruebas y salvaciones de Sabiduría hasta el descanso largo", status: null }
+      { text: { es: "Cura una maldición o enfermedad", en: "Cures one curse or disease" }, status: null },
+      { text: { es: "Aparece una poción de curación", en: "A potion of healing appears" }, status: null },
+      { text: { es: "Puede lanzar Remendar una vez", en: "Can cast mending once" }, status: null },
+      { text: { es: "+1 a pruebas y salvaciones de Sabiduría hasta el descanso largo", en: "+1 to Wisdom checks and saving throws until a long rest" }, status: null }
     ],
     footer: ""
   }
@@ -390,14 +391,14 @@ export async function rollHerbRandomEffect(herbId, { actor = null, postChat = tr
   const idx = Math.max(0, Math.min(sides - 1, value - 1));
   const picked = table.results[idx];
   const spec = HERBS_BY_ID[herbId];
-  const out = { herbId, name: spec?.name ?? herbId, die: table.die, value: idx + 1, text: picked.text, status: picked.status };
+  const out = { herbId, name: spec ? herbName(spec) : herbId, die: table.die, value: idx + 1, text: L(picked.text), status: picked.status };
 
   if (postChat && globalThis.ChatMessage?.create) {
-    const footer = table.footer ? `<p class="notes" style="margin:.35rem 0 0;font-size:.85em;opacity:.85;">${table.footer}</p>` : "";
-    const statusHint = picked.status ? ` <span style="opacity:.8;">(estado: <code>${picked.status}</code>)</span>` : "";
+    const footer = table.footer ? `<p class="notes" style="margin:.35rem 0 0;font-size:.85em;opacity:.85;">${L(table.footer)}</p>` : "";
+    const statusHint = picked.status ? ` <span style="opacity:.8;">(${HT("Condition")}: <code>${picked.status}</code>)</span>` : "";
     await globalThis.ChatMessage.create({
       speaker: actor ? globalThis.ChatMessage.getSpeaker?.({ actor }) : undefined,
-      content: `<div class="hya-card"><strong>${out.name}</strong> — ${table.title}<br/><strong>${table.die} → ${out.value}:</strong> ${out.text}${statusHint}${footer}</div>`
+      content: `<div class="hya-card"><strong>${out.name}</strong> — ${L(table.title)}<br/><strong>${table.die} → ${out.value}:</strong> ${out.text}${statusHint}${footer}</div>`
     });
   }
   return out;

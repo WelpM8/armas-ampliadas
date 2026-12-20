@@ -7,6 +7,7 @@
  *  - Hamund's Herbalism (247 hierbas y hongos agrupadas en 8 biomas)
  *  - Medica Plantarum (41 pociones y 99 ingredientes agrupados en 10 biomas)
  */
+import { L } from "./i18n.mjs";
 import { MODULE_ID } from "./constants.mjs";
 import { expCard, expList, expSubhead, expTable } from "./data/item-card.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
@@ -48,28 +49,28 @@ const REMEDY_IDS = Object.freeze({
 });
 
 const FOLDER_DEFS = Object.freeze([
-  { key: "expedition", id: "expFldExpedit001", name: "Pociones y Remedios de Expedición", color: "#8a5a1e" },
-  { key: "herbalMed", id: "expFldHerbalMed1", name: "Medicina Herbal", color: "#2d6a4f" },
-  { key: "extras", id: "expFldExtras0001", name: "Herramientas, Dotes y Conjuros", color: "#5a4a78" },
-  { key: "hamund:forest", id: "expFldHamForest1", name: "Hamund · Bosque y Jungla", color: "#1b4332" },
-  { key: "hamund:swamp", id: "expFldHamSwamp01", name: "Hamund · Pantano", color: "#3a5a40" },
-  { key: "hamund:coast", id: "expFldHamCoast01", name: "Hamund · Costa, Ríos y Lagos", color: "#1d5c7a" },
-  { key: "hamund:mountain", id: "expFldHamMount01", name: "Hamund · Montaña y Colinas", color: "#5c5552" },
-  { key: "hamund:grassland", id: "expFldHamGrass01", name: "Hamund · Praderas", color: "#588157" },
-  { key: "hamund:desert", id: "expFldHamDesert1", name: "Hamund · Desierto y Páramos", color: "#9c6644" },
-  { key: "hamund:cave", id: "expFldHamCave001", name: "Hamund · Cuevas y Suboscura", color: "#3d3452" },
-  { key: "hamund:arctic", id: "expFldHamArctic1", name: "Hamund · Ártico", color: "#4a7c9b" },
-  { key: "mpPotions", id: "expFldMpPotions1", name: "Medica Plantarum · Pociones", color: "#7f4f24" },
-  { key: "mp:tropicalForest", id: "expFldMpTropFor1", name: "MP · Bosque tropical", color: "#1b4332" },
-  { key: "mp:temperateForest", id: "expFldMpTempFor1", name: "MP · Bosque templado", color: "#2d6a4f" },
-  { key: "mp:marine", id: "expFldMpBorFor01", name: "MP · Marino", color: "#1d5c7a" },
-  { key: "mp:grassland", id: "expFldMpGrass001", name: "MP · Praderas", color: "#588157" },
-  { key: "mp:freshwater", id: "expFldMpSwamp001", name: "MP · Agua dulce / Pantanos", color: "#3a5a40" },
-  { key: "mp:desert", id: "expFldMpDesert01", name: "MP · Desierto", color: "#9c6644" },
-  { key: "mp:tundra", id: "expFldMpTundra01", name: "MP · Tundra", color: "#4a7c9b" },
-  { key: "mp:urban", id: "expFldMpCaverns1", name: "MP · Urbano / Cultivo", color: "#5a4a78" },
-  { key: "mp:alpine", id: "expFldMpMount001", name: "MP · Alpino / Montañas", color: "#5c5552" },
-  { key: "mp:coastal", id: "expFldMpCoastal1", name: "MP · Costero", color: "#2a6f97" }
+  { key: "expedition", id: "expFldExpedit001", name: { es: "Pociones y Remedios de Expedición", en: "Expedition Potions & Remedies" }, color: "#8a5a1e" },
+  { key: "herbalMed", id: "expFldHerbalMed1", name: { es: "Medicina Herbal", en: "Herbal Medicine" }, color: "#2d6a4f" },
+  { key: "extras", id: "expFldExtras0001", name: { es: "Herramientas, Dotes y Conjuros", en: "Tools, Feats & Spells" }, color: "#5a4a78" },
+  { key: "hamund:forest", id: "expFldHamForest1", name: { es: "Hamund · Bosque y Jungla", en: "Hamund · Forest & Jungle" }, color: "#1b4332" },
+  { key: "hamund:swamp", id: "expFldHamSwamp01", name: { es: "Hamund · Pantano", en: "Hamund · Swamp" }, color: "#3a5a40" },
+  { key: "hamund:coast", id: "expFldHamCoast01", name: { es: "Hamund · Costa, Ríos y Lagos", en: "Hamund · Coast, Rivers & Lakes" }, color: "#1d5c7a" },
+  { key: "hamund:mountain", id: "expFldHamMount01", name: { es: "Hamund · Montaña y Colinas", en: "Hamund · Mountains & Hills" }, color: "#5c5552" },
+  { key: "hamund:grassland", id: "expFldHamGrass01", name: { es: "Hamund · Praderas", en: "Hamund · Grasslands" }, color: "#588157" },
+  { key: "hamund:desert", id: "expFldHamDesert1", name: { es: "Hamund · Desierto y Páramos", en: "Hamund · Desert & Wastes" }, color: "#9c6644" },
+  { key: "hamund:cave", id: "expFldHamCave001", name: { es: "Hamund · Cuevas y Suboscura", en: "Hamund · Caves & Underdark" }, color: "#3d3452" },
+  { key: "hamund:arctic", id: "expFldHamArctic1", name: { es: "Hamund · Ártico", en: "Hamund · Arctic" }, color: "#4a7c9b" },
+  { key: "mpPotions", id: "expFldMpPotions1", name: { es: "Medica Plantarum · Pociones", en: "Medica Plantarum · Potions" }, color: "#7f4f24" },
+  { key: "mp:tropicalForest", id: "expFldMpTropFor1", name: { es: "MP · Bosque tropical", en: "MP · Tropical forest" }, color: "#1b4332" },
+  { key: "mp:temperateForest", id: "expFldMpTempFor1", name: { es: "MP · Bosque templado", en: "MP · Temperate forest" }, color: "#2d6a4f" },
+  { key: "mp:marine", id: "expFldMpBorFor01", name: { es: "MP · Marino", en: "MP · Marine" }, color: "#1d5c7a" },
+  { key: "mp:grassland", id: "expFldMpGrass001", name: { es: "MP · Praderas", en: "MP · Grasslands" }, color: "#588157" },
+  { key: "mp:freshwater", id: "expFldMpSwamp001", name: { es: "MP · Agua dulce / Pantanos", en: "MP · Freshwater / Swamps" }, color: "#3a5a40" },
+  { key: "mp:desert", id: "expFldMpDesert01", name: { es: "MP · Desierto", en: "MP · Desert" }, color: "#9c6644" },
+  { key: "mp:tundra", id: "expFldMpTundra01", name: { es: "MP · Tundra", en: "MP · Tundra" }, color: "#4a7c9b" },
+  { key: "mp:urban", id: "expFldMpCaverns1", name: { es: "MP · Urbano / Cultivo", en: "MP · Urban / Farmland" }, color: "#5a4a78" },
+  { key: "mp:alpine", id: "expFldMpMount001", name: { es: "MP · Alpino / Montañas", en: "MP · Alpine / Mountains" }, color: "#5c5552" },
+  { key: "mp:coastal", id: "expFldMpCoastal1", name: { es: "MP · Costero", en: "MP · Coastal" }, color: "#2a6f97" }
 ]);
 
 const FOLDER_ID_BY_KEY = Object.freeze(Object.fromEntries(FOLDER_DEFS.map(f => [f.key, f.id])));
@@ -78,7 +79,7 @@ const FOLDER_ID_BY_KEY = Object.freeze(Object.fromEntries(FOLDER_DEFS.map(f => [
 export function itemFolders() {
   return FOLDER_DEFS.map((f, i) => ({
     _id: f.id,
-    name: f.name,
+    name: L(f.name),
     type: "Item",
     color: f.color,
     sorting: "a",

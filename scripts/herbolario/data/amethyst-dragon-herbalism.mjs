@@ -3,6 +3,8 @@
  * Total: 81 ítems (conviven con todas las plantas de Hamund, Herbal Medicine y Medica Plantarum).
  */
 import { expCard, rarityPill } from "./item-card.mjs";
+import { AD_HERB_EN } from "./amethyst-dragon-herbalism.en.mjs";
+import { L, herbLang, herbName } from "../i18n.mjs";
 
 const makeId = (seed) => {
   let h1 = 0xdeadbeef ^ seed.length, h2 = 0x41c6ce57 ^ seed.length;
@@ -1036,28 +1038,30 @@ export const AD_HERB_ITEMS = Object.freeze([
 
 
 const HG_SUPPORT = Object.freeze({
-  "ad-alc-disinfectant": { bonus: 2, tag: "desinfeccion", note: "Compatible con Heridas Graves: +2 en pruebas de Medicina para estabilizar heridas o prevenir infección." },
-  "ad-herb-burn-salve": { bonus: 1, tag: "quemadura", note: "Compatible con Heridas Graves: alivia quemaduras y apoya el tratamiento de heridas ígneas." },
-  "ad-herb-snakeroot": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: ventaja contra veneno de mordedura en tratamiento." },
-  "ad-herb-soothing-balm": { bonus: 1, tag: "cuidado", note: "Compatible con Heridas Graves: favorece la recuperación en descanso corto." },
-  "ad-herb-castar-remedy": { bonus: 2, tag: "enfermedad", note: "Compatible con Heridas Graves: ventaja contra enfermedades comunes durante 24 h." },
-  "ad-herb-antitoxin": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: apoyo médico contra intoxicaciones." },
-  "ad-herb-expulsion-drops": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: nueva salvación con ventaja vs. veneno ingerido." },
-  "ad-herb-eyebright": { bonus: 1, tag: "ceguera", note: "Compatible con Heridas Graves: apoyo ocular contra ceguera." },
-  "ad-blue-life-elixir": { bonus: 1, tag: "curacion", note: "Compatible con Heridas Graves: restaura 2d6+2 PG y alivia fatiga." }
+  "ad-alc-disinfectant": { bonus: 2, tag: "desinfeccion", note: "Compatible con Heridas Graves: +2 en pruebas de Medicina para estabilizar heridas o prevenir infección.", noteI18n: { es: "+2 en pruebas de Medicina para estabilizar heridas o prevenir infección.", en: "+2 to Medicine checks to stabilize wounds or prevent infection." } },
+  "ad-herb-burn-salve": { bonus: 1, tag: "quemadura", note: "Compatible con Heridas Graves: alivia quemaduras y apoya el tratamiento de heridas ígneas.", noteI18n: { es: "alivia quemaduras y apoya el tratamiento de heridas ígneas.", en: "Soothes burns and supports the treatment of fire wounds." } },
+  "ad-herb-snakeroot": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: ventaja contra veneno de mordedura en tratamiento.", noteI18n: { es: "ventaja contra veneno de mordedura en tratamiento.", en: "Advantage against snakebite venom during treatment." } },
+  "ad-herb-soothing-balm": { bonus: 1, tag: "cuidado", note: "Compatible con Heridas Graves: favorece la recuperación en descanso corto.", noteI18n: { es: "favorece la recuperación en descanso corto.", en: "Helps recovery during a short rest." } },
+  "ad-herb-castar-remedy": { bonus: 2, tag: "enfermedad", note: "Compatible con Heridas Graves: ventaja contra enfermedades comunes durante 24 h.", noteI18n: { es: "ventaja contra enfermedades comunes durante 24 h.", en: "Advantage against common diseases for 24 hours." } },
+  "ad-herb-antitoxin": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: apoyo médico contra intoxicaciones.", noteI18n: { es: "apoyo médico contra intoxicaciones.", en: "Medical support against poisoning." } },
+  "ad-herb-expulsion-drops": { bonus: 2, tag: "veneno", note: "Compatible con Heridas Graves: nueva salvación con ventaja vs. veneno ingerido.", noteI18n: { es: "nueva salvación con ventaja vs. veneno ingerido.", en: "A new saving throw with advantage against an ingested poison." } },
+  "ad-herb-eyebright": { bonus: 1, tag: "ceguera", note: "Compatible con Heridas Graves: apoyo ocular contra ceguera.", noteI18n: { es: "apoyo ocular contra ceguera.", en: "Eye care against blindness." } },
+  "ad-blue-life-elixir": { bonus: 1, tag: "curacion", note: "Compatible con Heridas Graves: restaura 2d6+2 PG y alivia fatiga.", noteI18n: { es: "restaura 2d6+2 PG y alivia fatiga.", en: "Restores 2d6 + 2 hit points and eases fatigue." } }
 });
 
 export function ad_herbItemData(entry, moduleId) {
   const meta = [];
   const hg = HG_SUPPORT[entry.id] ?? null;
-  if (entry.alcoholDC) meta.push(`<strong>Toxicidad / Alcohol CD:</strong> ${entry.alcoholDC} (${entry.toxicity})`);
-  meta.push(`<strong>Origen:</strong> The Amethyst Dragon's Hoard of Everything`);
-  const body = `<p>${entry.desc}</p><p>${meta.join(" · ")}</p>`;
+  const en = herbLang() === "en" ? (AD_HERB_EN[entry.id] ?? {}) : {};
+  const TOX = { baja: { es: "baja", en: "low" }, media: { es: "media", en: "moderate" }, alta: { es: "alta", en: "high" } };
+  if (entry.alcoholDC) meta.push(`<strong>${L({ es: "Toxicidad / Alcohol CD", en: "Toxicity / Alcohol DC" })}:</strong> ${entry.alcoholDC} (${L(TOX[entry.toxicity]) ?? entry.toxicity})`);
+  meta.push(`<strong>${L({ es: "Origen", en: "Source" })}:</strong> The Amethyst Dragon's Hoard of Everything`);
+  const body = `<p>${en.desc ?? entry.desc}</p><p>${meta.join(" · ")}</p>`;
   // expCard recibe un objeto; con argumentos sueltos la tarjeta salía vacía.
   const card = expCard({
     pills: [rarityPill(entry.rarity === "veryRare" ? "veryRare" : (entry.rarity || "common"))],
     body,
-    rule: hg ? `<strong>Heridas Graves:</strong> ${hg.note.replace(/^Compatible con Heridas Graves:\s*/, "")}` : "",
+    rule: hg ? `<strong>Heridas Graves:</strong> ${L(hg.noteI18n) ?? hg.note.replace(/^Compatible con Heridas Graves:\s*/, "")}` : "",
     source: "The Amethyst Dragon's Hoard of Everything"
   });
   const sys = {
@@ -1077,7 +1081,7 @@ export function ad_herbItemData(entry, moduleId) {
   }
   return {
     _id: makeId(`${moduleId}:${entry.id}`),
-    name: entry.name,
+    name: herbName(entry),
     type: entry.kind === "tool" ? "tool" : entry.kind === "equipment" ? "equipment" : "consumable",
     img: entry.img,
     system: sys,

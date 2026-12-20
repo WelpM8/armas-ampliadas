@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.6.1": [
+    "<strong>Herbolario en inglés (1.ª parte).</strong> Con Foundry en inglés, la ventana del Herbolario, sus avisos y tarjetas, los ajustes, las carpetas del compendio y las piezas de las fichas (rareza, bioma, tipo, usos, <em>Effect</em>, <em>Preparation</em>, actividades, tinturas, tablas de efectos) salen en inglés con el vocabulario oficial. Con Foundry en español no cambia nada. Las descripciones largas llegan en las próximas versiones."
+  ],
   "2.6.0": [
     "<strong>Vocabulario oficial del SRD 5.1.</strong> Los textos usan los términos del manual: <em>útiles de herborista</em>, <em>útiles de envenenador</em>, <em>útiles de sanador</em>, <em>suministros de alquimista</em> y <em>cansancio</em> (antes «kit de herbolario», «botiquín de sanador», «agotamiento»…). Solo cambia el texto: las reglas y los objetos que ya tienes funcionan igual.",
     "Los útiles de herborista se reconocen también con su nombre oficial («Útiles de herborista»): antes, con ese nombre, el Herbolario no los encontraba.",

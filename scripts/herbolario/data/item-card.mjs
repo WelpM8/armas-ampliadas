@@ -2,14 +2,7 @@
  * Constructor de tarjetas de descripción profesionales para los objetos de Herbolario y Alquimia
  * (mismo lenguaje visual que Armas y Armaduras Ampliadas: barra de insignias, secciones, caja de regla y pie de fuente).
  */
-const RARITY_LABEL = {
-  common: "Común",
-  uncommon: "Poco común",
-  rare: "Rara",
-  veryRare: "Muy rara",
-  legendary: "Legendaria",
-  artifact: "Artefacto"
-};
+import { rarityLabel } from "../i18n.mjs";
 
 /**
  * Envuelve el contenido HTML de una descripción en el formato de tarjeta `.exp-item-desc`.
@@ -46,7 +39,7 @@ export function expCard({ pills = [], lead = "", body = "", rule = "", warn = ""
 
 export function rarityPill(rarity) {
   if (!rarity) return null;
-  return { text: RARITY_LABEL[rarity] ?? rarity, kind: "rarity", rarity };
+  return { text: rarityLabel(rarity), kind: "rarity", rarity };
 }
 
 export function expSubhead(title) {

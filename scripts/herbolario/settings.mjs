@@ -79,29 +79,29 @@ export function getRules() {
 
 export function registerSettings() {
   game.settings.register(MODULE_ID, "defaultBiome", {
-    name: "Bioma por defecto",
-    hint: "Bioma inicial al abrir el Herbolario (p. ej., «Barovia», «Bosque» o «Pantano»).",
+    name: "AA.Herbal.Setting.defaultBiome.Name",
+    hint: "AA.Herbal.Setting.defaultBiome.Hint",
     scope: "world",
     config: true,
     type: String,
     choices: {
-      barovia: "Barovia (Curse of Strahd)",
-      forest: "Bosque",
-      swamp: "Pantano",
-      mountain: "Montaña",
-      arctic: "Ártico / Alpino",
-      grassland: "Llanura / Pradera",
-      coastal: "Costa",
-      desert: "Desierto",
-      underdark: "Infraoscuridad / Subterráneo",
-      urban: "Urbano"
+      barovia: "AA.Herbal.Biome.barovia",
+      forest: "AA.Herbal.Biome.forest",
+      swamp: "AA.Herbal.Biome.swamp",
+      mountain: "AA.Herbal.Biome.mountain",
+      arctic: "AA.Herbal.Biome.arctic",
+      grassland: "AA.Herbal.Biome.grassland",
+      coastal: "AA.Herbal.Biome.coastal",
+      desert: "AA.Herbal.Biome.desert",
+      underdark: "AA.Herbal.Biome.underdark",
+      urban: "AA.Herbal.Biome.urban"
     },
     default: "forest"
   });
 
   game.settings.register(MODULE_ID, "dcModifier", {
-    name: "Modificador global de CDs",
-    hint: "Se suma a todas las CDs del módulo: recolección dirigida, toxicidad, adicción, venenos y forrajeo botánico (0 = estándar).",
+    name: "AA.Herbal.Setting.dcModifier.Name",
+    hint: "AA.Herbal.Setting.dcModifier.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -110,8 +110,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "pickDC", {
-    name: "CD base de recolección dirigida (Picking)",
-    hint: "CD base de Sabiduría (Supervivencia) para buscar una hierba concreta durante 8 horas (por defecto 25 según Hamund).",
+    name: "AA.Herbal.Setting.pickDC.Name",
+    hint: "AA.Herbal.Setting.pickDC.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -120,8 +120,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "useToxicity", {
-    name: "Activar toxicidad diaria",
-    hint: "Si está activo, usar otra hierba estando bajo el efecto de una anterior exige una salvación de Constitución.",
+    name: "AA.Herbal.Setting.useToxicity.Name",
+    hint: "AA.Herbal.Setting.useToxicity.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -129,8 +129,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "toxicityBaseDC", {
-    name: "CD base de toxicidad",
-    hint: "CD inicial de la salvación de Constitución (se suma +5 por cada hierba consumida ese día más el modificador global).",
+    name: "AA.Herbal.Setting.toxicityBaseDC.Name",
+    hint: "AA.Herbal.Setting.toxicityBaseDC.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -139,8 +139,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "mpCommonDC", {
-    name: "Medica Plantarum · CD base común",
-    hint: "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes comunes (por defecto 5).",
+    name: "AA.Herbal.Setting.mpCommonDC.Name",
+    hint: "AA.Herbal.Setting.mpCommonDC.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -149,8 +149,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "mpUncommonDC", {
-    name: "Medica Plantarum · CD base poco común",
-    hint: "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes poco comunes (por defecto 11).",
+    name: "AA.Herbal.Setting.mpUncommonDC.Name",
+    hint: "AA.Herbal.Setting.mpUncommonDC.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -159,8 +159,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "mpRareDC", {
-    name: "Medica Plantarum · CD base rara",
-    hint: "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes raros (por defecto 18).",
+    name: "AA.Herbal.Setting.mpRareDC.Name",
+    hint: "AA.Herbal.Setting.mpRareDC.Hint",
     scope: "world",
     config: true,
     type: Number,
@@ -169,8 +169,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "unifiedForage", {
-    name: "Forrajeo unificado (todo en una tirada)",
-    hint: "Al pulsar Forrajear, una sola tirada entrega hierbas de Hamund, hierbas medicinales e ingredientes de Medica Plantarum según el bioma y las CDs configuradas.",
+    name: "AA.Herbal.Setting.unifiedForage.Name",
+    hint: "AA.Herbal.Setting.unifiedForage.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -178,8 +178,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "requireHerbIdentification", {
-    name: "Identificar hierbas en descansos",
-    hint: "Las hierbas forrajeadas o halladas llegan sin identificar hasta examinarlas como actividad ligera (1 intento en descanso corto, 3 en descanso largo) con Naturaleza o Supervivencia.",
+    name: "AA.Herbal.Setting.requireHerbIdentification.Name",
+    hint: "AA.Herbal.Setting.requireHerbIdentification.Hint",
     scope: "world",
     config: true,
     type: Boolean,
@@ -187,8 +187,8 @@ export function registerSettings() {
   });
 
   game.settings.register(MODULE_ID, "autoSyncItems", {
-    name: "Sincronizar compendios al iniciar",
-    hint: "Mantiene actualizados los compendios de objetos (450 entradas) y manual para el DJ.",
+    name: "AA.Herbal.Setting.autoSyncItems.Name",
+    hint: "AA.Herbal.Setting.autoSyncItems.Hint",
     scope: "world",
     config: true,
     type: Boolean,

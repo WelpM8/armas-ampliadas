@@ -6833,7 +6833,101 @@
       "NextDc": "CD {dc}",
       "NextDcTip": "CD de toxicidad de la próxima hierba de hoy",
       "MedHerbsTip": "Hierbas medicinales en la bolsa",
-      "ManualTip": "Abrir el manual del herbolario"
+      "ManualTip": "Abrir el manual del herbolario",
+      "ToxNone": "Sin tox.",
+      "ToxLevel": "Tox. {level}",
+      "ToxLevelDC": "Tox. {level} CD {dc}",
+      "Tox": {
+        "ninguna": "ninguna",
+        "baja": "baja",
+        "media": "media",
+        "alta": "alta"
+      },
+      "UnidentifiedDC": "Sin identificar · CD {dc}",
+      "UnidentifiedHint": "Examínala en un descanso corto (1 intento) o largo (3 intentos) con Naturaleza o Supervivencia.",
+      "IdentifyBtn": "Identificar (CD {dc})",
+      "RevealBtn": "Revelar",
+      "Addiction": "Adicción",
+      "NoIdentifyBudget": "No te quedan intentos de identificación hasta el próximo descanso.",
+      "HerbRevealed": "Hierba revelada: {herb}",
+      "Identified": "¡Identificada! {herb} ({total} vs CD {dc})",
+      "IdentifiedTitle": "Hierba identificada",
+      "IdentifiedBody": "{name} identifica {herb} con {skill} ({total} vs CD {dc}).",
+      "AttemptsLeft": "Intentos restantes: {n}",
+      "IdentifyFailed": "No logras identificar la planta ({total} vs CD {dc}). Inténtalo en el próximo descanso.",
+      "IdentifyFailedTitle": "Identificación fallida",
+      "IdentifyFailedBody": "{name} no logra reconocer la hierba con {skill} ({total} vs CD {dc}). Podrá reintentarlo en otro descanso.",
+      "AddictedSave": "{name} no superó la salvación de CON.",
+      "Poisoned": "Envenenado",
+      "PoisonedSave": "{name} falló la salvación de CON CD {dc}.",
+      "Setting": {
+        "defaultBiome": {
+          "Name": "Bioma por defecto",
+          "Hint": "Bioma inicial al abrir el Herbolario (p. ej., «Barovia», «Bosque» o «Pantano»)."
+        },
+        "dcModifier": {
+          "Name": "Modificador global de CDs",
+          "Hint": "Se suma a todas las CDs del módulo: recolección dirigida, toxicidad, adicción, venenos y forrajeo botánico (0 = estándar)."
+        },
+        "pickDC": {
+          "Name": "CD base de recolección dirigida (Picking)",
+          "Hint": "CD base de Sabiduría (Supervivencia) para buscar una hierba concreta durante 8 horas (por defecto 25 según Hamund)."
+        },
+        "useToxicity": {
+          "Name": "Activar toxicidad diaria",
+          "Hint": "Si está activo, usar otra hierba estando bajo el efecto de una anterior exige una salvación de Constitución."
+        },
+        "toxicityBaseDC": {
+          "Name": "CD base de toxicidad",
+          "Hint": "CD inicial de la salvación de Constitución (se suma +5 por cada hierba consumida ese día más el modificador global)."
+        },
+        "mpCommonDC": {
+          "Name": "Medica Plantarum · CD base común",
+          "Hint": "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes comunes (por defecto 5)."
+        },
+        "mpUncommonDC": {
+          "Name": "Medica Plantarum · CD base poco común",
+          "Hint": "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes poco comunes (por defecto 11)."
+        },
+        "mpRareDC": {
+          "Name": "Medica Plantarum · CD base rara",
+          "Hint": "Resultado mínimo de Inteligencia (Naturaleza) para encontrar ingredientes raros (por defecto 18)."
+        },
+        "unifiedForage": {
+          "Name": "Forrajeo unificado (todo en una tirada)",
+          "Hint": "Al pulsar Forrajear, una sola tirada entrega hierbas de Hamund, hierbas medicinales e ingredientes de Medica Plantarum según el bioma y las CDs configuradas."
+        },
+        "requireHerbIdentification": {
+          "Name": "Identificar hierbas en descansos",
+          "Hint": "Las hierbas forrajeadas o halladas llegan sin identificar hasta examinarlas como actividad ligera (1 intento en descanso corto, 3 en descanso largo) con Naturaleza o Supervivencia."
+        },
+        "autoSyncItems": {
+          "Name": "Sincronizar compendios al iniciar",
+          "Hint": "Mantiene actualizados los compendios de objetos (450 entradas) y manual para el DJ."
+        }
+      },
+      "Biome": {
+        "barovia": "Barovia (Curse of Strahd)",
+        "forest": "Bosque",
+        "swamp": "Pantano",
+        "mountain": "Montaña",
+        "arctic": "Ártico / Alpino",
+        "grassland": "Llanura / Pradera",
+        "coastal": "Costa",
+        "desert": "Desierto",
+        "underdark": "Infraoscuridad / Subterráneo",
+        "urban": "Urbano"
+      },
+      "KeyOpen": {
+        "Name": "Abrir Herbolario y Botica",
+        "Hint": "Abre la ventana unificada de forrajeo (Hamund), herbolario, alquimia y botica."
+      },
+      "LegacyModuleWarn": "Armería y Botica Ampliadas ya incluye Herbolario y Alquimia: desactiva el módulo independiente 'herbolario-y-alquimia' para evitar duplicados.",
+      "ToolTitle": "Herbolario y Botica (Hamund)",
+      "SheetPoisoned": "¡{name} se ha intoxicado al usar {herb}! ({total} vs CD {dc})",
+      "UnidentifiedName": "Hierba sin identificar ({rarity})",
+      "UnidentifiedDesc": "Planta silvestre aún sin identificar ({rarity}). Examínala desde el HUD de Herbolario durante un descanso corto (1 intento) o largo (3 intentos) con una prueba de <strong>Naturaleza</strong> o <strong>Supervivencia</strong>.",
+      "Condition": "estado"
     }
   },
   "EXP": {

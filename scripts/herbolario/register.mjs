@@ -7,6 +7,7 @@
  * - Lee tanto `flags["armas-ampliadas"]` como el legado `flags["herbolario-y-alquimia"]`
  */
 import { LEGACY_HYA_ID, MODULE_ID, log, logError } from "./constants.mjs";
+import { HT } from "./i18n.mjs";
 import { getDCMod, getMpDCs, getPickDC, getRules, getToxicityBaseDC, isToxicityEnabled, isUnifiedForage, registerSettings } from "./settings.mjs";
 import { itemDocs, itemFolders, syncItemsPack } from "./items-pack.mjs";
 import { openManual, syncManualPack } from "./manual-pack.mjs";
@@ -49,8 +50,8 @@ export function registerHerbolarioInit() {
   registerSettings();
 
   game.keybindings?.register?.(MODULE_ID, "openHerbalism", {
-    name: "Abrir Herbolario y Botica",
-    hint: "Abre la ventana unificada de forrajeo (Hamund), herbolario, alquimia y botica.",
+    name: "AA.Herbal.KeyOpen.Name",
+    hint: "AA.Herbal.KeyOpen.Hint",
     editable: [{ key: "KeyB", modifiers: ["Shift"] }],
     onDown: () => { openHerbalism(); return true; }
   });
@@ -61,7 +62,7 @@ export function registerHerbolarioInit() {
 
 export function registerHerbolarioReady() {
   if (globalThis.game?.modules?.get?.(LEGACY_HYA_ID)?.active) {
-    globalThis.ui?.notifications?.warn?.("Armería y Botica Ampliadas ya incluye Herbolario y Alquimia: desactiva el módulo independiente 'herbolario-y-alquimia' para evitar duplicados.");
+    globalThis.ui?.notifications?.warn?.(HT("LegacyModuleWarn"));
   }
   globalThis.HerbolarioAlquimia = herbolarioApi;
 
@@ -70,7 +71,7 @@ export function registerHerbolarioReady() {
     if (!tokenControls?.tools) return;
     const tool = {
       name: "herbolario-y-alquimia",
-      title: "Herbolario y Botica (Hamund)",
+      title: "AA.Herbal.ToolTitle",
       icon: "fa-solid fa-seedling",
       button: true,
       order: 95,
@@ -91,7 +92,7 @@ export function registerHerbolarioReady() {
       const f = readHerbFlags(item);
       if (!f?.hamundHerb && !f?.herbalMed) return;
       const res = await Hamund.handleSheetHerbUse(actor, item);
-      if (res?.poisoned) ui.notifications?.warn(`¡${actor.name} se ha intoxicado al usar ${res.herb}! (${res.saveTotal} vs CD ${res.dc})`);
+      if (res?.poisoned) ui.notifications?.warn(HT("SheetPoisoned", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
     } catch (err) {
       logError("error al procesar uso de hierba", err);
     }

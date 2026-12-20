@@ -6833,7 +6833,101 @@
       "NextDc": "DC {dc}",
       "NextDcTip": "Toxicity DC of today's next herb",
       "MedHerbsTip": "Medicinal herbs in the bag",
-      "ManualTip": "Open the herbalism manual"
+      "ManualTip": "Open the herbalism manual",
+      "ToxNone": "No tox.",
+      "ToxLevel": "Tox. {level}",
+      "ToxLevelDC": "Tox. {level} DC {dc}",
+      "Tox": {
+        "ninguna": "none",
+        "baja": "low",
+        "media": "moderate",
+        "alta": "high"
+      },
+      "UnidentifiedDC": "Unidentified · DC {dc}",
+      "UnidentifiedHint": "Examine it during a short rest (1 attempt) or a long rest (3 attempts) with Nature or Survival.",
+      "IdentifyBtn": "Identify (DC {dc})",
+      "RevealBtn": "Reveal",
+      "Addiction": "Addiction",
+      "NoIdentifyBudget": "You have no identification attempts left until your next rest.",
+      "HerbRevealed": "Herb revealed: {herb}",
+      "Identified": "Identified! {herb} ({total} vs DC {dc})",
+      "IdentifiedTitle": "Herb identified",
+      "IdentifiedBody": "{name} identifies {herb} with {skill} ({total} vs DC {dc}).",
+      "AttemptsLeft": "Attempts left: {n}",
+      "IdentifyFailed": "You fail to identify the plant ({total} vs DC {dc}). Try again on your next rest.",
+      "IdentifyFailedTitle": "Identification failed",
+      "IdentifyFailedBody": "{name} fails to recognize the herb with {skill} ({total} vs DC {dc}). They can try again on another rest.",
+      "AddictedSave": "{name} failed the Constitution saving throw.",
+      "Poisoned": "Poisoned",
+      "PoisonedSave": "{name} failed the DC {dc} Constitution saving throw.",
+      "Setting": {
+        "defaultBiome": {
+          "Name": "Default biome",
+          "Hint": "Starting biome when you open the Herbalism window (e.g. “Barovia”, “Forest” or “Swamp”)."
+        },
+        "dcModifier": {
+          "Name": "Global DC modifier",
+          "Hint": "Added to every DC in the module: targeted picking, toxicity, addiction, poisons and botanical foraging (0 = standard)."
+        },
+        "pickDC": {
+          "Name": "Base DC for targeted picking",
+          "Hint": "Base Wisdom (Survival) DC to search for a specific herb for 8 hours (25 by default, per Hamund)."
+        },
+        "useToxicity": {
+          "Name": "Enable daily toxicity",
+          "Hint": "When enabled, using another herb while still under the effect of a previous one requires a Constitution saving throw."
+        },
+        "toxicityBaseDC": {
+          "Name": "Base toxicity DC",
+          "Hint": "Starting DC of the Constitution saving throw (+5 for each herb used that day, plus the global modifier)."
+        },
+        "mpCommonDC": {
+          "Name": "Medica Plantarum · common base DC",
+          "Hint": "Minimum Intelligence (Nature) result to find common ingredients (5 by default)."
+        },
+        "mpUncommonDC": {
+          "Name": "Medica Plantarum · uncommon base DC",
+          "Hint": "Minimum Intelligence (Nature) result to find uncommon ingredients (11 by default)."
+        },
+        "mpRareDC": {
+          "Name": "Medica Plantarum · rare base DC",
+          "Hint": "Minimum Intelligence (Nature) result to find rare ingredients (18 by default)."
+        },
+        "unifiedForage": {
+          "Name": "Unified foraging (all in one roll)",
+          "Hint": "Pressing Forage makes a single roll that yields Hamund herbs, medicinal herbs and Medica Plantarum ingredients according to the biome and the configured DCs."
+        },
+        "requireHerbIdentification": {
+          "Name": "Identify herbs during rests",
+          "Hint": "Foraged or found herbs arrive unidentified until examined as a light activity (1 attempt on a short rest, 3 on a long rest) with Nature or Survival."
+        },
+        "autoSyncItems": {
+          "Name": "Sync compendiums on startup",
+          "Hint": "Keeps the item compendiums (450 entries) and the manual up to date for the GM."
+        }
+      },
+      "Biome": {
+        "barovia": "Barovia (Curse of Strahd)",
+        "forest": "Forest",
+        "swamp": "Swamp",
+        "mountain": "Mountain",
+        "arctic": "Arctic / Alpine",
+        "grassland": "Grassland / Plains",
+        "coastal": "Coast",
+        "desert": "Desert",
+        "underdark": "Underdark / Underground",
+        "urban": "Urban"
+      },
+      "KeyOpen": {
+        "Name": "Open Herbalism & Apothecary",
+        "Hint": "Opens the unified window for foraging (Hamund), herbalism, alchemy and the apothecary."
+      },
+      "LegacyModuleWarn": "Armería y Botica Ampliadas already includes Herbalism & Alchemy: disable the standalone 'herbolario-y-alquimia' module to avoid duplicates.",
+      "ToolTitle": "Herbalism & Apothecary (Hamund)",
+      "SheetPoisoned": "{name} is poisoned by using {herb}! ({total} vs DC {dc})",
+      "UnidentifiedName": "Unidentified herb ({rarity})",
+      "UnidentifiedDesc": "A wild plant not yet identified ({rarity}). Examine it from the Herbalism window during a short rest (1 attempt) or a long rest (3 attempts) with a <strong>Nature</strong> or <strong>Survival</strong> check.",
+      "Condition": "condition"
     }
   },
   "EXP": {

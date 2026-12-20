@@ -2109,7 +2109,8 @@
       "ArbalestPunchBolts": "Virote rompecorazas: +1 al ataque",
       "ArbalestSiegeBolts": "Virote de asedio: doble daño contra objetos y estructuras",
       "ArbalestImpactBolts": "Virote de choque: objetivo Grande o menor salva FUE CD 14 o queda derribado y empujado 10 pies",
-      "ArbalestWhistlerBolts": "Virote silbante: ignora cobertura media"
+      "ArbalestWhistlerBolts": "Virote silbante: ignora cobertura media",
+      "AttackOnlyAmmo": "{name}: +{n} solo al ataque"
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",

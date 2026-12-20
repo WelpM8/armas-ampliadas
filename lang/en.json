@@ -2109,7 +2109,8 @@
       "ArbalestPunchBolts": "Armor-Breaker Bolt: +1 to hit",
       "ArbalestSiegeBolts": "Siege Bolt: double damage to objects and structures",
       "ArbalestImpactBolts": "Impact Bolt: Large or smaller target makes DC 14 STR save or is knocked prone and pushed 10 ft",
-      "ArbalestWhistlerBolts": "Whistler Bolt: ignores half cover"
+      "ArbalestWhistlerBolts": "Whistler Bolt: ignores half cover",
+      "AttackOnlyAmmo": "{name}: +{n} to attack only"
     },
     "OnHit": {
       "aaBlessed": "No reactions (Blessed)",

@@ -19,7 +19,7 @@ for (const [l, dcWord] of [["es", "CD "], ["en", "DC "]]) {
     assert.ok(!paras[0].includes(":"), `${tag}: el primer párrafo es el aspecto (sin «:»), para que salga como entradilla`);
     assert.ok(t.length >= 190, `${tag}: descripción demasiado corta (${t.length})`);
     if (e.act?.dc) assert.ok(t.includes(dcWord + e.act.dc), `${tag}: no menciona ${dcWord}${e.act.dc}`);
-    if (e.magicalBonus) assert.ok(t.includes(`+${e.magicalBonus}`), `${tag}: no menciona +${e.magicalBonus}`);
+    if (e.magicalBonus || e.attackOnlyBonus) assert.ok(t.includes(`+${e.magicalBonus ?? e.attackOnlyBonus}`), `${tag}: no menciona +${e.magicalBonus ?? e.attackOnlyBonus}`);
     if (e.extraDamage?.formula) assert.ok(t.includes(e.extraDamage.formula), `${tag}: no menciona ${e.extraDamage.formula}`);
     for (const d of e.act?.damage ?? []) assert.ok(t.includes(`${d[0]}d${d[1]}`), `${tag}: no menciona ${d[0]}d${d[1]}`);
     assert.equal(CURSE.test(t), !!e.cursed, `${tag}: la maldición sólo en las municiones malditas`);

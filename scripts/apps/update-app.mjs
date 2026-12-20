@@ -82,7 +82,7 @@ export class UpdateApp extends ApplicationV2 {
       + `<button type="button" data-action="clearAll">${esc(loc("Update.ClearAll"))}</button>`
       + `</span></div>`;
     const row = (actor, on) => ({ item, entry }) => {
-      const mag = Number(item.system?.magicalBonus) || 0;
+      const mag = Number(item.system?.magicalBonus) || Number(item.flags?.[MODULE_ID]?.attackOnlyBonus) || 0;
       const magPill = mag > 0 ? ` <span class="aa-forge-pill">${esc(loc("Update.MagicPreserved", { bonus: mag }))}</span>` : "";
       return `<li class="aa-update-row"><label>`
         + `<input type="checkbox" data-actor="${actor.id}" data-item="${item.id}"${on ? " checked" : ""}>`

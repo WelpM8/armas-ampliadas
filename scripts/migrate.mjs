@@ -168,6 +168,24 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.18": [
+    "<strong>Migración y visualización de bonificador solo al ataque:</strong> las copias ya guardadas en fichas o en el mundo de <em>Munición apresurada</em>, <em>vampírica</em>, <em>de desintegración</em> y <em>Virote nocturno de Mabar</em> se actualizan solas para quitar el bono del daño y moverlo a <code>attackOnlyBonus</code>. El HUD y el actualizador de objetos ahora también muestran ese bono."
+  ],
+  "2.4.17": [
+    "<strong>Bonificador solo al ataque en munición encantada:</strong> <em>Munición apresurada</em> (+2), <em>Munición vampírica</em> (+1), <em>Munición de desintegración</em> (+1) y <em>Virote nocturno de Mabar</em> (+2) ya no suman su bonificador al daño; ahora se aplica únicamente a la tirada de ataque mediante <code>flags[\"armas-ampliadas\"].attackOnlyBonus</code>, tal como indican sus libros."
+  ],
+  "2.4.16": [
+    "<strong>Compatibilidad:</strong> precisado el estándar visual de tarjetas y formato en <code>CLAUDE.md</code> (<code>expCard</code>, pills, cajas de toxicidad/regla y tablas limpias). Sin cambios de datos ni de reglas."
+  ],
+  "2.4.15": [
+    "<strong>Compatibilidad:</strong> actualizada la guía <code>CLAUDE.md</code> con el criterio de descripciones (claras y cortas en objetos simples; mecánicas completas en objetos complejos). Sin cambios de datos ni de reglas."
+  ],
+  "2.4.14": [
+    "<strong>Compatibilidad:</strong> añadido <code>CLAUDE.md</code> en la raíz del módulo para futuras revisiones. Sin cambios de mecánicas ni de datos; totalmente compatible con <em>Expedición por Chult</em> v1.39.0 y <em>Heridas Graves</em> v3.18.2."
+  ],
+  "2.4.13": [
+    "<strong>Balanceo intencional — Zapatos acolchados (<code>ad-shoes-padded</code>):</strong> subidos de <strong>3 po (común)</strong> a <strong>50 po (poco común)</strong> manteniendo el bono pasivo <code>+2</code> a Sigilo. <em>Nota:</em> difiere del precio del PDF (3 po) de forma deliberada para equilibrar su utilidad en mesa."
+  ],
   "2.4.12": [
     "<strong>Amethyst Dragon con fichas completas:</strong> los 99 objetos de Armería sacados de <em>The Amethyst Dragon's Hoard of Everything</em> (alquimia, munición, calzado, herramientas, equipo, minerales, materiales y metales) están reescritos desde el PDF, en español e inglés, con las reglas de armadura y arma de cada material.",
     "<strong>Datos corregidos con el libro:</strong> el huevo de dragón es CD 15 con 4d6 de fuego y 4d6 de trueno en 20 pies; la piedra de trueno solo ensordece; el cristal voltaico y la escarcha de bruja son ataques sin salvación; el orbe rebotador envenena (alucinaciones); el error púrpura de Vendar es una bebida; el keth es una pelota orca. Precios y pesos según las tablas del libro."
@@ -1179,11 +1197,46 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
   return { inspected, updated, dryRun };
 }
 
+const ATTACK_ONLY_AMMO = Object.freeze({
+  "hasted-ammo": 2,
+  "vampiric-ammo": 1,
+  "disintegration-ammo": 1,
+  "mabaran-nightbolt": 2
+});
+
+/** Corrige copias previas en mundo/fichas que aún tenían magicalBonus en munición de solo ataque. */
+export async function migrateAttackOnlyAmmo() {
+  let updated = 0;
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID];
+    const id = f?.id ?? f?.baseId;
+    const bonus = ATTACK_ONLY_AMMO[id];
+    if (!bonus) return;
+    const hasMagic = item.system?.magicalBonus !== null && item.system?.magicalBonus !== undefined;
+    const hasFlag = Number(f?.attackOnlyBonus) === bonus;
+    if (!hasMagic && hasFlag) return;
+    const patch = {};
+    if (hasMagic) patch["system.magicalBonus"] = null;
+    if (!hasFlag) patch[`flags.${MODULE_ID}.attackOnlyBonus`] = bonus;
+    if (Object.keys(patch).length && item.update) {
+      await item.update(patch);
+      updated++;
+    }
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) {
+    for (const item of all(actor.items)) await fix(item);
+  }
+  return updated;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
   const previous = getSetting("migrated");
-  const n = await migrateIcons() + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; });
+  const n = await migrateIcons()
+    + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; })
+    + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; });
   await notifyUpdate(VERSION, previous);
   await setSetting("migrated", VERSION);
   return n;

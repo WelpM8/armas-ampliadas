@@ -223,7 +223,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     available: "2d4+2", extraDamage: { formula: "2d6", type: "radiant" }
   }),
   ea("hasted-ammo", "Hasted Ammunition", "Munición apresurada", 17500, "veryRare", [], {
-    available: "1d6", magicalBonus: 2
+    available: "1d6", attackOnlyBonus: 2
   }),
   ea("healing-mist-ammo", "Ammunition of Healing Mist", "Munición de niebla sanadora", 16000, "veryRare", ["aaImpact"], {
     available: "2d4", replaceDamage: true,
@@ -422,7 +422,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     available: "1d8"
   }),
   ea("vampiric-ammo", "Vampiric Ammunition", "Munición vampírica", 19500, "veryRare", [], {
-    available: "1d5", magicalBonus: 1, extraDamage: { formula: "3d6", type: "necrotic" }
+    available: "1d5", attackOnlyBonus: 1, extraDamage: { formula: "3d6", type: "necrotic" }
   }),
   ea("warding-ammo", "Ammunition of Warding", "Munición de guarda", 150, "uncommon", [], {
     available: "3d4",
@@ -481,7 +481,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     act: { type: "utility", area: ["radius", 200] }
   }),
   leg("disintegration-ammo", "Ammunition of Disintegration", "Munición de desintegración", 105000, ["aaImpact"], {
-    available: "1d2", magicalBonus: 1,
+    available: "1d2", attackOnlyBonus: 1,
     act: { type: "damage", activation: "special", damage: [[10, 6, "force", "40"]] }
   }),
   leg("mass-disintegration-ammo", "Ammunition of Mass Disintegration", "Munición de desintegración en masa", 105000, ["aaImpact"], {
@@ -500,7 +500,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     act: { type: "save", ability: "wis", dc: 17 }
   }),
   leg("mabaran-nightbolt", "Mabaran Nightbolt", "Virote nocturno de Mabar", 82000, [], {
-    available: "1d2", ammoType: "crossbowBolt", magicalBonus: 2, extraDamage: { formula: "3d6", type: "necrotic" }
+    available: "1d2", ammoType: "crossbowBolt", attackOnlyBonus: 2, extraDamage: { formula: "3d6", type: "necrotic" }
   }),
   leg("mousebolt", "Mousebolt", "Virote ratón", 22000, [], {
     available: "1d3", ammoType: "crossbowBolt",

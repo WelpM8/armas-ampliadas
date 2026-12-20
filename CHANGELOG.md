@@ -1,3 +1,30 @@
+## 2.4.18
+
+- **Migración automática y HUD para `attackOnlyBonus`:** las copias existentes en fichas y en el mundo de *Munición apresurada*, *Munición vampírica*, *Munición de desintegración* y *Virote nocturno de Mabar* pasan automáticamente `system.magicalBonus` a `null` y guardan `flags["armas-ampliadas"].attackOnlyBonus`. Tanto `hud.mjs` como `update-app.mjs` leen también este flag.
+
+## 2.4.17
+
+- **Munición encantada con bonificador solo al ataque:** *Munición apresurada* (+2), *Munición vampírica* (+1), *Munición de desintegración* (+1) y *Virote nocturno de Mabar* (+2) pasan de `magicalBonus` a `attackOnlyBonus` (guardado en `flags["armas-ampliadas"].attackOnlyBonus`), de modo que el motor suma el bonificador únicamente a la tirada de ataque y no al daño.
+
+## 2.4.16 — Estándar visual de tarjetas en `CLAUDE.md`
+
+- Precisada la sección 6 de `CLAUDE.md`: incluso las descripciones cortas deben mantener la maquetación estilizada del módulo (`expCard` con pills, `expSubhead`, `expList`, cajas `warn`/`rule` y `source` en Herbolario; encabezados, negritas y tablas de variantes en Armería).
+- **Compatibilidad:** sin cambios de datos ni de API respecto a `2.4.15`.
+
+## 2.4.15 — Política de descripciones en `CLAUDE.md`
+
+- Añadida la sección 6 en `CLAUDE.md` (*Estándar de descripciones*): descripciones cortas y claras para objetos simples; **mecánicas completas** (CDs, daños, estados, duraciones, tablas y excepciones) para objetos complejos.
+- **Compatibilidad:** sin cambios de datos ni de API respecto a `2.4.14`.
+
+## 2.4.14 — `CLAUDE.md` y nota de compatibilidad
+
+- Añadido `CLAUDE.md` en la raíz con el registro de balanceos intencionales, adaptaciones mecánicas entre libros (toxicidad de Hamund, identificación en descansos, alcohol/drogas, *Heridas Graves*) y contratos con *Expedición por Chult* y *Heridas Graves*.
+- **Compatibilidad:** sin cambios de datos ni de API respecto a `2.4.13`; totalmente compatible con `expedicion-chult` `v1.39.0` y `heridas-graves` `v3.18.2`.
+
+## 2.4.13 — Ajuste de balanceo: Zapatos acolchados
+
+- **Balanceo intencional (`data/amethyst-dragon-gear.mjs`):** *Zapatos acolchados (+2 Sigilo)* (`ad-shoes-padded`) ajustados de **3 po (común)** a **50 po (poco común)** por decisión de mesa, manteniendo el bono pasivo `+2` a Sigilo (`system.skills.ste.bonuses.check`). *Nota para futuras revisiones desde PDF:* el libro original de *Amethyst Dragon* lista `3 po`, pero este precio es un rebalanceo deliberado para evitar que sea compra obligatoria para todo el grupo.
+
 ## 2.4.12 — Fichas completas de Amethyst Dragon (Armería)
 
 - `lang` (`AA.Gear.ad-*`, es y en): 99 fichas reescritas desde *The Amethyst Dragon's Hoard of Everything* (pp. 157–168 del libro para alquimia y equipo; Cap. 13 para minerales, materiales y metales). Muchas de las anteriores no eran del libro.

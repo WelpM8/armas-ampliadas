@@ -1050,7 +1050,7 @@ function buildAmmo(entry) {
       properties: [...(entry.props ?? [])], magicalBonus: entry.magicalBonus ?? null, activities: ammoActivities(entry, effects)
     },
     effects,
-    flags: baseFlags(entry)
+    flags: baseFlags(entry, entry.attackOnlyBonus ? { attackOnlyBonus: entry.attackOnlyBonus } : {})
   };
 }
 

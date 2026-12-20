@@ -127,7 +127,7 @@ function attackSummaryOf(actor, item, activity) {
   }
   const abMod = Number(actor.system?.abilities?.[ab]?.mod) || 0;
   const prof = (item.system?.proficient !== 0 && item.system?.proficient !== false) ? (Number(actor.system?.attributes?.prof) || 0) : 0;
-  const magic = Number(item.system?.magicalBonus) || 0;
+  const magic = Number(item.system?.magicalBonus) || Number(item.flags?.[MODULE_ID]?.attackOnlyBonus) || 0;
   const rawActBonus = Number(act?.attack?.bonus);
   const actBonus = Number.isFinite(rawActBonus) ? rawActBonus : 0;
   const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;

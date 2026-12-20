@@ -522,6 +522,11 @@ export function onBuildAttack(process, config) {
     note(config, "aaReasons", loc("Engine.SplashshotElemental"));
   }
   if (ammoId === "hasted-ammo") note(config, "aaNotes", loc("Engine.HastedAmmo"));
+  const atkOnly = Number(ammo?.flags?.[MODULE_ID]?.attackOnlyBonus) || 0;
+  if (atkOnly) {
+    config.parts.push(String(atkOnly));
+    note(config, "aaReasons", loc("Engine.AttackOnlyAmmo", { name: ammo.name, n: atkOnly }));
+  }
   if (ammoId === "curving-ammo") note(config, "aaNotes", loc("Engine.CurvingAmmo"));
   if (ammoId === "twinshot") note(config, "aaNotes", loc("Engine.Twinshot"));
   if (hasProp(item, "aaBlackpowder")) note(config, "aaNotes", loc("Engine.Blackpowder"));

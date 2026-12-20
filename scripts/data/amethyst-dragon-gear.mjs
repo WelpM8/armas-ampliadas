@@ -30,7 +30,7 @@ export const AMETHYST_GEAR = Object.freeze([
   {"id":"ad-boots-traveler","en":"Boots, Traveler's","es":"Botas de viajero","cost":5,"weight":5,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-sandals","en":"Sandals","es":"Sandalias","cost":0.5,"weight":2,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-shoes-standard","en":"Shoes, Standard","es":"Zapatos estándar","cost":1,"weight":3,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"common","book":"amethystDragon"},
-  {"id":"ad-shoes-padded","en":"Shoes, Padded","es":"Zapatos acolchados (+2 Sigilo)","cost":3,"weight":3,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"common","book":"amethystDragon","passiveEffects":[["system.skills.ste.bonuses.check","add","+2"]]},
+  {"id":"ad-shoes-padded","en":"Shoes, Padded","es":"Zapatos acolchados (+2 Sigilo)","cost":50,"weight":3,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"uncommon","book":"amethystDragon","passiveEffects":[["system.skills.ste.bonuses.check","add","+2"]]},
   {"id":"ad-shoes-traveler","en":"Shoes, Traveler's","es":"Zapatos de viajero","cost":3,"weight":1.5,"kind":"equipment","subtype":"clothing","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-bowyers-tools","en":"Bowyers' & Fletchers' Tools","es":"Herramientas de arquero y flechero","cost":10,"weight":5,"kind":"tool","subtype":"art","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-stonecarvers-tools","en":"Stonecarvers' Tools","es":"Herramientas de cantero","cost":10,"weight":6,"kind":"tool","subtype":"art","folder":"gear","rarity":"common","book":"amethystDragon"},

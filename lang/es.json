@@ -2191,7 +2191,9 @@
       "RefreshDone": "Refresco completado: {updated} ítem(s) actualizados de {inspected} revisados.",
       "SyncPacksBtn": "Sincronizar compendios",
       "SyncPacksTip": "Fuerza la actualización de todos los compendios del módulo con los ítems y carpetas más recientes.",
-      "SyncPacksDone": "Compendios sincronizados ({updated} actualizados)."
+      "SyncPacksDone": "Compendios sincronizados ({updated} actualizados).",
+      "PlaqueSub": "Pone al día las armas de las fichas con el catálogo actual",
+      "FootHint": "Se conserva el bonificador mágico de cada objeto."
     },
     "Damage": {
       "acid": "ácido",

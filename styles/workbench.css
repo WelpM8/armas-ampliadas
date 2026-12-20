@@ -611,6 +611,21 @@
 .aa-wb-panel fieldset { border: 1px solid var(--wb-line); border-radius: 4px; padding: 10px 12px; margin: 0; min-inline-size: 0; }
 .aa-wb-panel fieldset > legend { padding: 0 6px; font-family: var(--wb-title-font); font-weight: 700; font-size: 13px; color: var(--wb-ink); }
 
+/* ── Actualizador ── */
+.aa-wb-body.is-single { grid-template-columns: minmax(0, 1fr); }
+.aa-wb .aa-update-actor { border: 1px solid var(--wb-line); border-radius: 5px; padding: 6px 0 2px; margin: 0; }
+.aa-wb .aa-update-actor > legend { padding: 0 8px; margin-left: 10px; font-family: var(--wb-title-font); font-weight: 700; }
+.aa-wb .aa-update-actor > legend label { display: inline-flex; align-items: center; gap: 7px; }
+.aa-wb .aa-update-actor > legend img { border: 0; border-radius: 3px; }
+.aa-wb .aa-update-list { list-style: none; margin: 0; padding: 0; }
+.aa-wb .aa-update-row { padding: 6px 12px; border-top: 1px solid var(--wb-line); }
+.aa-wb .aa-update-row > label { display: flex; align-items: center; gap: 9px; }
+.aa-wb .aa-update-row img { border: 0; border-radius: 3px; }
+.aa-wb .aa-update-row .aa-arrow { color: var(--wb-accent); }
+.aa-wb .aa-diff { margin: 3px 0 0 52px; font-size: 12px; color: var(--wb-muted); }
+.aa-wb .aa-diff .aa-gain { color: var(--wb-good); }
+.aa-wb .aa-diff .aa-lose { color: var(--wb-bad); }
+
 @media (prefers-reduced-motion: no-preference) {
   .aa-wb-tab, .aa-wb .wb-btn, .aa-wb-chip { transition: background-color 120ms, border-color 120ms, color 120ms; }
 }

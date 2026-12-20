@@ -2191,7 +2191,9 @@
       "RefreshDone": "Refresh complete: {updated} of {inspected} inspected item(s) updated.",
       "SyncPacksBtn": "Sync Compendiums",
       "SyncPacksTip": "Force-updates all module compendiums with the latest items and folders.",
-      "SyncPacksDone": "Compendiums synced ({updated} updated)."
+      "SyncPacksDone": "Compendiums synced ({updated} updated).",
+      "PlaqueSub": "Brings sheet weapons up to date with the current catalog",
+      "FootHint": "Each item keeps its magical bonus."
     },
     "Damage": {
       "acid": "acid",

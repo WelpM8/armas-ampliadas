@@ -8,16 +8,17 @@ import { propIcon } from "../badges.mjs";
 import { refreshImportedItems } from "../migrate.mjs";
 import { placePacks, syncPacks } from "../packs.mjs";
 
+import { wbPlaque, wbHeading } from "./workbench.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const playerOwned = (a) => a.hasPlayerOwner ?? Object.entries(a.ownership ?? {}).some(([id, lvl]) => lvl >= 3 && game.users.get(id) && !game.users.get(id).isGM);
 
 export class UpdateApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "armas-ampliadas-update",
-    classes: ["armas-ampliadas", "aa-update-app"],
+    classes: ["armas-ampliadas", "aa-update-app", "aa-wb-app"],
     tag: "form",
     window: { title: "AA.Update.Title", icon: "fa-solid fa-hammer", resizable: true },
-    position: { width: 640, height: "auto" },
+    position: { width: 720, height: 680 },
     actions: {
       selectAll: function () {
         for (const i of this.element?.querySelectorAll?.("input[data-item], input[data-all]") ?? []) { i.checked = true; i.indeterminate = false; }
@@ -68,19 +69,18 @@ export class UpdateApp extends ApplicationV2 {
 
   async _renderHTML() {
     const rows = this.plans();
-    if (!rows.length) return `<p class="aa-empty"><i class="fa-solid fa-circle-check" inert></i> ${esc(loc("Update.Nothing"))}</p><div style="display:flex;justify-content:center;margin-bottom:8px;"><button type="button" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button></div>`;
+    const plaque = wbPlaque({ title: loc("Update.Title"), sub: `<span>${esc(loc("Update.PlaqueSub"))}</span>`, emblem: "\\f6e3" });
+    if (!rows.length) return `<div class="aa-wb">${plaque}<div class="aa-wb-empty is-tall"><i class="fa-solid fa-circle-check" inert></i><p>${esc(loc("Update.Nothing"))}</p><div class="aa-wb-acts"><button type="button" class="wb-btn" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button></div>`;
     const part = (p) => `<span class="aa-diff-part${p.text.startsWith("−") ? " aa-lose" : p.text.startsWith("+") ? " aa-gain" : ""}">${p.prop ? `${propIcon(p.prop)} ` : ""}${esc(p.text)}</span>`;
     const allItems = rows.flatMap(r => r.plan);
     const weaponsN = allItems.filter(p => p.item.type === "weapon").length;
     const armorsN = allItems.filter(p => p.item.type === "equipment").length;
     const ammoN = allItems.filter(p => p.item.type === "consumable").length;
-    const summaryBar = `<div class="aa-merchant-summary" style="margin-bottom:8px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;">`
-      + `<span>${esc(loc("Update.Summary", { actors: rows.length, items: allItems.length, weapons: weaponsN, armors: armorsN, ammo: ammoN }))}</span>`
-      + `<span class="aa-preset-row" style="margin:0;">`
-      + `<button type="button" data-action="selectAll">${esc(loc("Update.SelectAll"))}</button>`
-      + `<button type="button" data-action="selectPCs">${esc(loc("Update.SelectPCs"))}</button>`
-      + `<button type="button" data-action="clearAll">${esc(loc("Update.ClearAll"))}</button>`
-      + `</span></div>`;
+    const summaryBar = `<div class="aa-wb-chips aa-update-select">`
+      + `<button type="button" class="aa-wb-chip" data-action="selectAll">${esc(loc("Update.SelectAll"))}</button>`
+      + `<button type="button" class="aa-wb-chip" data-action="selectPCs">${esc(loc("Update.SelectPCs"))}</button>`
+      + `<button type="button" class="aa-wb-chip" data-action="clearAll">${esc(loc("Update.ClearAll"))}</button>`
+      + `</div>`;
     const row = (actor, on) => ({ item, entry }) => {
       const mag = Number(item.system?.magicalBonus) || Number(item.flags?.[MODULE_ID]?.attackOnlyBonus) || 0;
       const magPill = mag > 0 ? ` <span class="aa-forge-pill">${esc(loc("Update.MagicPreserved", { bonus: mag }))}</span>` : "";
@@ -90,14 +90,14 @@ export class UpdateApp extends ApplicationV2 {
         + `<span class="aa-update-names">${esc(item.name)} <span class="aa-arrow">→</span> <strong>${esc(newName(item, entry))}</strong>${magPill}</span></label>`
         + `<div class="aa-diff">${diffParts(item, entry).map(part).join(" · ")}</div></li>`;
     };
-    return `<p class="aa-hint">${esc(loc("Update.Hint"))}</p>${summaryBar}<div class="aa-scroll">`
+    return `<div class="aa-wb">${plaque}<div class="aa-wb-body is-single"><main class="aa-wb-main"><div class="aa-wb-panel">${wbHeading("fa-solid fa-arrows-rotate", loc("Update.Summary", { actors: rows.length, items: allItems.length, weapons: weaponsN, armors: armorsN, ammo: ammoN }))}<p class="aa-hint">${esc(loc("Update.Hint"))}</p>${summaryBar}`
       + rows.map(({ actor, plan }) => {
         const on = playerOwned(actor);
         return `<fieldset class="aa-update-actor" data-pc="${on ? "1" : "0"}"><legend><label><input type="checkbox" data-actor="${actor.id}" data-all${on ? " checked" : ""}> `
           + `<img src="${esc(actor.img ?? "")}" alt="" width="20" height="20"> ${esc(actor.name)} (${plan.length})</label></legend>`
           + `<ul class="aa-update-list">${plan.map(row(actor, on)).join("")}</ul></fieldset>`;
       }).join("")
-      + `</div><footer class="aa-update-footer"><span class="aa-update-count"></span><button type="button" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button><button type="button" data-action="update"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Update.Button"))}</button></footer>`;
+      + `</div></main></div><footer class="aa-wb-foot aa-update-footer"><div class="aa-wb-foot-info"><strong class="aa-update-count"></strong><span>${esc(loc("Update.FootHint"))}</span></div><span class="aa-wb-spacer"></span><button type="button" class="wb-btn is-big" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" class="wb-btn is-big" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button><button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="update"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Update.Button"))}</button></footer></div>`;
   }
 
   _replaceHTML(result, content) { content.innerHTML = result; }

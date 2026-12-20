@@ -13,7 +13,7 @@ Pedido del usuario (2026-12-20): «Vamos con todo eso, que quede muy bien»: voc
 ## Fases
 1. [x] Glosario + guardia + español oficial (AA 2.6.0, Expedición 1.40.0, HG 3.19.0).
 2. [x] Interfaz del Herbolario y piezas de ficha (frases fijas, biomas, Efecto/Preparación/Tintura/actividades) — AA 2.6.1. Ayudante `scripts/herbolario/i18n.mjs`; gemelos `*.en.mjs` creados vacíos.
-3. [ ] 247 hierbas de Hamund en inglés — en curso: 175/247 en `hamund-descriptions.en.mjs` (tandas en /tmp/en/bNN.txt; `dump.mjs a b`, `merge.py`, `check.mjs`; prueba `tests/hamund-en.test.mjs` aún no está en run-all).
+3. [ ] 247 hierbas de Hamund en inglés — en curso: 200/247 en `hamund-descriptions.en.mjs` (tandas en /tmp/en/bNN.txt; `dump.mjs a b`, `merge.py`, `check.mjs`; prueba `tests/hamund-en.test.mjs` aún no está en run-all).
 4. [ ] Resto: flora y herbolario AD, Herbal Medicine, Medica Plantarum, remedios, pociones.
 5. [ ] Botón del Actualizador para refrescar los textos de las hierbas en las fichas; atribución en el manual.
 

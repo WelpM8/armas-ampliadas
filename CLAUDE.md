@@ -66,8 +66,22 @@ Cuando se revisen descripciones o tablas contra PDFs originales (*Amethyst Drago
 4. **Variantes de virotes y virotes exclusivos de arbalesta (`v2.4.4`):**
    - Las variantes en virote de las flechas especiales de *Archer's Armory* (ids `*-bolts`) se normalizan a su flecha (`-bolts` → `-arrows`) en `scripts/engine/attack.mjs` y `scripts/engine/damage.mjs` para compartir automatización completa.
    - Los 4 virotes pesados exclusivos de arbalesta (*Rompecorazas*, *Asedio*, *Choque cinético*, *Silbantes*) son contenido táctico del módulo y deben conservar su automatización.
-5. **Curva de alcoholes (`AD_HERB_ITEMS` en `scripts/herbolario/data/amethyst-dragon-herbalism.mjs`):**
-   - Las **21 bebidas** alcohólicas siguen una progresión de CD controlada por el módulo: **baja 8–11**, **media 12–14**, **alta 15–17** (cerveza floja 8 … aguardiente orco 17). Además está el *alcohol de limpieza* (CD 16, no es bebida). Estas CD **difieren a propósito del PDF** (que va de 4 a 16): no las «corrijas» con el libro ni rompas la curva al editar descripciones.
+5. **Curva adaptada de alcoholes (`AD_HERB_ITEMS` en `scripts/herbolario/data/amethyst-dragon-herbalism.mjs`):**
+   - **NO revertir a las CD del PDF (4–16).** Desde `v2.7.3`, las **21 bebidas** alcohólicas restauran la curva de balanceo del módulo (**8–18**) y añaden un **nuevo grado Extremo (`intoxLevel: 2`)** para que los destilados más brutales golpeen el doble en *Alcohol & Drugs*:
+
+| Grado | CD | `intoxLevel` | Bebidas |
+|---|---|---|---|
+| **Baja** | `8–11` | `1` | `Small Beer` **8**, `Grog` **9**, `Ale` **9**, `Kumis` **9**, `Chicha` **10**, `Cider` **10**, `Gnomish Toadstool Tonic` **11** *(antiresaca)*, `Mead` **11**, `Wine, Common` **11** |
+| **Media** | `12–14` | `1` | `Blackroot Ale` **12**, `Sapphiriate` **12**, `Sylvan Crystal Berry Wine` **12**, `Wine, Fine` **12**, `Brandy` **13**, `Kasani Sake` **13**, `Rum` **13**, `Halfling Amber Bourbon` **14**, `Whisky` **14** |
+| **Alta** | `15–16` | `1` | `Moonshine` **15**, `Shadowkarst Vodka` **16** |
+| **Extrema** *(nuevo en `v2.7.3`)* | `17–18+` | **`2`** | `Orcish Rotgut` **18** *(CD **16** para orcos/semiorcos; náuseas a no orcos)* |
+
+   - **Alcoholes no potables (solo veneno, `intoxLevel: 0`):** `Cleaning Alcohol` (veneno **CD 16**), `Disinfectant Alcohol` (veneno **CD 9**).
+   - **Referencia cruzada en flora:** `ad_blueYew` (*Amethyst Dragon* Cap. 13) referencia `Sapphiriate (Alcohol CD 12)` en ES y EN.
+   - **Motivo:** con las CD originales del PDF (`Small Beer` 4, `Grog` 7), prácticamente ningún personaje falla en *Alcohol & Drugs*. La escala `8–18` + grado Extremo (`intoxLevel: 2`) mantiene tiradas reales y progresión de mesa sin romper el contrato `0–10` de `INTOXICATION_LEVELS` con *Heridas Graves*.
+   - **Unificación entre libros (`v2.7.4`):** los alcoholes de *Alcohol & Drugs* (`AD_GEAR`, suelo en CD **8** tras subir `goblin-boblin` y `table-wine` de 7→8; `terran-brandy` CD 17 ya en `intoxLevel: 2`) y los de *Plants and Fungi of the Realms* (`pfr_helmthornWine` CD **10** Baja, `pfr_angelWine` y `pfr_sunberryWine` CD **12** Media, `pfr_blackcornWhiskey` CD **15** Alta) siguen la misma escala de 4 grados.
+   - **Catálogo de botica/alquimia:** las **81** entradas de `amethyst-dragon-herbalism.mjs` (+ `.en.mjs`) tienen sus reglas completas sin resúmenes desde `v2.7.1`.
+
 6. **Ajustes conscientes frente a PDFs en `v2.4.10`–`v2.4.12`:**
    - *Chispa pegajosa* (*Enchanted Ammunition*): el libro la lista sin descripción; la ficha actual es una propuesta explícita del módulo.
    - *Disparo solar* (*Enchanted Ammunition*): el libro omite la CD; el módulo usa **CD 17** y la ficha lo avisa.
@@ -89,12 +103,17 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
    - Presupuesto de intentos (flag `herbIdentifyBudget`, 3 si no existe): tras un descanso **largo** vuelve a **3**; tras uno **corto** sube a **al menos 1** (no baja si ya tenías más). Enganchado a `dnd5e.restCompleted` en `scripts/herbolario/register.mjs`. Botón *Revelar* solo para DJ.
    - Comprar a Harry (`buyFromHarry`) entrega las hierbas **ya identificadas** (`{ identified: true }`).
 3. **Forrajeo unificado y compendio de Herbolario:**
-   - `rollBiomeHerb()` en `scripts/herbolario/hamund.mjs` sortea tanto las **247 hierbas de Hamund** (`HAMUND_HERBS`) como las **24 plantas/hongos de *Amethyst Dragon* Cap. 13** (`AMETHYST_FLORA_HERBS`; 271 en total) según bioma y rareza.
+   - `rollBiomeHerb()` en `scripts/herbolario/hamund.mjs` sortea tanto las **269 entradas de `HAMUND_HERBS`** (`248` de *Hamund's Herbalism Handbook*, incluida *Polypad*, + `21` `pfr_*` de *Plants and Fungi of the Realms*) como las **24 plantas/hongos de *Amethyst Dragon* Cap. 13** (`AMETHYST_FLORA_HERBS`; **293** en total) según bioma y rareza.
    - `amethystFloraDocs()` en `scripts/herbolario/items-pack.mjs` expone esas 24 plantas en el compendio `herbolario` dentro de la carpeta de Hamund de su bioma (IDs `expAdFlora*`).
+   - **Qué se automatiza en código vs. qué queda en ficha para el DJ (*Plants and Fungi of the Realms*, `v2.7.2`–`v2.7.3`):**
+     - **Automatizado en `scripts/herbolario/data/hamund-effects.mjs` (13 entradas `pfr_*`, soporte de `statuses` en `buildHerbEffectData()`):** `pfr_butterspiceWeed` (`-2` a salvaciones de Destreza), `pfr_bloodspinePoison` / `pfr_maragaPoison` / `pfr_serpentSweatPoison` (*paralyzed*), `pfr_calacazaPoison` / `pfr_chokingCinderFungus` / `pfr_devilsCrownOil` / `pfr_dragonsBreathPoison` / `pfr_firethornPoison` (*poisoned*), `pfr_greenSleepingDust` (*unconscious*), `pfr_scarletHeartMushroom` (*blinded*), `pfr_tormentToadstool` (*incapacitated*) y `pfr_violetSlime` (`OverTime` `2d6` ácido/asalto en Midi-QOL).
+     - **Automatizado en `scripts/engine/intoxication.mjs` (`resolveIntoxEntry()`):** las 6 drogas/vinos `pfr_*` (`pfr_azureLeaves` con `addiction: "low"` y salv. SAB CD 10, `pfr_butterspiceWeed`, `pfr_blackcornWhiskey` CD 14, `pfr_angelWine` CD 10, `pfr_helmthornWine` CD 10, `pfr_sunberryWine` CD 10) abren la tarjeta interactiva de consumo en `dnd5e.postUseActivity`.
+     - **Solo regla de mesa (texto completo en la ficha, sin automatización frágil):** la picazón lavable de `pfr_itchingPowder`, la amnesia por tramos de `pfr_roseOfForgetfulness`, el bloqueo de conjuros arcanos de `pfr_spellslayerWine`, la doble duración en medianos de `pfr_butterspiceWeed` y el `+1` al daño contra celestiales de `pfr_devilsCrownOil`.
 4. **Drogas, intoxicación y adicciones:**
    - Esquema compartido en el actor: `flags["armas-ampliadas"].intoxication` (`points`, `level`, `addictions` con `addicted === true`, `updatedAt`, `warnedAt`).
    - La barra de intoxicación y la Clínica de *Heridas Graves* leen este esquema e invocan `ArmasAmpliadas.recoverIntoxication(patient, n)` para bajar puntos/nivel y actualizar el `ActiveEffect` real.
    - Las drogas con fases (como *hoja de coca*, `coca-leaf`) deben conservar el resumen de fases (inicial, secundario, bajón, sobredosis) y sus botones rápidos.
+   - `resolveIntoxEntry(item)` en `scripts/engine/intoxication.mjs` unifica cuatro fuentes: `AD_GEAR_BY_ID` (*Alcohol & Drugs*), `AD_HERB_BY_ID` (alcoholes, no potables, adictivos y `curesHangover` de ADHoE Cap. 5), `HERBS_BY_ID` (las 6 drogas/vinos `pfr_*` de *Plants and Fungi of the Realms*) y `AMETHYST_FLORA_BY_ID` (flora intoxicante/adictiva de ADHoE Cap. 13).
 5. **Integración con *Heridas Graves*:**
    - Conserva `HG_SUPPORT` (en `amethyst-dragon-herbalism.mjs`) y las flags de hierbas curativas que lee la Clínica. `findHealingHerbs()` vive en *Heridas Graves* (`scripts/treatment.mjs`) y busca `flags["armas-ampliadas"].hamundHerb` (con respaldo en las flags de `herbolario-y-alquimia` y `expedicion-chult`).
    - Al estabilizar una adicción desde la Clínica, se reinicia `updatedAt` y se limpia `warnedAt` para restablecer el reloj de abstinencia.

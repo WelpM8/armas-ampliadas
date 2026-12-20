@@ -1,4 +1,4 @@
-// Textos de la ventana del Herbolario según el idioma (2.6.3): nombres, resúmenes y descripciones de las 271 hierbas,
+// Textos de la ventana del Herbolario según el idioma (2.6.3): nombres, resúmenes y descripciones de las 293 hierbas,
 // Herbal Medicine y los rótulos cortos (po/gp, usos).
 import assert from "node:assert/strict";
 import path from "node:path";
@@ -11,7 +11,7 @@ const { AMETHYST_FLORA_HERBS } = await import(pathToFileURL(path.join(ROOT, "scr
 const { HERBAL_MEDICINE_ITEMS, HM_BY_ID } = await import(pathToFileURL(path.join(ROOT, "scripts/herbolario/data/herbal-medicine.mjs")).href);
 const ACC = /[áéíóúñ¿¡]/;
 const ALL = [...HAMUND_HERBS, ...AMETHYST_FLORA_HERBS];
-assert.equal(ALL.length, 271);
+assert.equal(ALL.length, 293);
 setLang("en");
 for (const h of ALL) {
   const s = T.herbSummary(h);

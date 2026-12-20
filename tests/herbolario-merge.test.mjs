@@ -49,7 +49,7 @@ assert.ok(AMETHYST_FLORA_BY_ID.ad_darkOpalTea?.tags.includes("addiction"), "Dark
 assert.equal(AD_HERB_ITEMS.length, 81, "81 ítems de Amethyst Dragon herbolario intactos");
 const orcish = AD_HERB_ITEMS.find(i => i.id === "ad-alc-orcish-rotgut");
 assert.ok(orcish, "Orcish Rotgut presente");
-assert.equal(orcish.alcoholDC, 17, "Orcish Rotgut mantiene alcoholDC: 17");
+assert.equal(orcish.alcoholDC, 18, "Orcish Rotgut usa el grado Extremo: 18 (16 orcos/semiorcos)");
 assert.equal(orcish.toxicity, "alta", "Orcish Rotgut mantiene toxicity: alta");
 const withTox = AD_HERB_ITEMS.filter(i => i.alcoholDC != null);
 for (const b of withTox) {

@@ -412,7 +412,7 @@ export async function handleSheetHerbUse(actor, item, { rollConSave = null } = {
     if (!hmSpec) return { ok: false, reason: "notHerb" };
     return await _processHerbalMedUse(actor, hmSpec, { rollConSave });
   }
-  const spec = HERBS_BY_ID[f.hamundHerb];
+  const spec = HERBS_BY_ID[f.hamundHerb] ?? AMETHYST_FLORA_BY_ID[f.hamundHerb];
   if (!spec) return { ok: false, reason: "notHerb" };
 
   const rules = getRules();
@@ -444,8 +444,8 @@ export async function handleSheetHerbUse(actor, item, { rollConSave = null } = {
     return { ok: false, poisoned: true, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
   }
 
-  const randomEffect = await rollHerbRandomEffect(spec.id, { actor });
-  const effectApplied = await applyHerbActiveEffect(actor, spec);
+  const randomEffect = HERBS_BY_ID[spec.id] ? await rollHerbRandomEffect(spec.id, { actor }) : null;
+  const effectApplied = HERBS_BY_ID[spec.id] ? await applyHerbActiveEffect(actor, spec) : false;
   await actor.setFlag(MODULE_ID, "hamundActive", { id: spec.id, name: spec.name, tincture: !!f.tincture, effectApplied, randomEffect, at: Date.now() });
   return { ok: true, poisoned: false, effectApplied, randomEffect, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
 }
@@ -462,7 +462,7 @@ export function toxicityDC(usedSinceLongRest = 1, { dcMod = getDCMod(), baseDC =
 export async function useHamundHerb(actor, item, { rollConSave = null } = {}) {
   if (!actor || !item) return { ok: false, reason: "missing" };
   const f = item.flags?.[MODULE_ID] ?? {};
-  const spec = HERBS_BY_ID[f.hamundHerb];
+  const spec = HERBS_BY_ID[f.hamundHerb] ?? AMETHYST_FLORA_BY_ID[f.hamundHerb];
   if (!spec) return { ok: false, reason: "notHerb" };
 
   const rules = getRules();
@@ -510,8 +510,8 @@ export async function useHamundHerb(actor, item, { rollConSave = null } = {}) {
     return { ok: false, poisoned: true, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
   }
 
-  const randomEffect = await rollHerbRandomEffect(spec.id, { actor });
-  const effectApplied = await applyHerbActiveEffect(actor, spec);
+  const randomEffect = HERBS_BY_ID[spec.id] ? await rollHerbRandomEffect(spec.id, { actor }) : null;
+  const effectApplied = HERBS_BY_ID[spec.id] ? await applyHerbActiveEffect(actor, spec) : false;
   await actor.setFlag(MODULE_ID, "hamundActive", { id: spec.id, name: spec.name, tincture: !!f.tincture, effectApplied, randomEffect, at: Date.now() });
   return { ok: true, poisoned: false, effectApplied, randomEffect, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
 }

@@ -27,7 +27,12 @@ const h = (id, name, en, env, rarity, price, prep, summary, extra = {}) => ({
   id, name, en, env, rarity, price, prep, summary,
   charges: extra.charges ?? null,
   tags: extra.tags ?? [],
-  img: extra.img ?? ICONS[env]
+  img: extra.img ?? ICONS[env],
+  ...(extra.intoxLevel ? { intoxLevel: extra.intoxLevel } : {}),
+  ...(extra.alcoholDC ? { alcoholDC: extra.alcoholDC } : {}),
+  ...(extra.addictionRisk ? { addictionRisk: extra.addictionRisk } : {}),
+  ...(extra.saveDC ? { saveDC: extra.saveDC } : {}),
+  ...(extra.saveAbility ? { saveAbility: extra.saveAbility } : {})
 });
 
 export const HAMUND_HERBS = Object.freeze([
@@ -99,6 +104,7 @@ export const HAMUND_HERBS = Object.freeze([
   h("seaSoap", "Jabón marino", "Sea Soap", "coast", "rare", 200, true, "Resistencia al daño de ácido durante 4 horas.", { tags: ["defense"] }),
   h("sailorsOmen", "Presagio del marinero", "Sailor's Omen", "coast", "rare", 500, true, "Inmunidad al daño de veneno y a la condición Envenenado durante 8 horas.", { tags: ["defense"] }),
   h("barrierCoral", "Coral barrera", "Barrier Coral", "coast", "rare", 1000, false, "Traza una línea de 60 pies: celestiales, feéricos, infernales y no muertos deben superar SAB CD 18 para cruzar (o teletransportarse dentro/fuera).", { tags: ["control", "defense"] }),
+  h("polypad", "Almohadilla de coral", "Polypad", "coast", "rare", 100, true, "Conjura un elemental de agua y uno de tierra a 10 pies durante 4 horas (obedecen órdenes verbales sin acción).", { tags: ["summon", "combat"] }),
 
   // ── DESERT (6 comunes + 15 raras) ──
   h("mirageMelon", "Melón espejismo", "Mirage Melon", "desert", "common", 1, false, "Acción: durante 10 min eructas gas luminoso que forma pequeñas ilusiones visuales.", { tags: ["utility"] }),
@@ -297,7 +303,28 @@ export const HAMUND_HERBS = Object.freeze([
   h("morcantBurl", "Nudo de Morcant", "Morcant Burl", "forest", "rare", 500, false, "Madera mágica púrpura oriunda de la Floresta Temblorosa: armas y armaduras hechas con ella cuentan como +1.", { tags: ["barovia", "weapon", "armor"], img: "icons/svg/shield.svg" }),
   h("bluemoon", "Luna azul", "Bluemoon", "grassland", "rare", 25, false, "Flor mística de pétalos azulados que solo florece cuando una criatura muere cerca; amuleto de suerte vistani.", { tags: ["barovia", "utility"], img: "icons/svg/aura.svg" }),
   h("blushingDamsels", "Doncellas ruborizadas", "Blushing Damsels", "grassland", "rare", 300, true, "Pétalos efímeros que se destilan en veneno viscoso: salv. CON CD 13 o 6d6 daño de veneno (mitad si supera).", { tags: ["barovia", "poison", "weapon"], img: "icons/svg/poison.svg" }),
-  h("eabrenkya", "Eabrenkya", "Eabrenkya", "grassland", "rare", 150, false, "Flor blanca predilecta de Sergei von Zarovich, purgada por Strahd; provoca reacciones impredecibles en el conde.", { tags: ["barovia", "utility"], img: "icons/svg/sun.svg" })
+  h("eabrenkya", "Eabrenkya", "Eabrenkya", "grassland", "rare", 150, false, "Flor blanca predilecta de Sergei von Zarovich, purgada por Strahd; provoca reacciones impredecibles en el conde.", { tags: ["barovia", "utility"], img: "icons/svg/sun.svg" }),
+  h("pfr_azureLeaves", "Hojas azur", "Azure Leaves", "forest", "rare", 75, true, "Hojas azules secas que se fuman (75 po/lb): euforia y calma por 1d4+4 min. Riesgo de adicción bajo (salv. SAB CD 10 cada uso).", {"tags":["drug","addiction","inhaled"],"intoxLevel":1,"addictionRisk":"low","saveDC":10,"saveAbility":"wis"}),
+  h("pfr_butterspiceWeed", "Hierba especia de mantequilla", "Butterspice Weed", "grassland", "common", 75, true, "Tabaco especiado favorito de los medianos (75 po/lb): euforia por 2d6+10 min (doble en medianos) y -2 a salvaciones de Destreza.", {"tags":["drug","inhaled"],"intoxLevel":1,"saveDC":10,"saveAbility":"con"}),
+  h("pfr_blackcornWhiskey", "Whisky de maíz negro", "Blackcorn Whiskey", "swamp", "common", 8, true, "Alcohol CD 15 destilado de maíz negro (8 po/botella; 30 po versión enana). Sabor dulce intenso a ciruela.", {"tags":["alcohol"],"intoxLevel":1,"alcoholDC":15,"saveDC":15,"saveAbility":"con"}),
+  h("pfr_angelWine", "Vino de ángel", "Angel Wine", "desert", "rare", 50, true, "Alcohol CD 12 destilado de cactus ángel (50 po/botella). Sabor afrutado distinto para cada catador.", {"tags":["alcohol"],"intoxLevel":1,"alcoholDC":12,"saveDC":12,"saveAbility":"con"}),
+  h("pfr_helmthornWine", "Vino de espina yelmo", "Helmthorn Wine", "grassland", "common", 10, true, "Alcohol CD 10 (10 po/botella). Vino tinto seco fermentado de bayas índigo, muy popular en Amn y Candlekeep.", {"tags":["alcohol"],"intoxLevel":1,"alcoholDC":10,"saveDC":10,"saveAbility":"con"}),
+  h("pfr_sunberryWine", "Vino de bayasol", "Sunberry Wine", "forest", "rare", 50, true, "Alcohol CD 12 (50 po/botella). Vino dorado y ácido muy codiciado en Waterdeep, fermentado en Cormyr.", {"tags":["alcohol"],"intoxLevel":1,"alcoholDC":12,"saveDC":12,"saveAbility":"con"}),
+  h("pfr_bloodspinePoison", "Veneno espina sangrienta", "Bloodspine Poison", "desert", "rare", 100, true, "Veneno de herida (100 po): salv. CON CD 5 o Paralizado 1d4 horas; con éxito provoca leve euforia igual tiempo.", {"tags":["poison"],"saveDC":5,"saveAbility":"con"}),
+  h("pfr_calacazaPoison", "Veneno calacaza", "Calacaza Poison", "forest", "rare", 1600, true, "Veneno de herida (1.600 po): salv. CON CD 17 o 8d6 de daño por veneno y Envenenado 1d6 h (mitad si supera).", {"tags":["poison"],"saveDC":17,"saveAbility":"con"}),
+  h("pfr_chokingCinderFungus", "Hongo ascua asfixiante", "Choking Cinder Fungus", "swamp", "rare", 25, false, "Inhalado (25 po/oz): al arder forma nube de 10 pies (1 min; 1 asalto con brisa). Salv. CON CD 11 o 1d6 veneno y Envenenado.", {"tags":["poison","hazard"],"saveDC":11,"saveAbility":"con"}),
+  h("pfr_devilsCrownOil", "Aceite corona del diablo", "Devil's Crown Oil", "desert", "rare", 800, true, "Veneno de herida (800 po): +1 al daño contra celestiales; salv. CON CD 13 o Envenenado 1d4 minutos.", {"tags":["poison","weapon"],"saveDC":13,"saveAbility":"con"}),
+  h("pfr_dragonsBreathPoison", "Veneno aliento de dragón", "Dragon's Breath Poison", "forest", "rare", 400, true, "Veneno de contacto (400 po): salv. CON CD 13 o 3d6 de daño por veneno y Envenenado 2d6 min (mitad si supera).", {"tags":["poison"],"saveDC":13,"saveAbility":"con"}),
+  h("pfr_firethornPoison", "Veneno espina de fuego", "Firethorn Poison", "coast", "rare", 200, true, "Veneno de herida (200 po): salv. CON CD 13 o Envenenado 1d4 horas por pústulas dolorosas.", {"tags":["poison"],"saveDC":13,"saveAbility":"con"}),
+  h("pfr_greenSleepingDust", "Polvo verde del sueño", "Green Sleeping Dust", "forest", "rare", 500, true, "Inhalado (500 po): salv. CON CD 19 o caer Inconsciente durante 2d6 minutos.", {"tags":["poison","inhaled"],"saveDC":19,"saveAbility":"con"}),
+  h("pfr_itchingPowder", "Polvo urticante", "Itching Powder", "grassland", "common", 10, true, "Contacto (10 po): salv. CON CD 13 o picor intenso durante 2d4 horas (o hasta lavarlo).", {"tags":["poison"],"saveDC":13,"saveAbility":"con"}),
+  h("pfr_maragaPoison", "Veneno maraga", "Maraga Poison", "forest", "rare", 1000, true, "Contacto (1.000 po): salv. CON CD 15 o 3d6 veneno (mitad si supera); fallar por 5+ paraliza 1d4 horas.", {"tags":["poison"],"saveDC":15,"saveAbility":"con"}),
+  h("pfr_roseOfForgetfulness", "Rosa del olvido", "Rose of Forgetfulness", "desert", "rare", 150, false, "Aroma de Zakhara: salv. SAB CD 15 o olvidar 2d4 min (fallo por 5+: 1d6 h y 1d6 conjuros; por 10+: 1d6 días y 2d6 conjuros; 1 natural: amnesia total).", {"tags":["hazard","magic"],"saveDC":15,"saveAbility":"wis"}),
+  h("pfr_scarletHeartMushroom", "Hongo corazón escarlata", "Scarlet Heart Mushroom", "swamp", "rare", 50, false, "Nube de esporas de 5 pies al acercarse: salv. CON CD 13 o Cegado durante 2d4 días.", {"tags":["hazard","poison"],"saveDC":13,"saveAbility":"con"}),
+  h("pfr_serpentSweatPoison", "Veneno sudor de serpiente", "Serpent Sweat Poison", "cave", "rare", 1000, true, "Contacto (1.000 po): salv. CON CD 17 o Paralizado 1d4 h; fallar por 5+ inflige además 8d6 de daño por veneno.", {"tags":["poison"],"saveDC":17,"saveAbility":"con"}),
+  h("pfr_spellslayerWine", "Vino mataconjuros", "Spellslayer Wine", "swamp", "rare", 5000, true, "Veneno ingerido (5.000 po común; 10.000 po raro; 2.500 po diluido): impide lanzar conjuros durante 1d4 h (o 2d4 h / 4d4 min).", {"tags":["poison","magic"],"saveDC":15,"saveAbility":"con"}),
+  h("pfr_tormentToadstool", "Seta del tormento", "Torment Toadstool", "swamp", "common", 10, false, "Al pisarla estalla en 5 pies: salv. CON CD 11 o Incapacitado vomitando durante 1 minuto.", {"tags":["hazard","poison"],"saveDC":11,"saveAbility":"con"}),
+  h("pfr_violetSlime", "Limo violeta", "Violet Slime", "swamp", "rare", 75, false, "Percepción CD 15 para detectarlo: al salir del agua inflige 2d6 de ácido por asalto hasta lavarlo o exponerlo a luz brillante o fuego.", {"tags":["hazard","acid"],"saveDC":15,"saveAbility":"wis"})
 ]);
 
 export const HERBS_BY_ID = Object.freeze(Object.fromEntries(HAMUND_HERBS.map(x => [x.id, x])));
@@ -321,16 +348,14 @@ export const HAMUND_TABLES = Object.freeze({
       "titansField", "hamundsHair", "sungi", "creepersFolly", "lolthsThorn",
       "silverRoot", "brighteyeCarrots", "flumphFungi", "buriedMoonlight", "sporecaster",
       "umbraTongue", "rustfern", "gloomsCloak", "stonecapMushrooms", "purpleWormBulb",
-      "corpsebomb", "spellbane", "blackrootPoison"
-    ]
+      "corpsebomb", "spellbane", "blackrootPoison", "pfr_serpentSweatPoison"]
   },
   coast: {
     common: ["marinersFriend", "seaSeeds", "liftwood", "pearvoyance", "parrotPoppy", "breezeNuts"],
     rare: [
       "sigilsMark", "abolethStalk", "jellyfishVine", "scholarsBrush", "krakenKelp",
       "glideWeed", "merrowTrap", "squirtwort", "finMoss", "drownersReach",
-      "bubblemelon", "maridsTail", "seaSoap", "sailorsOmen", "barrierCoral"
-    ]
+      "bubblemelon", "maridsTail", "seaSoap", "sailorsOmen", "barrierCoral", "polypad", "pfr_firethornPoison"]
   },
   desert: {
     common: ["mirageMelon", "nomadsTreasure", "fumbleweed", "yellPepper", "morticiansCactus", "snakeskinRoot"],
@@ -338,8 +363,7 @@ export const HAMUND_TABLES = Object.freeze({
       "firemelon", "fireplumeFennel", "fireFlower", "stickyFig", "tlincalliThorn",
       "needlecloudCactus", "hoppingBean", "sandtrapPalm", "voloTree", "clericsCane",
       "rageroot", "interrogatorsBaton", "embergrass", "foolsCharm", "sandrainFlower",
-      "bloodstaunch", "dragonSand"
-    ]
+      "bloodstaunch", "dragonSand", "pfr_angelWine", "pfr_bloodspinePoison", "pfr_devilsCrownOil", "pfr_roseOfForgetfulness"]
   },
   forest: {
     common: ["candleRose", "crackerNut", "tailorsGamble", "deadwood", "fabricLeaf", "knockWood",
@@ -349,13 +373,11 @@ export const HAMUND_TABLES = Object.freeze({
       "treantSeed", "keepsakeDaisy", "goldenTruffle", "sharpeyeTwig", "dryadsSecret",
       "soldiersDuty", "elvenLeaf", "sylvanBandage", "nightflameSeed", "toadSkinShrub",
       "speedApple", "mordenkainensMint", "peacekeepersLily", "feysFear", "steelwoodSap",
-      "silverleaf", "specterflower", "bloodrootRealms", "darkberry", "twilightBirch", "darmanzarStalk"
-    ]
+      "silverleaf", "specterflower", "bloodrootRealms", "darkberry", "twilightBirch", "darmanzarStalk", "pfr_azureLeaves", "pfr_sunberryWine", "pfr_calacazaPoison", "pfr_dragonsBreathPoison", "pfr_greenSleepingDust", "pfr_maragaPoison"]
   },
   grassland: {
     common: ["shunflower", "musicalFruit", "soapGrass", "birdSeed", "courtersPerfume", "shepherdsSoap",
-      "grimFlowers", "fleshwort", "rubyBlushrose", "dathlilPetals"
-    ],
+      "grimFlowers", "fleshwort", "rubyBlushrose", "dathlilPetals", "pfr_butterspiceWeed", "pfr_helmthornWine", "pfr_itchingPowder"],
     rare: [
       "spectrumRose", "blightedPollen", "crackleBark", "wizardsFriend", "heartstopperWeed",
       "numbingBush", "boomMaize", "brambleRice", "trackersLeaf", "stencblossom",
@@ -374,14 +396,12 @@ export const HAMUND_TABLES = Object.freeze({
   },
   swamp: {
     common: ["odourBegonia", "huntersMud", "sillypad", "fanana", "chefsTrick", "trollsSnot",
-      "guklullaPaste", "jalapPoultice"
-    ],
+      "guklullaPaste", "jalapPoultice", "pfr_blackcornWhiskey", "pfr_tormentToadstool"],
     rare: [
       "mudBane", "lotusOfTheRavenQueen", "corpseHands", "maidenMoss", "lucidityLavender",
       "bansheeVine", "fairybedReed", "sorkRoot", "hagsHair", "lichLichen",
       "gluebell", "prepyrus", "graveRoot", "ghostLeaf", "naturesCurse",
-      "spiritMoss", "aadarna"
-    ]
+      "spiritMoss", "aadarna", "pfr_chokingCinderFungus", "pfr_scarletHeartMushroom", "pfr_spellslayerWine", "pfr_violetSlime"]
   },
   barovia: {
     common: [

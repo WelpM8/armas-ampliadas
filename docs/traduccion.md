@@ -29,7 +29,7 @@ Gemelos ingleses existentes (cada uno con su prueba):
 
 | Español | Inglés | Prueba |
 |---|---|---|
-| `data/hamund-descriptions.mjs` (247 hierbas: `lore`, `effect`, `note`) | `data/hamund-descriptions.en.mjs` | `tests/hamund-en.test.mjs` |
+| `data/hamund-descriptions.mjs` (269 hierbas: 248 Hamund + 21 PFR; `lore`, `effect`, `note`) | `data/hamund-descriptions.en.mjs` | `tests/hamund-en.test.mjs` |
 | `data/amethyst-dragon-flora.mjs` (24: `flavor`, `summary`) | `data/amethyst-dragon-flora.en.mjs` | `tests/ad-flora-en.test.mjs` |
 | `data/amethyst-dragon-herbalism.mjs` (81: `desc`) | `data/amethyst-dragon-herbalism.en.mjs` | `tests/ad-herbalism-en.test.mjs` |
 | `data/herbal-medicine.mjs` (34: `summary`, `lore`, `effect`, `ingredient`) | `data/herbal-medicine.en.mjs` | `tests/herbal-medicine-en.test.mjs` |
@@ -70,7 +70,7 @@ Para una sola tanda: `node tests/hamund-en.test.mjs` (o la prueba del gemelo que
 
 Las hierbas que los personajes ya llevan conservan el idioma con el que se crearon. El DJ las pone al día con el botón **Refrescar fichas del Herbolario** del Actualizador (`scripts/herbolario/refresh.mjs`): solo cambia nombre y descripción.
 
-## 6. Estado (2.6.4) y lo que queda
+## 6. Estado (2.7.4) y lo que queda
 
 Auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves` (desde la carpeta de los repos; sale con código 1 si encuentra algo). Las pruebas de cada gemelo vigilan los datos del Herbolario.
 
@@ -78,7 +78,7 @@ Auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expe
 |---|---|
 | `lang/*.json` de los tres módulos | Completo: 0 claves sin inglés, 0 textos ingleses con español |
 | Compendios de Armería (armas, armaduras, munición, equipo, materiales, paquetes, conjuros, tablas) | Se rehacen al arrancar en el idioma de Foundry; en inglés, sin español (solo nombres propios de *Arcanis* con tilde) |
-| Herbolario: 247 hierbas, flora y herbolario AD, Herbal Medicine, Medica Plantarum, útiles, dotes, pociones, remedios, ventana | Completo en los dos idiomas |
+| Herbolario: 269 hierbas (248 Hamund + 21 PFR), flora Cap. 13 (24) y herbolario AD (81/81 sin resúmenes), Herbal Medicine, Medica Plantarum, útiles, dotes, pociones, remedios, ventana | Completo en los dos idiomas |
 | Manual de Armería (`scripts/manual.mjs`, 37 páginas) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |
 | Manual del Herbolario (`scripts/herbolario/manual-pack.mjs`, 10 páginas) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |
 | Manual de Expedición (`expedici-n-chult/scripts/data/manual-pages.mjs`) | **Solo en español, por decisión del usuario (2026-12-20)**: no se traduce salvo que lo pida |

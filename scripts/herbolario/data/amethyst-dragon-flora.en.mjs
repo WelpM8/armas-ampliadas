@@ -5,7 +5,7 @@
 export const AMETHYST_FLORA_EN = {
   ad_blueYew: {
     flavor: "A silent yew of silvery wood whose berries stain noble goblets an impossible blue.",
-    summary: "Elite distilleries steep its sapphire-blue arils to make Sapphiriate liquor (Alcohol DC 14). When dried, its bluish-gray sapwood is ideal for exotic longbows."
+    summary: "Elite distilleries steep its sapphire-blue arils to make Sapphiriate liquor (Alcohol DC 12). When dried, its bluish-gray sapwood is ideal for exotic longbows."
   },
   ad_iceLandPoppy: {
     flavor: "Four blood-red petals pushing through five months of everlasting snow.",

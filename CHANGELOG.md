@@ -1,3 +1,32 @@
+## 2.7.4
+- **Unificación de CDs de alcohol en los 3 libros (`8–18+` en 4 grados):**
+  - *Alcohol & Drugs* (`scripts/data/alcohol-drugs.mjs`): `goblin-boblin` y `table-wine` subidos de CD `7` → **`8`** (suelo de **Baja**). `terran-brandy` (CD `17`) ya aplica `intoxLevel: 2` (**Extrema**).
+  - *Plants and Fungi of the Realms* (`hamund-herbs.mjs` + ES/EN): `pfr_angelWine` y `pfr_sunberryWine` subidos de CD `10` → **`12`** (**Media**), `pfr_blackcornWhiskey` subido de CD `14` → **`15`** (**Alta**); `pfr_helmthornWine` se mantiene en CD `10` (**Baja**).
+- **Documentación (`CLAUDE.md`):** añadida referencia de unificación de los alcoholes de `AD_GEAR` y `PFR` bajo la escala de 4 grados.
+
+## 2.7.3
+- **Curva adaptada de alcoholes restaurada (`8–18`, 4 grados: Baja / Media / Alta / Extrema):** decisión de balanceo restaurada y ampliada para *Alcohol & Drugs*: Baja `8–11` (`Small Beer` 8, `Grog`/`Ale`/`Kumis` 9, `Chicha`/`Cider` 10, `Gnomish Toadstool Tonic`/`Mead`/`Wine, Common` 11), Media `12–14` (`Blackroot Ale`/`Sapphiriate`/`Sylvan Crystal Berry Wine`/`Wine, Fine` 12, `Brandy`/`Kasani Sake`/`Rum` 13, `Halfling Amber Bourbon`/`Whisky` 14), Alta `15–16` (`Moonshine` 15, `Shadowkarst Vodka` 16) y **Extrema `17–18+` (`intoxLevel: 2`)**: `Orcish Rotgut` **18** (**16** orcos/semiorcos). No potables: `Cleaning Alcohol` veneno CD `16`, `Disinfectant Alcohol` veneno CD `9`. `ad_blueYew` actualizado a `Sapphiriate (Alcohol CD 12)` en ES/EN.
+- **Automatización en `hamund-effects.mjs` para 13 `pfr_*`:** soporte de `statuses` en `buildHerbEffectData()` y efectos reales para 12 venenos/peligros (`paralyzed`, `poisoned`, `unconscious`, `blinded`, `incapacitated`, `OverTime` `2d6` ácido) más `pfr_butterspiceWeed` (`-2` salvaciones de DES).
+- **Documentación (`CLAUDE.md`):** revisado y ampliado con la tabla de la curva `8–17` + grado Extremo, el mapa real de automatización (`hamund.mjs`, `hamund-effects.mjs`, `intoxication.mjs`) y qué mecánicas de PFR se resuelven en mesa.
+
+## 2.7.2
+- **Pulido de *Plants and Fungi of the Realms* (ES/EN):** completados `corpsebomb` (penalizador acumulativo `-1` por hora y un éxito detiene el hongo), `rubyBlushrose` (perfume CD 11 dura `1d6` min) y `spiritMoss` (esporas destruidas con calor o *remove disease*).
+- **21 nuevas entradas de *Plants and Fungi of the Realms* (total `269` en `HAMUND_HERBS`):** 6 drogas y alcoholes conectados a *Alcohol & Drugs* (`resolveIntoxEntry` ahora lee `HERBS_BY_ID`: `pfr_azureLeaves`, `pfr_butterspiceWeed`, `pfr_blackcornWhiskey`, `pfr_angelWine`, `pfr_helmthornWine`, `pfr_sunberryWine`) y 15 venenos/peligros integrados con la toxicidad de Hamund.
+- **Pulido de automatización, SRD y compendios:** descripciones `lore` + `effect` completas en ES/EN para las 21 entradas `pfr_*` y las 3 hierbas pulidas; términos SRD 5.1 corregidos en `amethyst-dragon-herbalism.mjs` (*útiles de sanador*, *útiles de herborista*); `tests/herb-text.test.mjs` actualizado a `293`; `packs/` regenerado (`2.6.4` → `2.7.2`); documentación sincronizada (`CLAUDE.md`, `docs/traduccion.md`, `UPDATE_NOTES`).
+
+## 2.7.1
+- **Catálogo ADHoE 81/81 completo y sin resúmenes (ES/EN):** actualizados los `32` consumibles de alquimia/botica y las `15` estaciones/kits restantes de `amethyst-dragon-herbalism.mjs` con las reglas exactas de *The Amethyst Dragon's Hoard of Everything* (Cap. 5, págs. 157–167), manteniendo paridad numérica ES/EN.
+
+## 2.7.0
+- **Auditoría completa de *The Amethyst Dragon's Hoard of Everything* (Cap. 5 y 13):** corregidas las CDs oficiales de alcohol en las bebidas `ad-alc-*` (`Ale` CD 8, `Blackroot Ale` CD 12, `Brandy` CD 13, `Cider` CD 11, `Gnomish Toadstool Tonic` CD 11 antiresaca, `Grog` CD 7, `Kasani Sake` CD 13, `Kumis` CD 8, `Moonshine` CD 14, `Orcish Rotgut` CD 16/14, `Sapphiriate` CD 10, `Shadowkarst Vodka` CD 15, `Small Beer` CD 4, `Sylvan Crystal Berry Wine` CD 10, `Wine, Fine` CD 11), separados `Cleaning Alcohol` (veneno CD 15) y `Disinfectant Alcohol` (veneno CD 8) como no potables, y actualizadas las reglas exactas de los ítems de alquimia/botica en ES y EN.
+- **Integración con toxicidad de Hamund (`hamund.mjs`):** `useHamundHerb()` ahora reconoce las `24` plantas de `AMETHYST_FLORA_BY_ID`, aplicando el límite de 1 hierba activa y la salvación de toxicidad acumulativa.
+- **Integración con ebriedad y adicción de *Alcohol & Drugs* (`intoxication.mjs`):** exportado `resolveIntoxEntry(item)` para conectar las bebidas potables, alcoholes no potables, `Blue Life Elixir` (riesgo de dependencia medio) y flora intoxicante/adictiva del Cap. 13 (`ad_iceLandPoppy`, `ad_greenFaerieMushroom`, `ad_darkOpalTea`) al motor de niveles 0–10.
+- **Flora Cap. 13:** corregida la referencia de `ad_blueYew` a `Sapphiriate (Alcohol CD 10)` en ES y EN.
+
+## 2.6.5
+
+- **Herbolario — añadida *Polypad* (*Almohadilla de coral*):** era la única hierba faltante de *Hamund's Herbalism Handbook* (pág. 29 / tabla pág. 48). Costa, rara, `100 po`, requiere preparación; conjura un elemental de agua y un elemental de tierra a 10 pies durante 4 horas. Incluye `lore`, `effect` y resumen en español e inglés (248 hierbas en total en el catálogo).
+
 ## 2.6.4 — Fichas desplegables en el Herbolario (como la Tienda de armas)
 
 - **Filas sin resumen.** Catálogo, Tienda de Harry, Botica, Medica Plantarum y «Usar / Tinturas» ya no muestran la línea de resumen ni el desplegable «Leer completo»: el **nombre** es un botón (`inspectHerb`) que despliega bajo la fila la ficha completa, generada por la misma función que el compendio (`herbItemData`, `adFloraItemData`, `hmItemData`, `mpPotionItemData`), en el idioma de Foundry. Una sola abierta a la vez (`this.inspect`). En «Usar» se despliega la descripción del propio objeto del personaje; las hierbas sin identificar no se despliegan.

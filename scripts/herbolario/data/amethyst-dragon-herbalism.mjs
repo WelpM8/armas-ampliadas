@@ -28,7 +28,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "art",
     "rarity": "common",
     "img": "icons/tools/alchemy/alembic-glass-blue.webp",
-    "desc": "Juego portátil de frascos, pipetas y quemador para preparar fórmulas sencillas en ruta."
+    "desc": "Estuche portátil de frascos, pipetas, quemador y utensilios de alquimista para identificar y preparar fórmulas sencillas en ruta. La competencia con suministros de alquimista permite sumar el bonificador de competencia a las pruebas de característica para identificar o crear sustancias alquímicas."
   },
   {
     "id": "ad-lab-common",
@@ -40,7 +40,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/tools/alchemy/mortar-pestle-stone.webp",
-    "desc": "Mesa de trabajo básica equipada para destilaciones y consumibles alquímicos comunes."
+    "desc": "Laboratorio alquímico completo (rareza común). Debe instalarse en un espacio estable y sin interrupciones de al menos 50 pies cuadrados para elaborar objetos alquímicos y consumibles mágicos de rareza común."
   },
   {
     "id": "ad-lab-uncommon",
@@ -52,7 +52,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/tools/alchemy/alembic-glass-green.webp",
-    "desc": "Instalación con serpentines de cobre y cristalería calibrada para fórmulas poco comunes."
+    "desc": "Laboratorio alquímico completo (rareza poco común). Requiere 50 pies cuadrados estables y sin interrupciones; permite elaborar objetos alquímicos y consumibles mágicos de rareza común o poco común."
   },
   {
     "id": "ad-lab-rare",
@@ -64,7 +64,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "rare",
     "img": "icons/tools/alchemy/alembic-glass-purple.webp",
-    "desc": "Estación de precisión con hornos regulables para alquimia avanzada y compuestos volátiles."
+    "desc": "Laboratorio alquímico completo (rareza rara). Requiere 50 pies cuadrados estables y sin interrupciones; permite elaborar objetos alquímicos y consumibles mágicos hasta rareza rara."
   },
   {
     "id": "ad-lab-very-rare",
@@ -76,7 +76,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "veryRare",
     "img": "icons/tools/alchemy/alembic-glass-red.webp",
-    "desc": "Laboratorio magistral con cámaras selladas y catalizadores exóticos para reactivos muy raros."
+    "desc": "Laboratorio alquímico completo (rareza muy rara). Requiere 50 pies cuadrados estables y sin interrupciones; permite elaborar objetos alquímicos y consumibles mágicos hasta rareza muy rara."
   },
   {
     "id": "ad-lab-legendary",
@@ -88,7 +88,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "legendary",
     "img": "icons/tools/alchemy/alembic-glass-gold.webp",
-    "desc": "Complejo alquímico digno de archimagos, capaz de sintetizar sustancias legendarias y transmutaciones."
+    "desc": "Laboratorio alquímico completo (rareza legendaria). Requiere 50 pies cuadrados estables y sin interrupciones; permite elaborar objetos alquímicos y consumibles mágicos hasta rareza legendaria."
   },
   {
     "id": "ad-alchemist-supplies-pack",
@@ -100,7 +100,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/containers/bags/pouch-leather-brown-green.webp",
-    "desc": "Reservas de ácidos suaves, sales, disolventes y frascos suficientes para abastecer varias elaboraciones."
+    "desc": "Surtido básico de reactivos, ácidos suaves, sales, disolventes y frascos que permite crear objetos alquímicos de rareza común. La competencia con suministros de alquimista suma tu bonificador de competencia a las pruebas de elaboración."
   },
   {
     "id": "ad-berserker-juice",
@@ -112,7 +112,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/bottle-round-corked-red.webp",
-    "desc": "Tónico amargo: durante 1 minuto otorga +2 a tiradas de daño cuerpo a cuerpo y desventaja en pruebas de Inteligencia."
+    "desc": "Líquido negro con olor a hierro oxidado. Al inicio de tu siguiente turno entras en furia ciega por 1 minuto: los ataques contra ti tienen ventaja y no puedes lanzar ni concentrarte en conjuros. Sin armadura pesada además ganas ventaja en pruebas/salvaciones de Fuerza, +2 al daño cuerpo a cuerpo con Fuerza, resistencia a contundente, perforante y cortante, y ventaja en ataques cuerpo a cuerpo."
   },
   {
     "id": "ad-blue-life-elixir",
@@ -124,7 +124,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/bottle-round-corked-blue.webp",
-    "desc": "Brebaje azulado que restaura 2d6 + 2 puntos de golpe y alivia un efecto menor de cansancio físico."
+    "desc": "10 minutos tras beberlo, anula 1 nivel de cansancio durante 4 horas (luego regresa). Se pueden beber varios viales, pero mueres si la suma de cansancio real y anulado llega a 6. Usarlo al menos 7 veces en 1 semana genera dependencia física (riesgo medio en Alcohol & Drugs).",
+    "addictionRisk": "medium"
   },
   {
     "id": "ad-buttery-lure",
@@ -136,7 +137,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/food/butter-block-yellow.webp",
-    "desc": "Ungüento de aroma intenso que atrae bestias hambrientas desde 100 pies y distrae olfatos agudos."
+    "desc": "Pequeño cubo de madera impregnado de mantequillas. Acción: caliéntalo con fuego; durante 10 minutos libera una nube invisible con olor a mantequilla caliente en un radio inicial de 10 pies que crece 10 pies por turno hasta 300 pies (se dispersa con viento fuerte >10 mph). Los humanoides dentro deben superar una salvación de Sabiduría CD 8 o usar todo su movimiento para acercarse al cubo (repiten la salvación al final de cada turno)."
   },
   {
     "id": "ad-cooked-rust-saliva",
@@ -148,7 +149,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "rare",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Ácido espeso que corroe cerraduras, bisagras y metal no mágico (inflige 3d6 de daño a objetos metálicos)."
+    "desc": "Frasco de pasta espesa marrón hecha con saliva cocida de monstruo óxido. Aplicada a un arma u objeto metálico vestido, lo protege del toque y la piel corrosiva de los monstruos óxido y hace que lo ignoren en favor de otro metal. Dura 1 hora (10 minutos en zonas calurosas y secas). Mientras actúa, tienes desventaja en pruebas de Sigilo por el fuerte olor metálico y no puede retirarse antes de tiempo."
   },
   {
     "id": "ad-superior-ink",
@@ -160,7 +161,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/sundries/writing/inkwell-black.webp",
-    "desc": "Tinta alquímica resistente al agua y al paso del tiempo; otorga +1 en pruebas de caligrafía y pergaminos."
+    "desc": "Frasco de 1 onza de tinta alquímica de calidad superior, resistente al agua y al paso del tiempo; ideal para escritura fina y pergaminos duraderos."
   },
   {
     "id": "ad-jolt-juice",
@@ -172,7 +173,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/bottle-round-corked-cyan.webp",
-    "desc": "Estimulante eléctrico: +10 pies de velocidad y ventaja en Iniciativa durante 10 minutos."
+    "desc": "Al inicio de tu siguiente turno, durante ese turno y los 3 siguientes: duplicas velocidad, +2 CA, ventaja en salvaciones de Destreza y 1 acción adicional (Atacar con 1 arma, Correr, Destrabarse, Esconderse o Usar objeto). Al terminar no puedes moverte ni actuar hasta después de tu próximo turno."
   },
   {
     "id": "ad-luminous-ink",
@@ -184,7 +185,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/sundries/writing/inkwell-blue.webp",
-    "desc": "Tinta que brilla suavemente en la oscuridad (luz tenue en 5 pies), muy usada por cartógrafos subterráneos."
+    "desc": "Tinta negra que absorbe la luz y sirve tanto para escribir como para tatuar; nunca se desvanece ni se corre. Si se expone a luz solar brillante durante al menos 1 hora o recibe cualquier daño radiante, se vuelve blanca y emite luz tenue en un radio de 10 pies durante 12 horas."
   },
   {
     "id": "ad-water-bead",
@@ -196,7 +197,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/commodities/gems/pearl-white.webp",
-    "desc": "Pequeña cápsula que al romperse genera 2 galones de agua pura, perfecta para apagar llamas o sobrevivir en desiertos."
+    "desc": "Pequeña cuenta sólida con aspecto de vidrio azul que concentra agua mediante alquimia. Tragar más de una cuenta provoca el estado Envenenado."
   },
   {
     "id": "ad-distillation-setup",
@@ -208,7 +209,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/tools/alchemy/alembic-glass-orange.webp",
-    "desc": "Alambique completo de cobre y vidrio para destilar licores fuertes y alcohol de limpieza."
+    "desc": "Equipo de destilación con herramientas, recipientes, tubos y fuentes de calor para destilar alcoholes purificados o más potentes tras la fermentación. Requiere 50 pies cuadrados estables y sin interrupciones; la competencia con utensilios de cervecero suma tu competencia."
   },
   {
     "id": "ad-fermentation-setup",
@@ -220,7 +221,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/containers/barrels/barrel-wooden-brown.webp",
-    "desc": "Barricas, cierres hidráulicos y prensas diseñadas para elaborar cerveza, vino, hidromiel y sidra."
+    "desc": "Equipo de fermentación con barricas, recipientes, fuentes de calor y cierres para elaborar bebidas alcohólicas fermentadas. Requiere 50 pies cuadrados estables y sin interrupciones; la competencia con utensilios de cervecero suma tu competencia."
   },
   {
     "id": "ad-alc-ale",
@@ -232,9 +233,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-beer-yellow.webp",
-    "desc": "Alcohol CD 10. Cerveza cotidiana de taberna, nutritiva y refrescante.",
-    "alcoholDC": 10,
-    "toxicity": "baja"
+    "desc": "Alcohol CD 9. Cerveza cotidiana obtenida fermentando cereal y lúpulo. Reglas de ebriedad (Alcohol & Drugs) + veneno ingerido de ADHoE (Cap. 11).",
+    "alcoholDC": 9,
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-blackroot-ale",
@@ -246,9 +248,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-beer-dark.webp",
-    "desc": "Alcohol CD 13. Cerveza oscura y terrosa apreciada por enanos y mineros.",
-    "alcoholDC": 13,
-    "toxicity": "media"
+    "desc": "Alcohol CD 12. Cerveza oscura y terrosa apreciada por enanos y mineros; tiñe la boca y la lengua de negro durante 2d4 horas.",
+    "alcoholDC": 12,
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-brandy",
@@ -260,9 +263,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 14. Destilado cálido de fruta madura, habitual en sobremesas.",
-    "alcoholDC": 14,
-    "toxicity": "media"
+    "desc": "Alcohol CD 13. Destilado cálido de vino envejecido en barricas de madera, servido tras la cena o usado en cocina.",
+    "alcoholDC": 13,
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-chicha",
@@ -274,9 +278,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/cup-wooden-brown.webp",
-    "desc": "Alcohol CD 10. Bebida fermentada de maíz dulce y especias ligeras.",
+    "desc": "Alcohol CD 10. Bebida fermentada tradicional de maíz dulce y especias ligeras.",
     "alcoholDC": 10,
-    "toxicity": "baja"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-cider",
@@ -288,9 +293,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-beer-amber.webp",
-    "desc": "Alcohol CD 10. Sidra fresca de manzana fermentada, dulce y burbujeante.",
+    "desc": "Alcohol CD 10. Sidra de manzana fermentada, dulce y burbujeante.",
     "alcoholDC": 10,
-    "toxicity": "baja"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-cleaning",
@@ -302,9 +308,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "No potable (CD 16). Solvente fuerte ideal para desengrasar equipo o encender lámparas.",
-    "alcoholDC": 16,
-    "toxicity": "alta"
+    "desc": "No potable (veneno, sin CD de ebriedad). Solvente claro para limpiar superficies; elimina el riesgo de contagio por objetos durante 24 horas. Ingerir más de 1 oz exige salv. CON CD 16: 3d4 de daño por veneno y Envenenado 8 horas (mitad de daño y sin envenenar si supera).",
+    "toxicity": "alta",
+    "poisonDC": 16,
+    "nonPotable": true
   },
   {
     "id": "ad-alc-disinfectant",
@@ -316,7 +323,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Uso médico: desinfecta heridas otorgando +2 en pruebas de Medicina para estabilizar o prevenir infección."
+    "desc": "No potable (veneno CD 9 en Cap. 11). Alcohol purificado para heridas: añadido a unos útiles de sanador, recupera 1 PG adicional al final de un descanso corto (+2 en pruebas de Medicina con Heridas Graves). Ingerir más de 1 oz inflige 3d4 de daño por veneno.",
+    "poisonDC": 9,
+    "toxicity": "alta",
+    "nonPotable": true
   },
   {
     "id": "ad-alc-gnomish-tonic",
@@ -328,9 +338,11 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 15. Licor burbujeante de hongos dulces que provoca breves risas e ilusiones de color.",
-    "alcoholDC": 15,
-    "toxicity": "alta"
+    "desc": "Alcohol CD 11. Tónico potente de los gnomos del bosque en botellas de media pinta. Si te intoxica, elimina de inmediato cualquier resaca que sufras y no provoca resaca cuando terminan sus efectos.",
+    "alcoholDC": 11,
+    "toxicity": "baja",
+    "intoxLevel": 1,
+    "curesHangover": true
   },
   {
     "id": "ad-alc-grog",
@@ -342,9 +354,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-wooden-brown.webp",
-    "desc": "Alcohol CD 11. Ron rebajado con agua y lima, clásico de marineros.",
-    "alcoholDC": 11,
-    "toxicity": "baja"
+    "desc": "Alcohol CD 9. Ron barato rebajado con agua, habitual en barcos y campamentos militares.",
+    "alcoholDC": 9,
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-halfling-bourbon",
@@ -356,9 +369,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 14. Destilado suave y acaramelado envejecido en barricas tostadas.",
+    "desc": "Alcohol CD 14. Destilado dorado de receta mediana transmitida en verso, envejecido en barricas tostadas.",
     "alcoholDC": 14,
-    "toxicity": "media"
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-kasani-sake",
@@ -370,9 +384,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/bottle-ceramic-white.webp",
-    "desc": "Alcohol CD 12. Licor claro de arroz fermentado, servido tibio o frío.",
-    "alcoholDC": 12,
-    "toxicity": "media"
+    "desc": "Alcohol CD 13. Licor claro de arroz fermentado, servido tibio o frío.",
+    "alcoholDC": 13,
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-kumis",
@@ -384,9 +399,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/cup-ceramic-white.webp",
-    "desc": "Alcohol CD 10. Leche fermentada de las estepas, ligeramente ácida.",
-    "alcoholDC": 10,
-    "toxicity": "baja"
+    "desc": "Alcohol CD 9. Leche fermentada de las estepas, ligeramente ácida.",
+    "alcoholDC": 9,
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-mead",
@@ -400,7 +416,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "img": "icons/consumables/drinks/mug-gold-honey.webp",
     "desc": "Alcohol CD 11. Vino de miel dorada y flores silvestres.",
     "alcoholDC": 11,
-    "toxicity": "baja"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-moonshine",
@@ -412,9 +429,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 16. Destilado casero de pureza dudosa pero golpe demoledor.",
-    "alcoholDC": 16,
-    "toxicity": "alta"
+    "desc": "Alcohol CD 15. Destilado casero clandestino de pureza dudosa y golpe intenso.",
+    "alcoholDC": 15,
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-orcish-rotgut",
@@ -426,9 +444,11 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 17. Brebaje abrasivo capaz de arrancar óxido; solo apto para estómagos de hierro.",
-    "alcoholDC": 17,
-    "toxicity": "alta"
+    "desc": "Alcohol CD 18 (CD 16 para orcos y semiorcos). Brebaje rojo muy dulce pero fortísimo. Si no eres orco ni semiorco y fallas la salvación, quedas dolorosamente nauseoso mientras estés intoxicado: velocidad reducida a la mitad y desventaja en pruebas de característica, ataques y salvaciones de FUE, DES y CON. Grado extremo: suma +2 al nivel de intoxicación en Alcohol & Drugs.",
+    "alcoholDC": 18,
+    "toxicity": "alta",
+    "intoxLevel": 2,
+    "orcishRotgut": true
   },
   {
     "id": "ad-alc-rum",
@@ -440,9 +460,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 13. Ron especiado de caña de azúcar.",
+    "desc": "Alcohol CD 13. Ron especiado destilado de caña de azúcar.",
     "alcoholDC": 13,
-    "toxicity": "media"
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-sapphiriate",
@@ -454,9 +475,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "rare",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 14. Licor azul zafiro de destilerías refinadas con notas de baya helada.",
-    "alcoholDC": 14,
-    "toxicity": "media"
+    "desc": "Alcohol CD 12. Licor azul zafiro de lujo infusionado con bayas de tejo azul (blue yew).",
+    "alcoholDC": 12,
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-shadowkarst-vodka",
@@ -484,7 +506,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "img": "icons/consumables/drinks/mug-beer-light.webp",
     "desc": "Alcohol CD 8. Cerveza muy suave consumida a diario en lugar de agua insegura.",
     "alcoholDC": 8,
-    "toxicity": "baja"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-sylvan-wine",
@@ -496,9 +519,10 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "rare",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Alcohol CD 13. Vino élfico chispeante que deja un regusto floral durante horas.",
-    "alcoholDC": 13,
-    "toxicity": "media"
+    "desc": "Alcohol CD 12. Vino élfico chispeante de bayas silvestres con un regusto floral duradero.",
+    "alcoholDC": 12,
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-whisky",
@@ -512,7 +536,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
     "desc": "Alcohol CD 14. Aguardiente de cereal ahumado y envejecido.",
     "alcoholDC": 14,
-    "toxicity": "media"
+    "toxicity": "media",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-wine-common",
@@ -526,7 +551,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "img": "icons/consumables/drinks/bottle-wine-red.webp",
     "desc": "Alcohol CD 11. Vino tinto o blanco de mesa.",
     "alcoholDC": 11,
-    "toxicity": "baja"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-alc-wine-fine",
@@ -540,7 +566,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "img": "icons/consumables/drinks/bottle-wine-purple.webp",
     "desc": "Alcohol CD 12. Cosecha selecta digna de banquetes nobles.",
     "alcoholDC": 12,
-    "toxicity": "media"
+    "toxicity": "baja",
+    "intoxLevel": 1
   },
   {
     "id": "ad-herbalist-kit",
@@ -552,7 +579,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "art",
     "rarity": "common",
     "img": "icons/tools/herbalism/herbs-pouch-green.webp",
-    "desc": "Bolsa con tijeras, frascos, mortero pequeño y vendajes para recolectar y preparar remedios."
+    "desc": "Incluye tijeras, mortero y mano pequeños, bolsas y viales para recolectar ingredientes, identificar brebajes herbales y preparar hierbas. La competencia con útiles de herborista permite sumar tu bonificador de competencia; sustituye a los útiles de herborista básicos."
   },
   {
     "id": "ad-apothecary-common",
@@ -564,7 +591,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Estantería básica de secado e infusiones para remedios comunes."
+    "desc": "Instalación de botica de herborista (rareza común) con morteros, calderos, frascos, embudos y telas de filtrado. Requiere espacio estable y permite elaborar remedios y objetos herbales o consumibles mágicos de rareza común."
   },
   {
     "id": "ad-apothecary-uncommon",
@@ -576,7 +603,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Botica equipada con destiladores suaves y frascos herméticos."
+    "desc": "Instalación de botica de herborista (rareza poco común) con morteros, calderos, frascos, embudos y telas de filtrado. Permite elaborar objetos herbales y consumibles mágicos de rareza común o poco común."
   },
   {
     "id": "ad-apothecary-rare",
@@ -588,7 +615,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "rare",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Taller botánico avanzado con control de humedad para extractos raros."
+    "desc": "Instalación de botica de herborista (rareza rara) con morteros, calderos, frascos, embudos y telas de filtrado. Permite elaborar objetos herbales y consumibles mágicos hasta rareza rara."
   },
   {
     "id": "ad-apothecary-very-rare",
@@ -600,7 +627,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "veryRare",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Botica magistral con cámaras de conservación para flora exótica."
+    "desc": "Instalación de botica de herborista (rareza muy rara) con morteros, calderos, frascos, embudos y telas de filtrado. Permite elaborar objetos herbales y consumibles mágicos hasta rareza muy rara."
   },
   {
     "id": "ad-apothecary-legendary",
@@ -612,7 +639,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "legendary",
     "img": "icons/magic/holy/prayer-hands-glowing-yellow.webp",
-    "desc": "Conservatorio botánico de élite para elixires y panaceas legendarias."
+    "desc": "Instalación de botica de herborista (rareza legendaria) con morteros, calderos, frascos, embudos y telas de filtrado. Permite elaborar objetos herbales y consumibles mágicos hasta rareza legendaria."
   },
   {
     "id": "ad-herb-antitoxin",
@@ -624,7 +651,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Ventaja en salvaciones contra veneno durante 1 hora."
+    "desc": "Una criatura que beba este vial obtiene ventaja en las tiradas de salvación contra veneno durante 1 hora. No confiere ningún beneficio a muertos vivientes ni constructos."
   },
   {
     "id": "ad-herb-awakening-bundle",
@@ -636,7 +663,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/plants/herb-bundle-yellow.webp",
-    "desc": "Hierbas aromáticas que despiertan al instante a un objetivo dormido de forma natural."
+    "desc": "Manojo apretado de hierbas secas de unas 6 pulgadas atado con hilo basto. Acción (con fuente de llama): enciende un extremo y sopla el humo sobre 1 criatura a 5 pies. Si duerme, despierta sin daño; si está inconsciente y estabilizada, recupera 1 PG y despierta. El manojo se consume en ceniza al final de tu turno."
   },
   {
     "id": "ad-herb-bloodlust-mist",
@@ -648,7 +675,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Niebla rojiza en 10 pies que exalta los ánimos (+1 al daño cuerpo a cuerpo, -1 CA por 1 minuto)."
+    "desc": "Frasco cerámico de 1 pinta sellado con cera creado por herboristas orcos. Acción: arrójalo hasta 30 pies como arma improvisada, rómpelo o perfora el sello; forma una nube de niebla roja de 20 pies de radio hasta el final de tu próximo turno. Todo orco que entre o empiece su turno en la nube debe superar una salvación de Constitución CD 10 (puede elegir fallar) o entrar en furia sanguinaria durante 1 minuto (ventaja en pruebas/salvaciones de Fuerza y +2 al daño cuerpo a cuerpo con Fuerza)."
   },
   {
     "id": "ad-herb-burn-salve",
@@ -660,7 +687,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/salve-jar-orange.webp",
-    "desc": "Calma quemaduras y restaura 1d4 + 1 puntos de golpe tras daño por fuego."
+    "desc": "Gel viscoso incoloro con olor a menta (6 usos por frasco). Acción: aplica 1 dosis sobre quemaduras para restaurar inmediatamente 1d6 PG y otros 1d6 PG tras 1 hora, siempre que el daño provenga de fuego."
   },
   {
     "id": "ad-herb-castar-remedy",
@@ -672,7 +699,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/plants/berries-red.webp",
-    "desc": "Alivia fiebres y otorga ventaja contra enfermedades comunes durante 24 horas."
+    "desc": "Como acción puedes beberlo o administrarlo. 1 hora después de ingerirlo, elimina el estado Envenenado causado por el veneno castar toxin."
   },
   {
     "id": "ad-herb-cheese-burn",
@@ -684,7 +711,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "uncommon",
     "img": "icons/consumables/food/cheese-wheel-orange.webp",
-    "desc": "Reduce en 3 el daño por fuego recibido durante 10 minutos tras comerlo."
+    "desc": "Al comer un bocado (cada queso da para 3 o 4 bocados), sufres un dolor ardiente por 10 minutos: desventaja en pruebas de INT/SAB/CAR, ataques a distancia y salvaciones de concentración, pero apaga otros dolores y molestias."
   },
   {
     "id": "ad-herb-coughstop",
@@ -696,7 +723,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Detiene la tos e irritación de garganta durante 8 horas (útil para el sigilo)."
+    "desc": "Decocción púrpura rojiza en vial de vidrio ámbar oscuro. Adormece brevemente la garganta; 1 minuto después de beberla evita toser o sentir ganas de toser durante las próximas 8 horas."
   },
   {
     "id": "ad-herb-courage-extract",
@@ -708,7 +735,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Otorga ventaja en salvaciones contra el estado asustado durante 1 hora."
+    "desc": "Vial pequeño con olor a alcohol destilado y hierbas. Consúmelo como acción: durante 10 minutos tienes ventaja en salvaciones contra ser Asustado y sumas 1d4 a pruebas de Carisma al hablar o actuar ante grupos de 10 o más humanoides."
   },
   {
     "id": "ad-herb-enlightenment-drops",
@@ -720,7 +747,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "rare",
     "img": "icons/consumables/potions/dropper-blue.webp",
-    "desc": "Agudizan la mente: +2 en pruebas de Investigación o Perspicacia durante 10 minutos."
+    "desc": "Líquido púrpura brillante en un frasco cuentagotas (~10 gotas). Acción: aplica 2 gotas en los ojos de una criatura voluntaria o inconsciente a 5 pies (o en ti mismo aunque no veas). Si estaba Cegada por magia continua, veneno o enfermedad, ese estado termina."
   },
   {
     "id": "ad-herb-expulsion-drops",
@@ -732,7 +759,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/dropper-green.webp",
-    "desc": "Fuerza una nueva salvación con ventaja contra venenos ingeridos."
+    "desc": "Líquido incoloro e insípido (~20 gotas por vial). Acción: vierte 1 gota o todo el vial en comida o bebida (detectable con Percepción CD 18 basada en olfato). 1 minuto después de consumirlo, la criatura realiza una salvación de Constitución CD 10 (CD 20 si bebió el vial entero) o sufre una urgente necesidad digestiva."
   },
   {
     "id": "ad-herb-eyebright",
@@ -744,7 +771,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/magic/water/snowflake-ice-blue.webp",
-    "desc": "Alivia la vista cansada y da ventaja en salvaciones contra ceguera durante 1 hora."
+    "desc": "Ungüento elaborado con la rara flor de pantano Eyebright para tratar la enfermedad sight rot. Aplicado en los ojos antes de un descanso largo, 1 dosis impide que empeore; tras 3 dosis, cura por completo la enfermedad."
   },
   {
     "id": "ad-herb-fortifying-powder",
@@ -756,7 +783,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/plants/powder-pouch-tan.webp",
-    "desc": "Mezclado en agua otorga 1d6 puntos de golpe temporales durante 1 hora."
+    "desc": "Paquete diminuto que se mezcla en una bebida. 10 minutos tras ingerirlo otorga 2d4 PG temporales durante 8 horas o hasta completar un descanso largo. No puedes beneficiarte de más de 1 dosis antes de un descanso largo."
   },
   {
     "id": "ad-herb-garlic-oil",
@@ -768,7 +795,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Repele insectos y vampiros menores; su olor es penetrante."
+    "desc": "Aceite amarillo pálido en frasco de plata sellado con cera (2d4 usos). Acción: aplícalo sobre la piel; durante 10 minutos emanas un fuerte olor a ajo en 5 pies de radio. Todo muerto viviente que entre o empiece su turno allí debe superar una salvación de Constitución CD 13 o tener desventaja en sus ataques hasta el final de su turno (el olor perdura 24 horas)."
   },
   {
     "id": "ad-herb-glow-dust",
@@ -780,7 +807,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/plants/powder-pouch-yellow.webp",
-    "desc": "Espolvoreado sobre una criatura u objeto emite luz tenue en 5 pies durante 10 minutos."
+    "desc": "Polvo iridiscente en pequeños sobres. Vaciar 1 sobre en hasta 1 pinta de líquido hace que brille con luz tenue de un color aleatorio del arcoíris en 5 pies de radio durante 1 hora. No tiene efectos dañinos si se bebe."
   },
   {
     "id": "ad-herb-hungers-bane",
@@ -792,7 +819,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/svg/mystery-man.svg",
-    "desc": "Una sola raíz sustituye por completo la comida necesaria para un día."
+    "desc": "Pasta verde oscura espesa en paquete encerado de 4×3 pulgadas. Consumirla lleva 1 minuto y resulta muy desagradable; durante las siguientes 24 horas no sientes hambre y sobrevives con la mitad de la comida o raciones habituales."
   },
   {
     "id": "ad-herb-iron-lung",
@@ -804,7 +831,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/consumables/plants/herb-bundle-blue.webp",
-    "desc": "Permite aguantar la respiración el doble de tiempo y da ventaja contra gases irritantes por 1 hora."
+    "desc": "Manojo de hierbas secas atado con hilo gris (~6 pulgadas). Acción (con llama): enciéndelo e inhala el humo denso; se consume en ceniza al final de tu turno. Durante 1 hora eres inmune al daño por veneno y al estado Envenenado causados por nubes, gases, nieblas venenosas o armas de aliento."
   },
   {
     "id": "ad-herb-jade-pillow-tea",
@@ -816,7 +843,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/cup-tea-green.webp",
-    "desc": "Infusión calmante que favorece el descanso profundo y alivia pesadillas leves."
+    "desc": "Mezcla exclusiva de hojas secas y hierbas. Al infusionarla en agua caliente, calma la mente y elimina urgencias, preocupaciones y miedo. Durante 1 hora tras beberlo tienes ventaja en pruebas de Sabiduría y Carisma."
   },
   {
     "id": "ad-herb-loaf-in-mug",
@@ -828,7 +855,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-brown.webp",
-    "desc": "Pasta herbal caliente y nutritiva para campamentos fríos."
+    "desc": "Jarra de madera sellada con cera que combina cerveza e hierbas hasta saber a pan recién horneado. Beberla entera aporta el sustento necesario para 1 día y ahuyenta el hambre."
   },
   {
     "id": "ad-herb-love-potion",
@@ -840,7 +867,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/bottle-heart-pink.webp",
-    "desc": "Hechiza ligeramente durante 1 hora (Sabiduría CD 12 niega el efecto)."
+    "desc": "Salvación de Constitución CD 13 al beberla; si fallas, quedas Hechizado durante 1 hora por el primer humanoide que veas (con obsesión romántica si te resulta atractivamente compatible)."
   },
   {
     "id": "ad-herb-luminous-paste",
@@ -852,7 +879,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "common",
     "img": "icons/consumables/potions/salve-jar-yellow.webp",
-    "desc": "Se aplica en paredes o equipo para marcar rutas subterráneas durante 4 horas."
+    "desc": "Vial de aceite fino y sobre de polvo que, al mezclarse, forman una pasta brillante naranja para cubrir hasta 1 pie cuadrado. Durante 8 horas (o hasta limpiarla con magia o jabón y agua) irradia luz brillante en 10 pies, luz tenue otros 10 pies y aumenta la temperatura en 10°F dentro de la luz brillante."
   },
   {
     "id": "ad-herb-meat-juice",
@@ -864,7 +891,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Concentrado proteico salado ideal para recuperarse tras largas marchas."
+    "desc": "Líquido marrón oscuro en cantimplora metálica de 1 cuarto (20 porciones). Aunque insípido por sí solo, usado para bañar carnes al cocinarlas intensifica enormemente su aroma y sabor."
   },
   {
     "id": "ad-herb-mindcleansing",
@@ -876,7 +903,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Otorga ventaja para repetir una salvación contra hechizo o confusión leve."
+    "desc": "Líquido verde brillante con olor a menta. Acción para beberlo: si estás Hechizado o Envenenado por un efecto mental, realizas de inmediato una nueva salvación para terminarlo; si no, tienes ventaja contra esos efectos durante 10 minutos."
   },
   {
     "id": "ad-herb-moonlight-cheese",
@@ -888,7 +915,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "uncommon",
     "img": "icons/consumables/food/cheese-wheel-white.webp",
-    "desc": "Su consumo confiere visión en la penumbra ligera durante 30 minutos."
+    "desc": "Queso blanco curado 12 noches bajo luna llena que brilla suavemente en la oscuridad. Al consumirlo induce euforia/alucinaciones durante 1 hora (los licántropos se transforman durante 8 horas)."
   },
   {
     "id": "ad-herb-poison-smoke",
@@ -900,7 +927,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/magic/life/heart-cross-green.webp",
-    "desc": "Nube tóxica de 10 pies (Constitución CD 12 o 1d6 veneno y tos)."
+    "desc": "Acción: arroja el vial hasta 20 pies como arma improvisada. Al impactar inflige 1d4 de daño por veneno y exige salv. de Constitución CD 12 o quedar Envenenado durante 1 minuto (repite salv. al final de cada turno)."
   },
   {
     "id": "ad-herb-puzzler-powder",
@@ -912,7 +939,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/consumables/plants/powder-pouch-purple.webp",
-    "desc": "Irrita nariz y ojos en 5 pies (Constitución CD 11 o desventaja en Percepción 1 turno)."
+    "desc": "Polvo rojo reluciente en paquetes pequeños (suelen hallarse 1d4+1 juntos). Acción: consume 1 paquete. 1 minuto después y durante la siguiente hora, tienes ventaja en pruebas de Inteligencia."
   },
   {
     "id": "ad-herb-sea-leg-rum",
@@ -924,7 +951,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-bottle-corked-red.webp",
-    "desc": "Quita el mareo en barco y da ventaja contra náuseas durante 4 horas."
+    "desc": "Botella pequeña de ron herbal con espacio para 24 sorbos. Cada sorbo detiene el mareo marítimo y evita marearse durante 1 hora."
   },
   {
     "id": "ad-herb-snakeroot",
@@ -936,7 +963,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/plants/herb-poultice-green.webp",
-    "desc": "Aplicada en una mordedura venenosa otorga ventaja en la siguiente salvación contra ese veneno."
+    "desc": "Bolsa de tela con mezcla herbal (12 dosis; mezclar 1 minuto con agua limpia). Acción: aplica 1 dosis a una mordedura de serpiente a 5 pies para restaurar 1 PG; si la víctima está Envenenada por esa mordedura (todas deben tratarse), realiza una salvación de Constitución para terminar el envenenamiento."
   },
   {
     "id": "ad-herb-softscale-lotion",
@@ -948,7 +975,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/salve-jar-green.webp",
-    "desc": "Hidrata piel, escamas y cuero contra climas extremadamente secos."
+    "desc": "Loción amarillo brillante elaborada con huevo de reptil o monstruosidad mediana o mayor. Se extiende sobre la piel escamosa causada por la enfermedad scalyrash; tras 7 dosis cura la enfermedad por completo."
   },
   {
     "id": "ad-herb-soothing-balm",
@@ -960,7 +987,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/magic/water/snowflake-ice-blue.webp",
-    "desc": "Alivia escozores, rozaduras y recupera 1d4 PG tras un descanso corto."
+    "desc": "Crema blanca brillante en frasco de vidrio (6 usos). Acción: aplícala a una criatura a 5 pies para restaurar 1d4+1 PG si el daño fue causado por ácido, fuego, perforante o cortante."
   },
   {
     "id": "ad-herb-soothing-mist",
@@ -972,7 +999,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/bottle-spray-blue.webp",
-    "desc": "Vapor herbal que calma a bestias nerviosas y reduce la tensión emocional."
+    "desc": "Botella cerámica sellada con cera que al abrirse o romperse crea una nube verde pálido de 10 pies de radio hasta el inicio de tu próximo turno. Quien entre o empiece su turno en la nube recupera 1 PG y alivia la tos, estornudos o falta de aire durante 8 horas."
   },
   {
     "id": "ad-herb-soothing-tea",
@@ -984,7 +1011,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/cup-tea-green.webp",
-    "desc": "Bebida tibia que alivia dolores de cabeza y fatiga leve."
+    "desc": "Mezcla de hierbas secas en sobres (suelen hallarse 2d4 juntos). Tras reposar 5 minutos en agua caliente, beber el té elimina cualquier dolor de cabeza o malestar corporal general durante las próximas 8 horas."
   },
   {
     "id": "ad-herb-thrice-mulled-cider",
@@ -996,7 +1023,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "food",
     "rarity": "common",
     "img": "icons/consumables/drinks/mug-amber-spice.webp",
-    "desc": "Calienta el cuerpo y protege contra tiritonas durante 2 horas en climas fríos."
+    "desc": "Barril pequeño con 6 jarras de sidra infusionada con especias y hierbas. Beber una jarra otorga resistencia al daño de frío durante 4 horas."
   },
   {
     "id": "ad-herb-pure-stomach",
@@ -1008,7 +1035,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "common",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Neutraliza comida o agua ligeramente en mal estado antes de enfermar."
+    "desc": "Acción para beberlo. 1 hora después cura cualquier enfermedad, veneno o lesión que afecte al sistema digestivo."
   },
   {
     "id": "ad-herb-wakefulness",
@@ -1020,7 +1047,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/potion-flask-corked-orange.webp",
-    "desc": "Mantiene despierto 8 horas ignorando el cansancio por falta de sueño (no sustituye descanso largo)."
+    "desc": "Acción para tomarla. Reduce tu nivel actual de cansancio en 1 durante 4 horas (luego regresa). Múltiples dosis se acumulan temporalmente."
   },
   {
     "id": "ad-herb-unburning-smoke",
@@ -1032,7 +1059,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "trinket",
     "rarity": "uncommon",
     "img": "icons/consumables/plants/powder-pouch-grey.webp",
-    "desc": "Genera humo denso de olor a incendio sin producir fuego real ni calor peligroso."
+    "desc": "Manojo apretado de hierbas secas de unas 6 pulgadas atado con hilo rojo. Acción (con llama): enciéndelo y sopla el humo en un cono de 10 pies que dura hasta el final de tu próximo turno (se reduce a ceniza al final del turno). Quien entre o empiece su turno allí debe superar una salvación de Constitución CD 15 o sufrir 1d6 de daño psíquico y desventaja en ataques y pruebas hasta el inicio de su próximo turno."
   }
 ]);
 
@@ -1054,7 +1081,9 @@ export function ad_herbItemData(entry, moduleId) {
   const hg = HG_SUPPORT[entry.id] ?? null;
   const en = herbLang() === "en" ? (AD_HERB_EN[entry.id] ?? {}) : {};
   const TOX = { baja: { es: "baja", en: "low" }, media: { es: "media", en: "moderate" }, alta: { es: "alta", en: "high" } };
-  if (entry.alcoholDC) meta.push(`<strong>${L({ es: "Toxicidad / Alcohol CD", en: "Toxicity / Alcohol DC" })}:</strong> ${entry.alcoholDC} (${L(TOX[entry.toxicity]) ?? entry.toxicity})`);
+  if (entry.alcoholDC) meta.push(`<strong>${L({ es: "Alcohol CD", en: "Alcohol DC" })}:</strong> ${entry.alcoholDC} (${L(TOX[entry.toxicity]) ?? entry.toxicity})`);
+  else if (entry.poisonDC) meta.push(`<strong>${L({ es: "Veneno (no potable) CD", en: "Poison (non-potable) DC" })}:</strong> ${entry.poisonDC}`);
+  if (entry.addictionRisk) meta.push(`<strong>${L({ es: "Riesgo de adicción", en: "Addiction risk" })}:</strong> ${L({ es: "medio (Alcohol & Drugs)", en: "medium (Alcohol & Drugs)" })}`);
   meta.push(`<strong>${L({ es: "Origen", en: "Source" })}:</strong> The Amethyst Dragon's Hoard of Everything`);
   const body = `<p>${en.desc ?? entry.desc}</p><p>${meta.join(" · ")}</p>`;
   // expCard recibe un objeto; con argumentos sueltos la tarjeta salía vacía.
@@ -1089,7 +1118,11 @@ export function ad_herbItemData(entry, moduleId) {
       [moduleId]: {
         amethystDragon: true,
         adId: entry.id,
-        ...(entry.alcoholDC ? { alcoholDC: entry.alcoholDC, toxicity: entry.toxicity } : {}),
+        ...(entry.alcoholDC ? { alcoholDC: entry.alcoholDC, toxicity: entry.toxicity, intoxLevel: entry.intoxLevel ?? 1 } : {}),
+        ...(entry.poisonDC ? { poisonDC: entry.poisonDC, toxicity: entry.toxicity ?? "alta", nonPotable: Boolean(entry.nonPotable) } : {}),
+        ...(entry.curesHangover ? { curesHangover: true } : {}),
+        ...(entry.orcishRotgut ? { orcishRotgut: true } : {}),
+        ...(entry.addictionRisk ? { addictionRisk: entry.addictionRisk } : {}),
         ...(hg ? { hgCare: true, hgTag: hg.tag, hgMedicineBonus: hg.bonus } : {})
       }
     }

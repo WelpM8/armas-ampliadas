@@ -67,6 +67,7 @@ export const HAMUND_DESCRIPTIONS_EN = {
   "maridsTail": { lore: "A cone-shaped plant often mistaken for coral because of its ridged blue shell; its pressurized veins burst violently if the shell breaks.", effect: "You can make weapon attacks with this herb, treating it as a dagger. On a hit it lodges in the target and bursts, forcing the target to succeed on a DC 15 Strength saving throw or be pushed 20 feet by the jet of water. After it has been used, it is destroyed." },
   "seaSoap": { lore: "Clumps of small white flowers on the beaches whose wax protects them from salty winds and, rubbed on the skin, softens even caustic acid.", effect: "You have resistance to acid damage for 4 hours after you use this herb.", note: "\"A kraken swallowed me on one occasion, but thanks to sea soap I escaped only PARTIALLY digested.\" — Hamund" },
   "sailorsOmen": { lore: "A red seaweed that floats in blood-like patches on the ocean (often after a shark feast) and works as a blood cleanser against poisons.", effect: "For 8 hours after you use this herb, you are immune to poison damage and the poisoned condition." },
+  "polypad": { lore: "A massive colony of coral growing atop floating mats of seaweed, resembling a sea lilypad crusted in minerals. Many believe they formed where the Elemental Planes of Earth and Water meet, and coastal tribes keep pieces of them to summon elemental guardians in times of need.", effect: "After using this herb, you conjure a water elemental and an earth elemental in unoccupied spaces within 10 feet of you. They disappear when they drop to 0 hit points or after 4 hours, whichever comes first. The elementals are friendly to you and your companions, act on their own initiative, and obey any verbal commands you issue to them (no action required). If you give no commands, they defend themselves from hostile creatures but otherwise take no actions." },
   "barrierCoral": { lore: "Coral from magic-soaked waters with the rainbow sheen of enchanted brine; drag it along and it leaves lines of protective salt.", effect: "You can drag this herb along the ground as you move to draw a magical line of up to 60 feet against celestials, fey, fiends and undead. If they try to cross it, they must succeed on a DC 18 Wisdom saving throw or be unable to cross for 1 hour (they can repeat the saving throw when the hour is up). They also can't teleport into or out of an area enclosed by the line.", note: "\"Yes, I know coral isn't a plant, but it has been treated as one for centuries.\" — Hamund" },
   "mirageMelon": { lore: "A psychedelic desert fruit that reacts in the stomach, making brief glowing illusions sprout from your mouth; it is used in traditional storytelling.", effect: "You can eat it as an action. For 10 minutes, at the start of each of your turns you burp a glowing gas that forms a small illusion of your choice, with no substance or sound (butterflies, musical notes and so on), which vanishes at the start of your next turn." },
   "nomadsTreasure": { lore: "Brown, teardrop-shaped seeds the size of a fingernail that hold a squirt of fresh juice worth a whole day's water; some desert cultures use them as currency.", effect: "When you apply this herb, you count as having drunk a full day's worth of fresh water." },
@@ -181,11 +182,11 @@ export const HAMUND_DESCRIPTIONS_EN = {
   "darkberry": { lore: "Jet-black berries that grow in shadowy thickets. Their thick juice seems to soak up the light around it like solid ink.", effect: "Each berry costs 5 gp. Crushed as an action, it releases a cloud of magical darkness in a 5-foot radius that lasts 1d6 rounds." },
   "twilightBirch": { lore: "A slender tree with purplish-gray bark whose wood seems to drink the light of dusk. Warlocks of the night and twilight clerics pay fortunes for its branches.", effect: "Used as a focus or an extra component (100 gp/lb), it lets you, one time per long rest and at night, cast a spell from the Death or Trickery domains as if it were one level higher." },
   "darmanzarStalk": { lore: "A fibrous stalk with a sharp smell and dormant holy properties that grows in sheltered clearings. Superstitious families hang it over their doorways.", effect: "Each plant (10 gp) deters undead within a 30-foot radius. An undead creature must succeed on a DC 8 Wisdom saving throw to willingly approach the stalk." },
-  "corpsebomb": { lore: "A swollen, gray-skinned fungus that feeds on carrion in damp caverns and tombs. If struck or brought near fire, it releases a deadly cloud of spores.", effect: "When it bursts it covers a 40-foot area: any creature that breathes in the spores must succeed on a DC 10 Constitution saving throw or take 1d6 piercing damage that builds up every hour. Exposed to fire, it explodes in a 20-foot radius, dealing 3d6 fire damage (DC 15 Dexterity saving throw for half)." },
+  "corpsebomb": { lore: "A swollen, gray-skinned fungus that feeds on carrion in damp caverns and tombs. If struck or brought near fire, it releases a deadly cloud of spores.", effect: "When it bursts it covers a 40-foot area: any creature that breathes in the spores must succeed on a DC 10 Constitution saving throw or inhale the spores. On a failure, it must repeat the Constitution saving throw each hour with a cumulative -1 penalty, taking cumulative 1d6 piercing damage on each failure (2d6 on the second, 3d6 on the third, etc.); a single success stops the process and renders the fungus inert. Exposed to fire, it explodes in a 20-foot radius, dealing 3d6 fire damage (DC 15 Dexterity saving throw for half)." },
   "fleshwort": { lore: "A fleshy, pinkish herb that often blooms on old battlefields. Its leaves are crushed into a thick poultice that helps cuts close faster.", effect: "Applied during a short rest (10 gp/oz), it lets you regain an extra 1d6 hit points." },
-  "spiritMoss": { lore: "A sticky, ghostly moss that hangs from dead trees in misty swamps. It reacts to body heat by curling like icy fingers.", effect: "It covers a 10-foot radius: anyone who enters must succeed on a DC 13 Dexterity saving throw or be restrained (DC 11 Strength to escape). While trapped, the creature takes 1d6+1 damage from spores each round and has disadvantage on all its checks." },
+  "spiritMoss": { lore: "A sticky, ghostly moss that hangs from dead trees in misty swamps. It reacts to body heat by curling like icy fingers.", effect: "It covers a 10-foot radius: anyone who enters must succeed on a DC 13 Dexterity saving throw or be restrained (DC 11 Strength to escape). While trapped, the creature takes 1d6+1 damage from spores each round and has disadvantage on all its checks. Implanted spores are destroyed by applying heat in the round following implantation, or with a remove disease spell or similar magic afterward." },
   "crimsonLadies": { lore: "Delicate blood-red flowers whose damp petals look like tears. Their tea brings on prophetic visions as vivid as they are painful to the eyes.", effect: "The dried flower is worth 1 gp/oz; prepared as a tea (800 gp), it calls for a DC 15 Constitution saving throw or you are blinded for 1d4+2 hours while you receive visions of the future, gaining advantage on 1 skill roll the next day." },
-  "rubyBlushrose": { lore: "A thornless, deep red rose admired by gothic nobility. Its sweet perfume dulls the judgment and will of those who lean in too close.", effect: "Within 10 feet, it calls for a DC 15 Constitution saving throw or the creature has disadvantage on Constitution and Wisdom saving throws for 2d6 minutes. Distilled as a perfume (50 gp for 10 doses), the saving throw is DC 11 Constitution." },
+  "rubyBlushrose": { lore: "A thornless, deep red rose admired by gothic nobility. Its sweet perfume dulls the judgment and will of those who lean in too close.", effect: "Within 10 feet, it calls for a DC 15 Constitution saving throw or the creature has disadvantage on Constitution and Wisdom saving throws for 2d6 minutes. Distilled as a perfume (50 gp for 10 doses), the saving throw is DC 11 Constitution and the disadvantage lasts 1d6 minutes." },
   "weepingTrees": { lore: "Twisted trees whose dry seed pods make a high murmur in the autumn breeze, just like the soft weeping of people hidden in the undergrowth.", effect: "Their seeds sell for 2 gp and are very handy for setting up distractions, setting the mood for rituals or backing up auditory tricks and illusions." },
   "mallowTea": { lore: "Velvety leaves of a soft mauve, widely used by orders of monks and exorcists to keep the mind steady against psychic intrusion.", effect: "Raw, it is worth 2 gp/oz. Prepared as a tea (50 gp), it grants advantage on saving throws against mind control or possession until the end of the next short rest." },
   "fairyBells": { lore: "Small flowers shaped like silver bells that tinkle even without wind. Their sound is unbearable to beings from the Lower Planes.", effect: "Each flower (2 gp) forces fiends to succeed on a DC 10 Wisdom saving throw to come within 10 feet." },
@@ -252,4 +253,88 @@ export const HAMUND_DESCRIPTIONS_EN = {
   "bluemoon": { lore: "A flower with bluish petals that form a pointed bulb; Barovians say it only blooms \"once in a blue moon.\"", effect: "It blooms when a creature dies nearby or when the mists bring fresh blood. The Vistani prize it as a symbol of good luck." },
   "blushingDamsels": { lore: "Pale pink, intensely fragrant flowers that open for a single day in spring before withering.", effect: "Their freshly opened petals are distilled into a thick red poison that tastes of roses: DC 13 Constitution saving throw or 6d6 poison damage (half on a success). (Compatible with herbal toxicity.)" },
   "eabrenkya": { lore: "A white, sweet-scented bulb that was the favorite flower of Sergei, Strahd's younger brother.", effect: "Purged after Sergei's murder, it now survives in secret in shadowy corners. Those who defy the count grow it, though its presence tends to amuse or dangerously irritate Strahd." },
+  "pfr_azureLeaves": {
+    lore: "Tenacious vines growing in the darkest deep forests (Cormanthor, the Sword Coast, Wealdath), with leaves of an odd blue shade. Value: 75 gp per pound (1 sp per leaf); identify DC 11. In some cities, possession is a crime.",
+    effect: "Inhaled (smoked after drying the leaves): provides a sense of euphoria and calmness lasting 1d4+4 minutes. Each time it is smoked, it requires a DC 10 Wisdom saving throw to avoid becoming addicted to the feeling of euphoria. Uses Alcohol & Drugs rules (low addiction risk, intoxication +1)."
+  },
+  "pfr_butterspiceWeed": {
+    lore: "A short, leafy plant of northern Faerûn sprouting large yellow flowers at maturity. Its cured leaves form crumbly brown flakes well known among halflings. Value: 75 gp per pound; identify DC 9.",
+    effect: "Inhaled (smoked): a wave of euphoria washes over the smoker for 2d6+10 minutes. During that time, the smoker suffers a -2 penalty to Dexterity saving throws. Halflings are affected for double the duration. Uses Alcohol & Drugs rules (intoxication +1)."
+  },
+  "pfr_blackcornWhiskey": {
+    lore: "A dry alcohol with a strong flavor of plums, favored in many southern cities and often mixed with juices due to its heavy alcohol content. Value: 8 gp per bottle (more potent dwarven version: 30 gp per bottle).",
+    effect: "Ingested: applies the Alcohol & Drugs intoxication system (DC 15 Constitution saving throw, intoxication +1)."
+  },
+  "pfr_angelWine": {
+    lore: "Distilled from the Angel's Cactus and sold by Thayan merchants across Faerûn. It has a fruity flavor with an unusual hint that seems to vary with each person tasting it. Value: 50 gp per bottle.",
+    effect: "Ingested: applies the Alcohol & Drugs intoxication system (DC 12 Constitution saving throw, intoxication +1)."
+  },
+  "pfr_helmthornWine": {
+    lore: "A dry red wine made from the indigo berries of the helmthorn shrub, especially popular in Amn and Candlekeep; rumored to increase virility in older men. Value: 10 gp per bottle.",
+    effect: "Ingested: applies the Alcohol & Drugs intoxication system (DC 10 Constitution saving throw, intoxication +1)."
+  },
+  "pfr_sunberryWine": {
+    lore: "A golden, quite tart wine aged for several years by a few vintners in Cormyr and highly sought after in Waterdeep due to limited supply. Value: 50 gp per bottle.",
+    effect: "Ingested: applies the Alcohol & Drugs intoxication system (DC 12 Constitution saving throw, intoxication +1)."
+  },
+  "pfr_bloodspinePoison": {
+    lore: "A translucent red fluid secreted from the crimson spines of the bloodspine succulent (Netheril, Thay, Plains of Purple Dust). Value: 100 gp per dose; identify DC 15.",
+    effect: "Injury: requires a DC 5 Constitution saving throw or the creature suffers complete paralysis for 1d4 hours. Those who succeed notice a slight euphoric effect for the same duration."
+  },
+  "pfr_calacazaPoison": {
+    lore: "A thick white paste made from the berries of the calacaza bush in the Ocostun Jungle (Maztica), used to coat assassins' blades. Value: 1600 gp per dose.",
+    effect: "Injury: requires a DC 17 Constitution saving throw or take 32 (8d6) poison damage and be poisoned for 1d6 hours. On a successful save, the target takes only half damage."
+  },
+  "pfr_chokingCinderFungus": {
+    lore: "A black fungus growing on rotting wood in tropical swamps and jungles. Highly flammable, it emits poisonous fumes that burn the lungs. Value: 25 gp per ounce; identify DC 11.",
+    effect: "Inhaled: when ignited, the fume cloud lingers in a 10-foot radius centered on the fungus and disperses in 1 minute in a calm wind (or 1 round in a stiff breeze). Each round in the cloud requires a DC 11 Constitution saving throw or take 4 (1d6) poison damage and be poisoned. If it explodes from fire, it deals 3d6 damage in a 20-foot radius (DC 15 Dexterity save for half) and incinerates all spores."
+  },
+  "pfr_devilsCrownOil": {
+    lore: "Distilled red sap of the devil's crown plant (Netheril, Thay, the Shaar Desolation), rumored to be native to the infernal planes. Possessing it quickly draws the wrath of angels and other celestials. Value: 800 gp per dose; identify DC 13.",
+    effect: "Injury: coating a weapon grants a +1 bonus to damage against celestial creatures. Additionally, they must succeed on a DC 13 Constitution saving throw or be poisoned for 1d4 minutes."
+  },
+  "pfr_dragonsBreathPoison": {
+    lore: "A sticky orange honey-like substance distilled from the stalks of the dragon's breath plant (Hill of Lost Souls). Value: 400 gp per dose; identify DC 15.",
+    effect: "Contact: requires a DC 13 Constitution saving throw or take 10 (3d6) poison damage and be poisoned for 2d6 minutes. On a successful save, the target takes only half damage."
+  },
+  "pfr_firethornPoison": {
+    lore: "Poison from the sea rose or firethorn of the coast of Zakhara, described as one of the most painful experiences due to the pustules it causes. Value: 200 gp per dose; identify DC 13.",
+    effect: "Injury: requires a DC 13 Constitution saving throw or be poisoned for 1d4 hours from the sheer agony of painful pustules erupting on the affected area."
+  },
+  "pfr_greenSleepingDust": {
+    lore: "A fine powder crafted from Bija Tree seeds (Quang Muku Forest, Kara-Tur) by ninja serving the Soretyo family of Foo Nakar. Value: 500 gp per dose; identify DC 13.",
+    effect: "Inhaled: forces the target to succeed on a DC 19 Constitution saving throw or fall unconscious for 2d6 minutes."
+  },
+  "pfr_itchingPowder": {
+    lore: "Powder created by grinding the petals of Thalsen Weed, commonly used by wealthy pranksters. Value: 10 gp per dose.",
+    effect: "Contact: touching bare flesh requires a DC 13 Constitution saving throw or the victim suffers itching for 2d4 hours, or until the powder is washed off."
+  },
+  "pfr_maragaPoison": {
+    lore: "A thick golden fluid obtained from maraga flowers (Sword Coast, forests around the Sea of Fallen Stars). Value: 1000 gp per dose; identify DC 13.",
+    effect: "Contact: requires a DC 15 Constitution saving throw or take 10 (3d6) poison damage (half on a success). Failing the saving throw by 5 or more also paralyzes the target for 1d4 hours."
+  },
+  "pfr_roseOfForgetfulness": {
+    lore: "An unusual Zakharan rose with multicolored petals and sharp red thorns, rarely found in the wild because of the lingering problems caused by its scent. Identify DC 13.",
+    effect: "Inhaled: smelling its fragrance requires a DC 15 Wisdom saving throw or forget the past 2d4 minutes. Failing by 5 or more causes forgetting the past 1d6 hours (and a spellcaster forgets 1d6 spells, highest spell slots first). Failing by 10 or more causes forgetting the past 1d6 days (2d6 spells). Rolling a natural 1 causes complete amnesia, curable only by Wish, Heal, or Restoration."
+  },
+  "pfr_scarletHeartMushroom": {
+    lore: "Large black mushrooms covered in heart-shaped red spots found in swamps. Sensing the heat of a living creature, the spots burst. Identify DC 15.",
+    effect: "Inhaled: the spots burst into a 5-foot-radius cloud of spores. Anyone within the area must succeed on a DC 13 Constitution saving throw or be blinded for 2d4 days."
+  },
+  "pfr_serpentSweatPoison": {
+    lore: "Sticky juice from the ruptured serpent sweat fungus of the Underdark, widely avoided by its denizens. Value: 1000 gp per dose.",
+    effect: "Contact: requires a DC 17 Constitution saving throw or be paralyzed for 1d4 hours. Those who fail by 5 or more also suffer 32 (8d6) poison damage."
+  },
+  "pfr_spellslayerWine": {
+    lore: "A thick, clear syrup concocted from wyvern blood, oak sap, harpy blood, and the herbs alarvaun, drace, and thelmallow flowers. The bane of spellcasters.",
+    effect: "Ingested: saps the ability to cast arcane spells. Common version (5000 gp): takes effect in 2d4 rounds and lasts 1d4 hours. Rare version (10000 gp): takes effect in 1d4 rounds and lasts 2d4 hours. Diluted version (2500 gp): takes effect in 2d4+4 minutes and lasts 4d4 minutes."
+  },
+  "pfr_tormentToadstool": {
+    lore: "Large blue swamp mushrooms found across Faerûn. Some villagers harvest them to brew a particularly earthy-tasting ale. Identify DC 13.",
+    effect: "Inhaled: stepping on the toadstool ruptures it, releasing a 5-foot-radius cloud of spores. Those who inhale the spores must succeed on a DC 11 Constitution saving throw or become incapacitated while vomiting for 1 minute."
+  },
+  "pfr_violetSlime": {
+    lore: "A slime lurking on the surface of stagnant marsh pools. Identify DC 15.",
+    effect: "Contact: noticing its violet shimmer requires a DC 15 Wisdom (Perception) check. It remains inert in water, but clings to the victim upon emerging and deals 2d6 acid damage per round until washed off with water or exposed to bright light or fire. It only damages organic material, ignoring metal armor."
+  }
 };

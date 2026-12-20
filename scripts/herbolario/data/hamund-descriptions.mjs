@@ -258,6 +258,10 @@ export const HAMUND_DESCRIPTIONS = {
     lore: "Alga roja que flota en manchas similares a sangre en el océano —a menudo nacida tras festines de tiburones— y actúa como depurador circulatorio contra venenos.",
     effect: "Durante 8 horas tras usar esta hierba eres inmune al daño de veneno y a la condición Envenenada."
   },
+  polypad: {
+    lore: "Colonia masiva de coral que crece sobre plataformas flotantes de algas, semejante a un nenúfar marino cubierto de minerales. Muchos creen que surgió en la frontera entre los Planos Elementales del Agua y la Tierra; varias tribus costeras guardan fragmentos para invocar guardianes en emergencias.",
+    effect: "Tras usar esta hierba, conjuras un elemental de agua y un elemental de tierra en espacios desocupados a 10 pies de ti. Desaparecen cuando caen a 0 PG o pasadas 4 horas, lo que ocurra primero. Son amistosos contigo y tus compañeros, actúan en su propio turno de iniciativa y obedecen cualquier orden verbal que les des (no requiere acción). Si no les das órdenes, se defienden de criaturas hostiles pero no realizan otras acciones."
+  },
   barrierCoral: {
     lore: "Coral de zonas saturadas de magia con un brillo irisado de salmuera encantada que deja líneas de sal protectora al arrastrarlo.",
     effect: "Puedes arrastrar esta hierba por el suelo al moverte para trazar una línea mágica de hasta 60 pies contra celestiales, feéricos, infernales y no muertos. Si intentan cruzarla deben superar una salvación de Sabiduría CD 18 o quedar impedidos de cruzar durante 1 hora (pueden repetir la salvación pasada esa hora). Tampoco pueden teletransportarse dentro ni fuera de un área cerrada por la línea.",
@@ -731,7 +735,7 @@ export const HAMUND_DESCRIPTIONS = {
   },
   corpsebomb: {
     lore: "Hongo hinchado de piel grisácea que se alimenta de carroña en cavernas y tumbas húmedas. Si se golpea o se acerca al fuego, libera una nube letal de esporas.",
-    effect: "Al reventar cubre un área de 40 pies: toda criatura que inhale las esporas debe superar salvación de Constitución CD 10 o sufrir 1d6 de daño perforante acumulado cada hora. Expuesto al fuego explota en un radio de 20 pies causando 3d6 de daño de fuego (salvación de Destreza CD 15 para mitad)."
+    effect: "Al reventar cubre un área de 40 pies: toda criatura que inhale las esporas debe superar salvación de Constitución CD 10 o inhalar esporas. Quien falle debe repetir la salvación de Constitución cada hora con un penalizador acumulativo de -1, sufriendo 1d6 de daño perforante acumulativo por cada fallo (2d6 en el segundo, 3d6 en el tercero, etc.); un solo éxito detiene el proceso y vuelve inerte al hongo. Expuesto al fuego explota en un radio de 20 pies causando 3d6 de daño de fuego (salvación de Destreza CD 15 para mitad)."
   },
   fleshwort: {
     lore: "Hierba carnosa de tono rosado que suele florecer en antiguos campos de batalla. Sus hojas se machacan en un emplasto espeso que acelera el cierre de cortes.",
@@ -739,7 +743,7 @@ export const HAMUND_DESCRIPTIONS = {
   },
   spiritMoss: {
     lore: "Musgo espectral y pegajoso que cuelga de árboles muertos en pantanos brumosos. Reacciona al calor corporal enroscándose como dedos helados.",
-    effect: "Cubre un radio de 10 pies: quien entre debe superar salvación de Destreza CD 13 o quedar apresado (Fuerza CD 11 para escapar). Mientras esté atrapado sufre 1d6+1 de daño por esporas por asalto y desventaja en todas sus pruebas."
+    effect: "Cubre un radio de 10 pies: quien entre debe superar salvación de Destreza CD 13 o quedar apresado (Fuerza CD 11 para escapar). Mientras esté atrapado sufre 1d6+1 de daño por esporas por asalto y desventaja en todas sus pruebas. Las esporas implantadas se destruyen aplicando calor en el asalto siguiente a la implantación, o con un conjuro de remove disease o magia similar después."
   },
   crimsonLadies: {
     lore: "Delicadas flores rojo sangre cuyos pétalos húmedos recuerdan lágrimas. Su infusión induce visiones proféticas tan vívidas como dolorosas para la vista.",
@@ -747,7 +751,7 @@ export const HAMUND_DESCRIPTIONS = {
   },
   rubyBlushrose: {
     lore: "Rosa rojo intenso desprovista de espinas, admirada por la nobleza gótica. Su perfume dulce adormece el juicio y la voluntad de quienes se inclinan demasiado cerca.",
-    effect: "A menos de 10 pies exige salvación de Constitución CD 15 o sufrir desventaja en salvaciones de Constitución y Sabiduría durante 2d6 minutos. Destilada como perfume (50 po por 10 dosis), la salvación es Constitución CD 11."
+    effect: "A menos de 10 pies exige salvación de Constitución CD 15 o sufrir desventaja en salvaciones de Constitución y Sabiduría durante 2d6 minutos. Destilada como perfume (50 po por 10 dosis), la salvación es Constitución CD 11 y la desventaja dura 1d6 minutos."
   },
   weepingTrees: {
     lore: "Árboles retorcidos cuyas vainas de semillas secas producen un murmullo agudo con la brisa otoñal, idéntico al llanto suave de personas ocultas en la espesura.",
@@ -1015,4 +1019,88 @@ export const HAMUND_DESCRIPTIONS = {
     lore: "Bulbo blanco de perfume dulce que era la flor favorita de Sergei, hermano menor de Strahd.",
     effect: "Purgada tras el asesinato de Sergei, hoy sobrevive en secreto en rincones sombríos. Quienes desafían al conde la cultivan, aunque su presencia suele divertir o irritar peligrosamente a Strahd."
   },
+  "pfr_azureLeaves": {
+    lore: "Enredaderas tenaces que crecen en los bosques más oscuros (Cormanthor, la Costa de la Espada, Wealdath), con hojas de un extraño tono azul. Valor: 75 po por libra (1 pp por hoja); identificación CD 11. En algunas ciudades su posesión es delito.",
+    effect: "Inhalada (fumada tras secar las hojas): otorga una sensación de euforia y calma durante 1d4+4 minutos. Cada vez que se fuma exige una salvación de Sabiduría CD 10 para evitar volverse adicto a esa sensación de euforia. Usa las reglas de Alcohol & Drugs (riesgo de adicción bajo, intoxicación +1)."
+  },
+  "pfr_butterspiceWeed": {
+    lore: "Planta baja y frondosa del norte de Faerûn con grandes flores amarillas al madurar. Sus hojas curadas forman copos marrones muy conocidos entre los medianos. Valor: 75 po por libra; identificación CD 9.",
+    effect: "Inhalada (fumada): una oleada de euforia recorre al consumidor durante 2d6+10 minutos. Durante ese tiempo sufre un penalizador de -2 a las salvaciones de Destreza. Los medianos sufren el efecto durante el doble de tiempo. Usa las reglas de Alcohol & Drugs (intoxicación +1)."
+  },
+  "pfr_blackcornWhiskey": {
+    lore: "Alcohol seco con un marcado sabor a ciruela, muy apreciado en las ciudades del sur y a menudo mezclado con jugos por su alto contenido alcohólico. Valor: 8 po por botella (versión enana más potente: 30 po por botella).",
+    effect: "Ingerida: aplica el sistema de ebriedad de Alcohol & Drugs (salvación de Constitución CD 15, intoxicación +1)."
+  },
+  "pfr_angelWine": {
+    lore: "Destilado del cactus del ángel y vendido por mercaderes thayinos en todo Faerûn. Tiene un sabor afrutado con un matiz inusual que parece variar según quien lo prueba. Valor: 50 po por botella.",
+    effect: "Ingerida: aplica el sistema de ebriedad de Alcohol & Drugs (salvación de Constitución CD 12, intoxicación +1)."
+  },
+  "pfr_helmthornWine": {
+    lore: "Vino tinto seco elaborado a partir de las bayas índigo del arbusto espina yelmo, especialmente popular en Amn y Candlekeep; se rumorea que aumenta la virilidad en hombres mayores. Valor: 10 po por botella.",
+    effect: "Ingerida: aplica el sistema de ebriedad de Alcohol & Drugs (salvación de Constitución CD 10, intoxicación +1)."
+  },
+  "pfr_sunberryWine": {
+    lore: "Vino dorado y bastante ácido envejecido durante varios años por unos pocos vinicultores de Cormyr, muy codiciado en Waterdeep por su oferta limitada. Valor: 50 po por botella.",
+    effect: "Ingerida: aplica el sistema de ebriedad de Alcohol & Drugs (salvación de Constitución CD 12, intoxicación +1)."
+  },
+  "pfr_bloodspinePoison": {
+    lore: "Fluido rojo translúcido secretado por las espinas carmesí de la suculenta espina sangrienta (Netheril, Thay, Llanuras de Polvo Púrpura). Valor: 100 po por dosis; identificación CD 15.",
+    effect: "Por herida: exige una salvación de Constitución CD 5 o la criatura queda paralizada durante 1d4 horas. Quienes superan la salvación sienten un ligero efecto eufórico durante la misma duración."
+  },
+  "pfr_calacazaPoison": {
+    lore: "Pasta blanca espesa elaborada con las bayas del arbusto calacaza de la jungla Ocostun (Maztica), utilizada en las hojas de los asesinos. Valor: 1600 po por dosis.",
+    effect: "Por herida: exige una salvación de Constitución CD 17 o sufrir 32 (8d6) de daño de veneno y quedar envenenado durante 1d6 horas. Si supera la salvación, solo sufre la mitad del daño."
+  },
+  "pfr_chokingCinderFungus": {
+    lore: "Hongo negro que crece sobre madera podrida en pantanos y junglas tropicales. Muy inflamable, emite vapores tóxicos que queman los pulmones. Valor: 25 po por onza; identificación CD 11.",
+    effect: "Inhalado: al encenderse, la nube cubre un radio de 10 pies centrada en el hongo y se disipa en 1 minuto con viento en calma (o 1 asalto con brisa fuerte). Cada asalto dentro de la nube exige salvación de Constitución CD 11 o sufrir 4 (1d6) de daño de veneno y quedar envenenado. Si explota por fuego, causa 3d6 de daño en un radio de 20 pies (salvación de Destreza CD 15 para mitad) e incinera todas las esporas."
+  },
+  "pfr_devilsCrownOil": {
+    lore: "Savia roja destilada de la planta corona del diablo (Netheril, Thay, Desolación de Shaar), supuestamente originaria de los planos infernales. Quien la porta atrae rápidamente la ira de ángeles y otros celestiales. Valor: 800 po por dosis; identificación CD 13.",
+    effect: "Por herida: aplicada a un arma, otorga un bonificador de +1 al daño contra criaturas celestiales. Además, deben superar una salvación de Constitución CD 13 o quedar envenenadas durante 1d4 minutos."
+  },
+  "pfr_dragonsBreathPoison": {
+    lore: "Sustancia naranja pegajosa similar a la miel, destilada de los tallos de la planta aliento de dragón (Colina de las Almas Perdidas). Valor: 400 po por dosis; identificación CD 15.",
+    effect: "Por contacto: exige una salvación de Constitución CD 13 o sufrir 10 (3d6) de daño de veneno y quedar envenenado durante 2d6 minutos. Si supera la salvación, solo sufre la mitad del daño."
+  },
+  "pfr_firethornPoison": {
+    lore: "Veneno extraído de la rosa de mar o espina de fuego de las costas de Zakhara. Descrito como una de las experiencias más dolorosas por las pústulas que provoca. Valor: 200 po por dosis; identificación CD 13.",
+    effect: "Por herida: exige una salvación de Constitución CD 13 o quedar envenenado durante 1d4 horas por la agonía de las pústulas dolorosas en la zona afectada."
+  },
+  "pfr_greenSleepingDust": {
+    lore: "Polvo fino elaborado con las semillas del árbol bija (Bosque Quang Muku, Kara-Tur) por los ninja al servicio de la familia Soretyo de Foo Nakar. Valor: 500 po por dosis; identificación CD 13.",
+    effect: "Inhalado: obliga al objetivo a superar una salvación de Constitución CD 19 o caer inconsciente durante 2d6 minutos."
+  },
+  "pfr_itchingPowder": {
+    lore: "Polvo creado al moler los pétalos de la maleza Thalsen, muy usado por bromistas adinerados. Valor: 10 po por dosis.",
+    effect: "Por contacto: al tocar piel desnuda exige una salvación de Constitución CD 13 o sufrir una picazón intensa durante 2d4 horas, o hasta que el polvo sea lavado."
+  },
+  "pfr_maragaPoison": {
+    lore: "Fluido dorado espeso obtenido de las flores maraga (Costa de la Espada, bosques del Mar de las Estrellas Caídas). Valor: 1000 po por dosis; identificación CD 13.",
+    effect: "Por contacto: exige una salvación de Constitución CD 15 o sufrir 10 (3d6) de daño de veneno (mitad si supera la salvación). Si falla la salvación por 5 o más, además queda paralizado durante 1d4 horas."
+  },
+  "pfr_roseOfForgetfulness": {
+    lore: "Rosa inusual de Zakhara con pétalos multicolores y espinas rojas afiladas, rara en estado salvaje por los problemas persistentes que causa su aroma. Identificación CD 13.",
+    effect: "Inhalado: quien huele su fragancia debe superar una salvación de Sabiduría CD 15 o olvidar los últimos 2d4 minutos. Fallar por 5 o más hace olvidar las últimas 1d6 horas (y un lanzador de conjuros olvida 1d6 conjuros empezando por los espacios más altos). Fallar por 10 o más hace olvidar los últimos 1d6 días (2d6 conjuros). Sacar 1 natural provoca amnesia total, curable solo con Wish, Heal o Restoration."
+  },
+  "pfr_scarletHeartMushroom": {
+    lore: "Grandes hongos negros cubiertos de manchas rojas en forma de corazón que habitan en pantanos. Al detectar el calor de una criatura viva, las manchas estallan. Identificación CD 15.",
+    effect: "Inhalado: las manchas estallan en una nube de esporas de 5 pies de radio. Toda criatura dentro del área debe superar una salvación de Constitución CD 13 o quedar cegada durante 2d4 días."
+  },
+  "pfr_serpentSweatPoison": {
+    lore: "Jugo pegajoso del hongo roto sudor de serpiente de la Infraoscuridad, muy temido por sus habitantes. Valor: 1000 po por dosis.",
+    effect: "Por contacto: exige una salvación de Constitución CD 17 o quedar paralizado durante 1d4 horas. Quienes fallen la salvación por 5 o más sufren además 32 (8d6) de daño de veneno."
+  },
+  "pfr_spellslayerWine": {
+    lore: "Jarabe espeso y transparente elaborado con sangre de wyvern, savia de roble, sangre de arpía y las hierbas alarvaun, drace y flores de malva de pantano (thelmallow). Azote de los lanzadores de conjuros.",
+    effect: "Ingerida: impide lanzar conjuros arcanos. Versión común (5000 po): hace efecto en 2d4 asaltos y dura 1d4 horas. Versión rara (10000 po): hace efecto en 1d4 asaltos y dura 2d4 horas. Versión diluida (2500 po): hace efecto en 2d4+4 minutos y dura 4d4 minutos."
+  },
+  "pfr_tormentToadstool": {
+    lore: "Grandes setas azules de los pantanos de Faerûn. Algunos aldeanos las cosechan para fabricar una cerveza de sabor muy terroso. Identificación CD 13.",
+    effect: "Inhalado: pisar la seta la hace estallar liberando una nube de esporas en un radio de 5 pies. Quienes las inhalen deben superar una salvación de Constitución CD 11 o quedar incapacitados vomitando durante 1 minuto."
+  },
+  "pfr_violetSlime": {
+    lore: "Limo que acecha en la superficie de charcas estancadas en las profundidades de los pantanos. Identificación CD 15.",
+    effect: "Por contacto: detectar su brillo violeta requiere una prueba de Sabiduría (Percepción) CD 15. Permanece inerte dentro del agua, pero al salir se adhiere a la víctima y causa 2d6 de daño ácido por asalto hasta ser lavado con agua o expuesto a luz brillante o fuego. Solo daña materia orgánica, ignorando la armadura metálica."
+  }
 };

@@ -56,13 +56,15 @@ const f = (id, name, en, env, rarity, price, prep, summary, extra = {}) => ({
   img: extra.img ?? ICONS[env],
   ...(extra.alcoholLink ? { alcoholLink: extra.alcoholLink } : {}),
   ...(extra.forgeLink ? { forgeLink: extra.forgeLink } : {}),
+  ...(extra.intoxLevel ? { intoxLevel: extra.intoxLevel } : {}),
+  ...(extra.addictionRisk ? { addictionRisk: extra.addictionRisk } : {}),
   ...(extra.ac5eHint ? { ac5eHint: extra.ac5eHint } : {})
 });
 
 export const AMETHYST_FLORA_HERBS = Object.freeze([
   // ── Drogas, Intoxicantes y Bebidas ──
   f("ad_blueYew", "Tejo azul", "Blue Yew", "forest", "rare", 150, true,
-    "Sus arilos azul zafiro se infusionan en destilerías de élite para elaborar el licor Zafiriato / Sapphiriate (Alcohol CD 14). Al secarse, su albura grisácea azulada resulta ideal para arcos largos exóticos.",
+    "Sus arilos azul zafiro se infusionan en destilerías de élite para elaborar el licor Zafiriato / Sapphiriate (Alcohol CD 12). Al secarse, su albura grisácea azulada resulta ideal para arcos largos exóticos.",
     {
       flavor: "Un tejo silencioso de madera plateada cuyas bayas tiñen las copas nobles de un azul imposible.",
       tags: ["alcohol", "forge", "wood"],
@@ -74,7 +76,7 @@ export const AMETHYST_FLORA_HERBS = Object.freeze([
     "Procesada en botica, su savia produce opio invernal (winter opium): provoca intoxicación y una intensa sensación de frío interno (salv. CON CD 13 o envenenado/intoxicado 1 h).",
     {
       flavor: "Cuatro pétalos rojo sangre abriéndose paso entre cinco meses de nieve perpetua.",
-      tags: ["drug", "intoxicating", "cold"],
+      tags: ["drug", "intoxicating", "cold"], intoxLevel: 1,
       toxicity: "media", toxDC: 13, saveDC: 13, saveAbility: "con",
       ac5eHint: "intoxicated",
       img: "icons/svg/ice-aura.svg"
@@ -83,7 +85,7 @@ export const AMETHYST_FLORA_HERBS = Object.freeze([
     "Infusión amarga que reduce 1 nivel de cansancio durante 4 h. Consumirla 14 días seguidos genera dependencia (abstinencia >12 h: +1 cansancio; 3 días limpios para curarla).",
     {
       flavor: "El elixir preferido de escribas nocturnos y centinelas desesperados, con un precio silencioso.",
-      tags: ["drug", "addiction", "rest"],
+      tags: ["drug", "addiction", "rest"], addictionRisk: "medium",
       toxicity: "media", toxDC: 12,
       img: "icons/svg/poison.svg"
     }),
@@ -91,7 +93,7 @@ export const AMETHYST_FLORA_HERBS = Object.freeze([
     "Hongo mentolado empleado para destilar el veneno green faerie mushroom (salv. CON CD 12): induce intoxicación y alucinaciones similares a la absenta.",
     {
       flavor: "Una esfera verde pálido que huele a menta fresca y promete sueños demasiado vívidos.",
-      tags: ["drug", "poison", "intoxicating"],
+      tags: ["drug", "poison", "intoxicating"], intoxLevel: 1,
       toxicity: "alta", toxDC: 12, saveDC: 12, saveAbility: "con",
       ac5eHint: "poisoned",
       img: "icons/svg/acid.svg"

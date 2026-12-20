@@ -8,11 +8,84 @@
 import { chatCard } from "../chat-card.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { AD_GEAR, AD_ICONS, ADDICTION_RISKS, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
+import { AD_HERB_ITEMS } from "../herbolario/data/amethyst-dragon-herbalism.mjs";
+import { AD_HERB_EN } from "../herbolario/data/amethyst-dragon-herbalism.en.mjs";
+import { AMETHYST_FLORA_BY_ID } from "../herbolario/data/amethyst-dragon-flora.mjs";
+import { HERBS_BY_ID } from "../herbolario/data/hamund-herbs.mjs";
+import { HAMUND_DESCRIPTIONS } from "../herbolario/data/hamund-descriptions.mjs";
+import { HAMUND_DESCRIPTIONS_EN } from "../herbolario/data/hamund-descriptions.en.mjs";
+import { AMETHYST_FLORA_EN } from "../herbolario/data/amethyst-dragon-flora.en.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { actorLevel as resolveActorLevel } from "../brands.mjs";
 import { aeChange, moveKey } from "./util.mjs";
 
 export const AD_GEAR_BY_ID = Object.freeze(Object.fromEntries(AD_GEAR.map(g => [g.id, g])));
+const AD_HERB_BY_ID = Object.freeze(Object.fromEntries(AD_HERB_ITEMS.map(g => [g.id, g])));
+
+/**
+ * Resuelve la entrada de intoxicación/ebriedad/adicción para un ítem de Foundry:
+ * - Alcohol & Drugs (Daniel Chivers): AD_GEAR_BY_ID
+ * - Amethyst Dragon's Hoard of Everything (Ch. 5): bebidas alcohólicas, alcoholes no potables y adictivos
+ * - Amethyst Dragon's Hoard of Everything (Ch. 13): flora intoxicante/adictiva
+ */
+export function resolveIntoxEntry(item) {
+  const f = item?.flags?.[MODULE_ID] ?? {};
+  if (f.id && AD_GEAR_BY_ID[f.id]) return AD_GEAR_BY_ID[f.id];
+  if (f.adId && AD_HERB_BY_ID[f.adId]) {
+    const e = AD_HERB_BY_ID[f.adId];
+    if (!e.alcoholDC && !e.poisonDC && !e.addictionRisk && !e.curesHangover) return null;
+    return {
+      id: e.id,
+      es: e.name,
+      en: e.en,
+      source: "adhoe",
+      dc: e.alcoholDC ?? e.poisonDC ?? 12,
+      saveAbility: "con",
+      intoxLevel: e.nonPotable ? 0 : (e.alcoholDC ? (e.intoxLevel ?? 1) : 0),
+      nonPotable: Boolean(e.nonPotable),
+      poisonDC: e.poisonDC ?? null,
+      curesHangover: Boolean(e.curesHangover),
+      orcishRotgut: Boolean(e.orcishRotgut),
+      addiction: e.addictionRisk ?? null,
+      esDesc: e.desc,
+      enDesc: AD_HERB_EN[e.id]?.desc ?? e.desc
+    };
+  }
+  if (f.hamundHerb && HERBS_BY_ID[f.hamundHerb]) {
+    const h = HERBS_BY_ID[f.hamundHerb];
+    if (h.intoxLevel || h.addictionRisk || h.alcoholDC) {
+      return {
+        id: h.id,
+        es: h.name,
+        en: h.en,
+        source: "hamund-pfr",
+        dc: h.alcoholDC ?? h.saveDC ?? 10,
+        saveAbility: h.saveAbility ?? "con",
+        intoxLevel: h.intoxLevel ?? 0,
+        addiction: h.addictionRisk ?? null,
+        esDesc: HAMUND_DESCRIPTIONS[h.id]?.effect ?? h.summary,
+        enDesc: HAMUND_DESCRIPTIONS_EN[h.id]?.effect ?? h.summary
+      };
+    }
+  }
+  if (f.hamundHerb && AMETHYST_FLORA_BY_ID[f.hamundHerb]) {
+    const h = AMETHYST_FLORA_BY_ID[f.hamundHerb];
+    if (!h.intoxLevel && !h.addictionRisk) return null;
+    return {
+      id: h.id,
+      es: h.name,
+      en: h.en,
+      source: "adhoe-flora",
+      dc: h.saveDC ?? h.toxDC ?? 12,
+      saveAbility: h.saveAbility ?? "con",
+      intoxLevel: h.intoxLevel ?? 0,
+      addiction: h.addictionRisk ?? null,
+      esDesc: h.summary,
+      enDesc: AMETHYST_FLORA_EN[h.id]?.summary ?? h.summary
+    };
+  }
+  return null;
+}
 export const SECONDS_PER_DAY = 86400;
 
 const WITHDRAWAL_PENALTY_DEFAULTS = {
@@ -307,15 +380,23 @@ function buildConsumptionCard(actor, item, entry) {
   const dc = mgDC(Number(entry.dc) || 10);
   const lines = [];
 
-  if (feyImmune) {
+  if (entry.nonPotable) {
+    lines.push(`<p><strong>${isEs ? "No potable (veneno):" : "Non-potable (poison):"}</strong> ${isEs ? "Ingerir más de 1 oz exige salvación" : "Ingesting more than 1 oz requires a save"} [[/save con ${esc(entry.poisonDC ?? dc)}]] — [[/damage 3d4 poison]]</p>`);
+  } else if (feyImmune) {
     lines.push(`<p>${esc(loc("Engine.IntoxFeyImmune"))}</p>`);
   } else if (immunePoison && !entry.addiction) {
     lines.push(`<p>${esc(loc("Engine.IntoxImmune"))}</p>`);
   } else {
-    const saveNote = resistPoison
+    const orcNote = entry.orcishRotgut
+      ? (isEs ? " (CD 14 para orcos/semiorcos)" : " (DC 14 for orcs/half-orcs)")
+      : "";
+    const saveNote = (resistPoison
       ? loc("Engine.IntoxSaveResist", { abl, dc })
-      : loc("Engine.IntoxSave", { abl, dc });
+      : loc("Engine.IntoxSave", { abl, dc })) + orcNote;
     lines.push(`<p>${esc(saveNote)} [[/save ${esc(entry.saveAbility || "con")} ${esc(dc)}]]</p>`);
+  }
+  if (entry.curesHangover) {
+    lines.push(`<p><strong>${isEs ? "Antiresaca:" : "Hangover cure:"}</strong> ${isEs ? "Al intoxicarte elimina cualquier resaca y no deja resaca al terminar." : "On intoxication, ends any current hangover and causes no hangover when it fades."}</p>`);
   }
 
   if (!feyImmune && entry.intoxLevel > 0) {
@@ -444,8 +525,7 @@ export function registerIntoxication() {
       const item = activity?.item;
       const actor = item?.actor;
       if (!item || !actor) return;
-      const id = item.flags?.[MODULE_ID]?.id;
-      const entry = AD_GEAR_BY_ID[id];
+      const entry = resolveIntoxEntry(item);
       if (!entry) return;
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),

@@ -55,6 +55,7 @@ const SUITES = [
   "chult-integration.test.mjs",
   "tome-of-heroes.test.mjs",
   "amethyst-dragon.test.mjs", "herbolario-merge.test.mjs",
+  "adhoe-integration-v27.test.mjs",
   "regressions-2-4.test.mjs", "herbolario-descriptions.test.mjs",
   "enchanted-ammo-descriptions.test.mjs", "tome-of-heroes-descriptions.test.mjs",
   "amethyst-dragon-descriptions.test.mjs", "attack-only-ammo.test.mjs"

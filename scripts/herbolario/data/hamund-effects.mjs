@@ -442,6 +442,71 @@ export const HERB_EFFECT_SPECS = Object.freeze({
     seconds: 1 * H,
     changes: () => [aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")],
     roll: { adv: ["skill:prc"] }
+  },
+
+  // ── Plants and Fungi of the Realms (v2.7.3) ──
+  pfr_butterspiceWeed: {
+    seconds: 16 * M,
+    changes: () => [aeChange("system.abilities.dex.bonuses.save", "add", "-2")]
+  },
+  pfr_bloodspinePoison: {
+    seconds: 2 * H,
+    statuses: ["paralyzed"],
+    changes: () => []
+  },
+  pfr_calacazaPoison: {
+    seconds: 3 * H,
+    statuses: ["poisoned"],
+    changes: () => []
+  },
+  pfr_chokingCinderFungus: {
+    seconds: 1 * M,
+    statuses: ["poisoned"],
+    changes: () => []
+  },
+  pfr_devilsCrownOil: {
+    seconds: 2 * M,
+    statuses: ["poisoned"],
+    changes: () => []
+  },
+  pfr_dragonsBreathPoison: {
+    seconds: 7 * M,
+    statuses: ["poisoned"],
+    changes: () => []
+  },
+  pfr_firethornPoison: {
+    seconds: 2 * H,
+    statuses: ["poisoned"],
+    changes: () => []
+  },
+  pfr_greenSleepingDust: {
+    seconds: 7 * M,
+    statuses: ["unconscious"],
+    changes: () => []
+  },
+  pfr_maragaPoison: {
+    seconds: 2 * H,
+    statuses: ["paralyzed"],
+    changes: () => []
+  },
+  pfr_scarletHeartMushroom: {
+    seconds: 5 * 86400,
+    statuses: ["blinded"],
+    changes: () => []
+  },
+  pfr_serpentSweatPoison: {
+    seconds: 2 * H,
+    statuses: ["paralyzed"],
+    changes: () => []
+  },
+  pfr_tormentToadstool: {
+    seconds: 1 * M,
+    statuses: ["incapacitated"],
+    changes: () => []
+  },
+  pfr_violetSlime: {
+    seconds: 1 * M,
+    changes: () => [aeChange("flags.midi-qol.OverTime", "override", "turn=start,damageRoll=2d6,damageType=acid,label=Limo violeta")]
   }
 });
 
@@ -458,6 +523,7 @@ export function buildHerbEffectData(actor, spec) {
     origin: actor.uuid ?? null,
     disabled: false,
     duration: { seconds: def.seconds },
+    ...(def.statuses?.length ? { statuses: [...def.statuses] } : {}),
     changes: def.changes(actor),
     flags: {
       [MODULE_ID]: {

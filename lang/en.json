@@ -6819,6 +6819,16 @@
       "Sections": "Workshop sections",
       "WorkingFor": "Working for",
       "ChooseFirst": "Pick an item and an option to see the cost."
+    },
+    "Herbal": {
+      "WindowTitle": "Herbalism & Apothecary",
+      "Herbalist": "Herbalist",
+      "DcModTip": "Global herbalism DC modifier (−5 to +10)",
+      "DcShort": "DC",
+      "NextDc": "DC {dc}",
+      "NextDcTip": "Toxicity DC of today's next herb",
+      "MedHerbsTip": "Medicinal herbs in the bag",
+      "ManualTip": "Open the herbalism manual"
     }
   },
   "EXP": {

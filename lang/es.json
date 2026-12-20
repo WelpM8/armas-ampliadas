@@ -6819,6 +6819,16 @@
       "Sections": "Secciones del taller",
       "WorkingFor": "Trabajando para",
       "ChooseFirst": "Elige un objeto y una opción para ver el coste."
+    },
+    "Herbal": {
+      "WindowTitle": "Herbolario y Botica",
+      "Herbalist": "Herbolista",
+      "DcModTip": "Modificador global de CD del herbolario (de −5 a +10)",
+      "DcShort": "CD",
+      "NextDc": "CD {dc}",
+      "NextDcTip": "CD de toxicidad de la próxima hierba de hoy",
+      "MedHerbsTip": "Hierbas medicinales en la bolsa",
+      "ManualTip": "Abrir el manual del herbolario"
     }
   },
   "EXP": {

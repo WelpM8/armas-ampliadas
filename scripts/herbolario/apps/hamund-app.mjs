@@ -3,6 +3,7 @@
  * uso con toxicidad opcional, destilación de tinturas (Mona), mercader (Harry Holderhek) y catálogo A–Z.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
+import { wbPlaque, wbIndex, wbPurse } from "../../apps/workbench.mjs";
 import { card, postCard } from "../chat.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
@@ -105,10 +106,10 @@ function herbDetailsHtml(h) {
 export class HamundApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "herbolario-y-alquimia",
-    classes: ["expedicion", "exp-hamund-app"],
+    classes: ["expedicion", "exp-hamund-app", "aa-wb-app"],
     tag: "section",
-    window: { title: "Herbolario y Alquimia", icon: "fa-solid fa-seedling", resizable: true },
-    position: { width: 700, height: 640 },
+    window: { title: "AA.Herbal.WindowTitle", icon: "fa-solid fa-seedling", resizable: true },
+    position: { width: 860, height: 700 },
     actions: {
       switchTab: function (_ev, t) { this.tab = t.dataset.tab; this.render(); },
       forageRoll: async function () { await this._doForage(); },
@@ -321,9 +322,8 @@ export class HamundApp extends ApplicationV2 {
       shop: "fa-coins",
       catalog: "fa-book-open"
     };
-    const tabs = ["forage", "use", "apothecary", "medica", ...(gm ? ["shop"] : []), "catalog"].map(t =>
-      `<button type="button" class="hya-tab ${this.tab === t ? "is-active" : ""}" data-action="switchTab" data-tab="${t}"><i class="fa-solid ${tabIcons[t]}"></i><span>${esc(loc(`Hamund.Tab.${t}`))}</span></button>`
-    ).join("");
+    const tabIds = ["forage", "use", "apothecary", "medica", ...(gm ? ["shop"] : []), "catalog"];
+    const tabs = wbIndex(tabIds.flatMap(t => [...(t === "shop" || (t === "catalog" && !gm) ? [{ sep: true }] : []), { id: t, icon: `fa-solid ${tabIcons[t]}`, label: loc(`Hamund.Tab.${t}`) }]), this.tab, { tabClass: "hya-tab" });
 
     let body = "";
     if (this.tab === "forage") {
@@ -485,52 +485,18 @@ export class HamundApp extends ApplicationV2 {
     const dcModLabel = dcMod > 0 ? `+${dcMod}` : String(dcMod);
     const activeHerb = actor?.getFlag(MODULE_ID, "hamundActive");
     const usedToday = Number(actor?.getFlag(MODULE_ID, "hamundHerbsUsed") ?? 0);
-    const gpNow = Number(actor?.system?.currency?.gp ?? 0);
     const medLbsNow = medicinalHerbsQty(actor);
     const nextDC = toxicityDC(usedToday + 1);
 
-    return `
-      <div class="exp-hamund hya-hud${isBarovia ? " is-barovia" : ""}">
-        <header class="hya-hero">
-          <img class="hya-avatar" src="${esc(portrait)}" alt="${esc(actor?.name ?? "")}">
-          <div class="hya-hero-info">
-            <div class="hya-hero-title">
-              <span class="hya-biome-pill${isBarovia ? " is-gothic" : ""}"><i class="fa-solid ${isBarovia ? "fa-moon" : "fa-seedling"}"></i> ${esc(loc(`Hamund.Biome.${biome}`))}</span>
-              ${dcMod !== 0 ? `<span class="hya-mg-pill"><i class="fa-solid fa-sliders"></i> ${dcModLabel} CD</span>` : ""}
-              <button type="button" class="hya-manual-btn" data-action="openManual" title="Abrir el manual integrado"><i class="fa-solid fa-book"></i> Manual</button>
-            </div>
-            <div class="hya-hero-controls">
-              <label class="hya-select-wrap">
-                <i class="fa-solid fa-user"></i>
-                <select data-role="actor">${actorOpts}</select>
-              </label>
-              ${gm ? `<label class="hya-select-wrap hya-mg-select${dcMod !== 0 ? " is-on" : ""}" title="Modificador global de CDs (-5 a +10)"><i class="fa-solid fa-sliders"></i><span style="font-size:11px;opacity:.85">CD</span><input type="number" data-role="dcModifier" min="-5" max="10" step="1" value="${dcMod}" style="width:44px;background:transparent;border:none;color:inherit;text-align:center;font-weight:700"></label>` : ""}
-            </div>
-          </div>
-        </header>
-
-        <div class="hya-stats">
-          <div class="hya-stat">
-            <span class="hya-stat-label"><i class="fa-solid fa-leaf"></i> ${esc(loc("Hamund.ActiveLabel"))}</span>
-            <strong class="hya-stat-val">${activeHerb ? esc(activeHerb.name) : "—"}</strong>
-          </div>
-          <div class="hya-stat">
-            <span class="hya-stat-label"><i class="fa-solid fa-coins"></i> ${esc(loc("Hamund.GoldLabel"))}</span>
-            <strong class="hya-stat-val">${gpNow} po</strong>
-          </div>
-          <div class="hya-stat">
-            <span class="hya-stat-label"><i class="fa-solid fa-skull-crossbones"></i> Próx. CD</span>
-            <strong class="hya-stat-val">CD ${nextDC}</strong>
-          </div>
-          <div class="hya-stat">
-            <span class="hya-stat-label"><i class="fa-solid fa-mortar-pestle"></i> Hierbas med.</span>
-            <strong class="hya-stat-val">${medLbsNow} lb</strong>
-          </div>
-        </div>
-
-        <nav class="hya-tabs">${tabs}</nav>
-        <div class="hya-body">${body}</div>
-      </div>`;
+    const T = (k, d) => (d ? game.i18n.format(`AA.Herbal.${k}`, d) : game.i18n.localize(`AA.Herbal.${k}`));
+    const sub = `<label class="aa-wb-actor"><span class="aa-wb-sr">${esc(T("Herbalist"))}</span><select data-role="actor" aria-label="${esc(T("Herbalist"))}">${actorOpts}</select></label>`
+      + `<span class="hya-biome-pill${isBarovia ? " is-gothic" : ""}"><i class="fa-solid ${isBarovia ? "fa-moon" : "fa-seedling"}" inert></i> ${esc(loc(`Hamund.Biome.${biome}`))}</span>`
+      + (gm ? `<label class="aa-wb-dcmod${dcMod !== 0 ? " is-on" : ""}" data-tooltip="${esc(T("DcModTip"))}"><i class="fa-solid fa-sliders" inert></i><span>${esc(T("DcShort"))}</span><input type="number" data-role="dcModifier" min="-5" max="10" step="1" value="${dcMod}" aria-label="${esc(T("DcModTip"))}"></label>` : (dcMod !== 0 ? `<span class="hya-mg-pill"><i class="fa-solid fa-sliders" inert></i> ${dcModLabel} ${esc(T("DcShort"))}</span>` : ""));
+    const badge = (icon, val, tip) => `<span class="aa-wb-coin" data-tooltip="${esc(tip)}" aria-label="${esc(`${tip}: ${val}`)}"><i class="fa-solid ${icon}" inert></i>${esc(val)}</span>`;
+    const purse = `<div class="aa-wb-plaque-side">${wbPurse(actor)}<div class="aa-wb-purse">${badge("fa-skull-crossbones", T("NextDc", { dc: nextDC }), T("NextDcTip"))}${badge("fa-mortar-pestle", `${medLbsNow} lb`, T("MedHerbsTip"))}<button type="button" class="wb-btn is-icon hya-manual-btn" data-action="openManual" data-tooltip="${esc(T("ManualTip"))}" aria-label="${esc(T("ManualTip"))}"><i class="fa-solid fa-book-open" inert></i></button></div></div>`;
+    const plaque = wbPlaque({ img: portrait, title: T("WindowTitle"), sub, purse, emblem: "\\f4d8" });
+    const activeNote = activeHerb ? `<div class="aa-wb-note hya-active"><i class="fa-solid fa-leaf" inert></i><span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${esc(activeHerb.name)}</span></div>` : "";
+    return `<div class="aa-wb is-herbal exp-hamund hya-hud${isBarovia ? " is-barovia" : ""}">${plaque}<div class="aa-wb-body">${tabs}<main class="aa-wb-main"><div class="aa-wb-panel hya-body" data-tab="${esc(this.tab)}"><div class="aa-wb-heading"><h3><i class="fa-solid ${tabIcons[this.tab] ?? "fa-leaf"}" inert></i> ${esc(loc(`Hamund.Tab.${this.tab}`))}</h3></div>${activeNote}${body}</div></main></div></div>`;
   }
 
   _replaceHTML(result, content) {

@@ -1,3 +1,9 @@
+## 2.5.3 — Ganchos de dnd5e 6
+
+- **Cicatriza-heridas (`aaWoundClosing`):** el gancho esperaba la firma antigua `preRollHitDie(actor, config)` con `config.formula`; dnd5e 6 llama `preRollHitDieV2(config, dialog, message)` con `config.subject` y la fórmula en `config.rolls[0].parts`, así que nunca duplicaba la curación. Nueva `woundClosingHitDie(config)` en `engine/damage.mjs`, enganchada a `dnd5e.preRollHitDieV2` (solo a ese, para no duplicar dos veces).
+- **Lentitud (`cursedSluggish`, Nybor):** `dnd5e.preRollInitiative` pasa `(actor, D20Roll)`; poner `disadvantage` en la tirada no hacía nada. Nueva `sluggishInitiative(actor, roll)` en `engine/attack.mjs`: cambia `options.advantageMode` (ventaja + desventaja = normal) y llama a `configureModifiers()`.
+- Revisadas las firmas de los 43 ganchos que usa el módulo contra dnd5e 6.1.2 y Foundry 14: el resto ya era correcto. Prueba nueva `hooks-dnd5e6.test.mjs` con las llamadas tal como las hace dnd5e 6.
+
 ## 2.5.2 — Revisión de las ventanas de taller
 
 - **Desplazamiento conservado:** `wbReplace()` guarda la posición del panel y de la columna lateral al volver a pintar la ventana y la restaura si sigues en la misma sección (Forja, Tienda, Botín, Armero, Mercaderes, Actualizador, Herbolario). Antes, al moverse el desplazamiento al panel, cada acción devolvía la lista arriba; el Herbolario guardaba el de un elemento que ya no se desplazaba.

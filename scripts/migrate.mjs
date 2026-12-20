@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.5.3": [
+    "<strong>Cicatriza-heridas vuelve a funcionar:</strong> con dnd5e 6 la armadura no duplicaba los PG recuperados con Dados de Golpe, porque el módulo leía la tirada con la forma antigua. Ahora los duplica.",
+    "<strong>Lentitud (maldición de Nybor):</strong> la desventaja en la iniciativa no se aplicaba con dnd5e 6. Ahora sí (y si además tienes ventaja, se anulan, como manda la regla)."
+  ],
   "2.5.2": [
     "<strong>Pulido de las ventanas de taller.</strong> Las listas ya no vuelven arriba tras cada acción (añadir al carrito, comprar, mantener…) mientras sigas en la misma sección. Con la ventana estrecha, el índice se pliega a iconos y las filas de la tienda se simplifican.",
     "Si una acción de la Forja no se puede hacer (falta una competencia, dinero…), la barra inferior lo dice en vez de pedir que elijas un objeto. Las pestañas sin nada, la venta y la Forja sin personaje tienen su propio estado vacío."

@@ -1355,12 +1355,24 @@ export function registerDamage() {
     } catch (err) { console.warn(`${MODULE_ID} | troll`, err); }
   });
   Hooks.on("deleteCombat", () => { trollBurned.clear(); });
-  Hooks.on("dnd5e.preRollHitDie", (actor, config) => {
-    try {
-      const hasWC = (actor?.items?.contents ?? [...(actor?.items ?? [])]).some(i => i.system?.equipped && hasProp(i, "aaWoundClosing"));
-      if (hasWC && config && typeof config.formula === "string") config.formula = `2 * (${config.formula})`;
-    } catch { /* ignore */ }
-  });
+  Hooks.on("dnd5e.preRollHitDieV2", woundClosingHitDie);
+}
+
+/**
+ * Cicatriza-heridas: duplica los PG recuperados con Dados de Golpe. dnd5e 6 llama
+ * `dnd5e.preRollHitDieV2(config, dialog, message)` con `config.subject` (el actor) y la fórmula en `config.rolls[0].parts`.
+ * Devuelve true si la ha duplicado.
+ */
+export function woundClosingHitDie(config) {
+  try {
+    const actor = config?.subject;
+    const roll = config?.rolls?.[0];
+    if (!actor || !Array.isArray(roll?.parts) || !roll.parts.length) return false;
+    const hasWC = (actor.items?.contents ?? [...(actor.items ?? [])]).some(i => i.system?.equipped && hasProp(i, "aaWoundClosing"));
+    if (!hasWC) return false;
+    roll.parts = [`2 * (${roll.parts.join(" + ")})`];
+    return true;
+  } catch (err) { console.warn(`${MODULE_ID} | cicatriza-heridas`, err); return false; }
 }
 
 export function onDamageRolled(rolls, data = {}) {

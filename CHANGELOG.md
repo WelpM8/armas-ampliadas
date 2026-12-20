@@ -1,3 +1,12 @@
+## 2.6.4 — Fichas desplegables en el Herbolario (como la Tienda de armas)
+
+- **Filas sin resumen.** Catálogo, Tienda de Harry, Botica, Medica Plantarum y «Usar / Tinturas» ya no muestran la línea de resumen ni el desplegable «Leer completo»: el **nombre** es un botón (`inspectHerb`) que despliega bajo la fila la ficha completa, generada por la misma función que el compendio (`herbItemData`, `adFloraItemData`, `hmItemData`, `mpPotionItemData`), en el idioma de Foundry. Una sola abierta a la vez (`this.inspect`). En «Usar» se despliega la descripción del propio objeto del personaje; las hierbas sin identificar no se despliegan.
+- **Botón del libro** (`openHerbSheet`): abre el documento del compendio del Herbolario (`openHerbalSheet`); en «Usar», la hoja del objeto del personaje.
+- **Ids del compendio en un solo sitio:** `herbalCompendiumId(kind, id)` en `items-pack.mjs`; los constructores del compendio lo usan (mismos ids que antes: no se duplica nada).
+- Estilo en `workbench.css` (nombre con flecha, ficha con filete de acento, foco visible, sin animación con movimiento reducido). Textos `AA.Herbal.InspectTip`, `OpenSheetTip`, `SheetMissing`.
+- Fichas inglesas: sin el nombre repetido como entradilla; pie «Herbalism & Apothecary» (antes «Herbalism & Alchemy»).
+- Prueba `hamund-app-inspect.test.mjs` (ids, apertura, filas, ficha desplegada idéntica a la del compendio en es/en, pestaña «Usar», hierbas sin identificar).
+
 ## 2.6.3 — Herbolario en inglés completo y refresco de fichas
 
 - **Gemelos en inglés:** `amethyst-dragon-flora.en.mjs` (24 plantas), `amethyst-dragon-herbalism.en.mjs` (81 objetos; la curva de alcoholes 8–17 intacta), `herbal-medicine.en.mjs` (34 preparados), `medica-plantarum.en.mjs` (99 ingredientes, 41 fórmulas y los rótulos de grupo). Redactados a partir del español del módulo con el vocabulario del SRD 5.1.

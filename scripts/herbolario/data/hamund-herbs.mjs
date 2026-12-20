@@ -648,7 +648,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
             { text: biomeLabel, kind: "biome", icon: "fa-solid fa-seedling" },
             { text: maxUses > 1 ? Ln(LBL.charges, maxUses) : L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
-          lead: herbLang() === "en" ? h.en : `${h.name} (${h.en})`,
+          lead: herbLang() === "en" ? "" : `${h.name} (${h.en})`,
           body: `${loreHtml}${effHtml}${chargesNote}`,
           rule: `<strong>${L(LBL.preparation)}:</strong> ${prepText}`,
           warn: noteHtml ? noteHtml.replace(/^<p>|<\/p>$/g, "") : "",

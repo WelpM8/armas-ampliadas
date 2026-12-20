@@ -6930,7 +6930,10 @@
       "SheetPoisoned": "{name} is poisoned by using {herb}! ({total} vs DC {dc})",
       "UnidentifiedName": "Unidentified herb ({rarity})",
       "UnidentifiedDesc": "A wild plant not yet identified ({rarity}). Examine it from the Herbalism window during a short rest (1 attempt) or a long rest (3 attempts) with a <strong>Nature</strong> or <strong>Survival</strong> check.",
-      "Condition": "condition"
+      "Condition": "condition",
+      "InspectTip": "Show the full item card",
+      "OpenSheetTip": "Open from the compendium (you can drag it onto a sheet)",
+      "SheetMissing": "This item isn't in the Herbalism compendium."
     }
   },
   "EXP": {

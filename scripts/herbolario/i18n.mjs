@@ -56,7 +56,7 @@ export const LBL = Object.freeze({
   tincture: { es: "Tintura alquímica", en: "Alchemical tincture" },
   oneUse: { es: "1 uso", en: "1 use" },
   charges: { es: "{n} cargas", en: "{n} charges" },
-  herbolario: { es: "Herbolario y Alquimia", en: "Herbalism & Alchemy" }
+  herbolario: { es: "Herbolario y Alquimia", en: "Herbalism & Apothecary" }
 });
 
 /** Rótulo con {n}. */

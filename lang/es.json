@@ -6930,7 +6930,10 @@
       "SheetPoisoned": "¡{name} se ha intoxicado al usar {herb}! ({total} vs CD {dc})",
       "UnidentifiedName": "Hierba sin identificar ({rarity})",
       "UnidentifiedDesc": "Planta silvestre aún sin identificar ({rarity}). Examínala desde el HUD de Herbolario durante un descanso corto (1 intento) o largo (3 intentos) con una prueba de <strong>Naturaleza</strong> o <strong>Supervivencia</strong>.",
-      "Condition": "estado"
+      "Condition": "estado",
+      "InspectTip": "Ver la ficha completa",
+      "OpenSheetTip": "Abrir desde el compendio (se puede arrastrar a una ficha)",
+      "SheetMissing": "No encuentro este objeto en el compendio del Herbolario."
     }
   },
   "EXP": {

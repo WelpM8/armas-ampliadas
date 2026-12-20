@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.6.4": [
+    "<strong>Herbolario como la Tienda de armas.</strong> En el Catálogo, la Tienda de Harry, la Botica, Medica Plantarum y «Usar / Tinturas», pulsa el <strong>nombre</strong> de una hierba o preparado para desplegar su ficha completa (historia, efecto con todas sus reglas, toxicidad, preparación y fuente), la misma del compendio y en el idioma de Foundry. Otra pulsación la cierra.",
+    "El botón del <strong>libro</strong> de cada fila abre el objeto desde el compendio del Herbolario (desde ahí se puede arrastrar a una ficha); en «Usar / Tinturas» abre la hoja del objeto del personaje. Las hierbas sin identificar no se despliegan.",
+    "Las filas ya no llevan el resumen de una línea: así no hay dos textos distintos de la misma hierba. Fichas en inglés: sin el nombre repetido en la entradilla y con el pie «Herbalism & Apothecary»."
+  ],
   "2.6.3": [
     "<strong>Herbolario en inglés, completo.</strong> Con Foundry en inglés, todo el Herbolario sale en inglés con el vocabulario del SRD: la flora y el herbolario de <em>Amethyst Dragon</em> (alcoholes con su CD de siempre), <em>Herbal Medicine</em> (34 preparados, el Códice, la dote <em>Apothecary</em>), <em>Medica Plantarum</em> (99 ingredientes y 41 fórmulas), las dotes, conjuros y trasfondo de Hamund, los útiles de herborista y suministros de alquimista, las pociones de expedición y los remedios. La ventana muestra los nombres y efectos en inglés. Con Foundry en español no cambia nada.",
     "<strong>Nuevo botón en el Actualizador: «Refrescar fichas del Herbolario».</strong> Las hierbas y preparados que tus personajes ya llevan conservan el idioma con el que se crearon; el botón les pone el nombre y la descripción en el idioma actual. No toca cantidades, cargas ni identificación, respeta los nombres puestos a mano y deja tal cual las hierbas sin identificar.",

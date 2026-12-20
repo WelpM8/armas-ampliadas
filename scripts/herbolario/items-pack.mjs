@@ -109,6 +109,34 @@ function hashString(str) {
   return h >>> 0;
 }
 
+const pad = (n, w) => String(n + 1).padStart(w, "0");
+const ID_RULES = {
+  herb: (id) => {
+    if (String(id).startsWith("ad_")) { const i = AMETHYST_FLORA_HERBS.findIndex(h => h.id === id); return i < 0 ? null : `expAdFlora${pad(i, 6)}`; }
+    const i = HAMUND_HERBS.findIndex(h => h.id === id); return i < 0 ? null : `expHamHrb${pad(i, 7)}`;
+  },
+  hm: (id) => { const i = HERBAL_MEDICINE_ITEMS.findIndex(x => x.id === id); return i < 0 ? null : `expHmItem${pad(i, 7)}`; },
+  mp: (id) => { const i = MP_RECIPES.findIndex(r => r.id === id); return i < 0 ? null : `expMpPot0${pad(i, 7)}`; },
+  mpIng: (id) => { const i = MP_INGREDIENTS.findIndex(x => x.id === id); return i < 0 ? null : `expMpIng0${pad(i, 7)}`; }
+};
+
+/**
+ * Id del documento en el compendio del Herbolario. `kind`: "herb" (Hamund y flora AD, por su id), "hm" (Herbal
+ * Medicine), "mp" (fórmulas de Medica Plantarum) o "mpIng" (sus ingredientes). null si no existe.
+ */
+export const herbalCompendiumId = (kind, id) => ID_RULES[kind]?.(id) ?? null;
+
+/** Abre la ficha del objeto desde el compendio del Herbolario. Devuelve false si no hay compendio o documento. */
+export async function openHerbalSheet(kind, id) {
+  const docId = herbalCompendiumId(kind, id);
+  const pack = globalThis.game?.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
+  if (!docId || !pack) return false;
+  const doc = await pack.getDocument(docId);
+  if (!doc?.sheet) return false;
+  doc.sheet.render(true);
+  return true;
+}
+
 /** Los 9 documentos de pociones de expedición para el compendio. */
 export function potionDocs() {
   const folder = FOLDER_ID_BY_KEY.expedition;
@@ -133,9 +161,9 @@ export function remedyDocs() {
 
 /** Las 247 hierbas y hongos de Hamund organizadas por bioma. */
 export function hamundHerbDocs() {
-  return HAMUND_HERBS.map((h, idx) => ({
+  return HAMUND_HERBS.map((h) => ({
     ...herbItemData(h.id, 1),
-    _id: `expHamHrb${String(idx + 1).padStart(7, "0")}`,
+    _id: herbalCompendiumId("herb", h.id),
     folder: FOLDER_ID_BY_KEY[`hamund:${h.env}`] ?? FOLDER_ID_BY_KEY["hamund:forest"],
     ownership: { default: 2 }
   }));
@@ -143,9 +171,9 @@ export function hamundHerbDocs() {
 
 /** Las 24 plantas y hongos del Cap. 13 de Amethyst Dragon, en la carpeta de Hamund de su bioma. */
 export function amethystFloraDocs() {
-  return AMETHYST_FLORA_HERBS.map((h, idx) => ({
+  return AMETHYST_FLORA_HERBS.map((h) => ({
     ...adFloraItemData(h.id, 1),
-    _id: `expAdFlora${String(idx + 1).padStart(6, "0")}`,
+    _id: herbalCompendiumId("herb", h.id),
     folder: FOLDER_ID_BY_KEY[`hamund:${h.env}`] ?? FOLDER_ID_BY_KEY["hamund:forest"],
     ownership: { default: 2 }
   }));
@@ -154,9 +182,9 @@ export function amethystFloraDocs() {
 /** Los 34 preparados de Medicina Herbal. */
 export function herbalMedicineDocs() {
   const folder = FOLDER_ID_BY_KEY.herbalMed;
-  return HERBAL_MEDICINE_ITEMS.map((x, idx) => ({
+  return HERBAL_MEDICINE_ITEMS.map((x) => ({
     ...hmItemData(x.id, 1),
-    _id: `expHmItem${String(idx + 1).padStart(7, "0")}`,
+    _id: herbalCompendiumId("hm", x.id),
     folder,
     ownership: { default: 2 }
   }));
@@ -164,11 +192,11 @@ export function herbalMedicineDocs() {
 
 /** Los 99 ingredientes de Medica Plantarum organizados por su bioma principal. */
 export function mpIngredientDocs() {
-  return MP_INGREDIENTS.map((ing, idx) => {
+  return MP_INGREDIENTS.map((ing) => {
     const firstBiome = Array.isArray(ing.biomes) ? ing.biomes[0] : Object.keys(ing.biomes ?? {})[0];
     return {
       ...mpIngredientItemData(ing.id, 1),
-      _id: `expMpIng0${String(idx + 1).padStart(7, "0")}`,
+      _id: herbalCompendiumId("mpIng", ing.id),
       folder: FOLDER_ID_BY_KEY[`mp:${firstBiome}`] ?? FOLDER_ID_BY_KEY["mp:tropicalForest"],
       ownership: { default: 2 }
     };
@@ -178,9 +206,9 @@ export function mpIngredientDocs() {
 /** Las 41 pociones y elixires de Medica Plantarum. */
 export function mpPotionDocs() {
   const folder = FOLDER_ID_BY_KEY.mpPotions;
-  return MP_RECIPES.map((rec, idx) => ({
+  return MP_RECIPES.map((rec) => ({
     ...mpPotionItemData(rec.id, 1),
-    _id: `expMpPot0${String(idx + 1).padStart(7, "0")}`,
+    _id: herbalCompendiumId("mp", rec.id),
     folder,
     ownership: { default: 2 }
   }));

@@ -27,7 +27,7 @@ Gemelos ingleses existentes (cada uno con su prueba):
 | `data/herbal-medicine.mjs` (34: `summary`, `lore`, `effect`, `ingredient`) | `data/herbal-medicine.en.mjs` | `tests/herbal-medicine-en.test.mjs` |
 | `data/medica-plantarum.mjs` (99 ingredientes, 41 fórmulas, rótulos) | `data/medica-plantarum.en.mjs` | `tests/medica-plantarum-en.test.mjs` |
 
-(Rutas relativas a `scripts/herbolario/`.) La ventana usa `scripts/herbolario/herb-text.mjs`; `tests/hamund-app-en.test.mjs` pinta las seis pestañas en inglés y falla si queda una palabra con tilde.
+(Rutas relativas a `scripts/herbolario/`.) La ventana **no lleva resúmenes propios**: el nombre de cada fila despliega la ficha completa, generada por la misma función que el compendio, así que no hay un segundo texto que traducir. Usa `scripts/herbolario/herb-text.mjs` para nombres y mensajes; `tests/hamund-app-en.test.mjs` pinta las seis pestañas en inglés y falla si queda una palabra con tilde.
 
 ## 3. Cómo se redacta
 

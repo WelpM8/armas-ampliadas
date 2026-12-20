@@ -4969,7 +4969,7 @@
       "ShowAllCatalog": "Show full catalog (GM)",
       "DailyHint": "Today's available stock at this store. Add items to your cart to check total cost or buy right away.",
       "SoldOut": "Sold out",
-      "StockBadge": "Stock ×{n}",
+      "StockBadge": "{n} in stock",
       "OutOfStock": "Not enough stock left (available: {stock}).",
       "AddCart": "Add to cart",
       "BuyShort": "Buy",
@@ -5065,7 +5065,13 @@
       "ShowingCount": "Showing {shown} of {total}",
       "ShowMore": "Show more (+{n})",
       "MeatgrinderBadge": "Meatgrinder (+25%)",
-      "MeatgrinderTip": "Meatgrinder active for merchants: +25% scarcity markup on purchases and commissions."
+      "MeatgrinderTip": "Meatgrinder active for merchants: +25% scarcity markup on purchases and commissions.",
+      "StockLast": "Last one",
+      "CartEmptyHint": "Add items to the cart to pay for them together.",
+      "SellSelectedCount": "{count} selected to sell",
+      "SellPct": "They pay {pct}%",
+      "SellFootHint": "Tick items to sell them together.",
+      "ClearSelection": "Clear selection"
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",
@@ -6782,6 +6788,11 @@
       "medicaPlantarum": "Medica Plantarum",
       "expedicionChult": "Chult",
       "herbolarioAlquimia": "Herbalism & Apothecary"
+    },
+    "Workbench": {
+      "Sections": "Workshop sections",
+      "WorkingFor": "Working for",
+      "ChooseFirst": "Pick an item and an option to see the cost."
     }
   },
   "EXP": {

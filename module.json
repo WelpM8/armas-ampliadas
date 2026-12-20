@@ -49,7 +49,8 @@
     "styles/armas.css",
     "styles/hud.css",
     "styles/apps.css",
-    "styles/herbolario.css"
+    "styles/herbolario.css",
+    "styles/workbench.css"
   ],
   "socket": true,
   "languages": [

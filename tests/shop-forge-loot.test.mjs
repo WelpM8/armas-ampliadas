@@ -104,7 +104,7 @@ assert.match(css, /\.armas-ampliadas fieldset\s*\{[^}]*min-inline-size:\s*0/);
 assert.match(css, /\.aa-shop-cartbar\s*\{[^}]*position:\s*sticky/);
 assert.match(css, /\.aa-shop-row\s*\{[^}]*flex-wrap:\s*wrap/);
 const forgeSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/forge-app.mjs"), "utf8");
-assert.match(forgeSrc, /class="aa-shop-cartbar\$\{/);
+assert.match(forgeSrc, /class="aa-wb-foot aa-wb-cart\$\{/, "el carrito vive en la barra inferior del marco");
 assert.match(forgeSrc, /shopSummary\(x\)/);
 assert.match(forgeSrc, /compareWithEquipped\(a, x\)/);
 assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la línea de la fila ya no repite la rareza");
@@ -128,8 +128,10 @@ assert.doesNotMatch(forgeSrc, /\|\| loc\(`Rarity\.\$\{x\.rarity\}`\);/, "la lín
   assert.deepEqual(forgeMemory(), { tab: "rounds", items: { materials: "x1", upgrades: "y" } });
   const settingsSrc = fs.readFileSync(path.join(ROOT, "scripts/settings.mjs"), "utf8");
   assert.match(settingsSrc, /"forgeMemory"[^)]*scope:\s*"client"[^)]*config:\s*false|"forgeMemory"[^)]*config:\s*false[^)]*scope:\s*"client"/, "forgeMemory: ajuste de cliente oculto");
-  assert.match(forgeSrc, /class="aa-forge-tab[^\n]*" is-empty"/, "las pestañas sin nada llevan is-empty");
-  assert.match(css, /\.aa-forge-tab\.is-empty/);
+  const wbSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/workbench.mjs"), "utf8");
+  assert.match(forgeSrc, /wbIndex\(/, "la Forja usa el índice del marco de taller");
+  assert.match(wbSrc, /"is-empty"/, "las pestañas sin nada llevan is-empty");
+  assert.match(fs.readFileSync(path.join(ROOT, "styles/workbench.css"), "utf8"), /\.aa-wb-tab\.is-empty/);
 }
 
 // ---------- Task 5: Botín rápido y reparto ----------

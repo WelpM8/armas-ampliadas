@@ -20,6 +20,7 @@ const SUITES = [
   "commissions-ui.test.mjs", "shop-forge-loot.test.mjs", "chult-caches.test.mjs", "packs-sync.test.mjs",
   "hands.test.mjs",
   "apps-polish.test.mjs",
+  "workbench.test.mjs",
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",

@@ -69,11 +69,13 @@ for (const r of ["common", "uncommon", "rare", "veryRare", "legendary"]) {
 }
 assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
 
-// 1. Forja: pestañas en cuadrícula uniforme (8 pestañas → 4 columnas).
+// 1. Forja (2.5.0): marco de taller con placa, índice lateral y barra inferior con la acción principal.
 {
   const app = new ForgeApp({ actor });
   const html = await app._renderHTML();
-  assert.match(html, /<nav class="aa-forge-tabs" style="--aa-tab-cols:\s*4"/);
+  assert.match(html, /^<div class="aa-wb"><header class="aa-wb-plaque"/);
+  assert.match(html, /<nav class="aa-wb-index"[^>]*>(<button[^>]*class="aa-wb-tab[^"]*" data-action="switchTab"[\s\S]*?<\/button>){8}/, "8 pestañas en el índice lateral");
+  assert.match(html, /<footer class="aa-wb-foot">[\s\S]*data-action="upgrade"/, "mejorar, en la barra inferior");
 }
 
 // 2. Tienda: barra de filtros, filas sin botón de ojo, rareza con color.
@@ -84,7 +86,7 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.match(html, /<div class="aa-shop-toolbar">/, "barra de filtros");
   for (const nm of ["shopSearch", "shopCat", "shopRarity", "shopSort"]) assert.ok(new RegExp(`class="aa-shop-toolbar">[\\s\\S]*name="${nm}"`).test(html), `${nm} en la barra`);
   assert.doesNotMatch(html, /<label>Categoría<\/label>/, "sin filas de formulario para los filtros");
-  const list = html.slice(html.indexOf('class="aa-shop-list"'));
+  const list = html.slice(html.indexOf('aa-shop-list"'));
   assert.doesNotMatch(list, /fa-eye/, "el nombre abre los detalles; sin botón de ojo");
   assert.match(list, /class="aa-rarity aa-rarity-/);
   assert.match(list, /aria-expanded="false"/, "el nombre dice si los detalles están abiertos");

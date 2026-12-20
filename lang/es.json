@@ -4969,7 +4969,7 @@
       "ShowAllCatalog": "Ver todo el catálogo (DJ)",
       "DailyHint": "Inventario disponible hoy en esta tienda. Añade artículos al carrito para ver cuánto cuesta todo o cómpralos al momento.",
       "SoldOut": "Agotado",
-      "StockBadge": "Stock ×{n}",
+      "StockBadge": "{n} en stock",
       "OutOfStock": "No queda suficiente stock (disponible: {stock}).",
       "AddCart": "Añadir al carrito",
       "BuyShort": "Comprar",
@@ -5065,7 +5065,13 @@
       "ShowingCount": "Mostrando {shown} de {total}",
       "ShowMore": "Mostrar más (+{n})",
       "MeatgrinderBadge": "Picadora de carne (+25 %)",
-      "MeatgrinderTip": "Picadora de carne activa en mercaderes: recargo de escasez del +25 % en compras y encargos."
+      "MeatgrinderTip": "Picadora de carne activa en mercaderes: recargo de escasez del +25 % en compras y encargos.",
+      "StockLast": "Último",
+      "CartEmptyHint": "Añade objetos al carrito para pagarlos juntos.",
+      "SellSelectedCount": "{count} seleccionados para vender",
+      "SellPct": "Te pagan el {pct} %",
+      "SellFootHint": "Marca objetos para venderlos juntos.",
+      "ClearSelection": "Quitar la selección"
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",
@@ -6782,6 +6788,11 @@
       "medicaPlantarum": "Medica Plantarum",
       "expedicionChult": "Chult",
       "herbolarioAlquimia": "Herbolario y Botica"
+    },
+    "Workbench": {
+      "Sections": "Secciones del taller",
+      "WorkingFor": "Trabajando para",
+      "ChooseFirst": "Elige un objeto y una opción para ver el coste."
     }
   },
   "EXP": {

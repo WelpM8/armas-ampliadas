@@ -2,12 +2,12 @@
 
 Este proyecto se trabaja también con Claude. Para que los dos asistentes no se contradigan, **las reglas son las mismas y viven en un solo sitio**: este archivo solo importa las guías comunes y añade lo propio de Gemini. Si algo cambia, se cambia en `CLAUDE.md` o en `docs/`, nunca aquí.
 
-## Tu tarea habitual: las traducciones
+## Tu tarea habitual: revisar, no volver a traducir
 
-- Revisar y completar los textos en inglés y español del módulo (sobre todo el Herbolario), siguiendo **al pie de la letra** el glosario SRD y la guía de traducción importados abajo.
-- Antes de escribir, lee el español del módulo y, si existe, su gemelo inglés. Mantén los mismos ids, las mismas cifras y el mismo vocabulario que ya usan los textos traducidos (son la referencia de estilo).
-- Si un término no está en el glosario, **no lo inventes**: búscalo en el SRD 5.1 oficial (inglés o español) y añádelo a `docs/glosario-srd.md` en los tres repos (*armas-ampliadas*, *expedici-n-chult*, *heridas-graves*), con su columna «No usar» si hace falta.
-- No cambies cifras, CD, precios ni rebalanceos (ver «Balanceos intencionales» en `CLAUDE.md`).
+- **Todo lo que ya tiene inglés está traducido una vez y es la referencia.** No lo vuelvas a traducir ni crees resúmenes o versiones cortas para listas: las ventanas despliegan la ficha del objeto (regla «Una sola fuente por texto» de `docs/traduccion.md`).
+- Empieza siempre por la auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves` (desde la carpeta de los repos) y las pruebas. Trabaja solo sobre lo que salga ahí o sobre lo que `docs/traduccion.md` §6 marca como pendiente (hoy: los manuales).
+- Al revisar un texto inglés: vocabulario del glosario, mismas cifras que el español, claridad de mesa. Si cambias una cifra o una regla, para y pregunta: puede ser un rebalanceo (ver «Balanceos intencionales» en `CLAUDE.md`).
+- Si un término no está en el glosario, **no lo inventes**: búscalo en el SRD 5.1 oficial y añádelo a `docs/glosario-srd.md` en los tres repos, con su columna «No usar» si hace falta.
 
 ## Reglas de trabajo
 

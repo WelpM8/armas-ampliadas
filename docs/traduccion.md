@@ -2,6 +2,14 @@
 
 Cómo se escriben y se comprueban los textos bilingües del módulo. Vale para cualquier asistente (Claude, Gemini…) y para personas: si dos traducen, deben sonar igual. El vocabulario de reglas está en [`glosario-srd.md`](glosario-srd.md); esta guía dice **dónde** va cada texto, **cómo** se redacta y **qué** lo comprueba.
 
+## 0. Una sola fuente por texto (regla de oro)
+
+Cada texto existe **una vez por idioma**. Las ventanas (Tienda, Forja, Herbolario…) **no tienen textos propios** de los objetos: muestran la ficha que genera la misma función que crea el objeto y el compendio. Por eso:
+
+- **No se crean resúmenes, versiones cortas ni copias** de una descripción para una lista o un tooltip. Si una ventana necesita mostrar un objeto, despliega su ficha (como `inspectShop` en la Tienda de armas o `inspectHerb` en el Herbolario).
+- Traducir = escribir el gemelo inglés del texto original, una sola vez. Si ese texto ya tiene inglés, no se vuelve a traducir: solo se **revisa** (vocabulario del glosario, cifras, claridad).
+- Los campos `summary` de los datos del Herbolario solo se usan en español (búsqueda y tarjetas de chat); no hay que traducirlos.
+
 ## 1. Quién decide el idioma
 
 - Foundry (`game.i18n.lang`): en español todo sale en español; en cualquier otro idioma, en inglés. La mesa juega con Foundry **en inglés**.
@@ -61,3 +69,19 @@ Para una sola tanda: `node tests/hamund-en.test.mjs` (o la prueba del gemelo que
 ## 5. Fichas ya repartidas
 
 Las hierbas que los personajes ya llevan conservan el idioma con el que se crearon. El DJ las pone al día con el botón **Refrescar fichas del Herbolario** del Actualizador (`scripts/herbolario/refresh.mjs`): solo cambia nombre y descripción.
+
+## 6. Estado (2.6.4) y lo que queda
+
+Auditoría: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves` (desde la carpeta de los repos; sale con código 1 si encuentra algo). Las pruebas de cada gemelo vigilan los datos del Herbolario.
+
+| Qué | Estado |
+|---|---|
+| `lang/*.json` de los tres módulos | Completo: 0 claves sin inglés, 0 textos ingleses con español |
+| Compendios de Armería (armas, armaduras, munición, equipo, materiales, paquetes, conjuros, tablas) | Se rehacen al arrancar en el idioma de Foundry; en inglés, sin español (solo nombres propios de *Arcanis* con tilde) |
+| Herbolario: 247 hierbas, flora y herbolario AD, Herbal Medicine, Medica Plantarum, útiles, dotes, pociones, remedios, ventana | Completo en los dos idiomas |
+| **Manual de Armería** (`scripts/manual.mjs`, 37 páginas) | **Solo en español** — pendiente |
+| **Manual del Herbolario** (`scripts/herbolario/manual-pack.mjs`, 10 páginas) | **Solo en español** — pendiente |
+| **Manual de Expedición** (`expedici-n-chult/scripts/data/manual-pages.mjs`) | **Solo en español** — pendiente |
+| Revisión de las hierbas contra los libros originales (Hamund, *Plants & Fungi of the Realms*, *Barovian Plant Companion*, *Botanical Guide to Barovia*) | Pendiente; necesita los PDF. Primero lista de diferencias, revisada contra los rebalanceos, antes de tocar nada |
+
+Los manuales se traducen igual que el resto: el texto inglés va junto al español con el mismo criterio de `L({ es, en })` o un gemelo, en el idioma de Foundry, con una prueba que falle si queda una página sin inglés.

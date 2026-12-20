@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.5.0": [
+    "<strong>Ventanas de taller rediseñadas.</strong> La Forja (con la Tienda), el Generador de botín, el Banco de armero, el Creador de mercaderes, el Actualizador, el Herbolario y Botica y las ventanas de <em>Mejoras y detalles</em> y <em>Manos</em> comparten ahora un mismo estilo: placa de latón con el retrato y el monedero, índice lateral de secciones, filas de objeto con la rareza en color y el precio alineado, y una barra inferior con la acción principal (pagar, forjar, mantener, entregar…).",
+    "La Tienda agrupa el surtido por categoría y el carrito vive en la barra inferior. El Banco de armero separa Mantenimiento, Mods, Sabotaje, Fabricación y el constructor modular. El Herbolario conserva su acento verde y su título ya está traducido.",
+    "Funciona con los temas claro y oscuro de Foundry. No cambia ninguna regla, precio ni acción."
+  ],
   "2.4.19": [
     "<strong>Corrección de la migración de bonificador solo al ataque:</strong> las copias en <em>virote</em> de la munición apresurada y vampírica (<em>Virotes apresurados</em>, <em>Virotes vampíricos</em>) también se migran; antes solo se corregían las flechas y los virotes seguían sumando el bono al daño."
   ],

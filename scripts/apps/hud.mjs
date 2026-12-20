@@ -695,15 +695,18 @@ export function handsDialogHTML(actor) {
   const held = heldItems(actor);
   const autoLabel = h.source ? loc("Hud.HandsAutoFrom", { n: h.auto, source: h.source }) : loc("Hud.HandsAutoN", { n: h.auto });
   const list = held.length
-    ? `<ul class="aa-hands-list">${held.map(i => `<li><img src="${esc(i.img ?? "")}" alt="" width="24" height="24"><span>${esc(i.name)}</span><span class="aa-hands-cost">${esc(loc(i.cost === 2 ? "Hud.HandsTwo" : "Hud.HandsOne"))}</span></li>`).join("")}</ul>`
-    : `<p class="aa-hands-empty">${esc(loc("Hud.HandsNone"))}</p>`;
-  const opt = (value, label, checked) => `<label class="aa-hands-opt"><input type="radio" name="hands" value="${value}"${checked ? " checked" : ""}><span>${esc(label)}</span></label>`;
-  return `<div class="aa-hands-dialog">`
-    + `<p class="aa-hands-summary${h.used > h.total ? " is-bad" : ""}"><i class="fa-solid fa-hand" inert></i> ${esc(loc("Hud.HandsTip", { used: h.used, total: h.total }))}</p>`
-    + list
-    + `<fieldset class="aa-hands-pick"><legend>${esc(loc("Hud.HandsPrompt"))}</legend>`
-    + `<div class="aa-hands-seg">${opt("auto", autoLabel, !h.manual)}${[1, 2, 3, 4, 5, 6].map(n => opt(n, String(n), h.manual && h.total === n)).join("")}</div>`
-    + `<p class="hint">${esc(loc("Hud.HandsRule"))}</p></fieldset></div>`;
+    ? `<div class="aa-wb-list aa-hands-list">${held.map(i => `<div class="aa-wb-row aa-hands-row"><span class="aa-wb-icon"><img src="${esc(i.img ?? "")}" alt="" width="32" height="32"></span><div class="aa-wb-name"><strong>${esc(i.name)}</strong></div><span class="aa-wb-tag aa-hands-cost"><i class="fa-solid ${i.cost === 2 ? "fa-hands" : "fa-hand"}" inert></i> ${esc(loc(i.cost === 2 ? "Hud.HandsTwo" : "Hud.HandsOne"))}</span></div>`).join("")}</div>`
+    : `<div class="aa-wb-empty aa-hands-empty"><i class="fa-regular fa-hand" inert></i><p>${esc(loc("Hud.HandsNone"))}</p></div>`;
+  const opt = (value, label, checked, cls = "") => `<label class="aa-hands-opt${cls}"><input type="radio" name="hands" value="${value}"${checked ? " checked" : ""}><span>${esc(label)}</span></label>`;
+  const pips = Array.from({ length: Math.max(h.total, h.used) }, (_, i) => `<span class="aa-hands-gauge-pip${i < Math.min(h.used, h.total) ? " is-used" : i >= h.total ? " is-over" : ""}" aria-hidden="true"><i class="fa-solid fa-hand" inert></i></span>`).join("");
+  const over = h.used > h.total;
+  return `<div class="aa-wb aa-wd aa-hands-dialog">`
+    + `<header class="aa-wd-head aa-hands-head"><div class="aa-hands-gauge">${pips}</div><div class="aa-wd-meta"><div class="aa-wd-title">${esc(loc("Hud.HandsUsedTitle", { used: h.used, total: h.total }))}</div><div class="aa-wd-sub aa-hands-summary${over ? " is-bad" : ""}">${esc(over ? loc("Hud.HandsOverShort", { n: h.used - h.total }) : h.manual ? loc("Hud.HandsFixed", { n: h.total }) : autoLabel)}</div></div></header>`
+    + `<div class="aa-wd-body">`
+    + `<section class="aa-wd-sec"><h4>${esc(loc("Hud.HandsHeld"))}</h4>${list}</section>`
+    + `<section class="aa-wd-sec aa-hands-pick"><h4>${esc(loc("Hud.HandsPrompt"))}</h4>`
+    + `<div class="aa-wb-seg aa-hands-seg">${opt("auto", autoLabel, !h.manual, " is-auto")}${[1, 2, 3, 4, 5, 6].map(n => opt(n, String(n), h.manual && h.total === n)).join("")}</div>`
+    + `<p class="aa-hint">${esc(loc("Hud.HandsRule"))}</p></section></div></div>`;
 }
 
 /** Elegir cuántas manos usa el personaje (o automático). */
@@ -712,7 +715,8 @@ async function pickHands(actor) {
   if (!DialogV2 || !actor) return null;
   const value = await DialogV2.prompt({
     window: { title: loc("Hud.HandsTitle", { name: actor.name }), icon: "fa-solid fa-hand" },
-    position: { width: 400 },
+    classes: ["armas-ampliadas", "aa-wb-dialog"],
+    position: { width: 440 },
     content: handsDialogHTML(actor),
     ok: { label: loc("Hud.HandsSave"), icon: "fa-solid fa-check", callback: (ev, button) => button.form.elements.hands.value },
     rejectClose: false
@@ -2251,16 +2255,16 @@ export function weaponDetailsHTML(actor, item) {
   const fw = item.type === "weapon" ? firearmInfoOf(actor, item) : null;
   const props = propsOf(item);
   const rarity = item.system?.rarity || "";
-  const sub = [typeLabelOf(item), rarity ? loc(`Rarity.${rarity}`) : ""].filter(Boolean).join(" · ");
+  const sub = `${esc(typeLabelOf(item) ?? "")}${rarity ? ` <span class="aa-rarity aa-rarity-${esc(rarity)}">${esc(loc(`Rarity.${rarity}`))}</span>` : ""}`;
   const atk = item.type === "weapon" ? attackSummaryOf(actor, item) : null;
   const fact = (label, value, cls = "") => (value ? `<div class="aa-wd-fact${cls}"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>` : "");
   const base = item.system?.damage?.base;
   const dmg = item.type === "weapon" ? [dice(base), [...(base?.types ?? [])].map(damageTypeLabel).join("/")].filter(Boolean).join(" ") : armorText(item);
   const rng = item.type === "weapon" ? rangeText(item.system?.range) : "";
   const sec = (cls, title, body) => `<section class="aa-wd-sec ${cls}"><h4>${esc(title)}</h4>${body}</section>`;
-  const head = `<div class="aa-wd-head"><img class="aa-wd-img" src="${esc(item.img ?? "")}" alt="" width="56" height="56">`
-    + `<div class="aa-wd-meta"><div class="aa-wd-title${rarity ? ` aa-rar-${esc(rarity)}` : ""}">${esc(item.name)}</div>${sub ? `<div class="aa-wd-sub">${esc(sub)}</div>` : ""}`
-    + `<div class="aa-wd-facts">${fact(loc("Hud.CardAttack"), atk?.bonusText)}${fact(loc("Hud.CardDamage"), dmg)}${fact(loc("Hud.CardRange"), rng)}${fact(loc("Hud.CardHands"), item.type === "weapon" ? handsText(item) : "")}${atk?.critRange ? fact(loc("Hud.CardCrit"), atk.critRange) : ""}</div></div></div>`;
+  const head = `<div class="aa-wd-head"><span class="aa-wb-icon aa-wd-icon"><img class="aa-wd-img" src="${esc(item.img ?? "")}" alt="" width="56" height="56"></span>`
+    + `<div class="aa-wd-meta"><div class="aa-wd-title${rarity ? ` aa-rar-${esc(rarity)}` : ""}">${esc(item.name)}</div>${sub ? `<div class="aa-wd-sub">${sub}</div>` : ""}</div>`
+    + `<div class="aa-wd-facts">${fact(loc("Hud.CardAttack"), atk?.bonusText)}${fact(loc("Hud.CardDamage"), dmg)}${fact(loc("Hud.CardRange"), rng)}${fact(loc("Hud.CardHands"), item.type === "weapon" ? handsText(item) : "")}${atk?.critRange ? fact(loc("Hud.CardCrit"), atk.critRange) : ""}</div></div>`;
   const propsSec = props.length ? sec("aa-wd-props", loc("Hud.CardProps"), `<div class="aa-hud-props">${props.map(p => propPill(p.key, p.value)).join("")}</div>`) : "";
   const hasBrand = upgs.some(u => String(u.kind).startsWith("brand"));
   const upgSec = sec("aa-wd-upg", loc(hasBrand ? "Hud.CardUpgBrands" : "Hud.CardUpg"), upgs.length
@@ -2283,7 +2287,7 @@ export function weaponDetailsHTML(actor, item) {
     const ruleCallout = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
     fwSec = sec("aa-wd-fw", loc("Hud.CardFirearm"), `${meters ? `<div class="aa-wd-meters">${meters}</div>` : ""}${chips.length ? `<div class="aa-hud-firearm-row">${chips.join("")}</div>` : ""}${ruleCallout}`);
   }
-  return `<div class="aa-wd">${head}${propsSec}${upgSec}${fwSec}</div>`;
+  return `<div class="aa-wb aa-wd r-${esc(rarity || "common")}">${head}<div class="aa-wd-body">${propsSec}${upgSec}${fwSec}</div></div>`;
 }
 
 async function showWeaponDetailsDialog(actor, item) {
@@ -2315,7 +2319,9 @@ async function showWeaponDetailsDialog(actor, item) {
     { action: "inspect", label: loc("Forge.InspectItem"), icon: "fa-solid fa-up-right-from-square", callback: () => "inspect" }
   );
   const res = await DialogV2.wait({
-    window: { title: loc("Hud.WeaponDetailsTitle", { weapon: item.name }) },
+    window: { title: loc("Hud.WeaponDetailsTitle", { weapon: item.name }), icon: "fa-solid fa-scroll" },
+    classes: ["armas-ampliadas", "aa-wb-dialog"],
+    position: { width: 560 },
     content: weaponDetailsHTML(actor, item),
     buttons: dlgBtns,
     rejectClose: false

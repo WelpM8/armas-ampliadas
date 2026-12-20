@@ -1,3 +1,15 @@
+## 2.5.0 — Ventanas de taller
+
+- **Marco común para las ventanas de trabajo** (`styles/workbench.css` + `scripts/apps/workbench.mjs`): placa de cabecera con retrato, título y monedero de dnd5e; índice lateral de secciones con contadores; filas de objeto (icono con barra de rareza, nombre, datos, existencias, precio a la derecha); barra inferior fija con la acción principal. Temas claro y oscuro; el Herbolario usa acento verde.
+- **Forja y Tienda:** índice lateral en lugar de la rejilla de pestañas; rótulo del mercader con iconos; la acción de cada pestaña de taller pasa a la barra inferior con el coste destacado; la Tienda tiene barra de herramientas (comprar/vender, buscador, filtros en fichas), agrupa por categoría al ordenar por nombre y lleva el carrito en la barra inferior (con la lista desplegable encima).
+- **Generador de botín:** configuración y plantillas en la columna izquierda con *Generar* fijo abajo; el resultado, en filas con reparto por personaje, cantidad y valor; entregar, repartir y enviar al chat, en la barra inferior. `bookFilter` arranca en «all».
+- **Banco de armero:** secciones Mantenimiento, Mods, Sabotaje, Fabricación y Modular en el índice; medidor de fiabilidad por arma; ranuras de mods como placas; constructor modular como formulario con la línea de estadísticas y el coste en la barra.
+- **Creador de mercaderes:** tiendas guardadas en la columna izquierda; ficha a la derecha; guardar, abrir y abrir para la mesa en la barra inferior.
+- **Actualizador:** placa, grupos por ficha y barra inferior con el recuento.
+- **Herbolario y Botica:** mismo marco con acento verde; título traducido (`AA.Herbal.WindowTitle`), selector de herbolista, bioma, modificador de CD, CD de toxicidad y hierbas medicinales en la placa.
+- **Mejoras y detalles / Manos (HUD):** ficha con placa del arma, tira de datos (ataque, daño, alcance, manos), secciones, medidores de carga y fiabilidad, y botones del diálogo en la barra inferior; el diálogo de manos enseña las manos como marcas y el selector como control segmentado.
+- Sin cambios de reglas, datos ni acciones (`data-action`, `name` y estado se conservan).
+
 ## 2.4.19 — Revisión de la 2.4.18
 
 - `migrateAttackOnlyAmmo()` buscaba la munición por `id` antes que por `baseId`, así que las variantes en virote (`hasted-bolts`, `vampiric-bolts`, con `baseId` de la flecha) no se migraban y seguían con `system.magicalBonus` (bono también al daño). Ahora busca primero por `baseId`.

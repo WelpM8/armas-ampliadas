@@ -2678,7 +2678,11 @@
       "CardCost": "Coste",
       "CardUses": "Usos",
       "CardSpent": "Sin usos hasta el próximo descanso",
-      "CardUseHint": "Clic: usar"
+      "CardUseHint": "Clic: usar",
+      "HandsUsedTitle": "{used} de {total} manos ocupadas",
+      "HandsOverShort": "Llevas {n} de más: guarda algo o suelta un arma.",
+      "HandsHeld": "En las manos",
+      "HandsFixed": "Número fijo: {n}"
     },
     "Folder": {
       "armas": {

@@ -2678,7 +2678,11 @@
       "CardCost": "Cost",
       "CardUses": "Uses",
       "CardSpent": "No uses left until the next rest",
-      "CardUseHint": "Click: use"
+      "CardUseHint": "Click: use",
+      "HandsUsedTitle": "{used} of {total} hands in use",
+      "HandsOverShort": "{n} too many: stow something or drop a weapon.",
+      "HandsHeld": "In hand",
+      "HandsFixed": "Fixed number: {n}"
     },
     "Folder": {
       "armas": {

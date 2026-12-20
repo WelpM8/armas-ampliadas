@@ -10,7 +10,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { wbPlaque, wbIndex, wbHeading, wbFoot } from "./workbench.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
-import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf, usesLLRules } from "../engine/guns.mjs";
+import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf } from "../engine/guns.mjs";
 import { byId } from "../data/catalog.mjs";
 import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MECHANISMS, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import {

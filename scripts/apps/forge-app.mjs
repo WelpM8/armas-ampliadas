@@ -642,7 +642,6 @@ export class ForgeApp extends ApplicationV2 {
     const actorSel = actors.length > 1
       ? `<select name="actorId" class="aa-actor-select">${actors.map(x => opt(x.id, x.name, a.id)).join("")}</select>`
       : `<strong>${esc(a.name)}</strong>`;
-    const gmBtn = game.user?.isGM ? `<button type="button" class="aa-forge-manual-btn" data-action="openMerchants" data-tooltip="${esc(loc("Merchant.Title"))}"><i class="fa-solid fa-store" inert></i> ${esc(loc("Merchant.ShortBtn"))}</button><button type="button" class="aa-forge-manual-btn" data-action="openLoot" data-tooltip="${esc(loc("Loot.Title"))}"><i class="fa-solid fa-treasure-chest" inert></i> ${esc(loc("Loot.ShortBtn"))}</button>` : "";
     const mgBadge = (st.m && isMeatgrinder("merchants")) ? ` <span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Merchant.MeatgrinderTip"))}"><i class="fa-solid fa-skull-crossbones" inert></i> ${esc(loc("Merchant.MeatgrinderBadge"))}</span>` : "";
     const toolBtn = (action, icon, label) => `<button type="button" class="wb-btn is-icon aa-forge-manual-btn" data-action="${action}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${icon}" inert></i></button>`;
     const tools = (game.user?.isGM ? toolBtn("openMerchants", "fa-solid fa-store", loc("Merchant.Title")) + toolBtn("openLoot", "fa-solid fa-treasure-chest", loc("Loot.Title")) : "")

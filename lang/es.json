@@ -5305,7 +5305,11 @@
       "HerbsCount": "Hierbas y botica",
       "DrugsCount": "Drogas y alcohol",
       "FilterDrugs": "Drogas y alcohol",
-      "AddDrugs": "Drogas / Alcohol"
+      "AddDrugs": "Drogas / Alcohol",
+      "ItemsCount": "{n} objetos",
+      "ClearAll": "Vaciar el botín",
+      "EmptyHint": "Elige una plantilla o ajusta la configuración y pulsa Generar botín.",
+      "PlaqueSub": "Botín de un encuentro"
     },
     "ItemDesc": {
       "falchion": "Espada ancha y pesada de un solo filo con punta recortada pensada para tajos brutales.",

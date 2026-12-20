@@ -111,7 +111,7 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   let html = await app._renderHTML();
   assert.doesNotMatch(html, /data-action="filterCat"/, "con 3 objetos no hacen falta filtros");
   assert.match(html, /<div class="aa-qty">[\s\S]*data-action="decQty"[\s\S]*data-action="incQty"/, "cantidad con − y + juntos");
-  assert.match(html, /<footer class="aa-loot-footer">[\s\S]*data-action="sendChat"[\s\S]*data-action="awardActor"/);
+  assert.match(html, /<footer class="aa-wb-foot aa-loot-footer">[\s\S]*data-action="sendChat"[\s\S]*data-action="awardActor"/);
   assert.match(html, /class="aa-rarity aa-rarity-/);
   while (app.loot.items.length < 6) app.loot.items.push({ ...app.loot.items[0], uid: `x${app.loot.items.length}` });
   html = await app._renderHTML();

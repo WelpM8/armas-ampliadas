@@ -5305,7 +5305,11 @@
       "HerbsCount": "Herbs & apothecary",
       "DrugsCount": "Drugs & alcohol",
       "FilterDrugs": "Drugs & alcohol",
-      "AddDrugs": "Drugs / Alcohol"
+      "AddDrugs": "Drugs / Alcohol",
+      "ItemsCount": "{n} items",
+      "ClearAll": "Clear the loot",
+      "EmptyHint": "Pick a preset or adjust the settings and press Generate loot.",
+      "PlaqueSub": "Loot from an encounter"
     },
     "ItemDesc": {
       "falchion": "A broad, heavy single-edged sword with a clipped tip built for brutal slashing blows.",

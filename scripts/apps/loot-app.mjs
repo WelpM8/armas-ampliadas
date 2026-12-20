@@ -5,6 +5,7 @@
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { rarityPill } from "./ui.mjs";
+import { wbPlaque } from "./workbench.mjs";
 import { BRAND_MILESTONES } from "../data/brands.mjs";
 import { RARITY_ORDER } from "../merchants.mjs";
 import { chultCatalog } from "../chult-bridge.mjs";
@@ -56,10 +57,10 @@ function savedLootConfig() {
 export class LootCreatorApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "armas-ampliadas-loot",
-    classes: ["armas-ampliadas", "aa-loot-app"],
+    classes: ["armas-ampliadas", "aa-loot-app", "aa-wb-app"],
     tag: "form",
     window: { title: "AA.Loot.Title", icon: "fa-solid fa-treasure-chest", resizable: true },
-    position: { width: 580, height: "auto" },
+    position: { width: 860, height: 720 },
     actions: {
       filterCat: function (_ev, target) { this.catFilter = target?.dataset?.cat || "all"; this.render(); },
       filterRarity: function (_ev, target) { this.rarityFilter = target?.dataset?.rarity || "all"; this.render(); },
@@ -194,6 +195,7 @@ export class LootCreatorApp extends ApplicationV2 {
   addSearch = "";
   catFilter = "all";
   rarityFilter = "all";
+  bookFilter = "all";
   /** uid del objeto → id del personaje que se lo lleva. */
   assign = {};
   moreOpen = false;
@@ -234,12 +236,13 @@ export class LootCreatorApp extends ApplicationV2 {
       opt("1", "100%", c.brandChance)
     ].join("");
 
-    const configHTML = `<fieldset class="aa-forge-section">
-      <legend><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Loot.ConfigLegend"))}</legend>
-      <div class="aa-preset-row">
-        <span class="aa-muted">${esc(loc("Loot.PresetsLabel"))}:</span>
-        ${Object.keys(LOOT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}
+    const configHTML = `<aside class="aa-wb-aside aa-forge-section">
+      <div class="aa-wb-aside-block">
+        <h4>${esc(loc("Loot.PresetsLabel"))}</h4>
+        <div class="aa-wb-chips aa-preset-row">${Object.keys(LOOT_PRESETS).map(k => `<button type="button" class="aa-wb-chip" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}</div>
       </div>
+      <div class="aa-wb-aside-block is-form">
+        <h4>${esc(loc("Loot.ConfigLegend"))}</h4>
       ${field(loc("Loot.SourceLabel"), `<input type="text" name="sourceName" value="${esc(c.sourceName)}" placeholder="${esc(loc("Loot.SourcePlaceholder"))}">`)}
       ${field(loc("Loot.TierLabel"), `<div class="aa-loot-pair"><select name="tier">${tierOpts}</select><select name="scale" data-tooltip="${esc(loc("Loot.ScaleLabel"))}" aria-label="${esc(loc("Loot.ScaleLabel"))}">${scaleOpts}</select></div>`)}
       ${field(loc("Loot.ThemeLabel"), `<select name="theme">${themeOpts}</select>`)}
@@ -260,10 +263,12 @@ export class LootCreatorApp extends ApplicationV2 {
         ${c.includeCoins ? field(loc("Loot.CoinMult"), `<input type="number" name="coinMult" min="0.25" max="10" step="0.25" value="${c.coinMult}">`) : ""}
         ${c.includeBrands ? field(loc("Loot.BrandSettings"), `<div class="aa-loot-pair"><select name="brandChance">${chanceOpts}</select><select name="brandMaxMilestone">${mstoneOpts}</select></div>`) : ""}
       </details>
-      <div class="aa-loot-roll-bar"><button type="button" class="aa-forge-cta aa-loot-roll" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc(this.loot ? "Loot.RerollBtn" : "Loot.RollBtn"))}</button></div>
-    </fieldset>`;
+      </div>
+      <div class="aa-loot-roll-bar"><button type="button" class="wb-btn is-primary is-big aa-forge-cta aa-loot-roll" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc(this.loot ? "Loot.RerollBtn" : "Loot.RollBtn"))}</button></div>
+    </aside>`;
 
     let resultHTML = "";
+    let lootFoot = "";
     if (this.loot) {
       const coinsTxt = formatCoins(this.loot.coins);
       const catOf = (x) => {
@@ -285,7 +290,7 @@ export class LootCreatorApp extends ApplicationV2 {
       );
       const hasFilter = this.catFilter !== "all" || this.rarityFilter !== "all" || this.bookFilter !== "all";
       const filterBar = (this.loot.items.length > 4 || hasFilter)
-        ? `<div class="aa-loot-toolbar">${[["all", "Loot.FilterAll"], ["equipment", "Loot.FilterEquip"], ["material", "Loot.FilterMat"], ["consumable", "Loot.FilterCons"], ["herbs", "Loot.FilterHerbs"], ["drugs", "Loot.FilterDrugs"], ["ammo", "Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-filter-chip${this.catFilter === k ? " is-active" : ""}" data-action="filterCat" data-cat="${k}">${esc(loc(lk))}</button>`).join("")}`
+        ? `<div class="aa-loot-toolbar">${[["all", "Loot.FilterAll"], ["equipment", "Loot.FilterEquip"], ["material", "Loot.FilterMat"], ["consumable", "Loot.FilterCons"], ["herbs", "Loot.FilterHerbs"], ["drugs", "Loot.FilterDrugs"], ["ammo", "Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-wb-chip aa-filter-chip${this.catFilter === k ? " is-on" : ""}" data-action="filterCat" data-cat="${k}" aria-pressed="${this.catFilter === k}">${esc(loc(lk))}</button>`).join("")}`
           + `<span class="aa-toolbar-sep" aria-hidden="true"></span>`
           + `<select name="lootRarity" aria-label="${esc(loc("Loot.RarityLabel"))}">${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => opt(r, lbl, this.rarityFilter)).join("")}</select>`
           + `<select name="lootBook" aria-label="${esc(loc("Loot.Book.all"))}">${[["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["gunpowderCodex", "Loot.Book.gunpowderCodex"], ["fazBindlestick", "Loot.Book.fazBindlestick"], ["grimHollow", "Loot.Book.grimHollow"], ["tomeOfHeroes", "Loot.Book.tomeOfHeroes"], ["amethystDragon", "Loot.Book.amethystDragon"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["hamund", "Loot.Book.hamund"], ["herbalMedicine", "Loot.Book.herbalMedicine"], ["medicaPlantarum", "Loot.Book.medicaPlantarum"], ["expedicionChult", "Loot.Book.expedicionChult"], ["other", "Loot.Book.other"]].map(([bk, lk]) => opt(bk, loc(lk), this.bookFilter)).join("")}</select>`
@@ -308,63 +313,62 @@ export class LootCreatorApp extends ApplicationV2 {
           }
         }
         const qtyN = Number(x.quantity) || 1;
-        return `<div class="aa-shop-entry">
-          <div class="aa-forge-item-card">
-            <img src="${esc(x.img || "icons/commodities/treasure/chest-wooden-gold.webp")}" alt="" width="36" height="36" onerror="this.onerror=null;this.src='icons/commodities/treasure/chest-wooden-gold.webp'">
-            <div class="aa-forge-item-info">
-              <div class="aa-loot-card-title"><button type="button" class="aa-link-btn" data-action="inspectItem" data-uid="${esc(x.uid)}" aria-expanded="${isOpen}">${esc(x.name)}</button>${rarityPill(x.rarity)}${x.priceGp ? `<span class="aa-loot-card-price">${(x.priceGp * qtyN).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</span>` : ""}</div>
-              ${(brandPills || x.source === "chult") ? `<div class="aa-forge-pills">${brandPills}${x.source === "chult" ? `<span class="aa-forge-pill">${esc(loc(`ChultTag.${x.book || "expedicionChult"}`))}</span>` : ""}</div>` : ""}
-              ${x.lore ? `<div class="aa-loot-lore${isOpen ? " is-open" : ""}">${esc(x.lore)}</div>` : ""}
-              ${party.length ? `<label class="aa-loot-assign"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AssignTo"))} <select data-assign="${esc(x.uid)}" aria-label="${esc(`${loc("Loot.AssignTo")}: ${x.name}`)}">${opt("", loc("Loot.AssignNone"), this.assign[x.uid] ?? "")}${party.map(p => opt(p.id, p.name, this.assign[x.uid] ?? "")).join("")}</select></label>` : ""}
+        const meta = [
+          x.lore ? `<span class="aa-wb-meta-text">${esc(x.lore)}</span>` : ""
+        ].join("");
+        const tags = `${brandPills}${x.source === "chult" ? `<span class="aa-wb-tag">${esc(loc(`ChultTag.${x.book || "expedicionChult"}`))}</span>` : ""}`;
+        return `<div class="aa-shop-entry${isOpen ? " is-open" : ""}">
+          <div class="aa-wb-row aa-loot-row r-${esc(x.rarity || "common")}">
+            <span class="aa-wb-icon"><img src="${esc(x.img || "icons/commodities/treasure/chest-wooden-gold.webp")}" alt="" width="32" height="32" onerror="this.onerror=null;this.src='icons/commodities/treasure/chest-wooden-gold.webp'"></span>
+            <div class="aa-shop-info">
+              <div class="aa-wb-name aa-loot-card-title"><button type="button" class="aa-link-btn" data-action="inspectItem" data-uid="${esc(x.uid)}" aria-expanded="${isOpen}">${esc(x.name)}</button>${rarityPill(x.rarity)}</div>
+              ${(meta || tags || party.length) ? `<div class="aa-wb-meta aa-loot-meta">${party.length ? `<label class="aa-loot-assign"><i class="fa-solid fa-hand-holding-hand" inert></i><select data-assign="${esc(x.uid)}" aria-label="${esc(`${loc("Loot.AssignTo")}: ${x.name}`)}" data-tooltip="${esc(loc("Loot.AssignTo"))}">${opt("", loc("Loot.AssignNone"), this.assign[x.uid] ?? "")}${party.map(p => opt(p.id, p.name, this.assign[x.uid] ?? "")).join("")}</select></label>` : ""}${tags}${meta}</div>` : ""}
             </div>
-            <div class="aa-loot-card-acts">
-              <div class="aa-icon-row">
-                <button type="button" class="aa-forge-inspect-btn${isOpen ? " is-active" : ""}" data-action="inspectItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Merchant.InspectItem"))}" aria-label="${esc(loc("Merchant.InspectItem"))}"><i class="fa-solid fa-eye" inert></i></button>
-                <button type="button" class="aa-forge-inspect-btn" data-action="rerollItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RerollItem"))}" aria-label="${esc(loc("Loot.RerollItem"))}"><i class="fa-solid fa-rotate" inert></i></button>
-                <button type="button" class="aa-forge-inspect-btn" data-action="removeItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RemoveItem"))}" aria-label="${esc(loc("Loot.RemoveItem"))}"><i class="fa-solid fa-xmark" inert></i></button>
-              </div>
-              <div class="aa-qty"><button type="button" data-action="decQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.DecQty"))}" aria-label="${esc(loc("Loot.DecQty"))}"${qtyN <= 1 ? " disabled" : ""}>−</button><span>${qtyN}</span><button type="button" data-action="incQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.IncQty"))}" aria-label="${esc(loc("Loot.IncQty"))}">+</button></div>
+            <div class="aa-qty"><button type="button" data-action="decQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.DecQty"))}" aria-label="${esc(loc("Loot.DecQty"))}"${qtyN <= 1 ? " disabled" : ""}>−</button><span>${qtyN}</span><button type="button" data-action="incQty" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.IncQty"))}" aria-label="${esc(loc("Loot.IncQty"))}">+</button></div>
+            <span class="aa-wb-price">${x.priceGp ? `${(x.priceGp * qtyN).toLocaleString(game.i18n.lang)} <small>${esc(loc("Coin.gp"))}</small>` : "—"}</span>
+            <div class="aa-wb-acts">
+              <button type="button" class="wb-btn is-icon" data-action="rerollItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RerollItem"))}" aria-label="${esc(loc("Loot.RerollItem"))}"><i class="fa-solid fa-rotate" inert></i></button>
+              <button type="button" class="wb-btn is-icon" data-action="removeItem" data-uid="${esc(x.uid)}" data-tooltip="${esc(loc("Loot.RemoveItem"))}" aria-label="${esc(loc("Loot.RemoveItem"))}"><i class="fa-solid fa-xmark" inert></i></button>
             </div>
           </div>
           ${detHtml}
         </div>`;
       }).join("");
 
-      resultHTML = `<fieldset class="aa-forge-section">
-        <legend><i class="fa-solid fa-gem" inert></i> ${esc(loc("Loot.PreviewLegend"))} (${this.loot.items.length})${this.loot.scale > 1 ? ` · ${this.loot.scale}×` : ""}${this.loot.theme && this.loot.theme !== "any" ? ` · ${esc(loc(`Loot.Theme.${this.loot.theme}`))}` : ""}</legend>
-        ${coinsTxt ? `<p class="aa-preview aa-loot-coins"><i class="fa-solid fa-coins" inert></i> <span style="flex:1;"><strong>${esc(loc("Loot.CoinsLabel"))}:</strong> ${esc(coinsTxt)}</span><button type="button" class="aa-forge-inspect-btn" data-action="splitCoins" data-tooltip="${esc(loc("Loot.SplitCoinsBtn"))}"><i class="fa-solid fa-people-arrows" inert></i></button><button type="button" class="aa-forge-inspect-btn" data-action="rerollCoins" data-tooltip="${esc(loc("Loot.RerollCoins"))}"><i class="fa-solid fa-rotate" inert></i></button></p>` : ""}
-        ${filterBar}<div class="aa-loot-list">${rows || `<p class="aa-muted">${esc(loc("Loot.NoItems"))}${(this.catFilter !== "all" || this.rarityFilter !== "all" || this.bookFilter !== "all") ? ` <button type="button" class="aa-filter-chip" data-action="resetLootFilters">${esc(loc("Loot.ResetFilters"))}</button>` : ""}</p>`}</div>
-        <div class="aa-loot-add">
-          <span>${esc(loc("Loot.AddLabel"))}</span>
-          <button type="button" data-action="addExtra" data-cat="equipment"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Loot.AddEquip"))}</button>
-          <button type="button" data-action="addExtra" data-cat="brandedWeapon"><i class="fa-solid fa-fire-flame-curved" inert></i> ${esc(loc("Loot.AddBranded"))}</button>
-          <button type="button" data-action="addExtra" data-cat="material"><i class="fa-solid fa-gem" inert></i> ${esc(loc("Loot.AddMat"))}</button>
-          <button type="button" data-action="addExtra" data-cat="consumable"><i class="fa-solid fa-flask" inert></i> ${esc(loc("Loot.AddCons"))}</button>
-          ${chultCatalog().length ? `<button type="button" data-action="addExtra" data-cat="herbs"><i class="fa-solid fa-leaf" inert></i> ${esc(loc("Loot.AddHerbs"))}</button>` : ""}
-          <button type="button" data-action="addExtra" data-cat="drugs"><i class="fa-solid fa-wine-bottle" inert></i> ${esc(loc("Loot.AddDrugs"))}</button>
-          <button type="button" data-action="addExtra" data-cat="ammo"><i class="fa-solid fa-bullseye" inert></i> ${esc(loc("Loot.AddAmmo"))}</button>
-          ${this.loot.items.length ? `<button type="button" data-action="clearLoot" data-tooltip="${esc(loc("Merchant.ClearCart"))}" aria-label="${esc(loc("Merchant.ClearCart"))}"><i class="fa-solid fa-trash" inert></i></button>` : ""}
-          <span class="aa-loot-total">${esc(loc("Loot.TotalValue"))}: <strong>${lootTotalValueGp(this.loot).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</strong></span>
-        </div>
-        <div class="aa-loot-add-search">
-          <input type="text" name="addSearch" value="${esc(this.addSearch)}" placeholder="${esc(loc("Loot.AddSearchPlaceholder"))}">
-          ${this.addSearch.trim().length >= 2 ? `<div class="aa-loot-search-hits">${searchLootCatalog(this.addSearch, 8).map(h => `<button type="button" class="aa-filter-chip" data-action="addSpecific" data-source="${esc(h.source)}" data-id="${esc(h.id)}"><i class="fa-solid fa-plus" inert></i> ${esc(h.name)} <small>(${esc(loc(`Rarity.${h.rarity}`))})</small></button>`).join("") || `<span class="aa-muted">${esc(loc("Loot.NoItems"))}</span>`}</div>` : ""}
-        </div>
-        ${(() => {
-          const chars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
-          const defActor = this.cfg.targetActorId || globalThis.canvas?.tokens?.controlled?.[0]?.actor?.id || chars[0]?.id || "";
-          const actorSel = chars.length ? `<select name="targetActorId" aria-label="${esc(loc("Loot.AwardBtn"))}">${chars.map(a => opt(a.id, a.name, defActor)).join("")}</select>` : "";
-          return `<footer class="aa-loot-footer">
-            <button type="button" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Loot.SendChatBtn"))}</button>
-            ${actorSel || "<span></span>"}
-            <button type="button" class="aa-forge-cta" data-action="awardActor"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AwardBtn"))}</button>
-            ${party.length && this.loot.items.length ? `<button type="button" class="aa-forge-cta aa-loot-distribute" data-action="distributeLoot" data-tooltip="${esc(loc("Loot.DistributeHint"))}"${nAssigned ? "" : " disabled"}><i class="fa-solid fa-people-arrows" inert></i> ${esc(loc("Loot.DistributeBtn", { n: nAssigned }))}</button>` : ""}
-          </footer>`;
-        })()}
-      </fieldset>`;
+      const subBits = [
+        loc("Loot.ItemsCount", { n: this.loot.items.length }),
+        this.loot.scale > 1 ? `${this.loot.scale}×` : "",
+        this.loot.theme && this.loot.theme !== "any" ? loc(`Loot.Theme.${this.loot.theme}`) : ""
+      ].filter(Boolean);
+      const coinsNote = coinsTxt ? `<div class="aa-wb-note aa-loot-coins"><i class="fa-solid fa-coins" inert></i><span><strong>${esc(loc("Loot.CoinsLabel"))}:</strong> ${esc(coinsTxt)}</span><span class="aa-wb-spacer"></span><button type="button" class="wb-btn is-icon" data-action="splitCoins" data-tooltip="${esc(loc("Loot.SplitCoinsBtn"))}" aria-label="${esc(loc("Loot.SplitCoinsBtn"))}"><i class="fa-solid fa-people-arrows" inert></i></button><button type="button" class="wb-btn is-icon" data-action="rerollCoins" data-tooltip="${esc(loc("Loot.RerollCoins"))}" aria-label="${esc(loc("Loot.RerollCoins"))}"><i class="fa-solid fa-rotate" inert></i></button></div>` : "";
+      const listHTML = rows
+        ? `<div class="aa-wb-list aa-loot-list">${rows}</div>`
+        : `<div class="aa-wb-empty"><i class="fa-solid fa-filter-circle-xmark" inert></i><p>${esc(loc("Loot.NoItems"))}</p>${(this.catFilter !== "all" || this.rarityFilter !== "all" || this.bookFilter !== "all") ? `<button type="button" class="wb-btn aa-filter-chip" data-action="resetLootFilters">${esc(loc("Loot.ResetFilters"))}</button>` : ""}</div>`;
+      const addBtn = (cat, icon, key) => `<button type="button" class="aa-wb-chip" data-action="addExtra" data-cat="${cat}"><i class="fa-solid ${icon}" inert></i> ${esc(loc(key))}</button>`;
+      const addHTML = `<div class="aa-wb-addbar aa-loot-add">
+          <span class="aa-wb-addbar-label">${esc(loc("Loot.AddLabel"))}</span>
+          ${addBtn("equipment", "fa-shield-halved", "Loot.AddEquip")}${addBtn("brandedWeapon", "fa-fire-flame-curved", "Loot.AddBranded")}${addBtn("material", "fa-gem", "Loot.AddMat")}${addBtn("consumable", "fa-flask", "Loot.AddCons")}${chultCatalog().length ? addBtn("herbs", "fa-leaf", "Loot.AddHerbs") : ""}${addBtn("drugs", "fa-wine-bottle", "Loot.AddDrugs")}${addBtn("ammo", "fa-bullseye", "Loot.AddAmmo")}
+          <div class="aa-wb-search aa-loot-add-search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="text" name="addSearch" value="${esc(this.addSearch)}" placeholder="${esc(loc("Loot.AddSearchPlaceholder"))}" aria-label="${esc(loc("Loot.AddSearchPlaceholder"))}"></div>
+          ${this.addSearch.trim().length >= 2 ? `<div class="aa-wb-chips aa-loot-search-hits">${searchLootCatalog(this.addSearch, 8).map(h => `<button type="button" class="aa-wb-chip aa-filter-chip" data-action="addSpecific" data-source="${esc(h.source)}" data-id="${esc(h.id)}"><i class="fa-solid fa-plus" inert></i> ${esc(h.name)} <small class="aa-rarity aa-rarity-${esc(h.rarity)}">${esc(loc(`Rarity.${h.rarity}`))}</small></button>`).join("") || `<span class="aa-muted">${esc(loc("Loot.NoItems"))}</span>`}</div>` : ""}
+        </div>`;
+      resultHTML = `<div class="aa-wb-toolbar aa-loot-head"><div class="aa-wb-heading"><h3><i class="fa-solid fa-gem" inert></i> ${esc(loc("Loot.PreviewLegend"))}</h3><p>${esc(subBits.join(". "))}</p></div>${filterBar}</div>${coinsNote}${listHTML}${addHTML}`;
+      const chars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
+      const defActor = this.cfg.targetActorId || globalThis.canvas?.tokens?.controlled?.[0]?.actor?.id || chars[0]?.id || "";
+      const actorSel = chars.length ? `<select name="targetActorId" aria-label="${esc(loc("Loot.AwardBtn"))}">${chars.map(a => opt(a.id, a.name, defActor)).join("")}</select>` : "";
+      lootFoot = `<footer class="aa-wb-foot aa-loot-footer">
+          <div class="aa-wb-foot-info aa-loot-total"><strong>${lootTotalValueGp(this.loot).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</strong><span>${esc(loc("Loot.TotalValue"))}</span></div>
+          ${this.loot.items.length ? `<button type="button" class="wb-btn is-icon is-big" data-action="clearLoot" data-tooltip="${esc(loc("Loot.ClearAll"))}" aria-label="${esc(loc("Loot.ClearAll"))}"><i class="fa-solid fa-trash" inert></i></button>` : ""}
+          <span class="aa-wb-spacer"></span>
+          <button type="button" class="wb-btn is-big" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Loot.SendChatBtn"))}</button>
+          ${party.length && this.loot.items.length ? `<button type="button" class="wb-btn is-big aa-loot-distribute" data-action="distributeLoot" data-tooltip="${esc(loc("Loot.DistributeHint"))}"${nAssigned ? "" : " disabled"}><i class="fa-solid fa-people-arrows" inert></i> ${esc(loc("Loot.DistributeBtn", { n: nAssigned }))}</button>` : ""}
+          <span class="aa-wb-foot-group">${actorSel}<button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="awardActor"><i class="fa-solid fa-hand-holding-hand" inert></i> ${esc(loc("Loot.AwardBtn"))}</button></span>
+        </footer>`;
+    } else {
+      resultHTML = `<div class="aa-wb-empty is-tall"><i class="fa-solid fa-treasure-chest" inert></i><p>${esc(loc("Loot.EmptyHint"))}</p></div>`;
     }
 
-    return `<div class="aa-scroll">${configHTML}${resultHTML}</div>`;
+    const plaque = wbPlaque({ title: loc("Loot.Title"), sub: `<span>${esc(c.sourceName || loc("Loot.PlaqueSub"))}</span>`, emblem: "\\f3a5" });
+    return `<div class="aa-wb">${plaque}<div class="aa-wb-body is-split">${configHTML}<main class="aa-wb-main">${resultHTML}</main></div>${lootFoot}</div>`;
   }
 
   _replaceHTML(result, content) {

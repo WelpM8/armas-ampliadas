@@ -119,3 +119,4 @@ No hace falta reescribir cada objeto sencillo con párrafos largos de lore ni re
 ## 7. Munición con bonificador solo al ataque (`attackOnlyBonus`)
 - *Munición apresurada* (`hasted-ammo`, +2), *vampírica* (`vampiric-ammo`, +1), *de desintegración* (`disintegration-ammo`, +1) y *Virote nocturno de Mabar* (`mabaran-nightbolt`, +2) NO deben usar `system.magicalBonus`, porque `dnd5e` lo suma también al daño.
 - Usar `attackOnlyBonus` en `scripts/data/enchanted-ammo.mjs` (se guarda en `flags["armas-ampliadas"].attackOnlyBonus`), que `scripts/engine/attack.mjs` suma únicamente a la tirada de ataque. `hud.mjs`, `update-app.mjs` y `migrateAttackOnlyAmmo()` ya lo respetan.
+- Las variantes en virote (`hasted-bolts`, `vampiric-bolts`) guardan la flecha de origen en `flags["armas-ampliadas"].baseId`: cualquier búsqueda por id de munición debe mirar **primero `baseId`** y después `id` (lo vigila `tests/attack-only-ammo.test.mjs`).

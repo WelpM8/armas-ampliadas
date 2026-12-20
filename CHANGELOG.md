@@ -1,3 +1,8 @@
+## 2.4.19 — Revisión de la 2.4.18
+
+- `migrateAttackOnlyAmmo()` buscaba la munición por `id` antes que por `baseId`, así que las variantes en virote (`hasted-bolts`, `vampiric-bolts`, con `baseId` de la flecha) no se migraban y seguían con `system.magicalBonus` (bono también al daño). Ahora busca primero por `baseId`.
+- Prueba `attack-only-ammo.test.mjs` (flecha, virotes, ya migrado, otra munición).
+
 ## 2.4.18
 
 - **Migración automática y HUD para `attackOnlyBonus`:** las copias existentes en fichas y en el mundo de *Munición apresurada*, *Munición vampírica*, *Munición de desintegración* y *Virote nocturno de Mabar* pasan automáticamente `system.magicalBonus` a `null` y guardan `flags["armas-ampliadas"].attackOnlyBonus`. Tanto `hud.mjs` como `update-app.mjs` leen también este flag.

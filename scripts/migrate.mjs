@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.4.19": [
+    "<strong>Corrección de la migración de bonificador solo al ataque:</strong> las copias en <em>virote</em> de la munición apresurada y vampírica (<em>Virotes apresurados</em>, <em>Virotes vampíricos</em>) también se migran; antes solo se corregían las flechas y los virotes seguían sumando el bono al daño."
+  ],
   "2.4.18": [
     "<strong>Migración y visualización de bonificador solo al ataque:</strong> las copias ya guardadas en fichas o en el mundo de <em>Munición apresurada</em>, <em>vampírica</em>, <em>de desintegración</em> y <em>Virote nocturno de Mabar</em> se actualizan solas para quitar el bono del daño y moverlo a <code>attackOnlyBonus</code>. El HUD y el actualizador de objetos ahora también muestran ese bono."
   ],
@@ -1209,8 +1212,8 @@ export async function migrateAttackOnlyAmmo() {
   let updated = 0;
   const fix = async (item) => {
     const f = item?.flags?.[MODULE_ID];
-    const id = f?.id ?? f?.baseId;
-    const bonus = ATTACK_ONLY_AMMO[id];
+    // Los virotes («hasted-bolts») guardan la flecha de origen en baseId.
+    const bonus = ATTACK_ONLY_AMMO[f?.baseId] ?? ATTACK_ONLY_AMMO[f?.id];
     if (!bonus) return;
     const hasMagic = item.system?.magicalBonus !== null && item.system?.magicalBonus !== undefined;
     const hasFlag = Number(f?.attackOnlyBonus) === bonus;

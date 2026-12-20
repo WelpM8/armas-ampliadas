@@ -92,7 +92,7 @@ await applyHerbCoating(actor, herb("icicleMoss"), sword);
 const c = coatingOf(sword);
 assert.equal(c.herb, "icicleMoss");
 assert.equal(c.seconds, 3600);
-assert.ok(sword.system.properties.has("mgc") && c.addedMgc);
+assert.ok(sword.system.properties.has("mgc") && c && sword.flags[MODULE_ID].coatMgc, "mágica, y consta que la puso el recubrimiento");
 assert.ok(touched(sword), "el motor procesa el arma recubierta");
 
 // 4. Daño extra al primer impacto de cada turno.

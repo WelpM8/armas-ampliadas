@@ -2595,7 +2595,7 @@
       "ArsenalMelee": "Melee",
       "ArsenalRanged": "Ranged",
       "ArsenalShield": "Shield",
-      "ApplyOilWeapon": "Apply oil",
+      "ApplyOilWeapon": "Coat",
       "PinTip": "Pin / unpin to top of HUD",
       "IntoxChip": "Intox {level}/10",
       "IntoxTip": "Intoxication level {level}/10 (click to reduce by 1): {summary}",
@@ -2687,7 +2687,10 @@
       "HandsOverShort": "{n} too many: stow something or drop a weapon.",
       "HandsHeld": "In hand",
       "HandsFixed": "Fixed number: {n}",
-      "UpgKindHerb": "Herb"
+      "UpgKindHerb": "Herb",
+      "CleanHerb": "Wipe herb",
+      "CoatBtn": "Coat weapon",
+      "PickCoatTitle": "Choose Coating"
     },
     "Folder": {
       "armas": {

@@ -16,7 +16,7 @@ import { activeBrands, brandsOf } from "../brands.mjs";
 import { WEAPON_OIL_BY_ID } from "../data/weapon-oils.mjs";
 import { isOilActive, llOilsOf } from "../engine/oils.mjs";
 import { syncWeaponBane } from "../bane-bridge.mjs";
-import { cleanWeaponPoison } from "../engine/poisons.mjs";
+import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
 import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf } from "../engine/guns.mjs";
@@ -28,7 +28,9 @@ import { openForge, openForgeManual } from "./forge-app.mjs";
 import { openGunsmith } from "./gunsmith-app.mjs";
 import { gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
 import { openLoot } from "./loot-app.mjs";
-import { coatingHudInfo, coatingTimeText } from "../engine/herb-coatings.mjs";
+import { coatingHudInfo, coatingOf, coatingTimeText, herbCoatingRemoval } from "../engine/herb-coatings.mjs";
+import { coatingMagicUpdate } from "../engine/coatings.mjs";
+import { isHerbCoating } from "../herbolario/data/herb-coatings.mjs";
 
 const SHOWN_SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "mgc", "sil", "ada"];
 const SMALL = ["tiny", "sm"];
@@ -402,7 +404,7 @@ export function statesOf(actor, item) {
   return out;
 }
 
-function toolsOf(item) {
+export function toolsOf(item) {
   const out = [], f = item.flags?.[MODULE_ID] ?? {};
   if (isLLMalfunctioned(item)) out.push({ action: "fixMalfunction", icon: "fa-solid fa-wrench", label: loc("Hud.FixMalfunction"), on: true });
   if (llBrandOf(item) === "hummingbird" && !f.hummingbirdUsed && llMaxReload(item) && llReloadOf(item) < llMaxReload(item)) {
@@ -425,7 +427,8 @@ function toolsOf(item) {
   const hasActiveOil = (f.coatedOil?.name && isOilActive(f.coatedOil)) || llOilsOf(item).length > 0;
   if (f.coatedPoison?.name) out.push({ action: "cleanPoison", icon: "fa-solid fa-skull-crossbones", label: loc("Hud.CleanPoison") });
   if (hasActiveOil) out.push({ action: "cleanOil", icon: "fa-solid fa-droplet-slash", label: loc("Hud.CleanOil") });
-  else if (item.type === "weapon" && (item.actor ?? item.parent) && inventoryOilsOf(item.actor ?? item.parent).length > 0) {
+  if (coatingHudInfo(item)) out.push({ action: "cleanHerb", icon: "fa-solid fa-seedling", label: loc("Hud.CleanHerb") });
+  if (!hasActiveOil && !coatingHudInfo(item) && !f.coatedPoison?.name && item.type === "weapon" && (item.actor ?? item.parent) && inventoryCoatingsOf(item.actor ?? item.parent).length > 0) {
     out.push({ action: "applyOilWeapon", icon: "fa-solid fa-flask", label: loc("Hud.ApplyOilWeapon") });
   }
   const actor = item.actor ?? item.parent;
@@ -801,6 +804,14 @@ function inventoryOilsOf(actor) {
     .map(i => ({ id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 0 }));
 }
 
+/** Todo lo que se unta en un arma: aceites, hierbas de recubrimiento (identificadas) y venenos de herida. */
+export function inventoryCoatingsOf(actor) {
+  const items = actor?.items?.contents ?? [...(actor?.items ?? [])];
+  const herbs = items.filter(i => isHerbCoating(i.flags?.[MODULE_ID]?.hamundHerb) && i.system?.identified !== false && (Number(i.system?.quantity) || 0) > 0);
+  const poisons = items.filter(i => isCoatablePoison(i) && (Number(i.system?.quantity) || 0) > 0);
+  return [...inventoryOilsOf(actor), ...[...herbs, ...poisons].map(i => ({ id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 0 }))];
+}
+
 
 const LL_PROP_BY_KEY = Object.fromEntries(LL_PROPERTIES.map(p => [p.key, p]));
 const expandedUpgrades = new Set();
@@ -1101,7 +1112,7 @@ export function hudModel(actor) {
       }).join(", ");
       return { count: active.length, firstId: active[0].id, list };
     })(),
-    oils: inventoryOilsOf(actor),
+    oils: inventoryCoatingsOf(actor),
     // Banco de armero: sólo con kit de armero. El número: armas de fuego que piden atención (rotas, saboteadas o con
     // la fiabilidad en 2 o menos).
     gunsmith: gunsmithKitOf(actor) ? {
@@ -1226,7 +1237,7 @@ function weaponHTML(w, hands = null) {
       if (fw.quality) notes.push(`<div class="aa-hud-upg-row"><div class="aa-hud-upg-head"><i class="fa-solid fa-award" inert></i><strong>${esc(fw.quality.label)}</strong><em class="aa-hud-slot-tag">${esc(loc("Hud.UpgKindQuality"))}</em></div>${fw.quality.tip ? `<p class="aa-hud-upg-desc">${esc(fw.quality.tip)}</p>` : ""}</div>`);
       for (const lo of fw.oils) notes.push(`<div class="aa-hud-upg-row is-oil"><div class="aa-hud-upg-head"><i class="fa-solid fa-flask" inert></i><strong>${esc(lo.name)}</strong><em class="aa-hud-slot-tag">${esc(loc("Hud.UpgKindOil"))}</em></div>${lo.tip ? `<p class="aa-hud-upg-desc">${esc(lo.tip)}</p>` : ""}</div>`);
       const ruleBox = fw.relRule ? `<div class="aa-fw-rule-callout ${fw.relRule.css}"><i class="fa-solid ${fw.relRule.css === "good" ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i><span>${esc(fw.relRule.text)}</span></div>` : "";
-      const oilApplyBtn = fw.isLL ? `<button type="button" class="aa-hud-tool" data-aa-hud="useOil"><i class="fa-solid fa-flask" inert></i><span>${esc(loc("Hud.OilBtn"))}</span></button>` : "";
+      const oilApplyBtn = fw.isLL ? `<button type="button" class="aa-hud-tool" data-aa-hud="useGunOil"><i class="fa-solid fa-flask" inert></i><span>${esc(loc("Hud.OilBtn"))}</span></button>` : "";
       fwDrawer = `<div class="aa-hud-firearm-drawer">${ruleBox}${notes.join("")}${oilApplyBtn ? `<div class="aa-hud-buttons">${oilApplyBtn}</div>` : ""}</div>`;
     }
     firearmSection = `<div class="aa-hud-firearm">${gauges ? `<div class="aa-hud-gauges">${gauges}</div>` : ""}${fStats.length ? `<div class="aa-hud-firearm-row">${fStats.join("")}</div>` : ""}${fwDrawer}</div>`;
@@ -1433,9 +1444,6 @@ export function weaponCells(w, hands = null) {
   if (fw?.malfunctioned) {
     cells.push(deckCell({ action: "fixMalfunction", data: { item: w.id }, icon: "fa-solid fa-triangle-exclamation", tone: "urgent", name: loc("Hud.LLMalfunction"), tip: tipOf(w.name, loc("Hud.LLMalfunction")) }));
   }
-  for (const cs of w.states.filter(s => s.key === "coatedPoison" || s.key === "coatedOil")) {
-    cells.push(deckCell({ action: cs.key === "coatedPoison" ? "cleanPoison" : "cleanOil", data: { item: w.id }, icon: cs.icon, tone: "good", name: cs.label, tip: tipOf(`${w.name}: ${cs.label}`, cs.tip) }));
-  }
   if (w.compatAmmo?.length) {
     const sel = w.compatAmmo.find(a => a.selected) ?? w.compatAmmo[0];
     cells.push(deckCell({
@@ -1499,7 +1507,7 @@ export function bg3BarHTML(m) {
   const tools = [
     rb("forge", "fa-solid fa-hammer", loc("Forge.Title")),
     m.unequipped?.length ? rb("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
-    m.oils?.length ? rb("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+    m.oils?.length ? rb("useOil", "fa-solid fa-flask", loc("Hud.CoatBtn"), { badge: m.oils.length }) : "",
     m.gunsmith ? rb("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention, tone: m.gunsmith.attention ? "warn" : "" }) : "",
     getMerchants().length ? rb("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
     game.user?.isGM ? rb("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
@@ -1598,7 +1606,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       m.unequipped?.length ? icon("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
       getMerchants().length ? icon("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
       game.user?.isGM ? icon("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
-      m.oils?.length ? icon("useOil", "fa-solid fa-flask", loc("Hud.OilBtn"), { badge: m.oils.length }) : "",
+      m.oils?.length ? icon("useOil", "fa-solid fa-flask", loc("Hud.CoatBtn"), { badge: m.oils.length }) : "",
       m.gunsmith ? icon("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention || null }) : "",
       icon("togglePrefs", "fa-solid fa-ellipsis", loc("Hud.MoreTip"), { active: prefsOpen })
     ].join("");
@@ -1720,16 +1728,16 @@ async function pickWeaponAmmo(actor, weapon) {
   return chosenId;
 }
 
-async function pickAndUseOil(actor, event = null) {
-  const oils = inventoryOilsOf(actor);
+async function pickAndUseOil(actor, event = null, { oilsOnly = false } = {}) {
+  const oils = oilsOnly ? inventoryOilsOf(actor) : inventoryCoatingsOf(actor);
   if (!oils.length) return null;
   if (oils.length === 1) return actor.items.get(oils[0].id)?.use?.({ event });
   const DialogV2 = foundry?.applications?.api?.DialogV2;
   if (!DialogV2) return actor.items.get(oils[0].id)?.use?.({ event });
   const chosenId = await pickFromList(
     DialogV2,
-    loc("Hud.PickOilTitle"),
-    loc("Hud.OilBtn"),
+    loc(oilsOnly ? "Hud.PickOilTitle" : "Hud.PickCoatTitle"),
+    loc(oilsOnly ? "Hud.OilBtn" : "Hud.CoatBtn"),
     oils.map((o, i) => ({ id: o.id, label: `${o.name} (×${o.qty})`, selected: i === 0 })),
     loc("Hud.Use")
   );
@@ -1776,19 +1784,13 @@ export async function hudAction(actor, action, data = {}, event = null) {
       });
     }
     case "cleanPoison": return cleanWeaponPoison(item);
+    case "cleanHerb": return coatingOf(item) && item?.update ? item.update(herbCoatingRemoval(item)) : null;
     case "cleanOil": {
       if (!item?.update) return null;
-      const f = item.flags?.[MODULE_ID] ?? {};
-      const oil = f.coatedOil;
       const p = {};
       unsetPath(p, `flags.${MODULE_ID}.coatedOil`);
       unsetPath(p, `flags.${MODULE_ID}.llOils`);
-      const hasOtherMagic = f.enchanted || f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone;
-      if (oil?.addedMgc && !hasOtherMagic) {
-        const props = new Set(item.system?.properties ?? []);
-        if (props.delete("mgc")) p["system.properties"] = [...props];
-      }
-      await item.update(p);
+      await item.update(coatingMagicUpdate(item, { remove: ["oil"] }, p));
       await syncWeaponBane(item).catch(() => {});
       return item;
     }
@@ -1805,6 +1807,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "loot": return openLoot();
     case "manual": return openForgeManual();
     case "useOil": return pickAndUseOil(actor, event);
+    case "useGunOil": return pickAndUseOil(actor, event, { oilsOnly: true });
     case "pickAmmo": return pickWeaponAmmo(actor, item);
     case "rename": return renameWeapon(item);
     case "weaponDetails": return showWeaponDetailsDialog(actor, item);

@@ -32,6 +32,7 @@ import {
   logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
+import { isCoatingActive, isOilActive } from "../engine/coatings.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -548,7 +549,9 @@ export class ForgeApp extends ApplicationV2 {
     if (Array.isArray(f.brands) && f.brands.length) {
       for (const b of f.brands) pills.push(pill(loc("Brand.Pill", { name: loc(`Brand.Name.${b.key}`), level: b.level }), "is-brand"));
     }
-    if (f.coatedOil?.name) pills.push(pill(f.coatedOil.name, "is-oil"));
+    if (f.coatedOil?.name && isOilActive(f.coatedOil)) pills.push(pill(f.coatedOil.name, "is-oil"));
+    if (f.herbCoating?.name && isCoatingActive(f.herbCoating)) pills.push(pill(f.herbCoating.name, "is-oil"));
+    if (f.coatedPoison?.name) pills.push(pill(f.coatedPoison.name, "is-oil"));
     if (f.llBrand && LL_BRAND_BY_KEY[f.llBrand]) pills.push(pill(LL_BRAND_BY_KEY[f.llBrand].en, "is-brand"));
     if (f.llQuality && f.llQuality !== "average") pills.push(pill(loc(`LLQuality.${f.llQuality}`), f.llQuality === "premium" ? "is-magic" : ""));
     if (Array.isArray(f.llOils)) for (const lo of f.llOils) pills.push(pill(lo.name, "is-oil"));

@@ -7,6 +7,9 @@ import { chatCard } from "../chat-card.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { HERB_COATINGS } from "../herbolario/data/herb-coatings.mjs";
 import { creatureTypesOf, unsetPath } from "./util.mjs";
+import { coatTargets, coatingMagicUpdate, isCoatingActive } from "./coatings.mjs";
+
+export { isCoatingActive };
 
 const { DialogV2 } = globalThis.foundry?.applications?.api ?? {};
 const lang = () => (String(globalThis.game?.i18n?.lang ?? "es").toLowerCase().startsWith("es") ? "es" : "en");
@@ -15,14 +18,6 @@ const herbIdOf = (item) => item?.flags?.[MODULE_ID]?.hamundHerb ?? null;
 
 /** Recubrimiento guardado en un arma o munición (activo o no), o null. */
 export const coatingOf = (item) => item?.flags?.[MODULE_ID]?.herbCoating ?? null;
-
-/** ¿Sigue activo? Las permanentes y las de «hasta un descanso largo» no caducan con el tiempo. */
-export function isCoatingActive(c, now = globalThis.game?.time?.worldTime) {
-  if (!c) return false;
-  if (c.permanent || c.seconds == null) return true;
-  if (c.appliedWorldTime == null || now == null) return true;
-  return now - c.appliedWorldTime < c.seconds;
-}
 
 /** Recubrimiento activo del arma o de su munición, con el objeto que lo lleva. */
 function active(item, ammo) {
@@ -33,34 +28,21 @@ function active(item, ammo) {
   return null;
 }
 
-const isMelee = (i) => i?.type === "weapon" && (globalThis.CONFIG?.DND5E?.weaponTypeMap?.[i.system?.type?.value] ?? (String(i.system?.type?.value ?? "").endsWith("M") ? "melee" : "ranged")) === "melee";
-const isAmmo = (i) => i?.type === "consumable" && i.system?.type?.value === "ammo";
-const damageTypes = (i) => { const t = i?.system?.damage?.base?.types; return t ? [...t] : []; };
-
 /** Armas o munición del actor a las que se puede aplicar la hierba (equipadas primero). */
 export function coatingCandidates(actor, herbId) {
   const spec = HERB_COATINGS[herbId];
   if (!spec || !actor) return [];
   const kinds = spec.kinds ?? ["melee", "ammo"];
-  const items = actor.items?.contents ?? [...(actor.items ?? [])];
-  return items
-    .filter(i => (kinds.includes("melee") && isMelee(i)) || (kinds.includes("ammo") && isAmmo(i)))
-    .filter(i => !spec.damageTypes || damageTypes(i).some(t => spec.damageTypes.includes(t)))
-    .sort((a, b) => (b.system?.equipped ? 1 : 0) - (a.system?.equipped ? 1 : 0));
+  return coatTargets(actor, { weapons: kinds.includes("melee") ? "melee" : false, ammo: kinds.includes("ammo"), damageTypes: spec.damageTypes ?? null });
 }
 
-const hasOtherMagic = (item) => {
-  const f = item?.flags?.[MODULE_ID] ?? {};
-  return Boolean(f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone || f.coatedOil);
-};
-
-/** Propiedades del arma sin lo que puso el recubrimiento anterior. */
-function withoutCoatingProps(item, props) {
-  const old = coatingOf(item);
-  if (!old) return props;
-  if (old.addedMgc && !hasOtherMagic(item)) props.delete("mgc");
-  if (old.addedSil) props.delete("sil");
-  return props;
+/** Cambios que quitan el recubrimiento de hierba del arma (y lo que añadió: mágica, plateada). */
+export function herbCoatingRemoval(item, upd = {}) {
+  const c = coatingOf(item);
+  unsetPath(upd, `flags.${MODULE_ID}.herbCoating`);
+  coatingMagicUpdate(item, { remove: ["herb"] }, upd);
+  if (c?.addedSil) upd["system.properties"] = upd["system.properties"].filter(p => p !== "sil");
+  return upd;
 }
 
 /** Aplica la hierba al arma o munición (reemplaza el recubrimiento anterior) y lo anuncia en el chat. */
@@ -68,11 +50,14 @@ export async function applyHerbCoating(actor, herbItem, target) {
   const herbId = herbIdOf(herbItem);
   const spec = HERB_COATINGS[herbId];
   if (!spec || !target) return null;
-  const props = withoutCoatingProps(target, new Set(target.system?.properties ?? []));
-  const addedMgc = !!spec.magical && !props.has("mgc");
+  // Sustituye al recubrimiento anterior; la propiedad mágica la lleva la base común (coatings.mjs).
+  const upd = coatingMagicUpdate(target, { remove: ["herb"], addMagic: !!spec.magical });
+  const old = coatingOf(target);
+  const props = new Set(upd["system.properties"]);
+  if (old?.addedSil) props.delete("sil");
   const addedSil = !!spec.silvered && !props.has("sil");
-  if (spec.magical) props.add("mgc");
   if (spec.silvered) props.add("sil");
+  upd["system.properties"] = [...props];
   const coating = {
     herb: herbId,
     name: herbItem.name,
@@ -80,10 +65,10 @@ export async function applyHerbCoating(actor, herbItem, target) {
     seconds: spec.permanent || spec.minutes == null ? null : spec.minutes * 60,
     permanent: !!spec.permanent,
     untilRest: !spec.permanent && spec.minutes == null,
-    addedMgc,
     addedSil
   };
-  await target.update({ "system.properties": [...props], [`flags.${MODULE_ID}.herbCoating`]: coating });
+  upd[`flags.${MODULE_ID}.herbCoating`] = coating;
+  await target.update(upd);
   const dur = coating.permanent ? loc("Coat.DurPermanent") : coating.untilRest ? loc("Coat.DurRest") : loc("Coat.DurMinutes", { n: spec.minutes });
   await globalThis.ChatMessage?.create?.({
     speaker: { alias: actor?.name },
@@ -202,13 +187,7 @@ export async function expireHerbCoatings(actor, { notify = true, longRest = fals
     const c = coatingOf(item);
     if (!c || c.permanent) continue;
     if (isCoatingActive(c) && !(longRest && c.untilRest)) continue;
-    const upd = unsetPath({}, `flags.${MODULE_ID}.herbCoating`);
-    const props = new Set(item.system?.properties ?? []);
-    const before = props.size;
-    if (c.addedMgc && !hasOtherMagic(item)) props.delete("mgc");
-    if (c.addedSil) props.delete("sil");
-    if (props.size !== before) upd["system.properties"] = [...props];
-    await item.update(upd);
+    await item.update(herbCoatingRemoval(item));
     n++;
     if (notify) {
       await globalThis.ChatMessage?.create?.({

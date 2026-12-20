@@ -11,6 +11,7 @@ import { isLLFirearm, llMaintainWeapon, llRelOf } from "./guns.mjs";
 import { hasProp } from "../registry.mjs";
 import { creatureTypesOf, unsetPath } from "./util.mjs";
 import { syncWeaponBane } from "../bane-bridge.mjs";
+import { coatTargets, coatingMagicUpdate, isOilActive } from "./coatings.mjs";
 
 const { DialogV2 } = globalThis.foundry?.applications?.api ?? {};
 
@@ -19,16 +20,8 @@ const SLAYING_CREATURES = [
   "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"
 ];
 
-const isSlashingOrPiercing = (item) => {
-  if (!item) return false;
-  if (item.type === "weapon" || (item.type === "consumable" && item.system?.type?.value === "ammo")) {
-    const types = item.system?.damage?.base?.types;
-    return types?.has?.("slashing") || types?.has?.("piercing") || types?.includes?.("slashing") || types?.includes?.("piercing");
-  }
-  return false;
-};
-
-export const oilCandidates = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])]).filter(isSlashingOrPiercing).sort((a, b) => (b.system?.equipped ? 1 : 0) - (a.system?.equipped ? 1 : 0));
+/** Armas cortantes o perforantes y munición (equipadas primero). */
+export const oilCandidates = (actor) => coatTargets(actor, { damageTypes: ["slashing", "piercing"] });
 
 
 const MH_OIL_SAVES = {
@@ -71,26 +64,16 @@ export function mhOilSaveSpec(coatedOil, tActor = null) {
   };
 }
 
-export const isOilActive = (oil) => {
-  if (!oil) return false;
-  const dur = oil.prep === "condensed" ? 600 : 3600;
-  if (oil.appliedWorldTime != null && game.time?.worldTime != null) {
-    return (game.time.worldTime - oil.appliedWorldTime) < dur;
-  }
-  return true;
-};
+export { isOilActive };
 
 export async function coatWeaponWithOil(actor, oilItem, targetItem, chosenCreature = null, prep = "normal") {
   const def = WEAPON_OIL_BY_ID[oilItem?.flags?.[MODULE_ID]?.id];
   if (!def || !targetItem) return null;
-  const props = new Set(targetItem.system?.properties ?? []);
-  const hadMgc = props.has("mgc");
-  props.add("mgc");
   const creature = def.baseKey === "slaying" ? (chosenCreature || SLAYING_CREATURES[0]) : def.creature;
   const prepMode = ["normal", "condensed", "swarm", "whipping"].includes(prep) ? prep : "normal";
   const dc = (prepMode === "condensed" && def.dc) ? Number(def.dc) + 4 : def.dc;
-  await targetItem.update({
-    "system.properties": [...props],
+  // El aceite nuevo sustituye al anterior; la propiedad mágica la lleva la base común (coatings.mjs).
+  await targetItem.update(coatingMagicUpdate(targetItem, { remove: ["oil"], addMagic: true }, {
     [`flags.${MODULE_ID}.coatedOil`]: {
       id: def.id,
       baseKey: def.baseKey,
@@ -102,11 +85,10 @@ export async function coatWeaponWithOil(actor, oilItem, targetItem, chosenCreatu
       slayBonus: def.slayBonus,
       critBonus: def.critBonus,
       dc,
-      addedMgc: !hadMgc,
       appliedAt: Date.now(),
       appliedWorldTime: game.time?.worldTime ?? null
     }
-  });
+  }));
   const warnMoon = def.baseKey === "moon" && !hasProp(targetItem, "sil")
     ? `<p class="aa-bad">${esc(loc("Oil.MoonSteelWarn"))}</p>` : "";
   const slayNote = def.baseKey === "slaying" && creature
@@ -195,14 +177,7 @@ export async function expireOilsForActor(actor, { notify = true, forceLongRest =
   for (const item of items) {
     const oil = item.flags?.[MODULE_ID]?.coatedOil;
     if (oil && (forceLongRest || !isOilActive(oil))) {
-      const upd = unsetPath({}, `flags.${MODULE_ID}.coatedOil`);
-      const f = item.flags?.[MODULE_ID] ?? {};
-      const hasOtherMagic = f.enchant || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone;
-      if (oil.addedMgc && !hasOtherMagic) {
-        const props = new Set(item.system?.properties ?? []);
-        if (props.delete("mgc")) upd["system.properties"] = [...props];
-      }
-      await item.update(upd);
+      await item.update(coatingMagicUpdate(item, { remove: ["oil"] }, unsetPath({}, `flags.${MODULE_ID}.coatedOil`)));
       await syncWeaponBane(item).catch(() => {});
       expired++;
       if (notify && globalThis.ChatMessage?.create) {

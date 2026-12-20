@@ -1,12 +1,13 @@
 /**
  * Motor de aplicación automática de Venenos (*Basic Poison*, MrRhexx y *Materials of the Realms*).
- * Al usar un veneno de hoja/contacto/herida, permite recubrir un arma o 3 municiones,
- * muestra el estado en el HUD, recuerda la salvación al impactar y descuenta los usos restantes.
+ * Al usar un veneno de hoja/contacto/herida, permite recubrir un arma cortante o perforante o 3 municiones, muestra
+ * el estado en el HUD y, al impactar (no al atacar), pide la salvación a la víctima con su botón y gasta un uso.
  */
 import { chatCard } from "../chat-card.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { GEAR } from "../data/gear.mjs";
 import { unsetPath } from "./util.mjs";
+import { coatTargets } from "./coatings.mjs";
 
 const { DialogV2 } = globalThis.foundry?.applications?.api ?? {};
 
@@ -23,11 +24,9 @@ export function isCoatablePoison(item) {
   return true;
 }
 
+/** Armas cortantes o perforantes y munición que quede (equipadas primero). */
 export function poisonCandidates(actor) {
-  const items = actor?.items?.contents ?? [...(actor?.items ?? [])];
-  return items
-    .filter(i => i?.type === "weapon" || (i?.type === "consumable" && i.system?.type?.value === "ammo" && (Number(i.system?.quantity) || 0) > 0))
-    .sort((a, b) => (b.system?.equipped ? 1 : 0) - (a.system?.equipped ? 1 : 0));
+  return coatTargets(actor, { damageTypes: ["slashing", "piercing"] });
 }
 
 export function poisonSpecOf(poisonItem) {
@@ -43,7 +42,8 @@ export function poisonSpecOf(poisonItem) {
       : (def.blind || u.blind) ? "blinded"
       : (def.incapacitated || u.incapacitated) ? "incapacitated"
       : (def.restrain || u.restrain) ? "restrained"
-      : "poisoned";
+      : (def.poison || u.poison) ? "poisoned"
+      : null; // venenos que solo hacen daño (serpiente, guiverno, gusano púrpura…)
     return {
       id: def.id,
       dc: Number(def.dc ?? u.dc) || 10,
@@ -64,7 +64,7 @@ export function poisonSpecOf(poisonItem) {
     ability: saveAct?.save?.ability?.[0] ?? "con",
     damage: dmg,
     damageType: dmgPart?.types?.[0] ?? "poison",
-    status: "poisoned"
+    status: null
   };
 }
 
@@ -100,6 +100,45 @@ export async function coatWeaponWithPoison(actor, poisonItem, targetItem) {
   return targetItem;
 }
 
+/** Veneno del arma o de su munición: { p, holder } o null. */
+export function coatedPoisonOf(item, ammo) {
+  for (const holder of [item, ammo]) {
+    const p = holder?.flags?.[MODULE_ID]?.coatedPoison;
+    if (p) return { p, holder };
+  }
+  return null;
+}
+
+const statusLabel = (s) => { const c = globalThis.CONFIG?.DND5E?.conditionTypes?.[s]; return c ? (game.i18n?.localize?.(c.label ?? c) ?? s) : s; };
+
+/** Lo que le pasa a la víctima si falla: daño y estado, en texto. */
+export function poisonEffectText(p) {
+  return [p.damage ? `${p.damage} ${loc(`Damage.${p.damageType || "poison"}`)}` : "", p.status ? statusLabel(p.status) : ""].filter(Boolean).join(", ") || p.name;
+}
+
+/** Tarjeta de salvación para la víctima al impactar (la crea onDamageRolled), con el daño para tirarlo. */
+export function poisonSaveCard(item, ammo, tActor) {
+  const c = coatedPoisonOf(item, ammo);
+  if (!c || !tActor) return null;
+  const { p } = c;
+  const ab = loc(`Ability.${p.ability || "con"}`);
+  const dmg = p.damage ? `<p>[[/damage ${p.damage} ${p.damageType || "poison"}]]</p>` : "";
+  return {
+    holder: c.holder,
+    data: {
+      speaker: { alias: tActor.name },
+      content: chatCard({
+        icon: "fa-solid fa-skull-crossbones",
+        title: `${p.name} — ${c.holder.name}`,
+        subtitle: tActor.name,
+        body: `<p>${esc(loc("Coat.SaveCard", { target: tActor.name, ab, dc: p.dc, effect: poisonEffectText(p) }))}</p>${dmg}`,
+        buttons: [{ action: "aa-poison-save", icon: "fa-solid fa-dice-d20", label: loc("Coat.SaveBtn", { ab, dc: p.dc }), data: { target: tActor.uuid, ability: p.ability || "con", dc: p.dc, status: p.status || "", effect: poisonEffectText(p) } }]
+      }),
+      flags: { [MODULE_ID]: { kind: "poisonSave", target: tActor.uuid } }
+    }
+  };
+}
+
 export async function consumePoisonHit(item) {
   const p = item?.flags?.[MODULE_ID]?.coatedPoison;
   if (!p) return null;
@@ -118,7 +157,7 @@ export async function cleanWeaponPoison(item) {
 }
 
 export function registerPoisons() {
-  Hooks.on("dnd5e.postUseActivity", async (activity, usageConfig) => {
+  Hooks.on("dnd5e.postUseActivity", async (activity) => {
     try {
       const item = activity?.item;
       const actor = activity?.actor ?? item?.actor;
@@ -150,29 +189,7 @@ export function registerPoisons() {
         return;
       }
 
-      // 2. Si se ataca con un arma o munición envenenada, recordar salvación y descontar uso
-      if (item.type === "weapon" && activity?.type === "attack") {
-        const ammoId = usageConfig?.ammunition ?? activity?.ammunition ?? item.system?.ammunition?.id ?? null;
-        const ammoSub = item.system?.ammunition?.type ?? null;
-        const actorItems = actor?.items?.contents ?? [...(actor?.items ?? [])];
-        const ammoItem = (ammoId && actor?.items?.get?.(ammoId))
-          ?? (ammoSub ? actorItems.find(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoSub && (Number(i.system?.quantity) || 0) > 0 && i.flags?.[MODULE_ID]?.coatedPoison) : null);
-        for (const sourceItem of [item, ammoItem]) {
-          const p = sourceItem?.flags?.[MODULE_ID]?.coatedPoison;
-          if (!p) continue;
-          const dmgTag = p.damage ? ` [[/damage ${p.damage} ${p.damageType}]]` : "";
-          const statusTag = p.status ? ` · &Reference[condition=${esc(p.status)}]` : "";
-          await ChatMessage.create?.({
-            speaker: ChatMessage.getSpeaker({ actor }),
-            content: chatCard({
-              icon: "fa-skull-crossbones",
-              title: `${p.name} — ${sourceItem.name}`,
-              body: `<p>[[/save ${esc(p.ability)} ${esc(p.dc)}]]${dmgTag}${statusTag}</p>`
-            })
-          });
-          await consumePoisonHit(sourceItem);
-        }
-      }
+      // El veneno se gasta y pide la salvación al impactar: lo hace onDamageRolled (damage.mjs) con poisonSaveCard.
     } catch (err) {
       console.error(`${MODULE_ID} | poisons postUseActivity`, err);
     }

@@ -168,6 +168,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.7": [
+    "<strong>Aceites, hierbas y venenos de arma, con una misma base.</strong> Comparten qué armas se pueden recubrir, cuándo caducan y quién hizo mágica el arma.",
+    "<strong>Arreglado:</strong> volver a untar un aceite (o mezclar aceite e hierba en la misma arma) podía dejarla <em>mágica para siempre</em>, o quitarle la propiedad mágica mientras aún le quedaba un recubrimiento. Ahora sigue siendo mágica mientras le quede alguno y deja de serlo al acabarse todos; un arma mágica de por sí no la pierde nunca.",
+    "<strong>Venenos de arma:</strong> la salvación sale <em>al impactar</em>, no al atacar, con un botón que tira la salvación de la víctima y aplica el estado si falla, y el daño del veneno para tirarlo. Fallar el ataque ya no gasta el veneno. Solo se untan en armas cortantes o perforantes (o munición), y los venenos que solo hacen daño (serpiente, guiverno, gusano púrpura…) ya no marcan al objetivo como envenenado.",
+    "<strong>HUD:</strong> botón <em>Recubrir arma</em> con todo lo que tengas para untar (aceites, hierbas identificadas y venenos), botón para limpiar la hierba de un arma, y la Forja muestra también la hierba o el veneno que lleva."
+  ],
   "2.7.6": [
     "<strong>Recubrir armas con hierbas, de verdad.</strong> Las 19 hierbas de Hamund que se untan en un arma o munición (<em>Icicle Moss</em>, <em>Fire Flower</em>, <em>Mud Bane</em>, <em>Nature's Curse</em>, <em>Silver Root</em>…) ya no se «toman»: al usarlas eliges el arma o la munición y el motor de la Armería hace el resto mientras duren, como con los aceites. Suma el daño extra (+1d8 de su tipo, solo al primer impacto de cada turno), pide la salvación de la víctima al impactar con su botón (y aplica <em>envenenado</em> si falla), hace el arma mágica o plateada, deja un recordatorio en la tirada de ataque y caduca sola. Ya no ocupan el hueco de hierba activa ni piden la salvación de toxicidad.",
     "<strong>HUD:</strong> el recubrimiento aparece en el arma con su tiempo restante. En la barra de BG3, la casilla de un arma con aceite o hierba brilla mientras dure, y el icono indica qué lleva (matraz para aceite, brote para hierba, destello para otras mejoras). Los nombres largos ocupan hasta dos líneas en vez de cortarse.",

@@ -225,29 +225,8 @@ export async function onCardAction(message, action, data = {}) {
     await asGM("closeNyborCard", { messageId: message.id, text: loc(pass ? "Engine.NyborBerserkPass" : "Engine.NyborBerserkFail", { name: actor.name, total }) });
     return pass;
   }
-  if (action === "aa-mh-oil-save") {
-    const tgt = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
-    if (!tgt) return null;
-    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
-    const dc = Number(data.dc) || 10;
-    const ability = data.ability || "con";
-    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
-    const total = Number(rolls?.[0]?.total);
-    const passed = Number.isFinite(total) ? total >= dc : false;
-    if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
-    const effectText = loc(`Engine.MHOilEffect.${data.baseKey}.t${Number(data.tier) || 1}`);
-    const text = passed
-      ? loc("Engine.MHOilSavePass", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc })
-      : loc("Engine.MHOilSaveFail", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc, effect: effectText });
-    if (message?.id && game?.messages?.get?.(message.id)) {
-      await asGM("closeNyborCard", { messageId: message.id, text });
-    } else if (message?.update) {
-      await message.update({ content: closeCard(message.content, text) });
-    }
-    ui.notifications?.info?.(text);
-    return passed;
-  }
-  if (action === "aa-herb-coat-save") {
+  // Salvación de la víctima de un recubrimiento (aceite, hierba o veneno): tira, aplica el estado si falla y cierra la tarjeta.
+  const coatSave = async (failText, passText) => {
     const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
     const tgt = doc?.actor ?? doc;
     if (!tgt) return null;
@@ -258,10 +237,8 @@ export async function onCardAction(message, action, data = {}) {
     const total = Number(rolls?.[0]?.total);
     const passed = Number.isFinite(total) ? total >= dc : false;
     if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
-    const shown = Number.isFinite(total) ? total : "—";
-    const text = passed
-      ? loc("Coat.SavePass", { target: tgt.name, total: shown, dc })
-      : loc("Coat.SaveFail", { target: tgt.name, total: shown, dc, effect: coatingEffectText(data.herb) });
+    const args = { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc };
+    const text = passed ? passText(args) : failText(args);
     if (message?.id && game?.messages?.get?.(message.id)) {
       await asGM("closeNyborCard", { messageId: message.id, text });
     } else if (message?.update) {
@@ -269,6 +246,17 @@ export async function onCardAction(message, action, data = {}) {
     }
     ui.notifications?.info?.(text);
     return passed;
+  };
+  if (action === "aa-mh-oil-save") {
+    const effect = loc(`Engine.MHOilEffect.${data.baseKey}.t${Number(data.tier) || 1}`);
+    return coatSave(a => loc("Engine.MHOilSaveFail", { ...a, effect }), a => loc("Engine.MHOilSavePass", a));
+  }
+  if (action === "aa-herb-coat-save") {
+    const effect = coatingEffectText(data.herb);
+    return coatSave(a => loc("Coat.SaveFail", { ...a, effect }), a => loc("Coat.SavePass", a));
+  }
+  if (action === "aa-poison-save") {
+    return coatSave(a => loc("Coat.SaveFail", { ...a, effect: data.effect || "" }), a => loc("Coat.SavePass", a));
   }
   if (action === "aa-ll-save") {
     const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);

@@ -17,6 +17,7 @@ import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
 import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { coatingDamage, coatingSaveCard, markCoatingHit } from "./herb-coatings.mjs";
+import { consumePoisonHit, poisonSaveCard } from "./poisons.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
@@ -1424,6 +1425,12 @@ export function onDamageRolled(rolls, data = {}) {
   if (!tActor) return;
   const herbSave = coatingSaveCard(item, ammo, tActor);
   if (herbSave) ChatMessage.create?.(herbSave);
+  // Veneno: al impactar, salvación para la víctima y se gasta un uso del arma o de la munición.
+  const poison = poisonSaveCard(item, ammo, tActor);
+  if (poison) {
+    ChatMessage.create?.(poison.data);
+    consumePoisonHit(poison.holder).catch(err => console.warn(`${MODULE_ID} | veneno`, err));
+  }
   const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
   const mhSpec = mhOilSaveSpec(coatedOil, tActor);
   if (mhSpec) {

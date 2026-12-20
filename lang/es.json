@@ -2595,7 +2595,7 @@
       "ArsenalMelee": "CaC",
       "ArsenalRanged": "Dist.",
       "ArsenalShield": "Esc.",
-      "ApplyOilWeapon": "Untar aceite",
+      "ApplyOilWeapon": "Recubrir",
       "PinTip": "Fijar / soltar arriba del HUD",
       "IntoxChip": "Intox {level}/10",
       "IntoxTip": "Intoxicación nivel {level}/10 (clic para reducir 1): {summary}",
@@ -2687,7 +2687,10 @@
       "HandsOverShort": "Llevas {n} de más: guarda algo o suelta un arma.",
       "HandsHeld": "En las manos",
       "HandsFixed": "Número fijo: {n}",
-      "UpgKindHerb": "Hierba"
+      "UpgKindHerb": "Hierba",
+      "CleanHerb": "Limpiar hierba",
+      "CoatBtn": "Recubrir arma",
+      "PickCoatTitle": "Elegir recubrimiento"
     },
     "Folder": {
       "armas": {

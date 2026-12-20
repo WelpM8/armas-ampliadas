@@ -1,6 +1,6 @@
 # Ventanas de taller con identidad propia — diseño
 
-**Fecha:** 2026-12-19 · **Módulo:** Armería y Botica Ampliadas (`armas-ampliadas`) · **Estado:** aprobado por el usuario («todo eso, que quede muy bien… que se sienta único»).
+**Fecha:** 2026-12-19 · **Módulo:** Armería y Botica Ampliadas (`armas-ampliadas`) · **Estado:** maquetas aprobadas por el usuario («me gusta, se siente mejor, más único») · aprobado por el usuario («todo eso, que quede muy bien… que se sienta único»).
 
 ## Intención
 
@@ -10,7 +10,9 @@ Las ventanas de trabajo del módulo deben sentirse **hechas a mano, profesionale
 
 Ventanas: **Forja** (incluida la **Tienda**, que es una pestaña suya, y el modo mercader), **Generador de botín**, **Banco del armero** (con el **mantenimiento de armas**), **Creador de mercaderes**, **Actualizador de objetos** y **Herbolario y Botica**.
 
-Fuera de alcance: el HUD y la barra de BG3, las tarjetas de chat y las fichas de los objetos (descripciones).
+**Ampliado el 2026-12-19** a petición del usuario («las ventanas donde dicen la descripción de las armas se puede mejorar»): la ventana **Mejoras y detalles** del arma y la de **Manos** (ambas se abren desde el HUD).
+
+Fuera de alcance: la barra del HUD y la de BG3, las tarjetas de chat y las fichas de los objetos (descripciones).
 
 ## Objetivos
 

@@ -1,0 +1,63 @@
+# Guía de traducción (español ⇄ inglés)
+
+Cómo se escriben y se comprueban los textos bilingües del módulo. Vale para cualquier asistente (Claude, Gemini…) y para personas: si dos traducen, deben sonar igual. El vocabulario de reglas está en [`glosario-srd.md`](glosario-srd.md); esta guía dice **dónde** va cada texto, **cómo** se redacta y **qué** lo comprueba.
+
+## 1. Quién decide el idioma
+
+- Foundry (`game.i18n.lang`): en español todo sale en español; en cualquier otro idioma, en inglés. La mesa juega con Foundry **en inglés**.
+- Nunca se cambia el español al traducir. El español es la referencia: el inglés dice lo mismo, ni más ni menos.
+
+## 2. Dónde va cada texto
+
+| Qué | Dónde | Cómo se resuelve |
+|---|---|---|
+| Frases de interfaz del Herbolario | `lang/es.json` y `lang/en.json`, claves `AA.Herbal.*` | `HT("Clave", datos)` |
+| Claves `EXP.*` | `lang/*.json` | Deben ser **idénticas** en *Expedición por Chult*; no se tocan desde aquí sin tocar las dos |
+| Piezas cortas en código (rótulos, píldoras, actividades) | Objeto `{ es, en }` en el propio archivo | `L({ es: "…", en: "…" })` (`scripts/herbolario/i18n.mjs`) |
+| Descripciones largas del Herbolario | Archivo gemelo `*.en.mjs` junto al español, **mismos ids** | El constructor de la ficha elige; si falta el inglés, usa el español |
+| Armas, equipo, munición | `AA.Special.*`, `AA.Gear.*`, `AA.ItemDesc.*` en los dos lang | `loc()` / `formatRichBody` |
+
+Gemelos ingleses existentes (cada uno con su prueba):
+
+| Español | Inglés | Prueba |
+|---|---|---|
+| `data/hamund-descriptions.mjs` (247 hierbas: `lore`, `effect`, `note`) | `data/hamund-descriptions.en.mjs` | `tests/hamund-en.test.mjs` |
+| `data/amethyst-dragon-flora.mjs` (24: `flavor`, `summary`) | `data/amethyst-dragon-flora.en.mjs` | `tests/ad-flora-en.test.mjs` |
+| `data/amethyst-dragon-herbalism.mjs` (81: `desc`) | `data/amethyst-dragon-herbalism.en.mjs` | `tests/ad-herbalism-en.test.mjs` |
+| `data/herbal-medicine.mjs` (34: `summary`, `lore`, `effect`, `ingredient`) | `data/herbal-medicine.en.mjs` | `tests/herbal-medicine-en.test.mjs` |
+| `data/medica-plantarum.mjs` (99 ingredientes, 41 fórmulas, rótulos) | `data/medica-plantarum.en.mjs` | `tests/medica-plantarum-en.test.mjs` |
+
+(Rutas relativas a `scripts/herbolario/`.) La ventana usa `scripts/herbolario/herb-text.mjs`; `tests/hamund-app-en.test.mjs` pinta las seis pestañas en inglés y falla si queda una palabra con tilde.
+
+## 3. Cómo se redacta
+
+- **Mismas cifras.** Cada número del español (CD, dados, pies, horas, po, cargas, usos) aparece igual en inglés. Las pruebas comparan la lista de números de los dos textos.
+  - «una vez» / «dos veces» sin cifra: en inglés **no** uses *once* / *twice* en otro sentido («Once dried…», «all at once», «I once had»), porque la prueba los cuenta como 1 y 2. Escribe *When dried*, *in one go*, *one time per long rest*.
+  - Miles: «1.000 po» → *1,000 gp* (la prueba trata la coma y el punto igual). «8000 pies³» → *8000 cubic feet* (sin separador si el español no lo lleva).
+- **Vocabulario de reglas del SRD 5.1** (ver glosario), con las fórmulas fijas del inglés:
+  - *DC 15 Constitution saving throw*; *must succeed on a DC 12 Dexterity saving throw or be restrained*; *half on a success*.
+  - En resúmenes compactos: *DC 15 Con save*, *DC 14 Wis save*.
+  - Estados en minúscula: *poisoned, prone, restrained, frightened, charmed, incapacitated, paralyzed, unconscious, blinded*.
+  - *temporary hit points*, *advantage / disadvantage*, *bonus action*, *reaction*, *Hit Dice*, *exhaustion*, *long rest*.
+  - Herramientas: *herbalism kit*, *healer's kit*, *poisoner's kit*, *alchemist's supplies*, *brewer's supplies*.
+  - Daño: *1d10 force damage*, *4d6 poison damage*. Pruebas: *Wisdom (Perception) check*, *Dexterity (Stealth) check*.
+  - Conjuros en minúscula y cursiva cuando hay HTML: *haste*, *bless*, *revivify*, *enlarge/reduce*.
+  - «DJ» → *GM*. «po» → *gp*. «PG» → *hit points*.
+- **Nombres propios:** las hierbas y objetos conservan el nombre de su libro (campo `en` de los datos). No se inventan nombres nuevos.
+- **Palabras propias, nunca copia de los libros.** Se traduce el texto del módulo; si se consulta un PDF para completar una regla, se escribe la regla entera con palabras propias (nunca párrafos copiados).
+- **Tono:** claro y de mesa. Primero qué hace, luego cifras. Sin relleno.
+- **Rebalanceos:** nunca se «corrigen» con el libro las cifras de la lista del `CLAUDE.md` (alcoholes 8–17, red CD 12, disparo solar CD 17…).
+
+## 4. Cómo se comprueba
+
+```bash
+npm run build:packs
+AA_EXPEDICION_PATH=../expedici-n-chult/scripts/aa-bridge.mjs npm test   # debe acabar en ALL N TEST SUITES PASSED
+npx eslint scripts tests
+```
+
+Para una sola tanda: `node tests/hamund-en.test.mjs` (o la prueba del gemelo que toques). Una prueba nueva solo corre si se añade a `tests/run-all.mjs`.
+
+## 5. Fichas ya repartidas
+
+Las hierbas que los personajes ya llevan conservan el idioma con el que se crearon. El DJ las pone al día con el botón **Refrescar fichas del Herbolario** del Actualizador (`scripts/herbolario/refresh.mjs`): solo cambia nombre y descripción.

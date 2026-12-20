@@ -12,6 +12,7 @@ Guía de proyecto para asistentes y revisiones en GitHub. Lee este archivo antes
   - Este repo trabaja en la rama `hud-profesional` y se sube con `git push origin HEAD:main` (antes: `git fetch origin main` y comprobar `git merge-base --is-ancestor origin/main HEAD`; después, verificar con `git ls-remote`). No hay releases ni tags (el push de tags da 403).
   - Zip para el usuario: `git archive --format=zip --prefix=armas-ampliadas/ -o armas-ampliadas-vX.Y.Z.zip HEAD`, y pasa las pruebas **desde el zip descomprimido** antes de entregarlo.
 - **Sin red:** no se pueden instalar paquetes; trabaja con lo instalado.
+- **Traducciones y vocabulario:** [`docs/glosario-srd.md`](docs/glosario-srd.md) (términos SRD 5.1 es/en) y [`docs/traduccion.md`](docs/traduccion.md) (dónde va cada texto, cómo se redacta, cómo se comprueba). `GEMINI.md` importa este archivo y esas dos guías: si cambias una regla, cámbiala aquí o en `docs/`, no en `GEMINI.md`.
 
 ## 1. Identidad del módulo y entorno objetivo
 
@@ -144,7 +145,7 @@ No hace falta reescribir cada objeto sencillo con párrafos largos de lore ni re
 - **Armas, munición y objetos especiales:** `AA.Special.<id>` en `lang/es.json` y `lang/en.json`. Las variantes en virote **no** tienen texto propio: usan el de su flecha (`baseId`).
 - **Equipo, herramientas, venenos, materiales, minerales y metales:** `AA.Gear.<id>`.
 - **Algunas municiones y objetos sueltos:** `AA.ItemDesc.<id>`.
-- **Herbolario (alcoholes, remedios y equipo de *Amethyst Dragon*, flora, Hamund):** el texto está **dentro de los datos** (`scripts/herbolario/data/*.mjs`, campo `desc` y similares), **solo en español**, y se maqueta con `expCard`.
+- **Herbolario (alcoholes, remedios y equipo de *Amethyst Dragon*, flora, Hamund, Herbal Medicine, Medica Plantarum):** el texto está **dentro de los datos** (`scripts/herbolario/data/*.mjs`): el español en el archivo de datos y el inglés en su gemelo `*.en.mjs` con los mismos ids (desde 2.6.2–2.6.3). Se maqueta con `expCard`. Dónde va cada texto, cómo se redacta y qué prueba lo vigila: [`docs/traduccion.md`](docs/traduccion.md).
 
 ### Cómo se escriben las fichas de Armería (`formatRichBody` en `scripts/build.mjs`)
 - Una **línea en blanco** separa párrafos.

@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.5.1": [
+    "<strong>HUD de armas con el estilo de las ventanas de taller.</strong> El panel propio lleva placa de cuero con el retrato, la CA en un escudo de latón y las manos; cada arma, en una fila con la barra de su rareza, el ataque en un sello de latón, la carga y la fiabilidad como medidores y el botón de atacar destacado.",
+    "La barra dentro de BG3 Inspired HUD conserva la rejilla y los colores de BG3, y toma del módulo los acentos: la CA y los botones del riel en latón, la barra de rareza bajo cada casilla de ataque y separadores más finos."
+  ],
   "2.5.0": [
     "<strong>Ventanas de taller rediseñadas.</strong> La Forja (con la Tienda), el Generador de botín, el Banco de armero, el Creador de mercaderes, el Actualizador, el Herbolario y Botica y las ventanas de <em>Mejoras y detalles</em> y <em>Manos</em> comparten ahora un mismo estilo: placa de latón con el retrato y el monedero, índice lateral de secciones, filas de objeto con la rareza en color y el precio alineado, y una barra inferior con la acción principal (pagar, forjar, mantener, entregar…).",
     "La Tienda agrupa el surtido por categoría y el carrito vive en la barra inferior. El Banco de armero separa Mantenimiento, Mods, Sabotaje, Fabricación y el constructor modular. El Herbolario conserva su acento verde y su título ya está traducido.",

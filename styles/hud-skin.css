@@ -1,0 +1,159 @@
+/* ───────────────────── HUD de armas: piel «banco de taller» (2.5.1) ─────────────────────
+   El panel propio del HUD con el mismo lenguaje que las ventanas: placa de cuero arriba,
+   filas de arma separadas por filetes, sello de latón para el ataque, medidores para carga
+   y fiabilidad y el botón de atacar en latón. Siempre oscuro: vive sobre el mapa.
+   La barra dentro de BG3 Inspired HUD conserva sus variables (--bg3-*) para no desentonar
+   con BG3, y solo toma del banco los acentos (latón, rareza, sellos). */
+
+#aa-weapon-hud {
+  --wb-iron: #1b1815; --wb-leather: #2a221b; --wb-leather-2: #342a21;
+  --wb-brass: #c9a35f; --wb-brass-hi: #e6c98d; --wb-ink: #ece2cf; --wb-muted: #a39680;
+  --wb-line: rgb(201 163 95 / 18%); --wb-line-strong: rgb(201 163 95 / 42%); --wb-hover: rgb(236 226 207 / 5%);
+  --wb-good: #8fd19e; --wb-bad: #f0a092; --wb-warn: #e6b44c; --wb-btn-ink: #1d160d;
+  --wb-accent: var(--wb-brass); --wb-accent-hi: var(--wb-brass-hi);
+  --wb-title-font: "Roboto Slab", "Modesto Condensed", serif;
+  --wb-body-font: "Signika", "Signika Negative", system-ui, sans-serif;
+  --wb-num-font: "Roboto Condensed", "Signika", sans-serif;
+  --wb-r-common: #b7b0a3; --wb-r-uncommon: #6cc47c; --wb-r-rare: #6aa6ee; --wb-r-veryRare: #b88ae9; --wb-r-legendary: #f09a52;
+}
+#aa-weapon-hud .r-common { --wb-r: var(--wb-r-common); }
+#aa-weapon-hud .r-uncommon { --wb-r: var(--wb-r-uncommon); }
+#aa-weapon-hud .r-rare { --wb-r: var(--wb-r-rare); }
+#aa-weapon-hud .r-veryRare { --wb-r: var(--wb-r-veryRare); }
+#aa-weapon-hud .r-legendary { --wb-r: var(--wb-r-legendary); }
+
+/* ── Panel propio ── */
+#aa-weapon-hud:not(.aa-bg3-deck) {
+  gap: 0; padding: 0;
+  border: 1px solid var(--wb-line-strong); border-radius: 6px;
+  background: linear-gradient(180deg, rgb(27 24 21 / 96%), rgb(22 19 16 / 96%));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), 0 12px 32px rgb(0 0 0 / 55%);
+  color: var(--wb-ink); font-family: var(--wb-body-font); font-size: 12.5px;
+  overflow: hidden;
+}
+#aa-weapon-hud:not(.aa-bg3-deck) button { height: 26px; padding: 0 10px; border: 1px solid var(--wb-line-strong); border-radius: 4px; background: transparent; color: var(--wb-ink); font-family: inherit; font-size: 12px; }
+#aa-weapon-hud:not(.aa-bg3-deck) button:hover, #aa-weapon-hud:not(.aa-bg3-deck) button:focus-visible { border-color: var(--wb-accent); background: var(--wb-hover); }
+#aa-weapon-hud:not(.aa-bg3-deck) button:focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 1px; }
+#aa-weapon-hud:not(.aa-bg3-deck) button i { color: var(--wb-accent); }
+
+/* Placa */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-head {
+  position: relative; gap: 8px; padding: 8px 10px 9px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 4%), transparent 70%), var(--wb-leather);
+  border-bottom: 1px solid var(--wb-accent);
+  box-shadow: inset 0 -3px 0 var(--wb-iron), inset 0 -4px 0 var(--wb-line-strong);
+}
+#aa-weapon-hud.collapsed:not(.aa-bg3-deck) { border-radius: 6px; padding: 0; }
+#aa-weapon-hud.collapsed:not(.aa-bg3-deck) .aa-hud-head { padding: 5px 8px; box-shadow: none; border-bottom: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-head > img { width: 30px; height: 30px; border-radius: 4px; border: 1px solid var(--wb-line-strong); box-shadow: 0 0 0 2px var(--wb-iron), 0 0 0 3px var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-name { flex: 0 1 auto; min-width: 3em; font-family: var(--wb-title-font); font-size: 14.5px; font-weight: 700; line-height: 1.05; color: var(--wb-accent-hi); max-width: 11em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* CA: escudo de latón dibujado con clip-path (no depende de la versión de Font Awesome) */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-ac { position: relative; flex: none; display: inline-grid; place-items: center; width: 28px; height: 31px; padding: 0; border-radius: 0; background: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-ac::before { content: ""; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 14%, 100% 52%, 50% 100%, 0 52%, 0 14%); background: linear-gradient(180deg, var(--wb-accent-hi), var(--wb-accent) 70%, #9c7a3c); filter: drop-shadow(0 1px 1px rgb(0 0 0 / 60%)); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-ac > i { display: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-ac > b { position: relative; z-index: 1; margin-top: -3px; font-family: var(--wb-num-font); font-size: 13px; font-weight: 700; line-height: 1; color: var(--wb-btn-ink); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-guard { position: absolute; right: -9px; bottom: -3px; z-index: 2; font-size: 10px; padding: 0 3px; border-radius: 3px; background: var(--wb-iron); color: var(--wb-good); border: 1px solid var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-hands { height: 24px; padding: 0 8px; border-radius: 999px; border-color: var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools { display: inline-flex; gap: 2px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools button { width: 26px; padding: 0; justify-content: center; border-color: transparent; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools button:hover { border-color: var(--wb-line-strong); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools button.active { border-color: var(--wb-accent); background: color-mix(in srgb, var(--wb-accent) 14%, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-badge, #aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-icon > span { background: var(--wb-accent); color: var(--wb-btn-ink); }
+#aa-weapon-hud:not(.aa-bg3-deck) :is(.aa-hud-target, .aa-hud-retribution) { border-radius: 999px; padding: 1px 8px; background: transparent; border: 1px solid var(--wb-line); font-size: 11.5px; }
+
+/* Lista de armas */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapons { gap: 0; padding: 0; scrollbar-color: var(--wb-line-strong) transparent; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapon { position: relative; gap: 11px; padding: 10px 12px 11px; border-radius: 0; background: transparent; border-bottom: 1px solid var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapon:last-child { border-bottom: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapon:hover { background: var(--wb-hover); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapon { border-left: 0; border-top: 0; border-right: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-weapon.is-buffed { border-left: 0; box-shadow: inset 3px 0 0 var(--wb-good); }
+#aa-weapon-hud .aa-hud-icon { position: relative; flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 4px; background: var(--wb-leather); border: 1px solid var(--wb-line-strong); align-self: flex-start; }
+#aa-weapon-hud .aa-hud-icon::after { content: ""; position: absolute; inset: auto 3px 2px; height: 2px; border-radius: 2px; background: var(--wb-r, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-icon > .aa-hud-img { width: 40px; height: 40px; border: 0; border-radius: 3px; cursor: pointer; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-body { gap: 6px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-title { align-items: center; gap: 4px 8px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-wname { font-family: var(--wb-title-font); font-weight: 700; font-size: 14px; color: var(--wb-ink); cursor: pointer; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-wname:hover { color: var(--wb-accent-hi); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-stats { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+/* Sello del ataque */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-atk-badge { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 3px; background: linear-gradient(180deg, var(--wb-accent-hi), var(--wb-accent)); color: var(--wb-btn-ink); font-family: var(--wb-num-font); font-weight: 700; font-size: 13px; border: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), 0 1px 2px rgb(0 0 0 / 40%); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-crit-badge { font-family: var(--wb-num-font); font-size: 11.5px; color: var(--wb-warn); border: 1px solid color-mix(in srgb, var(--wb-warn) 50%, transparent); border-radius: 3px; padding: 0 5px; background: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-dmg { color: var(--wb-muted); font-size: 12px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-hand-tag, #aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-inline-tag { padding: 0 6px; border-radius: 3px; border: 1px solid var(--wb-line-strong); background: none; color: var(--wb-muted); font-size: 11px; line-height: 17px; }
+/* Propiedades y estados como etiquetas finas */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-props { gap: 4px; }
+#aa-weapon-hud .aa-hud-prop { display: inline-flex; align-items: center; gap: 5px; padding: 0 7px; border-radius: 3px; border: 1px solid var(--wb-line-strong); background: transparent; color: var(--wb-ink); font-size: 11.5px; line-height: 19px; }
+#aa-weapon-hud .aa-hud-prop i { color: var(--wb-accent); font-size: 10.5px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-states { gap: 4px; align-items: center; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-state { padding: 0 7px; border-radius: 3px; border: 1px solid var(--wb-line); background: transparent; line-height: 19px; font-size: 11.5px; height: auto; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-state.good { color: var(--wb-good); border-color: color-mix(in srgb, var(--wb-good) 45%, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-state.warn { color: var(--wb-warn); border-color: color-mix(in srgb, var(--wb-warn) 45%, transparent); background: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-state.bad { color: var(--wb-bad); border-color: color-mix(in srgb, var(--wb-bad) 45%, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-toggle { border-radius: 3px; border-color: var(--wb-line-strong); background: none; color: var(--wb-accent-hi); height: 21px; }
+/* Arma de fuego: medidores */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm { gap: 6px; padding: 7px 9px; border-radius: 4px; border: 1px solid var(--wb-line); border-left: 3px solid #d98a45; background: rgb(0 0 0 / 18%); }
+#aa-weapon-hud .aa-hud-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 5px 14px; }
+#aa-weapon-hud .aa-hud-gauge { --v: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; font-size: 11.5px; }
+#aa-weapon-hud .aa-hud-gauge > i { color: var(--wb-accent); font-size: 11px; width: 13px; text-align: center; }
+#aa-weapon-hud .aa-hud-gauge > b { position: relative; height: 6px; border-radius: 3px; background: rgb(0 0 0 / 40%); box-shadow: inset 0 0 0 1px var(--wb-line); overflow: hidden; }
+#aa-weapon-hud .aa-hud-gauge > b::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 3px; background: linear-gradient(90deg, #3f7c4e, var(--wb-good)); }
+#aa-weapon-hud .aa-hud-gauge.is-warn > b::after { background: linear-gradient(90deg, #8a6a1c, var(--wb-warn)); }
+#aa-weapon-hud .aa-hud-gauge.is-bad > b::after { background: linear-gradient(90deg, #8b3a2f, var(--wb-bad)); }
+#aa-weapon-hud .aa-hud-gauge > em { font-style: normal; font-family: var(--wb-num-font); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--wb-ink); }
+#aa-weapon-hud .aa-hud-gauge.is-bad > em { color: var(--wb-bad); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm-row { gap: 3px 12px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm-stat { padding: 0; background: none; border: 0; color: var(--wb-muted); font-size: 11.5px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm-stat i { color: var(--wb-accent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm-stat.good { color: var(--wb-good); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-firearm-stat:is(.warn, .bad) { color: var(--wb-bad); }
+/* Botones: atacar en latón, lo demás discreto */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-buttons { gap: 5px; align-items: center; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-btn-sep { width: 1px; align-self: stretch; margin: 2px 2px; background: var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-mode { border-color: transparent !important; background: linear-gradient(180deg, var(--wb-accent-hi), var(--wb-accent)) !important; color: var(--wb-btn-ink); font-weight: 700; box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), 0 1px 2px rgb(0 0 0 / 40%); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-mode i { color: var(--wb-btn-ink); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-mode:hover { filter: brightness(1.08); background: linear-gradient(180deg, var(--wb-accent-hi), var(--wb-accent)); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-mode.is-blocked { opacity: 1; border-style: dashed; background: transparent !important; color: var(--wb-muted); border-color: var(--wb-line-strong) !important; box-shadow: none; filter: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-mode.is-blocked i { color: var(--wb-muted); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-action.is-bonus { border-color: color-mix(in srgb, var(--wb-good) 45%, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-action.is-bonus i { color: var(--wb-good); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-cost-tag, #aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-uses-pill { font-style: normal; font-size: 10.5px; color: var(--wb-muted); margin-left: 2px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-action.aa-hud-urgent, #aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-toggle.aa-hud-urgent { background: color-mix(in srgb, var(--wb-bad) 12%, transparent) !important; border-color: var(--wb-bad) !important; color: var(--wb-ink) !important; box-shadow: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-urgent { border-color: var(--wb-warn); box-shadow: 0 0 0 1px color-mix(in srgb, var(--wb-warn) 30%, transparent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-ammo-select { height: 22px; font-size: 11.5px; background: rgb(0 0 0 / 25%); color: var(--wb-ink); border: 1px solid var(--wb-line-strong); border-radius: 3px; }
+/* Mejoras, preferencias, arsenal */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upgrades { border-radius: 4px; border: 1px solid var(--wb-line); border-left: 3px solid var(--wb-accent); background: rgb(0 0 0 / 18%); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-row { background: none; border-left: 0; padding: 3px 2px; border-bottom: 1px solid var(--wb-line); border-radius: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-row:last-child { border-bottom: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-head { color: var(--wb-ink); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-head > i { color: var(--wb-accent); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-upg-desc { color: var(--wb-muted); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-prefs { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 10px; background: var(--wb-leather-2); border-bottom: 1px solid var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-arsenal { padding: 6px 10px 8px; background: rgb(0 0 0 / 22%); border-bottom: 1px solid var(--wb-line); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-arsenal-row { border-radius: 0; background: none; border-bottom: 1px solid var(--wb-line); padding: 5px 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-arsenal-row img { border-radius: 3px; border: 1px solid var(--wb-line-strong); }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-arsenal-search { height: 26px; background: rgb(0 0 0 / 25%); color: var(--wb-ink); border: 1px solid var(--wb-line-strong); border-radius: 4px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-reserve { margin: 0; padding: 6px 12px; border-radius: 0; background: var(--wb-leather-2); border-bottom: 1px solid var(--wb-line); color: var(--wb-muted); font-size: 11.5px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-empty { margin: 0; padding: 18px 12px; text-align: center; color: var(--wb-muted); }
+
+/* ── Barra dentro de BG3: misma rejilla que BG3, con acentos del banco ── */
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-rail-ac { position: relative; font-family: var(--wb-num-font); color: var(--wb-accent-hi); border-color: color-mix(in srgb, var(--wb-accent) 45%, var(--bg3-border-color, #444)); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-rail-ac i { color: var(--wb-accent); opacity: 1; }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-mini-btn i { color: var(--wb-accent); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-mini-btn:is(.is-bad, .is-warn, .is-good) i { color: inherit; }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-mini-badge { background: var(--wb-accent); color: var(--wb-btn-ink); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-sep { width: 2px; margin: 6px 5px; background: linear-gradient(180deg, transparent, var(--wb-line-strong), transparent); box-shadow: none; }
+/* Casilla de ataque: barra de rareza abajo, como en las ventanas */
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-slot.has-img::after { content: ""; position: absolute; inset: auto 4px 2px; height: 2px; border-radius: 2px; background: var(--wb-r, transparent); z-index: 3; pointer-events: none; }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-slot-tl { color: var(--wb-accent-hi); font-family: var(--wb-num-font); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-slot.aa-bg3-upg .aa-bg3-slot-icon { color: var(--wb-accent-hi); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-slot.is-brand { box-shadow: inset 0 0 0 1px color-mix(in srgb, #f09a52 60%, transparent); }
+#aa-weapon-hud.aa-bg3-deck .aa-bg3-rail-hands { border-color: color-mix(in srgb, var(--wb-accent) 35%, var(--bg3-border-color, #444)); }
+/* La placa da prioridad al nombre; las herramientas se compactan */
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-head { gap: 7px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-name { flex: 1 1 auto; max-width: none; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-spacer { flex: 0 0 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools { flex: none; gap: 0; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-tools button { width: 24px; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-title { flex-wrap: wrap; }
+#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-wname { flex: 1 1 auto; min-width: 0; }

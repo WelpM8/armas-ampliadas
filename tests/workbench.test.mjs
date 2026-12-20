@@ -58,4 +58,16 @@ const { wbPlaque, wbPurse, wbIndex, wbHeading, wbFoot } = await import(pathToFil
   assert.doesNotMatch(css, /:root/, "sin variables globales");
   assert.doesNotMatch(css, /text-transform:\s*uppercase/, "sin etiquetas en mayúsculas");
 }
+// HUD de armas (2.5.1): piel propia del panel y acentos en la barra de BG3.
+{
+  const mod = JSON.parse(readFileSync(path.join(ROOT, "module.json"), "utf8"));
+  assert.ok(mod.styles.includes("styles/hud-skin.css"), "module.json carga hud-skin.css");
+  const skin = readFileSync(path.join(ROOT, "styles/hud-skin.css"), "utf8");
+  for (const sel of ["#aa-weapon-hud:not(.aa-bg3-deck) .aa-hud-head", ".aa-hud-gauge", ".aa-hud-ac::before", "#aa-weapon-hud.aa-bg3-deck .aa-bg3-slot.has-img::after"]) assert.ok(skin.includes(sel), `hud-skin.css define ${sel}`);
+  assert.doesNotMatch(skin, /:root/);
+  const hud = readFileSync(path.join(ROOT, "scripts/apps/hud.mjs"), "utf8");
+  assert.match(hud, /class="aa-hud-weapon r-\$\{esc\(w\.rarity \|\| "common"\)\}/, "la fila del arma lleva su rareza");
+  assert.match(hud, /cls: `r-\$\{w\.rarity \|\| "common"\}/, "y la casilla de ataque de la barra de BG3 también");
+  assert.match(hud, /class="aa-hud-gauge is-/, "carga y fiabilidad como medidores");
+}
 console.log("workbench OK");

@@ -1,3 +1,9 @@
+## 2.5.1 — HUD de armas
+
+- **Panel del HUD** con la piel del banco de taller (`styles/hud-skin.css`): placa de cuero con retrato y nombre en Roboto Slab, CA en un escudo de latón dibujado con `clip-path`, herramientas compactas; filas de arma con barra de rareza en el icono, nombre en Roboto Slab, sello de latón para el ataque, propiedades y estados como etiquetas finas, carga y fiabilidad como medidores (`aa-hud-gauge`, con el texto completo en el tooltip) y *Atacar* en latón.
+- **Barra dentro de BG3 Inspired HUD:** se mantienen su rejilla y sus variables `--bg3-*`; se añaden los acentos del módulo (CA y botones del riel en latón, barra de rareza bajo cada casilla de ataque, separadores en degradado, contador de bonificador en latón).
+- Siempre oscuro (vive sobre el mapa). Sin cambios de reglas ni de acciones.
+
 ## 2.5.0 — Ventanas de taller
 
 - **Marco común para las ventanas de trabajo** (`styles/workbench.css` + `scripts/apps/workbench.mjs`): placa de cabecera con retrato, título y monedero de dnd5e; índice lateral de secciones con contadores; filas de objeto (icono con barra de rareza, nombre, datos, existencias, precio a la derecha); barra inferior fija con la acción principal. Temas claro y oscuro; el Herbolario usa acento verde.

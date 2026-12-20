@@ -1193,8 +1193,12 @@ function weaponHTML(w, hands = null) {
   if (w.firearm) {
     const fw = w.firearm;
     const fStats = [];
-    if (fw.reload) fStats.push(`<span class="aa-hud-firearm-stat ${fw.reload.css}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max }))}</span>`);
-    if (fw.rel) fStats.push(`<span class="aa-hud-firearm-stat ${fw.rel.css}"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Hud.LLRel", { n: fw.rel.n, max: fw.rel.max }))}</span>`);
+    // Carga y fiabilidad como medidores (como en la ficha de detalles), con el texto completo en el tooltip.
+    const gauge = (icon, n, max, css, label) => `<span class="aa-hud-gauge is-${esc(css || "good")}" style="--v: ${Math.max(0, Math.min(1, n / (max || 1)))}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${icon}" inert></i><b></b><em>${n}/${max}</em></span>`;
+    const gauges = [
+      fw.reload ? gauge("fa-solid fa-rotate", fw.reload.n, fw.reload.max, fw.reload.n === 0 ? "bad" : fw.reload.css, loc("Hud.Loaded", { n: fw.reload.n, max: fw.reload.max })) : "",
+      fw.rel ? gauge("fa-solid fa-wrench", fw.rel.n, fw.rel.max, fw.rel.css, loc("Hud.LLRel", { n: fw.rel.n, max: fw.rel.max })) : ""
+    ].join("");
     if (fw.quality) fStats.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
     if (fw.malfunctioned) fStats.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
     if (fw.loudFt !== null) fStats.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);
@@ -1210,12 +1214,12 @@ function weaponHTML(w, hands = null) {
       const oilApplyBtn = fw.isLL ? `<button type="button" class="aa-hud-tool" data-aa-hud="useOil"><i class="fa-solid fa-flask" inert></i><span>${esc(loc("Hud.OilBtn"))}</span></button>` : "";
       fwDrawer = `<div class="aa-hud-firearm-drawer">${ruleBox}${notes.join("")}${oilApplyBtn ? `<div class="aa-hud-buttons">${oilApplyBtn}</div>` : ""}</div>`;
     }
-    firearmSection = `<div class="aa-hud-firearm"><div class="aa-hud-firearm-row">${fStats.join("")}</div>${fwDrawer}</div>`;
+    firearmSection = `<div class="aa-hud-firearm">${gauges ? `<div class="aa-hud-gauges">${gauges}</div>` : ""}${fStats.length ? `<div class="aa-hud-firearm-row">${fStats.join("")}</div>` : ""}${fwDrawer}</div>`;
   }
-  return `<article class="aa-hud-weapon${hasGood ? " is-buffed" : ""}" data-item="${esc(w.id)}">`
+  return `<article class="aa-hud-weapon r-${esc(w.rarity || "common")}${hasGood ? " is-buffed" : ""}" data-item="${esc(w.id)}">`
     // Ficha del arma al pasar el ratón (la misma que en la barra de BG3, con el tooltip HTML de Foundry y su estilo).
-    + `<img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip-class="aa-tt-tooltip"`
-    + ` data-tooltip-html="${esc(weaponCardHTML(w, { core: true, hint: loc("Hud.PanelCardHint"), note: hands?.reserve?.some(r => r.id === w.id) ? loc("Hud.ReserveNote") : "" }))}">`
+    + `<span class="aa-wb-icon aa-hud-icon"><img class="aa-hud-img" src="${esc(w.img ?? "")}" alt="" width="40" height="40" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip-class="aa-tt-tooltip"`
+    + ` data-tooltip-html="${esc(weaponCardHTML(w, { core: true, hint: loc("Hud.PanelCardHint"), note: hands?.reserve?.some(r => r.id === w.id) ? loc("Hud.ReserveNote") : "" }))}"></span>`
     + `<div class="aa-hud-body"><div class="aa-hud-title"><span class="aa-hud-wname" data-aa-hud="inspect" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Forge.InspectItem"))}">${esc(w.name)}</span>${handBadge}${quickBtns}${inlineTags}<span class="aa-hud-stats">${stats}</span></div>`
     + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propPill(p.key, p.value)).join("")}</div>` : "")
     + upgSection
@@ -1374,7 +1378,7 @@ function weaponCells(w, hands = null) {
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
-      name: w.modes.length > 1 ? mode.label : w.name, cls: reserve ? "is-reserve" : "",
+      name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}`,
       tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "" }),
       label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
@@ -1581,7 +1585,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       icon("togglePrefs", "fa-solid fa-ellipsis", loc("Hud.MoreTip"), { active: prefsOpen })
     ].join("");
   const head = `<header class="aa-hud-head"${bg3Deck ? "" : ` data-tooltip="${esc(loc("Hud.DragTip"))}"`}><img src="${esc(m.img ?? "")}" alt="" width="24" height="24"><span class="aa-hud-name">${esc(m.name)}</span>`
-    + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}"><i class="fa-solid fa-shield-halved" inert></i> ${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}${guard}</span>`
+    + `<span class="aa-hud-ac" data-tooltip="${esc(m.acTip || loc("Hud.AC"))}" aria-label="${esc(loc("Hud.ACShort", { ac: m.ac ?? "—" }))}"><i class="fa-solid fa-shield" inert></i><b>${esc(String(m.ac ?? "—"))}</b>${guard}</span>`
     + handsCounter(m.hands, "aa-hud-hands", m.handsSetup)
     + compactInfo
     + (m.target && !collapsed ? `<span class="aa-hud-target"><i class="fa-solid fa-crosshairs" inert></i> ${esc(m.target)}</span>` : "")

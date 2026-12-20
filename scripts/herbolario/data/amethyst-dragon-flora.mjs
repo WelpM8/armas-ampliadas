@@ -280,7 +280,7 @@ function buildFloraActivities(h) {
     activities.adFloraSave00001 = {
       _id: "adFloraSave00001",
       type: "save",
-      name: `Usar ${h.name} (Salv. ${h.saveAbility.toUpperCase()} CD ${h.saveDC})`,
+      name: L({ es: `Usar ${h.name} (Salv. ${h.saveAbility.toUpperCase()} CD ${h.saveDC})`, en: `Use ${herbName(h)} (${h.saveAbility[0].toUpperCase()}${h.saveAbility.slice(1)} save DC ${h.saveDC})` }),
       activation: { type: "action", value: 1 },
       save: {
         ability: [h.saveAbility],
@@ -295,7 +295,7 @@ function buildFloraActivities(h) {
     activities.adFloraHeal00001 = {
       _id: "adFloraHeal00001",
       type: "heal",
-      name: `Aplicar ${h.name} (${h.healFormula})`,
+      name: L({ es: `Aplicar ${h.name} (${h.healFormula})`, en: `Apply ${herbName(h)} (${h.healFormula})` }),
       activation: { type: "minute", value: 1 },
       healing: {
         number: null,
@@ -309,7 +309,7 @@ function buildFloraActivities(h) {
     activities.adFloraUse000001 = {
       _id: "adFloraUse000001",
       type: "utility",
-      name: `Usar ${h.name}`,
+      name: L({ es: `Usar ${h.name}`, en: `Use ${herbName(h)}` }),
       activation: { type: "action", value: 1 }
     };
   }

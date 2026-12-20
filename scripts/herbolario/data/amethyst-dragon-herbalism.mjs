@@ -21,7 +21,7 @@ export const AD_HERB_ITEMS = Object.freeze([
   {
     "id": "ad-alchemist-kit",
     "name": "Suministros de alquimista (AD)",
-    "en": "Alchemist's Kit (AD)",
+    "en": "Alchemist's Supplies (AD)",
     "cost": 25,
     "weight": 6,
     "kind": "tool",
@@ -545,7 +545,7 @@ export const AD_HERB_ITEMS = Object.freeze([
   {
     "id": "ad-herbalist-kit",
     "name": "Útiles de herborista (AD)",
-    "en": "Herbalism kit (AD)",
+    "en": "Herbalism Kit (AD)",
     "cost": 10,
     "weight": 4,
     "kind": "tool",

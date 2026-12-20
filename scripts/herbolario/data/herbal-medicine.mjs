@@ -4,6 +4,10 @@
  */
 import { MODULE_ID } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
+import { HERBAL_MEDICINE_EN } from "./herbal-medicine.en.mjs";
+import { L, LBL, herbLang } from "../i18n.mjs";
+
+const HM_SOURCE = { es: "Medicina Herbal (Codex of Herbal Medicine) · Herbolario y Alquimia", en: "Codex of Herbal Medicine · Herbalism & Apothecary" };
 
 export const HERBAL_MEDICINE_ITEMS = Object.freeze([
   {
@@ -490,20 +494,22 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
   if (!spec) return null;
   const uses = Number(spec.uses ?? 1) || 1;
   const dc = customDC && spec.activity?.type === "save" ? Math.max(Number(spec.activity.dc ?? 10), Number(customDC)) : spec.activity?.dc;
+  const isEn = herbLang() === "en";
+  const t = isEn ? { ...spec, ...(HERBAL_MEDICINE_EN[id] ?? {}) } : spec;
 
   const desc = expCard({
     pills: [
-      { text: "Preparado herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
+      { text: L({ es: "Preparado herbal", en: "Herbal preparation" }), kind: "type", icon: "fa-solid fa-mortar-pestle" },
       rarityPill("common"),
-      { text: uses > 1 ? `${uses} usos` : "1 uso", kind: "uses", icon: "fa-solid fa-bolt" },
-      spec.price ? { text: `${spec.price} po`, kind: "craft", icon: "fa-solid fa-coins" } : null
+      { text: uses > 1 ? L({ es: `${uses} usos`, en: `${uses} uses` }) : L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" },
+      spec.price ? { text: `${spec.price} ${L({ es: "po", en: "gp" })}`, kind: "craft", icon: "fa-solid fa-coins" } : null
     ],
-    lead: spec.enName ? `${spec.name} (${spec.enName})` : "",
-    body: `<p>${spec.lore}</p>${expSubhead("Efecto")}<p>${spec.effect}</p>`,
-    rule: spec.ingredient
-      ? `<strong>Ingrediente requerido:</strong> ${spec.ingredient}${dc ? ` · <strong>CD:</strong> ${dc}` : ""}`
-      : (dc ? `<strong>CD de salvación:</strong> ${dc}` : ""),
-    source: `Medicina Herbal (Codex of Herbal Medicine) · Herbolario y Alquimia`
+    lead: isEn ? "" : (spec.enName ? `${spec.name} (${spec.enName})` : ""),
+    body: `<p>${t.lore}</p>${expSubhead(L(LBL.effect))}<p>${t.effect}</p>`,
+    rule: t.ingredient
+      ? `<strong>${L({ es: "Ingrediente requerido", en: "Required ingredient" })}:</strong> ${t.ingredient}${dc ? ` · <strong>${L({ es: "CD", en: "DC" })}:</strong> ${dc}` : ""}`
+      : (dc ? `<strong>${L({ es: "CD de salvación", en: "Save DC" })}:</strong> ${dc}` : ""),
+    source: L(HM_SOURCE)
   });
 
   const activities = {};
@@ -511,7 +517,7 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
     activities.expHmSave0000001 = {
       _id: "expHmSave0000001",
       type: "save",
-      name: "Efecto / Salvación",
+      name: L({ es: "Efecto / Salvación", en: "Effect / Saving throw" }),
       activation: { type: "action", value: 1 },
       save: { ability: [spec.activity.ability], dc: { calculation: "", formula: String(dc) } },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
@@ -520,7 +526,7 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
     activities.expHmChk00000001 = {
       _id: "expHmChk00000001",
       type: "check",
-      name: "Usar",
+      name: L({ es: "Usar", en: "Use" }),
       activation: { type: "action", value: 1 },
       check: { associated: [spec.activity.skill], ability: spec.activity.ability },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
@@ -529,7 +535,7 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
     activities.expHmHeal0000001 = {
       _id: "expHmHeal0000001",
       type: "heal",
-      name: "Aplicar",
+      name: L({ es: "Aplicar", en: "Apply" }),
       activation: { type: "action", value: 1 },
       healing: { number: 1, denomination: null, bonus: "1", types: ["healing"] },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
@@ -538,14 +544,14 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
     activities.expHmUse00000001 = {
       _id: "expHmUse00000001",
       type: "utility",
-      name: "Usar",
+      name: L({ es: "Usar", en: "Use" }),
       activation: { type: "action", value: 1 },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
     };
   }
 
   return {
-    name: spec.name,
+    name: isEn ? (spec.enName ?? spec.name) : spec.name,
     type: "consumable",
     img: spec.img,
     system: {
@@ -561,12 +567,15 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
   };
 }
 
-/** Datos de Item dnd5e para el Códice, la dote Boticario y Hierbas medicinales. */
+/** Datos de Item dnd5e para el Códice, la dote Boticario y Hierbas medicinales (es/en según Foundry). */
 export function hmCoreExtraDocs() {
+  const en = herbLang() === "en";
+  const T = (es, eng) => (en ? eng : es);
+  const module = T("<strong>En el módulo:</strong>", "<strong>In the module:</strong>");
   return [
     {
       _id: "expHmCodex000001",
-      name: "Códice de Medicina Herbal",
+      name: T("Códice de Medicina Herbal", "Codex of Herbal Medicine"),
       type: "equipment",
       img: "icons/svg/book.svg",
       ownership: { default: 2 },
@@ -579,18 +588,20 @@ export function hmCoreExtraDocs() {
         description: {
           value: expCard({
             pills: [
-              { text: "Objeto maravilloso", kind: "type", icon: "fa-solid fa-book" },
+              { text: T("Objeto maravilloso", "Wondrous item"), kind: "type", icon: "fa-solid fa-book" },
               rarityPill("common"),
-              { text: "Competencia: Herbolario", kind: "biome", icon: "fa-solid fa-leaf" }
+              { text: T("Competencia: Herbolario", "Proficiency: herbalism kit"), kind: "biome", icon: "fa-solid fa-leaf" }
             ],
-            lead: "Codex of Herbal Medicine · Manual mágico de herbolaria",
+            lead: T("Codex of Herbal Medicine · Manual mágico de herbolaria", "A magical handbook of herbalism"),
             body: [
-              "<p>Este libro contiene las fórmulas de múltiples remedios herbales y te otorga acceso a la dote <strong>Boticario</strong>. Mientras lo tengas en tu posesión, se te considera competente con <strong>útiles de herborista</strong>.</p>",
-              expSubhead("Elaboración en descanso largo"),
-              "<p>Puedes invertir dinero en materias primas (1 lb por cada 50 po). Como parte de un <strong>descanso largo</strong>, usa este códice junto con unos útiles de herborista para crear una dosis de antitoxina, unos útiles de sanador, una <em>poción de curación</em> común o cualquier objeto de <em>Medicina Herbal</em> con valor base de <strong>50 po o menos</strong>, descontando la mitad de su valor en materias primas.</p>"
+              T("<p>Este libro contiene las fórmulas de múltiples remedios herbales y te otorga acceso a la dote <strong>Boticario</strong>. Mientras lo tengas en tu posesión, se te considera competente con <strong>útiles de herborista</strong>.</p>",
+                "<p>This book holds the formulas for many herbal remedies and gives you access to the <strong>Apothecary</strong> feat. While you have it in your possession, you are considered proficient with the <strong>herbalism kit</strong>.</p>"),
+              expSubhead(T("Elaboración en descanso largo", "Crafting during a long rest")),
+              T("<p>Puedes invertir dinero en materias primas (1 lb por cada 50 po). Como parte de un <strong>descanso largo</strong>, usa este códice junto con unos útiles de herborista para crear una dosis de antitoxina, unos útiles de sanador, una <em>poción de curación</em> común o cualquier objeto de <em>Medicina Herbal</em> con valor base de <strong>50 po o menos</strong>, descontando la mitad de su valor en materias primas.</p>",
+                "<p>You can spend money on raw materials (1 lb for every 50 gp). As part of a <strong>long rest</strong>, use this codex together with an herbalism kit to create a dose of antitoxin, a healer's kit, a common <em>potion of healing</em> or any <em>Herbal Medicine</em> item with a base value of <strong>50 gp or less</strong>, spending half its value in raw materials.</p>")
             ].join(""),
-            rule: "<strong>En el módulo:</strong> Se detecta automáticamente al abrir el Herbolario y en las opciones de fabricación del campamento.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Herbolario y Alquimia"
+            rule: `${module} ${T("Se detecta automáticamente al abrir el Herbolario y en las opciones de fabricación del campamento.", "It is detected automatically when you open the Herbalism window and in the camp crafting options.")}`,
+            source: L(HM_SOURCE)
           })
         }
       },
@@ -598,21 +609,28 @@ export function hmCoreExtraDocs() {
     },
     {
       _id: "expHmFeatApoth01",
-      name: "Boticario",
+      name: T("Boticario", "Apothecary"),
       type: "feat",
       img: "icons/svg/oak.svg",
       ownership: { default: 2 },
       system: {
         type: { value: "feat" },
-        requirements: "Competencia con útiles de herborista",
+        requirements: T("Competencia con útiles de herborista", "Proficiency with the herbalism kit"),
         description: {
           value: expCard({
             pills: [
-              { text: "Dote", kind: "type", icon: "fa-solid fa-star" },
-              { text: "Prerreq.: Útiles de herborista", kind: "biome", icon: "fa-solid fa-leaf" }
+              { text: T("Dote", "Feat"), kind: "type", icon: "fa-solid fa-star" },
+              { text: T("Prerreq.: Útiles de herborista", "Prerequisite: herbalism kit"), kind: "biome", icon: "fa-solid fa-leaf" }
             ],
-            lead: "Apothecary · Especialista en remedios y botánica aplicada",
-            body: expList([
+            lead: T("Apothecary · Especialista en remedios y botánica aplicada", "A specialist in remedies and applied botany"),
+            body: expList(en ? [
+              "Increase your <strong>Intelligence</strong> or <strong>Wisdom</strong> score by 1 (to a maximum of 20).",
+              "You can use an herbalism kit to brew magical herbal concoctions whose formula you know.",
+              "<strong>Double batches:</strong> in the time it takes to craft a consumable with an herbalism kit, you can create <strong>two</strong> identical copies (spending materials for each).",
+              "<strong>Apothecary DC:</strong> when you prepare a consumable with an herbalism kit, you can set its saving throw DC to <code>8 + proficiency bonus + Intelligence modifier</code>.",
+              "<strong>Gathering while foraging:</strong> when you succeed at foraging for food or water, roll <code>1d6 + Wisdom modifier</code> pounds of <strong>medicinal herbs</strong> (5 gp/lb).",
+              "<strong>Poultice:</strong> with 1 minute of work and an herbalism kit, you turn 1 lb of medicinal herbs into a poultice (worth 1 use of a healer's kit)."
+            ] : [
               "Aumenta tu puntuación de <strong>Inteligencia</strong> o <strong>Sabiduría</strong> en 1 (hasta un máximo de 20).",
               "Puedes usar útiles de herborista para elaborar brebajes herbales mágicos cuya fórmula conozcas.",
               "<strong>Lotes dobles:</strong> en el tiempo que lleva fabricar un consumible con útiles de herborista, puedes crear <strong>dos</strong> ejemplares iguales (gastando materiales para cada uno).",
@@ -620,8 +638,8 @@ export function hmCoreExtraDocs() {
               "<strong>Recolección al forrajear:</strong> al tener éxito forrajeando comida o agua, tira <code>1d6 + modificador de Sabiduría</code> libras de <strong>hierbas medicinales</strong> (5 po/lb).",
               "<strong>Cataplasma:</strong> con 1 minuto de trabajo y útiles de herborista, conviertes 1 lb de hierbas medicinales en un cataplasma (equivale a 1 uso de útiles de sanador)."
             ]),
-            rule: "<strong>En el módulo:</strong> Activa automáticamente la creación de cataplasmas desde la Clínica de <em>Heridas Graves</em> y el escalado de CD en el Herbolario.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Herbolario y Alquimia"
+            rule: `${module} ${T("Activa automáticamente la creación de cataplasmas desde la Clínica de <em>Heridas Graves</em> y el escalado de CD en el Herbolario.", "It automatically enables making poultices from the <em>Heridas Graves</em> Clinic and the DC scaling in the Herbalism window.")}`,
+            source: L(HM_SOURCE)
           })
         }
       },
@@ -629,7 +647,7 @@ export function hmCoreExtraDocs() {
     },
     {
       _id: "expHmMedHerbs001",
-      name: "Hierbas medicinales (1 lb)",
+      name: T("Hierbas medicinales (1 lb)", "Medicinal Herbs (1 lb)"),
       type: "loot",
       img: "icons/svg/oak.svg",
       ownership: { default: 2 },
@@ -639,14 +657,16 @@ export function hmCoreExtraDocs() {
         description: {
           value: expCard({
             pills: [
-              { text: "Material botánico", kind: "type", icon: "fa-solid fa-leaf" },
+              { text: T("Material botánico", "Botanical material"), kind: "type", icon: "fa-solid fa-leaf" },
               rarityPill("common"),
-              { text: "1 lb = 5 po", kind: "craft", icon: "fa-solid fa-coins" }
+              { text: T("1 lb = 5 po", "1 lb = 5 gp"), kind: "craft", icon: "fa-solid fa-coins" }
             ],
-            lead: "Medicinal Herbs · Materia prima de herbolaria",
-            body: "<p>Plantas medicinales variadas recolectadas en la naturaleza. Sirven como base de fabricación para <strong>antitoxinas</strong>, <strong>pociones de curación</strong>, remedios de campaña y preparados de <em>Medicina Herbal</em>.</p>",
-            rule: "<strong>Cataplasma (Boticario):</strong> Con la dote <em>Boticario</em> y 1 minuto usando útiles de herborista, 1 lb se convierte en 1 uso de útiles de sanador.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Herbolario y Alquimia"
+            lead: T("Medicinal Herbs · Materia prima de herbolaria", "Raw material for herbalism"),
+            body: T("<p>Plantas medicinales variadas recolectadas en la naturaleza. Sirven como base de fabricación para <strong>antitoxinas</strong>, <strong>pociones de curación</strong>, remedios de campaña y preparados de <em>Medicina Herbal</em>.</p>",
+              "<p>Assorted medicinal plants gathered in the wild. They are the crafting base for <strong>antitoxin</strong>, <strong>potions of healing</strong>, field remedies and <em>Herbal Medicine</em> preparations.</p>"),
+            rule: T("<strong>Cataplasma (Boticario):</strong> Con la dote <em>Boticario</em> y 1 minuto usando útiles de herborista, 1 lb se convierte en 1 uso de útiles de sanador.",
+              "<strong>Poultice (Apothecary):</strong> With the <em>Apothecary</em> feat and 1 minute using an herbalism kit, 1 lb becomes 1 use of a healer's kit."),
+            source: L(HM_SOURCE)
           })
         }
       },

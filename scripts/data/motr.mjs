@@ -108,6 +108,7 @@ export const MOTR_POISONS = [
     es: p.es,
     kind: "consumable",
     subtype: "poison",
+    delivery: [p.delivery.toLowerCase()],
     folder: "poisons",
     book: "materialsRealms",
     rarity: p.rarity,

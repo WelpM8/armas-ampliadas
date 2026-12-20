@@ -1422,7 +1422,8 @@ export function onDamageRolled(rolls, data = {}) {
   const tActor = damageTargets(data)[0]?.actor ?? null;
   const ammo = (data?.ammunition?.flags ? data.ammunition : null) ?? item?.actor?.items?.get?.(item?.system?.ammunition?.consume?.target ?? data?.ammunition?.id) ?? null;
   markCoatingHit(item, ammo);
-  if (!tActor) return;
+  // Recubrimientos (hierba, veneno, aceite): la tarjeta de salvación sale aunque no haya objetivo seleccionado; entonces
+  // habla de «la criatura impactada» y su botón tira para el token seleccionado al pulsarlo.
   const herbSave = coatingSaveCard(item, ammo, tActor);
   if (herbSave) ChatMessage.create?.(herbSave);
   // Veneno: al impactar, salvación para la víctima y se gasta un uso del arma o de la munición.
@@ -1435,23 +1436,25 @@ export function onDamageRolled(rolls, data = {}) {
   const mhSpec = mhOilSaveSpec(coatedOil, tActor);
   if (mhSpec) {
     const abLabel = loc(`Ability.${mhSpec.ability}`);
+    const who = tActor?.name ?? loc("Coat.HitCreature");
     ChatMessage.create?.({
-      speaker: { alias: tActor.name },
+      speaker: { alias: who },
       content: chatCard({
         icon: mhSpec.icon,
         title: coatedOil.name,
-        subtitle: tActor.name,
-        body: `<p>${esc(loc("Engine.MHOilSaveCard", { target: tActor.name, dc: mhSpec.dc, ab: abLabel, effect: loc(mhSpec.effectKey) }))}</p>`,
+        subtitle: who,
+        body: `<p>${esc(loc("Engine.MHOilSaveCard", { target: who, dc: mhSpec.dc, ab: abLabel, effect: loc(mhSpec.effectKey) }))}</p>`,
         buttons: [{
           action: "aa-mh-oil-save",
           icon: "fa-solid fa-dice-d20",
           label: loc("Engine.LLSaveBtn", { dc: mhSpec.dc, ab: abLabel }),
-          data: { target: tActor.uuid, ability: mhSpec.ability, dc: mhSpec.dc, baseKey: mhSpec.baseKey, tier: mhSpec.tier, status: mhSpec.status || "" }
+          data: { target: tActor?.uuid ?? "", ability: mhSpec.ability, dc: mhSpec.dc, baseKey: mhSpec.baseKey, tier: mhSpec.tier, status: mhSpec.status || "" }
         }]
       }),
-      flags: { [MODULE_ID]: { kind: "mhOilSave", target: tActor.uuid } }
+      flags: { [MODULE_ID]: { kind: "mhOilSave", target: tActor?.uuid ?? null } }
     });
   }
+  if (!tActor) return;
   const atkActor = item.actor ?? item.parent;
   const totalDmg = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);
   // Dispersión (L&L): si el ataque impactó dentro del alcance normal, la mitad del daño a otra criatura a 5 pies.

@@ -184,4 +184,79 @@ assert.ok(!statesOf(actor, mossBlade).some(s => s.key === "herbCoat"));
   for (const a of ["cleanPoison", "cleanOil", "cleanHerb"]) assert.match(html, new RegExp(`data-aa-hud="${a}"`), `casilla ${a}`);
 }
 
+// 8. Solo los venenos de herida van en un arma; cada veneno dice su tipo, y coincide con lo que pone su ficha.
+{
+  const { isCoatablePoison, POISON_BY_ID } = await import("../scripts/engine/poisons.mjs");
+  const EN = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url), "utf8")).AA;
+  const WORD = { injury: /\binjury\b/i, contact: /\bcontact\b/i, ingested: /\bingested\b/i, inhaled: /\binhaled\b/i };
+  for (const def of Object.values(POISON_BY_ID)) {
+    assert.ok(Array.isArray(def.delivery) && def.delivery.length, `${def.id}: tipo de veneno`);
+    const text = def.enDesc ?? EN.Gear?.[def.id] ?? "";
+    for (const d of def.delivery) assert.match(text, WORD[d], `${def.id}: su ficha dice «${d}»`);
+  }
+  assert.equal(isCoatablePoison(poisonItem("drow-poison")), true, "herida: al arma");
+  assert.equal(isCoatablePoison(poisonItem("assassins-blood")), false, "ingerido: no");
+  assert.equal(isCoatablePoison(poisonItem("crawler-mucus")), false, "contacto: no");
+  assert.equal(isCoatablePoison(poisonItem("toh-poison-maddening-blindness")), true, "contacto o herida: sí");
+  assert.equal(isCoatablePoison(poisonItem("spider-venom")), true, "Materials of the Realms, herida");
+  assert.equal(isCoatablePoison(poisonItem("tongue-of-madness")), false, "Materials of the Realms, ingerido");
+  const basic = makeItem({ name: "Basic Poison", type: "consumable", flags: {}, system: { type: { value: "poison" } } }, actor);
+  assert.equal(isCoatablePoison(basic), true, "un veneno sin datos del módulo (Basic Poison del SRD) se sigue pudiendo untar");
+  const { inventoryCoatingsOf } = await import("../scripts/apps/hud.mjs");
+  const bag = { items: [Object.assign(poisonItem("truth-serum"), { system: { type: { value: "poison" }, quantity: 1 } }), Object.assign(poisonItem("wyvern-poison"), { system: { type: { value: "poison" }, quantity: 1 } })] };
+  assert.deepEqual(inventoryCoatingsOf(bag).map(i => i.name), ["wyvern-poison"], "Recubrir arma no ofrece el suero de la verdad");
+}
+
+// 9. Sin objetivo seleccionado, la tarjeta sale igual y el botón tira para el token seleccionado al pulsarlo.
+{
+  const noTarget = { workflow: { targets: new Set() } };
+  const ogre = { name: "Ogro", uuid: "Actor.ogre", isOwner: true, statuses: new Set(), system: { details: { type: { value: "giant" } } }, rollSavingThrow: async () => [{ total: 2 }], toggleStatusEffect: async function (s) { this.statuses.add(s); } };
+  globalThis.canvas = { tokens: { controlled: [{ actor: ogre }] } };
+  globalThis.game.user.targets = new Set();
+  const stiletto = blade("Estilete", ["piercing"], "simpleM");
+  actor.items.push(stiletto);
+  await coatWeaponWithPoison(actor, poisonItem("drow-poison"), stiletto);
+  cards.length = 0;
+  onDamageRolled([{ total: 3 }], { ...noTarget, subject: { item: stiletto, actor, type: "attack" } });
+  await new Promise(r => setTimeout(r, 10));
+  const pc = cards.find(c => c.flags?.[MODULE_ID]?.kind === "poisonSave");
+  assert.ok(pc, "tarjeta de veneno sin objetivo");
+  assert.ok(!stiletto.flags[MODULE_ID].coatedPoison, "se gasta igual: el golpe entró");
+  const pd = Object.fromEntries([...pc.content.matchAll(/data-([a-z]+)="([^"]*)"/g)].map(m => [m[1], m[2]]));
+  assert.equal(pd.target ?? "", "", "sin objetivo fijo");
+  await onCardAction({ content: pc.content, update: async () => {} }, "aa-poison-save", pd);
+  assert.ok(ogre.statuses.has("poisoned"), "tira para el token seleccionado");
+
+  const mudBlade = blade("Hoja embarrada");
+  actor.items.push(mudBlade);
+  await applyHerbCoating(actor, herb("mudBane"), mudBlade);
+  cards.length = 0;
+  onDamageRolled([{ total: 3 }], { ...noTarget, subject: { item: mudBlade, actor, type: "attack" } });
+  assert.ok(cards.some(c => c.flags?.[MODULE_ID]?.kind === "herbCoatSave"), "tarjeta de hierba sin objetivo");
+
+  const gutBlade = blade("Hoja aceitada");
+  actor.items.push(gutBlade);
+  await coatWeaponWithOil(actor, oil("oil-gut-base"), gutBlade);
+  cards.length = 0;
+  onDamageRolled([{ total: 3 }], { ...noTarget, subject: { item: gutBlade, actor, type: "attack" } });
+  assert.ok(cards.some(c => c.flags?.[MODULE_ID]?.kind === "mhOilSave"), "tarjeta de aceite sin objetivo");
+
+  // La condición de la hierba (solo dragones) va en el texto, porque sin objetivo no se puede comprobar.
+  const pineBlade = blade("Hoja de pino");
+  actor.items.push(pineBlade);
+  await applyHerbCoating(actor, herb("goldenPine"), pineBlade);
+  cards.length = 0;
+  onDamageRolled([{ total: 3 }], { ...noTarget, subject: { item: pineBlade, actor, type: "attack" } });
+  const pine = cards.find(c => c.flags?.[MODULE_ID]?.kind === "herbCoatSave");
+  assert.ok(pine && pine.content.includes(ES["AA.Coat.OnlyVs"].replace("{type}", ES["AA.Creature.dragon"])), "dice «solo contra dragones»");
+
+  // Sin objetivo y sin nada seleccionado al pulsar: aviso y la tarjeta sigue abierta.
+  globalThis.canvas = { tokens: { controlled: [] } };
+  let warned = false;
+  globalThis.ui.notifications.warn = () => { warned = true; };
+  let closed = false;
+  const r = await onCardAction({ content: pc.content, update: async () => { closed = true; } }, "aa-poison-save", pd);
+  assert.ok(warned && !closed && r == null, "pide seleccionar un token");
+}
+
 console.log("weapon-coatings OK");

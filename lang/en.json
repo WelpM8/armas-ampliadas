@@ -6957,7 +6957,11 @@
       "SaveFail": "{target} fails the saving throw ({total} vs DC {dc}): {effect}.",
       "ExpiredTitle": "Coating worn off",
       "ExpiredBody": "{herb} no longer coats {item}.",
-      "Remaining": "~{min} min left"
+      "Remaining": "~{min} min left",
+      "HitCreature": "The creature hit",
+      "PickToken": "Select the token of the creature that was hit, then click the button again.",
+      "OnlyVs": "only against {type}",
+      "NotIfResist": "no effect if it has resistance or immunity to {dmg} damage"
     }
   },
   "EXP": {

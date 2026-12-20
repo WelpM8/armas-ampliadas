@@ -19,7 +19,9 @@ export function isCoatablePoison(item) {
   if (!item || item.type !== "consumable") return false;
   if (item.system?.type?.value !== "poison") return false;
   const def = POISON_BY_ID[item.flags?.[MODULE_ID]?.id];
-  // Los venenos puramente inhalados con área se resuelven con su plantilla al usarlos.
+  // En un arma solo va el veneno de herida (lo dice cada ficha; `delivery` en los datos). Los de contacto, ingeridos o
+  // inhalados se usan con su propia acción. Un veneno sin datos del módulo (el Basic Poison del SRD) se puede untar.
+  if (Array.isArray(def?.delivery)) return def.delivery.includes("injury");
   if (def?.area || def?.use?.area) return false;
   return true;
 }
@@ -116,25 +118,27 @@ export function poisonEffectText(p) {
   return [p.damage ? `${p.damage} ${loc(`Damage.${p.damageType || "poison"}`)}` : "", p.status ? statusLabel(p.status) : ""].filter(Boolean).join(", ") || p.name;
 }
 
-/** Tarjeta de salvación para la víctima al impactar (la crea onDamageRolled), con el daño para tirarlo. */
+/** Tarjeta de salvación para la víctima al impactar (la crea onDamageRolled), con el daño para tirarlo. Sin objetivo,
+ * habla de «la criatura impactada» y el botón tira para el token seleccionado al pulsarlo. */
 export function poisonSaveCard(item, ammo, tActor) {
   const c = coatedPoisonOf(item, ammo);
-  if (!c || !tActor) return null;
+  if (!c) return null;
   const { p } = c;
+  const who = tActor?.name ?? loc("Coat.HitCreature");
   const ab = loc(`Ability.${p.ability || "con"}`);
   const dmg = p.damage ? `<p>[[/damage ${p.damage} ${p.damageType || "poison"}]]</p>` : "";
   return {
     holder: c.holder,
     data: {
-      speaker: { alias: tActor.name },
+      speaker: { alias: who },
       content: chatCard({
         icon: "fa-solid fa-skull-crossbones",
         title: `${p.name} — ${c.holder.name}`,
-        subtitle: tActor.name,
-        body: `<p>${esc(loc("Coat.SaveCard", { target: tActor.name, ab, dc: p.dc, effect: poisonEffectText(p) }))}</p>${dmg}`,
-        buttons: [{ action: "aa-poison-save", icon: "fa-solid fa-dice-d20", label: loc("Coat.SaveBtn", { ab, dc: p.dc }), data: { target: tActor.uuid, ability: p.ability || "con", dc: p.dc, status: p.status || "", effect: poisonEffectText(p) } }]
+        subtitle: who,
+        body: `<p>${esc(loc("Coat.SaveCard", { target: who, ab, dc: p.dc, effect: poisonEffectText(p) }))}</p>${dmg}`,
+        buttons: [{ action: "aa-poison-save", icon: "fa-solid fa-dice-d20", label: loc("Coat.SaveBtn", { ab, dc: p.dc }), data: { target: tActor?.uuid ?? "", ability: p.ability || "con", dc: p.dc, status: p.status || "", effect: poisonEffectText(p) } }]
       }),
-      flags: { [MODULE_ID]: { kind: "poisonSave", target: tActor.uuid } }
+      flags: { [MODULE_ID]: { kind: "poisonSave", target: tActor?.uuid ?? null } }
     }
   };
 }

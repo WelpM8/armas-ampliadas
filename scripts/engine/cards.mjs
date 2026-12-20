@@ -226,19 +226,32 @@ export async function onCardAction(message, action, data = {}) {
     return pass;
   }
   // Salvación de la víctima de un recubrimiento (aceite, hierba o veneno): tira, aplica el estado si falla y cierra la tarjeta.
+  // Sin objetivo fijo (se impactó sin seleccionar a nadie), tira para los tokens seleccionados o, si no hay, los marcados.
   const coatSave = async (failText, passText) => {
-    const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
-    const tgt = doc?.actor ?? doc;
-    if (!tgt) return null;
-    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    let targets;
+    if (data.target) {
+      const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+      targets = [doc?.actor ?? doc].filter(Boolean);
+    } else {
+      const picked = globalThis.canvas?.tokens?.controlled?.length ? globalThis.canvas.tokens.controlled : [...(game.user?.targets ?? [])];
+      targets = [...new Set(picked.map(t => t?.actor).filter(Boolean))];
+      if (!targets.length) { ui.notifications?.warn?.(loc("Coat.PickToken")); return null; }
+    }
+    if (!targets.length) return null;
+    if (targets.some(t => !t.isOwner && !game.user?.isGM)) throw new Error(loc("Errors.notOwner"));
     const dc = Number(data.dc) || 10;
     const ability = data.ability || "con";
-    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
-    const total = Number(rolls?.[0]?.total);
-    const passed = Number.isFinite(total) ? total >= dc : false;
-    if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
-    const args = { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc };
-    const text = passed ? passText(args) : failText(args);
+    const lines = [];
+    let passed = false;
+    for (const tgt of targets) {
+      const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
+      const total = Number(rolls?.[0]?.total);
+      passed = Number.isFinite(total) ? total >= dc : false;
+      if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
+      const args = { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc };
+      lines.push(passed ? passText(args) : failText(args));
+    }
+    const text = lines.join(" ");
     if (message?.id && game?.messages?.get?.(message.id)) {
       await asGM("closeNyborCard", { messageId: message.id, text });
     } else if (message?.update) {

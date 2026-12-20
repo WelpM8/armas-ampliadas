@@ -6957,7 +6957,11 @@
       "SaveFail": "{target} falla la salvación ({total} contra CD {dc}): {effect}.",
       "ExpiredTitle": "Recubrimiento agotado",
       "ExpiredBody": "{herb} ya no cubre {item}.",
-      "Remaining": "Quedan ~{min} min"
+      "Remaining": "Quedan ~{min} min",
+      "HitCreature": "La criatura impactada",
+      "PickToken": "Selecciona el token de la criatura impactada y vuelve a pulsar el botón.",
+      "OnlyVs": "solo contra {type}",
+      "NotIfResist": "no afecta si tiene resistencia o inmunidad al daño de {dmg}"
     }
   },
   "EXP": {

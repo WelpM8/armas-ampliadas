@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.8": [
+    "<strong>La salvación de un arma recubierta sale aunque no tengas objetivo seleccionado.</strong> Si impactas sin seleccionar a nadie, la tarjeta del aceite, la hierba o el veneno habla de «la criatura impactada» y su botón tira la salvación del token que tengas seleccionado al pulsarlo (o del marcado como objetivo). Si la hierba solo sirve contra un tipo de criatura o no afecta a quien resiste un daño, la tarjeta lo dice. El veneno se gasta igual, porque el golpe entró.",
+    "<strong>En un arma solo se untan venenos de herida</strong> (veneno drow, de serpiente, de guiverno, de araña, saliva de necrófago…), como dice cada ficha. Los de contacto, ingeridos o inhalados (sangre de asesino, suero de la verdad, humo de othur…) se usan con su propia acción y ya no aparecen en <em>Recubrir arma</em>. El <em>Basic Poison</em> del SRD se sigue untando."
+  ],
   "2.7.7": [
     "<strong>Aceites, hierbas y venenos de arma, con una misma base.</strong> Comparten qué armas se pueden recubrir, cuándo caducan y quién hizo mágica el arma.",
     "<strong>Arreglado:</strong> volver a untar un aceite (o mezclar aceite e hierba en la misma arma) podía dejarla <em>mágica para siempre</em>, o quitarle la propiedad mágica mientras aún le quedaba un recubrimiento. Ahora sigue siendo mágica mientras le quede alguno y deja de serlo al acabarse todos; un arma mágica de por sí no la pierde nunca.",

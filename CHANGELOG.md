@@ -1,3 +1,9 @@
+## 2.7.8 — Salvación sin objetivo y venenos de herida
+
+- **Tarjetas de salvación sin objetivo:** `onDamageRolled` crea las tarjetas de hierba (`coatingSaveCard`), veneno (`poisonSaveCard`) y aceite (*Monster Hunter*) aunque no haya objetivo; dicen «la criatura impactada» (`Coat.HitCreature`) y su botón lleva `target` vacío. En `cards.mjs`, `coatSave` tira entonces para los tokens seleccionados (o, si no hay, los marcados) y, sin ninguno, avisa (`Coat.PickToken`) y deja la tarjeta abierta. Sin objetivo, la condición de la hierba (`vs`, `autoPassResist`) va en el texto (`Coat.OnlyVs`, `Coat.NotIfResist`). El veneno se gasta al impactar haya objetivo o no.
+- **Tipo de veneno (`delivery`)** en los 53 venenos: `injury`, `contact`, `ingested`, `inhaled`, tal como dice cada ficha (14 de *MrRhexx*, 10 de *Tome of Heroes*; los 29 de *Materials of the Realms* ya lo traían en sus datos y ahora pasa a la entrada). `isCoatablePoison` solo admite los de herida (`toh-poison-maddening-blindness` es de contacto o herida: sí); un veneno sin datos del módulo (*Basic Poison* del SRD) se sigue pudiendo untar. La prueba comprueba que el tipo de cada veneno aparece en su ficha.
+- Pruebas: `weapon-coatings` amplía con el tipo de los 53 venenos, *Recubrir arma* sin venenos ingeridos, y las tres tarjetas sin objetivo (veneno que se gasta, botón que tira para el token seleccionado, aviso sin token, condición de *Golden Pine* en el texto).
+
 ## 2.7.7 — Recubrimientos de arma unificados (aceites, hierbas, venenos)
 
 - **`scripts/engine/coatings.mjs` (nuevo):** base común. `coatTargets(actor, { weapons, ammo, damageTypes })` (armas y munición recubribles, equipadas primero; la usan `oilCandidates`, `poisonCandidates` y `coatingCandidates`), `isOilActive` e `isCoatingActive` (se reexportan desde `oils.mjs` y `herb-coatings.mjs`), `coatingMagic` / `coatingMagicUpdate` (propiedad `mgc`).

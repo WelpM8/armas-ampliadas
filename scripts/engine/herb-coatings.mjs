@@ -135,27 +135,35 @@ export function coatingSave(item, ammo, tActor) {
   const a = active(item, ammo);
   const spec = a && HERB_COATINGS[a.c.herb];
   const sv = spec?.save;
-  if (!sv || !tActor) return null;
-  if (sv.vs && !creatureTypesOf(tActor).includes(sv.vs)) return null;
-  if (sv.autoPassResist && (traitHas(tActor, "dr", sv.autoPassResist) || traitHas(tActor, "di", sv.autoPassResist))) return null;
-  return { ability: sv.ability, dc: sv.dc, status: sv.status ?? "", herb: a.c.herb, name: a.c.name, effect: txt(spec.effect) };
+  if (!sv) return null;
+  // Sin objetivo no se sabe su tipo ni sus resistencias: la tarjeta sale y lo decide quien la mire (el efecto lo dice).
+  if (tActor && sv.vs && !creatureTypesOf(tActor).includes(sv.vs)) return null;
+  if (tActor && sv.autoPassResist && (traitHas(tActor, "dr", sv.autoPassResist) || traitHas(tActor, "di", sv.autoPassResist))) return null;
+  // Sin objetivo, la condición va en el texto para que la aplique quien lea la tarjeta.
+  const when = tActor ? [] : [
+    sv.vs ? loc("Coat.OnlyVs", { type: loc(`Creature.${sv.vs}`) }) : "",
+    sv.autoPassResist ? loc("Coat.NotIfResist", { dmg: loc(`Damage.${sv.autoPassResist}`) }) : ""
+  ].filter(Boolean);
+  const effect = txt(spec.effect) + (when.length ? ` (${when.join("; ")})` : "");
+  return { ability: sv.ability, dc: sv.dc, status: sv.status ?? "", herb: a.c.herb, name: a.c.name, effect };
 }
 
-/** Tarjeta de salvación para la víctima (la crea onDamageRolled). */
+/** Tarjeta de salvación para la víctima (la crea onDamageRolled). Sin objetivo, el botón tira para el token seleccionado. */
 export function coatingSaveCard(item, ammo, tActor) {
   const s = coatingSave(item, ammo, tActor);
   if (!s) return null;
   const ab = loc(`Ability.${s.ability}`);
+  const who = tActor?.name ?? loc("Coat.HitCreature");
   return {
-    speaker: { alias: tActor.name },
+    speaker: { alias: who },
     content: chatCard({
       icon: "fa-solid fa-seedling",
       title: s.name,
-      subtitle: tActor.name,
-      body: `<p>${esc(loc("Coat.SaveCard", { target: tActor.name, ab, dc: s.dc, effect: s.effect }))}</p>`,
-      buttons: [{ action: "aa-herb-coat-save", icon: "fa-solid fa-dice-d20", label: loc("Coat.SaveBtn", { ab, dc: s.dc }), data: { target: tActor.uuid, ability: s.ability, dc: s.dc, status: s.status, herb: s.herb } }]
+      subtitle: who,
+      body: `<p>${esc(loc("Coat.SaveCard", { target: who, ab, dc: s.dc, effect: s.effect }))}</p>`,
+      buttons: [{ action: "aa-herb-coat-save", icon: "fa-solid fa-dice-d20", label: loc("Coat.SaveBtn", { ab, dc: s.dc }), data: { target: tActor?.uuid ?? "", ability: s.ability, dc: s.dc, status: s.status, herb: s.herb } }]
     }),
-    flags: { [MODULE_ID]: { kind: "herbCoatSave", target: tActor.uuid } }
+    flags: { [MODULE_ID]: { kind: "herbCoatSave", target: tActor?.uuid ?? null } }
   };
 }
 

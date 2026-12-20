@@ -2,12 +2,23 @@
 
 Guía de proyecto para asistentes y revisiones en GitHub. Lee este archivo antes de modificar datos de objetos, precios, pesos, propiedades tácticas, mecánicas de herbolario o contratos entre módulos.
 
+## 0. Antes de empezar (lo que más se olvida)
+
+- **El usuario escribe en español; responde en español.** Juega *Tomb of Annihilation* con reglas de 2014.
+- **Ecosistema de tres módulos propios**, que se tocan entre sí: este, *Expedición por Chult* (repo `expedici-n-chult`, id `expedicion-chult`) y *Heridas Graves* (`heridas-graves`). Cada uno tiene su `CLAUDE.md`; léelo antes de tocarlo.
+- **Cuando el usuario sube un zip de una versión suya:** impórtala sobre el repo (sin borrar `.git`, `.github`, `docs/superpowers`, `tools/reference` ni `packs/*/LOCK`), haz **un commit solo con su versión** y después, aparte, tus arreglos con su propia subida de versión. Revisa el diff entero, no solo lo que dice el CHANGELOG. No mezcles tu trabajo sin commitear con `git stash` durante la importación: guárdalo en una carpeta aparte.
+- **Commits, push y zips:**
+  - Repos privados en GitHub (`WelpM8/armas-ampliadas`, `WelpM8/expedici-n-chult`, `WelpM8/heridas-graves`). **Pregunta siempre antes de subir**, con la pregunta en un párrafo propio al final.
+  - Este repo trabaja en la rama `hud-profesional` y se sube con `git push origin HEAD:main` (antes: `git fetch origin main` y comprobar `git merge-base --is-ancestor origin/main HEAD`; después, verificar con `git ls-remote`). No hay releases ni tags (el push de tags da 403).
+  - Zip para el usuario: `git archive --format=zip --prefix=armas-ampliadas/ -o armas-ampliadas-vX.Y.Z.zip HEAD`, y pasa las pruebas **desde el zip descomprimido** antes de entregarlo.
+- **Sin red:** no se pueden instalar paquetes; trabaja con lo instalado.
+
 ## 1. Identidad del módulo y entorno objetivo
 
 - **ID técnico (INMUTABLE):** `armas-ampliadas` — **nunca** lo cambies aunque el título visible sea *«Armería y Botica Ampliadas»*. De este ID dependen las banderas (`flags["armas-ampliadas"]`), los compendios, las campañas activas, *Expedición por Chult* y *Heridas Graves*.
 - **Conflicto declarado:** `herbolario-y-alquimia` (ya integrado desde `v2.0.0`). Debe permanecer en `relationships.conflicts` dentro de `module.json`.
-- **Plataforma:** Foundry VTT **13–14** (verificado en **14**), sistema **`dnd5e` >= 6.0.0** (probado en `6.1.x`).
-- **Módulos de ecosistema habituales:** `midi-qol`, `dae`, `ac5e`, `flash-rolls-5e` (`FlashAPI`), `expedicion-chult` y `heridas-graves`.
+- **Plataforma:** Foundry VTT **13–14** (`compatibility.minimum: 13`, `verified: 14`; la mesa usa 14.371), sistema **`dnd5e` >= 6.0.0** (la mesa usa 6.1.2). Su Foundry está **en inglés**: lo que ve el usuario son los textos de `lang/en.json`.
+- **Módulos de ecosistema habituales en la mesa:** `midi-qol`, `dae`, `automated-conditions-5e` (AC5E), `flash-rolls-5e` (`FlashAPI`), Nik's DnD5e Tweaks y Nik's Foundry Tweaks, BG3 HUD, Elkan5e, Tidy, Item Piles, `expedicion-chult` y `heridas-graves`.
 - **Idiomas:** Español (`lang/es.json`) e inglés (`lang/en.json`). Toda clave nueva o editada debe mantener paridad exacta entre ambos idiomas.
 
 ### Compendios del módulo (`module.json`)
@@ -22,7 +33,15 @@ Guía de proyecto para asistentes y revisiones en GitHub. Lee este archivo antes
 | `paquetes` | `Item` | Paquetes de equipo |
 | `tablas` | `RollTable` | Tablas de botín |
 | `manual` | `JournalEntry` | Manual principal (`Armería y Botica Ampliadas`) y página de herbolario |
-| `herbolario` | `Item` | Compendio runtime de Hamund, Flora AD Cap. 13, Herbal Medicine, Medica Plantarum y botica |
+| `herbolario` | `Item` | Compendio runtime de Hamund, Flora AD Cap. 13, Herbal Medicine, Medica Plantarum y botica (no viene en `packs/`: lo rellena `syncItemsPack` al arrancar) |
+
+### Mapa rápido del código
+- `scripts/data/*.mjs`: un archivo por libro (`catalog.mjs` reúne todo y genera las variantes en virote; `rebalance.mjs` guarda los parches de rebalanceo).
+- `scripts/build.mjs`: convierte las entradas de datos en documentos de Foundry (descripciones incluidas). `tools/build-packs.mjs` lo usa para generar `packs/`.
+- `scripts/engine/`: automatización de combate (`attack.mjs`, `damage.mjs`, `onhit.mjs`, `poisons.mjs`, `intoxication.mjs`…).
+- `scripts/apps/`: ventanas (HUD, Forja, tienda, actualizador…).
+- `scripts/herbolario/`: el Herbolario y Botica integrado (antes módulo aparte). Usa el espacio de nombres de textos `EXP.*` y la API `globalThis.HerbolarioAlquimia`.
+- `scripts/migrate.mjs`: migraciones por versión y `UPDATE_NOTES` (texto HTML en español que ve el DJ al actualizar).
 
 ## 2. Regla de oro: no revertir rebalanceos ni adaptaciones al sincronizar con PDFs
 
@@ -30,25 +49,28 @@ Cuando se revisen descripciones o tablas contra PDFs originales (*Amethyst Drago
 
 **Antes de sobrescribir un precio, peso, rareza, daño, CD o propiedad `aa*` que difiera del PDF**, comprueba esta lista y el `CHANGELOG.md`.
 
+**Pero ojo con lo contrario:** varias fichas antiguas de *Tome of Heroes* y *Amethyst Dragon* eran resúmenes inventados que no correspondían al libro (por ejemplo, el *keth* figuraba como «herramienta multiuso» y es una pelota orca; la *jabalina de teletransporte* movía al portador). Si un dato difiere del PDF y **no** está en esta lista ni en el CHANGELOG como decisión deliberada, lo normal es que sea un error: corrígelo y anótalo.
+
 ### Balanceos intencionales vigentes (NO revertir sin confirmación del usuario)
 1. **Zapatos acolchados (`ad-shoes-padded`, `scripts/data/amethyst-dragon-gear.mjs`):**
    - **Estado del módulo:** `cost: 50` po, `rarity: "uncommon"`, bono pasivo `+2` a Sigilo (`system.skills.ste.bonuses.check`).
    - **PDF original:** `3 po` (`common`).
    - **Motivo:** a 3 po se volvían compra obligatoria para cualquier personaje; se subió a 50 po / poco común de forma deliberada en `v2.4.13`.
-2. **Rebalanceo táctico permanente de 111 armas:**
-   - Precios coherentes en *Grim Hollow*, mejoras de daño/impulso en armas pesadas o caras y propiedades tácticas `aa*` para armas simples, marciales y exóticas (`scripts/data/catalog.mjs`, `grim-hollow.mjs`, `archers.mjs`, `gunpowder-codex.mjs`, etc.).
+2. **Rebalanceo táctico permanente de armas, armaduras y munición (`scripts/data/rebalance.mjs`):**
+   - `REBALANCE_PATCHES` (111 armas), `ARMOR_REBALANCE_PATCHES` (35) y `AMMO_REBALANCE_PATCHES` (41): precios coherentes en *Grim Hollow*, mejoras de daño/impulso en armas pesadas o caras y propiedades tácticas `aa*` para armas simples, marciales y exóticas (`catalog.mjs`, `grim-hollow.mjs`, `archers.mjs`, `gunpowder-codex.mjs`, etc.).
 3. **Armas, armaduras y escudos de *Tome of Heroes* (31 armas + 4 armaduras/escudos):**
    - Todas tienen propiedades tácticas `aa*` propias del módulo (no degradar a entradas básicas).
-   - Ajustes explícitos: *Khopesh (ToH)* `25 → 15 po` (`bypass, disarm, hook`); *Escudo cometa (ToH)* (`block, mount`); *Mánica* `6 → 10 po` (`balanced, defensive`).
+   - Ajustes explícitos: *Khopesh (ToH)* `25 → 15 po` (`aaBypass, aaDisarm, aaHook`); *Escudo cometa (ToH)* (`aaBlock, aaMount`); *Mánica* `6 → 10 po` (`aaBalanced, aaDefensive`).
 4. **Variantes de virotes y virotes exclusivos de arbalesta (`v2.4.4`):**
-   - Las 23 variantes de virotes especiales de *Archer's Armory* normalizan `-bolts` → `-arrows` en `scripts/engine/attack.mjs` y `scripts/engine/damage.mjs` para compartir automatización completa.
+   - Las variantes en virote de las flechas especiales de *Archer's Armory* (ids `*-bolts`) se normalizan a su flecha (`-bolts` → `-arrows`) en `scripts/engine/attack.mjs` y `scripts/engine/damage.mjs` para compartir automatización completa.
    - Los 4 virotes pesados exclusivos de arbalesta (*Rompecorazas*, *Asedio*, *Choque cinético*, *Silbantes*) son contenido táctico del módulo y deben conservar su automatización.
-5. **Curva de alcoholes (`AD_HERB_ITEMS` / `Alcohol & Drugs`):**
-   - Las 22 bebidas alcohólicas siguen una progresión de CD controlada: **baja 8–11**, **media 12–14**, **alta 15–17**. No romper esa curva al editar descripciones.
+5. **Curva de alcoholes (`AD_HERB_ITEMS` en `scripts/herbolario/data/amethyst-dragon-herbalism.mjs`):**
+   - Las **21 bebidas** alcohólicas siguen una progresión de CD controlada por el módulo: **baja 8–11**, **media 12–14**, **alta 15–17** (cerveza floja 8 … aguardiente orco 17). Además está el *alcohol de limpieza* (CD 16, no es bebida). Estas CD **difieren a propósito del PDF** (que va de 4 a 16): no las «corrijas» con el libro ni rompas la curva al editar descripciones.
 6. **Ajustes conscientes frente a PDFs en `v2.4.10`–`v2.4.12`:**
    - *Chispa pegajosa* (*Enchanted Ammunition*): el libro la lista sin descripción; la ficha actual es una propuesta explícita del módulo.
    - *Disparo solar* (*Enchanted Ammunition*): el libro omite la CD; el módulo usa **CD 17** y la ficha lo avisa.
    - Los valores de bombas/alquimia de `amethyst-dragon-gear.mjs` (`ad-dragons-egg`, `ad-thunderstone`, `ad-jolt-crystal`, `ad-witchs-frost`, `ad-limburgs-cheese-bomb`, `ad-trippy-bouncing-orb`, `ad-arrow-acid`, `ad-vendars-purple-mistake`, `ad-keth`) y los venenos/manteletes de `tome-of-heroes.mjs` (`toh-poison-gu`, `toh-poison-bee-venom`, `toh-poison-karaskara`, etc.) **sí** están alineados intencionalmente con sus libros desde `v2.4.11`–`v2.4.12`.
+   - *Red* (`ad-net`): la CD del libro es 8 + competencia + Destreza; el módulo usa **CD 12** fija y la ficha lo dice.
 
 ## 3. Adaptaciones mecánicas entre libros (Herbolario, Toxicidad, Alcohol, Drogas)
 
@@ -57,22 +79,22 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 1. **Sistema unificado de Toxicidad de Hamund:**
    - Toda hierba, hongo, planta de *Amethyst Dragon* Cap. 13 (`scripts/herbolario/data/amethyst-dragon-flora.mjs`), sustancia de *Herbal Medicine* y bebida/droga ingerible se integra en el conteo de toxicidad cuando corresponde (`CON CD 10 + 5 × dosis` en el flujo de Hamund, o su `alcoholDC` / `toxicity` específica).
    - Al adaptar una hierba nueva de otro libro, asígnale: `env` (bioma de Hamund), `rarity` (`common` / `uncommon` / `rare` / `veryRare`), `toxicity` / `toxDC` si aplica, `prep` (si requiere botica/alquimia) y `tags` coherentes.
-   - Las tarjetas HTML deben construirse **siempre** llamando a `expCard({ pills, lead, body, rule, warn, source })` con un **objeto** — nunca con argumentos sueltos (eso dejaba tarjetas vacías en `v2.4.7` y se corrigió en `v2.4.8`).
+   - Las tarjetas HTML deben construirse **siempre** llamando a `expCard({ pills, lead, body, rule, warn, source })` con un **objeto** — nunca con argumentos sueltos (eso dejaba tarjetas vacías en `v2.4.7` y se corrigió en `v2.4.8`; lo vigila `tests/herbolario-descriptions.test.mjs`).
 2. **Identificación de hierbas en descansos (`v2.4.7`):**
    - Ajuste del mundo: `requireHerbIdentification` (por defecto `true`).
    - Las hierbas forrajeadas o halladas llegan como *Hierba sin identificar (rareza)* con `system.identified = false`.
-   - CDs de identificación (Naturaleza o Supervivencia; suma competencia con Kit de Herbolario o rasgos de herbolista): `common: 10`, `uncommon: 13`, `rare: 16`, `veryRare: 19`.
-   - Presupuesto por descanso: `short` → **1 intento**, `long` → **3 intentos** (enganchado a `dnd5e.restCompleted` en `scripts/herbolario/register.mjs`), más botón *Revelar* solo para DJ.
+   - CDs de identificación (`HERB_IDENTIFY_DC` en `hamund.mjs`; Naturaleza o Supervivencia; suma competencia con Kit de Herbolario o rasgos de herbolista): `common: 10`, `uncommon: 13`, `rare: 16`, `veryRare: 19`, `legendary: 21`.
+   - Presupuesto de intentos (flag `herbIdentifyBudget`, 3 si no existe): tras un descanso **largo** vuelve a **3**; tras uno **corto** sube a **al menos 1** (no baja si ya tenías más). Enganchado a `dnd5e.restCompleted` en `scripts/herbolario/register.mjs`. Botón *Revelar* solo para DJ.
    - Comprar a Harry (`buyFromHarry`) entrega las hierbas **ya identificadas** (`{ identified: true }`).
 3. **Forrajeo unificado y compendio de Herbolario:**
-   - `rollBiomeHerb()` en `scripts/herbolario/hamund.mjs` sortea tanto las **247 hierbas de Hamund** como las **24 plantas/hongos de *Amethyst Dragon* Cap. 13** (271 en total) según bioma y rareza.
+   - `rollBiomeHerb()` en `scripts/herbolario/hamund.mjs` sortea tanto las **247 hierbas de Hamund** (`HAMUND_HERBS`) como las **24 plantas/hongos de *Amethyst Dragon* Cap. 13** (`AMETHYST_FLORA_HERBS`; 271 en total) según bioma y rareza.
    - `amethystFloraDocs()` en `scripts/herbolario/items-pack.mjs` expone esas 24 plantas en el compendio `herbolario` dentro de la carpeta de Hamund de su bioma (IDs `expAdFlora*`).
 4. **Drogas, intoxicación y adicciones:**
    - Esquema compartido en el actor: `flags["armas-ampliadas"].intoxication` (`points`, `level`, `addictions` con `addicted === true`, `updatedAt`, `warnedAt`).
    - La barra de intoxicación y la Clínica de *Heridas Graves* leen este esquema e invocan `ArmasAmpliadas.recoverIntoxication(patient, n)` para bajar puntos/nivel y actualizar el `ActiveEffect` real.
    - Las drogas con fases (como *hoja de coca*, `coca-leaf`) deben conservar el resumen de fases (inicial, secundario, bajón, sobredosis) y sus botones rápidos.
 5. **Integración con *Heridas Graves*:**
-   - Conserva `HG_SUPPORT` y las flags duales de hierbas/curación que lee la Clínica de *Heridas Graves* (incluyendo `findHealingHerbs()`).
+   - Conserva `HG_SUPPORT` (en `amethyst-dragon-herbalism.mjs`) y las flags de hierbas curativas que lee la Clínica. `findHealingHerbs()` vive en *Heridas Graves* (`scripts/treatment.mjs`) y busca `flags["armas-ampliadas"].hamundHerb` (con respaldo en las flags de `herbolario-y-alquimia` y `expedicion-chult`).
    - Al estabilizar una adicción desde la Clínica, se reinicia `updatedAt` y se limpia `warnedAt` para restablecer el reloj de abstinencia.
 6. **Automatización de combate y compatibilidad de flags:**
    - Mantener soporte para `dnd5e` 6.x nativo, `midi-qol`, `dae` y `ac5e` en efectos y propiedades (`aaStrongDraw`, `aaArmorPiercing`, `aaBlackpowder`, `aaMasterforged`, `aaWindforgedSteel`, `aaWoodenArmor`, etc.).
@@ -82,8 +104,8 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 ## 4. Contratos de compatibilidad con otros módulos
 
 ### Con *Expedición por Chult* (`expedicion-chult`)
-- **Claves `EXP.*` compartidas:** deben ser **100 % idénticas** en `lang/es.json` y `lang/en.json` entre ambos módulos (con los dos activos, el último en cargar pisa al otro). La prueba `tests/chult-integration.test.mjs` valida esto automáticamente.
-- **Un solo Herbolario:** exponer `globalThis.HerbolarioAlquimia.openHerbalism` y `globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb`. *Expedición por Chult* v1.39+ delega aquí cuando `sharedHerbalism` está activo.
+- **Claves `EXP.*` compartidas:** deben ser **100 % idénticas** en `lang/es.json` y `lang/en.json` entre ambos módulos (con los dos activos, el último en cargar pisa al otro). La prueba `tests/chult-integration.test.mjs` de **este** módulo lo valida; busca Expedición en `../../expedici-n-chult/` o en `AA_EXPEDICION_PATH`, y si no la encuentra se salta (SKIP), así que pásale la ruta.
+- **Un solo Herbolario:** exponer `globalThis.HerbolarioAlquimia.openHerbalism` y `globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb`. *Expedición por Chult* v1.39+ delega aquí cuando su ajuste `sharedHerbalism` está activo.
 - **Lluvia y pólvora negra:** mantener `globalThis.ArmasAmpliadas.setWet()`. En `scripts/engine/cards.mjs`, `onExpeditionState()` solo debe listar armas de pólvora **secas** (`!i.getFlag?.(MODULE_ID, "wet")`), porque Chult ya las moja al amanecer.
 - **Puente de catálogo (`scripts/chult-bridge.mjs`):** las entradas legadas `ec_*` se enrutan a `ExpedicionChult.buildCatalogItem()`; no duplicar IDs entre `ec_*`, `hya_*` y `hya_adflora_*`.
 - **CSS aislado:** no reintroducir un bloque `:root` global en `styles/herbolario.css` para no colisionar con variables `--exp-*`.
@@ -97,13 +119,15 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
    - `module.json` (`version`)
    - `package.json` (`version`)
    - `scripts/constants.mjs` (`VERSION`)
-   - `scripts/migrate.mjs` (`UPDATE_NOTES["<version>"]`)
-   - `CHANGELOG.md`
+   - `scripts/migrate.mjs` (`UPDATE_NOTES["<version>"]`, arriba del todo: lista de cadenas HTML en español)
+   - `CHANGELOG.md` (entrada nueva arriba)
 2. **Iconos:** usar rutas nativas válidas de Foundry v14 (o assets propios empaquetados); nunca dejar rutas 404.
-3. **Pruebas obligatorias:**
-   - Ejecutar `node tests/run-all.mjs` (incluye `regressions-2-4.test.mjs`, `herbolario-descriptions.test.mjs`, `enchanted-ammo-descriptions.test.mjs`, `tome-of-heroes-descriptions.test.mjs`, `amethyst-dragon-descriptions.test.mjs`, `herbolario-merge.test.mjs` y `chult-integration.test.mjs`).
-   - Si *Expedición por Chult* no está al lado en el repositorio, pasar `AA_EXPEDICION_PATH=/ruta/a/expedicion-chult/scripts/aa-bridge.mjs` para verificar la paridad de claves `EXP.*`.
-4. **Notas de versión:** cuando un cambio sea un **balanceo intencional** (distinto al PDF), indicarlo explícitamente en `CHANGELOG.md` y `UPDATE_NOTES` para que futuras revisiones no lo reviertan.
+3. **Compendios:** después de cambiar la versión o cualquier dato/texto de objetos, ejecutar **`npm run build:packs`** (regenera `packs/`). Si no, `tests/packs-prebuilt` falla con un mensaje del tipo «2.4.x:prebuilt-es».
+4. **Pruebas obligatorias**, en este orden y comprobando cada salida (no encadenes con `;`: un fallo debe parar el commit):
+   - `npm run build:packs`
+   - `AA_EXPEDICION_PATH=/ruta/a/expedici-n-chult/scripts/aa-bridge.mjs npm test` → debe terminar en `ALL N TEST SUITES PASSED`. Una prueba nueva solo corre si la añades a la lista de `tests/run-all.mjs`.
+   - Lint desde la carpeta que contiene los tres repos: `npx eslint armas-ampliadas/scripts armas-ampliadas/tests`. Mira sobre todo `no-undef`: ya cazó tres variables sin definir que rompían Foundry (`owned`, `actor`, `rules`).
+5. **Notas de versión:** cuando un cambio sea un **balanceo intencional** (distinto al PDF), indicarlo explícitamente en `CHANGELOG.md` y `UPDATE_NOTES` para que futuras revisiones no lo reviertan.
 
 ## 6. Estándar de descripciones (claridad antes que relleno)
 
@@ -113,10 +137,31 @@ No hace falta reescribir cada objeto sencillo con párrafos largos de lore ni re
 - **Objetos con mecánicas complejas** (venenos, drogas/alcoholes con fases o adicción, bombas/munición con variantes, tablas aleatorias, condiciones, repeticiones de salvación, restricciones o excepciones): **sí** deben llevar la **mecánica completa**, sin omitir CDs, dados de daño, radios, duraciones, estados ni tablas necesarias para jugar sin abrir el PDF.
 - **Presentación visual cuidada (siempre con formato profesional):** que una descripción sea corta **no** significa dejar texto plano. Toda ficha debe conservar la maquetación estilizada del módulo:
   - En el **Herbolario y Botica**: usar siempre `expCard({ pills, lead, body, rule, warn, source })` con insignias/pills (tipo, rareza, bioma), `expSubhead(...)` y `expList(...)` para datos de campo, caja `warn` para toxicidad/sobredosis, caja `rule` para reglas de *Heridas Graves* o integración, y línea `source` con el libro de origen.
-  - En **Armería / Munición / Equipo**: mantener el formato estructurado con encabezados (`### Mecánica`), viñetas claras, **negritas** en CDs/dados/bonificadores y tablas Markdown cuando haya variantes (resaltando la fila de la variante activa).
+  - En **Armería / Munición / Equipo**: el formato estructurado del módulo (ver «Cómo se escriben» abajo), con **negritas** en CDs/dados/bonificadores, viñetas, subtítulos `###` cuando ayuden y tablas Markdown cuando haya variantes (resaltando en negrita la fila de la variante activa).
 - **Prioridad:** primero exactitud mecánica y automatización correcta en Foundry; después claridad, concisión y presentación limpia en las fichas. Si una ficha existente ya explica bien su mecánica en corto y está bien maquetada, déjala así salvo que tenga datos incorrectos o le falte una regla importante.
+
+### Dónde viven los textos
+- **Armas, munición y objetos especiales:** `AA.Special.<id>` en `lang/es.json` y `lang/en.json`. Las variantes en virote **no** tienen texto propio: usan el de su flecha (`baseId`).
+- **Equipo, herramientas, venenos, materiales, minerales y metales:** `AA.Gear.<id>`.
+- **Algunas municiones y objetos sueltos:** `AA.ItemDesc.<id>`.
+- **Herbolario (alcoholes, remedios y equipo de *Amethyst Dragon*, flora, Hamund):** el texto está **dentro de los datos** (`scripts/herbolario/data/*.mjs`, campo `desc` y similares), **solo en español**, y se maqueta con `expCard`.
+
+### Cómo se escriben las fichas de Armería (`formatRichBody` en `scripts/build.mjs`)
+- Una **línea en blanco** separa párrafos.
+- El **primer párrafo**, si no contiene «:», se muestra como entradilla (`aa-item-lead`): úsalo para el aspecto del objeto y deja las reglas para los párrafos siguientes.
+- Líneas que empiezan por `- ` forman una lista; por `|`, una tabla; por `### `, un subtítulo. Admite `**negrita**` y `*cursiva*`.
+- **Trampa:** las palabras «Maldición:», «Maldito:», «Maldita:» o «Curse:» seguidas de dos puntos, en cualquier punto del texto, abren el recuadro de maldición. Úsalas **solo** en objetos malditos.
+- Cada ficha debe mencionar la **CD**, los **dados** y el **bonificador** que usa su automatización: lo comprueban `enchanted-ammo-descriptions`, `tome-of-heroes-descriptions` y `amethyst-dragon-descriptions`. Si cambias un número en los datos, cámbialo también en el texto (en los dos idiomas).
 
 ## 7. Munición con bonificador solo al ataque (`attackOnlyBonus`)
 - *Munición apresurada* (`hasted-ammo`, +2), *vampírica* (`vampiric-ammo`, +1), *de desintegración* (`disintegration-ammo`, +1) y *Virote nocturno de Mabar* (`mabaran-nightbolt`, +2) NO deben usar `system.magicalBonus`, porque `dnd5e` lo suma también al daño.
 - Usar `attackOnlyBonus` en `scripts/data/enchanted-ammo.mjs` (se guarda en `flags["armas-ampliadas"].attackOnlyBonus`), que `scripts/engine/attack.mjs` suma únicamente a la tirada de ataque. `hud.mjs`, `update-app.mjs` y `migrateAttackOnlyAmmo()` ya lo respetan.
 - Las variantes en virote (`hasted-bolts`, `vampiric-bolts`) guardan la flecha de origen en `flags["armas-ampliadas"].baseId`: cualquier búsqueda por id de munición debe mirar **primero `baseId`** y después `id` (lo vigila `tests/attack-only-ammo.test.mjs`).
+
+## 8. Notas técnicas de `dnd5e` 6.x y la mesa (para tocar el motor sin romperlo)
+- **Flujo de daño:** `preRollDamageV2` → (sin diálogo) `postBuildDamageRollConfig` por cada tirada; con diálogo, `RollConfigurationDialog` reconstruye la configuración desde la original y vuelve a llamar a los ganchos `dnd5e.buildDamageRollConfig` y `postBuild…`. Midi-QOL también la reconstruye al abrir el diálogo, así que **lo añadido solo en `preRoll` puede perderse**: el módulo lo aplica en `onPreDamage` y lo vuelve a aplicar, sin duplicar, en `onBuildDamage`.
+- **Ataques:** `onBuildAttack` (en `postBuildAttackRollConfig`) añade partes a `config.parts`; como la configuración se reconstruye entera, no hace falta protegerse de duplicados ahí.
+- **Nik's DnD5e Tweaks** reescribe `rollConfig.parts` para etiquetar fórmulas (`@mod` → `@mod[Destreza]`) y se salta las partes que ya llevan `[…]`. Para detectar el modificador usa `hasModTerm`/`bareTerm` (quitan signo y etiqueta) y escribe el modificador explícito con `modTerm` (`@abilities.<car>.mod`).
+- **AC5E:** el tipo de cambio de efecto es `ac5e` (`CONFIG.ActiveEffect.changeTypes.ac5e`); sus casillas opcionales aparecen en el diálogo de daño.
+- **`DialogV2.wait`:** si el callback de un botón devuelve `null` o `undefined`, `wait` devuelve el `action` del botón (una cadena). Para un botón *Cancelar*, compara con su `action`, no con `null`.
+- **`touched(item)`** (`scripts/engine/util.mjs`) decide si el motor procesa un arma o munición: si añades un libro o un objeto con automatización propia sin propiedades `aa*`, inclúyelo ahí o el ataque no lo verá.

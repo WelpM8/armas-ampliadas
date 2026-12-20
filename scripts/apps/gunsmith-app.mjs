@@ -7,6 +7,7 @@
  * 3. Sabotear el arma de fuego de una criatura marcada como objetivo.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
+import { wbPlaque, wbIndex, wbHeading, wbFoot } from "./workbench.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
 import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf, usesLLRules } from "../engine/guns.mjs";
@@ -56,35 +57,45 @@ function targetFirearms(actor) {
 /** HTML de la ventana. `st`: { selected: Set, maintaining, changes, modItemId }. */
 export function gunsmithHTML(actor, st) {
   const kit = gunsmithKitOf(actor);
-  if (!kit) return `<div class="aa-gs"><p class="aa-gs-empty"><i class="fa-solid fa-toolbox" inert></i> ${esc(loc("Gunsmith.NoKit"))}</p></div>`;
+  if (!kit) return `<div class="aa-wb aa-gs"><div class="aa-wb-empty is-tall"><i class="fa-solid fa-toolbox" inert></i><p class="aa-gs-empty">${esc(loc("Gunsmith.NoKit"))}</p></div></div>`;
   const guns = gunsmithFirearms(actor);
   const limit = maintainLimit(actor);
   const oils = gunOilQty(actor);
   const prof = Number(kit.system?.proficiencyMultiplier ?? kit.system?.proficient) || 0;
   const mgChip = isMeatgrinder("guns") ? ` <span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Gunsmith.MeatgrinderTip"))}"><i class="fa-solid fa-skull-crossbones" inert></i> ${esc(loc("Gunsmith.MeatgrinderBadge"))}</span>` : "";
-  const head = `<header class="aa-gs-head"><img src="${esc(kit.img ?? "")}" alt="" width="36" height="36"><div><strong>${esc(kit.name)}</strong>${mgChip}`
-    + `<small>${esc(loc(prof ? "Gunsmith.Proficient" : "Gunsmith.NotProficient"))} · ${esc(loc("Gunsmith.DexLimit", { n: limit }))} · ${esc(loc("Gunsmith.OilsHave", { n: oils }))}</small></div></header>`;
+  const tab = st.tab ?? "maintain";
+  const head = wbPlaque({
+    img: actor.img || kit.img,
+    title: loc("Gunsmith.Title"),
+    sub: `<strong>${esc(actor.name)}</strong><span class="${prof ? "" : "is-warn"}" data-tooltip="${esc(loc(prof ? "Gunsmith.Proficient" : "Gunsmith.NotProficient"))}"><i class="fa-solid ${prof ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i> ${esc(loc(prof ? "Gunsmith.ProfShort" : "Gunsmith.NotProfShort"))}</span>${mgChip}`,
+    purse: `<div class="aa-wb-purse"><span class="aa-wb-coin is-main" data-tooltip="${esc(loc("Gunsmith.OilsHave", { n: oils }))}" aria-label="${esc(loc("Gunsmith.OilsHave", { n: oils }))}"><i class="fa-solid fa-oil-can" inert></i>${oils}</span><span class="aa-wb-coin" data-tooltip="${esc(loc("Gunsmith.DexLimit", { n: limit }))}" aria-label="${esc(loc("Gunsmith.DexLimit", { n: limit }))}"><i class="fa-solid fa-hand" inert></i>${limit}</span></div>`,
+    emblem: "\\f7d9"
+  });
 
   // 1. Armas y mantenimiento.
   const rows = guns.map(it => {
     const sel = st.selected.has(it.id);
     const repair = needsRepair(it)
-      ? `<button type="button" data-action="repair" data-item="${esc(it.id)}" data-tooltip="${esc(loc("Gunsmith.RepairTip"))}"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Gunsmith.RepairBtn", { dc: repairDC(it) }))}</button>`
+      ? `<button type="button" class="wb-btn" data-action="repair" data-item="${esc(it.id)}" data-tooltip="${esc(loc("Gunsmith.RepairTip"))}"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Gunsmith.RepairBtn", { dc: repairDC(it) }))}</button>`
       : "";
     const canMaintain = !isRuined(it);
-    return `<li class="aa-gs-gun${sel ? " is-selected" : ""}">`
+    const max = llMaxRel(it);
+    const rel = max ? llRelOf(it) : 0;
+    const meter = max ? `<span class="aa-wb-meter${rel <= 2 ? " is-warn" : ""}" style="--v: ${Math.max(0, Math.min(1, rel / max))}" data-tooltip="${esc(loc("Gunsmith.RelTip"))}"><i class="fa-solid fa-dice-d6" inert></i><b></b><em>${rel}/${max}</em></span>` : `<span class="aa-wb-meter is-none">${esc(loc("Gunsmith.NoReliability"))}</span>`;
+    return `<div class="aa-wb-row aa-gs-gun${sel ? " is-selected" : ""}">`
       + `<label class="aa-gs-pick"${canMaintain ? "" : " data-tooltip=\"" + esc(loc("Gunsmith.ChipRuined")) + "\""}><input type="checkbox" name="maintain" value="${esc(it.id)}"${sel ? " checked" : ""}${canMaintain ? "" : " disabled"} aria-label="${esc(loc("Gunsmith.MaintainPick", { name: it.name }))}"></label>`
-      + `<img src="${esc(it.img ?? "")}" alt="" width="32" height="32"><div class="aa-gs-gun-info"><span class="aa-gs-gun-name">${esc(it.name)}</span>`
-      + `<small>${esc(loc(`Gunsmith.Class.${repairClass(it)}`))}${usesLLRules(it) ? "" : ` · ${esc(loc("Gunsmith.NoReliability"))}`}</small><div class="aa-gs-chips">${statusChips(it)}</div></div>`
-      + `<div class="aa-gs-gun-btns">${repair}</div></li>`;
+      + `<span class="aa-wb-icon"><img src="${esc(it.img ?? "")}" alt="" width="32" height="32"></span>`
+      + `<div class="aa-shop-info"><div class="aa-wb-name"><strong>${esc(it.name)}</strong><span class="aa-muted">${esc(loc(`Gunsmith.Class.${repairClass(it)}`))}</span></div><div class="aa-wb-meta aa-gs-chips">${statusChips(it).replace(/<span class="aa-gs-chip[^"]*" data-tooltip="[^"]*"><i class="fa-solid fa-dice-d6" inert><\/i> \d+\/\d+<\/span>/, "")}</div></div>`
+      + meter
+      + `<div class="aa-wb-acts">${repair}</div></div>`;
   }).join("");
   const nSel = st.selected.size;
-  const maintainBtn = `<button type="button" class="aa-gs-primary" data-action="maintain"${nSel && oils ? "" : " disabled"}>`
+  const maintainBtn = `<button type="button" class="wb-btn is-primary is-big aa-gs-primary" data-action="maintain"${nSel && oils ? "" : " disabled"}>`
     + `<i class="fa-solid fa-oil-can" inert></i> ${esc(loc("Gunsmith.MaintainBtn", { n: nSel, max: limit }))}</button>`;
-  const sec1 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-gun" inert></i> ${esc(loc("Gunsmith.SecFirearms"))}</h3>`
-    + `<p class="aa-gs-hint">${esc(loc("Gunsmith.MaintainHint", { n: limit }))}</p>`
-    + (guns.length ? `<ul class="aa-gs-guns">${rows}</ul><div class="aa-gs-actions">${maintainBtn}${oils ? "" : `<span class="aa-gs-warn">${esc(loc("Gunsmith.NoOil"))}</span>`}</div>`
-      : `<p class="aa-gs-empty">${esc(loc("Gunsmith.NoFirearms"))}</p>`)
+  const sec1 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="maintain"${tab === "maintain" ? "" : " hidden"}>${wbHeading("fa-solid fa-oil-can", loc("Gunsmith.SecFirearms"))}`
+    + `<p class="aa-hint aa-gs-hint">${esc(loc("Gunsmith.MaintainHint", { n: limit }))}</p>`
+    + (guns.length ? `<div class="aa-wb-list aa-gs-guns">${rows}</div>${oils ? "" : `<div class="aa-wb-note is-warn"><i class="fa-solid fa-triangle-exclamation" inert></i><span class="aa-gs-warn">${esc(loc("Gunsmith.NoOil"))}</span></div>`}`
+      : `<div class="aa-wb-empty"><i class="fa-solid fa-gun" inert></i><p class="aa-gs-empty">${esc(loc("Gunsmith.NoFirearms"))}</p></div>`)
     + `</section>`;
 
   // 2. Mods por ranura.
@@ -100,30 +111,30 @@ export function gunsmithHTML(actor, st) {
       const title = `<header><i class="${SLOT_ICON[slot]}" inert></i> ${esc(loc(`ModSlot.${slot}`))}</header>`;
       if (key) {
         return `<div class="aa-gs-slot is-full">${title}<span class="aa-gs-mod" data-tooltip="${esc(propTooltip(key) || "")}">${esc(propName(key))}</span>`
-          + `<button type="button" data-action="detach" data-key="${esc(key)}"${blocked ? " disabled" : ""}><i class="fa-solid fa-xmark" inert></i> ${esc(loc("Gunsmith.Detach"))}</button></div>`;
+          + `<button type="button" class="wb-btn" data-action="detach" data-key="${esc(key)}"${blocked ? " disabled" : ""}><i class="fa-solid fa-xmark" inert></i> ${esc(loc("Gunsmith.Detach"))}</button></div>`;
       }
       const opts = attachableMods(actor, modGun, slot);
       if (!opts.length) return `<div class="aa-gs-slot">${title}<span class="aa-gs-none">${esc(loc("Gunsmith.NoModsForSlot"))}</span></div>`;
       return `<div class="aa-gs-slot">${title}<select name="mod-${slot}" aria-label="${esc(loc(`ModSlot.${slot}`))}">`
         + opts.map(o => `<option value="${esc(o.id)}">${esc(o.name)}${Number(o.system?.quantity) > 1 ? ` ×${o.system.quantity}` : ""}</option>`).join("")
-        + `</select><button type="button" data-action="attach" data-slot="${slot}"${blocked ? " disabled" : ""}><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.Attach"))}</button></div>`;
+        + `</select><button type="button" class="wb-btn" data-action="attach" data-slot="${slot}"${blocked ? " disabled" : ""}><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.Attach"))}</button></div>`;
     }).join("");
     const pick = `<select name="modGun" aria-label="${esc(loc("Gunsmith.ModGun"))}">${guns.map(g => `<option value="${esc(g.id)}"${g === modGun ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select>`;
     const counter = left === null ? loc("Gunsmith.ChangesFree") : loc("Gunsmith.ChangesLeft", { n: left, max: lim });
-    sec2 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.SecMods"))}</h3>`
+    sec2 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="mods"${tab === "mods" ? "" : " hidden"}>${wbHeading("fa-solid fa-wrench", loc("Gunsmith.SecMods"))}`
       + `<div class="aa-gs-modbar">${pick}<label class="aa-check" data-tooltip="${esc(loc("Gunsmith.MaintainingTip"))}"><input type="checkbox" name="maintaining"${st.maintaining ? " checked" : ""}> ${esc(loc("Gunsmith.Maintaining"))}</label>`
       + `<span class="aa-gs-counter${blocked ? " is-warn" : ""}">${esc(counter)}</span></div>`
-      + `<div class="aa-gs-slots">${cards}</div><p class="aa-gs-hint">${esc(loc("Gunsmith.ModsHint"))}</p></section>`;
+      + `<div class="aa-gs-slots">${cards}</div><p class="aa-hint aa-gs-hint">${esc(loc("Gunsmith.ModsHint"))}</p></section>`;
   }
 
   // 3. Sabotaje.
   const tg = targetFirearms(actor);
-  const sec3 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Gunsmith.SecSabotage"))}</h3>`
-    + `<p class="aa-gs-hint">${esc(loc("Gunsmith.SabotageHint"))}</p>`
-    + (tg.length ? `<ul class="aa-gs-targets">${tg.map(({ actor: a, item: it }) => `<li><img src="${esc(it.img ?? "")}" alt="" width="24" height="24"><span>${esc(it.name)} <small>(${esc(a.name)})</small></span>`
+  const sec3 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="sabotage"${tab === "sabotage" ? "" : " hidden"}>${wbHeading("fa-solid fa-user-secret", loc("Gunsmith.SecSabotage"))}`
+    + `<p class="aa-hint aa-gs-hint">${esc(loc("Gunsmith.SabotageHint"))}</p>`
+    + (tg.length ? `<div class="aa-wb-list aa-gs-targets">${tg.map(({ actor: a, item: it }) => `<div class="aa-wb-row aa-gs-target"><span class="aa-wb-icon"><img src="${esc(it.img ?? "")}" alt="" width="32" height="32"></span><div class="aa-shop-info"><div class="aa-wb-name"><strong>${esc(it.name)}</strong></div><div class="aa-wb-meta"><span><i class="fa-solid fa-user" inert></i>${esc(a.name)}</span></div></div>`
       + (isSabotaged(it) ? `<span class="aa-gs-chip is-bad">${esc(loc("Gunsmith.ChipSabotaged"))}</span>`
-        : `<button type="button" data-action="sabotage" data-uuid="${esc(it.uuid)}"><i class="fa-solid fa-screwdriver-wrench" inert></i> ${esc(loc("Gunsmith.SabotageBtn"))}</button>`) + `</li>`).join("")}</ul>`
-      : `<p class="aa-gs-empty">${esc(loc("Gunsmith.NoTargets"))}</p>`)
+        : `<button type="button" class="wb-btn" data-action="sabotage" data-uuid="${esc(it.uuid)}"><i class="fa-solid fa-screwdriver-wrench" inert></i> ${esc(loc("Gunsmith.SabotageBtn"))}</button>`) + `</div>`).join("")}</div>`
+      : `<div class="aa-wb-empty"><i class="fa-solid fa-crosshairs" inert></i><p class="aa-gs-empty">${esc(loc("Gunsmith.NoTargets"))}</p></div>`)
     + `</section>`;
   // 4. Fabricación (The Gunpowder Codex).
   const craftMode = st.craftMode ?? "gritty";
@@ -148,14 +159,16 @@ export function gunsmithHTML(actor, st) {
     const advMark = failMap[f.id] ? ` (${loc("Gunsmith.CraftAdvShort")})` : "";
     return `<option value="${esc(f.id)}"${st.craftGunId === f.id ? " selected" : ""}>${esc(label)} · ${f.costGp} gp · ${f.days}d · ${f.checks}×CD ${f.dc}${esc(advMark)}</option>`;
   }).join("");
-  const sec4 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Gunsmith.SecCrafting"))}</h3>`
+  const sec4 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="craft"${tab === "craft" ? "" : " hidden"}>${wbHeading("fa-solid fa-industry", loc("Gunsmith.SecCrafting"))}`
     + `<div class="aa-gs-modbar">`
     + `<select name="craftMode" aria-label="${esc(loc("Gunsmith.CraftMode"))}"><option value="gritty"${craftMode === "gritty" ? " selected" : ""}>${esc(loc("Gunsmith.CraftModeGritty"))}</option><option value="simple"${craftMode === "simple" ? " selected" : ""}>${esc(loc("Gunsmith.CraftModeSimple"))}</option></select>`
     + `<select name="craftRest" aria-label="${esc(loc("Gunsmith.CraftRest"))}"><option value="long"${craftRest === "long" ? " selected" : ""}>${esc(loc("Gunsmith.CraftRestLong"))}</option><option value="short"${craftRest === "short" ? " selected" : ""}>${esc(loc("Gunsmith.CraftRestShort"))}</option></select>`
     + `<span class="aa-gs-counter">${esc(loc("Gunsmith.CraftStock", { doses, carts }))}</span></div>`
-    + `<div class="aa-gs-actions">${ammoBtns.map(([k, lk]) => `<button type="button" data-action="craftAmmo" data-kind="${k}">${esc(loc(lk))}</button>`).join("")}</div>`
+    + `<h4 class="aa-wb-subhead">${esc(loc("Gunsmith.CraftAmmoHead"))}</h4>`
+    + `<div class="aa-gs-actions aa-gs-craftgrid">${ammoBtns.map(([k, lk]) => `<button type="button" class="wb-btn" data-action="craftAmmo" data-kind="${k}">${esc(loc(lk))}</button>`).join("")}</div>`
+    + `<h4 class="aa-wb-subhead">${esc(loc("Gunsmith.CraftGunHead"))}</h4>`
     + `<div class="aa-gs-modbar"><select name="craftGun" aria-label="${esc(loc("Gunsmith.CraftGun"))}">${gunOpts}</select>`
-    + `<button type="button" class="aa-gs-primary" data-action="craftFirearm"><i class="fa-solid fa-industry" inert></i> ${esc(loc("Gunsmith.CraftGunBtn"))}</button></div>`
+    + `<button type="button" class="wb-btn aa-gs-primary" data-action="craftFirearm"><i class="fa-solid fa-industry" inert></i> ${esc(loc("Gunsmith.CraftGunBtn"))}</button></div>`
     + `</section>`;
 
   const isEs = (game.i18n?.lang ?? "es").startsWith("es");
@@ -163,37 +176,58 @@ export function gunsmithHTML(actor, st) {
   const fbOpt = (map, cur) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}"${cur === k ? " selected" : ""}>${esc(isEs ? v.es : v.en)}</option>`).join("");
   let fbPreview = "";
   let fbInvalid = false;
+  let fbCost = 0;
   try {
     const b = buildFazFirearm({ ...fb, attachments: fb.att ? [fb.att] : [] });
-    fbPreview = `<p class="aa-gs-counter">${esc(`${b.damage} · ${b.range[0]}/${b.range[1]} ft · ${b.weight} lb · ${Math.round(b.cost / 2)} gp (${loc("Gunsmith.FbRel")}: ${b.reliability}/${b.misfire})`)}</p>`;
+    fbPreview = `<div class="aa-wb-statline"><span><i class="fa-solid fa-burst" inert></i>${esc(b.damage)}</span><span><i class="fa-solid fa-ruler-horizontal" inert></i>${esc(`${b.range[0]}/${b.range[1]} ft`)}</span><span><i class="fa-solid fa-weight-hanging" inert></i>${esc(`${b.weight} lb`)}</span><span><i class="fa-solid fa-dice-d6" inert></i>${esc(`${loc("Gunsmith.FbRel")}: ${b.reliability}/${b.misfire}`)}</span></div>`;
+    fbCost = Math.round(b.cost / 2);
   } catch (err) {
     fbInvalid = true;
-    fbPreview = `<p class="aa-gs-warn">${esc(err.message)}</p>`;
+    fbPreview = `<div class="aa-wb-note is-warn"><i class="fa-solid fa-triangle-exclamation" inert></i><span class="aa-gs-warn">${esc(err.message)}</span></div>`;
   }
   const fbAttOpts = `<option value="">— ${esc(loc("Gunsmith.FbNoAtt"))} —</option>` + fbOpt(FB_ATTACHMENTS, fb.att);
-  const sec5 = `<section class="aa-gs-sec"><h3><i class="fa-solid fa-sliders" inert></i> ${esc(loc("Gunsmith.SecFazModular"))}</h3>`
-    + `<div class="aa-gs-modbar">`
-    + `<select name="fbCls">${fbOpt(FB_CLASSES, fb.cls)}</select>`
-    + `<select name="fbMech">${fbOpt(FB_MECHANISMS, fb.mech)}</select>`
-    + `<select name="fbBody">${fbOpt(FB_BODY_MATERIALS, fb.body)}</select>`
-    + `<select name="fbBarrel">${fbOpt(FB_BARRELS, fb.barrel)}</select>`
-    + `<select name="fbStock">${fbOpt(FB_STOCKS, fb.stock)}</select>`
-    + `<select name="fbAtt">${fbAttOpts}</select>`
-    + `</div>${fbPreview}`
-    + `<div class="aa-gs-actions"><button type="button" class="aa-gs-primary" data-action="craftFazModular"${fbInvalid ? " disabled" : ""}><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.CraftFazBtn"))}</button></div>`
-    + (modGun ? `<div class="aa-gs-modbar"><select name="fbInstallAtt" aria-label="${esc(loc("Gunsmith.FbInstallAtt"))}">${fbOpt(FB_ATTACHMENTS, st.fbInstallAtt ?? "fbScope")}</select><button type="button" data-action="installFbAtt"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.FbInstallBtn"))}</button></div>` : "")
+  const fbField = (label, name, opts) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields"><select name="${name}">${opts}</select></div></div>`;
+  const sec5 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="modular"${tab === "modular" ? "" : " hidden"}>${wbHeading("fa-solid fa-sliders", loc("Gunsmith.SecFazModular"))}`
+    + fbField(loc("Gunsmith.FbClass"), "fbCls", fbOpt(FB_CLASSES, fb.cls))
+    + fbField(loc("Gunsmith.FbMech"), "fbMech", fbOpt(FB_MECHANISMS, fb.mech))
+    + fbField(loc("Gunsmith.FbBody"), "fbBody", fbOpt(FB_BODY_MATERIALS, fb.body))
+    + fbField(loc("Gunsmith.FbBarrel"), "fbBarrel", fbOpt(FB_BARRELS, fb.barrel))
+    + fbField(loc("Gunsmith.FbStock"), "fbStock", fbOpt(FB_STOCKS, fb.stock))
+    + fbField(loc("Gunsmith.FbAtt"), "fbAtt", fbAttOpts)
+    + fbPreview
+    + (modGun ? `<h4 class="aa-wb-subhead">${esc(loc("Gunsmith.FbInstallHead", { name: modGun.name }))}</h4><div class="aa-gs-modbar"><select name="fbInstallAtt" aria-label="${esc(loc("Gunsmith.FbInstallAtt"))}">${fbOpt(FB_ATTACHMENTS, st.fbInstallAtt ?? "fbScope")}</select><button type="button" class="wb-btn" data-action="installFbAtt"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.FbInstallBtn"))}</button></div>` : "")
     + `</section>`;
-  return `<div class="aa-gs">${head}${sec1}${sec2}${sec3}${sec4}${sec5}</div>`;
+
+  // Índice lateral y barra inferior según la sección.
+  const slotsUsed = modGun ? Object.values(modSlotsOf(modGun)).filter(Boolean).length : 0;
+  const index = wbIndex([
+    { id: "maintain", icon: "fa-solid fa-oil-can", label: loc("Gunsmith.TabMaintain"), count: guns.length },
+    { id: "mods", icon: "fa-solid fa-wrench", label: loc("Gunsmith.SecMods"), count: slotsUsed },
+    { id: "sabotage", icon: "fa-solid fa-user-secret", label: loc("Gunsmith.SecSabotage"), count: tg.length },
+    { sep: true },
+    { id: "craft", icon: "fa-solid fa-industry", label: loc("Gunsmith.TabCraft") },
+    { id: "modular", icon: "fa-solid fa-sliders", label: loc("Gunsmith.TabModular") }
+  ], tab);
+  let foot = "";
+  if (tab === "maintain") foot = wbFoot(`<div class="aa-wb-foot-info"><strong>${esc(loc("Gunsmith.FootSelected", { n: nSel, max: limit }))}</strong><span class="${oils ? "" : "is-bad"}">${esc(loc("Gunsmith.FootOil", { n: oils }))}</span></div>`, maintainBtn);
+  else if (tab === "mods" && modGun) {
+    const lim = modChangeLimit(actor, { maintaining: st.maintaining });
+    const left = lim === Infinity ? null : Math.max(0, lim - st.changes);
+    foot = wbFoot(`<div class="aa-wb-foot-info"><strong>${esc(modGun.name)}</strong><span>${esc(left === null ? loc("Gunsmith.ChangesFree") : loc("Gunsmith.ChangesLeft", { n: left, max: lim }))}</span></div>`);
+  } else if (tab === "craft") foot = wbFoot(`<div class="aa-wb-foot-info"><strong>${esc(loc("Gunsmith.FootPowder", { doses }))}</strong><span>${esc(loc("Gunsmith.FootCarts", { carts }))}</span></div>`);
+  else if (tab === "modular") foot = wbFoot(`<div class="aa-wb-foot-info"><strong>${fbInvalid ? "—" : `${fbCost.toLocaleString(game.i18n?.lang)} ${esc(loc("Coin.gp"))}`}</strong><span>${esc(loc("Gunsmith.FootFbCost"))}</span></div>`, `<button type="button" class="wb-btn is-primary is-big aa-gs-primary" data-action="craftFazModular"${fbInvalid ? " disabled" : ""}><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.CraftFazBtn"))}</button>`);
+  return `<div class="aa-wb aa-gs">${head}<div class="aa-wb-body">${index}<main class="aa-wb-main">${sec1}${sec2}${sec3}${sec4}${sec5}</main></div>${foot}</div>`;
 }
 
 export class GunsmithApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "armas-ampliadas-gunsmith",
-    classes: ["armas-ampliadas", "aa-gunsmith-app"],
+    classes: ["armas-ampliadas", "aa-gunsmith-app", "aa-wb-app"],
     tag: "form",
     window: { title: "AA.Gunsmith.Title", icon: "fa-solid fa-screwdriver-wrench", resizable: true },
-    position: { width: 560, height: "auto" },
+    position: { width: 780, height: 640 },
     actions: {
+      switchTab: function (_ev, target) { this.st.tab = target?.dataset?.tab || "maintain"; this.render(); },
       maintain: async function () {
         const items = [...this.st.selected].map(id => this.actor.items.get(id)).filter(Boolean);
         const n = await maintainFirearms(this.actor, items);

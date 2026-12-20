@@ -6775,7 +6775,26 @@
       "FbInstallAtt": "Accesorio Faz Bindlestick",
       "FbInstallBtn": "Instalar accesorio FB",
       "MeatgrinderBadge": "Picadora de carne",
-      "MeatgrinderTip": "Picadora de carne activa en armas de fuego: +1 al umbral de encasquillamiento y +2 a las CDs de reparación."
+      "MeatgrinderTip": "Picadora de carne activa en armas de fuego: +1 al umbral de encasquillamiento y +2 a las CDs de reparación.",
+      "ProfShort": "Competente",
+      "NotProfShort": "Sin competencia",
+      "CraftAmmoHead": "Munición y explosivos",
+      "CraftGunHead": "Armas de fuego",
+      "FbInstallHead": "Instalar un accesorio en {name}",
+      "TabMaintain": "Mantenimiento",
+      "TabCraft": "Fabricación",
+      "TabModular": "Modular",
+      "FootSelected": "{n} de {max} armas elegidas",
+      "FootOil": "Aceite de arma: {n}. Cada arma gasta 1.",
+      "FootPowder": "Pólvora: {doses} dosis",
+      "FootCarts": "Cartuchos: {carts}",
+      "FootFbCost": "Coste de fabricación",
+      "FbClass": "Clase",
+      "FbMech": "Mecanismo",
+      "FbBody": "Cuerpo",
+      "FbBarrel": "Cañón",
+      "FbStock": "Culata",
+      "FbAtt": "Accesorio"
     },
     "Mat": {
       "Err": {

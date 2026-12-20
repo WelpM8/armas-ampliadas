@@ -536,6 +536,54 @@
 .aa-wb-app .aa-wb .aa-wb-foot select { height: 36px; min-height: 36px; max-width: 170px; }
 .aa-wb-empty.is-tall { flex: 1; justify-content: center; }
 
+/* ── Banco del armero ── */
+.aa-wb-app .aa-wb .aa-gs-sec { border: 0; border-radius: 0; background: transparent; padding: 14px 16px 16px; }
+.aa-wb-app .aa-wb .aa-gs-sec[hidden] { display: none; }
+.aa-wb-app .aa-wb .aa-gs-guns { margin: 0 -16px; border-top: 1px solid var(--wb-line); }
+.aa-wb-app .aa-wb .aa-wb-row.aa-gs-gun { display: grid; grid-template-columns: 16px 40px minmax(0, 1fr) 130px auto; gap: 12px; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--wb-line); border-radius: 0; background: transparent; }
+.aa-wb-app .aa-wb .aa-wb-row.aa-gs-gun.is-selected { background: color-mix(in srgb, var(--wb-accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--wb-accent); }
+.aa-wb-app .aa-wb .aa-wb-row.aa-gs-target { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 9px 16px; }
+.aa-wb .aa-gs-targets { margin: 0 -16px; border-top: 1px solid var(--wb-line); list-style: none; padding: 0; }
+.aa-wb .aa-wb-name > .aa-muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aa-wb .aa-gs-chips { flex-wrap: wrap; gap: 4px; }
+.aa-wb .aa-gs-chips:empty { display: none; }
+.aa-wb .aa-gs-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border-radius: 3px; border: 1px solid var(--wb-line-strong); background: transparent; color: var(--wb-ink); font-size: 11px; line-height: 18px; }
+.aa-wb .aa-gs-chip.is-warn { border-color: color-mix(in srgb, #e6b44c 55%, transparent); color: #e6b44c; background: transparent; }
+.aa-wb .aa-gs-chip.is-bad { border-color: color-mix(in srgb, var(--wb-bad) 55%, transparent); color: var(--wb-bad); background: transparent; }
+.aa-wb .aa-gs-chip.is-good { border-color: color-mix(in srgb, var(--wb-good) 55%, transparent); color: var(--wb-good); background: transparent; }
+.theme-light .aa-wb .aa-gs-chip.is-warn, .aa-wb-app.theme-light .aa-wb .aa-gs-chip.is-warn { color: #8a5a07; }
+.aa-wb-sub .is-warn { color: var(--wb-bad); }
+.aa-wb-sub i { margin-right: 3px; }
+.aa-wb-coin > i { width: 18px; text-align: center; color: var(--wb-accent); font-size: 12px; }
+/* Medidor (fiabilidad, cargas) */
+.aa-wb-meter { --v: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 7px; font-size: 12px; color: var(--wb-muted); }
+.aa-wb-meter > i { font-size: 11px; color: var(--wb-accent); }
+.aa-wb-meter > b { position: relative; height: 6px; border-radius: 3px; background: rgb(0 0 0 / 30%); box-shadow: inset 0 0 0 1px var(--wb-line); overflow: hidden; }
+.theme-light .aa-wb-meter > b, .aa-wb-app.theme-light .aa-wb-meter > b { background: rgb(42 32 23 / 10%); }
+.aa-wb-meter > b::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--wb-good) 75%, #000), var(--wb-good)); }
+.aa-wb-meter.is-warn > b::after { background: linear-gradient(90deg, color-mix(in srgb, var(--wb-bad) 75%, #000), var(--wb-bad)); }
+.aa-wb-meter > em { font-style: normal; font-family: var(--wb-num-font); font-variant-numeric: tabular-nums; color: var(--wb-ink); font-weight: 700; }
+.aa-wb-meter.is-none { display: block; font-size: 11.5px; text-align: right; }
+/* Ranuras de mods: placas */
+.aa-wb .aa-gs-modbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.aa-wb-app .aa-wb .aa-gs-modbar select { flex: 1 1 200px; min-width: 0; width: auto; }
+.aa-wb .aa-gs-counter { margin-left: auto; color: var(--wb-muted); font-size: 12px; }
+.aa-wb .aa-gs-counter.is-warn { color: var(--wb-bad); }
+.aa-wb .aa-gs-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.aa-wb .aa-gs-slot { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 5px; border: 1px dashed var(--wb-line-strong); background: transparent; }
+.aa-wb .aa-gs-slot.is-full { border-style: solid; border-color: var(--wb-accent); background: color-mix(in srgb, var(--wb-accent) 7%, transparent); }
+.aa-wb .aa-gs-slot > header { display: flex; align-items: center; gap: 7px; font-family: var(--wb-title-font); font-weight: 700; font-size: 13px; color: var(--wb-ink); }
+.aa-wb .aa-gs-slot > header > i { color: var(--wb-accent); width: 16px; text-align: center; }
+.aa-wb .aa-gs-none { color: var(--wb-muted); font-size: 12px; font-style: italic; }
+.aa-wb .aa-gs-mod { font-weight: 600; }
+.aa-wb-app .aa-wb .aa-gs-slot > select, .aa-wb-app .aa-wb .aa-gs-slot > button { width: 100%; }
+/* Fabricación */
+.aa-wb-subhead { margin: 6px 0 0; border: 0; font-family: var(--wb-title-font); font-size: 13.5px; font-weight: 700; color: var(--wb-ink); }
+.aa-wb .aa-gs-craftgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin: 0; }
+.aa-wb-app .aa-wb .aa-gs-craftgrid > .wb-btn { justify-content: flex-start; height: auto; min-height: 32px; padding: 6px 10px; white-space: normal; text-align: left; line-height: 1.25; }
+.aa-wb-statline { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--wb-line); border-left: 3px solid var(--wb-accent); background: color-mix(in srgb, var(--wb-accent) 7%, transparent); font-size: 13px; color: var(--wb-ink); }
+.aa-wb-statline i { color: var(--wb-accent); margin-right: 6px; font-size: 11.5px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .aa-wb-tab, .aa-wb .wb-btn, .aa-wb-chip { transition: background-color 120ms, border-color 120ms, color 120ms; }
 }

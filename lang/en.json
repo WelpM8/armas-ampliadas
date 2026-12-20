@@ -6775,7 +6775,26 @@
       "FbInstallAtt": "Faz Bindlestick attachment",
       "FbInstallBtn": "Install FB attachment",
       "MeatgrinderBadge": "Meatgrinder",
-      "MeatgrinderTip": "Meatgrinder active for firearms: +1 misfire threshold and +2 repair DCs."
+      "MeatgrinderTip": "Meatgrinder active for firearms: +1 misfire threshold and +2 repair DCs.",
+      "ProfShort": "Proficient",
+      "NotProfShort": "Not proficient",
+      "CraftAmmoHead": "Ammunition and explosives",
+      "CraftGunHead": "Firearms",
+      "FbInstallHead": "Fit an attachment to {name}",
+      "TabMaintain": "Maintenance",
+      "TabCraft": "Crafting",
+      "TabModular": "Modular",
+      "FootSelected": "{n} of {max} firearms chosen",
+      "FootOil": "Gun oil: {n}. Each firearm uses 1.",
+      "FootPowder": "Gunpowder: {doses} doses",
+      "FootCarts": "Cartridges: {carts}",
+      "FootFbCost": "Crafting cost",
+      "FbClass": "Class",
+      "FbMech": "Mechanism",
+      "FbBody": "Body",
+      "FbBarrel": "Barrel",
+      "FbStock": "Stock",
+      "FbAtt": "Attachment"
     },
     "Mat": {
       "Err": {

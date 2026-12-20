@@ -159,7 +159,7 @@ export const ENCHANTED_AMMO = Object.freeze([
     available: "1d5", extraDamage: { formula: "2d6", type: "necrotic" },
     act: { type: "save", ability: "con", dc: 16 }
   }),
-  ea("exhaustion-ammo", "Ammunition of Exhaustion", "Munición de agotamiento", 20000, "veryRare", [], {
+  ea("exhaustion-ammo", "Ammunition of Exhaustion", "Munición de cansancio", 20000, "veryRare", [], {
     available: "1d4", magicalBonus: 1,
     act: { type: "save", ability: "con", dc: 17 }
   }),

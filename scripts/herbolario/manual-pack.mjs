@@ -128,7 +128,7 @@ export function buildManualDoc() {
   <h4 class="exp-subhead">Cómo preparar una hierba (<em>Prep.: Sí</em>)</h4>
   <p>Algunas hierbas solo requieren una acción para comerse o frotarse; otras necesitan ahumarse, hervirse, pelarse o quemarse antes de poder usarse. Si una hierba indica <strong><em>Prep.: Sí</em></strong>:</p>
   <ol class="exp-item-list">
-    <li>Debes llevar unos <strong>Útiles de herbolario</strong> (<em>herbalism kit</em>).</li>
+    <li>Debes llevar unos <strong>Útiles de herborista</strong> (<em>herbalism kit</em>).</li>
     <li>Dedica <strong>1 hora durante un descanso corto o largo</strong> a procesarla. Cuenta como actividad ligera y no extenuante (si lo haces en un descanso corto, puedes gastar Dados de Golpe con normalidad).</li>
     <li><strong>Al terminar el descanso debe usarse de inmediato.</strong> No hace falta que quien la prepara y quien la usa sean la misma persona: un personaje puede prepararla y otro consumirla al final del descanso.</li>
   </ol>
@@ -170,12 +170,12 @@ export function buildManualDoc() {
 
     page("hyaManPage000005", "5 · Boticario y Medicina Herbal (Herbal Medicine)", 5000, `
 <div class="exp-item-desc">
-  <p>La pestaña <strong>Boticario</strong> implementa las reglas de <em>D&amp;D 5e — Herbal Medicine</em> para crear remedios no mágicos y consumibles con unos <strong>Útiles de herbolario</strong>.</p>
+  <p>La pestaña <strong>Boticario</strong> implementa las reglas de <em>D&amp;D 5e — Herbal Medicine</em> para crear remedios no mágicos y consumibles con unos <strong>Útiles de herborista</strong>.</p>
 
   <h4 class="exp-subhead">Hierbas medicinales (<code>1 lb = 5 po</code>)</h4>
   <ul class="exp-item-list">
     <li>Son plantas curativas genéricas que sirven como materia prima para antitoxinas, pociones de curación y remedios de boticario.</li>
-    <li><strong>Actividad de viaje <em>Recolectar hierbas</em>:</strong> haz una prueba de <strong>Sabiduría (Supervivencia)</strong> (puedes sumar tu competencia en <em>Útiles de herbolario</em> si no tienes Supervivencia). En un éxito encuentras <code>1d6 + mod. SAB</code> libras de hierbas medicinales.</li>
+    <li><strong>Actividad de viaje <em>Recolectar hierbas</em>:</strong> haz una prueba de <strong>Sabiduría (Supervivencia)</strong> (puedes sumar tu competencia en <em>Útiles de herborista</em> si no tienes Supervivencia). En un éxito encuentras <code>1d6 + mod. SAB</code> libras de hierbas medicinales.</li>
     <li>En el HUD, marca <strong>Pagar con hierbas</strong> para abonar costes usando libras de hierbas (<code>1 lb = 5 po</code>) en lugar de monedas.</li>
   </ul>
 
@@ -183,7 +183,7 @@ export function buildManualDoc() {
   <table class="exp-item-table">
     <thead><tr><th>Elemento</th><th>Beneficios exactos</th></tr></thead>
     <tbody>
-      <tr><td><strong>Dote <em>Boticario</em></strong><br><small>(prerr. comp. útiles de herbolario)</small></td><td>
+      <tr><td><strong>Dote <em>Boticario</em></strong><br><small>(prerr. comp. útiles de herborista)</small></td><td>
         • <strong>+1 INT o SAB</strong> (máx. 20).<br>
         • <strong>Fabricación por lotes (×2):</strong> en el tiempo de 1 consumible creas 2 (pagando materiales de ambos).<br>
         • <strong>CD propia:</strong> puedes sustituir la CD de salvación del objeto por <code>8 + comp. + mod. INT</code>.<br>
@@ -191,7 +191,7 @@ export function buildManualDoc() {
         • <strong>Cataplasma:</strong> en <strong>1 minuto</strong> conviertes <code>1 lb</code> de hierbas en 1 uso de botiquín.
       </td></tr>
       <tr><td><strong>Códice de medicina herbal</strong><br><small>(objeto maravilloso, común)</small></td><td>
-        • Te considera <strong>competente</strong> con útiles de herbolario y te da acceso a la dote <em>Boticario</em>.<br>
+        • Te considera <strong>competente</strong> con útiles de herborista y te da acceso a la dote <em>Boticario</em>.<br>
         • Permite crear durante un <strong>descanso largo</strong> antitoxina, botiquín, poción de curación común o cualquier objeto del libro de hasta <strong>50 po</strong> gastando <strong>la mitad de su valor</strong> en materias primas (<code>1 lb</code> por cada <code>50 po</code>). Los ingredientes exóticos se pagan aparte.
       </td></tr>
     </tbody>
@@ -203,7 +203,7 @@ export function buildManualDoc() {
 
     page("hyaManPage000006", "6 · Alquimia botánica (Medica Plantarum)", 6000, `
 <div class="exp-item-desc">
-  <p><em>Medica Plantarum v1.0</em> transforma los <strong>Útiles de herbolario</strong> en un sistema de botánica aplicada con un <strong>Cuaderno de herbolario</strong> (similar al libro de conjuros de un mago).</p>
+  <p><em>Medica Plantarum v1.0</em> transforma los <strong>Útiles de herborista</strong> en un sistema de botánica aplicada con un <strong>Cuaderno de herbolario</strong> (similar al libro de conjuros de un mago).</p>
 
   <h4 class="exp-subhead">Forrajeo botánico (1 hora · Inteligencia [Naturaleza])</h4>
   <p>Invierte al menos <strong>1 hora</strong> durante un descanso, viaje o tiempo libre. Si no tienes competencia con los útiles, puedes adquirirla al nivel 1 o tras fabricar <strong>5 pociones con éxito</strong>.</p>
@@ -248,12 +248,12 @@ export function buildManualDoc() {
 
     page("hyaManPage000007", "7 · Herramientas rápidas (Xanathar)", 7000, `
 <div class="exp-item-desc">
-  <p>Referencia rápida de las CDs incluidas en el compendio de objetos para <strong>Útiles de herbolario</strong> y <strong>Suministros de alquimista</strong> (<em>Guía del Xanathar</em>).</p>
+  <p>Referencia rápida de las CDs incluidas en el compendio de objetos para <strong>Útiles de herborista</strong> y <strong>Suministros de alquimista</strong> (<em>Guía del Xanathar</em>).</p>
   <table class="exp-item-table">
     <thead><tr><th>Herramienta</th><th>Actividad</th><th>CD</th></tr></thead>
     <tbody>
-      <tr><td><strong>Útiles de herbolario</strong></td><td>Identificar una planta</td><td>10</td></tr>
-      <tr><td><strong>Útiles de herbolario</strong></td><td>Encontrar una planta</td><td>15</td></tr>
+      <tr><td><strong>Útiles de herborista</strong></td><td>Identificar una planta</td><td>10</td></tr>
+      <tr><td><strong>Útiles de herborista</strong></td><td>Encontrar una planta</td><td>15</td></tr>
       <tr><td><strong>Suministros de alquimista</strong></td><td>Crear humo espeso / Identificar veneno</td><td>10</td></tr>
       <tr><td><strong>Suministros de alquimista</strong></td><td>Identificar una sustancia / Iniciar fuego</td><td>15</td></tr>
       <tr><td><strong>Suministros de alquimista</strong></td><td>Neutralizar ácido</td><td>20</td></tr>

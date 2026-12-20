@@ -95,8 +95,8 @@ export async function resetHerbIdentifyBudget(actor, restKind = "short") {
   return next;
 }
 
-const hasHerbalismKit = (actor) => (actor?.items ?? []).some(i =>
-  /herbalism kit|útiles de herbolario|kit de herbolario/i.test(i.name ?? "") ||
+export const hasHerbalismKit = (actor) => (actor?.items ?? []).some(i =>
+  /herbalism kit|(útiles|kit) de herbo(rista|lario)/i.test(i.name ?? "") ||
   /herbalism/i.test(i.system?.type?.baseItem ?? "")
 );
 
@@ -646,7 +646,7 @@ export async function forageMedicinalHerbs(actor, { rand = Math.random } = {}) {
   return lbs;
 }
 
-/** Convierte 1 lb de Hierbas medicinales en cataplasma (equivale a 1 uso de botiquín de sanador). */
+/** Convierte 1 lb de Hierbas medicinales en cataplasma (equivale a 1 uso de útiles de sanador). */
 export async function makePoultice(actor) {
   if (!actor || !hasApothecary(actor)) return { ok: false, reason: "noApothecary" };
   const item = findMedHerbsItem(actor);

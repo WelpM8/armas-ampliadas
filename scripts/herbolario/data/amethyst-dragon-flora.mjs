@@ -76,7 +76,7 @@ export const AMETHYST_FLORA_HERBS = Object.freeze([
       img: "icons/svg/ice-aura.svg"
     }),
   f("ad_darkOpalTea", "Planta de té ópalo oscuro", "Dark Opal Tea Plant", "mountain", "rare", 60, true,
-    "Infusión amarga que reduce 1 nivel de agotamiento durante 4 h. Consumirla 14 días seguidos genera dependencia (abstinencia >12 h: +1 agotamiento; 3 días limpios para curarla).",
+    "Infusión amarga que reduce 1 nivel de cansancio durante 4 h. Consumirla 14 días seguidos genera dependencia (abstinencia >12 h: +1 cansancio; 3 días limpios para curarla).",
     {
       flavor: "El elixir preferido de escribas nocturnos y centinelas desesperados, con un precio silencioso.",
       tags: ["drug", "addiction", "rest"],

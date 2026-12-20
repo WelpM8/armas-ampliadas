@@ -22,6 +22,7 @@ const SUITES = [
   "apps-polish.test.mjs",
   "workbench.test.mjs",
   "hooks-dnd5e6.test.mjs",
+  "srd-terms.test.mjs",
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",

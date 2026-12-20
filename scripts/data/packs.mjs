@@ -527,7 +527,7 @@ export const STD_GEAR = Object.freeze({
   "glass-bottle": { en: "Glass bottle", es: "Botella de vidrio", type: "equipment", weight: 2, cost: 2, img: I.tankard },
   "empty-jug": { en: "Empty jug", es: "Jarra vacía", type: "equipment", weight: 4, cost: 0.02, img: I.tankard },
   perfume: { en: "Perfume (vial)", es: "Perfume (vial)", type: "consumable", subtype: "trinket", weight: 0, cost: 5, img: I.oil },
-  "healer-kit": { en: "Healer's kit", es: "Kit de sanador", type: "consumable", subtype: "trinket", uses: 10, autoDestroy: false, weight: 3, cost: 5, img: I.potion },
+  "healer-kit": { en: "Healer's kit", es: "Útiles de sanador", type: "consumable", subtype: "trinket", uses: 10, autoDestroy: false, weight: 3, cost: 5, img: I.potion },
   "climber-kit": { en: "Climber's kit", es: "Kit de escalada", type: "equipment", weight: 12, cost: 25, img: I.hook },
   "fishing-tackle": { en: "Fishing tackle", es: "Aparejo de pesca", type: "equipment", weight: 4, cost: 1, img: I.anchor },
   "thieves-tools": { en: "Thieves' tools", es: "Herramientas de ladrón", type: "tool", subtype: "", weight: 1, cost: 25, img: I.cog },
@@ -721,7 +721,7 @@ export const PACKS = Object.freeze([
     id: "pack-healer", folder: "class", cost: 22, weight: 50, img: I.potion,
     en: "Healer's Pack", es: "Paquete de sanador",
     descEn: "Includes a backpack, bedroll, traveler's clothes, healer's kit, herbalism kit, 2 blankets, hooded lantern, 2 flasks of oil, mess kit, 5 days of rations, and 2 waterskins. Optional: add a Potion of Healing (+48 gp).",
-    descEs: "Incluye mochila, saco de dormir, ropa de viajero, kit de sanador, kit de herboristería, 2 mantas, linterna sorda, 2 frascos de aceite, útiles de cocina, 5 días de raciones y 2 odres. Opción: añade una poción de curación (+48 po).",
+    descEs: "Incluye mochila, saco de dormir, ropa de viajero, útiles de sanador, kit de herboristería, 2 mantas, linterna sorda, 2 frascos de aceite, útiles de cocina, 5 días de raciones y 2 odres. Opción: añade una poción de curación (+48 po).",
     items: [
       { std: "backpack" }, { std: "bedroll" }, { std: "traveler-clothes" }, { std: "healer-kit" },
       { std: "herbalism-kit" }, { std: "blanket", qty: 2 }, { std: "hooded-lantern" },
@@ -779,7 +779,7 @@ export const PACKS = Object.freeze([
     id: "pack-pilgrim", folder: "class", cost: 40, weight: 65, img: I.sun,
     en: "Pilgrim's Pack", es: "Paquete de peregrino",
     descEn: "Includes a tent, backpack, bedroll, holy book, traveler's clothes, healer's kit, 5 torches, 5 candles, soap, tinderbox, belt pouch, 10 days of rations, and waterskin. Optional: add holy water (+20 gp).",
-    descEs: "Incluye tienda de campaña, mochila, saco de dormir, libro sagrado, ropa de viajero, kit de sanador, 5 antorchas, 5 velas, jabón, yesquero, bolsa de cinturón, 10 días de raciones y odre. Opción: añade agua bendita (+20 po).",
+    descEs: "Incluye tienda de campaña, mochila, saco de dormir, libro sagrado, ropa de viajero, útiles de sanador, 5 antorchas, 5 velas, jabón, yesquero, bolsa de cinturón, 10 días de raciones y odre. Opción: añade agua bendita (+20 po).",
     items: [
       { std: "tent" }, { std: "backpack" }, { std: "bedroll" }, { std: "holy-book" },
       { std: "traveler-clothes" }, { std: "healer-kit" }, { std: "torch", qty: 5 }, { std: "candle", qty: 5 },
@@ -824,7 +824,7 @@ export const PACKS = Object.freeze([
     id: "pack-strongman", folder: "class", cost: 25, weight: 95, img: I.hammer,
     en: "Strongman's Pack", es: "Paquete de forzudo",
     descEn: "Includes a tent, backpack, bedroll, crowbar, hammer, 10 pitons, 5 torches, tinderbox, mess kit, healer's kit, iron bear trap (from the module), 5 days of rations, 2 waterskins, and 50 ft of hempen rope.",
-    descEs: "Incluye tienda de campaña, mochila, saco de dormir, palanca, martillo, 10 pitones, 5 antorchas, yesquero, útiles de cocina, kit de sanador, cepo de hierro del módulo, 5 días de raciones, 2 odres y 50 pies de cuerda de cáñamo.",
+    descEs: "Incluye tienda de campaña, mochila, saco de dormir, palanca, martillo, 10 pitones, 5 antorchas, yesquero, útiles de cocina, útiles de sanador, cepo de hierro del módulo, 5 días de raciones, 2 odres y 50 pies de cuerda de cáñamo.",
     items: [
       { std: "tent" }, { std: "backpack" }, { std: "bedroll" }, { std: "crowbar" },
       { std: "hammer" }, { std: "piton", qty: 10 }, { std: "torch", qty: 5 }, { std: "tinderbox" },

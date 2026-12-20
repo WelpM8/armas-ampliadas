@@ -18,7 +18,7 @@ const makeId = (seed) => {
 export const AD_HERB_ITEMS = Object.freeze([
   {
     "id": "ad-alchemist-kit",
-    "name": "Kit de alquimista (AD)",
+    "name": "Suministros de alquimista (AD)",
     "en": "Alchemist's Kit (AD)",
     "cost": 25,
     "weight": 6,
@@ -122,7 +122,7 @@ export const AD_HERB_ITEMS = Object.freeze([
     "subtype": "potion",
     "rarity": "uncommon",
     "img": "icons/consumables/potions/bottle-round-corked-blue.webp",
-    "desc": "Brebaje azulado que restaura 2d6 + 2 puntos de golpe y alivia un efecto menor de agotamiento físico."
+    "desc": "Brebaje azulado que restaura 2d6 + 2 puntos de golpe y alivia un efecto menor de cansancio físico."
   },
   {
     "id": "ad-buttery-lure",
@@ -542,8 +542,8 @@ export const AD_HERB_ITEMS = Object.freeze([
   },
   {
     "id": "ad-herbalist-kit",
-    "name": "Kit de herborista (AD)",
-    "en": "Herbalist's Kit (AD)",
+    "name": "Útiles de herborista (AD)",
+    "en": "Herbalism kit (AD)",
     "cost": 10,
     "weight": 4,
     "kind": "tool",

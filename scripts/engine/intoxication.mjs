@@ -1,7 +1,7 @@
 /**
  * Motor de Intoxicación y Adicción (*Alcohol & Drugs*, Daniel Chivers / Laws of Chaos).
  * - Acumula puntos/niveles de intoxicación (0–10) con ActiveEffect automático (Midi-QOL + AC5e).
- * - Anula competencia en habilidades/ataques según nivel y aplica Agotamiento en niveles 7 y 9.
+ * - Anula competencia en habilidades/ataques según nivel y aplica Cansancio en niveles 7 y 9.
  * - Registra adicciones por droga y recupera niveles en descansos.
  * - Emite tarjetas de chat interactivas al consumir bebidas alcohólicas o drogas.
  */

@@ -1,3 +1,11 @@
+## 2.6.0 — Vocabulario oficial del SRD 5.1
+
+- **Glosario** `docs/glosario-srd.md` (también en Expedición y Heridas Graves): términos de reglas del SRD 5.1 en inglés y en la traducción oficial española de Wizards, con la columna «No usar». Atribución CC-BY-4.0 en el README.
+- **Español oficial en los textos visibles** (lang y datos; sin tocar claves ni el historial): *útiles de herborista/envenenador/sanador*, *suministros de alquimista*, *cansancio*; artículos y concordancias ajustados («un kit» → «unos útiles»).
+- **Detección de los útiles de herborista** (`hasHerbalismKit`, ahora exportada) acepta el nombre oficial «Útiles de herborista»; antes no lo reconocía.
+- **Propiedades:** `lod` *Recarga*, `rch` *Gran alcance*, Arsenal *Gran alcance*; `aaReload` pasa a *Recargar* para no chocar con *Recarga*.
+- Pruebas: `srd-terms.test.mjs` (detección + guardia del glosario sobre lang y scripts).
+
 ## 2.5.3 — Ganchos de dnd5e 6
 
 - **Cicatriza-heridas (`aaWoundClosing`):** el gancho esperaba la firma antigua `preRollHitDie(actor, config)` con `config.formula`; dnd5e 6 llama `preRollHitDieV2(config, dialog, message)` con `config.subject` y la fórmula en `config.rolls[0].parts`, así que nunca duplicaba la curación. Nueva `woundClosingHitDie(config)` en `engine/damage.mjs`, enganchada a `dnd5e.preRollHitDieV2` (solo a ese, para no duplicar dos veces).

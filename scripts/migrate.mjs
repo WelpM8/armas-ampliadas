@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.6.0": [
+    "<strong>Vocabulario oficial del SRD 5.1.</strong> Los textos usan los términos del manual: <em>útiles de herborista</em>, <em>útiles de envenenador</em>, <em>útiles de sanador</em>, <em>suministros de alquimista</em> y <em>cansancio</em> (antes «kit de herbolario», «botiquín de sanador», «agotamiento»…). Solo cambia el texto: las reglas y los objetos que ya tienes funcionan igual.",
+    "Los útiles de herborista se reconocen también con su nombre oficial («Útiles de herborista»): antes, con ese nombre, el Herbolario no los encontraba.",
+    "Propiedades de armas con su nombre oficial: <em>Recarga</em> (antes «Carga»), <em>Gran alcance</em> (antes «Alcance»); la propiedad de las armas de fuego pasa a llamarse <em>Recargar</em> para no confundirse con Recarga."
+  ],
   "2.5.3": [
     "<strong>Cicatriza-heridas vuelve a funcionar:</strong> con dnd5e 6 la armadura no duplicaba los PG recuperados con Dados de Golpe, porque el módulo leía la tirada con la forma antigua. Ahora los duplica.",
     "<strong>Lentitud (maldición de Nybor):</strong> la desventaja en la iniciativa no se aplicaba con dnd5e 6. Ahora sí (y si además tienes ventaja, se anulan, como manda la regla)."

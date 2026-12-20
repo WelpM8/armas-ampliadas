@@ -441,7 +441,14 @@ export function onPreDamage(config) {
   // Recubrimiento de hierba (Hamund): daño extra (p. ej. +1d8 de frío al primer impacto de cada turno).
   const herbDmg = coatingDamage(item, ammo);
   if (herbDmg) {
-    extra(herbDmg.formula, herbDmg.type);
+    // Con Midi-QOL, siempre etiquetado ("1d8[cold]"): así onBuildDamage lo reconoce y no lo duplica aunque el arma
+    // haga daño del mismo tipo.
+    const tagged = `${herbDmg.formula}[${herbDmg.type}]`;
+    if (base && Array.isArray(base.parts) && game?.modules?.get?.("midi-qol")?.active) {
+      if (!base.parts.includes(tagged)) base.parts.push(tagged);
+    } else {
+      extra(herbDmg.formula, herbDmg.type);
+    }
     if (base) notes(base, `${herbDmg.name} (+${herbDmg.formula})`);
   }
 

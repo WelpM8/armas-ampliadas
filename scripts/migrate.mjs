@@ -168,6 +168,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.6": [
+    "<strong>Recubrir armas con hierbas, de verdad.</strong> Las 19 hierbas de Hamund que se untan en un arma o munición (<em>Icicle Moss</em>, <em>Fire Flower</em>, <em>Mud Bane</em>, <em>Nature's Curse</em>, <em>Silver Root</em>…) ya no se «toman»: al usarlas eliges el arma o la munición y el motor de la Armería hace el resto mientras duren, como con los aceites. Suma el daño extra (+1d8 de su tipo, solo al primer impacto de cada turno), pide la salvación de la víctima al impactar con su botón (y aplica <em>envenenado</em> si falla), hace el arma mágica o plateada, deja un recordatorio en la tirada de ataque y caduca sola. Ya no ocupan el hueco de hierba activa ni piden la salvación de toxicidad.",
+    "<strong>HUD:</strong> el recubrimiento aparece en el arma con su tiempo restante. En la barra de BG3, la casilla de un arma con aceite o hierba brilla mientras dure, y el icono indica qué lleva (matraz para aceite, brote para hierba, destello para otras mejoras). Los nombres largos ocupan hasta dos líneas en vez de cortarse.",
+    "<strong>Refrescar fichas del Herbolario</strong> pone al día también las acciones y los efectos: los venenos de la 2.7.4 reciben su salvación con el efecto para la víctima con un clic.",
+    "Los efectos salen en el idioma de Foundry («Herb: …», el bajón de la hoja de coca y las etiquetas de Midi-QOL)."
+  ],
   "2.7.5": [
     "<strong>Venenos y peligros de <em>Plants and Fungi of the Realms</em>: el efecto es para la víctima.</strong> Desde la 2.7.3, usar uno de estos 12 objetos desde la hoja (o «Usar» en el Herbolario) le aplicaba el estado <em>a quien lo usaba</em> y sin tirada: untar <em>Bloodspine Poison</em> en tu arma te dejaba paralizado 2 horas. Ahora el estado va en la ficha enlazado a su salvación: en la tarjeta de chat, dnd5e ofrece aplicarlo a quien falle. Usarlos ya no cuenta como hierba ingerida. <em>Butterspice Weed</em> (se fuma) sigue aplicándose a quien lo usa. Los venenos que tus personajes ya tienen conviene volver a darlos desde el compendio para que traigan el efecto.",
     "<strong>Ids del compendio de hierbas estables.</strong> En la 2.7.4, <em>Polypad</em> entró en mitad de la lista y cambió el id de 185 hierbas del compendio (enlaces y objetos copiados apuntaban a otra hierba). Vuelven a sus ids de siempre y las nuevas van detrás. El compendio se rehace solo al cargar.",

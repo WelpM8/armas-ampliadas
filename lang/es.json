@@ -2686,7 +2686,8 @@
       "HandsUsedTitle": "{used} de {total} manos ocupadas",
       "HandsOverShort": "Llevas {n} de más: guarda algo o suelta un arma.",
       "HandsHeld": "En las manos",
-      "HandsFixed": "Número fijo: {n}"
+      "HandsFixed": "Número fijo: {n}",
+      "UpgKindHerb": "Hierba"
     },
     "Folder": {
       "armas": {
@@ -6952,7 +6953,8 @@
       "SavePass": "{target} supera la salvación ({total} contra CD {dc}).",
       "SaveFail": "{target} falla la salvación ({total} contra CD {dc}): {effect}.",
       "ExpiredTitle": "Recubrimiento agotado",
-      "ExpiredBody": "{herb} ya no cubre {item}."
+      "ExpiredBody": "{herb} ya no cubre {item}.",
+      "Remaining": "Quedan ~{min} min"
     }
   },
   "EXP": {

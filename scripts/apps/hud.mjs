@@ -28,6 +28,7 @@ import { openForge, openForgeManual } from "./forge-app.mjs";
 import { openGunsmith } from "./gunsmith-app.mjs";
 import { gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
 import { openLoot } from "./loot-app.mjs";
+import { coatingHudInfo, coatingTimeText } from "../engine/herb-coatings.mjs";
 
 const SHOWN_SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "mgc", "sil", "ada"];
 const SMALL = ["tiny", "sm"];
@@ -248,7 +249,7 @@ function withoutCost(label, cost) {
   return label.toLowerCase().endsWith(tail.toLowerCase()) ? label.slice(0, -tail.length) : label;
 }
 
-function statesOf(actor, item) {
+export function statesOf(actor, item) {
   const out = [], f = item.flags?.[MODULE_ID] ?? {};
   for (const a of activitiesOf(item)) {
     const id = actId(a);
@@ -376,6 +377,15 @@ function statesOf(actor, item) {
       const oilTip = `${oiledAmmo.name}${remMin ? ` · ${loc("Hud.OilRemaining", { min: remMin })}` : ""}`;
       out.push({ key: "oil", icon: "fa-solid fa-flask", label: ao.name, css: "good", tip: oilTip });
     }
+  }
+  // Recubrimiento de hierba (Hamund) en el arma o, para armas a distancia, en su munición.
+  const hc = coatingHudInfo(item);
+  if (hc) {
+    out.push({ key: "herbCoat", icon: "fa-solid fa-seedling", label: hc.name, css: "good", tip: [hc.note, coatingTimeText(hc)].filter(Boolean).join(" · ") });
+  } else if (ammoType && item.type === "weapon") {
+    const coatedAmmo = (actor.items?.contents ?? [...(actor.items ?? [])]).find(i => i.type === "consumable" && i.system?.type?.value === "ammo" && i.system?.type?.subtype === ammoType && (Number(i.system?.quantity) || 0) > 0 && coatingHudInfo(i));
+    const ac = coatedAmmo ? coatingHudInfo(coatedAmmo) : null;
+    if (ac) out.push({ key: "herbCoat", icon: "fa-solid fa-seedling", label: ac.name, css: "good", tip: [coatedAmmo.name, ac.note, coatingTimeText(ac)].filter(Boolean).join(" · ") });
   }
   if (f.coatedPoison?.name) {
     const cp = f.coatedPoison;
@@ -797,7 +807,7 @@ const expandedUpgrades = new Set();
 const expandedFirearms = new Set();
 const cleanTip = (key) => { const v = loc(key); return v !== `AA.${key}` ? v : ""; };
 
-function upgradesOf(actor, item) {
+export function upgradesOf(actor, item) {
   const out = [], f = item.flags?.[MODULE_ID] ?? {};
   const seenUpgrades = new Set();
   for (const k of appliedUpgrades(item)) {
@@ -961,6 +971,11 @@ function upgradesOf(actor, item) {
       desc,
       tip: desc
     });
+  }
+  const hcUp = coatingHudInfo(item);
+  if (hcUp) {
+    const desc = [hcUp.note, coatingTimeText(hcUp)].filter(Boolean).join(" · ");
+    out.push({ kind: "herbCoat", icon: "fa-solid fa-seedling", label: hcUp.name, slot: "", badge: loc("Hud.UpgKindHerb"), desc, tip: desc });
   }
   for (const lo of llOilsOf(item)) {
     const now = Number(game?.time?.worldTime ?? 0);
@@ -1280,7 +1295,7 @@ function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", 
     + (bl ? `<span class="aa-bg3-slot-bl"><i class="${esc(bl)}" inert></i></span>` : "")
     + (br ? `<span class="aa-bg3-slot-br"><i class="${esc(br)}" inert></i></span>` : "")
     // Nombre al pie, como las casillas de BG3: sólo se ve con su ajuste «Mostrar nombres» (data-item-name="true").
-    + (name ? `<span class="aa-bg3-slot-name">${esc(name)}</span>` : "")
+    + (name ? `<span class="aa-bg3-slot-name${String(name).length > 12 ? " is-long" : ""}">${esc(name)}</span>` : "")
     + `</button>`;
 }
 
@@ -1360,14 +1375,17 @@ async function stepBarSize(dir) {
 }
 
 /** Casillas de un arma: ataques, acciones, herramientas, munición y limpiar recubrimientos. */
-function weaponCells(w, hands = null) {
+export function weaponCells(w, hands = null) {
   const cells = [];
   const fw = w.firearm;
   const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
   const fwBad = Boolean(fw && (fw.malfunctioned || fw.reload?.n === 0));
   const fwWarn = Boolean(fw && (fw.maintainUrgent || fw.reloadUrgent || fw.rel?.css === "warn"));
   const buffed = w.states.some(s => s.css === "good");
-  const upgIcon = buffed ? "fa-solid fa-flask" : "";
+  // Recubrimientos temporales (aceite o hierba): la casilla brilla mientras duren; el icono dice qué lleva el arma.
+  const herbCoated = w.states.some(s => s.key === "herbCoat");
+  const oiled = w.states.some(s => s.key === "oil");
+  const upgIcon = herbCoated ? "fa-solid fa-seedling" : oiled ? "fa-solid fa-flask" : buffed ? "fa-solid fa-wand-sparkles" : "";
   const lines = weaponTipLines(w);
   const reserve = Boolean(hands?.reserve?.some(r => r.id === w.id));
   for (const mode of w.modes) {
@@ -1378,7 +1396,7 @@ function weaponCells(w, hands = null) {
       tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
-      name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}`,
+      name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}${herbCoated || oiled ? " is-coated" : ""}`,
       tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "" }),
       label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));

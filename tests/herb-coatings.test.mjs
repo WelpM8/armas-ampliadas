@@ -118,6 +118,18 @@ const built = { parts: ["1d8", "@mod"], options: { type: "slashing", types: ["sl
 onBuildDamage({ subject: { item: sword, actor, type: "attack" }, workflow: { targets: new Set([{ document: target }]) } }, built, 0);
 onBuildDamage({ subject: { item: sword, actor, type: "attack" }, workflow: { targets: new Set([{ document: target }]) } }, built, 0);
 assert.equal(built.parts.filter(p => p === "1d8[cold]").length, 1, "una sola vez");
+// Mismo tipo que el arma (ácido con ácido): con Midi-QOL tampoco se duplica entre onPreDamage y onBuildDamage.
+{
+  const acidBlade = makeItem({ name: "Hoja ácida", type: "weapon", flags: {}, system: { type: { value: "martialM" }, properties: [], damage: { base: { number: 1, denomination: 8, types: ["acid"] } } } }, actor);
+  actor.items.push(acidBlade);
+  await applyHerbCoating(actor, herb("jellyfishVine"), acidBlade);
+  globalThis.game.combat.turn = 7;
+  const pre = { workflow: { targets: new Set([{ document: target }]) }, rolls: [{ parts: ["1d8", "@mod"], options: { type: "acid", types: ["acid"], properties: [] } }], subject: { item: acidBlade, actor, type: "attack" } };
+  onPreDamage(pre);
+  const parts = pre.rolls[0].parts;
+  onBuildDamage({ subject: { item: acidBlade, actor, type: "attack" }, workflow: { targets: new Set([{ document: target }]) } }, { parts, options: { type: "acid", types: ["acid"] } }, 0);
+  assert.equal(parts.filter(p => /^1d8(\[acid\])?$/.test(p)).length, 2, "el dado del arma y un solo 1d8 de la hierba");
+}
 globalThis.game.modules = { get: () => null };
 delete globalThis.game.combat;
 
@@ -185,4 +197,42 @@ assert.ok(coatingOf(arrows) && coatingOf(bow), "permanente y «hasta descansar»
 await expireHerbCoatings(actor, { notify: false, longRest: true });
 assert.ok(coatingOf(arrows), "la permanente sigue tras descansar");
 assert.equal(coatingOf(bow), null, "Specterflower termina con el descanso largo");
+// 10. El HUD muestra el recubrimiento (etiqueta de estado y fila de mejoras) con su tiempo restante.
+{
+  const { coatingHudInfo } = await import("../scripts/engine/herb-coatings.mjs");
+  const { statesOf, upgradesOf } = await import("../scripts/apps/hud.mjs");
+  const blade = makeItem({ name: "Cimitarra", type: "weapon", flags: {}, system: { type: { value: "martialM" }, properties: [], damage: { base: { types: ["slashing"] } } } }, actor);
+  actor.items.push(blade);
+  globalThis.game.time.worldTime = 50000;
+  await applyHerbCoating(actor, herb("fireFlower"), blade);
+  globalThis.game.time.worldTime = 50000 + 1200;
+  const info = coatingHudInfo(blade);
+  assert.equal(info.remMin, 40);
+  assert.equal(info.note, HERB_COATINGS.fireFlower.note.es);
+  const st = statesOf(actor, blade).find(x => x.key === "herbCoat");
+  assert.ok(st && st.label === blade.flags[MODULE_ID].herbCoating.name && /40/.test(st.tip), "etiqueta en el HUD");
+  const up = upgradesOf(actor, blade).find(x => x.kind === "herbCoat");
+  assert.ok(up && up.desc.includes(HERB_COATINGS.fireFlower.note.es), "fila en las mejoras del arma");
+  // Munición recubierta: el arco la enseña.
+  const quiver = makeItem({ name: "Flechas ígneas", type: "consumable", flags: {}, system: { type: { value: "ammo", subtype: "arrow" }, quantity: 10, properties: [] } }, actor);
+  actor.items.push(quiver);
+  await applyHerbCoating(actor, herb("icicleMoss"), quiver);
+  const longbow = makeItem({ name: "Arco largo", type: "weapon", flags: {}, system: { type: { value: "martialR" }, properties: ["amm"], ammunition: { type: "arrow" }, damage: { base: { types: ["piercing"] } } } }, actor);
+  actor.items.push(longbow);
+  assert.ok(statesOf(actor, longbow).some(x => x.key === "herbCoat" && x.tip.includes("Flechas ígneas")), "el arco avisa de su munición recubierta");
+}
+// 11. Barra de BG3: la casilla del arma recubierta brilla y lleva el icono de lo que tiene.
+{
+  const { weaponCells } = await import("../scripts/apps/hud.mjs");
+  const w = (states) => ({ id: "w1", img: "x.webp", name: "Cimitarra", rarity: "common", modes: [{ activity: "a1", mode: "oneHanded", label: "Una mano", icon: "" }], states, upgrades: [], actions: [], tools: [], compatAmmo: [], attackSummary: {}, props: [], damage: "1d6" });
+  const herbCell = weaponCells(w([{ key: "herbCoat", css: "good", label: "Flor de fuego", tip: "" }])).join("");
+  assert.match(herbCell, /aa-bg3-slot[^"]*is-coated/, "brilla con un recubrimiento");
+  assert.match(herbCell, /fa-seedling/, "icono de hierba");
+  const oilCell = weaponCells(w([{ key: "oil", css: "good", label: "Aceite", tip: "" }])).join("");
+  assert.match(oilCell, /is-coated/);
+  assert.match(oilCell, /fa-flask/, "icono de aceite");
+  const brandCell = weaponCells(w([{ key: "brands", css: "good", label: "Marca", tip: "" }])).join("");
+  assert.doesNotMatch(brandCell, /is-coated/, "una marca permanente no brilla");
+  assert.doesNotMatch(brandCell, /fa-flask/, "ni lleva matraz");
+}
 console.log("herb-coatings OK");

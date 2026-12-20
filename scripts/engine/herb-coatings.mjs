@@ -174,6 +174,23 @@ export function coatingSaveCard(item, ammo, tActor) {
   };
 }
 
+/** Lo que enseña el HUD de un recubrimiento activo ({ name, note, remMin, permanent, untilRest }) o null. */
+export function coatingHudInfo(item) {
+  const c = coatingOf(item);
+  if (!isCoatingActive(c)) return null;
+  const now = globalThis.game?.time?.worldTime;
+  const remMin = c.seconds != null && c.appliedWorldTime != null && now != null ? Math.max(1, Math.ceil((c.seconds - (now - c.appliedWorldTime)) / 60)) : null;
+  return { name: c.name, note: txt(HERB_COATINGS[c.herb]?.note), remMin, permanent: !!c.permanent, untilRest: !!c.untilRest };
+}
+
+/** «Quedan ~40 min» / «Hasta el próximo descanso largo» / «No caduca». */
+export function coatingTimeText(info) {
+  if (!info) return "";
+  if (info.permanent) return loc("Coat.DurPermanent");
+  if (info.untilRest) return loc("Coat.DurRest");
+  return info.remMin ? loc("Coat.Remaining", { min: info.remMin }) : "";
+}
+
 /** Texto del efecto de una hierba si se falla la salvación (para la tarjeta cerrada). */
 export const coatingEffectText = (herbId) => txt(HERB_COATINGS[herbId]?.effect);
 

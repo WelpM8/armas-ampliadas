@@ -101,9 +101,9 @@ assert.match(gTip, /Manos:<\/strong> <span class="bg3-tt-stat-value">2</);
 }
 
 // 5. Nombres en las casillas (los muestra el CSS sólo si BG3 tiene «Mostrar nombres» activado).
-assert.match(bar, /<span class="aa-bg3-slot-name">[^<]+<\/span>/);
+assert.match(bar, /<span class="aa-bg3-slot-name(?: is-long)?">[^<]+<\/span>/);
 const pistolCell = bar.match(/<button[^>]*data-aa-hud="attack"[^>]*data-item="pistol"[^>]*>[\s\S]*?<\/button>/)[0];
-assert.match(pistolCell, /aa-bg3-slot-name">Pistola de bolsillo</);
+assert.match(pistolCell, /aa-bg3-slot-name is-long">Pistola de bolsillo</);
 assert.match(pop, /aa-bg3-slot-name">Mandoble</, "también en el arsenal");
 
 // 6. Riel: con 7 botones, dos filas de 4 (no una fila suelta de 1); con 4 o menos, las 2 columnas de siempre.

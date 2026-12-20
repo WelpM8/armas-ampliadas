@@ -2686,7 +2686,8 @@
       "HandsUsedTitle": "{used} of {total} hands in use",
       "HandsOverShort": "{n} too many: stow something or drop a weapon.",
       "HandsHeld": "In hand",
-      "HandsFixed": "Fixed number: {n}"
+      "HandsFixed": "Fixed number: {n}",
+      "UpgKindHerb": "Herb"
     },
     "Folder": {
       "armas": {
@@ -6952,7 +6953,8 @@
       "SavePass": "{target} succeeds on the saving throw ({total} vs DC {dc}).",
       "SaveFail": "{target} fails the saving throw ({total} vs DC {dc}): {effect}.",
       "ExpiredTitle": "Coating worn off",
-      "ExpiredBody": "{herb} no longer coats {item}."
+      "ExpiredBody": "{herb} no longer coats {item}.",
+      "Remaining": "~{min} min left"
     }
   },
   "EXP": {

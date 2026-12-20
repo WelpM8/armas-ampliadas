@@ -1,3 +1,9 @@
+## 2.6.2 — Hierbas de Hamund en inglés
+
+- **`hamund-descriptions.en.mjs`:** las 247 entradas con historia, efecto y notas en inglés, redactadas a partir del español del módulo y con los términos del SRD 5.1 (*saving throw*, *poisoned*, *prone*, *restrained*, *temporary hit points*, *bonus action*, *herbalism kit*).
+- Mismas cifras que el español en efectos y notas (CD, dados, pies, precios, duraciones); «una vez» se escribe con cifra o con otra forma para que la comprobación compare número a número.
+- Prueba `hamund-en.test.mjs` (en `run-all`): cada hierba tiene efecto en inglés, historia si el español la tiene, mismas cifras en efecto y notas, y ningún acento español.
+
 ## 2.6.1 — Herbolario bilingüe (interfaz y piezas de ficha)
 
 - **`scripts/herbolario/i18n.mjs`:** `herbLang()` (es/en según `game.i18n.lang`), `L({ es, en })` con respaldo al español, `HT(clave)` para `AA.Herbal.*`, `rarityLabel`, `herbName`, rótulos compartidos `LBL`.

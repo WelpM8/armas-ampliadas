@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.6.2": [
+    "<strong>Herbolario en inglés (2.ª parte).</strong> Las 247 hierbas de Hamund tienen su descripción completa en inglés (historia, efecto y notas), con el vocabulario del SRD: <em>DC 15 Constitution saving throw</em>, <em>poisoned</em>, <em>restrained</em>, <em>herbalism kit</em>… Las cifras, CD y dados son los mismos que en español. El compendio se rehace solo al cambiar el idioma."
+  ],
   "2.6.1": [
     "<strong>Herbolario en inglés (1.ª parte).</strong> Con Foundry en inglés, la ventana del Herbolario, sus avisos y tarjetas, los ajustes, las carpetas del compendio y las piezas de las fichas (rareza, bioma, tipo, usos, <em>Effect</em>, <em>Preparation</em>, actividades, tinturas, tablas de efectos) salen en inglés con el vocabulario oficial. Con Foundry en español no cambia nada. Las descripciones largas llegan en las próximas versiones."
   ],

@@ -24,6 +24,7 @@ const SUITES = [
   "hooks-dnd5e6.test.mjs",
   "srd-terms.test.mjs",
   "herbal-i18n.test.mjs",
+  "hamund-en.test.mjs",
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",

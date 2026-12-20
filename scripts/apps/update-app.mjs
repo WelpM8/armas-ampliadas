@@ -8,7 +8,7 @@ import { propIcon } from "../badges.mjs";
 import { refreshImportedItems } from "../migrate.mjs";
 import { placePacks, syncPacks } from "../packs.mjs";
 
-import { wbPlaque, wbHeading } from "./workbench.mjs";
+import { wbPlaque, wbHeading, wbReplace } from "./workbench.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const playerOwned = (a) => a.hasPlayerOwner ?? Object.entries(a.ownership ?? {}).some(([id, lvl]) => lvl >= 3 && game.users.get(id) && !game.users.get(id).isGM);
 
@@ -100,7 +100,7 @@ export class UpdateApp extends ApplicationV2 {
       + `</div></main></div><footer class="aa-wb-foot aa-update-footer"><div class="aa-wb-foot-info"><strong class="aa-update-count"></strong><span>${esc(loc("Update.FootHint"))}</span></div><span class="aa-wb-spacer"></span><button type="button" class="wb-btn is-big" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" class="wb-btn is-big" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button><button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="update"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Update.Button"))}</button></footer></div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) { wbReplace(content, result); }
 
   #count() {
     const n = this.element?.querySelectorAll?.("input[data-item]:checked")?.length ?? 0;

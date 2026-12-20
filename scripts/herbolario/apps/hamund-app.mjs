@@ -3,7 +3,7 @@
  * uso con toxicidad opcional, destilación de tinturas (Mona), mercader (Harry Holderhek) y catálogo A–Z.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { wbPlaque, wbIndex, wbPurse } from "../../apps/workbench.mjs";
+import { wbPlaque, wbIndex, wbPurse, wbReplace } from "../../apps/workbench.mjs";
 import { card, postCard } from "../chat.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
@@ -500,9 +500,7 @@ export class HamundApp extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
-    const top = content.scrollTop;
-    content.innerHTML = result;
-    content.scrollTop = top;
+    wbReplace(content, result);
     content.querySelector('[data-role="actor"]')?.addEventListener("change", e => { this.actorId = e.target.value; this.render(); });
     content.querySelector('[data-role="dcModifier"]')?.addEventListener("change", async e => { const v = Math.max(-5, Math.min(10, Math.round(Number(e.target.value) || 0))); await setSetting("dcModifier", v); this.render(); });
     content.querySelector('[data-role="biome"]')?.addEventListener("change", e => {
@@ -533,7 +531,6 @@ export class HamundApp extends ApplicationV2 {
       const hmUl = content.querySelector('[data-role="hmList"]');
       if (hmUl) hmUl.innerHTML = this._hmRowsHtml(this._selectedActor(), !!game.user?.isGM);
     });
-    requestAnimationFrame(() => { content.scrollTop = top; });
   }
 
   async _rollSkillDialog(actor, skill = "sur") {

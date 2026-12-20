@@ -6822,7 +6822,8 @@
     "Workbench": {
       "Sections": "Workshop sections",
       "WorkingFor": "Working for",
-      "ChooseFirst": "Pick an item and an option to see the cost."
+      "BlockedTitle": "Not possible yet",
+      "BlockedHint": "Check the red notice in the panel."
     },
     "Herbal": {
       "WindowTitle": "Herbalism & Apothecary",

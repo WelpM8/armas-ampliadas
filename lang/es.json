@@ -6822,7 +6822,8 @@
     "Workbench": {
       "Sections": "Secciones del taller",
       "WorkingFor": "Trabajando para",
-      "ChooseFirst": "Elige un objeto y una opción para ver el coste."
+      "BlockedTitle": "Aún no se puede",
+      "BlockedHint": "Mira el aviso en rojo del panel."
     },
     "Herbal": {
       "WindowTitle": "Herbolario y Botica",

@@ -7,7 +7,7 @@
  * 3. Sabotear el arma de fuego de una criatura marcada como objetivo.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
-import { wbPlaque, wbIndex, wbHeading, wbFoot } from "./workbench.mjs";
+import { wbPlaque, wbIndex, wbHeading, wbFoot, wbReplace } from "./workbench.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
 import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf } from "../engine/guns.mjs";
@@ -312,7 +312,7 @@ export class GunsmithApp extends ApplicationV2 {
   async _renderHTML() { return gunsmithHTML(this.actor, this.st); }
 
   _replaceHTML(result, content) {
-    content.innerHTML = result;
+    wbReplace(content, result);
     content.querySelectorAll('input[name="maintain"]').forEach(box => box.addEventListener("change", () => {
       if (box.checked && this.st.selected.size >= maintainLimit(this.actor)) {
         box.checked = false;

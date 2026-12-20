@@ -1,3 +1,10 @@
+## 2.5.2 — Revisión de las ventanas de taller
+
+- **Desplazamiento conservado:** `wbReplace()` guarda la posición del panel y de la columna lateral al volver a pintar la ventana y la restaura si sigues en la misma sección (Forja, Tienda, Botín, Armero, Mercaderes, Actualizador, Herbolario). Antes, al moverse el desplazamiento al panel, cada acción devolvía la lista arriba; el Herbolario guardaba el de un elemento que ya no se desplazaba.
+- **Ventanas estrechas** (consulta de contenedor `wb`, ≤ 660 px): índice plegado a iconos (el nombre va en el tooltip), columna lateral más estrecha, filas de la tienda sin existencias ni cantidad, formularios con etiqueta más corta.
+- **Forja:** la barra inferior avisa cuando la acción está bloqueada («Aún no se puede») en lugar de «Elige un objeto…»; sin presupuesto, no muestra texto engañoso. Las pestañas vacías y la Forja sin personaje usan el estado vacío del banco. La venta ya no muestra la flecha de desplegar (abre la ficha) y su pista va en la barra de filtros.
+- Pruebas: `wbReplace` (misma sección / otra sección) en `workbench.test.mjs`.
+
 ## 2.5.1 — HUD de armas
 
 - **Panel del HUD** con la piel del banco de taller (`styles/hud-skin.css`): placa de cuero con retrato y nombre en Roboto Slab, CA en un escudo de latón dibujado con `clip-path`, herramientas compactas; filas de arma con barra de rareza en el icono, nombre en Roboto Slab, sello de latón para el ataque, propiedades y estados como etiquetas finas, carga y fiabilidad como medidores (`aa-hud-gauge`, con el texto completo en el tooltip) y *Atacar* en latón.

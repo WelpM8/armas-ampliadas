@@ -5,7 +5,7 @@
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { rarityPill } from "./ui.mjs";
-import { wbPlaque, wbHeading } from "./workbench.mjs";
+import { wbPlaque, wbHeading, wbReplace } from "./workbench.mjs";
 import {
   MERCHANT_SPECIALTIES,
   SETTLEMENT_TIERS,
@@ -314,7 +314,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
     const focusName = (active && this.element?.contains(active) && ["name", "notes", "priceMult", "sellMult", "stockSearch"].includes(active.name)) ? active.name : null;
     const s1 = (focusName && active.type !== "number") ? active.selectionStart : null;
     const s2 = (focusName && active.type !== "number") ? active.selectionEnd : null;
-    content.innerHTML = result;
+    wbReplace(content, result);
     if (focusName) {
       const next = content.querySelector(`[name="${focusName}"]`);
       if (next) {

@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.5.2": [
+    "<strong>Pulido de las ventanas de taller.</strong> Las listas ya no vuelven arriba tras cada acción (añadir al carrito, comprar, mantener…) mientras sigas en la misma sección. Con la ventana estrecha, el índice se pliega a iconos y las filas de la tienda se simplifican.",
+    "Si una acción de la Forja no se puede hacer (falta una competencia, dinero…), la barra inferior lo dice en vez de pedir que elijas un objeto. Las pestañas sin nada, la venta y la Forja sin personaje tienen su propio estado vacío."
+  ],
   "2.5.1": [
     "<strong>HUD de armas con el estilo de las ventanas de taller.</strong> El panel propio lleva placa de cuero con el retrato, la CA en un escudo de latón y las manos; cada arma, en una fila con la barra de su rareza, el ataque en un sello de latón, la carga y la fiabilidad como medidores y el botón de atacar destacado.",
     "La barra dentro de BG3 Inspired HUD conserva la rejilla y los colores de BG3, y toma del módulo los acentos: la CA y los botones del riel en latón, la barra de rareza bajo cada casilla de ataque y separadores más finos."

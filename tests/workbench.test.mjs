@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") } };
 globalThis.game = { i18n: { lang: "es", has: () => true, localize: (k) => k, format: (k) => k } };
-const { wbPlaque, wbPurse, wbIndex, wbHeading, wbFoot } = await import(pathToFileURL(path.join(ROOT, "scripts/apps/workbench.mjs")).href);
+const { wbPlaque, wbPurse, wbIndex, wbHeading, wbFoot, wbReplace } = await import(pathToFileURL(path.join(ROOT, "scripts/apps/workbench.mjs")).href);
 
 // Placa: retrato, título escapado, subtítulo y emblema como variable CSS.
 {
@@ -58,6 +58,24 @@ const { wbPlaque, wbPurse, wbIndex, wbHeading, wbFoot } = await import(pathToFil
   assert.doesNotMatch(css, /:root/, "sin variables globales");
   assert.doesNotMatch(css, /text-transform:\s*uppercase/, "sin etiquetas en mayúsculas");
 }
+// wbReplace (2.5.2): conserva el desplazamiento del panel y de la columna si sigues en la misma sección.
+{
+  const fakeContent = (tab) => {
+    const c = { _tab: tab, main: { scrollTop: 0 }, aside: { scrollTop: 0 } };
+    c.querySelectorAll = (sel) => sel.includes("is-active") ? [{ dataset: { tab: c._tab } }] : [c.main, c.aside];
+    Object.defineProperty(c, "innerHTML", { set(v) { c._tab = v; c.main = { scrollTop: 0 }; c.aside = { scrollTop: 0 }; } });
+    return c;
+  };
+  const c = fakeContent("shop");
+  c.main.scrollTop = 420; c.aside.scrollTop = 30;
+  wbReplace(c, "shop");
+  assert.equal(c.main.scrollTop, 420, "misma sección: la lista se queda donde estaba");
+  assert.equal(c.aside.scrollTop, 30);
+  c.main.scrollTop = 300;
+  wbReplace(c, "upgrades");
+  assert.equal(c.main.scrollTop, 0, "otra sección: empieza arriba");
+}
+
 // HUD de armas (2.5.1): piel propia del panel y acentos en la barra de BG3.
 {
   const mod = JSON.parse(readFileSync(path.join(ROOT, "module.json"), "utf8"));

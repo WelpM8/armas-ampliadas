@@ -4,7 +4,7 @@
  * Se abre desde la cabecera de la hoja del personaje o con `ArmasAmpliadas.openForge()`.
  */
 import { rarityPill } from "./ui.mjs";
-import { wbPlaque, wbPurse, wbIndex, wbHeading } from "./workbench.mjs";
+import { wbPlaque, wbPurse, wbIndex, wbHeading, wbReplace } from "./workbench.mjs";
 import { applyUpdate, planUpdate } from "../match.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { isMeatgrinder } from "../settings.mjs";
@@ -634,8 +634,8 @@ export class ForgeApp extends ApplicationV2 {
   async _renderHTML() {
     const a = this.actor;
     if (!a) {
-      const gmQuick = game.user?.isGM ? `<div class="aa-preset-row" style="justify-content:center;margin-top:8px;"><button type="button" class="aa-forge-manual-btn" data-action="openMerchants"><i class="fa-solid fa-store" inert></i> ${esc(loc("Merchant.Title"))}</button><button type="button" class="aa-forge-manual-btn" data-action="openLoot"><i class="fa-solid fa-treasure-chest" inert></i> ${esc(loc("Loot.Title"))}</button></div>` : "";
-      return `<div class="aa-empty"><p><i class="fa-solid fa-user-slash" inert></i> ${esc(loc("Forge.NoActor"))}</p>${gmQuick}</div>`;
+      const gmQuick = game.user?.isGM ? `<div class="aa-wb-acts"><button type="button" class="wb-btn" data-action="openMerchants"><i class="fa-solid fa-store" inert></i> ${esc(loc("Merchant.Title"))}</button><button type="button" class="wb-btn" data-action="openLoot"><i class="fa-solid fa-treasure-chest" inert></i> ${esc(loc("Loot.Title"))}</button></div>` : "";
+      return `<div class="aa-wb"><div class="aa-wb-empty is-tall"><i class="fa-solid fa-user-slash" inert></i><p>${esc(loc("Forge.NoActor"))}</p>${gmQuick}</div></div>`;
     }
     const st = this.state();
     const actors = this._availableActors(a);
@@ -1113,8 +1113,8 @@ export class ForgeApp extends ApplicationV2 {
           + `<div class="aa-shop-toolbar">`
           + `<div class="aa-wb-search aa-search"><i class="fa-solid fa-magnifying-glass" inert></i><input type="search" name="sellSearch" value="${esc(st.sellSearch)}" placeholder="${esc(loc("Merchant.SellSearchPlaceholder"))}" aria-label="${esc(loc("Merchant.ShopSearch"))}"></div>`
           + `<select name="sellCat" aria-label="${esc(loc("Merchant.SellCategory"))}">${sellCatOpts}</select>`
+          + hintIcon(loc("Merchant.SellHint", { pct: sellPct }))
           + `</div>`
-          + `<div class="aa-wb-chips">${hintIcon(loc("Merchant.SellHint", { pct: sellPct }))}</div>`
           + `</div>`
           + (st.sellItems.length ? `<div class="aa-wb-list aa-shop-list">${sRows}</div>` : `<div class="aa-wb-empty"><i class="fa-solid fa-box-open" inert></i><p>${esc(loc("Merchant.SellEmpty"))}</p></div>`);
       }
@@ -1136,11 +1136,15 @@ export class ForgeApp extends ApplicationV2 {
         const pm = panel.match(/<p class="aa-preview-main">([\s\S]*?)<\/p>/);
         // «Coste: 10 po · Oficio (10 días) · Quedará: X» → coste destacado y el resto debajo.
         const parts = pm ? pm[1].replace(/^\s*<i[^>]*><\/i>\s*/, "").split(" · ") : [];
-        const info = parts.length
-          ? `<div class="aa-wb-foot-info aa-wb-foot-preview"><strong>${parts[0]}</strong>${parts.length > 1 ? `<span>${parts.slice(1).join(". ")}</span>` : ""}</div>`
-          : `<div class="aa-wb-foot-info"><span>${esc(loc("Workbench.ChooseFirst"))}</span></div>`;
+        const blocked = /\sdisabled[\s>]/.test(cta.slice(0, cta.indexOf(">") + 1));
+        const info = blocked
+          ? `<div class="aa-wb-foot-info is-blocked"><strong><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Workbench.BlockedTitle"))}</strong><span>${esc(loc("Workbench.BlockedHint"))}</span></div>`
+          : parts.length
+            ? `<div class="aa-wb-foot-info aa-wb-foot-preview"><strong>${parts[0]}</strong>${parts.length > 1 ? `<span>${parts.slice(1).join(". ")}</span>` : ""}</div>`
+            : "";
         foot = `<footer class="aa-wb-foot">${info}<span class="aa-wb-spacer"></span>${cta.replace('class="aa-forge-cta"', 'class="wb-btn is-primary is-big aa-forge-cta"')}</footer>`;
       }
+      if (/^<p class="aa-muted">[^<]*<\/p>$/.test(panel)) panel = `<div class="aa-wb-empty"><i class="${esc(activeTab.icon)}" inert></i>${panel}</div>`;
       main = `<div class="aa-wb-panel aa-forge-section${foot ? " has-foot" : ""}" data-tab="${esc(st.tab)}">${wbHeading(activeTab.icon, loc(activeTab.label))}${panel}</div>`;
     }
     return `<div class="aa-wb">${head}${mBanner}${cBox}<div class="aa-wb-body">${tabs}<main class="aa-wb-main">${main}</main></div>${foot}</div>`;
@@ -1161,7 +1165,7 @@ export class ForgeApp extends ApplicationV2 {
       const v = Math.floor(Number(inp.value) || 1);
       if (v > 1) sellQtys.set(inp.dataset.sellQty, v);
     }
-    content.innerHTML = result;
+    wbReplace(content, result);
     for (const inp of content.querySelectorAll?.("input[data-qty-for]") ?? []) {
       const saved = buyQtys.get(inp.dataset.qtyFor);
       if (saved) {

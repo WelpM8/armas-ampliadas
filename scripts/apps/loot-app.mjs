@@ -5,7 +5,7 @@
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { rarityPill } from "./ui.mjs";
-import { wbPlaque } from "./workbench.mjs";
+import { wbPlaque, wbReplace } from "./workbench.mjs";
 import { BRAND_MILESTONES } from "../data/brands.mjs";
 import { RARITY_ORDER } from "../merchants.mjs";
 import { chultCatalog } from "../chult-bridge.mjs";
@@ -376,7 +376,7 @@ export class LootCreatorApp extends ApplicationV2 {
     const focusName = (active && this.element?.contains(active) && ["sourceName", "addSearch"].includes(active.name)) ? active.name : null;
     const s1 = focusName ? active.selectionStart : null;
     const s2 = focusName ? active.selectionEnd : null;
-    content.innerHTML = result;
+    wbReplace(content, result);
     if (focusName) {
       const next = content.querySelector(`[name="${focusName}"]`);
       if (next) {

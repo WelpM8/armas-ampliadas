@@ -47,7 +47,7 @@ export function wbIndex(tabs, active, { navClass = "", tabClass = "", action = "
     const isActive = t.id === active;
     const empty = !isActive && t.count !== undefined && !Number(t.count);
     const cls = ["aa-wb-tab", tabClass, isActive ? "is-active" : "", empty ? "is-empty" : ""].filter(Boolean).join(" ");
-    const tip = t.tooltip ? ` data-tooltip="${esc(t.tooltip)}"` : "";
+    const tip = ` data-tooltip="${esc(t.tooltip ? `${t.label}: ${t.tooltip}` : t.label)}"`;
     const badge = t.count !== undefined ? `<b>${esc(t.count)}</b>` : "";
     return `<button type="button" class="${cls}" data-action="${esc(action)}" ${attr}="${esc(t.id)}"${isActive ? ` aria-current="page"` : ""}${tip}><i class="${esc(t.icon)}" inert></i><span>${esc(t.label)}</span>${badge}</button>`;
   }).join("");
@@ -63,4 +63,18 @@ export function wbHeading(icon, title, hint = "") {
 /** Pie fijo: información a la izquierda y acciones a la derecha (ambos HTML). */
 export function wbFoot(info = "", actions = "") {
   return `<footer class="aa-wb-foot">${info}<span class="aa-wb-spacer"></span>${actions}</footer>`;
+}
+
+/**
+ * Sustituye el contenido de la ventana conservando el desplazamiento del panel (.aa-wb-main) y de la columna
+ * (.aa-wb-aside) cuando sigues en la misma sección; al cambiar de sección, empieza arriba.
+ */
+export function wbReplace(content, html) {
+  const key = () => [...(content.querySelectorAll?.(".aa-wb-tab.is-active, .aa-wb-seg > .is-active") ?? [])].map(b => b.dataset?.tab ?? b.dataset?.mode ?? "").join("|");
+  const panes = () => [...(content.querySelectorAll?.(".aa-wb-main, .aa-wb-aside") ?? [])];
+  const before = key();
+  const tops = panes().map(el => el.scrollTop);
+  content.innerHTML = html;
+  if (key() !== before) return;
+  panes().forEach((el, i) => { if (tops[i]) el.scrollTop = tops[i]; });
 }

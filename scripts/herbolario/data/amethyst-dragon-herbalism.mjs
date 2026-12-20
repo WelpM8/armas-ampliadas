@@ -448,7 +448,8 @@ export const AD_HERB_ITEMS = Object.freeze([
     "alcoholDC": 18,
     "toxicity": "alta",
     "intoxLevel": 2,
-    "orcishRotgut": true
+    "orcishRotgut": true,
+    "orcDC": 16
   },
   {
     "id": "ad-alc-rum",

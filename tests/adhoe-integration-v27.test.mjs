@@ -108,9 +108,13 @@ const PFR_EFFECTS = {
   pfr_tormentToadstool: { status: "incapacitated" },
   pfr_violetSlime: { changeKey: "flags.midi-qol.OverTime" }
 };
+// 2.7.5: los venenos y peligros llevan su efecto en la ficha, enlazado a la salvación de la VÍCTIMA (no se aplican a
+// quien usa el objeto); solo Butterspice Weed, que se fuma, es un efecto propio (buildHerbEffectData).
+const { herbItemData } = await import(url("scripts/herbolario/data/hamund-herbs.mjs"));
 for (const [id, expect] of Object.entries(PFR_EFFECTS)) {
-  const eff = buildHerbEffectData(actor, HERBS_BY_ID[id]);
-  assert.ok(eff, `${id}: buildHerbEffectData debe devolver ActiveEffect`);
+  const eff = id === "pfr_butterspiceWeed" ? buildHerbEffectData(actor, HERBS_BY_ID[id]) : herbItemData(id, 1).effects?.[0];
+  assert.ok(eff, `${id}: debe tener su ActiveEffect`);
+  if (id !== "pfr_butterspiceWeed") assert.equal(buildHerbEffectData(actor, HERBS_BY_ID[id]), null, `${id}: no se aplica a quien lo usa`);
   if (expect.status) assert.ok(eff.statuses?.includes(expect.status), `${id}: falta status ${expect.status}`);
   if (expect.changeKey) assert.ok(eff.changes?.some(c => c.key === expect.changeKey), `${id}: falta change ${expect.changeKey}`);
 }

@@ -46,6 +46,7 @@ export function resolveIntoxEntry(item) {
       poisonDC: e.poisonDC ?? null,
       curesHangover: Boolean(e.curesHangover),
       orcishRotgut: Boolean(e.orcishRotgut),
+      orcDC: e.orcishRotgut ? (e.orcDC ?? (e.alcoholDC ?? 12) - 2) : null,
       addiction: e.addictionRisk ?? null,
       esDesc: e.desc,
       enDesc: AD_HERB_EN[e.id]?.desc ?? e.desc
@@ -371,7 +372,8 @@ export async function checkAddictionWithdrawals(actor, { worldTime = game?.time?
   return due;
 }
 
-function buildConsumptionCard(actor, item, entry) {
+/** Tarjeta de chat al consumir una bebida o droga (exportada para las pruebas). */
+export function buildConsumptionCard(actor, item, entry) {
   const isEs = game?.i18n?.lang !== "en";
   const immunePoison = hasPoisonTrait(actor, "di");
   const resistPoison = hasPoisonTrait(actor, "dr");
@@ -387,8 +389,9 @@ function buildConsumptionCard(actor, item, entry) {
   } else if (immunePoison && !entry.addiction) {
     lines.push(`<p>${esc(loc("Engine.IntoxImmune"))}</p>`);
   } else {
-    const orcNote = entry.orcishRotgut
-      ? (isEs ? " (CD 14 para orcos/semiorcos)" : " (DC 14 for orcs/half-orcs)")
+    const orcDC = entry.orcishRotgut ? mgDC(Number(entry.orcDC) || Number(entry.dc) - 2) : null;
+    const orcNote = orcDC
+      ? (isEs ? ` (CD ${orcDC} para orcos/semiorcos)` : ` (DC ${orcDC} for orcs/half-orcs)`)
       : "";
     const saveNote = (resistPoison
       ? loc("Engine.IntoxSaveResist", { abl, dc })

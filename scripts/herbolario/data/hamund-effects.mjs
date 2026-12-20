@@ -4,7 +4,7 @@
  */
 import { MODULE_ID } from "../constants.mjs";
 import { aeChange } from "../compat.mjs";
-import { herbIconFor } from "./hamund-herbs.mjs";
+import { herbIconFor } from "./herb-icons.mjs";
 
 const H = 3600;
 const M = 60;
@@ -445,76 +445,118 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
 
   // ── Plants and Fungi of the Realms (v2.7.3) ──
+  // victim: true → el efecto es para quien FALLA la salvación del veneno o peligro, no para quien usa el objeto:
+  // va en la ficha enlazado a la salvación (victimItemEffect) y nunca se aplica al usuario (applyHerbActiveEffect).
   pfr_butterspiceWeed: {
     seconds: 16 * M,
     changes: () => [aeChange("system.abilities.dex.bonuses.save", "add", "-2")]
   },
   pfr_bloodspinePoison: {
+    victim: true,
     seconds: 2 * H,
     statuses: ["paralyzed"],
     changes: () => []
   },
   pfr_calacazaPoison: {
+    victim: true,
     seconds: 3 * H,
     statuses: ["poisoned"],
     changes: () => []
   },
   pfr_chokingCinderFungus: {
+    victim: true,
     seconds: 1 * M,
     statuses: ["poisoned"],
     changes: () => []
   },
   pfr_devilsCrownOil: {
+    victim: true,
     seconds: 2 * M,
     statuses: ["poisoned"],
     changes: () => []
   },
   pfr_dragonsBreathPoison: {
+    victim: true,
     seconds: 7 * M,
     statuses: ["poisoned"],
     changes: () => []
   },
   pfr_firethornPoison: {
+    victim: true,
     seconds: 2 * H,
     statuses: ["poisoned"],
     changes: () => []
   },
   pfr_greenSleepingDust: {
+    victim: true,
     seconds: 7 * M,
     statuses: ["unconscious"],
     changes: () => []
   },
   pfr_maragaPoison: {
+    victim: true,
     seconds: 2 * H,
     statuses: ["paralyzed"],
     changes: () => []
   },
   pfr_scarletHeartMushroom: {
+    victim: true,
     seconds: 5 * 86400,
     statuses: ["blinded"],
     changes: () => []
   },
   pfr_serpentSweatPoison: {
+    victim: true,
     seconds: 2 * H,
     statuses: ["paralyzed"],
     changes: () => []
   },
   pfr_tormentToadstool: {
+    victim: true,
     seconds: 1 * M,
     statuses: ["incapacitated"],
     changes: () => []
   },
   pfr_violetSlime: {
+    victim: true,
     seconds: 1 * M,
     changes: () => [aeChange("flags.midi-qol.OverTime", "override", "turn=start,damageRoll=2d6,damageType=acid,label=Limo violeta")]
   }
 });
 
+/** ¿El efecto de esta hierba es para la víctima de un veneno o peligro (y no para quien la usa)? */
+export const isVictimEffect = (id) => !!HERB_EFFECT_SPECS[id]?.victim;
+
+/** Id fijo (16 caracteres) del efecto de víctima en la ficha. */
+export const victimEffectId = (id) => `hyaEf${String(id).replace(/^pfr_/, "").replace(/[^A-Za-z0-9]/g, "")}`.slice(0, 16).padEnd(16, "0");
+
+/**
+ * Efecto de la ficha para un veneno o peligro (transfer: false): dnd5e lo ofrece en la tarjeta para aplicarlo a quien
+ * falle la salvación de la actividad. null si la hierba no tiene efecto de víctima.
+ */
+export function victimItemEffect(spec, name) {
+  const def = HERB_EFFECT_SPECS[spec?.id];
+  if (!def?.victim) return null;
+  const isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14;
+  return {
+    _id: victimEffectId(spec.id),
+    name: name ?? spec.name,
+    ...(isV14 ? { type: "base" } : {}),
+    img: spec.img || herbIconFor(spec),
+    transfer: false,
+    disabled: false,
+    duration: { seconds: def.seconds },
+    ...(def.statuses?.length ? { statuses: [...def.statuses] } : {}),
+    changes: def.changes(null),
+    flags: { [MODULE_ID]: { hamundVictimEffect: spec.id } }
+  };
+}
+
 /** Construye los datos del ActiveEffect para una hierba de Hamund, o null si no aplica efecto pasivo en ficha. */
 export function buildHerbEffectData(actor, spec) {
   if (!actor || !spec) return null;
   const def = HERB_EFFECT_SPECS[spec.id];
-  if (!def) return null;
+  if (!def || def.victim) return null;
   const isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14;
   return {
     name: `Hierba: ${spec.name}`,

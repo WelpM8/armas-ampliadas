@@ -7,21 +7,14 @@ import { expCard, rarityPill } from "./item-card.mjs";
 import { HAMUND_DESCRIPTIONS } from "./hamund-descriptions.mjs";
 import { HAMUND_DESCRIPTIONS_EN } from "./hamund-descriptions.en.mjs";
 import { L, LBL, Ln, herbLang, herbName } from "../i18n.mjs";
+import { HERB_ICONS as ICONS, herbIconFor } from "./herb-icons.mjs";
+import { isVictimEffect, victimEffectId, victimItemEffect } from "./hamund-effects.mjs";
+
+export { herbIconFor };
 
 export const HERB_ACTIVITY_ID = "expHamundUse0001";
 
 export const HERB_BIOMES = Object.freeze(["arctic", "barovia", "cave", "coast", "desert", "forest", "grassland", "mountain", "swamp"]);
-
-const ICONS = Object.freeze({
-  arctic: "icons/svg/ice-aura.svg",
-  cave: "icons/svg/oak.svg",
-  coast: "icons/svg/oak.svg",
-  desert: "icons/svg/sun.svg",
-  forest: "icons/svg/oak.svg",
-  grassland: "icons/svg/oak.svg",
-  mountain: "icons/svg/oak.svg",
-  swamp: "icons/svg/acid.svg"
-});
 
 const h = (id, name, en, env, rarity, price, prep, summary, extra = {}) => ({
   id, name, en, env, rarity, price, prep, summary,
@@ -554,19 +547,6 @@ const HEAL_HERBS = Object.freeze({
   guklullaPaste: { formula: "1d4" }
 });
 
-/** Selecciona un icono botánico temático verificado de Foundry según el tipo de hierba. */
-export function herbIconFor(h) {
-  if (h.img && !Object.values(ICONS).includes(h.img)) return h.img;
-  const s = `${h.id} ${h.en}`.toLowerCase();
-  if (/mushroom|fungi|mold|truffle/.test(s)) return "icons/svg/poison.svg";
-  if (/cactus|thorn|fang/.test(s)) return "icons/svg/acid.svg";
-  if (/flower|rose|bloom|poppy|lily|daisy|lotus|peony|jasmine|begonia|lavender|wisteria|blossom|sunflower|shunflower|star/.test(s)) {
-    return "icons/svg/sun.svg";
-  }
-  if (/fern|frost|ice|winter|cold|glacier|snow/.test(s)) return "icons/svg/ice-aura.svg";
-  return ICONS[h.env] || "icons/svg/oak.svg";
-}
-
 /** Construye los datos de ítem Foundry dnd5e 6.1+ para una hierba de Hamund (o su tintura). */
 export function herbItemData(id, qty = 1, { charges = null, tincture = false } = {}) {
   const h = HERBS_BY_ID[id];
@@ -591,7 +571,9 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
   const noteHtml = full?.note ? `<blockquote><p><em>${full.note}</em></p></blockquote>` : "";
   const biomeLabel = L(BIOME_ES[h.env]) ?? h.env;
 
-  const saveSpec = SAVE_HERBS[h.id];
+  // Venenos y peligros (PFR): su salvación es la de la víctima y lleva enlazado el efecto (paralizado, inconsciente…).
+  const victim = isVictimEffect(h.id);
+  const saveSpec = SAVE_HERBS[h.id] ?? (victim && h.saveDC ? { ability: h.saveAbility ?? "con", dc: h.saveDC } : null);
   const healSpec = HEAL_HERBS[h.id];
   const checkSpec = CHECK_HERBS[h.id];
   const activity = saveSpec
@@ -603,9 +585,10 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
       activation: { type: h.prep && !tincture ? "hour" : "action", value: 1, condition: "", override: false },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
       duration: { units: "inst", concentration: false, override: false },
-      range: { units: "self", override: false },
+      range: { units: victim ? "touch" : "self", override: false },
       target: { template: { contiguous: false, units: "ft" }, affects: { choice: false, type: "creature" }, override: false, prompt: false },
       save: { ability: [saveSpec.ability], dc: { calculation: "", formula: String(saveSpec.dc) } },
+      effects: victim ? [{ _id: victimEffectId(h.id), onSave: false }] : [],
       damage: saveSpec.dmg
         ? { onSave: "half", parts: [{ custom: { enabled: true, formula: saveSpec.dmg }, types: [saveSpec.dmgType] }] }
         : { onSave: "none", parts: [] }
@@ -680,6 +663,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
         ...Object.fromEntries(Object.entries(EXTRA_ACTIVITIES[h.id] || {}).map(([k, a]) => [k, { ...a, name: L(a.name) }]))
       }
     },
+    effects: victim ? [victimItemEffect({ ...h, img: herbIconFor(h) }, name)] : [],
     flags: { [MODULE_ID]: { hamundHerb: h.id, tincture: !!tincture } }
   };
 }

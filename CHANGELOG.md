@@ -1,3 +1,11 @@
+## 2.7.5 — Arreglos de la revisión de la 2.7.4
+
+- **Venenos y peligros PFR con efecto para la víctima.** Los 12 `pfr_*` con estado (`paralyzed`, `poisoned`, `unconscious`, `blinded`, `incapacitated`) y `pfr_violetSlime` (`OverTime` ácido) se aplicaban con `buildHerbEffectData()` **a quien usaba el objeto** y sin salvación (`dnd5e.postUseActivity` → `handleSheetHerbUse` → `applyHerbActiveEffect`). Ahora llevan `victim: true` en `HERB_EFFECT_SPECS`: `herbItemData` les da una actividad de salvación (CD y característica de la hierba, alcance de toque) con el efecto `transfer: false` enlazado a la salvación fallida (`victimItemEffect`, id fijo `victimEffectId`); `buildHerbEffectData` devuelve `null` para ellos; `handleSheetHerbUse` los salta (ni efecto propio ni toxicidad) y `useHamundHerb` devuelve `reason: "victim"`, con lo que «Usar» en la ventana lanza la actividad del objeto. `pfr_butterspiceWeed` (se fuma) sigue siendo efecto propio. La prueba `adhoe-integration-v27` exigía el efecto sobre el usuario: ahora comprueba el efecto de la ficha.
+- **Ids del compendio de hierbas estables.** `herbalCompendiumId("herb", id)` usa `HAMUND_COMPENDIUM_ORDER` (`data/hamund-compendium-order.mjs`: las 247 de la 2.6.4 y después las 22 nuevas). En la 2.7.4, *Polypad* insertada en la posición 63 de `HAMUND_HERBS` desplazaba los ids `expHamHrb0000064…0000248`. El orden visible no cambia. Prueba `herb-compendium-ids` con los ids de la 2.6.4 en `tests/fixtures/`.
+- **Orcish Rotgut:** la nota de la tarjeta de consumo decía «CD 14 para orcos/semiorcos» fijo; ahora `orcDC` (16) desde los datos (`buildConsumptionCard` exportada para la prueba `intox-card`).
+- `herbIconFor` y los iconos de hierbas pasan a `data/herb-icons.mjs` para que `hamund-herbs.mjs` y `hamund-effects.mjs` no se importen en círculo (`hamund-herbs` sigue exportando `herbIconFor`).
+- `CLAUDE.md`: regla de ids del compendio (solo añadir al final) y efectos de víctima.
+
 ## 2.7.4
 - **Unificación de CDs de alcohol en los 3 libros (`8–18+` en 4 grados):**
   - *Alcohol & Drugs* (`scripts/data/alcohol-drugs.mjs`): `goblin-boblin` y `table-wine` subidos de CD `7` → **`8`** (suelo de **Baja**). `terran-brandy` (CD `17`) ya aplica `intoxLevel: 2` (**Extrema**).

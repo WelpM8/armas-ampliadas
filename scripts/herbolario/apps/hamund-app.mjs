@@ -656,6 +656,11 @@ export class HamundApp extends ApplicationV2 {
     if (!actor || !item) return;
     const spec = HERBS_BY_ID[item.flags?.[MODULE_ID]?.hamundHerb];
     const res = await useHamundHerb(actor, item);
+    if (res.reason === "victim") {
+      // Veneno o peligro: su propia actividad tira la salvación de la víctima y ofrece aplicar el efecto.
+      await item.use?.();
+      return this.render();
+    }
     if (res.poisoned) {
       ui.notifications.warn(loc("Hamund.ToxFail", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
       await postCard(card({ icon: "fa-solid fa-skull-crossbones", kind: "hamund", tone: "warn", title: loc("Hamund.Title"), body: `<p>${esc(loc("Hamund.ToxFail", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }))}</p>` }));

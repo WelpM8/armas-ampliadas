@@ -8,6 +8,7 @@
  *  - Medica Plantarum (41 pociones y 99 ingredientes agrupados en 10 biomas)
  */
 import { L } from "./i18n.mjs";
+import { HAMUND_COMPENDIUM_ORDER } from "./data/hamund-compendium-order.mjs";
 import { MODULE_ID } from "./constants.mjs";
 import { expCard, expList, expSubhead, expTable } from "./data/item-card.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
@@ -113,7 +114,7 @@ const pad = (n, w) => String(n + 1).padStart(w, "0");
 const ID_RULES = {
   herb: (id) => {
     if (String(id).startsWith("ad_")) { const i = AMETHYST_FLORA_HERBS.findIndex(h => h.id === id); return i < 0 ? null : `expAdFlora${pad(i, 6)}`; }
-    const i = HAMUND_HERBS.findIndex(h => h.id === id); return i < 0 ? null : `expHamHrb${pad(i, 7)}`;
+    const i = HAMUND_COMPENDIUM_ORDER.indexOf(id); return i < 0 || !HAMUND_HERBS.some(h => h.id === id) ? null : `expHamHrb${pad(i, 7)}`;
   },
   hm: (id) => { const i = HERBAL_MEDICINE_ITEMS.findIndex(x => x.id === id); return i < 0 ? null : `expHmItem${pad(i, 7)}`; },
   mp: (id) => { const i = MP_RECIPES.findIndex(r => r.id === id); return i < 0 ? null : `expMpPot0${pad(i, 7)}`; },

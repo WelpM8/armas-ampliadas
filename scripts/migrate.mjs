@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.5": [
+    "<strong>Venenos y peligros de <em>Plants and Fungi of the Realms</em>: el efecto es para la víctima.</strong> Desde la 2.7.3, usar uno de estos 12 objetos desde la hoja (o «Usar» en el Herbolario) le aplicaba el estado <em>a quien lo usaba</em> y sin tirada: untar <em>Bloodspine Poison</em> en tu arma te dejaba paralizado 2 horas. Ahora el estado va en la ficha enlazado a su salvación: en la tarjeta de chat, dnd5e ofrece aplicarlo a quien falle. Usarlos ya no cuenta como hierba ingerida. <em>Butterspice Weed</em> (se fuma) sigue aplicándose a quien lo usa. Los venenos que tus personajes ya tienen conviene volver a darlos desde el compendio para que traigan el efecto.",
+    "<strong>Ids del compendio de hierbas estables.</strong> En la 2.7.4, <em>Polypad</em> entró en mitad de la lista y cambió el id de 185 hierbas del compendio (enlaces y objetos copiados apuntaban a otra hierba). Vuelven a sus ids de siempre y las nuevas van detrás. El compendio se rehace solo al cargar.",
+    "<strong>Orcish Rotgut:</strong> la tarjeta de chat decía «CD 14 para orcos»; ahora usa la CD de la bebida (16)."
+  ],
   "2.7.4": [
     "<strong>Alcohol unificado en los 3 libros (escala Baja / Media / Alta / Extrema):</strong> subidas las 2 bebidas de <em>Alcohol &amp; Drugs</em> que quedaban por debajo del suelo de <strong>Baja</strong> (<code>goblin-boblin</code> y <code>table-wine</code>: CD <code>7</code> → <code>8</code>) y realineados los alcoholes de <em>Plants and Fungi of the Realms</em> (<code>pfr_angelWine</code> y <code>pfr_sunberryWine</code>: CD <code>10</code> → <code>12</code> Media; <code>pfr_blackcornWhiskey</code>: CD <code>14</code> → <code>15</code> Alta; <code>pfr_helmthornWine</code> se mantiene en CD <code>10</code> Baja). <code>terran-brandy</code> (CD <code>17</code>) y <code>Orcish Rotgut</code> (CD <code>18</code> / <code>16</code> orcos) quedan como grado <strong>Extremo</strong> (<code>intoxLevel: 2</code>)."
   ],

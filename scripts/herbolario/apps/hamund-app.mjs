@@ -156,7 +156,7 @@ export class HamundApp extends ApplicationV2 {
     this.mpIngId = MP_INGREDIENTS[0]?.id ?? "";
   }
 
-  get title() { return "Herbolario y Alquimia"; }
+  get title() { return HT("WindowTitle"); }
 
   _visibleActors() {
     const gm = !!game.user?.isGM;

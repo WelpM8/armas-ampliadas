@@ -32,6 +32,7 @@ const SUITES = [
   "herb-text.test.mjs",
   "herbal-docs-en.test.mjs",
   "herbal-refresh.test.mjs",
+  "hamund-app-en.test.mjs",
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",

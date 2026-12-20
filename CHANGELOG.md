@@ -6,7 +6,8 @@
 - **Actualizador:** botón *Refrescar fichas del Herbolario* (`herbolario/refresh.mjs`, `refreshHerbalItems`). Solo cambia nombre y descripción; el nombre solo si es uno del módulo (español o inglés, con `withLang`); deja intactas las hierbas sin identificar y conserva los bloques `aa-lore` / `aa-brands-block`. La CD de los preparados (Boticario) y de las pociones de Medica Plantarum se conserva.
 - Nombres SRD: *Alchemist's Supplies (AD)*, *Herbalism Kit (AD)*; «Alchemist's Kit» → *alchemist's supplies* en *Materials of the Realms* (ámbar).
 - **Atribución CC-BY-4.0** del SRD 5.1 (es/en) en el manual del módulo y en una página nueva del manual del Herbolario. Arreglo: la página 9 del manual del Herbolario tenía orden 900 y salía antes de la 1.
-- Pruebas: `ad-flora-en`, `ad-herbalism-en`, `herbal-medicine-en`, `medica-plantarum-en`, `herb-text`, `herbal-docs-en`, `herbal-refresh`; `srd-terms` comprueba la atribución y el orden del manual.
+- La ventana del Herbolario usaba el título fijo «Herbolario y Alquimia»; ahora `AA.Herbal.WindowTitle` (en inglés, *Herbalism & Apothecary*).
+- Pruebas: `ad-flora-en`, `ad-herbalism-en`, `herbal-medicine-en`, `medica-plantarum-en`, `herb-text`, `herbal-docs-en`, `herbal-refresh`, `hamund-app-en` (las seis pestañas en inglés sin restos de español); `srd-terms` comprueba la atribución y el orden del manual.
 
 ## 2.6.2 — Hierbas de Hamund en inglés
 

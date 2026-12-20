@@ -1,3 +1,13 @@
+## 2.6.3 — Herbolario en inglés completo y refresco de fichas
+
+- **Gemelos en inglés:** `amethyst-dragon-flora.en.mjs` (24 plantas), `amethyst-dragon-herbalism.en.mjs` (81 objetos; la curva de alcoholes 8–17 intacta), `herbal-medicine.en.mjs` (34 preparados), `medica-plantarum.en.mjs` (99 ingredientes, 41 fórmulas y los rótulos de grupo). Redactados a partir del español del módulo con el vocabulario del SRD 5.1.
+- **Fichas bilingües:** actividades (*Use*, *Apply*, *Drink*, *Con save DC 18*…), etiquetas, biomas, afinidades, fuentes; el Códice, la dote Boticario y las hierbas medicinales; dotes, conjuros y trasfondo de Hamund; útiles de herborista y suministros de alquimista; pociones de expedición y remedios. En inglés la ficha lleva solo el nombre inglés.
+- **Ventana del Herbolario:** nuevo `herb-text.mjs` (`herbSummary`, `herbFull`, `herbNameHtml`, `hmText`, `gp`, `usesLabel`). Listas, búsqueda, desplegables, tarjetas de chat y avisos usan el idioma actual; en inglés el resumen de una hierba de Hamund es la primera frase de su efecto. Medica Plantarum: `mpIngName`, `mpRecName`, `mpRecEffect`, `mpLabel` (también en los ingredientes que faltan).
+- **Actualizador:** botón *Refrescar fichas del Herbolario* (`herbolario/refresh.mjs`, `refreshHerbalItems`). Solo cambia nombre y descripción; el nombre solo si es uno del módulo (español o inglés, con `withLang`); deja intactas las hierbas sin identificar y conserva los bloques `aa-lore` / `aa-brands-block`. La CD de los preparados (Boticario) y de las pociones de Medica Plantarum se conserva.
+- Nombres SRD: *Alchemist's Supplies (AD)*, *Herbalism Kit (AD)*; «Alchemist's Kit» → *alchemist's supplies* en *Materials of the Realms* (ámbar).
+- **Atribución CC-BY-4.0** del SRD 5.1 (es/en) en el manual del módulo y en una página nueva del manual del Herbolario. Arreglo: la página 9 del manual del Herbolario tenía orden 900 y salía antes de la 1.
+- Pruebas: `ad-flora-en`, `ad-herbalism-en`, `herbal-medicine-en`, `medica-plantarum-en`, `herb-text`, `herbal-docs-en`, `herbal-refresh`; `srd-terms` comprueba la atribución y el orden del manual.
+
 ## 2.6.2 — Hierbas de Hamund en inglés
 
 - **`hamund-descriptions.en.mjs`:** las 247 entradas con historia, efecto y notas en inglés, redactadas a partir del español del módulo y con los términos del SRD 5.1 (*saving throw*, *poisoned*, *prone*, *restrained*, *temporary hit points*, *bonus action*, *herbalism kit*).

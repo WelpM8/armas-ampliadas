@@ -152,6 +152,10 @@ export function manualPages() {
       `${B("Paquetes de equipo y Conjuros revisados")}: Paquetes iniciales, de clase, raciales y conjuros de armadura/protección revisados.`,
       `${B("Tablas aleatorias y Manual")}: ${TABLE_IDS.length} tablas de botín/taberna/munición/aceites/runas/tesoros y este manual interactivo.`
     ])
+
+    + H2("fa-scale-balanced", "Vocabulario oficial y atribución")
+    + P(`Los términos de reglas usan el vocabulario oficial del SRD 5.1 en español y en inglés (<em>útiles de herborista</em>, <em>suministros de alquimista</em>, <em>cansancio</em>, <em>tirada de salvación</em>, <em>acción adicional</em>…).`)
+    + CALLOUT("fa-scroll", P(`Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 («SRD 5.1») de Wizards of the Coast LLC, disponible en <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. El SRD 5.1 tiene la licencia Creative Commons Atribución 4.0 Internacional, disponible en <a href="https://creativecommons.org/licenses/by/4.0/legalcode.es">https://creativecommons.org/licenses/by/4.0/legalcode.es</a>.`) + P(`<em>This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</em>`))
   );
 
   page("hud", "Panel de armas del token",

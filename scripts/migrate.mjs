@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.6.3": [
+    "<strong>Herbolario en inglés, completo.</strong> Con Foundry en inglés, todo el Herbolario sale en inglés con el vocabulario del SRD: la flora y el herbolario de <em>Amethyst Dragon</em> (alcoholes con su CD de siempre), <em>Herbal Medicine</em> (34 preparados, el Códice, la dote <em>Apothecary</em>), <em>Medica Plantarum</em> (99 ingredientes y 41 fórmulas), las dotes, conjuros y trasfondo de Hamund, los útiles de herborista y suministros de alquimista, las pociones de expedición y los remedios. La ventana muestra los nombres y efectos en inglés. Con Foundry en español no cambia nada.",
+    "<strong>Nuevo botón en el Actualizador: «Refrescar fichas del Herbolario».</strong> Las hierbas y preparados que tus personajes ya llevan conservan el idioma con el que se crearon; el botón les pone el nombre y la descripción en el idioma actual. No toca cantidades, cargas ni identificación, respeta los nombres puestos a mano y deja tal cual las hierbas sin identificar.",
+    "Nombres SRD en inglés: <em>Alchemist's Supplies (AD)</em> y <em>Herbalism Kit (AD)</em> (antes «Alchemist's Kit»). Los manuales llevan la atribución CC-BY-4.0 del SRD 5.1 y la página 9 del manual del Herbolario vuelve a su sitio (salía la primera)."
+  ],
   "2.6.2": [
     "<strong>Herbolario en inglés (2.ª parte).</strong> Las 247 hierbas de Hamund tienen su descripción completa en inglés (historia, efecto y notas), con el vocabulario del SRD: <em>DC 15 Constitution saving throw</em>, <em>poisoned</em>, <em>restrained</em>, <em>herbalism kit</em>… Las cifras, CD y dados son los mismos que en español. El compendio se rehace solo al cambiar el idioma."
   ],

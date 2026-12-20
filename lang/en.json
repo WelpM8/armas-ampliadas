@@ -2193,7 +2193,10 @@
       "SyncPacksTip": "Force-updates all module compendiums with the latest items and folders.",
       "SyncPacksDone": "Compendiums synced ({updated} updated).",
       "PlaqueSub": "Brings sheet weapons up to date with the current catalog",
-      "FootHint": "Each item keeps its magical bonus."
+      "FootHint": "Each item keeps its magical bonus.",
+      "RefreshHerbsBtn": "Refresh Herbalism items",
+      "RefreshHerbsTip": "Puts the name and description of the herbs, preparations, potions, remedies, feats and kits from the Herbalism window that actors and the world already have into the current language. Quantities, charges and identification stay as they are; custom names and unidentified herbs are left alone.",
+      "RefreshHerbsDone": "Herbalism: {updated} of {inspected} inspected item(s) updated."
     },
     "Damage": {
       "acid": "acid",

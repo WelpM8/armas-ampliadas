@@ -7,8 +7,17 @@
  * Vocabulario de reglas: docs/glosario-srd.md (SRD 5.1).
  */
 
+let LANG_OVERRIDE = null;
+
 /** "es" o "en". */
-export const herbLang = () => (String(globalThis.game?.i18n?.lang ?? "es").toLowerCase().startsWith("es") ? "es" : "en");
+export const herbLang = () => LANG_OVERRIDE ?? (String(globalThis.game?.i18n?.lang ?? "es").toLowerCase().startsWith("es") ? "es" : "en");
+
+/** Ejecuta `fn` como si Foundry estuviera en `lang` ("es"/"en"); solo afecta a los textos `{ es, en }` (no a lang/*.json). */
+export function withLang(lang, fn) {
+  const prev = LANG_OVERRIDE;
+  LANG_OVERRIDE = lang;
+  try { return fn(); } finally { LANG_OVERRIDE = prev; }
+}
 
 /** Resuelve un texto bilingüe `{ es, en }`; cualquier otro valor se devuelve tal cual. */
 export const L = (v) => {

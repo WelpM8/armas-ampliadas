@@ -6,6 +6,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { applyUpdate, diffParts, newName, planUpdate } from "../match.mjs";
 import { propIcon } from "../badges.mjs";
 import { refreshImportedItems } from "../migrate.mjs";
+import { refreshHerbalItems } from "../herbolario/refresh.mjs";
 import { placePacks, syncPacks } from "../packs.mjs";
 
 import { wbPlaque, wbHeading, wbReplace } from "./workbench.mjs";
@@ -47,6 +48,11 @@ export class UpdateApp extends ApplicationV2 {
         ui.notifications?.info?.(loc("Update.RefreshDone", res));
         this.render();
       },
+      refreshHerbs: async function () {
+        const res = await refreshHerbalItems({ dryRun: false });
+        ui.notifications?.info?.(loc("Update.RefreshHerbsDone", res));
+        this.render();
+      },
       syncPacks: async function () {
         const res = await syncPacks({ force: true });
         await placePacks();
@@ -70,7 +76,7 @@ export class UpdateApp extends ApplicationV2 {
   async _renderHTML() {
     const rows = this.plans();
     const plaque = wbPlaque({ title: loc("Update.Title"), sub: `<span>${esc(loc("Update.PlaqueSub"))}</span>`, emblem: "\\f6e3" });
-    if (!rows.length) return `<div class="aa-wb">${plaque}<div class="aa-wb-empty is-tall"><i class="fa-solid fa-circle-check" inert></i><p>${esc(loc("Update.Nothing"))}</p><div class="aa-wb-acts"><button type="button" class="wb-btn" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button></div>`;
+    if (!rows.length) return `<div class="aa-wb">${plaque}<div class="aa-wb-empty is-tall"><i class="fa-solid fa-circle-check" inert></i><p>${esc(loc("Update.Nothing"))}</p><div class="aa-wb-acts"><button type="button" class="wb-btn" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" class="wb-btn" data-action="refreshHerbs" data-tooltip="${esc(loc("Update.RefreshHerbsTip"))}"><i class="fa-solid fa-seedling" inert></i> ${esc(loc("Update.RefreshHerbsBtn"))}</button><button type="button" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button></div>`;
     const part = (p) => `<span class="aa-diff-part${p.text.startsWith("−") ? " aa-lose" : p.text.startsWith("+") ? " aa-gain" : ""}">${p.prop ? `${propIcon(p.prop)} ` : ""}${esc(p.text)}</span>`;
     const allItems = rows.flatMap(r => r.plan);
     const weaponsN = allItems.filter(p => p.item.type === "weapon").length;
@@ -97,7 +103,7 @@ export class UpdateApp extends ApplicationV2 {
           + `<img src="${esc(actor.img ?? "")}" alt="" width="20" height="20"> ${esc(actor.name)} (${plan.length})</label></legend>`
           + `<ul class="aa-update-list">${plan.map(row(actor, on)).join("")}</ul></fieldset>`;
       }).join("")
-      + `</div></main></div><footer class="aa-wb-foot aa-update-footer"><div class="aa-wb-foot-info"><strong class="aa-update-count"></strong><span>${esc(loc("Update.FootHint"))}</span></div><span class="aa-wb-spacer"></span><button type="button" class="wb-btn is-big" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" class="wb-btn is-big" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button><button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="update"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Update.Button"))}</button></footer></div>`;
+      + `</div></main></div><footer class="aa-wb-foot aa-update-footer"><div class="aa-wb-foot-info"><strong class="aa-update-count"></strong><span>${esc(loc("Update.FootHint"))}</span></div><span class="aa-wb-spacer"></span><button type="button" class="wb-btn is-big" data-action="refreshImported" data-tooltip="${esc(loc("Update.RefreshTip"))}"><i class="fa-solid fa-rotate" inert></i> ${esc(loc("Update.RefreshBtn"))}</button><button type="button" class="wb-btn is-big" data-action="refreshHerbs" data-tooltip="${esc(loc("Update.RefreshHerbsTip"))}"><i class="fa-solid fa-seedling" inert></i> ${esc(loc("Update.RefreshHerbsBtn"))}</button><button type="button" class="wb-btn is-big" data-action="syncPacks" data-tooltip="${esc(loc("Update.SyncPacksTip"))}"><i class="fa-solid fa-boxes-packing" inert></i> ${esc(loc("Update.SyncPacksBtn"))}</button><button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="update"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Update.Button"))}</button></footer></div>`;
   }
 
   _replaceHTML(result, content) { wbReplace(content, result); }

@@ -2193,7 +2193,10 @@
       "SyncPacksTip": "Fuerza la actualización de todos los compendios del módulo con los ítems y carpetas más recientes.",
       "SyncPacksDone": "Compendios sincronizados ({updated} actualizados).",
       "PlaqueSub": "Pone al día las armas de las fichas con el catálogo actual",
-      "FootHint": "Se conserva el bonificador mágico de cada objeto."
+      "FootHint": "Se conserva el bonificador mágico de cada objeto.",
+      "RefreshHerbsBtn": "Refrescar fichas del Herbolario",
+      "RefreshHerbsTip": "Pone en el idioma actual el nombre y la descripción de las hierbas, preparados, pociones, remedios, dotes y útiles del Herbolario que ya tienen los personajes y el mundo. No toca cantidades, cargas ni identificación; respeta los nombres puestos a mano y las hierbas sin identificar.",
+      "RefreshHerbsDone": "Herbolario: {updated} ficha(s) actualizadas de {inspected} revisadas."
     },
     "Damage": {
       "acid": "ácido",

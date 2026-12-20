@@ -14,9 +14,13 @@ Pedido del usuario (2026-12-20): «Vamos con todo eso, que quede muy bien»: voc
 1. [x] Glosario + guardia + español oficial (AA 2.6.0, Expedición 1.40.0, HG 3.19.0).
 2. [x] Interfaz del Herbolario y piezas de ficha (frases fijas, biomas, Efecto/Preparación/Tintura/actividades) — AA 2.6.1. Ayudante `scripts/herbolario/i18n.mjs`; gemelos `*.en.mjs` creados vacíos.
 3. [x] 247 hierbas de Hamund en inglés — 2.6.2 (5715ada), prueba `tests/hamund-en.test.mjs` en run-all.
-4. [ ] Resto: flora y herbolario AD, Herbal Medicine, Medica Plantarum, remedios, pociones.
-5. [ ] Botón del Actualizador para refrescar los textos de las hierbas en las fichas; atribución en el manual.
+4. [x] Resto: flora y herbolario AD, Herbal Medicine, Medica Plantarum, remedios, pociones, dotes/conjuros/trasfondo, útiles, ventana (`herb-text.mjs`) — 2.6.3.
+5. [x] Botón del Actualizador (`herbolario/refresh.mjs`) y atribución en los dos manuales — 2.6.3.
+6. [ ] Pendiente (preguntar): el texto de los manuales (módulo y Herbolario) sigue en español; las tablas aleatorias y el manual se generan en español.
 
 ## Notas
 - Detección por nombre: `hasHerbalismKit` (AA `herbolario/hamund.mjs`), `TOOLS` (Expedición `feats.mjs`), `HEALER_KIT.name` (HG `constants.mjs`).
 - La propiedad `aaReload` se llama «Recargar» para no chocar con «Recarga» (Loading).
+- Ruling: el resumen inglés de una hierba de Hamund es la primera frase de su efecto inglés (no hay 247 resúmenes cortos traducidos) — coste si falla: resúmenes algo más largos en la lista.
+- Ruling: el refresco solo renombra si el nombre actual es uno del módulo; las pociones/remedios toman el nombre de lang/*.json y no se renombran desde otro idioma (solo su descripción) — coste: una poción creada en español conserva el nombre español.
+- Ruling: corregido de paso el orden de la página 9 del manual del Herbolario (sort 900 → 9000).

@@ -286,7 +286,7 @@ export function buildManualDoc() {
     <li><strong>¿Qué pasa al actualizar el módulo?</strong> Al iniciar como DJ se sincronizan automáticamente todos los objetos en el compendio <code>Armas Ampliadas · Herbolario y Botica</code> y este manual (sin sobrescribir el manual principal de Armas Ampliadas), desbloqueando el compendio de forma segura y volviéndolo a cerrar al terminar.</li>
   </ul>
 </div>`)
-    ,page("hyaManualPage009", "9 · Flora de Amethyst Dragon (Cap. 13) y Toxicidad", 900, `<div class="exp-manual-page">
+    ,page("hyaManualPage009", "9 · Flora de Amethyst Dragon (Cap. 13) y Toxicidad", 9000, `<div class="exp-manual-page">
   <h3 class="exp-page-title">9 · Flora de Amethyst Dragon (Cap. 13) y Toxicidad</h3>
   <p>Las <strong>${AMETHYST_FLORA_HERBS.length} plantas y hongos</strong> del Capítulo 13 de <em>The Amethyst Dragon's Hoard of Everything</em> están integradas en el mismo formato de Hamund: bioma, toxicidad, CD de salvación, texto de ambiente, actividades nativas <code>dnd5e 6.1+</code> y banderas de Midi-QOL / AC5e.</p>
   <table class="exp-table">
@@ -295,6 +295,12 @@ export function buildManualDoc() {
       ${AMETHYST_FLORA_HERBS.map(h => `<tr><td><strong>${h.name}</strong><br><small><em>${h.en}</em></small></td><td>${h.env}</td><td>${h.toxicity ?? "ninguna"}${h.toxDC ? ` (CD ${h.toxDC})` : ""}</td><td>${h.summary ?? ""}</td></tr>`).join("")}
     </tbody>
   </table>
+</div>`)
+    ,page("hyaManualPage010", "10 · Vocabulario oficial y atribución", 10000, `<div class="exp-manual-page">
+  <h3 class="exp-page-title">10 · Vocabulario oficial y atribución</h3>
+  <p>Los términos de reglas usan el vocabulario oficial del SRD 5.1 en español y en inglés (<em>útiles de herborista</em>, <em>suministros de alquimista</em>, <em>cansancio</em>, <em>tirada de salvación</em>, <em>acción adicional</em>…). Con Foundry en inglés, el Herbolario, sus fichas y su compendio salen en inglés con el vocabulario del SRD.</p>
+  <p>Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 («SRD 5.1») de Wizards of the Coast LLC, disponible en <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. El SRD 5.1 tiene la licencia Creative Commons Atribución 4.0 Internacional, disponible en <a href="https://creativecommons.org/licenses/by/4.0/legalcode.es">https://creativecommons.org/licenses/by/4.0/legalcode.es</a>.</p>
+  <p><em>This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at <a href="https://dnd.wizards.com/resources/systems-reference-document">https://dnd.wizards.com/resources/systems-reference-document</a>. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at <a href="https://creativecommons.org/licenses/by/4.0/legalcode">https://creativecommons.org/licenses/by/4.0/legalcode</a>.</em></p>
 </div>`)
   ];
 

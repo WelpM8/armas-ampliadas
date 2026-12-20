@@ -153,6 +153,10 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
    - Lint desde la carpeta que contiene los tres repos: `npx eslint armas-ampliadas/scripts armas-ampliadas/tests`. Mira sobre todo `no-undef`: ya cazó tres variables sin definir que rompían Foundry (`owned`, `actor`, `rules`).
 5. **Notas de versión:** cuando un cambio sea un **balanceo intencional** (distinto al PDF), indicarlo explícitamente en `CHANGELOG.md` y `UPDATE_NOTES` para que futuras revisiones no lo reviertan.
 
+### Pruebas dentro de Foundry (desde `v2.7.9`)
+- `scripts/diagnostics.mjs` + ventana *Pruebas del módulo* (ajustes del módulo y Actualizador; solo DJ). Si el usuario dice que algo no va en su mesa, pídele que las ejecute y te pegue el informe (*Copiar informe*).
+- Al añadir una mecánica importante (un recubrimiento nuevo, una propiedad con automatización), añade su comprobación en `runDiagnostics` y, si hace falta, su caso en `tests/diagnostics.test.mjs`. Las pruebas no pueden cambiar el mundo: todo sobre el personaje temporal, sin tocar la hora ni otros actores.
+
 ## 6. Estándar de descripciones (claridad antes que relleno)
 
 No hace falta reescribir cada objeto sencillo con párrafos largos de lore ni repetir texto de adorno cuando no aporta valor en mesa. Sigue este criterio práctico:

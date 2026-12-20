@@ -804,3 +804,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .aa-wb-tab, .aa-wb .wb-btn, .aa-wb-chip { transition: background-color 120ms, border-color 120ms, color 120ms; }
 }
+
+
+/* Pruebas del módulo (2.7.9) */
+.aa-diag-group { margin: 0 0 14px; }
+.aa-diag-group > h3 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--wb-line); font-family: var(--wb-title-font); font-size: 14px; color: var(--wb-accent-hi); }
+.aa-diag-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--wb-line); }
+.aa-diag-row > i { flex: 0 0 auto; margin-top: 2px; font-size: 14px; }
+.aa-diag-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.aa-diag-row strong { font-weight: 600; color: var(--wb-ink); }
+.aa-diag-row span { color: var(--wb-muted); font-size: 12px; overflow-wrap: anywhere; }
+.aa-diag-row.is-pass > i { color: var(--wb-good); }
+.aa-diag-row.is-fail > i { color: var(--wb-bad); }
+.aa-diag-row.is-fail span { color: var(--wb-bad); }
+.aa-diag-row.is-warn > i { color: var(--wb-brass-hi); }
+.aa-diag-row.is-skip > i { color: var(--wb-muted); }

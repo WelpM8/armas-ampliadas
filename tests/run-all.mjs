@@ -40,6 +40,7 @@ const SUITES = [
   "effect-names-i18n.test.mjs",
   "herb-coatings.test.mjs",
   "weapon-coatings.test.mjs",
+  "diagnostics.test.mjs",
   "packs-prebuilt.test.mjs",
   "update-notes.test.mjs",
   "improvised.test.mjs",

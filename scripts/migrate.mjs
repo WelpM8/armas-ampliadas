@@ -168,6 +168,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.9": [
+    "<strong>Nuevo: Pruebas del módulo.</strong> En los ajustes del módulo (y con un botón en el Actualizador) el DJ puede comprobar dentro de su mundo que todo funciona: versiones y módulos de la mesa, datos (venenos, aceites, hierbas, compendios, textos de su idioma), <em>cada propiedad de arma</em> pasada por el motor de combate con un arma real, aceites, hierbas y venenos aplicados a un arma, la propiedad mágica al caducar, el veneno al impactar y la intoxicación.",
+    "Usa un personaje temporal que se borra al terminar, y las tarjetas de las pruebas no salen al chat: no cambia nada de tu mundo. Si algo falla, dice qué y en qué arma; con <em>Copiar informe</em> lo puedes pegar para revisarlo."
+  ],
   "2.7.8": [
     "<strong>La salvación de un arma recubierta sale aunque no tengas objetivo seleccionado.</strong> Si impactas sin seleccionar a nadie, la tarjeta del aceite, la hierba o el veneno habla de «la criatura impactada» y su botón tira la salvación del token que tengas seleccionado al pulsarlo (o del marcado como objetivo). Si la hierba solo sirve contra un tipo de criatura o no afecta a quien resiste un daño, la tarjeta lo dice. El veneno se gasta igual, porque el golpe entró.",
     "<strong>En un arma solo se untan venenos de herida</strong> (veneno drow, de serpiente, de guiverno, de araña, saliva de necrófago…), como dice cada ficha. Los de contacto, ingeridos o inhalados (sangre de asesino, suero de la verdad, humo de othur…) se usan con su propia acción y ya no aparecen en <em>Recubrir arma</em>. El <em>Basic Poison</em> del SRD se sigue untando."

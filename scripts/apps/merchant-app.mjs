@@ -5,6 +5,7 @@
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { rarityPill } from "./ui.mjs";
+import { wbPlaque, wbHeading } from "./workbench.mjs";
 import {
   MERCHANT_SPECIALTIES,
   SETTLEMENT_TIERS,
@@ -39,16 +40,16 @@ const MERCHANT_PRESETS = {
 };
 
 const { ApplicationV2 } = foundry.applications.api;
-const iconBtn = (act, icon, label, extra = "") => `<button type="button" data-action="${act}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"${extra}><i class="${icon}" inert></i></button>`;
+const iconBtn = (act, icon, label, extra = "", cls = "") => `<button type="button" class="wb-btn is-icon is-big${cls ? ` ${cls}` : ""}" data-action="${act}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"${extra}><i class="${icon}" inert></i></button>`;
 const opt = (v, l, sel) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(l)}</option>`;
 
 export class MerchantCreatorApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "armas-ampliadas-merchants",
-    classes: ["armas-ampliadas", "aa-merchant-app"],
+    classes: ["armas-ampliadas", "aa-merchant-app", "aa-wb-app"],
     tag: "form",
     window: { title: "AA.Merchant.Title", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 600, height: "auto" },
+    position: { width: 880, height: 720 },
     actions: {
       newMerchant: function () { this.stockSearch = ""; this.draft = normalizeMerchant({ id: "", name: "" }); this.render(); },
       commissionDeliver: async function (_ev, target) { await this._commissionAction(target, "deliver"); },
@@ -238,26 +239,26 @@ export class MerchantCreatorApp extends ApplicationV2 {
     let filteredList = this.specFilter === "all" ? list : list.filter(m => m.specialty === this.specFilter);
     if (this.specFilter !== "all" && !filteredList.length) { this.specFilter = "all"; filteredList = list; }
     const specFilters = list.length > 1 ? `<div class="aa-filter-bar">${[["all", loc("Merchant.FilterAll")], ...Object.keys(MERCHANT_SPECIALTIES).map(k => [k, loc(`Merchant.Specialty.${k}`)])].map(([k, lbl]) => `<button type="button" class="aa-filter-chip${this.specFilter === k ? " is-active" : ""}" data-action="filterSpec" data-spec="${k}">${esc(lbl)}</button>`).join("")}</div>` : "";
-    const listHTML = `<div class="aa-merchant-list">
-      <div class="aa-merchant-list-head">
-        <strong>${esc(loc("Merchant.SavedList"))} (${filteredList.length}/${list.length})</strong>
-        <button type="button" data-action="newMerchant"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Merchant.NewBtn"))}</button>
+    const listHTML = `<aside class="aa-wb-aside aa-merchant-list">
+      <div class="aa-wb-aside-block">
+        <div class="aa-wb-aside-head"><h4>${esc(loc("Merchant.SavedList"))}</h4><span class="aa-muted">${filteredList.length}/${list.length}</span></div>
+        ${specFilters}
       </div>
-      ${specFilters}
-      ${filteredList.length ? `<div class="aa-merchant-chips">${filteredList.map(m => `<button type="button" class="aa-merchant-chip${m.id === d.id ? " is-active" : ""}" data-action="selectMerchant" data-id="${esc(m.id)}">
-        <span>${esc(m.name)}</span>
-        <small>${esc(loc(`Merchant.Settlement.${m.settlement}`))} · ${esc(loc(`Merchant.Specialty.${m.specialty}`))}</small>
-      </button>`).join("")}</div>` : `<p class="aa-muted" style="margin:4px 0;">${esc(loc("Merchant.EmptyList"))}</p>`}
-    </div>`;
+      ${filteredList.length ? `<div class="aa-wb-signlist aa-merchant-chips">${filteredList.map(m => `<button type="button" class="aa-wb-signrow aa-merchant-chip${m.id === d.id ? " is-active" : ""}" data-action="selectMerchant" data-id="${esc(m.id)}"${m.id === d.id ? ` aria-current="true"` : ""}>
+        <i class="fa-solid fa-store" inert></i><span class="aa-wb-signrow-text"><span>${esc(m.name)}</span>
+        <small><span>${esc(loc(`Merchant.Settlement.${m.settlement}`))}</span><span>${esc(loc(`Merchant.Specialty.${m.specialty}`))}</span></small></span>
+      </button>`).join("")}</div>` : `<div class="aa-wb-empty"><i class="fa-solid fa-store-slash" inert></i><p>${esc(loc("Merchant.EmptyList"))}</p></div>`}
+      <div class="aa-loot-roll-bar"><button type="button" class="wb-btn is-big" data-action="newMerchant"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Merchant.NewBtn"))}</button></div>
+    </aside>`;
 
     const settlementOpts = Object.keys(SETTLEMENT_TIERS).map(k => opt(k, loc(`Merchant.Settlement.${k}`), d.settlement)).join("");
     const specialtyOpts = Object.keys(MERCHANT_SPECIALTIES).map(k => opt(k, loc(`Merchant.Specialty.${k}`), d.specialty)).join("");
 
-    const formHTML = `<fieldset class="aa-forge-section">
-      <legend><i class="fa-solid fa-store" inert></i> ${esc(d.name || loc("Merchant.NewTitle"))}</legend>
-      <div class="aa-preset-row">
-        <span class="aa-muted">${esc(loc("Merchant.PresetsLabel"))}:</span>
-        ${Object.keys(MERCHANT_PRESETS).map(k => `<button type="button" data-action="applyPreset" data-preset="${k}">${esc(loc(`Merchant.Preset.${k}`))}</button>`).join("")}
+    const formHTML = `<div class="aa-wb-panel aa-forge-section">
+      ${wbHeading("fa-solid fa-store", d.name || loc("Merchant.NewTitle"))}
+      <div class="aa-wb-chips aa-preset-row">
+        <span class="aa-wb-addbar-label">${esc(loc("Merchant.PresetsLabel"))}</span>
+        ${Object.keys(MERCHANT_PRESETS).map(k => `<button type="button" class="aa-wb-chip" data-action="applyPreset" data-preset="${k}">${esc(loc(`Merchant.Preset.${k}`))}</button>`).join("")}
       </div>
       <div class="form-group"><label>${esc(loc("Merchant.NameLabel"))}</label><div class="form-fields"><input type="text" name="name" value="${esc(d.name)}"></div></div>
       <div class="form-group"><label>${esc(loc("Merchant.SettlementLabel"))}</label><div class="form-fields"><select name="settlement">${settlementOpts}</select></div></div>
@@ -272,26 +273,28 @@ export class MerchantCreatorApp extends ApplicationV2 {
       ${d.allowCraft ? `<div class="form-group"><label>${esc(loc("Merchant.WorkModeLabel"))}</label><div class="form-fields"><select name="workMode">${["timed", "instant"].map(k => opt(k, loc(`Merchant.WorkMode.${k}`), d.workMode ?? "timed")).join("")}</select></div></div><p class="aa-hint">${esc(loc(`Merchant.WorkModeHint.${d.workMode ?? "timed"}`))}</p>` : ""}
       ${this._capabilitiesSummary(d)}
       ${this._dailyStockEditorHTML(d)}
-      <div class="aa-merchant-actions">
-        <div class="aa-merchant-actions-main">
-          <button type="button" class="aa-forge-cta" data-action="saveMerchant"><i class="fa-solid fa-floppy-disk" inert></i> ${esc(loc("Merchant.SaveBtn"))}</button>
-          <button type="button" data-action="openStore"><i class="fa-solid fa-door-open" inert></i> ${esc(loc("Merchant.OpenStoreBtn"))}</button>
-          <button type="button" data-action="openForAll"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllBtn"))}</button>
-        </div>
-        <div class="aa-merchant-actions-more">
+    </div>`;
+    const footHTML = `<footer class="aa-wb-foot aa-merchant-actions">
+        <div class="aa-wb-acts aa-merchant-actions-more">
           ${iconBtn("rerollStock", "fa-solid fa-dice", loc("Merchant.RerollDayBtn"))}
           ${iconBtn("sendChat", "fa-solid fa-comments", loc("Merchant.SendChatBtn"))}
-          ${list.some(m => m.id === d.id) ? iconBtn("duplicateMerchant", "fa-solid fa-copy", loc("Merchant.DuplicateBtn")) + iconBtn("deleteMerchant", "fa-solid fa-trash", loc("Merchant.DeleteBtn"), ` class="is-danger" data-id="${esc(d.id)}"`) : ""}
+          ${list.some(m => m.id === d.id) ? iconBtn("duplicateMerchant", "fa-solid fa-copy", loc("Merchant.DuplicateBtn")) + iconBtn("deleteMerchant", "fa-solid fa-trash", loc("Merchant.DeleteBtn"), ` data-id="${esc(d.id)}"`, "is-danger") : ""}
         </div>
-      </div>
-    </fieldset>`;
+        <span class="aa-wb-spacer"></span>
+        <div class="aa-wb-acts aa-merchant-actions-main">
+          <button type="button" class="wb-btn is-big" data-action="openForAll"><i class="fa-solid fa-users" inert></i> ${esc(loc("Merchant.OpenForAllBtn"))}</button>
+          <button type="button" class="wb-btn is-big" data-action="openStore"><i class="fa-solid fa-door-open" inert></i> ${esc(loc("Merchant.OpenStoreBtn"))}</button>
+          <button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="saveMerchant"><i class="fa-solid fa-floppy-disk" inert></i> ${esc(loc("Merchant.SaveBtn"))}</button>
+        </div>
+      </footer>`;
 
     const pending = allCommissions();
     const nowTime = Number(globalThis.game?.time?.worldTime) || 0;
     const readyCount = pending.filter(x => x.c.readyAt <= nowTime).length;
     const deliverAllBtn = readyCount ? ` <button type="button" class="aa-filter-chip" data-action="deliverAllReady" style="margin-left:auto;"><i class="fa-solid fa-hand-holding" inert></i> ${esc(loc("Commission.DeliverAllReady", { n: readyCount }))}</button>` : "";
     const pendingHTML = pending.length ? `<details class="aa-commission-box" open><summary style="display:flex;align-items:center;gap:6px;"><i class="fa-solid fa-hourglass-half" inert></i> <span>${esc(loc("Commission.Pending"))} (${pending.length})</span>${deliverAllBtn}</summary>${commissionsPanelHTML(pending, { gm: true, showActor: true })}</details>` : "";
-    return `<div class="aa-scroll">${pendingHTML}${listHTML}${formHTML}</div>`;
+    const plaque = wbPlaque({ title: loc("Merchant.Title"), sub: `<span>${esc(loc("Merchant.PlaqueSub", { n: list.length }))}</span>`, emblem: "\\f54e" });
+    return `<div class="aa-wb">${plaque}${pendingHTML}<div class="aa-wb-body is-split">${listHTML}<main class="aa-wb-main">${formHTML}</main></div>${footHTML}</div>`;
   }
 
   _syncDraftFromDOM() {

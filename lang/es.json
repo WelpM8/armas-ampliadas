@@ -5071,7 +5071,8 @@
       "SellSelectedCount": "{count} seleccionados para vender",
       "SellPct": "Te pagan el {pct} %",
       "SellFootHint": "Marca objetos para venderlos juntos.",
-      "ClearSelection": "Quitar la selección"
+      "ClearSelection": "Quitar la selección",
+      "PlaqueSub": "{n} tiendas guardadas"
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",

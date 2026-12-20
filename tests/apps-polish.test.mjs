@@ -123,7 +123,7 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   const app = new MerchantCreatorApp({ merchant });
   const html = await app._renderHTML();
   assert.match(html, /<details class="aa-cap-mats">/, "la lista de materiales va plegada");
-  assert.match(html, /<div class="aa-merchant-actions">[\s\S]*class="aa-merchant-actions-main"[\s\S]*class="aa-merchant-actions-more"/);
+  assert.match(html, /<footer class="aa-wb-foot aa-merchant-actions">[\s\S]*class="aa-wb-acts aa-merchant-actions-more"[\s\S]*class="aa-wb-acts aa-merchant-actions-main"[\s\S]*data-action="saveMerchant"/, "acciones en la barra inferior; guardar, la principal, a la derecha");
   assert.match(html, /data-action="deleteMerchant"[^>]*class="[^"]*is-danger|class="[^"]*is-danger[^"]*"[^>]*data-action="deleteMerchant"/);
   assert.match(html, /data-action="rerollStock"[^>]*aria-label=|aria-label="[^"]*"[^>]*data-action="rerollStock"/, "los secundarios son iconos con nombre accesible");
 }

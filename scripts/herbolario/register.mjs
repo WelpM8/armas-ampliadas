@@ -14,6 +14,7 @@ import { openManual, syncManualPack } from "./manual-pack.mjs";
 import * as Hamund from "./hamund.mjs";
 import * as MedicaPlantarum from "./medica-plantarum.mjs";
 import { openHerbalism } from "./apps/hamund-app.mjs";
+import { openCoatingDialog } from "../engine/herb-coatings.mjs";
 import { buildCatalogItem, catalogEntries } from "./aa-bridge.mjs";
 import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS } from "./data/amethyst-dragon-flora.mjs";
 import { AD_HERB_ITEMS } from "./data/amethyst-dragon-herbalism.mjs";
@@ -92,6 +93,7 @@ export function registerHerbolarioReady() {
       const f = readHerbFlags(item);
       if (!f?.hamundHerb && !f?.herbalMed) return;
       const res = await Hamund.handleSheetHerbUse(actor, item);
+      if (res?.coating) await openCoatingDialog(actor, item);
       if (res?.poisoned) ui.notifications?.warn(HT("SheetPoisoned", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
     } catch (err) {
       logError("error al procesar uso de hierba", err);

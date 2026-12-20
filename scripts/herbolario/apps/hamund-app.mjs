@@ -656,7 +656,7 @@ export class HamundApp extends ApplicationV2 {
     if (!actor || !item) return;
     const spec = HERBS_BY_ID[item.flags?.[MODULE_ID]?.hamundHerb];
     const res = await useHamundHerb(actor, item);
-    if (res.reason === "victim") {
+    if (res.reason === "victim" || res.reason === "coating") {
       // Veneno o peligro: su propia actividad tira la salvación de la víctima y ofrece aplicar el efecto.
       await item.use?.();
       return this.render();

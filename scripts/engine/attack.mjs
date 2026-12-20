@@ -14,6 +14,7 @@ import { applyOnHit, onHitProps } from "./onhit.mjs";
 import { applyAimingPenalty } from "./ac.mjs";
 import { contestCard } from "./cards.mjs";
 import { isOilActive, llOilsOf } from "./oils.mjs";
+import { coatingNote } from "./herb-coatings.mjs";
 import { llBrandOf, llRelOf } from "./guns.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
 
@@ -243,6 +244,8 @@ export function onBuildAttack(process, config) {
     config.parts.push("1");
     note(config, "aaReasons", loc("Engine.FazBowAtk"));
   }
+  const herbNote = coatingNote(item, ammo);
+  if (herbNote) note(config, "aaNotes", herbNote);
   const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
   if (coatedOil && isOilActive(coatedOil)) {
     note(config, "aaNotes", loc("Engine.CoatedOil", { name: coatedOil.name }));

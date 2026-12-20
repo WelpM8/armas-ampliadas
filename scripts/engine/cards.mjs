@@ -9,6 +9,7 @@ import { hasProp } from "../registry.mjs";
 import { tokenOf } from "./util.mjs";
 import { actorFromUuid } from "./onhit.mjs";
 import { chatCard, closeCard } from "../chat-card.mjs";
+import { coatingEffectText } from "./herb-coatings.mjs";
 import { onFireModeAction } from "./firemodes.mjs";
 import { itemFromUuid, repair } from "./guns.mjs";
 import { setWet } from "./attack.mjs";
@@ -238,6 +239,29 @@ export async function onCardAction(message, action, data = {}) {
     const text = passed
       ? loc("Engine.MHOilSavePass", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc })
       : loc("Engine.MHOilSaveFail", { target: tgt.name, total: Number.isFinite(total) ? total : "—", dc, effect: effectText });
+    if (message?.id && game?.messages?.get?.(message.id)) {
+      await asGM("closeNyborCard", { messageId: message.id, text });
+    } else if (message?.update) {
+      await message.update({ content: closeCard(message.content, text) });
+    }
+    ui.notifications?.info?.(text);
+    return passed;
+  }
+  if (action === "aa-herb-coat-save") {
+    const doc = (typeof fromUuid === "function" ? await fromUuid(data.target) : null) ?? actorFromUuid(data.target);
+    const tgt = doc?.actor ?? doc;
+    if (!tgt) return null;
+    if (!tgt.isOwner && !game.user?.isGM) throw new Error(loc("Errors.notOwner"));
+    const dc = Number(data.dc) || 10;
+    const ability = data.ability || "con";
+    const rolls = await tgt.rollSavingThrow?.({ ability, targetValue: dc, target: dc }, {}, {});
+    const total = Number(rolls?.[0]?.total);
+    const passed = Number.isFinite(total) ? total >= dc : false;
+    if (!passed && data.status) await tgt.toggleStatusEffect?.(data.status, { active: true });
+    const shown = Number.isFinite(total) ? total : "—";
+    const text = passed
+      ? loc("Coat.SavePass", { target: tgt.name, total: shown, dc })
+      : loc("Coat.SaveFail", { target: tgt.name, total: shown, dc, effect: coatingEffectText(data.herb) });
     if (message?.id && game?.messages?.get?.(message.id)) {
       await asGM("closeNyborCard", { messageId: message.id, text });
     } else if (message?.update) {

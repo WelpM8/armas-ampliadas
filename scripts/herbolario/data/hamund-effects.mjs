@@ -5,6 +5,7 @@
 import { MODULE_ID } from "../constants.mjs";
 import { aeChange } from "../compat.mjs";
 import { herbIconFor } from "./herb-icons.mjs";
+import { L, herbLang } from "../i18n.mjs";
 
 const H = 3600;
 const M = 60;
@@ -211,7 +212,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
     changes: () => [
       aeChange("flags.midi-qol.disadvantage.ability.save.dex", "override", "1"),
       aeChange("flags.midi-qol.disadvantage.ability.check.dex", "override", "1"),
-      aeChange("flags.midi-qol.OverTime", "add", "turn=start,tempHP=8,label=Arbusto adormecedor")
+      aeChange("flags.midi-qol.OverTime", "add", `turn=start,tempHP=8,label=${L({ es: "Arbusto adormecedor", en: "Numbing Bush" })}`)
     ],
     roll: { dis: ["save:dex", "check:dex"] }
   },
@@ -436,7 +437,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   hmTrollStyptic: {
     seconds: 1 * M,
-    changes: () => [aeChange("flags.midi-qol.OverTime", "override", "turn=start,damageRoll=2,damageType=healing,label=Estíptico de trol")]
+    changes: () => [aeChange("flags.midi-qol.OverTime", "override", `turn=start,damageRoll=2,damageType=healing,label=${L({ es: "Estíptico de trol", en: "Troll Styptic" })}`)]
   },
   hmWinterbite: {
     seconds: 1 * H,
@@ -520,7 +521,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   pfr_violetSlime: {
     victim: true,
     seconds: 1 * M,
-    changes: () => [aeChange("flags.midi-qol.OverTime", "override", "turn=start,damageRoll=2d6,damageType=acid,label=Limo violeta")]
+    changes: () => [aeChange("flags.midi-qol.OverTime", "override", `turn=start,damageRoll=2d6,damageType=acid,label=${L({ es: "Limo violeta", en: "Violet Slime" })}`)]
   }
 });
 
@@ -540,7 +541,7 @@ export function victimItemEffect(spec, name) {
   const isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14;
   return {
     _id: victimEffectId(spec.id),
-    name: name ?? spec.name,
+    name: name ?? (herbLang() === "en" ? (spec.en ?? spec.name) : spec.name),
     ...(isV14 ? { type: "base" } : {}),
     img: spec.img || herbIconFor(spec),
     transfer: false,
@@ -559,7 +560,7 @@ export function buildHerbEffectData(actor, spec) {
   if (!def || def.victim) return null;
   const isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14;
   return {
-    name: `Hierba: ${spec.name}`,
+    name: L({ es: `Hierba: ${spec.name}`, en: `Herb: ${spec.en ?? spec.enName ?? spec.name}` }),
     ...(isV14 ? { type: "base" } : {}),
     img: spec.img || herbIconFor(spec),
     origin: actor.uuid ?? null,

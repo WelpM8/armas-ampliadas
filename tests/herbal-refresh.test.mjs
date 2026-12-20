@@ -40,6 +40,18 @@ const items = {
   tool: mk(herbalToolsDocs()[0]),
   potion: mk(potionItemData("explorer_1")),
   remedy: mk(remedyItemData("malaria")),
+  // Veneno dado con la 2.7.4: sin efecto en la ficha ni salvación enlazada.
+  oldPoison: (() => {
+    const d = structuredClone(herbItemData("pfr_bloodspinePoison", 1));
+    delete d.effects;
+    const act = Object.values(d.system.activities)[0];
+    act.type = "utility"; delete act.save; act.effects = []; act.uses = { spent: 0, max: "", recovery: [] };
+    const it = mk(d, { system: { quantity: 4 } });
+    it.effects = [];
+    it.created = [];
+    it.createEmbeddedDocuments = async (type, docs, opts) => { it.created.push({ type, docs, opts }); return docs; };
+    return it;
+  })(),
   sword: { name: "Espada", system: {}, flags: {}, patches: [], update: async (p) => { sword.patches.push(p); } }
 };
 const sword = items.sword;
@@ -48,19 +60,33 @@ const lang = (l) => { setLang(l); globalThis.game.actors = [actor]; globalThis.g
 lang("es");
 
 // En español no hay nada que cambiar.
-assert.equal((await refreshHerbalItems()).updated, 0, "en español, las fichas ya están al día");
+assert.equal((await refreshHerbalItems({ dryRun: true })).updated, 1, "en español solo el veneno de la 2.7.4 necesita ponerse al día");
 
 lang("en");
 const dry = await refreshHerbalItems({ dryRun: true });
-assert.equal(dry.updated, 13, "simulación: cuenta sin tocar nada");
+assert.equal(dry.updated, 14, "simulación: cuenta sin tocar nada");
 assert.ok(Object.values(items).every(i => i.patches.length === 0));
 const res = await refreshHerbalItems();
-assert.equal(res.updated, 13);
+assert.equal(res.updated, 14);
 const p = (k) => Object.assign({}, ...items[k].patches);
 assert.equal(p("fanana").name, undefined, "mismo nombre en los dos idiomas: no cambia");
 assert.equal(p("nofall").name, "Nofall Leaves");
 assert.match(p("fanana")["system.description.value"], /It has 1d6 charges/);
-for (const k of Object.keys(items)) for (const key of Object.keys(p(k))) assert.ok(["name", "system.description.value"].includes(key), `${k}: solo nombre y descripción (no ${key})`);
+for (const k of Object.keys(items)) for (const key of Object.keys(p(k))) assert.ok(["name", "system.description.value", "system.activities"].includes(key), `${k}: solo nombre, descripción y acciones (no ${key})`);
+// El veneno de la 2.7.4 recibe su salvación con el efecto enlazado y el efecto en la ficha, sin tocar la cantidad.
+{
+  const it = items.oldPoison;
+  const acts = p("oldPoison")["system.activities"];
+  const act = Object.values(acts)[0];
+  assert.equal(act.type, "save");
+  assert.equal(act.effects[0].onSave, false);
+  assert.deepEqual(act.uses, { spent: 0, max: "", recovery: [] }, "conserva los usos propios de la acción");
+  assert.equal(it.created.length, 1);
+  assert.equal(it.created[0].type, "ActiveEffect");
+  assert.deepEqual(it.created[0].docs[0].statuses, ["paralyzed"]);
+  assert.equal(it.created[0].opts?.keepId, true, "con su id fijo, para que la acción lo encuentre");
+  assert.equal(it.system.quantity, 4);
+}
 assert.equal(p("tincture").name, "Fanana tincture");
 assert.equal(p("custom").name, undefined, "un nombre puesto a mano se respeta");
 assert.ok(p("custom")["system.description.value"], "pero la descripción se refresca");

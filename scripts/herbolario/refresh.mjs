@@ -1,8 +1,10 @@
 /**
  * Refresca las fichas del Herbolario que ya están en el mundo y en los personajes (hierbas de Hamund, flora y
  * herbolario de Amethyst Dragon, Herbal Medicine, Medica Plantarum, dotes, conjuros, útiles, pociones y remedios):
- * pone el nombre y la descripción en el idioma actual de Foundry, con los textos de esta versión.
- *  - Solo toca `name` y `system.description.value`: cantidad, cargas, usos e identificación quedan como estaban.
+ * pone el nombre, la descripción, las acciones y los efectos de la ficha al día, en el idioma actual de Foundry.
+ *  - Toca `name`, `system.description.value`, `system.activities` y los efectos propios del objeto (p. ej. el estado
+ *    que un veneno aplica a su víctima). Cantidad, cargas, usos del objeto e identificación quedan como estaban; de cada
+ *    acción se conservan sus usos propios. Las acciones o efectos que haya añadido el DJ no se borran.
  *  - El nombre solo cambia si es uno de los del módulo (en español o en inglés); uno puesto a mano se respeta.
  *  - Las hierbas sin identificar no se tocan (su nombre y su texto son el aviso de «sin identificar»).
  *  - Se conservan los bloques propios del DJ (`aa-lore`, `aa-brands-block`).
@@ -62,6 +64,45 @@ function keepCustomBlocks(next, cur) {
   return out;
 }
 
+/** ¿`a` (lo que construye el módulo) está contenido en `b` (lo que tiene el objeto)? Ignora lo que añade el esquema. */
+function subsetEqual(a, b) {
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => subsetEqual(x, b[i]));
+  if (a && typeof a === "object") return !!b && typeof b === "object" && Object.keys(a).every(k => subsetEqual(a[k], b[k]));
+  return a === b || (a == null && b == null) || (a === "" && b == null);
+}
+
+const plain = (item) => (typeof item?.toObject === "function" ? item.toObject() : item) ?? {};
+
+/** Acciones al día (conservando los usos propios de cada acción), o null si ya lo están. */
+function activitiesPatch(item, now) {
+  const built = now.system?.activities;
+  if (!built || !Object.keys(built).length) return null;
+  const cur = plain(item).system?.activities ?? {};
+  const out = {};
+  let changed = false;
+  for (const [id, act] of Object.entries(built)) {
+    const merged = cur[id]?.uses ? { ...act, uses: cur[id].uses } : act;
+    if (!subsetEqual(merged, cur[id])) changed = true;
+    out[id] = merged;
+  }
+  return changed ? out : null;
+}
+
+/** Efectos de la ficha que faltan o han cambiado ({ create, update }). */
+export function herbalRefreshEffects(item) {
+  const build = herbalBuilder(item);
+  if (!build || unidentified(item)) return { create: [], update: [] };
+  const wanted = build()?.effects ?? [];
+  const have = new Map((plain(item).effects ?? []).map(e => [e._id, e]));
+  const create = [], update = [];
+  for (const ef of wanted) {
+    const cur = have.get(ef._id);
+    if (!cur) create.push(ef);
+    else if (!subsetEqual(ef, cur)) update.push(ef);
+  }
+  return { create, update };
+}
+
 /** Cambios que necesita un objeto ({} si ya está al día o no es del Herbolario). */
 export function herbalRefreshPatch(item) {
   const build = herbalBuilder(item);
@@ -74,6 +115,8 @@ export function herbalRefreshPatch(item) {
   const cur = String(item.system?.description?.value ?? "");
   const next = keepCustomBlocks(now.system?.description?.value ?? "", cur);
   if (next && next !== cur) patch["system.description.value"] = next;
+  const acts = activitiesPatch(item, now);
+  if (acts) patch["system.activities"] = acts;
   return patch;
 }
 
@@ -87,9 +130,13 @@ export async function refreshHerbalItems({ dryRun = false } = {}) {
     if (!herbalBuilder(item)) return;
     inspected++;
     const patch = herbalRefreshPatch(item);
-    if (!Object.keys(patch).length) return;
+    const fx = herbalRefreshEffects(item);
+    if (!Object.keys(patch).length && !fx.create.length && !fx.update.length) return;
     updated++;
-    if (!dryRun && item.update) await item.update(patch);
+    if (dryRun) return;
+    if (fx.create.length && item.createEmbeddedDocuments) await item.createEmbeddedDocuments("ActiveEffect", fx.create, { keepId: true });
+    if (fx.update.length && item.updateEmbeddedDocuments) await item.updateEmbeddedDocuments("ActiveEffect", fx.update);
+    if (Object.keys(patch).length && item.update) await item.update(patch);
   };
   for (const item of all(globalThis.game?.items)) await one(item);
   for (const actor of all(globalThis.game?.actors)) for (const item of all(actor.items)) await one(item);

@@ -16,6 +16,7 @@ import { armorOf, creatureTypesOf, matchesCreatureType, targetsOf, touched } fro
 import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
 import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
+import { coatingDamage, coatingSaveCard, markCoatingHit } from "./herb-coatings.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
@@ -435,6 +436,13 @@ export function onPreDamage(config) {
         }
       }
     }
+  }
+
+  // Recubrimiento de hierba (Hamund): daño extra (p. ej. +1d8 de frío al primer impacto de cada turno).
+  const herbDmg = coatingDamage(item, ammo);
+  if (herbDmg) {
+    extra(herbDmg.formula, herbDmg.type);
+    if (base) notes(base, `${herbDmg.name} (+${herbDmg.formula})`);
   }
 
   // Locked & Loaded: propiedades, marcas de fabricante, mods y aceites de arma de fuego
@@ -1028,6 +1036,12 @@ export function onBuildDamage(process, config, index = 0) {
   const ammoEarly = rawAmmoEarly && typeof rawAmmoEarly === "object" ? rawAmmoEarly : (typeof rawAmmoEarly === "string" ? atkActorEarly?.items?.get?.(rawAmmoEarly) : null);
   const hasEqBalancedEarly = isMelee(item) && atkActorEarly?.items && [...atkActorEarly.items].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
   if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly) return;
+  // Recubrimiento de hierba con Midi-QOL: va en la tirada base; si la configuración se reconstruyó, se repone sin duplicar.
+  const herbDmgB = game?.modules?.get?.("midi-qol")?.active && Array.isArray(config.parts) ? coatingDamage(item, ammoEarly) : null;
+  if (herbDmgB) {
+    const part = `${herbDmgB.formula}[${herbDmgB.type}]`;
+    if (!config.parts.includes(part)) config.parts.push(part);
+  }
   if (subject?.damage?.includeBase !== false) {
     applyModeDice(item, config, mode);
     const atkActor = actorOf(process);
@@ -1398,8 +1412,11 @@ export function onDamageRolled(rolls, data = {}) {
     breakImprovised(item).catch(err => console.warn(`${MODULE_ID} | lucha improvisada`, err));
   }
   const tActor = damageTargets(data)[0]?.actor ?? null;
-  if (!tActor) return;
   const ammo = (data?.ammunition?.flags ? data.ammunition : null) ?? item?.actor?.items?.get?.(item?.system?.ammunition?.consume?.target ?? data?.ammunition?.id) ?? null;
+  markCoatingHit(item, ammo);
+  if (!tActor) return;
+  const herbSave = coatingSaveCard(item, ammo, tActor);
+  if (herbSave) ChatMessage.create?.(herbSave);
   const coatedOil = item.flags?.[MODULE_ID]?.coatedOil ?? ammo?.flags?.[MODULE_ID]?.coatedOil;
   const mhSpec = mhOilSaveSpec(coatedOil, tActor);
   if (mhSpec) {

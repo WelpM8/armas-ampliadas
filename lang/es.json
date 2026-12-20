@@ -2110,7 +2110,8 @@
       "ArbalestSiegeBolts": "Virote de asedio: doble daño contra objetos y estructuras",
       "ArbalestImpactBolts": "Virote de choque: objetivo Grande o menor salva FUE CD 14 o queda derribado y empujado 10 pies",
       "ArbalestWhistlerBolts": "Virote silbante: ignora cobertura media",
-      "AttackOnlyAmmo": "{name}: +{n} solo al ataque"
+      "AttackOnlyAmmo": "{name}: +{n} solo al ataque",
+      "CocaCrashEffect": "Bajón de hoja de coca (-1 a las salvaciones)"
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",
@@ -2195,7 +2196,7 @@
       "PlaqueSub": "Pone al día las armas de las fichas con el catálogo actual",
       "FootHint": "Se conserva el bonificador mágico de cada objeto.",
       "RefreshHerbsBtn": "Refrescar fichas del Herbolario",
-      "RefreshHerbsTip": "Pone en el idioma actual el nombre y la descripción de las hierbas, preparados, pociones, remedios, dotes y útiles del Herbolario que ya tienen los personajes y el mundo. No toca cantidades, cargas ni identificación; respeta los nombres puestos a mano y las hierbas sin identificar.",
+      "RefreshHerbsTip": "Pone al día las hierbas, preparados, venenos, pociones, remedios, dotes y útiles del Herbolario que ya tienen los personajes y el mundo: nombre y descripción en el idioma actual, acciones y efectos de esta versión (por ejemplo, el estado que un veneno aplica a su víctima). No toca cantidades, cargas ni identificación; respeta los nombres puestos a mano y las hierbas sin identificar.",
       "RefreshHerbsDone": "Herbolario: {updated} ficha(s) actualizadas de {inspected} revisadas."
     },
     "Damage": {
@@ -6934,6 +6935,24 @@
       "InspectTip": "Ver la ficha completa",
       "OpenSheetTip": "Abrir desde el compendio (se puede arrastrar a una ficha)",
       "SheetMissing": "No encuentro este objeto en el compendio del Herbolario."
+    },
+    "Coat": {
+      "AppliedTitle": "Recubrimiento aplicado",
+      "AppliedCard": "{actor} aplica {herb} a {item}.",
+      "SelectTitle": "Recubrir arma o munición",
+      "SelectPrompt": "¿A qué arma o munición aplicas {herb}?",
+      "ApplyBtn": "Aplicar",
+      "NoTarget": "No tienes ningún arma ni munición a la que aplicar {herb}.",
+      "DurMinutes": "Dura {n} min",
+      "DurRest": "Dura hasta tu próximo descanso largo",
+      "DurPermanent": "No caduca",
+      "AttackNote": "{herb}: {note}",
+      "SaveCard": "{target} debe superar una salvación de {ab} CD {dc} o: {effect}.",
+      "SaveBtn": "Salvación de {ab} CD {dc}",
+      "SavePass": "{target} supera la salvación ({total} contra CD {dc}).",
+      "SaveFail": "{target} falla la salvación ({total} contra CD {dc}): {effect}.",
+      "ExpiredTitle": "Recubrimiento agotado",
+      "ExpiredBody": "{herb} ya no cubre {item}."
     }
   },
   "EXP": {

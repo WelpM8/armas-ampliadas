@@ -16,6 +16,7 @@ import { registerCards } from "./engine/cards.mjs";
 import { registerGuard } from "./engine/ac.mjs";
 import { registerSpells } from "./engine/spells.mjs";
 import { registerOils } from "./engine/oils.mjs";
+import { registerHerbCoatings } from "./engine/herb-coatings.mjs";
 import { registerPoisons } from "./engine/poisons.mjs";
 import { registerManual } from "./manual.mjs";
 import { registerIntoxication, setIntoxicationLevel, adjustIntoxication, recoverIntoxication } from "./engine/intoxication.mjs";
@@ -82,6 +83,7 @@ Hooks.once("ready", () => {
   registerAsinine();
   registerSpells();
   registerOils();
+  registerHerbCoatings();
   registerPoisons();
   registerIntoxication();
   registerManual();

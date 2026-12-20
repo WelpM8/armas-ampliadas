@@ -10,6 +10,7 @@ import { MODULE_ID } from "./constants.mjs";
 import { aeChange } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
 import { buildHerbEffectData, isVictimEffect } from "./data/hamund-effects.mjs";
+import { isHerbCoating } from "./data/herb-coatings.mjs";
 import { HAMUND_DESCRIPTIONS } from "./data/hamund-descriptions.mjs";
 import { HERBAL_MEDICINE_ITEMS, HM_BY_ID, hmCoreExtraDocs, hmItemData } from "./data/herbal-medicine.mjs";
 import { getDCMod, getRules, getToxicityBaseDC } from "./settings.mjs";
@@ -416,6 +417,8 @@ export async function handleSheetHerbUse(actor, item, { rollConSave = null } = {
   if (!spec) return { ok: false, reason: "notHerb" };
   // Venenos y peligros con efecto para la víctima: usarlos no es ingerir una hierba (ni toxicidad ni efecto propio).
   if (isVictimEffect(spec.id)) return { ok: true, poisoned: false, victim: true, effectApplied: false, herb: spec.name };
+  // Recubrimientos de arma o munición: tampoco se ingieren (se elige el arma después, en register.mjs).
+  if (isHerbCoating(spec.id)) return { ok: true, poisoned: false, coating: true, effectApplied: false, herb: spec.name };
 
   const rules = getRules();
   const active = actor.getFlag(MODULE_ID, "hamundActive") ?? null;
@@ -468,6 +471,8 @@ export async function useHamundHerb(actor, item, { rollConSave = null } = {}) {
   if (!spec) return { ok: false, reason: "notHerb" };
   // Venenos y peligros con efecto para la víctima: se usan con su propia actividad (salvación de la víctima).
   if (isVictimEffect(spec.id)) return { ok: false, reason: "victim", herb: spec.name };
+  // Recubrimientos: se usan con su actividad, que después pide el arma o la munición.
+  if (isHerbCoating(spec.id)) return { ok: false, reason: "coating", herb: spec.name };
 
   const rules = getRules();
   const active = actor.getFlag(MODULE_ID, "hamundActive") ?? null;

@@ -501,7 +501,7 @@ function bindCardButtons(html) {
         }
         if (actor.createEmbeddedDocuments) {
           await actor.createEmbeddedDocuments("ActiveEffect", [{
-            name: "Bajón de hoja de coca (-1 salvaciones)",
+            name: loc("Engine.CocaCrashEffect"),
             img: "icons/magic/unholy/silhouette-robe-evil-power.webp",
             duration: { seconds: 3600 },
             disabled: false,

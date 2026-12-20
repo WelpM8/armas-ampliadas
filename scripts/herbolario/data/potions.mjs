@@ -3,6 +3,7 @@
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
+import { L, LBL } from "../i18n.mjs";
 
 export const EXPEDITION_POTIONS = Object.freeze({
   explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/svg/regen.svg" },
@@ -75,13 +76,13 @@ export function potionItemData(key, qty = 1) {
       description: {
         value: expCard({
           pills: [
-            { text: "Poción de expedición", kind: "type", icon: "fa-solid fa-flask" },
+            { text: L({ es: "Poción de expedición", en: "Expedition potion" }), kind: "type", icon: "fa-solid fa-flask" },
             rarityPill(spec.rarity),
-            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+            { text: L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${desc}</p>`,
-          rule: `<strong>Uso en juego:</strong> Bébela como acción (1 uso; se consume al utilizarse). El módulo aplica el efecto automáticamente en la marcha o el campamento.`,
-          source: `Herbolario y Alquimia · Pociones de expedición`
+          rule: L({ es: "<strong>Uso en juego:</strong> Bébela como acción (1 uso; se consume al utilizarse). El módulo aplica el efecto automáticamente en la marcha o el campamento.", en: "<strong>In play:</strong> Drink it as an action (1 use; consumed when used). The module applies the effect automatically during the march or at camp." }),
+          source: L({ es: "Herbolario y Alquimia · Pociones de expedición", en: "Herbalism & Apothecary · Expedition potions" })
         })
       },
       // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.

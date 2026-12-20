@@ -14,12 +14,16 @@ import {
   MP_REC_BY_ID,
   MP_RECIPES,
   MP_STANDARD_IDS,
+  mpIngName,
   mpIngredientItemData,
+  mpLabel,
   mpPotionItemData,
+  mpRecEffect,
+  mpRecName,
   zoneToMpBiomes
 } from "./data/medica-plantarum.mjs";
 
-export { MP_BIOMES, MP_INGREDIENTS, MP_ING_BY_ID, MP_RECIPES, MP_REC_BY_ID, MP_STANDARD_IDS, zoneToMpBiomes };
+export { MP_BIOMES, MP_INGREDIENTS, MP_ING_BY_ID, MP_RECIPES, MP_REC_BY_ID, MP_STANDARD_IDS, mpIngName, mpLabel, mpRecEffect, mpRecName, zoneToMpBiomes };
 
 const RARITY_STEP_DOWN = { legendary: "rare", rare: "uncommon", uncommon: "common", common: "common" };
 
@@ -141,7 +145,7 @@ export function mpMatchIngredients(actor, recipeId) {
       if (take(req.id, req.qty)) continue;
       const subId = subs.find(s => (avail.get(s) ?? 0) >= req.qty);
       if (subId && take(subId, req.qty)) continue;
-      missing.push(MP_ING_BY_ID[req.id]?.name ?? req.id);
+      missing.push(mpIngName(req.id));
     } else if (req.anyOf) {
       if (req.distinct) {
         const picked = [];
@@ -151,10 +155,10 @@ export function mpMatchIngredients(actor, recipeId) {
             if (picked.length === req.qty) break;
           }
         }
-        if (picked.length < req.qty) missing.push(req.label ?? "Ingredientes");
+        if (picked.length < req.qty) missing.push(mpLabel(req.label ?? "Ingredientes"));
       } else {
         const cand = req.anyOf.find(id => (avail.get(id) ?? 0) >= req.qty);
-        if (!cand || !take(cand, req.qty)) missing.push(req.label ?? "Ingrediente");
+        if (!cand || !take(cand, req.qty)) missing.push(mpLabel(req.label ?? "Ingrediente"));
       }
     } else if (req.anyDmg) {
       const pool = new Set(req.anyDmg.flatMap(d => MP_DAMAGE_TYPES[d] ?? []));
@@ -167,7 +171,7 @@ export function mpMatchIngredients(actor, recipeId) {
         left -= used;
         if (left === 0) break;
       }
-      if (left > 0) missing.push(req.label ?? "Ingrediente elemental");
+      if (left > 0) missing.push(mpLabel(req.label ?? "Ingrediente elemental"));
     } else if (req.anyBiome) {
       const pool = MP_INGREDIENTS.filter(i => i.biomes?.[req.anyBiome]).map(i => i.id);
       let left = req.qty;
@@ -179,7 +183,7 @@ export function mpMatchIngredients(actor, recipeId) {
         left -= used;
         if (left === 0) break;
       }
-      if (left > 0) missing.push(req.label ?? "Ingrediente de bioma");
+      if (left > 0) missing.push(mpLabel(req.label ?? "Ingrediente de bioma"));
     }
   }
   return { ok: missing.length === 0, plan, missing };

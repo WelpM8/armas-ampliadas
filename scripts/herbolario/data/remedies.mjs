@@ -5,6 +5,7 @@
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
+import { L, LBL } from "../i18n.mjs";
 
 /** Id fijo de la actividad «Tomar» (16 caracteres, como pide Foundry). */
 export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
@@ -47,13 +48,13 @@ export function remedyItemData(disease, qty = 1) {
       description: {
         value: expCard({
           pills: [
-            { text: "Remedio herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
+            { text: L({ es: "Remedio herbal", en: "Herbal remedy" }), kind: "type", icon: "fa-solid fa-mortar-pestle" },
             rarityPill("common"),
-            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+            { text: L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
-          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
-          source: `Herbolario y Alquimia · Enfermedades y remedios de la jungla`
+          rule: `<strong>${L({ es: "Aplicación", en: "Use" })}:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
+          source: L({ es: "Herbolario y Alquimia · Enfermedades y remedios de la jungla", en: "Herbalism & Apothecary · Jungle diseases and remedies" })
         })
       },
       // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.

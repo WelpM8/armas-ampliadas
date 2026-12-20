@@ -7,6 +7,10 @@
 import { MODULE_ID } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 import { aeChange } from "../compat.mjs";
+import { MP_ING_EN, MP_LABEL_EN, MP_REC_EN } from "./medica-plantarum.en.mjs";
+import { L, LBL, herbLang, rarityLabel } from "../i18n.mjs";
+
+const MP_SOURCE = { es: "Medica Plantarum (v1.0) · Herbolario y Alquimia", en: "Medica Plantarum (v1.0) · Herbalism & Apothecary" };
 
 export const MP_BIOMES = Object.freeze([
   "alpine", "coastal", "desert", "freshwater", "grassland",
@@ -300,29 +304,44 @@ export function zoneToMpBiomes(zoneId = "") {
 }
 
 const BIOME_ES = {
-  alpine: "Alpino", coastal: "Costero", desert: "Desierto", freshwater: "Agua dulce",
-  grassland: "Pradera", marine: "Marino", temperateForest: "Bosque templado",
-  tropicalForest: "Selva tropical", urban: "Urbano", tundra: "Tundra"
+  alpine: { es: "Alpino", en: "Alpine" }, coastal: { es: "Costero", en: "Coastal" }, desert: { es: "Desierto", en: "Desert" },
+  freshwater: { es: "Agua dulce", en: "Freshwater" }, grassland: { es: "Pradera", en: "Grassland" }, marine: { es: "Marino", en: "Marine" },
+  temperateForest: { es: "Bosque templado", en: "Temperate forest" }, tropicalForest: { es: "Selva tropical", en: "Tropical forest" },
+  urban: { es: "Urbano", en: "Urban" }, tundra: { es: "Tundra", en: "Tundra" }
 };
-const RARITY_ES = { common: "Común", uncommon: "Poco común", rare: "Rara", veryRare: "Muy rara", legendary: "Legendaria" };
 const DMG_ES = {
-  acid: "Ácido", bludgeoning: "Contundente", cold: "Frío", fire: "Fuego", force: "Fuerza",
-  lightning: "Relámpago", necrotic: "Necrótico", piercing: "Perforante", poison: "Veneno",
-  psychic: "Psíquico", radiant: "Radiante", slashing: "Cortante", thunder: "Trueno"
+  acid: { es: "Ácido", en: "Acid" }, bludgeoning: { es: "Contundente", en: "Bludgeoning" }, cold: { es: "Frío", en: "Cold" },
+  fire: { es: "Fuego", en: "Fire" }, force: { es: "Fuerza", en: "Force" }, lightning: { es: "Relámpago", en: "Lightning" },
+  necrotic: { es: "Necrótico", en: "Necrotic" }, piercing: { es: "Perforante", en: "Piercing" }, poison: { es: "Veneno", en: "Poison" },
+  psychic: { es: "Psíquico", en: "Psychic" }, radiant: { es: "Radiante", en: "Radiant" }, slashing: { es: "Cortante", en: "Slashing" },
+  thunder: { es: "Trueno", en: "Thunder" }
 };
+const biomeLabel = (b) => (BIOME_ES[b] ? L(BIOME_ES[b]) : b);
+const dmgLabel = (d) => (DMG_ES[d] ? L(DMG_ES[d]) : d);
+const isEn = () => herbLang() === "en";
+
+/** Nombre visible de un ingrediente (inglés con Foundry en inglés). */
+export const mpIngName = (id) => { const i = MP_ING_BY_ID[id]; return i ? (isEn() ? i.en : i.name) : id; };
+/** Nombre visible de una fórmula. */
+export const mpRecName = (id) => { const r = MP_REC_BY_ID[id]; return r ? (isEn() ? r.en : r.name) : id; };
+/** Efecto visible de una fórmula. */
+export const mpRecEffect = (id) => { const r = MP_REC_BY_ID[id]; return r ? ((isEn() ? MP_REC_EN[id] : null) ?? r.effect) : ""; };
+/** Rótulo de un grupo de ingredientes («Algas o Quelpo»…). */
+export const mpLabel = (label) => (isEn() ? (MP_LABEL_EN[label] ?? label) : label);
 
 /** Datos de ítem Foundry dnd5e 6.1+ para un ingrediente de Medica Plantarum. */
 export function mpIngredientItemData(ingId, qty = 1) {
   const spec = MP_ING_BY_ID[ingId];
   if (!spec) return null;
   const biomesText = Object.entries(spec.biomes ?? {})
-    .map(([b, r]) => `${BIOME_ES[b] ?? b} (${RARITY_ES[r] ?? r})`)
+    .map(([b, r]) => `${biomeLabel(b)} (${rarityLabel(r)})`)
     .join(", ");
   const usedIn = MP_RECIPES
     .filter(r => (r.ingredients ?? []).some(req => req.id === ingId))
-    .map(r => r.name);
+    .map(r => mpRecName(r.id));
+  const dmgText = spec.dmg.map(dmgLabel).join(", ");
   return {
-    name: `${spec.name} (${spec.en})`,
+    name: isEn() ? spec.en : `${spec.name} (${spec.en})`,
     type: "loot",
     img: spec.img,
     system: {
@@ -332,26 +351,26 @@ export function mpIngredientItemData(ingId, qty = 1) {
       description: {
         value: expCard({
           pills: [
-            { text: "Ingrediente botánico", kind: "type", icon: "fa-solid fa-seedling" },
+            { text: L({ es: "Ingrediente botánico", en: "Botanical ingredient" }), kind: "type", icon: "fa-solid fa-seedling" },
             rarityPill(Object.values(spec.biomes ?? {})[0] ?? "common"),
-            ...Object.keys(spec.biomes ?? {}).slice(0, 2).map(b => ({ text: BIOME_ES[b] ?? b, kind: "biome", icon: "fa-solid fa-map-pin" }))
+            ...Object.keys(spec.biomes ?? {}).slice(0, 2).map(b => ({ text: biomeLabel(b), kind: "biome", icon: "fa-solid fa-map-pin" }))
           ],
           lead: spec.scientific,
           body: [
-            `<p>${spec.summary}</p>`,
-            expSubhead("Datos de campo"),
+            `<p>${(isEn() ? MP_ING_EN[spec.id] : null) ?? spec.summary}</p>`,
+            expSubhead(L({ es: "Datos de campo", en: "Field notes" })),
             expList([
-              `<strong>Biomas:</strong> ${biomesText}`,
-              spec.dmg.length ? `<strong>Afinidad elemental:</strong> ${spec.dmg.map(d => DMG_ES[d] ?? d).join(", ")}` : "",
-              `<strong>Recolección:</strong> Tirada de <em>Naturaleza</em> en su bioma desde la pestaña <em>Medica Plantarum</em> del Herbolario.`
+              `<strong>${L({ es: "Biomas", en: "Biomes" })}:</strong> ${biomesText}`,
+              spec.dmg.length ? `<strong>${L({ es: "Afinidad elemental", en: "Elemental affinity" })}:</strong> ${dmgText}` : "",
+              L({ es: "<strong>Recolección:</strong> Tirada de <em>Naturaleza</em> en su bioma desde la pestaña <em>Medica Plantarum</em> del Herbolario.", en: "<strong>Gathering:</strong> a <em>Nature</em> roll in its biome from the <em>Medica Plantarum</em> tab of the Herbalism window." })
             ])
           ].join(""),
           rule: usedIn.length
-            ? `<strong>Se usa en:</strong> ${usedIn.join(", ")}.`
+            ? `<strong>${L({ es: "Se usa en", en: "Used in" })}:</strong> ${usedIn.join(", ")}.`
             : spec.dmg.length
-              ? `<strong>Uso alquímico:</strong> Reactivo elemental de sustitución en fórmulas de afinidad ${spec.dmg.map(d => DMG_ES[d] ?? d).join(", ")}.`
-              : `<strong>Uso alquímico:</strong> Espécimen botánico de reserva para <em>Suministros de alquimista</em> o investigación del DJ.`,
-          source: `Medica Plantarum (v1.0) · Herbolario y Alquimia`
+              ? L({ es: `<strong>Uso alquímico:</strong> Reactivo elemental de sustitución en fórmulas de afinidad ${dmgText}.`, en: `<strong>Alchemical use:</strong> An elemental substitute reagent in formulas with a ${dmgText} affinity.` })
+              : L({ es: "<strong>Uso alquímico:</strong> Espécimen botánico de reserva para <em>Suministros de alquimista</em> o investigación del DJ.", en: "<strong>Alchemical use:</strong> A spare botanical specimen for <em>alchemist's supplies</em> or GM research." }),
+          source: L(MP_SOURCE)
         })
       }
     },
@@ -439,11 +458,12 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
   const r = MP_REC_BY_ID[recId];
   if (!r) return null;
   const dc = r.saveDC ? r.saveDC + dcMod : null;
-  const desc = dc ? r.effect.replace(/CD \d+/g, `CD ${dc}`) : r.effect;
+  const effect = mpRecEffect(r.id);
+  const desc = dc ? effect.replace(/CD \d+/g, `CD ${dc}`).replace(/DC \d+/g, `DC ${dc}`) : effect;
   const priceMap = { common: 50, uncommon: 150, rare: 500, veryRare: 2500, legendary: 10000 };
   const ingList = r.ingredients.map(req => {
-    if (req.id) return `${MP_ING_BY_ID[req.id]?.name ?? req.id}${req.qty > 1 ? ` ×${req.qty}` : ""}`;
-    return req.label ?? "Ingrediente";
+    if (req.id) return `${mpIngName(req.id)}${req.qty > 1 ? ` ×${req.qty}` : ""}`;
+    return mpLabel(req.label ?? "Ingrediente");
   }).join(", ");
 
   const activities = {};
@@ -454,7 +474,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
     const isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14;
     effects.push({
       _id: "expMpEff00000001",
-      name: r.name,
+      name: mpRecName(r.id),
       ...(isV14 ? { type: "base" } : {}),
       img: r.img,
       transfer: false,
@@ -471,7 +491,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
     activities.expMpHeal0000001 = {
       _id: "expMpHeal0000001",
       type: "heal",
-      name: "Beber",
+      name: L({ es: "Beber", en: "Drink" }),
       activation: { type: "action", value: 1 },
       healing: m
         ? { number: Number(m[1]), denomination: Number(m[2]), bonus: m[3], types: ["healing"] }
@@ -483,7 +503,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
     activities.expMpSave0000001 = {
       _id: "expMpSave0000001",
       type: "save",
-      name: isFire ? "Exhalar fuego" : "Aplicar veneno",
+      name: isFire ? L({ es: "Exhalar fuego", en: "Breathe fire" }) : L({ es: "Aplicar veneno", en: "Apply poison" }),
       activation: { type: isFire ? "bonus" : "action", value: 1 },
       save: { ability: [isFire ? "dex" : "con"], dc: { calculation: "", formula: String(dc) } },
       damage: {
@@ -496,7 +516,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
     activities.expMpSave0000001 = {
       _id: "expMpSave0000001",
       type: "save",
-      name: "Beber",
+      name: L({ es: "Beber", en: "Drink" }),
       activation: { type: "action", value: 1 },
       save: { ability: ["wis"], dc: { calculation: "", formula: String(dc) } },
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
@@ -505,7 +525,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
     activities.expMpUse00000001 = {
       _id: "expMpUse00000001",
       type: "utility",
-      name: "Usar poción",
+      name: L({ es: "Usar poción", en: "Use potion" }),
       activation: { type: "action", value: 1 },
       effects: effSpec ? [{ _id: "expMpEff00000001" }] : [],
       consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] }
@@ -513,7 +533,7 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
   }
 
   return {
-    name: `${r.name} (${r.en})`,
+    name: isEn() ? r.en : `${r.name} (${r.en})`,
     type: "consumable",
     img: r.img,
     system: {
@@ -526,26 +546,29 @@ export function mpPotionItemData(recId, qty = 1, { dcMod = 0 } = {}) {
       description: {
         value: expCard({
           pills: [
-            { text: "Poción alquímica", kind: "type", icon: "fa-solid fa-flask" },
+            { text: L({ es: "Poción alquímica", en: "Alchemical potion" }), kind: "type", icon: "fa-solid fa-flask" },
             rarityPill(r.rarity),
-            { text: r.standard ? "Estándar" : r.homebrew ? "Homebrew" : "Avanzada", kind: "craft", icon: "fa-solid fa-book-open" },
-            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" },
-            dc ? { text: `CD ${dc}`, kind: "tox", icon: "fa-solid fa-shield-halved" } : null
+            { text: r.standard ? L({ es: "Estándar", en: "Standard" }) : r.homebrew ? "Homebrew" : L({ es: "Avanzada", en: "Advanced" }), kind: "craft", icon: "fa-solid fa-book-open" },
+            { text: L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" },
+            dc ? { text: `${L({ es: "CD", en: "DC" })} ${dc}`, kind: "tox", icon: "fa-solid fa-shield-halved" } : null
           ],
-          lead: r.en,
+          lead: isEn() ? "" : r.en,
           body: [
             `<p>${desc}</p>`,
-            expSubhead("Elaboración y fórmula"),
+            expSubhead(L({ es: "Elaboración y fórmula", en: "Crafting and formula" })),
             expList([
-              `<strong>Herramienta:</strong> <em>Suministros de alquimista</em> (1 h de elaboración · ${r.copyHours} h de copia al cuaderno).`,
-              `<strong>Fórmula:</strong> ${ingList}.`,
+              L({ es: `<strong>Herramienta:</strong> <em>Suministros de alquimista</em> (1 h de elaboración · ${r.copyHours} h de copia al cuaderno).`, en: `<strong>Tool:</strong> <em>alchemist's supplies</em> (1 hour to brew · ${r.copyHours} hours to copy into the notebook).` }),
+              `<strong>${L({ es: "Fórmula", en: "Formula" })}:</strong> ${ingList}.`,
               r.substitutes
-                ? `<strong>Sustitutos:</strong> ${typeof r.substitutes === "string" ? r.substitutes : `Cualquier ingrediente en lugar de ${(r.substitutes.anyWith ?? []).map(id => MP_ING_BY_ID[id]?.name ?? id).join(", ")}.`}`
+                ? `<strong>${L({ es: "Sustitutos", en: "Substitutes" })}:</strong> ${typeof r.substitutes === "string" ? r.substitutes : L({ es: `Cualquier ingrediente en lugar de ${(r.substitutes.anyWith ?? []).map(mpIngName).join(", ")}.`, en: `${(r.substitutes.anyWith ?? []).map(mpIngName).join(", ")} can replace any ingredient.` })}`
                 : ""
             ])
           ].join(""),
-          rule: `<strong>Uso:</strong> ${r.id === "mpPoison" ? "Aplicar como acción sobre un arma o munición (1 uso; se consume al utilizarse)." : "Beber o administrar como acción (1 uso; se consume al utilizarse)."}${dc ? ` Salvación CD ${dc}${dcMod ? ` (${dcMod > 0 ? "+" : ""}${dcMod} mod. CD)` : ""}.` : ""}`,
-          source: `Medica Plantarum (v1.0) · Herbolario y Alquimia`
+          rule: L({
+            es: `<strong>Uso:</strong> ${r.id === "mpPoison" ? "Aplicar como acción sobre un arma o munición (1 uso; se consume al utilizarse)." : "Beber o administrar como acción (1 uso; se consume al utilizarse)."}${dc ? ` Salvación CD ${dc}${dcMod ? ` (${dcMod > 0 ? "+" : ""}${dcMod} mod. CD)` : ""}.` : ""}`,
+            en: `<strong>Use:</strong> ${r.id === "mpPoison" ? "Apply to a weapon or ammunition as an action (1 use; consumed when used)." : "Drink or administer as an action (1 use; consumed when used)."}${dc ? ` Save DC ${dc}${dcMod ? ` (${dcMod > 0 ? "+" : ""}${dcMod} DC modifier)` : ""}.` : ""}`
+          }),
+          source: L(MP_SOURCE)
         })
       }
     },

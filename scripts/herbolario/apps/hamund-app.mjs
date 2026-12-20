@@ -4,7 +4,8 @@
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { wbPlaque, wbIndex, wbPurse, wbReplace } from "../../apps/workbench.mjs";
-import { HT } from "../i18n.mjs";
+import { HT, L, herbName } from "../i18n.mjs";
+import { gp as gpText, herbFull, herbNameHtml, herbNameText, herbSummary, hmText, usesLabel } from "../herb-text.mjs";
 import { card, postCard } from "../chat.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
@@ -50,9 +51,13 @@ import {
   giveMpIngredient,
   mpCraftPotion,
   mpForageThresholds,
+  mpIngName,
+  mpLabel,
   mpLearnRecipe,
   mpMatchIngredients,
   mpNotebook,
+  mpRecEffect,
+  mpRecName,
   mpRollForage,
   zoneToMpBiomes
 } from "../medica-plantarum.mjs";
@@ -92,10 +97,10 @@ function iconBadgeHtml(kind = "herb") {
 }
 
 function herbDetailsHtml(h) {
-  const full = HAMUND_DESCRIPTIONS[h.id];
-  if (!full) return `<div class="exp-hint">${esc(h.summary)}</div>`;
+  const full = herbFull(h.id);
+  if (!full) return `<div class="exp-hint">${esc(herbSummary(h))}</div>`;
   return `
-    <div class="exp-hint">${esc(h.summary)}</div>
+    <div class="exp-hint">${esc(herbSummary(h))}</div>
     <details class="exp-hamund-more">
       <summary>${esc(loc("Hamund.ReadFull"))}</summary>
       <p>${esc(full.lore)}</p>
@@ -194,7 +199,8 @@ export class HamundApp extends ApplicationV2 {
     return base.filter(h => {
       if (!q) return true;
       const full = HAMUND_DESCRIPTIONS[h.id];
-      return norm(`${h.name} ${h.en} ${h.summary} ${h.flavor ?? ""} ${full?.lore ?? ""} ${full?.effect ?? ""}`).includes(q);
+      const fullT = herbFull(h.id);
+      return norm(`${h.name} ${h.en} ${h.summary} ${herbSummary(h)} ${h.flavor ?? ""} ${full?.lore ?? ""} ${full?.effect ?? ""} ${fullT?.lore ?? ""} ${fullT?.effect ?? ""}`).includes(q);
     });
   }
 
@@ -204,7 +210,7 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml("herb")}
           <div>
-            <strong>${esc(h.name)}</strong> <em>(${esc(h.en)})</em> · <small>${esc(loc(`Hamund.Biome.${h.env}`))} · ${h.price} po${h.prep ? " · Prep." : ""}</small>${herbChipsHtml(h)}
+            ${herbNameHtml(h)} · <small>${esc(loc(`Hamund.Biome.${h.env}`))} · ${gpText(h.price)}${h.prep ? " · Prep." : ""}</small>${herbChipsHtml(h)}
             ${herbDetailsHtml(h)}
           </div>
         </div>
@@ -220,11 +226,11 @@ export class HamundApp extends ApplicationV2 {
           <div class="exp-hamund-head-row">
             ${iconBadgeHtml("herb")}
             <div>
-              <strong>${esc(h.name)}</strong> <em>(${esc(h.en)})</em> · <small>${esc(loc(`Hamund.Biome.${h.env}`))}${h.prep ? " · Prep." : ""}</small>${herbChipsHtml(h)}
+              ${herbNameHtml(h)} · <small>${esc(loc(`Hamund.Biome.${h.env}`))}${h.prep ? " · Prep." : ""}</small>${herbChipsHtml(h)}
               ${herbDetailsHtml(h)}
             </div>
           </div>
-          <button type="button" class="exp-btn exp-mini" data-action="buyHerb" data-herb-id="${esc(h.id)}"><i class="fa-solid fa-coins"></i> ${price} po</button>
+          <button type="button" class="exp-btn exp-mini" data-action="buyHerb" data-herb-id="${esc(h.id)}"><i class="fa-solid fa-coins"></i> ${gpText(price)}</button>
         </li>`;
     }).join("");
   }
@@ -236,26 +242,26 @@ export class HamundApp extends ApplicationV2 {
     const list = MP_RECIPES.filter(r => {
       if (this.mpFilter === "known" && !nb.knownSet.has(r.id)) return false;
       if (this.mpFilter === "standard" && !r.standard) return false;
-      return !q || norm(`${r.name} ${r.en} ${r.effect}`).includes(q);
+      return !q || norm(`${r.name} ${r.en} ${r.effect} ${mpRecEffect(r.id)}`).includes(q);
     });
     if (!list.length) return `<li class="exp-hint">${esc(loc("Hamund.EmptyCatalog"))}</li>`;
     return list.map(r => {
       const known = nb.knownSet.has(r.id);
       const match = actor ? mpMatchIngredients(actor, r.id) : { ok: false, missing: [] };
       const ingText = r.ingredients.map(req => {
-        if (req.id) return `${MP_ING_BY_ID[req.id]?.name ?? req.id}${req.qty > 1 ? ` ×${req.qty}` : ""}`;
-        return req.label ?? "Ingrediente";
+        if (req.id) return `${mpIngName(req.id)}${req.qty > 1 ? ` ×${req.qty}` : ""}`;
+        return mpLabel(req.label ?? "Ingrediente");
       }).join(", ");
       const complex = r.rarity === "rare" || r.rarity === "veryRare" || r.rarity === "legendary";
       const missingTip = match.missing.length ? `${loc("Hamund.MP.Missing")}: ${match.missing.join(", ")}` : "";
-      const dcText = r.saveDC ? ` (CD ${r.saveDC + getDCMod()})` : "";
+      const dcText = r.saveDC ? ` (${L({ es: "CD", en: "DC" })} ${r.saveDC + getDCMod()})` : "";
       return `<li class="exp-hamund-item">
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml(r.id === "mpLuckyCat" || r.id === "mpPoison" ? "kit" : "tincture")}
           <div>
-            <strong>${esc(r.name)}</strong> <span class="exp-tag">${esc(loc(`Hamund.Rarity.${r.rarity}`))}</span>${r.standard ? ` <span class="exp-tag">${esc(loc("Hamund.MP.Standard"))}</span>` : ""}${r.homebrew ? ` <span class="exp-tag">Homebrew</span>` : ""} <span class="exp-hint">(${r.copyHours} h)</span>
+            <strong>${esc(mpRecName(r.id))}</strong> <span class="exp-tag">${esc(loc(`Hamund.Rarity.${r.rarity}`))}</span>${r.standard ? ` <span class="exp-tag">${esc(loc("Hamund.MP.Standard"))}</span>` : ""}${r.homebrew ? ` <span class="exp-tag">Homebrew</span>` : ""} <span class="exp-hint">(${r.copyHours} h)</span>
             <div class="exp-hint"><strong>${esc(loc("Hamund.MP.Ingredients"))}:</strong> ${esc(ingText)}</div>
-            <div class="exp-hint">${esc(r.effect)}${esc(dcText)}</div>
+            <div class="exp-hint">${esc(mpRecEffect(r.id))}${esc(dcText)}</div>
           </div>
         </div>
         <div class="exp-hamund-actions">
@@ -277,29 +283,30 @@ export class HamundApp extends ApplicationV2 {
       const k = i.flags?.[MODULE_ID]?.herbalMed;
       if (k && !ownedMap.has(k)) ownedMap.set(k, i);
     }
-    return HERBAL_MEDICINE_ITEMS.filter(x => !q || norm(`${x.name} ${x.enName} ${x.summary} ${x.lore} ${x.effect} ${x.ingredient ?? ""}`).includes(q)).map(x => {
+    return HERBAL_MEDICINE_ITEMS.filter(x => { const t = hmText(x); return !q || norm(`${x.name} ${x.enName} ${x.summary} ${x.lore} ${x.effect} ${x.ingredient ?? ""} ${t.summary} ${t.lore} ${t.effect}`).includes(q); }).map(x => {
       const owned = ownedMap.get(x.id);
+      const t = hmText(x);
       const codexPrice = Math.round((x.price * 0.5) * 100) / 100;
       return `
       <li class="exp-hamund-item">
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml(x.id === "hmAntidoteKit" ? "kit" : "hm")}
           <div>
-            <strong>${esc(x.name)}</strong> <em>(${esc(x.enName)})</em> · <small>${x.price} po${x.uses > 1 ? ` · ${x.uses} usos` : ""}</small>
-            <div class="exp-hint">${esc(x.summary)}</div>
+            ${herbNameHtml({ name: x.name, en: x.enName })} · <small>${gpText(x.price)}${x.uses > 1 ? ` · ${usesLabel(x.uses)}` : ""}</small>
+            <div class="exp-hint">${esc(t.summary)}</div>
             <details class="exp-hamund-more">
               <summary>${esc(loc("Hamund.ReadFull"))}</summary>
-              <p>${esc(x.lore)}</p>
-              <p><strong>${esc(loc("Hamund.EffectLabel"))}:</strong> ${esc(x.effect)}</p>
-              ${x.ingredient ? `<p><strong>${esc(loc("Hamund.IngredientLabel"))}:</strong> ${esc(x.ingredient)}</p>` : ""}
+              <p>${esc(t.lore)}</p>
+              <p><strong>${esc(loc("Hamund.EffectLabel"))}:</strong> ${esc(t.effect)}</p>
+              ${t.ingredient ? `<p><strong>${esc(loc("Hamund.IngredientLabel"))}:</strong> ${esc(t.ingredient)}</p>` : ""}
             </details>
           </div>
         </div>
         <div class="exp-hamund-actions">
           ${owned ? `<button type="button" class="exp-btn exp-mini" data-action="useHm" data-item-id="${esc(owned.id)}">${esc(loc("Hamund.UseBtn"))}</button>` : ""}
-          <button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-mortar-pestle"></i> ${this.useMedHerbs ? `${Math.max(1, Math.ceil(x.price / 5))} lb` : `${x.price} po`}</button>
+          <button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-mortar-pestle"></i> ${this.useMedHerbs ? `${Math.max(1, Math.ceil(x.price / 5))} lb` : gpText(x.price)}</button>
           ${apoth ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-batch="1" title="${esc(loc("Hamund.BatchHint"))}">×2</button>` : ""}
-          ${codex && x.price <= 50 ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-codex="1" title="${esc(loc("Hamund.CodexHint"))}">${codexPrice} po</button>` : ""}
+          ${codex && x.price <= 50 ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-codex="1" title="${esc(loc("Hamund.CodexHint"))}">${gpText(codexPrice)}</button>` : ""}
           ${gm ? `<button type="button" class="exp-btn exp-mini" data-action="giveHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-plus"></i> ${esc(loc("Hamund.GiveBtn"))}</button>` : ""}
         </div>
       </li>`;
@@ -331,7 +338,7 @@ export class HamundApp extends ApplicationV2 {
       const biomeHerbs = this._herbsForBiome(biome);
       if (!this.pickHerbId || !biomeHerbs.some(h => h.id === this.pickHerbId)) this.pickHerbId = biomeHerbs[0]?.id ?? null;
       const pickOpts = biomeHerbs.map(h =>
-        `<option value="${esc(h.id)}"${h.id === this.pickHerbId ? " selected" : ""}>${esc(h.name)} (${esc(h.en)}) — ${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")}</option>`
+        `<option value="${esc(h.id)}"${h.id === this.pickHerbId ? " selected" : ""}>${esc(herbNameText(h))} — ${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")}</option>`
       ).join("");
       body = `
         <div class="exp-hamund-box">
@@ -369,7 +376,7 @@ export class HamundApp extends ApplicationV2 {
             <div class="exp-hamund-head-row">
               ${iconBadgeHtml(isTinc ? "tincture" : "herb")}
               <div>
-                <strong>${esc(i.name)}</strong> <small>(×${qty}${usesLeft > 1 ? `, ${usesLeft} usos` : ""})</small>
+                <strong>${esc(i.name)}</strong> <small>(×${qty}${usesLeft > 1 ? `, ${usesLabel(usesLeft)}` : ""})</small>
                 ${!identified
                   ? `<div class="exp-hamund-chips"><span class="exp-chip exp-chip-tox">${esc(HT("UnidentifiedDC", { dc: idDC }))}</span></div><p class="exp-hint">${esc(HT("UnidentifiedHint"))}</p>`
                   : (spec ? herbDetailsHtml(spec) : "")}
@@ -390,7 +397,7 @@ export class HamundApp extends ApplicationV2 {
       body = `
         <div class="exp-hamund-status">
           <span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${active ? `${esc(active.name)} <button type="button" class="exp-btn exp-mini" data-action="clearActive">${esc(loc("Hamund.ClearActive"))}</button>` : esc(loc("Hamund.None"))}</span>
-          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${Number(actor?.system?.currency?.gp ?? 0)} po</span>
+          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gpText(Number(actor?.system?.currency?.gp ?? 0))}</span>
           ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> CD ${toxicityDC(used + 1)}</span>` : ""}
           ${items.some(i => !isHerbIdentified(i)) ? `<span><strong>Identificaciones:</strong> ${herbIdentifyBudget(actor)} restantes</span>` : ""}
           ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>${esc(HT("Addiction"))}:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
@@ -406,9 +413,9 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-status">
           <span><strong>${esc(loc("Hamund.ApothLabel"))}:</strong> ${apoth ? esc(loc("Hamund.Yes")) : esc(loc("Hamund.No"))}</span>
           <span><strong>${esc(loc("Hamund.CodexLabel"))}:</strong> ${codex ? esc(loc("Hamund.Yes")) : esc(loc("Hamund.No"))}</span>
-          <span><strong>${esc(loc("Hamund.ApothDCLabel"))}:</strong> ${dc ? `CD ${dc}` : "—"}</span>
-          <span><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> ${medLbs} lb (${medLbs * 5} po)</span>
-          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gp} po</span>
+          <span><strong>${esc(loc("Hamund.ApothDCLabel"))}:</strong> ${dc ? `${L({ es: "CD", en: "DC" })} ${dc}` : "—"}</span>
+          <span><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> ${medLbs} lb (${gpText(medLbs * 5)})</span>
+          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gpText(gp)}</span>
         </div>
         <div class="exp-hamund-box">
           <div class="exp-hamund-row">
@@ -429,7 +436,7 @@ export class HamundApp extends ApplicationV2 {
       const ownedSummary = ownedIngs.length
         ? ownedIngs.map(i => `${i.name} ×${Number(i.system?.quantity ?? 1)}`).join(" · ")
         : loc("Hamund.MP.NoIngredients");
-      const ingOpts = MP_INGREDIENTS.map(i => `<option value="${i.id}"${i.id === this.mpIngId ? " selected" : ""}>${esc(i.name)} (${esc(i.en)})</option>`).join("");
+      const ingOpts = MP_INGREDIENTS.map(i => `<option value="${i.id}"${i.id === this.mpIngId ? " selected" : ""}>${esc(L({ es: `${i.name} (${i.en})`, en: i.en }))}</option>`).join("");
       body = `
         <div class="exp-hamund-box">
           <div class="exp-hamund-row">
@@ -459,7 +466,7 @@ export class HamundApp extends ApplicationV2 {
       const gp = Number(actor?.system?.currency?.gp ?? 0);
       body = `
         <div class="exp-hamund-box">
-          <p class="exp-hint">${esc(loc("Hamund.ShopIntro"))} <strong>${gp} po</strong>.</p>
+          <p class="exp-hint">${esc(loc("Hamund.ShopIntro"))} <strong>${gpText(gp)}</strong>.</p>
           <label class="exp-hamund-check"><input type="checkbox" data-role="harryDiscount"${this.harryDiscount ? " checked" : ""}> ${esc(loc("Hamund.ShopDiscount"))}</label>
         </div>
         <div class="exp-hamund-row">
@@ -565,13 +572,13 @@ export class HamundApp extends ApplicationV2 {
       if (mpFound) await giveMpIngredient(actor, mpFound.id, 1);
     }
     const anyFound = found.length > 0 || medLbs > 0 || !!wildHm || !!mpFound;
-    const names = found.map(h => `<strong>${esc(h.name)}</strong> (${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")})`).join(", ");
+    const names = found.map(h => `<strong>${esc(herbName(h))}</strong> (${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")})`).join(", ");
     const msg = found.length
       ? loc("Hamund.ForageSuccess", { name: actor.name, total, herbs: names })
       : loc("Hamund.ForageFail", { name: actor.name, total });
-    const mpLine = mpFound ? `<p class="exp-hint"><strong>Medica Plantarum:</strong> ${esc(mpFound.name)} (${esc(mpFound.en)})</p>` : "";
-    const medLine = (medLbs ? `<p class="exp-hint"><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> +${medLbs} lb</p>` : "") + (wildHm ? `<p class="exp-hint"><strong>${esc(wildHm.name)}:</strong> ${esc(wildHm.summary)}</p>` : "") + mpLine;
-    const details = found.map(h => `<p class="exp-hint"><strong>${esc(h.name)}:</strong> ${esc(HAMUND_DESCRIPTIONS[h.id]?.effect ?? h.summary)}</p>`).join("") + medLine;
+    const mpLine = mpFound ? `<p class="exp-hint"><strong>Medica Plantarum:</strong> ${esc(L({ es: `${mpFound.name} (${mpFound.en})`, en: mpFound.en }))}</p>` : "";
+    const medLine = (medLbs ? `<p class="exp-hint"><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> +${medLbs} lb</p>` : "") + (wildHm ? `<p class="exp-hint"><strong>${esc(hmText(wildHm).name)}:</strong> ${esc(hmText(wildHm).summary)}</p>` : "") + mpLine;
+    const details = found.map(h => `<p class="exp-hint"><strong>${esc(herbName(h))}:</strong> ${esc(herbFull(h.id)?.effect ?? herbSummary(h))}</p>`).join("") + medLine;
     await postCard(card({ icon: "fa-solid fa-seedling", kind: "hamund", tone: anyFound ? "good" : "neutral", title: loc("Hamund.Title"), body: `<p>${msg}</p>${details}` }));
     this.render();
   }
@@ -586,9 +593,9 @@ export class HamundApp extends ApplicationV2 {
     const ok = total >= pickDC;
     if (ok) await giveHamundHerb(actor, spec.id, 1);
     const msg = ok
-      ? loc("Hamund.PickSuccess", { name: actor.name, total, herb: esc(spec.name) })
-      : loc("Hamund.PickFail", { name: actor.name, total, herb: esc(spec.name) });
-    const details = ok ? `<p class="exp-hint">${esc(HAMUND_DESCRIPTIONS[spec.id]?.effect ?? spec.summary)}</p>` : "";
+      ? loc("Hamund.PickSuccess", { name: actor.name, total, herb: esc(herbName(spec)) })
+      : loc("Hamund.PickFail", { name: actor.name, total, herb: esc(herbName(spec)) });
+    const details = ok ? `<p class="exp-hint">${esc(herbFull(spec.id)?.effect ?? herbSummary(spec))}</p>` : "";
     await postCard(card({ icon: "fa-solid fa-magnifying-glass", kind: "hamund", tone: ok ? "good" : "warn", title: loc("Hamund.PickTitle"), body: `<p>${msg}</p>${details}` }));
     this.render();
   }
@@ -625,7 +632,7 @@ export class HamundApp extends ApplicationV2 {
       await postCard(card({ icon: "fa-solid fa-skull-crossbones", kind: "hamund", tone: "warn", title: loc("Hamund.Title"), body: `<p>${esc(loc("Hamund.ToxFail", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }))}</p>` }));
     } else if (res.ok) {
       ui.notifications.info(loc("Hamund.UseOk", { name: actor.name, herb: res.herb }));
-      const eff = spec ? (HAMUND_DESCRIPTIONS[spec.id]?.effect ?? spec.summary) : "";
+      const eff = spec ? (herbFull(spec.id)?.effect ?? herbSummary(spec)) : "";
       await postCard(card({ icon: "fa-solid fa-seedling", kind: "hamund", tone: "good", title: res.herb, body: `<p><strong>${esc(actor.name)}</strong>: ${esc(eff)}</p>` }));
     }
     this.render();
@@ -661,7 +668,7 @@ export class HamundApp extends ApplicationV2 {
     const spec = HERBS_BY_ID[herbId];
     if (!actor || !spec) return;
     await giveHamundHerb(actor, spec.id, 1);
-    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: spec.name }));
+    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: herbName(spec) }));
     this.render();
   }
   async _doCraftHm(hmId, { batch = false, useCodex = false } = {}) {
@@ -692,7 +699,7 @@ export class HamundApp extends ApplicationV2 {
         res.addicted ? `<p class="exp-hint"><strong>${esc(HT("Addiction"))}:</strong> ${esc(HT("AddictedSave", { name: actor.name }))}</p>` : "",
         res.hmPoisoned ? `<p class="exp-hint"><strong>${esc(HT("Poisoned"))}:</strong> ${esc(HT("PoisonedSave", { name: actor.name, dc: 15 + getDCMod() }))}</p>` : ""
       ].filter(Boolean).join("");
-      await postCard(card({ icon: "fa-solid fa-mortar-pestle", kind: "hamund", tone: (res.addicted || res.hmPoisoned) ? "warn" : "good", title: res.name, body: `<p><strong>${esc(actor.name)}</strong>: ${esc(spec?.effect ?? "")}</p>${notes}` }));
+      await postCard(card({ icon: "fa-solid fa-mortar-pestle", kind: "hamund", tone: (res.addicted || res.hmPoisoned) ? "warn" : "good", title: res.name, body: `<p><strong>${esc(actor.name)}</strong>: ${esc(hmText(spec).effect ?? "")}</p>${notes}` }));
     }
     this.render();
   }
@@ -704,7 +711,7 @@ export class HamundApp extends ApplicationV2 {
     const { hmItemData } = await import("../data/herbal-medicine.mjs");
     const { apothecaryDC } = await import("../hamund.mjs");
     await actor.createEmbeddedDocuments("Item", [hmItemData(hmId, 1, { customDC: apothecaryDC(actor) })]);
-    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: spec.name }));
+    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: hmText(spec).name }));
     this.render();
   }
 
@@ -753,7 +760,7 @@ export class HamundApp extends ApplicationV2 {
     const spec = MP_ING_BY_ID[this.mpIngId];
     if (!actor || !spec) return;
     await giveMpIngredient(actor, spec.id, 1);
-    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: spec.name }));
+    ui.notifications.info(loc("Hamund.GiveOk", { name: actor.name, herb: mpIngName(spec.id) }));
     this.render();
   }
 

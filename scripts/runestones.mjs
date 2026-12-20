@@ -10,6 +10,7 @@ import { payGold, purseCp } from "./money.mjs";
 import { hasProp } from "./registry.mjs";
 import { consumeOne } from "./upgrades.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 const ARMOR_TYPES = new Set(["light", "medium", "heavy", "shield"]);
 
@@ -197,7 +198,6 @@ export async function applyRunestone(actor, item, key, choice = null, { mode = "
 
   const baseName = baseNameOf(item);
   const props = new Set(item.system?.properties ?? []);
-  props.add("mgc");
 
   const rsPartPatch = key === "tempest" ? buildActivityPartPatch(item, "tempest", { number: 1, denomination: 10, type: "lightning" }) : {};
   const update = {
@@ -210,6 +210,7 @@ export async function applyRunestone(actor, item, key, choice = null, { mode = "
 
   const act = buildRunestoneActivity(plan.def, choice);
   if (act) update["system.activities.aaRuneAct0000000"] = act;
+  magicUpdate(item, update, { add: true });
 
   await item.update(update);
 
@@ -254,6 +255,7 @@ export async function removeRunestone(actor, item) {
     unsetPath(update, "system.activities.aaRuneAct0000000");
   }
   Object.assign(update, buildActivityPartPatch(item, "tempest", null));
+  magicUpdate(item, update, { remove: ["runestone"] });
   await item.update(update);
   const toDel = (item.effects?.contents ?? [...(item.effects ?? [])])
     .filter(e => e.flags?.[MODULE_ID]?.runestoneEffect)

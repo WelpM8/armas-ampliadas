@@ -6971,7 +6971,7 @@
       "MenuHint": "Comprueba dentro de tu mundo que el módulo funciona: datos, propiedades de armas, aceites, hierbas, venenos e intoxicación. Usa un personaje temporal que se borra al terminar.",
       "PlaqueSub": "Comprueba que todo funciona en tu mundo",
       "Intro": "Pulsa «Ejecutar pruebas». Se crea un personaje temporal, se prueban con él las armas de cada propiedad, los recubrimientos y la intoxicación, y se borra al terminar. Las tarjetas de las pruebas no salen al chat.",
-      "Running": "Ejecutando las pruebas…",
+      "Running": "Ejecutando las pruebas… La Forja prueba cientos de opciones y puede tardar uno o dos minutos.",
       "RunBtn": "Ejecutar pruebas",
       "RunAgain": "Repetir pruebas",
       "CopyBtn": "Copiar informe",
@@ -7014,7 +7014,8 @@
         "props": "Propiedades de armas",
         "coat": "Recubrimientos",
         "intox": "Intoxicación",
-        "herb": "Herbolario"
+        "herb": "Herbolario",
+        "forge": "Forja"
       },
       "Check": {
         "versions": "Versiones",
@@ -7034,8 +7035,22 @@
         "herb": "Aplicar hierba (daño extra y HUD)",
         "magic": "Propiedad mágica al caducar",
         "poison": "Veneno al impactar",
-        "cycle": "Subir y bajar la intoxicación"
-      }
+        "cycle": "Subir y bajar la intoxicación",
+        "upgrades": "Mejoras (aplicar, motor, quitar)",
+        "materials": "Materiales",
+        "enchants": "Encantamientos (E)",
+        "arcane": "Encantamientos arcanos",
+        "nybor": "Encantamientos de Nybor",
+        "runestones": "Piedras rúnicas",
+        "brands": "Marcas de arma",
+        "firearms": "Marcas y calidad de armas de fuego"
+      },
+      "NoChange": "aplicarlo no cambió nada",
+      "NotRestored": "al quitarlo no queda como estaba: {diff}",
+      "FlagLeft": "al quitarlo queda la marca «{flag}»",
+      "ForgeDetail": "{n} probadas · {skipped} no aplicables a la pieza",
+      "ProgressN": "{n} pruebas hechas",
+      "ProgressItem": "{n} pruebas hechas · ahora: {label}"
     }
   },
   "EXP": {

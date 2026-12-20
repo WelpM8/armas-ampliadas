@@ -8,6 +8,7 @@ import { hasProp } from "./registry.mjs";
 import { aeChange, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { FB_BODY_MATERIALS } from "./data/faz-bindlestick.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 export const DRAGONHIDE_TYPES = Object.freeze(["acid", "cold", "fire", "lightning", "poison"]);
 
@@ -467,7 +468,7 @@ export async function applyMaterial(item, material, choice = null) {
   const orig = item.flags?.[MODULE_ID]?.materialOrig ?? {
     name: item.name, price: Number(price.value) || 0, weight: Number(item.system?.weight?.value) || 0,
     strength: item.system?.strength ?? null, armorDex: item.system?.armor?.dex ?? null,
-    stealthDis: props.has("stealthDisadvantage"), hadFoc: props.has("foc"), hadMgc: props.has("mgc")
+    stealthDis: props.has("stealthDisadvantage"), hadFoc: props.has("foc"), hadMgc: props.has("mgc"), hadHvy: props.has("hvy")
   };
   const update = {
     "system.price.value": Math.round(value * 100) / 100,
@@ -483,7 +484,6 @@ export async function applyMaterial(item, material, choice = null) {
     else { const w = Number(item.system?.weight?.value); if (Number.isFinite(w) && w > 0) update["system.weight.value"] = Math.round(w * 50) / 100; }
   }
   if (material === "deepCrystal" || material === "flametouchedIron") props.add("foc");
-  if (material === "githsilver" || material === "thinaun") props.add("mgc");
   if (material === "darkwood") {
     props.delete("hvy");
     const w = Number(item.system?.weight?.value);
@@ -505,6 +505,7 @@ export async function applyMaterial(item, material, choice = null) {
     else if (item.system?.type?.value === "medium") update["system.armor.dex"] = 3;
   }
   update["system.properties"] = [...props];
+  if (material === "githsilver" || material === "thinaun") magicUpdate(item, update, { add: true });
   if (material === "dlarun") {
     update["system.activities.aaDlarunRes00000"] = {
       _id: "aaDlarunRes00000", type: "utility", name: loc("Build.Act.dlarunRes"),
@@ -642,15 +643,15 @@ export async function removeMaterial(item) {
   const props = new Set(item.system?.properties ?? []);
   if (m && MATERIAL_PROPS[m]) props.delete(MATERIAL_PROPS[m]);
   if ((m === "deepCrystal" || m === "flametouchedIron") && !orig?.hadFoc && !props.has("aaDecorated")) props.delete("foc");
-  if ((m === "githsilver" || m === "thinaun") && !orig?.hadMgc) props.delete("mgc");
   if (["mithral", "fervidite", "blueIce", "chitin", "entropium", "firebrass"].includes(m) && orig?.stealthDis) props.add("stealthDisadvantage");
   if (m === "elukianClay" && !orig?.stealthDis) props.delete("stealthDisadvantage");
   if (m === "glassSteel" && !orig?.hadFoc && !props.has("aaDecorated")) props.delete("foc");
-  if (m === "darkwood") props.delete("hvy");
+  if (m === "darkwood" && orig?.hadHvy) props.add("hvy");
   if (isMw) props.delete("aaMasterwork");
   if (isMf) props.delete("aaMasterforged");
 
   const update = { "system.properties": [...props] };
+  if (m === "githsilver" || m === "thinaun") magicUpdate(item, update, { remove: ["material"], legacyNotMagic: orig?.hadMgc === false });
   unsetPath(update, `flags.${MODULE_ID}.material`);
   unsetPath(update, `flags.${MODULE_ID}.materialChoice`);
   unsetPath(update, `flags.${MODULE_ID}.masterwork`);
@@ -672,7 +673,7 @@ export async function removeMaterial(item) {
   }
   await item.update(update);
 
-  const effIds = [...(item.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.darksteel || e.flags?.[MODULE_ID]?.azurite || e.flags?.[MODULE_ID]?.dragonhide || e.flags?.[MODULE_ID]?.motrEffect).map(e => e.id);
+  const effIds = [...(item.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.darksteel || e.flags?.[MODULE_ID]?.azurite || e.flags?.[MODULE_ID]?.dragonhide || e.flags?.[MODULE_ID]?.motrEffect || e.flags?.[MODULE_ID]?.aaMasterforged).map(e => e.id);
   if (effIds.length && item.deleteEmbeddedDocuments) await item.deleteEmbeddedDocuments("ActiveEffect", effIds);
   await syncWeaponBane(item).catch(() => {});
   return item;

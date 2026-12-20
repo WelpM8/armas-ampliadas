@@ -9,6 +9,8 @@ import { ARCANE_BY_KEY, ARCANE_CREATURE_TYPES, ARCANE_DAMAGE_TYPES, ARCANE_ENCHA
 import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { payGold, purseCp } from "./money.mjs";
+import { hasProp } from "./registry.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 const ARMOR_TYPES = new Set(["light", "medium", "heavy"]);
 const isAmmo = (i) => i?.type === "consumable" && i.system?.type?.value === "ammo";
@@ -227,8 +229,14 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
     if (m) mpPart = { number: Number(m[1]), denomination: Number(m[2]), type: mpEntry.choice ?? "fire" };
   }
   const mpPatch = isWeapon(item) ? buildActivityPartPatch(item, "magicalPower", mpPart) : {};
+  const arcaneOrig = item.flags?.[MODULE_ID]?.arcaneOrig ?? {
+    hadRet: hasProp(item, "ret"), hadFoc: hasProp(item, "foc"), reach: item.system?.range?.reach ?? null,
+    attunement: item.system?.attunement ?? "", magicalBonus: item.system?.magicalBonus ?? null, armorMagicalBonus: item.system?.armor?.magicalBonus ?? null
+  };
+  props.delete("mgc");
   const updateData = {
     "system.properties": [...props],
+    [`flags.${MODULE_ID}.arcaneOrig`]: arcaneOrig,
     [`flags.${MODULE_ID}.arcane`]: nextList,
     [`flags.${MODULE_ID}.arcaneBaseName`]: baseName,
     [`flags.${MODULE_ID}.arcaneReachAdded`]: built.reachAdd,
@@ -239,6 +247,7 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
   if (built.shieldBonus !== null && isShield(item)) updateData["system.armor.magicalBonus"] = built.shieldBonus;
   if (isMelee(item) && (built.reachAdd > 0 || prevReach > 0)) updateData["system.range.reach"] = nextReach;
   if (built.needsAttune && !item.system?.attunement) updateData["system.attunement"] = "required";
+  if (built.propsAdd.has("mgc")) magicUpdate(item, updateData, { add: true });
   if (isWeapon(item) && nextList.some(e => e.key === "improvedCritical")) {
     for (const act of item.system?.activities ?? []) {
       if (act?.type === "attack" && act.id) {
@@ -288,8 +297,11 @@ export async function disenchant(actor, item, { pay = true } = {}) {
   }
   const prevReach = Number(item.flags?.[MODULE_ID]?.arcaneReachAdded) || 0;
   const props = new Set([...(item.system?.properties ?? [])]);
-  const keepMgc = !!item.flags?.[MODULE_ID]?.enchanted || !!item.flags?.[MODULE_ID]?.runestone || props.has("aaPathArcane");
-  if (!keepMgc) props.delete("mgc");
+  const orig = item.flags?.[MODULE_ID]?.arcaneOrig ?? null;
+  if (orig) {
+    if (!orig.hadRet) props.delete("ret");
+    if (!orig.hadFoc && !props.has("aaDecorated") && !["deepCrystal", "flametouchedIron", "glassSteel"].includes(item.flags?.[MODULE_ID]?.material)) props.delete("foc");
+  }
   const mpPatch = isWeapon(item) ? buildActivityPartPatch(item, "magicalPower", null) : {};
 
   const updateData = {
@@ -301,9 +313,14 @@ export async function disenchant(actor, item, { pay = true } = {}) {
   unsetPath(updateData, `flags.${MODULE_ID}.arcane`);
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneBaseName`);
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneReachAdded`);
-  if (isWeapon(item) || isAmmo(item)) updateData["system.magicalBonus"] = null;
-  if (isShield(item)) updateData["system.armor.magicalBonus"] = null;
-  if (isMelee(item) && prevReach > 0) updateData["system.range.reach"] = Math.max(5, (Number(item.system?.range?.reach) || 5) - prevReach);
+  unsetPath(updateData, `flags.${MODULE_ID}.arcaneOrig`);
+  if (isWeapon(item) || isAmmo(item)) updateData["system.magicalBonus"] = orig ? orig.magicalBonus : null;
+  if (isShield(item)) updateData["system.armor.magicalBonus"] = orig ? orig.armorMagicalBonus : null;
+  if (isMelee(item) && prevReach > 0) updateData["system.range.reach"] = orig ? orig.reach : Math.max(5, (Number(item.system?.range?.reach) || 5) - prevReach);
+  // La sintonización vuelve a como estaba si nada más la pide (Nybor, piedra rúnica, módulos de arma de fuego).
+  const otherAttune = item.flags?.[MODULE_ID]?.nybor?.length || item.flags?.[MODULE_ID]?.runestone || [...props].some(p => /^aaMod(ArcaneReceiver[1-3]|HexBreakerRifling|OilTank|SeekerScope|SpellSink|DevilScope|PrismaticFocuser|VolcanicRifling)$/.test(p));
+  if (orig && !otherAttune) updateData["system.attunement"] = orig.attunement ?? "";
+  magicUpdate(item, updateData, { remove: ["arcane"], legacyNotMagic: !orig && !item.flags?.[MODULE_ID]?.enchanted && !item.flags?.[MODULE_ID]?.runestone && !props.has("aaPathArcane") });
 
   await item.update(updateData);
   const oldEffIds = (item.effects?.contents ?? [...(item.effects ?? [])])

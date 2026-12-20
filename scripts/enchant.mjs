@@ -12,6 +12,7 @@ import { payGold, purseCp } from "./money.mjs";
 import { consumeOne } from "./upgrades.mjs";
 import { buildActivityPartPatch } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 export const ENCHANT_COST = Object.freeze({ weapon: 1000, ammo: 250 });
 const AMMO_BATCH = 5;
@@ -105,7 +106,7 @@ export async function enchant(actor, item, prop, choice = null, { mode = "craft"
     if (left > 0) await item.update({ "system.quantity": left }); else await item.delete();
     [target] = await actor.createEmbeddedDocuments("Item", [data]);
   }
-  const props = [...new Set([...(target.system.properties ?? []), prop, "mgc"])];
+  const props = [...new Set([...(target.system.properties ?? []), prop])];
   const bakedPart = !ammo && prop === "aaElemental" && choice ? { number: 2, denomination: 4, type: choice }
     : !ammo && prop === "aaExotic" && choice ? { number: 1, denomination: 8, type: choice }
     : !ammo && prop === "aaVoltaic" ? { number: 1, denomination: 4, type: "lightning" }
@@ -120,13 +121,13 @@ export async function enchant(actor, item, prop, choice = null, { mode = "craft"
       }
     }
   }
-  await target.update({
+  await target.update(magicUpdate(target, {
     "system.properties": props,
     ...(glow ? { "system.activities.aaGlow0000000000": glow } : {}),
     ...partPatch,
     ...critPatch,
     ...extra
-  });
+  }, { add: true }));
   const text = loc("Enchant.Card", { name: actor.name, item: target.name, cost, how: loc(`Enchant.Mode.${mode}`) });
   const body = `<p>${esc(text)}</p><p>${propBadge(prop, choice ? choiceLabel(prop, choice) : undefined)}</p><p class="aa-muted">${esc(loc(`PropDesc.${prop}`))}</p>`;
   await ChatMessage.create({ content: chatCard({ img: target.img, title: loc("Enchant.Title"), subtitle: target.name, body }),

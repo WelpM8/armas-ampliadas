@@ -3,9 +3,7 @@
  * Aquí está lo que comparten: qué armas o municiones se pueden recubrir, si un recubrimiento sigue activo y quién
  * puso la propiedad «mágica» del arma, para quitarla solo cuando ya no quede ningún recubrimiento que la dé.
  */
-import { MODULE_ID } from "../constants.mjs";
-import { HERB_COATINGS } from "../herbolario/data/herb-coatings.mjs";
-import { unsetPath } from "./util.mjs";
+import { magicUpdate } from "../magic-sources.mjs";
 
 const itemsOf = (actor) => actor?.items?.contents ?? [...(actor?.items ?? [])];
 const isAmmo = (i) => i?.type === "consumable" && i.system?.type?.value === "ammo";
@@ -49,34 +47,10 @@ export function isCoatingActive(c, now = globalThis.game?.time?.worldTime) {
   return now - c.appliedWorldTime < c.seconds;
 }
 
-/** Magia que el arma tiene de por sí (encantamientos, runas, marcas…), no por un recubrimiento. */
-const ownMagic = (f) => Boolean(f.enchant || f.enchanted || f.arcane?.length || f.nybor?.length || f.brands?.length || f.runestone || f.llBrand === "progressCo");
-
 /**
- * Propiedad «mágica» del arma después de quitar unos recubrimientos (`remove`: "oil", "herb") y, si `addMagic`,
- * de poner uno que la da. `coatMgc` dice que la puso un recubrimiento (y no el arma), para poder quitarla después.
- * Se respetan los `addedMgc` que guardaban las versiones anteriores.
+ * Propiedad «mágica» del arma al poner o quitar un recubrimiento (`remove`: "oil", "herb"; `addMagic`: el nuevo la da).
+ * La cuenta es la de todo el módulo (magic-sources.mjs): sigue mágica mientras algo la haga mágica.
  */
-export function coatingMagic(item, { remove = [], addMagic = false } = {}) {
-  const props = new Set(item?.system?.properties ?? []);
-  const f = item?.flags?.[MODULE_ID] ?? {};
-  let claimed = props.has("mgc") && Boolean(f.coatMgc || f.coatedOil?.addedMgc || f.herbCoating?.addedMgc);
-  const stillMagic = (!remove.includes("oil") && isOilActive(f.coatedOil))
-    || (!remove.includes("herb") && isCoatingActive(f.herbCoating) && Boolean(HERB_COATINGS[f.herbCoating?.herb]?.magical));
-  if (addMagic) {
-    if (!props.has("mgc")) { props.add("mgc"); claimed = true; }
-  } else if (claimed && !stillMagic) {
-    if (!ownMagic(f)) props.delete("mgc");
-    claimed = false;
-  }
-  return { props, coatMgc: claimed };
-}
-
-/** Lo mismo, como cambios para `item.update()` (propiedades y la marca `coatMgc`). */
-export function coatingMagicUpdate(item, opts = {}, upd = {}) {
-  const { props, coatMgc } = coatingMagic(item, opts);
-  upd["system.properties"] = [...props];
-  if (coatMgc) upd[`flags.${MODULE_ID}.coatMgc`] = true;
-  else if (item?.flags?.[MODULE_ID]?.coatMgc) unsetPath(upd, `flags.${MODULE_ID}.coatMgc`);
-  return upd;
+export function coatingMagicUpdate(item, { remove = [], addMagic = false } = {}, upd = {}) {
+  return magicUpdate(item, upd, { add: addMagic, remove });
 }

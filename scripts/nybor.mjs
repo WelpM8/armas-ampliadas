@@ -9,6 +9,7 @@ import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { NYBOR_BY_KEY, NYBOR_COST_TABLE, NYBOR_CREATURE_TYPES, NYBOR_ENCHANTS } from "./data/nybor.mjs";
 import { aeChange, unsetPath } from "./engine/util.mjs";
 import { payGold, purseCp } from "./money.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 const GEMDUST_VALUE = { common: 10, uncommon: 100, rare: 1000 };
 
@@ -396,9 +397,7 @@ async function syncNyborUpdate(item, baseName, nextList) {
 
   const props = new Set([...(item.system?.properties ?? [])]);
   if (nextList.length) {
-    for (const p of built.propsAdd) props.add(p);
-  } else {
-    if (!orig.hadMgc) props.delete("mgc");
+    for (const p of built.propsAdd) if (p !== "mgc") props.add(p);
   }
   if (!built.throwerTier) {
     if (!orig.hadThr) props.delete("thr");
@@ -415,6 +414,8 @@ async function syncNyborUpdate(item, baseName, nextList) {
       : (() => { const d = {}; unsetPath(d, `flags.${MODULE_ID}.nybor`); unsetPath(d, `flags.${MODULE_ID}.nyborBaseName`); unsetPath(d, `flags.${MODULE_ID}.nyborOrig`); return d; })()),
     ...actPatch
   };
+  if (nextList.length) magicUpdate(item, updateData, { add: built.propsAdd.has("mgc") });
+  else magicUpdate(item, updateData, { remove: ["nybor"], legacyNotMagic: orig.hadMgc === false });
 
   if (isWeapon(item)) {
     updateData["system.magicalBonus"] = built.weaponBonus !== null ? Math.max(Number(orig.magicalBonus) || 0, built.weaponBonus) : orig.magicalBonus;

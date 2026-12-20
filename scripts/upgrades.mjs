@@ -11,6 +11,7 @@ import { hasProp, propValue } from "./registry.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
+import { MAGIC_UPGRADES, magicUpdate } from "./magic-sources.mjs";
 
 export const VENGEFUL_CREATURES = Object.freeze(["beast", "dragon", "fey", "giant", "monstrosity", "plant", "undead"]);
 export const DETECT_CREATURES = Object.freeze(["aberration", "celestial", "dragon", "elemental", "fey", "fiend", "giant", "undead"]);
@@ -58,6 +59,9 @@ const isWideStrikeHost = (i) => isMelee(i) && /greatsword|espadón|espadon|great
  * - conflicts: propiedades incompatibles
  * - optionKind: "terrain" para aaCamouflaged
  */
+/** Módulos de arma de fuego que piden sintonización. */
+const ATTUNE_MODS = new Set(["aaModArcaneReceiver1", "aaModArcaneReceiver2", "aaModArcaneReceiver3", "aaModHexBreakerRifling", "aaModOilTank", "aaModSeekerScope", "aaModSpellSink", "aaModDevilScope", "aaModPrismaticFocuser", "aaModVolcanicRifling"]);
+
 export const UPGRADE_DEFS = Object.freeze([
   // --- Armas (Weaponsmith / Fletcher & Bowyer / Arcanist) ---
   { key: "aaBleeding", craft: "weaponsmith", cost: 10, time: "10d", test: (i) => isMelee(i) },
@@ -589,7 +593,6 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
   const prevProps = new Set(item.system?.properties ?? []);
   const props = new Set(prevProps);
   props.add(prop);
-  if (prop === "aaPathArcane") props.add("mgc");
   if (prop === "aaLongshotSight" && isWeapon(item)) props.add("hvy");
   if (prop === "aaLightFrame" && isWeapon(item)) props.delete("hvy");
   if (prop === "aaBurstMech") props.add("aaBurstFire");
@@ -761,9 +764,6 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
     if (props.has("hvy")) props.delete("hvy");
     else props.add("lgt");
   }
-  if (["aaModArcaneReceiver0", "aaModArcaneReceiver1", "aaModArcaneReceiver2", "aaModArcaneReceiver3", "aaModHexBreakerRifling", "aaModOilTank", "aaModSeekerScope", "aaModSpellSink", "aaModDevilScope", "aaModPrismaticFocuser", "aaModVolcanicRifling"].includes(prop)) {
-    props.add("mgc");
-  }
   if (["aaModArcaneReceiver1", "aaModArcaneReceiver2", "aaModArcaneReceiver3", "aaModHexBreakerRifling", "aaModOilTank", "aaModSeekerScope", "aaModSpellSink", "aaModDevilScope", "aaModPrismaticFocuser", "aaModVolcanicRifling"].includes(prop) && !item.system?.attunement) {
     update["system.attunement"] = "required";
   }
@@ -836,7 +836,11 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
   }
 
   update["system.properties"] = [...props];
-  const addedProps = [...props].filter(p => !prevProps.has(p));
+  if (MAGIC_UPGRADES.has(prop)) {
+    magicUpdate(item, update, { add: true });
+    for (const p of update["system.properties"]) props.add(p);
+  }
+  const addedProps = [...props].filter(p => !prevProps.has(p) && p !== "mgc");
   const deletedProps = [...prevProps].filter(p => !props.has(p));
   const prevHist = item.flags?.[MODULE_ID]?.upgradeHistory?.[prop] ?? {};
   const magKey = prop === "aaMagCapacity" ? (hasProp(item, "aaLongLoad") ? "aaLongLoad" : "aaReload") : null;
@@ -851,7 +855,8 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
     prevMagProp: magKey ? (prevHist.prevMagProp ?? { key: magKey, val: propValue(item, magKey) ?? null }) : prevHist.prevMagProp ?? null,
     prevScatter: (prop === "aaTightChoke" || prop === "aaWideChoke") ? (prevHist.prevScatter ?? propValue(item, "aaScatter") ?? null) : prevHist.prevScatter ?? null,
     addedProps: [...new Set([...(prevHist.addedProps ?? []), ...addedProps])],
-    deletedProps: [...new Set([...(prevHist.deletedProps ?? []), ...deletedProps])]
+    deletedProps: [...new Set([...(prevHist.deletedProps ?? []), ...deletedProps])],
+    addedAttune: Boolean(prevHist.addedAttune || (update["system.attunement"] === "required" && !item.system?.attunement))
   };
   await item.update(update);
 
@@ -950,7 +955,7 @@ export async function removeUpgrade(actor, item, prop) {
   const hist = item.flags?.[MODULE_ID]?.upgradeHistory?.[prop] ?? null;
   props.delete(prop);
   for (const ap of hist?.addedProps ?? []) {
-    if (ap === "mgc" && (item.flags?.[MODULE_ID]?.arcane?.length || item.flags?.[MODULE_ID]?.nybor?.length || item.flags?.[MODULE_ID]?.enchanted)) continue;
+    if (ap === "mgc") continue; // la lleva magicUpdate
     if (ap === "foc" && item.flags?.[MODULE_ID]?.material === "deepCrystal") continue;
     props.delete(ap);
   }
@@ -965,6 +970,11 @@ export async function removeUpgrade(actor, item, prop) {
   const update = { "system.properties": [...props] };
   unsetPath(update, `flags.${MODULE_ID}.props.${prop}`);
   unsetPath(update, `flags.${MODULE_ID}.upgradeHistory.${prop}`);
+  magicUpdate(item, update, { legacyNotMagic: Boolean(hist?.addedProps?.includes("mgc")) });
+  // La sintonización que pidió esta mejora se quita si nada más la pide.
+  const f0 = item.flags?.[MODULE_ID] ?? {};
+  const stillAttune = f0.arcane?.length || f0.nybor?.length || f0.runestone || [...props].some(p => ATTUNE_MODS.has(p));
+  if (hist?.addedAttune && !stillAttune) update["system.attunement"] = "";
   if (prop === "aaLLRepeatingCrossbow") {
     if (item.system?.type?.value === "martialR" && /light|ligera/.test(`${item.name ?? ""} ${item.system?.type?.baseItem ?? ""}`.toLowerCase())) {
       update["system.type.value"] = "simpleR";
@@ -1080,7 +1090,6 @@ export async function applyFirearmBrand(item, brandKey) {
   } else if (brandKey === "progressCo") {
     hist.hadRel = props.has("aaLLReliability");
     props.delete("aaLLReliability");
-    if (!props.has("mgc")) { props.add("mgc"); hist.addedMgc = true; }
   } else if (brandKey === "shootersStock") {
     upd[`flags.${MODULE_ID}.llRel`] = 8;
   } else if (brandKey === "youngJunker") {
@@ -1089,6 +1098,7 @@ export async function applyFirearmBrand(item, brandKey) {
 
   upd["system.properties"] = [...props];
   upd[`flags.${MODULE_ID}.llBrandHist`] = hist;
+  if (brandKey === "progressCo") magicUpdate(item, upd, { add: true });
   await item.update(upd);
   return item;
 }
@@ -1114,9 +1124,9 @@ export async function removeFirearmBrand(item) {
     else if (hist.prevAuto) upd[`flags.${MODULE_ID}.props.aaLLAuto`] = hist.prevAuto;
   } else if (brandKey === "progressCo") {
     if (hist.hadRel) props.add("aaLLReliability");
-    if (hist.addedMgc) props.delete("mgc");
   }
   upd["system.properties"] = [...props];
+  if (brandKey === "progressCo") magicUpdate(item, upd, { remove: ["llBrand"], legacyNotMagic: Boolean(hist.addedMgc) });
   await item.update(upd);
   return item;
 }

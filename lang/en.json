@@ -6971,7 +6971,7 @@
       "MenuHint": "Checks inside your world that the module works: data, weapon properties, oils, herbs, poisons and intoxication. Uses a temporary character that is deleted afterwards.",
       "PlaqueSub": "Checks that everything works in your world",
       "Intro": "Click “Run tests”. A temporary character is created, the weapons for every property, the coatings and intoxication are tested on it, and it is deleted afterwards. Test cards are not posted to chat.",
-      "Running": "Running the tests…",
+      "Running": "Running the tests… The Forge checks hundreds of options and may take a minute or two.",
       "RunBtn": "Run tests",
       "RunAgain": "Run again",
       "CopyBtn": "Copy report",
@@ -7014,7 +7014,8 @@
         "props": "Weapon Properties",
         "coat": "Coatings",
         "intox": "Intoxication",
-        "herb": "Herbalism"
+        "herb": "Herbalism",
+        "forge": "Forge"
       },
       "Check": {
         "versions": "Versions",
@@ -7034,8 +7035,22 @@
         "herb": "Apply herb (extra damage and HUD)",
         "magic": "Magical property on expiry",
         "poison": "Poison on hit",
-        "cycle": "Raise and lower intoxication"
-      }
+        "cycle": "Raise and lower intoxication",
+        "upgrades": "Upgrades (apply, engine, remove)",
+        "materials": "Materials",
+        "enchants": "Enchantments (E)",
+        "arcane": "Arcane enchantments",
+        "nybor": "Nybor enchantments",
+        "runestones": "Runestones",
+        "brands": "Weapon brands",
+        "firearms": "Firearm brands and quality"
+      },
+      "NoChange": "applying it changed nothing",
+      "NotRestored": "removing it does not restore the item: {diff}",
+      "FlagLeft": "removing it leaves the “{flag}” mark",
+      "ForgeDetail": "{n} tested · {skipped} not applicable to the item",
+      "ProgressN": "{n} checks done",
+      "ProgressItem": "{n} checks done · now: {label}"
     }
   },
   "EXP": {

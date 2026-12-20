@@ -9,6 +9,7 @@ import { BRAND_BY_KEY, BRAND_ELEMENTS, BRAND_MILESTONES, BRAND_TABLES, BRANDS } 
 import { generateWeaponLore } from "./data/fr-lore.mjs";
 import { hasProp } from "./registry.mjs";
 import { aeChange, unsetPath } from "./engine/util.mjs";
+import { magicUpdate } from "./magic-sources.mjs";
 
 const POLEARM_RE = /glaive|halberd|pike|quarterstaff|shortspear|spear|lance|trident|guja|alabarda|pica|bastón|baston|lanza|tridente/i;
 const CROSSBOW_RE = /crossbow|ballesta/i;
@@ -186,7 +187,11 @@ export async function applyBrand(actor, item, milestone, key, choice = null) {
   list.sort((a, b) => a.level - b.level);
 
   const props = new Set(item.system?.properties ?? []);
-  props.add("mgc");
+  // Cómo era el arma antes de la primera marca, para dejarla igual al quitarlas todas.
+  const brandsOrig = item.flags?.[MODULE_ID]?.brandsOrig ?? {
+    hadThr: props.has("thr"), hadRet: props.has("ret"), hadRch: props.has("rch"),
+    range: { value: item.system?.range?.value ?? null, long: item.system?.range?.long ?? null, units: item.system?.range?.units ?? null, reach: item.system?.range?.reach ?? null }
+  };
   if (list.some(b => b.key === "thrown")) props.add("thr");
   if (list.some(b => b.key === "returning")) props.add("ret");
   if (list.some(b => b.key === "forceReach")) props.add("rch");
@@ -196,6 +201,7 @@ export async function applyBrand(actor, item, milestone, key, choice = null) {
 
   const update = {
     [`flags.${MODULE_ID}.brands`]: list,
+    [`flags.${MODULE_ID}.brandsOrig`]: brandsOrig,
     [`flags.${MODULE_ID}.lore`]: lore,
     "system.properties": [...props],
     "system.description.value": desc,
@@ -209,6 +215,7 @@ export async function applyBrand(actor, item, milestone, key, choice = null) {
   if (key === "forceReach") {
     update["system.range.reach"] = (Number(item.system?.range?.reach) || 5) + 5;
   }
+  magicUpdate(item, update, { add: true });
 
   await item.update(update);
 
@@ -249,11 +256,25 @@ export async function removeBrand(item, milestone) {
   const lore = item.flags?.[MODULE_ID]?.lore ?? "";
   const desc = buildDescriptionWithBrandsAndLore(item.system?.description?.value, list, lore);
 
-  await item.update({
+  const update = {
     [`flags.${MODULE_ID}.brands`]: list,
     "system.description.value": desc,
     ...buildBrandPartsPatch(item, item.parent ?? null, list)
-  });
+  };
+  // Lo que añadieron las marcas se va con la última (si el arma no lo tenía de antes).
+  const orig = item.flags?.[MODULE_ID]?.brandsOrig;
+  if (orig) {
+    const props = new Set(item.system?.properties ?? []);
+    if (!orig.hadThr && !list.some(b => b.key === "thrown")) props.delete("thr");
+    if (!orig.hadRet && !list.some(b => b.key === "returning")) props.delete("ret");
+    if (!orig.hadRch && !list.some(b => b.key === "forceReach")) props.delete("rch");
+    update["system.properties"] = [...props];
+    if (removed?.key === "thrown") { update["system.range.value"] = orig.range?.value ?? null; update["system.range.long"] = orig.range?.long ?? null; update["system.range.units"] = orig.range?.units ?? update["system.range.units"]; }
+    if (removed?.key === "forceReach") update["system.range.reach"] = orig.range?.reach ?? null;
+    if (!list.length) unsetPath(update, `flags.${MODULE_ID}.brandsOrig`);
+  }
+  if (!list.length) magicUpdate(item, update, { remove: ["brands"] });
+  await item.update(update);
 
   if (removed && (removed.key === "holy" || removed.key === "unholy")) {
     const eff = item.effects?.find?.(e => e.flags?.[MODULE_ID]?.brandKey === removed.key);

@@ -70,11 +70,28 @@ function makeItem(doc, actor) {
   item.system ??= {};
   item.system.properties = new Set(item.system.properties ?? []);
   if (item.system.damage?.base?.types) item.system.damage.base.types = new Set(item.system.damage.base.types);
+  const acts = item.system.activities ?? {};
+  item.system.activities = acts;
+  Object.defineProperties(acts, {
+    [Symbol.iterator]: { value: function* () { yield* Object.values(this); } },
+    contents: { get() { return Object.values(this); } },
+    get: { value(id) { return this[id]; } }
+  });
+  for (const a of Object.values(acts)) { a.item = item; a.actor = actor; }
+  item.toObject = () => JSON.parse(JSON.stringify({ ...item, actor: undefined, parent: undefined, system: { ...item.system, properties: [...item.system.properties], damage: item.system.damage ? { ...item.system.damage, base: item.system.damage.base ? { ...item.system.damage.base, types: [...(item.system.damage.base.types ?? [])] } : undefined } : undefined } }));
+  item.delete = async () => { const i = actor.items.indexOf(item); if (i >= 0) actor.items.splice(i, 1); return item; };
+  const mkEffect = (e) => { const eff = { ...e, id: e._id ?? `e${++idn}` }; eff.delete = async () => { item.effects = item.effects.filter(x => x !== eff); }; return eff; };
+  item.createEmbeddedDocuments = async (_t, docs) => { const out = docs.map(mkEffect); item.effects.push(...out); return out; };
+  item.effects = [];
+  for (const e of doc.effects ?? []) item.effects.push(mkEffect(e));
+  item.deleteEmbeddedDocuments = async (_t, ids) => { item.effects = item.effects.filter(e => !ids.includes(e.id)); return ids; };
+  item.updateEmbeddedDocuments = async () => [];
   item.getFlag = (ns, k) => item.flags?.[ns]?.[k];
   item.setFlag = async (ns, k, v) => { (item.flags[ns] ??= {})[k] = v; return item; };
   item.update = async (patch) => {
     for (const [k, v] of Object.entries(patch)) {
       if (k === "system.properties") item.system.properties = new Set(v);
+      else if (k === "system.damage.base.types") item.system.damage.base.types = new Set(v);
       else if (k.includes(".-=")) { const [parent, del] = k.split(".-="); const o = globalThis.foundry.utils.getProperty(item, parent); if (o) delete o[del]; }
       else globalThis.foundry.utils.setProperty(item, k, v);
     }
@@ -138,4 +155,49 @@ assert.ok(broken.some(r => r.status === "fail" && /boom/.test(r.detail)), "el er
 assert.ok(created.at(-1).deleted, "y el personaje temporal se borra");
 
 if (process.env.DIAG_SHOW) console.log(diagnosticsReport(results));
+// Propiedad mágica cuando se mezclan sistemas (2.7.10): sigue mágica mientras quede algo que la dé, y al quitar lo
+// último vuelve a como estaba; un arma mágica de por sí no la pierde, y un objeto antiguo sin dato la conserva.
+{
+  const { applyRunestone, removeRunestone } = await import("../scripts/runestones.mjs");
+  const { applyUpgrade, removeUpgrade } = await import("../scripts/upgrades.mjs");
+  const { coatWeaponWithOil, expireOilsForActor } = await import("../scripts/engine/oils.mjs");
+  const { applyBrand, removeBrand } = await import("../scripts/brands.mjs");
+  const a = await createActor({ name: "Mezcla", type: "character" });
+  const mk = async (props = []) => (await a.createEmbeddedDocuments("Item", [{ name: "Espada", type: "weapon", system: { type: { value: "martialM" }, properties: props, damage: { base: { number: 1, denomination: 8, types: ["slashing"] } } } }]))[0];
+  const mgc = (i) => (a.items.get(i.id) ?? i).system.properties.has("mgc");
+  const cur = (i) => a.items.get(i.id) ?? i;
+  globalThis.game.time.worldTime = 1000;
+
+  const s1 = await mk();
+  await applyRunestone(a, s1, "fimr:air", null, { mode: "buy", pay: false });
+  await coatWeaponWithOil(a, { name: "Aceite", img: "", flags: { "armas-ampliadas": { id: "oil-hunter-base" } } }, cur(s1));
+  await removeRunestone(a, cur(s1));
+  assert.ok(mgc(s1), "quitar la runa con un aceite activo: sigue mágica");
+  globalThis.game.time.worldTime += 4000;
+  await expireOilsForActor(a, { notify: false });
+  assert.ok(!mgc(s1), "y al caducar el aceite deja de serlo");
+
+  const s2 = await mk(["mgc"]);
+  await applyRunestone(a, s2, "fimr:air", null, { mode: "buy", pay: false });
+  await removeRunestone(a, cur(s2));
+  assert.ok(mgc(s2), "un arma mágica de por sí no pierde la propiedad");
+
+  const s3 = await mk(["mgc"]);
+  await s3.update({ "flags.armas-ampliadas.runestone": { key: "fimr:air" }, "flags.armas-ampliadas.runestoneBaseName": "Espada" });
+  await removeRunestone(a, cur(s3));
+  assert.ok(mgc(s3), "objeto de una versión anterior (sin el dato): se conserva");
+
+  const s4 = await mk();
+  await applyBrand(a, s4, 1, "magicalPlus1");
+  await applyUpgrade(a, cur(s4), "aaPathArcane", null, { pay: false }).catch(() => null);
+  const hadPath = cur(s4).system.properties.has("aaPathArcane");
+  await removeBrand(cur(s4), 1);
+  assert.ok(hadPath, "la senda arcana se aplicó");
+  if (hadPath) {
+    assert.ok(mgc(s4), "quitar la marca con la senda arcana puesta: sigue mágica");
+    await removeUpgrade(a, cur(s4), "aaPathArcane");
+  }
+  assert.ok(!mgc(s4), "sin marca ni senda: no mágica");
+}
+
 console.log("diagnostics OK");

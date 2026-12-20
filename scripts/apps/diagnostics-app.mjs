@@ -22,7 +22,16 @@ export class DiagnosticsApp extends ApplicationV2 {
         this.results = null;
         await this.render();
         try {
-          this.results = await runDiagnostics();
+          let last = 0;
+          this.results = await runDiagnostics({
+            onProgress: (n, label) => {
+              const now = Date.now();
+              if (now - last < 120) return;
+              last = now;
+              const el = this.element?.querySelector?.(".aa-diag-progress");
+              if (el) el.textContent = label ? loc("Diag.ProgressItem", { n, label }) : loc("Diag.ProgressN", { n });
+            }
+          });
         } finally {
           this.running = false;
           await this.render();
@@ -51,7 +60,7 @@ export class DiagnosticsApp extends ApplicationV2 {
     const results = this.results;
     let body;
     if (this.running) {
-      body = `<div class="aa-wb-empty is-tall"><i class="fa-solid fa-spinner fa-spin" inert></i><p>${esc(loc("Diag.Running"))}</p></div>`;
+      body = `<div class="aa-wb-empty is-tall"><i class="fa-solid fa-spinner fa-spin" inert></i><p>${esc(loc("Diag.Running"))}</p><p class="aa-diag-progress" aria-live="polite"></p></div>`;
     } else if (!results) {
       body = `<div class="aa-wb-empty is-tall"><i class="fa-solid fa-stethoscope" inert></i><p>${esc(loc("Diag.Intro"))}</p></div>`;
     } else {

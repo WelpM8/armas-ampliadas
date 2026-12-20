@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.10": [
+    "<strong>Pruebas del módulo: ahora también la Forja.</strong> Prueban <em>todas</em> las mejoras, materiales, encantamientos (E), arcanos, de Nybor, piedras rúnicas, marcas y marcas y calidades de armas de fuego (unas 850): cada una se aplica a una pieza limpia, se pasa por el motor de combate y se quita, comprobando que la pieza vuelve a estar igual. Puede tardar uno o dos minutos; la ventana dice qué está probando.",
+    "<strong>Arreglos que encontraron esas pruebas:</strong> quitar una <em>piedra rúnica</em> o todas las <em>marcas</em> dejaba el arma mágica para siempre; las marcas dejaban además <em>Arrojadiza</em>, <em>Retornable</em> o <em>Alcance</em> y el alcance cambiado. <em>Desencantar</em> los arcanos dejaba <em>Retornable</em> (Vínculo con el arma), <em>Foco</em> (Arma foco), la sintonización y el alcance de <em>Extender</em>. Quitar un módulo arcano de arma de fuego dejaba la sintonización. Quitar la <em>madera oscura</em> de un arco le quitaba <em>Pesada</em>, y quitar <em>Maestra forjada</em> de una armadura dejaba su reducción de daño.",
+    "<strong>Una sola cuenta de la propiedad mágica</strong> para todo el módulo (encantamientos, arcanos, Nybor, runas, marcas, materiales, mejoras y recubrimientos): el arma sigue siendo mágica mientras le quede algo que la haga mágica, y deja de serlo al quitar lo último, salvo que ya lo fuera. En armas de versiones anteriores sin ese dato, la propiedad se conserva para no quitársela a un arma mágica."
+  ],
   "2.7.9": [
     "<strong>Nuevo: Pruebas del módulo.</strong> En los ajustes del módulo (y con un botón en el Actualizador) el DJ puede comprobar dentro de su mundo que todo funciona: versiones y módulos de la mesa, datos (venenos, aceites, hierbas, compendios, textos de su idioma), <em>cada propiedad de arma</em> pasada por el motor de combate con un arma real, aceites, hierbas y venenos aplicados a un arma, la propiedad mágica al caducar, el veneno al impactar y la intoxicación.",
     "Usa un personaje temporal que se borra al terminar, y las tarjetas de las pruebas no salen al chat: no cambia nada de tu mundo. Si algo falla, dice qué y en qué arma; con <em>Copiar informe</em> lo puedes pegar para revisarlo."

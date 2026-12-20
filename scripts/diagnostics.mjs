@@ -19,9 +19,19 @@ import { applyHerbCoating, expireHerbCoatings } from "./engine/herb-coatings.mjs
 import { POISON_BY_ID, coatWeaponWithPoison, isCoatablePoison } from "./engine/poisons.mjs";
 import { adjustIntoxication, getIntoxicationState, recoverIntoxication } from "./engine/intoxication.mjs";
 import { touched } from "./engine/util.mjs";
-import { statesOf, toolsOf } from "./apps/hud.mjs";
+import { statesOf, toolsOf, upgradesOf } from "./apps/hud.mjs";
+import { TERRAINS, applyFirearmBrand, applyFirearmQuality, applyUpgrade, removeFirearmBrand, removeUpgrade, upgradeOptions, upgradePlan } from "./upgrades.mjs";
+import { applyMaterial, materialOptions, materialPlan, removeMaterial } from "./materials.mjs";
+import { enchant, enchantPlan } from "./enchant.mjs";
+import { applyArcane, arcaneOptions, arcanePlan, disenchant } from "./arcane.mjs";
+import { applyNybor, nyborOptions, nyborPlan, removeNybor } from "./nybor.mjs";
+import { applyRunestone, removeRunestone, runestoneOptions, runestonePlan } from "./runestones.mjs";
+import { applyBrand, eligibleBrands, removeBrand } from "./brands.mjs";
+import { BRAND_MILESTONES } from "./data/brands.mjs";
+import { LL_BRANDS } from "./data/locked-loaded.mjs";
+import { PROP } from "./data/properties.mjs";
 
-export const DIAG_GROUPS = ["env", "data", "props", "coat", "intox", "herb"];
+export const DIAG_GROUPS = ["env", "data", "props", "forge", "coat", "intox", "herb"];
 const PACKS = ["armas", "armaduras", "municion", "conjuros", "equipo", "materiales", "paquetes", "tablas", "manual", ITEMS_PACK];
 const TABLE_MODULES = ["midi-qol", "dae", "automated-conditions-5e", "flash-rolls-5e", "bg3-hud-core", "bg3-hud-dnd5e", "elkan5e", "tidy5e-sheet", "item-piles", "expedicion-chult", "heridas-graves"];
 
@@ -31,6 +41,121 @@ const warn = (detail = "") => ({ status: "warn", detail });
 const skip = (detail = "") => ({ status: "skip", detail });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 const errText = (err) => String(err?.message ?? err).split("\n")[0].slice(0, 200);
+
+
+/* ---------- Forja: aplicar cada opción a una pieza limpia, pasarla por el motor y quitarla ---------- */
+
+const actIds = (i) => { const a = i?.system?.activities; if (!a) return []; return (a instanceof Map ? [...a.keys()] : Object.keys(a)).sort(); };
+/** Lo que una mejora, material o encantamiento puede cambiar de la pieza (y quitarlo debe dejar como estaba). */
+function sigOf(i) {
+  const d = i?.system?.damage?.base;
+  return {
+    name: i?.name ?? "",
+    props: [...(i?.system?.properties ?? [])].sort().join(","),
+    damage: d ? `${d.number ?? ""}d${d.denomination ?? ""}${d.bonus ? `+${d.bonus}` : ""} ${[...(d.types ?? [])].sort().join("/")}` : "",
+    price: String(i?.system?.price?.value ?? ""),
+    weight: String(i?.system?.weight?.value ?? i?.system?.weight ?? ""),
+    armor: String(i?.system?.armor?.value ?? ""),
+    strength: String(i?.system?.strength ?? ""),
+    range: `${i?.system?.range?.value ?? ""}/${i?.system?.range?.long ?? ""}/${i?.system?.range?.reach ?? ""}`,
+    magicalBonus: `${Number(i?.system?.magicalBonus) || 0}/${Number(i?.system?.armor?.magicalBonus) || 0}`,
+    attunement: String(i?.system?.attunement || ""),
+    activities: actIds(i).join(","),
+    effects: String(i?.effects?.size ?? i?.effects?.length ?? 0)
+  };
+}
+function sigDiff(a, b) {
+  const out = [];
+  for (const k of Object.keys(a)) {
+    if (a[k] === b[k]) continue;
+    if (k === "props" || k === "activities") {
+      const A = new Set(a[k].split(",").filter(Boolean)), B = new Set(b[k].split(",").filter(Boolean));
+      const plus = [...B].filter(x => !A.has(x)), minus = [...A].filter(x => !B.has(x));
+      out.push(`${k} ${plus.map(x => `+${x}`).concat(minus.map(x => `−${x}`)).join(" ")}`);
+    } else out.push(`${k} «${a[k]}» → «${b[k]}»`);
+  }
+  return out.join("; ");
+}
+const flagSet = (v) => Array.isArray(v) ? v.length > 0 : Boolean(v);
+
+/** El motor de combate y el HUD con la pieza tal como está (lanza si algo revienta). */
+function engineSmoke(actor, item) {
+  if (item.type === "weapon") {
+    const acts = item.system?.activities?.contents ?? [...(item.system?.activities?.values?.() ?? [])];
+    const subject = acts.find(a => a?.type === "attack") ?? { item, actor, type: "attack" };
+    const types = [...(item.system?.damage?.base?.types ?? ["slashing"])];
+    onBuildAttack({ subject }, { parts: ["@mod"], options: {}, data: {}, subject });
+    onPreDamage({ subject, rolls: [{ parts: ["1d8", "@mod"], options: { type: types[0] ?? "slashing", types, properties: [...(item.system?.properties ?? [])] }, data: {} }] });
+    onBuildDamage({ subject }, { parts: ["1d8", "@mod"], options: { type: types[0] ?? "slashing", types }, data: {} }, 0);
+    toolsOf(item);
+  }
+  statesOf(actor, item);
+  upgradesOf(actor, item);
+}
+
+/**
+ * Prueba una lista de casos sobre una pieza: { label, plan()→error|null, apply(item), remove(item)|null, flag, cleared(item)? }.
+ * Cada caso: pieza limpia → aplicar → algo cambia → motor → quitar → la pieza queda como estaba y sin la marca.
+ * Devuelve { tested, skipped, errors[] }.
+ */
+async function forgeCases(actor, baseData, makeCases, onCase) {
+  const create = async () => (await actor.createEmbeddedDocuments("Item", [baseData]))[0];
+  let item = await create();
+  const cases = makeCases(item);
+  const res = { tested: 0, skipped: 0, errors: [] };
+  for (const c of cases) {
+    onCase?.(`${baseData.name} · ${c.label}`);
+    const planErr = c.plan?.(item);
+    if (planErr) { res.skipped++; continue; }
+    const before = sigOf(item);
+    let dirty = false;
+    try {
+      dirty = true;
+      await c.apply(item);
+      item = actor.items?.get?.(item.id) ?? item;
+      if (sigDiff(before, sigOf(item)) === "" && !(c.flag && flagSet(item.flags?.[MODULE_ID]?.[c.flag]))) throw new Error(loc("Diag.NoChange"));
+      engineSmoke(actor, item);
+      if (c.remove) {
+        await c.remove(item);
+        item = actor.items?.get?.(item.id) ?? item;
+        const diff = sigDiff(before, sigOf(item));
+        if (diff) throw new Error(loc("Diag.NotRestored", { diff }));
+        const left = c.cleared ? !c.cleared(item) : (c.flag && flagSet(item.flags?.[MODULE_ID]?.[c.flag]));
+        if (left) throw new Error(loc("Diag.FlagLeft", { flag: c.flag }));
+        dirty = false;
+      }
+      res.tested++;
+    } catch (err) {
+      res.errors.push(`${baseData.name} · ${c.label}: ${errText(err)}`);
+    }
+    if (dirty) { await item.delete?.(); item = await create(); }
+  }
+  await item.delete?.();
+  return res;
+}
+
+const DMG = "fire", CREATURE = "undead";
+const choiceFor = (kind) => (kind === "damage" || kind === "element" ? DMG : kind === "creature" ? CREATURE : null);
+
+/** Piezas base del catálogo para la Forja (las que haya). */
+function forgeBases() {
+  const build = (pred) => { const e = CATALOG.find(pred); try { return e ? buildItem(e) : null; } catch { return null; } };
+  return {
+    melee: build(e => e.id === "longsword") ?? build(e => e.kind === "weapon" && /M$/.test(e.type ?? "")),
+    ranged: build(e => e.id === "longbow"),
+    armor: build(e => e.id === "chain-mail"),
+    shield: build(e => e.kind === "shield"),
+    ammo: build(e => e.id === "arrows"),
+    firearm: build(e => e.kind === "weapon" && e.book === "lockedLoaded")
+  };
+}
+
+function summarize(res, n) {
+  const all = res.reduce((a, r) => ({ tested: a.tested + r.tested, skipped: a.skipped + r.skipped, errors: a.errors.concat(r.errors) }), { tested: 0, skipped: 0, errors: [] });
+  if (all.errors.length) return fail(`${all.errors.slice(0, 5).join(" | ")}${all.errors.length > 5 ? ` (+${all.errors.length - 5})` : ""} · ${loc("Diag.ForgeDetail", { n: all.tested, skipped: all.skipped })}`);
+  if (!all.tested && !n) return skip();
+  return pass(loc("Diag.ForgeDetail", { n: all.tested, skipped: all.skipped }));
+}
 
 const defaultCreateActor = (data) => globalThis.Actor?.implementation?.create?.(data) ?? globalThis.Actor?.create?.(data);
 
@@ -159,6 +284,70 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       return errors.length ? fail(errors.slice(0, 6).join(" | ") + (errors.length > 6 ? ` (+${errors.length - 6})` : ""))
         : pass(loc("Diag.PropsDetail", { n: weapons.length, props: seen.size }));
     });
+
+
+    /* ---------- Forja ---------- */
+    const bases = forgeBases();
+    const on = (label) => onProgress?.(out.length, label);
+    const runOn = async (keys, makeCases, extraProps = []) => {
+      const res = [];
+      for (const k of keys) {
+        if (!bases[k]) continue;
+        const data = extraProps.length ? { ...bases[k], system: { ...bases[k].system, properties: [...new Set([...(bases[k].system?.properties ?? []), ...extraProps])] } } : bases[k];
+        res.push(await forgeCases(actor, data, makeCases, on));
+      }
+      return res;
+    };
+    await check("forge", "upgrades", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo", "firearm"], (item) => {
+      const seen = new Set();
+      return upgradeOptions(item).filter(d => !seen.has(d.key) && seen.add(d.key)).map(d => {
+        const opt = d.optionKind === "terrain" ? TERRAINS[0] : null;
+        return { label: d.key, plan: (i) => upgradePlan(actor, i, d.key, opt, false).error, apply: (i) => applyUpgrade(actor, i, d.key, opt, { pay: false }), remove: (i) => removeUpgrade(actor, i, d.key) };
+      });
+    })));
+    await check("forge", "materials", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo", "firearm"], (item) =>
+      materialOptions(item).map(m => ({
+        label: m, flag: m.startsWith("fb_") ? "fbBody" : (m === "masterwork" || m === "masterforged" ? m : "material"),
+        plan: (i) => materialPlan(actor, i, m, false, m === "dragonhide" ? DMG : null, false).error,
+        apply: (i) => applyMaterial(i, m, m === "dragonhide" ? DMG : null),
+        remove: m.startsWith("fb_") ? null : (i) => removeMaterial(i)
+      })))));
+    await check("forge", "enchants", async () => summarize(await runOn(["melee", "ranged"], () =>
+      Object.keys(PROP).filter(k => PROP[k].kind === "enchant").map(k => {
+        const ch = k === "aaElemental" || k === "aaExotic" ? (k === "aaExotic" ? "psychic" : DMG) : k === "aaSlaying" ? CREATURE : null;
+        return { label: k, flag: "enchanted", plan: (i) => enchantPlan(actor, i, k, ch, "buy", false).error, apply: (i) => enchant(actor, i, k, ch, { mode: "buy", pay: false }), remove: null };
+      }))));
+    await check("forge", "arcane", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo"], (item) =>
+      arcaneOptions(item).map(d => ({
+        label: d.key, flag: "arcane",
+        plan: (i) => arcanePlan(actor, i, d.key, 0, choiceFor(d.choice), "buy", false).error,
+        apply: (i) => applyArcane(actor, i, d.key, 0, choiceFor(d.choice), { mode: "buy", pay: false }),
+        remove: (i) => disenchant(actor, i, { pay: false })
+      })))));
+    await check("forge", "nybor", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo"], (item) =>
+      nyborOptions(item).map(d => ({
+        label: d.key, flag: "nybor",
+        plan: (i) => nyborPlan(actor, i, d.key, "uncommon", choiceFor(d.choice), "buy", false).error,
+        apply: (i) => applyNybor(actor, i, d.key, "uncommon", choiceFor(d.choice), { mode: "buy", pay: false }),
+        remove: (i) => removeNybor(actor, i, d.key)
+      })))));
+    await check("forge", "runestones", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo"], (item) =>
+      runestoneOptions(item).map(d => ({
+        label: d.key, flag: "runestone",
+        plan: (i) => runestonePlan(actor, i, d.key, choiceFor(d.choice), "buy", false).error,
+        apply: (i) => applyRunestone(actor, i, d.key, choiceFor(d.choice), { mode: "buy", pay: false }),
+        remove: (i) => removeRunestone(actor, i)
+      })), ["aaRunic"])));
+    await check("forge", "brands", async () => summarize(await runOn(["melee", "ranged"], (item) =>
+      BRAND_MILESTONES.flatMap(ms => eligibleBrands(item, ms).map(b => ({
+        label: `${b.key} (${ms})`, flag: "brands",
+        apply: (i) => applyBrand(actor, i, ms, b.key, b.choice ? DMG : null),
+        remove: async (i) => { for (const lvl of [...BRAND_MILESTONES].reverse()) { const cur = actor.items?.get?.(i.id) ?? i; if ((cur.flags?.[MODULE_ID]?.brands ?? []).some(x => x.level === lvl)) await removeBrand(cur, lvl); } }
+      }))))));
+    await check("forge", "firearms", async () => summarize(await runOn(["firearm"], () => [
+      ...LL_BRANDS.map(b => ({ label: b.key, flag: "llBrand", apply: (i) => applyFirearmBrand(i, b.key), remove: (i) => removeFirearmBrand(i) })),
+      ...["broken", "poor", "premium"].map(q => ({ label: `quality:${q}`, flag: "llQuality", apply: (i) => applyFirearmQuality(i, q), remove: (i) => applyFirearmQuality(i, "average"), cleared: (i) => (i.flags?.[MODULE_ID]?.llQuality ?? "average") === "average" }))
+    ]), 1));
 
     /* ---------- Recubrimientos ---------- */
     const [sword, dagger] = await actor.createEmbeddedDocuments("Item", [

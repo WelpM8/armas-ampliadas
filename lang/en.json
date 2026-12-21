@@ -2692,7 +2692,13 @@
       "UpgKindHerb": "Herb",
       "CleanHerb": "Wipe herb",
       "CoatBtn": "Coat weapon",
-      "PickCoatTitle": "Choose Coating"
+      "PickCoatTitle": "Choose Coating",
+      "CoatOil": "Oil",
+      "CoatHerb": "Herb",
+      "CoatPoison": "Poison",
+      "CoatHits": "{n} hit(s) left",
+      "CoatRestShort": "rest",
+      "ItemCharges": "Charges {rem}/{max}"
     },
     "Folder": {
       "armas": {

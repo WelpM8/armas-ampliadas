@@ -2692,7 +2692,13 @@
       "UpgKindHerb": "Hierba",
       "CleanHerb": "Limpiar hierba",
       "CoatBtn": "Recubrir arma",
-      "PickCoatTitle": "Elegir recubrimiento"
+      "PickCoatTitle": "Elegir recubrimiento",
+      "CoatOil": "Aceite",
+      "CoatHerb": "Hierba",
+      "CoatPoison": "Veneno",
+      "CoatHits": "le quedan {n} golpe(s)",
+      "CoatRestShort": "desc.",
+      "ItemCharges": "Cargas {rem}/{max}"
     },
     "Folder": {
       "armas": {

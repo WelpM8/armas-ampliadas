@@ -1,3 +1,12 @@
+## 2.7.12 — Recubrimientos y cargas a la vista en el HUD
+
+- **`coatingsOf(actor, item)`** (`apps/hud.mjs`): `[{ kind: "oil"|"herb"|"poison", icon, name, left, frac, tip }]`, ordenados por lo que antes se acaba (`frac` nulo al final). Aceite: 60 min (10 si es condensado) desde `appliedWorldTime`. Hierba: `∞` si es permanente, «hasta descansar» (`Hud.CoatRestShort`) si dura hasta el descanso, y si no por sus segundos. Veneno: `×golpes`. Si el arma no lleva nada, mira su munición. Lo caducado no sale. `shortLeft()` da «45m» / «3h».
+- **Barra de BG3:** `deckCell` pinta `.aa-bg3-slot-coat.is-<kind>` en la casilla de ataque (icono, lo que queda, barra al pie con `--v` y `.aa-bg3-slot-coat-more` «+N»); el borde luminoso toma el color del recubrimiento (ámbar aceite, jade hierba, violeta veneno). Con recubrimiento no se pinta la marca de mejoras de la esquina.
+- **Panel propio:** fila `.aa-hud-coats` con una ficha `.aa-hud-coat.is-<kind>` por recubrimiento (icono, nombre, lo que queda, `.aa-hud-coat-bar`); los estados `oil` / `herbCoat` / `poison` no se repiten.
+- **Cargas propias:** `itemChargesOf(item)` (`system.uses`); estado `itemCharges` (`Hud.ItemCharges`) y, en la barra, el contador de la esquina cae a `quedan/máx` si el arma no tiene munición ni cargas de actividad (en rojo a 0). La variable local de cargas de actividad pasa a `actCharges`.
+- `registerHud`: gancho `updateWorldTime` que repinta el HUD si el personaje actual lleva recubrimientos con tiempo.
+- Textos `AA.Hud.CoatOil`, `CoatHerb`, `CoatPoison`, `CoatHits`, `CoatRestShort`, `ItemCharges`. Prueba nueva `hud-coatings`.
+
 ## 2.7.11 — Lo que encontraron las Pruebas del módulo en Foundry
 
 - **Materiales** (`materials.mjs`): al quitar uno, sus acciones (`aaAurorumMend000`, `aaDlarunRes00000`, `aaFeverRes000000`, `aaMournlode00000`, `aaZardazik000000`) no se borraban: se buscaban con `activities[id]`, y en dnd5e las actividades son una `Collection`. Nuevo `hasActivity()` en `engine/util.mjs`.

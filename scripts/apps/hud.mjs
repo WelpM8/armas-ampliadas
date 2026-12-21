@@ -251,6 +251,63 @@ function withoutCost(label, cost) {
   return label.toLowerCase().endsWith(tail.toLowerCase()) ? label.slice(0, -tail.length) : label;
 }
 
+/** Tiempo que queda, corto: «45m», «3h». */
+const shortLeft = (sec) => { const min = Math.max(1, Math.ceil(sec / 60)); return min < 60 ? `${min}m` : `${Math.round(min / 60)}h`; };
+const ammoOf = (actor, item, test) => {
+  const type = item.system?.ammunition?.type;
+  if (!type || item.type !== "weapon") return null;
+  return (actor?.items?.contents ?? [...(actor?.items ?? [])]).find(i => i.type === "consumable" && i.system?.type?.value === "ammo"
+    && i.system?.type?.subtype === type && (Number(i.system?.quantity) || 0) > 0 && test(i)) ?? null;
+};
+
+/**
+ * Recubrimientos activos del arma (o, si es a distancia, de su munición): aceite, hierba y veneno, con lo que les
+ * queda en corto («30m», «3h», «×2», «∞»), la fracción que queda (0–1; null si no se mide por tiempo) y el texto
+ * completo para el tooltip. El que antes se acaba va primero.
+ */
+export function coatingsOf(actor, item) {
+  const out = [], now = game.time?.worldTime;
+  const flags = (i) => i?.flags?.[MODULE_ID] ?? {};
+  // Aceite
+  const oilHolder = isOilActive(flags(item).coatedOil) && flags(item).coatedOil?.name ? item : ammoOf(actor, item, i => flags(i).coatedOil?.name && isOilActive(flags(i).coatedOil));
+  if (oilHolder) {
+    const o = flags(oilHolder).coatedOil, dur = o.prep === "condensed" ? 600 : 3600;
+    let rem = null;
+    if (o.appliedWorldTime != null && now != null) rem = Math.max(0, dur - (now - o.appliedWorldTime));
+    else if (o.expiresAt) rem = Math.max(0, (o.expiresAt - Date.now()) / 1000);
+    const mins = rem != null ? Math.max(1, Math.ceil(rem / 60)) : null;
+    out.push({ kind: "oil", icon: "fa-solid fa-flask", name: o.name, left: rem != null ? shortLeft(rem) : "", frac: rem != null && o.appliedWorldTime != null ? Math.round(rem / dur * 100) / 100 : null,
+      tip: [loc("Hud.CoatOil"), o.name, oilHolder !== item ? oilHolder.name : "", mins ? loc("Hud.OilRemaining", { min: mins }) : ""].filter(Boolean).join(" · ") });
+  }
+  // Hierba (Hamund)
+  const herbHolder = coatingHudInfo(item) ? item : ammoOf(actor, item, i => coatingHudInfo(i));
+  if (herbHolder) {
+    const info = coatingHudInfo(herbHolder), c = coatingOf(herbHolder);
+    const rem = c.seconds != null && c.appliedWorldTime != null && now != null ? Math.max(0, c.seconds - (now - c.appliedWorldTime)) : null;
+    out.push({ kind: "herb", icon: "fa-solid fa-seedling", name: info.name, left: info.permanent ? "∞" : info.untilRest ? loc("Hud.CoatRestShort") : rem != null ? shortLeft(rem) : "",
+      frac: rem != null && c.seconds ? Math.round(rem / c.seconds * 100) / 100 : null,
+      tip: [loc("Hud.CoatHerb"), info.name, herbHolder !== item ? herbHolder.name : "", info.note, coatingTimeText(info)].filter(Boolean).join(" · ") });
+  }
+  // Veneno (por golpes)
+  const poisonHolder = flags(item).coatedPoison?.name ? item : ammoOf(actor, item, i => flags(i).coatedPoison?.name);
+  if (poisonHolder) {
+    const p = flags(poisonHolder).coatedPoison, hits = p.hitsRemaining ?? 1;
+    out.push({ kind: "poison", icon: "fa-solid fa-skull-crossbones", name: p.name, left: `×${hits}`, frac: null,
+      tip: [loc("Hud.CoatPoison"), p.name, poisonHolder !== item ? poisonHolder.name : "", `${String(p.ability || "con").toUpperCase()} ${loc("Poison.DC")} ${p.dc}`,
+        p.damage ? `${p.damage} ${loc(`Damage.${p.damageType || "poison"}`)}` : "", loc("Hud.CoatHits", { n: hits })].filter(Boolean).join(" · ") });
+  }
+  return out.sort((a, b) => (a.frac ?? 2) - (b.frac ?? 2));
+}
+
+/** Cargas propias del objeto (system.uses de dnd5e): { rem, max } o null. */
+export function itemChargesOf(item) {
+  const u = item?.system?.uses;
+  const max = Number(u?.max);
+  if (!Number.isFinite(max) || max <= 0) return null;
+  const rem = Number.isFinite(Number(u?.value)) && u?.value !== null && u?.value !== undefined ? Number(u.value) : Math.max(0, max - (Number(u?.spent) || 0));
+  return { rem: Math.max(0, Math.min(max, rem)), max };
+}
+
 export function statesOf(actor, item) {
   const out = [], f = item.flags?.[MODULE_ID] ?? {};
   for (const a of activitiesOf(item)) {
@@ -262,6 +319,8 @@ export function statesOf(actor, item) {
     const icon = ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : "fa-solid fa-bolt");
     out.push({ key: `charges-${id}`, icon, label: loc("Hud.ChargesState", { name: a.name || loc("Hud.Use"), rem: remU, max: maxU }), css: remU > 0 ? "good" : "bad" });
   }
+  const ch = itemChargesOf(item);
+  if (ch) out.push({ key: "itemCharges", icon: "fa-solid fa-battery-half", label: loc("Hud.ItemCharges", { rem: ch.rem, max: ch.max }), css: ch.rem > 0 ? "" : "bad", rem: ch.rem, max: ch.max });
   if (hasProp(item, "aaBlackpowder") && f.wet) out.push({ key: "wet", icon: "fa-solid fa-droplet", label: loc("Hud.Wet"), css: "bad" });
   const tgt = targetsOf()[0]?.actor;
   const swift = actor.getFlag?.(MODULE_ID, "swift");
@@ -1157,7 +1216,8 @@ export function hudModel(actor) {
         twoHanded: isTwoHandedItem(item), versatile: item.type === "weapon" && hasProp(item, "ver"),
         props: propsOf(item), upgrades: item.type === "weapon" || item.type === "equipment" ? upgradesOf(actor, item) : [],
         firearm: item.type === "weapon" ? firearmInfoOf(actor, item) : null,
-        modes, actions: actionsOf(item, modes[0]?.activity, actor), states: statesOf(actor, item), tools: toolsOf(item), compatAmmo };
+        modes, actions: actionsOf(item, modes[0]?.activity, actor), states: statesOf(actor, item), tools: toolsOf(item), compatAmmo,
+        coatings: item.type === "weapon" || item.type === "consumable" ? coatingsOf(actor, item) : [] };
     })
   };
 }
@@ -1178,7 +1238,11 @@ function weaponHTML(w, hands = null) {
     return `<button type="button" data-aa-hud="use" data-item="${esc(w.id)}" data-activity="${esc(a.activity)}" class="aa-hud-action${a.secondary ? " is-secondary" : ""}${a.urgent ? " aa-hud-urgent" : ""}${a.spent ? " aa-hud-spent" : ""}${a.costType === "bonus" ? " is-bonus" : a.costType === "reaction" ? " is-reaction" : ""}"${a.tip ? ` data-tooltip="${esc(a.tip)}"` : ""}><i class="${esc(a.icon)}" inert></i><span>${esc(a.label)}</span>${usesPill}${costSpan}</button>`;
   }).join("");
   const tools = w.tools.map(t => btn(t.action, { item: w.id }, t.icon, t.label, ` class="aa-hud-tool${t.on ? " active" : ""}"`)).join("");
-  const skipInStates = w.firearm ? new Set(["llLoaded", "llRel", "llBrand", "llOil", "llQuality", "llMalfunction", "llMods"]) : new Set();
+  const skipInStates = new Set([...(w.firearm ? ["llLoaded", "llRel", "llBrand", "llOil", "llQuality", "llMalfunction", "llMods"] : []), ...(w.coatings?.length ? ["oil", "herbCoat", "poison"] : [])]);
+  // Recubrimientos: cada uno con su icono, nombre, lo que le queda y una barra que se vacía.
+  const coatsRow = w.coatings?.length ? `<div class="aa-hud-coats">${w.coatings.map(c => `<span class="aa-hud-coat is-${esc(c.kind)}" data-tooltip="${esc(c.tip)}" aria-label="${esc(c.tip)}">`
+    + `<i class="${esc(c.icon)}" inert></i><b>${esc(c.name)}</b>${c.left ? `<em>${esc(c.left)}</em>` : ""}`
+    + (c.frac != null ? `<span class="aa-hud-coat-bar" style="--v: ${c.frac}"></span>` : "") + `</span>`).join("")}</div>` : "";
   const states = w.states.filter(s => !skipInStates.has(s.key)).map(s => s.key === "ammoCount" && w.compatAmmo?.length ? `<button type="button" class="aa-hud-state aa-hud-ammo-btn ${s.css}" data-aa-hud="pickAmmo" data-item="${esc(w.id)}" data-tooltip="${esc(loc("Hud.AmmoSelectTip", { weapon: w.name }))}"><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</button>` : `<span class="aa-hud-state ${s.css}"${s.tip ? ` data-tooltip="${esc(s.tip)}"` : ""}><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</span>`).join("");
   const hasGood = w.states.some(s => s.css === "good") || w.upgrades.length > 0;
   const upgOpen = expandedUpgrades.has(w.id);
@@ -1250,6 +1314,7 @@ function weaponHTML(w, hands = null) {
     + (w.props.length ? `<div class="aa-hud-props">${w.props.map(p => propPill(p.key, p.value)).join("")}</div>` : "")
     + upgSection
     + firearmSection
+    + coatsRow
     + (modes || actions || tools ? `<div class="aa-hud-buttons">${[modes, actions, tools].filter(Boolean).join('<span class="aa-hud-btn-sep" aria-hidden="true"></span>')}</div>` : "")
     + (() => {
       const ammoSel = w.compatAmmo?.length
@@ -1295,7 +1360,7 @@ function weaponTipLines(w) {
  * Una casilla de la barra, con la misma estructura que las de BG3: imagen o icono, contador arriba a la derecha,
  * bonificador arriba a la izquierda y un icono pequeño abajo a la izquierda. `tone`: good | warn | bad | urgent.
  */
-function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", label = "", name = "", cls: extra = "" }) {
+function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", tr = "", trTone = "", bl = "", br = "", tone = "", spent = false, active = false, tip = "", label = "", name = "", cls: extra = "", coat = null }) {
   const attrs = Object.entries({ item: data.item, activity: data.activity, mode: data.mode }).filter(([, v]) => v)
     .map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
   const cls = ["aa-bg3-slot", extra, img ? "has-img" : "is-icon", cost ? `cost-${cost}` : "", tone ? `is-${tone}` : "", spent ? "is-spent" : "", active ? "is-active" : ""].filter(Boolean).join(" ");
@@ -1305,6 +1370,9 @@ function deckCell({ action, data = {}, img = "", icon = "", cost = "", tl = "", 
     + (tr ? `<span class="aa-bg3-slot-tr${trTone ? ` is-${trTone}` : ""}">${esc(tr)}</span>` : "")
     + (bl ? `<span class="aa-bg3-slot-bl"><i class="${esc(bl)}" inert></i></span>` : "")
     + (br ? `<span class="aa-bg3-slot-br"><i class="${esc(br)}" inert></i></span>` : "")
+    // Recubrimiento (el que antes se acaba): icono, lo que queda y su barra; «+N» si lleva más.
+    + (coat ? `<span class="aa-bg3-slot-coat is-${esc(coat.kind)}" style="--v: ${coat.frac ?? 1}"><i class="${esc(coat.icon)}" inert></i>${coat.left ? `<em>${esc(coat.left)}</em>` : ""}`
+      + `${coat.more ? `<span class="aa-bg3-slot-coat-more">+${coat.more}</span>` : ""}</span>` : "")
     // Nombre al pie, como las casillas de BG3: sólo se ve con su ajuste «Mostrar nombres» (data-item-name="true").
     + (name ? `<span class="aa-bg3-slot-name${String(name).length > 12 ? " is-long" : ""}">${esc(name)}</span>` : "")
     + `</button>`;
@@ -1396,24 +1464,27 @@ export function weaponCells(w, hands = null) {
   // Recubrimientos temporales (aceite o hierba): la casilla brilla mientras duren; el icono dice qué lleva el arma.
   const herbCoated = w.states.some(s => s.key === "herbCoat");
   const oiled = w.states.some(s => s.key === "oil");
-  const upgIcon = herbCoated ? "fa-solid fa-seedling" : oiled ? "fa-solid fa-flask" : buffed ? "fa-solid fa-wand-sparkles" : "";
+  const coats = w.coatings ?? [];
+  const coat = coats.length ? { ...coats[0], more: coats.length - 1 } : null;
+  const upgIcon = coat ? "" : herbCoated ? "fa-solid fa-seedling" : oiled ? "fa-solid fa-flask" : buffed ? "fa-solid fa-wand-sparkles" : "";
+  const charges = w.states.find(s => s.key === "itemCharges");
   const lines = weaponTipLines(w);
   const reserve = Boolean(hands?.reserve?.some(r => r.id === w.id));
   for (const mode of w.modes) {
     const blocked = needsFreeHand(mode, w, hands);
-    const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : "";
+    const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : charges ? `${charges.rem}/${charges.max}` : "";
     cells.push(deckCell({
       action: "attack", data: { item: w.id, activity: mode.activity, mode: mode.mode }, img: w.img,
-      tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) ? "bad" : "",
+      tl: w.attackSummary?.bonusText ?? "", tr: count, trTone: fw?.reload?.n === 0 || /^×?0$/.test(count) || (charges && !ammoState && !fw?.reload && charges.rem === 0) ? "bad" : "",
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
-      name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}${herbCoated || oiled ? " is-coated" : ""}`,
+      name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}${coat || herbCoated || oiled ? " is-coated" : ""}`, coat,
       tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "" }),
       label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
   }  // Mejoras y Marcas (y calidad, fabricante, aceites y cargas de las armas de fuego): su casilla, con el número y la lista.
-  const charges = w.states.filter(s => s.key.startsWith("charges-"));
-  const extras = [fw?.quality?.label, fw?.brand?.label, ...(fw?.oils ?? []).map(o => o.name), ...charges.map(c => c.label)].filter(Boolean);
+  const actCharges = w.states.filter(s => s.key.startsWith("charges-"));
+  const extras = [fw?.quality?.label, fw?.brand?.label, ...(fw?.oils ?? []).map(o => o.name), ...actCharges.map(c => c.label)].filter(Boolean);
   if (w.upgrades.length || extras.length) {
     const hasBrand = w.upgrades.some(u => u.kind === "brand" || u.kind === "brand-dormant");
     cells.push(deckCell({
@@ -2211,6 +2282,11 @@ export function registerHud() {
     Hooks.on(h, (doc) => { if (mine(doc)) refresh(); });
   Hooks.on("updateToken", (doc) => { if (doc?.actor && doc.actor === currentActor()) refresh(); });
   Hooks.on("updateItem", (item, changed, _opts, userId) => warnHandsOverflow(item, changed, userId));
+  // Al pasar el tiempo, la cuenta atrás de los recubrimientos (solo si el personaje lleva alguno que caduca).
+  Hooks.on("updateWorldTime", () => {
+    const a = currentActor();
+    if (a && (a.items?.contents ?? [...(a.items ?? [])]).some(i => i.flags?.[MODULE_ID]?.coatedOil || i.flags?.[MODULE_ID]?.herbCoating?.seconds)) refresh();
+  });
   globalThis.addEventListener?.("resize", refresh);
   globalThis.addEventListener?.("keydown", (ev) => {
     if (ev.key === "Escape" && bg3DeckOpen) { bg3DeckOpen = false; renderHud(); }

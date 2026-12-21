@@ -45,6 +45,7 @@ const SUITES = [
   "update-notes.test.mjs",
   "improvised.test.mjs",
   "hud-polish.test.mjs",
+  "hud-coatings.test.mjs",
   "props-auto.test.mjs",
   "artillery.test.mjs",
   "upgrade-provenance.test.mjs",

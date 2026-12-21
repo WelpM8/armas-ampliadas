@@ -1038,3 +1038,42 @@
 .aa-bg3-deck .aa-bg3-set:focus-visible { outline: 2px solid #c9a227; outline-offset: 1px; }
 .aa-bg3-deck .aa-bg3-set i { font-size: calc(11px * var(--aa-rail, 1)); opacity: 0.85; }
 .aa-bg3-deck .aa-bg3-set-badge { color: #e8c97a; font-size: calc(12px * var(--aa-rail, 1)); font-weight: 800; letter-spacing: 0.02em; }
+
+/* ── Recubrimientos con cuenta atrás (2.7.12) ──
+   En la casilla de ataque de la barra: el recubrimiento que antes se acaba, con lo que le queda y una barra al pie
+   que se vacía; «+N» si el arma lleva más. En el panel: una ficha por recubrimiento con su barra. */
+.aa-bg3-slot, .aa-hud-coats { --aa-coat-oil: #e6b44c; --aa-coat-herb: #8fd19e; --aa-coat-poison: #c39bff; }
+.aa-bg3-deck .aa-bg3-slot-coat {
+  --aa-coat: var(--aa-coat-herb);
+  position: absolute; inset: auto 0 0 0; z-index: 2; height: 17px; padding: 0 2px 3px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 2px; pointer-events: none;
+  background: linear-gradient(90deg, var(--aa-coat) calc(var(--v, 1) * 100%), rgb(0 0 0 / 60%) 0) bottom / 100% 3px no-repeat;
+}
+.aa-bg3-deck .aa-bg3-slot-coat.is-oil { --aa-coat: var(--aa-coat-oil); }
+.aa-bg3-deck .aa-bg3-slot-coat.is-poison { --aa-coat: var(--aa-coat-poison); }
+.aa-bg3-deck .aa-bg3-slot-coat > i,
+.aa-bg3-deck .aa-bg3-slot-coat > em {
+  display: inline-flex; align-items: center; height: 13px; padding: 0 3px; border-radius: 3px;
+  background: rgb(0 0 0 / 78%); color: var(--aa-coat); font-size: 8.5px; font-style: normal; font-weight: 700; line-height: 1;
+}
+.aa-bg3-deck .aa-bg3-slot-coat > em { color: #fff; font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.aa-bg3-deck .aa-bg3-slot-coat-more { padding: 0 2px; border-radius: 3px; background: rgb(0 0 0 / 78%); color: #fff; font-size: 8.5px; font-weight: 700; line-height: 13px; }
+.aa-bg3-deck .aa-bg3-slot.is-coated:has(.aa-bg3-slot-coat.is-oil) { border-color: rgb(230 180 76 / 90%); box-shadow: 0 0 7px rgb(230 180 76 / 45%), inset 0 0 9px rgb(230 180 76 / 18%); }
+.aa-bg3-deck .aa-bg3-slot.is-coated:has(.aa-bg3-slot-coat.is-poison) { border-color: rgb(195 155 255 / 90%); box-shadow: 0 0 7px rgb(195 155 255 / 45%), inset 0 0 9px rgb(195 155 255 / 18%); }
+/* El nombre al pie (ajuste de BG3) sube por encima de la barra. */
+.aa-bg3-deck .aa-bg3-slot:has(.aa-bg3-slot-coat) .aa-bg3-slot-name { bottom: 17px; }
+
+.aa-hud-coats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.aa-hud-coat {
+  --aa-coat: var(--aa-coat-herb);
+  position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 4px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--aa-coat) 45%, transparent); border-radius: 4px;
+  background: color-mix(in srgb, var(--aa-coat) 10%, transparent); font-size: 11.5px; line-height: 18px;
+}
+.aa-hud-coat.is-oil { --aa-coat: var(--aa-coat-oil); }
+.aa-hud-coat.is-poison { --aa-coat: var(--aa-coat-poison); }
+.aa-hud-coat > i { color: var(--aa-coat); }
+.aa-hud-coat > b { font-weight: 600; color: var(--wb-ink, #ece2cf); }
+.aa-hud-coat > em { font-style: normal; font-weight: 700; color: var(--aa-coat); font-variant-numeric: tabular-nums; }
+.aa-hud-coat-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(0 0 0 / 35%); }
+.aa-hud-coat-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 1) * 100%); background: var(--aa-coat); }

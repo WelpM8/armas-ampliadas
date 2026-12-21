@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.11": [
+    "<strong>Arreglos que encontraron las Pruebas del módulo en tu mundo:</strong> quitar un <em>material</em> (aurorum, dlarun, hierro febril, mournlode morado, zardazik…) dejaba su acción en el arma; quitar un <em>arcano</em> o un encantamiento de <em>Nybor</em> que da bonificador (+1 de arma, escudo, armadura o munición) lo dejaba puesto; la <em>munición asesina</em> arcana no se podía aplicar (su acción tenía un identificador mal formado); y la tarjeta de salvación del <em>veneno al impactar</em> no salía (el nombre del estado).",
+    "La migración que quita el bonificador mágico de la munición que solo da bonificador al ataque ahora sí lo quita.",
+    "Si una prueba falla, el informe dice también en qué archivo y línea saltó el error."
+  ],
   "2.7.10": [
     "<strong>Pruebas del módulo: ahora también la Forja.</strong> Prueban <em>todas</em> las mejoras, materiales, encantamientos (E), arcanos, de Nybor, piedras rúnicas, marcas y marcas y calidades de armas de fuego (unas 850): cada una se aplica a una pieza limpia, se pasa por el motor de combate y se quita, comprobando que la pieza vuelve a estar igual. Puede tardar uno o dos minutos; la ventana dice qué está probando.",
     "<strong>Arreglos que encontraron esas pruebas:</strong> quitar una <em>piedra rúnica</em> o todas las <em>marcas</em> dejaba el arma mágica para siempre; las marcas dejaban además <em>Arrojadiza</em>, <em>Retornable</em> o <em>Alcance</em> y el alcance cambiado. <em>Desencantar</em> los arcanos dejaba <em>Retornable</em> (Vínculo con el arma), <em>Foco</em> (Arma foco), la sintonización y el alcance de <em>Extender</em>. Quitar un módulo arcano de arma de fuego dejaba la sintonización. Quitar la <em>madera oscura</em> de un arco le quitaba <em>Pesada</em>, y quitar <em>Maestra forjada</em> de una armadura dejaba su reducción de daño.",
@@ -1307,11 +1312,11 @@ export async function migrateAttackOnlyAmmo() {
     // Los virotes («hasted-bolts») guardan la flecha de origen en baseId.
     const bonus = ATTACK_ONLY_AMMO[f?.baseId] ?? ATTACK_ONLY_AMMO[f?.id];
     if (!bonus) return;
-    const hasMagic = item.system?.magicalBonus !== null && item.system?.magicalBonus !== undefined;
+    const hasMagic = String(item.system?.magicalBonus ?? "").trim() !== "";
     const hasFlag = Number(f?.attackOnlyBonus) === bonus;
     if (!hasMagic && hasFlag) return;
     const patch = {};
-    if (hasMagic) patch["system.magicalBonus"] = null;
+    if (hasMagic) patch["system.magicalBonus"] = "";
     if (!hasFlag) patch[`flags.${MODULE_ID}.attackOnlyBonus`] = bonus;
     if (Object.keys(patch).length && item.update) {
       await item.update(patch);

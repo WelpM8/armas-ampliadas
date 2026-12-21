@@ -18,18 +18,24 @@ const mkItem = (flags, magicalBonus) => {
 const arrow = mkItem({ id: "hasted-ammo" }, 2);
 const bolt = mkItem({ id: "hasted-bolts", baseId: "hasted-ammo" }, 2);
 const vampBolt = mkItem({ id: "vampiric-bolts", baseId: "vampiric-ammo" }, 1);
-const fine = mkItem({ id: "hasted-ammo", attackOnlyBonus: 2 }, null);
+const fine = mkItem({ id: "hasted-ammo", attackOnlyBonus: 2 }, "");
 const other = mkItem({ id: "acid-bulb" }, null);
 globalThis.game = { items: [arrow, other], actors: [{ items: [bolt, vampBolt, fine] }], settings: { get: () => null }, i18n: { localize: (k) => k, format: (k) => k } };
 
 const { migrateAttackOnlyAmmo } = await import("../scripts/migrate.mjs");
 const n = await migrateAttackOnlyAmmo();
 
-const want = (bonus) => ({ "system.magicalBonus": null, [`flags.${M}.attackOnlyBonus`]: bonus });
+// 2.7.11: sin bonificador es "" (magicalBonus es un FormulaField: con null Foundry no lo cambia).
+const want = (bonus) => ({ "system.magicalBonus": "", [`flags.${M}.attackOnlyBonus`]: bonus });
 assert.deepEqual(arrow.updates, [want(2)], "flecha apresurada migrada");
 assert.deepEqual(bolt.updates, [want(2)], "virote apresurado migrado (por baseId)");
 assert.deepEqual(vampBolt.updates, [want(1)], "virote vampírico migrado (por baseId)");
 assert.deepEqual(fine.updates, [], "lo ya migrado no se toca");
 assert.deepEqual(other.updates, [], "otra munición no se toca");
 assert.equal(n, 3);
+// Con null (objetos viejos) tampoco se vuelve a tocar.
+const old = mkItem({ id: "hasted-ammo", attackOnlyBonus: 2 }, null);
+globalThis.game.items = [old]; globalThis.game.actors = [];
+await migrateAttackOnlyAmmo();
+assert.deepEqual(old.updates, []);
 console.log("attack-only-ammo: OK");

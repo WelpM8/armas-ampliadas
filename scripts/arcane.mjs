@@ -6,7 +6,7 @@
 import { chatCard } from "./chat-card.mjs";
 import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { ARCANE_BY_KEY, ARCANE_CREATURE_TYPES, ARCANE_DAMAGE_TYPES, ARCANE_ENCHANTS, DISENCHANT_COST } from "./data/arcane.mjs";
-import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
+import { aeChange, bonusValue, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { hasProp } from "./registry.mjs";
@@ -191,7 +191,7 @@ function buildArcaneArtifacts(item, list) {
     if (entry.key === "deflectElements") activities.aaArcDefElm00000 = mkAct("aaArcDefElm00000", "utility", loc("Arcane.Act.deflectElements"), "reaction");
     if (entry.key === "redirectDamage") activities.aaArcRedir000000 = mkAct("aaArcRedir000000", "utility", loc("Arcane.Act.redirectDamage"), "reaction");
     if (entry.key === "shieldAnimation") activities.aaArcAnim0000000 = mkAct("aaArcAnim0000000", "utility", loc("Arcane.Act.shieldAnimation"), "bonus");
-    if (entry.key === "slayingAmmo") activities.aaArcSlayAmmo00 = mkAct("aaArcSlayAmmo00", "save", loc("Arcane.Act.slayingAmmo"), "special", {
+    if (entry.key === "slayingAmmo") activities.aaArcSlayAmmo000 = mkAct("aaArcSlayAmmo000", "save", loc("Arcane.Act.slayingAmmo"), "special", {
       save: { ability: ["con"], dc: { calculation: "", formula: "17" } },
       damage: { onSave: "half", parts: [{ number: 6, denomination: 12, bonus: "", types: ["piercing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" } }] }
     });
@@ -314,8 +314,8 @@ export async function disenchant(actor, item, { pay = true } = {}) {
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneBaseName`);
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneReachAdded`);
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneOrig`);
-  if (isWeapon(item) || isAmmo(item)) updateData["system.magicalBonus"] = orig ? orig.magicalBonus : null;
-  if (isShield(item)) updateData["system.armor.magicalBonus"] = orig ? orig.armorMagicalBonus : null;
+  if (isWeapon(item) || isAmmo(item)) updateData["system.magicalBonus"] = bonusValue(orig?.magicalBonus);
+  if (isShield(item)) updateData["system.armor.magicalBonus"] = bonusValue(orig?.armorMagicalBonus);
   if (isMelee(item) && prevReach > 0) updateData["system.range.reach"] = orig ? orig.reach : Math.max(5, (Number(item.system?.range?.reach) || 5) - prevReach);
   // La sintonización vuelve a como estaba si nada más la pide (Nybor, piedra rúnica, módulos de arma de fuego).
   const otherAttune = item.flags?.[MODULE_ID]?.nybor?.length || item.flags?.[MODULE_ID]?.runestone || [...props].some(p => /^aaMod(ArcaneReceiver[1-3]|HexBreakerRifling|OilTank|SeekerScope|SpellSink|DevilScope|PrismaticFocuser|VolcanicRifling)$/.test(p));

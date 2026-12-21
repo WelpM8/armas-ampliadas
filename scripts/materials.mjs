@@ -5,7 +5,7 @@
 import { MODULE_ID, loc } from "./constants.mjs";
 import { purseCp } from "./money.mjs";
 import { hasProp } from "./registry.mjs";
-import { aeChange, unsetPath } from "./engine/util.mjs";
+import { aeChange, hasActivity, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { FB_BODY_MATERIALS } from "./data/faz-bindlestick.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
@@ -658,7 +658,7 @@ export async function removeMaterial(item) {
   unsetPath(update, `flags.${MODULE_ID}.masterforged`);
   unsetPath(update, `flags.${MODULE_ID}.materialOrig`);
   for (const aid of ["aaDlarunRes00000", "aaFeverRes000000", "aaMournlode00000", "aaZardazik000000", "aaAurorumMend000"]) {
-    if (item.system?.activities?.[aid]) unsetPath(update, `system.activities.${aid}`);
+    if (hasActivity(item, aid)) unsetPath(update, `system.activities.${aid}`);
   }
   if (orig) {
     if (orig.name && /\s*\[[^\]]*\]\s*$/.test(String(item.name ?? ""))) update.name = orig.name;

@@ -7,7 +7,7 @@ import { chatCard } from "./chat-card.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { NYBOR_BY_KEY, NYBOR_COST_TABLE, NYBOR_CREATURE_TYPES, NYBOR_ENCHANTS } from "./data/nybor.mjs";
-import { aeChange, unsetPath } from "./engine/util.mjs";
+import { aeChange, bonusValue, unsetPath } from "./engine/util.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
 
@@ -418,10 +418,10 @@ async function syncNyborUpdate(item, baseName, nextList) {
   else magicUpdate(item, updateData, { remove: ["nybor"], legacyNotMagic: orig.hadMgc === false });
 
   if (isWeapon(item)) {
-    updateData["system.magicalBonus"] = built.weaponBonus !== null ? Math.max(Number(orig.magicalBonus) || 0, built.weaponBonus) : orig.magicalBonus;
+    updateData["system.magicalBonus"] = built.weaponBonus !== null ? Math.max(Number(orig.magicalBonus) || 0, built.weaponBonus) : bonusValue(orig.magicalBonus);
   }
   if (isArmor(item) || isShield(item)) {
-    updateData["system.armor.magicalBonus"] = built.armorBonus !== null ? Math.max(Number(orig.armorMagicalBonus) || 0, built.armorBonus) : orig.armorMagicalBonus;
+    updateData["system.armor.magicalBonus"] = built.armorBonus !== null ? Math.max(Number(orig.armorMagicalBonus) || 0, built.armorBonus) : bonusValue(orig.armorMagicalBonus);
   }
   if (isArmor(item)) {
     updateData["system.strength"] = built.makeMithral ? null : orig.strength;

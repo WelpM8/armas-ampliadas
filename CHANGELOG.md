@@ -1,3 +1,12 @@
+## 2.7.11 — Lo que encontraron las Pruebas del módulo en Foundry
+
+- **Materiales** (`materials.mjs`): al quitar uno, sus acciones (`aaAurorumMend000`, `aaDlarunRes00000`, `aaFeverRes000000`, `aaMournlode00000`, `aaZardazik000000`) no se borraban: se buscaban con `activities[id]`, y en dnd5e las actividades son una `Collection`. Nuevo `hasActivity()` en `engine/util.mjs`.
+- **Arcanos y Nybor** (`arcane.mjs`, `nybor.mjs`): el bonificador mágico se restauraba con `null`, que un `FormulaField` no acepta; Foundry lo quita de la actualización y el +1 se quedaba. Nuevo `bonusValue()` (sin bonificador = `""`). Lo mismo en `migrateAttackOnlyAmmo`.
+- **Munición asesina arcana**: el id de su actividad tenía 15 caracteres (`aaArcSlayAmmo00` → `aaArcSlayAmmo000`); Foundry lo rechazaba con «validation errors».
+- **Veneno al impactar** (`engine/poisons.mjs`): en dnd5e 6 `CONFIG.DND5E.conditionTypes.x` tiene `name`, no `label`; se pasaba el objeto entero a `localize` («key.split is not a function»).
+- **Mundo simulado de `diagnostics.test.mjs`** más fiel a Foundry v14 / dnd5e 6: actividades en `Collection` con ids de 16, `ForcedDeletion`, `null` descartado en campos de texto, estados con `name`, `localize` que revienta con claves que no son texto. Reproduce los cuatro fallos del informe del DJ antes del arreglo.
+- `errWhere()`: el informe de las pruebas dice en qué archivo y línea saltó cada error.
+
 ## 2.7.10 — La Forja en las pruebas del módulo, y lo que encontraron
 
 - **`scripts/magic-sources.mjs` (nuevo):** `magicSources(item, { props, except })` (encantamiento E, arcanos, Nybor, piedra rúnica, marcas, Progress Co., githsilver/thinaun, mejoras mágicas `MAGIC_UPGRADES`, aceite activo, hierba mágica activa) y `magicUpdate(item, upd, { add, remove, legacyNotMagic })`. `flags.armas-ampliadas.mgcBase` guarda si el arma era mágica antes de la primera fuente; sin el dato (objetos antiguos) se conserva `mgc`. Lo usan `applyRunestone`/`removeRunestone`, `applyBrand`/`removeBrand`, `applyArcane`/`disenchant`, Nybor (`syncNyborUpdate`), `enchant`, `applyUpgrade`/`removeUpgrade` (sin `mgc` en `addedProps`), `applyFirearmBrand`/`removeFirearmBrand` (Progress Co.), `applyMaterial`/`removeMaterial` (githsilver, thinaun) y los recubrimientos (`coatingMagicUpdate` delega; `coatMgc` antiguo se lee como «no era mágica» y se limpia).

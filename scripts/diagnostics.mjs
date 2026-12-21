@@ -40,7 +40,14 @@ const fail = (detail = "") => ({ status: "fail", detail });
 const warn = (detail = "") => ({ status: "warn", detail });
 const skip = (detail = "") => ({ status: "skip", detail });
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
-const errText = (err) => String(err?.message ?? err).split("\n")[0].slice(0, 200);
+/** Dónde saltó un error: el primer archivo del módulo en la pila (o el primero que haya), como «engine/poisons.mjs:114». */
+export function errWhere(err) {
+  const lines = String(err?.stack ?? "").split("\n").slice(1);
+  const pick = lines.find(l => /armas-ampliadas\/scripts\//.test(l)) ?? lines.find(l => /\.m?js:\d+/.test(l));
+  const m = pick?.match(/(?:armas-ampliadas\/scripts\/)?([\w./-]+\.m?js):(\d+)/);
+  return m ? `${m[1].split("/").slice(-2).join("/")}:${m[2]}` : "";
+}
+const errText = (err) => { const msg = String(err?.message ?? err).split("\n")[0].slice(0, 200); const at = errWhere(err); return at ? `${msg} (${at})` : msg; };
 
 
 /* ---------- Forja: aplicar cada opción a una pieza limpia, pasarla por el motor y quitarla ---------- */

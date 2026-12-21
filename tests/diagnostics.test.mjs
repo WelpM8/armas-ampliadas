@@ -60,6 +60,29 @@ globalThis.game.packs = new Map(packIds.map(p => [`armas-ampliadas.${p}`, { getI
 globalThis.ArmasAmpliadas = { recoverIntoxication: () => {}, setWet: () => {} };
 globalThis.HerbolarioAlquimia = { openHerbalism: () => {}, hamund: { rollBiomeHerb: () => {} } };
 
+// Lo que hace Foundry v14 / dnd5e 6 y el mundo simulado tiene que imitar (2.7.11): ForcedDeletion, actividades en una
+// Collection con ids de 16, campos de texto que no aceptan null y estados con `name` (no `label`).
+class ForcedDeletion {}
+globalThis.foundry.data = { operators: { ForcedDeletion } };
+class ActivityCollection extends Map {
+  *[Symbol.iterator]() { yield* this.values(); }
+  get contents() { return [...this.values()]; }
+}
+const checkId = (id) => { if (!/^[a-zA-Z0-9]{16}$/.test(id)) throw new Error(`[Item.Activity.${id}] validation errors: SchemaField#_validateRecursive (_id)`); return id; };
+const STRING_FIELDS = new Set(["system.magicalBonus", "system.armor.magicalBonus"]);
+const deepMerge = (a, b) => {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b ?? {})) out[k] = v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object" && !Array.isArray(out[k]) ? deepMerge(out[k], v) : v;
+  return out;
+};
+globalThis.CONFIG.DND5E.conditionTypes = { poisoned: { name: "DND5E.ConPoisoned", img: "" }, paralyzed: { name: "DND5E.ConParalyzed", img: "" }, unconscious: { name: "DND5E.ConUnconscious", img: "" }, blinded: { name: "DND5E.ConBlinded", img: "" }, incapacitated: { name: "DND5E.ConIncapacitated", img: "" }, restrained: { name: "DND5E.ConRestrained", img: "" } };
+// Como Foundry: localize recorre la clave con split, así que una clave que no es texto revienta.
+{
+  const real = globalThis.game.i18n.localize, realFormat = globalThis.game.i18n.format;
+  globalThis.game.i18n.localize = (k) => { for (const _ of k.split(".")) { /* igual que getProperty */ } return real(k); };
+  globalThis.game.i18n.format = (k, d) => { for (const _ of k.split(".")) { /* igual */ } return realFormat(k, d); };
+}
+
 let idn = 0;
 function makeItem(doc, actor) {
   const item = globalThis.foundry.utils.deepClone(doc);
@@ -70,17 +93,15 @@ function makeItem(doc, actor) {
   item.system ??= {};
   item.system.properties = new Set(item.system.properties ?? []);
   if (item.system.damage?.base?.types) item.system.damage.base.types = new Set(item.system.damage.base.types);
-  const acts = item.system.activities ?? {};
+  // Como en dnd5e: las actividades son una Collection (Map; se recorre por valores, `[id]` no existe) y su id tiene
+  // 16 letras o números (si no, Foundry rechaza el objeto con «validation errors»).
+  const acts = new ActivityCollection();
+  for (const [id, a] of Object.entries(doc.system?.activities ?? {})) acts.set(checkId(id), { ...a, _id: id, id });
   item.system.activities = acts;
-  Object.defineProperties(acts, {
-    [Symbol.iterator]: { value: function* () { yield* Object.values(this); } },
-    contents: { get() { return Object.values(this); } },
-    get: { value(id) { return this[id]; } }
-  });
-  for (const a of Object.values(acts)) { a.item = item; a.actor = actor; }
+  for (const a of acts.values()) { a.item = item; a.actor = actor; }
   item.toObject = () => JSON.parse(JSON.stringify({ ...item, actor: undefined, parent: undefined, system: { ...item.system, properties: [...item.system.properties], damage: item.system.damage ? { ...item.system.damage, base: item.system.damage.base ? { ...item.system.damage.base, types: [...(item.system.damage.base.types ?? [])] } : undefined } : undefined } }));
   item.delete = async () => { const i = actor.items.indexOf(item); if (i >= 0) actor.items.splice(i, 1); return item; };
-  const mkEffect = (e) => { const eff = { ...e, id: e._id ?? `e${++idn}` }; eff.delete = async () => { item.effects = item.effects.filter(x => x !== eff); }; return eff; };
+  const mkEffect = (e) => { if (e._id) checkId(e._id); const eff = { ...e, id: e._id ?? `e${++idn}` }; eff.delete = async () => { item.effects = item.effects.filter(x => x !== eff); }; return eff; };
   item.createEmbeddedDocuments = async (_t, docs) => { const out = docs.map(mkEffect); item.effects.push(...out); return out; };
   item.effects = [];
   for (const e of doc.effects ?? []) item.effects.push(mkEffect(e));
@@ -90,10 +111,23 @@ function makeItem(doc, actor) {
   item.setFlag = async (ns, k, v) => { (item.flags[ns] ??= {})[k] = v; return item; };
   item.update = async (patch) => {
     for (const [k, v] of Object.entries(patch)) {
-      if (k === "system.properties") item.system.properties = new Set(v);
-      else if (k === "system.damage.base.types") item.system.damage.base.types = new Set(v);
-      else if (k.includes(".-=")) { const [parent, del] = k.split(".-="); const o = globalThis.foundry.utils.getProperty(item, parent); if (o) delete o[del]; }
-      else globalThis.foundry.utils.setProperty(item, k, v);
+      const del = v instanceof ForcedDeletion || k.includes(".-=");
+      const path = k.replace(".-=", ".");
+      const act = path.match(/^system\.activities\.([^.]+)(?:\.(.+))?$/);
+      if (act) {
+        const [, id, rest] = act;
+        if (del && !rest) { item.system.activities.delete(id); continue; }
+        if (!rest) { const cur = item.system.activities.get(checkId(id)); item.system.activities.set(id, deepMerge(cur ?? { _id: id, id, item, actor }, v)); continue; }
+        const cur = item.system.activities.get(id);
+        if (cur) globalThis.foundry.utils.setProperty(cur, rest, v);
+        continue;
+      }
+      // Campos de texto de dnd5e (FormulaField): null no vale y Foundry lo quita de la actualización.
+      if (v === null && STRING_FIELDS.has(path)) continue;
+      if (path === "system.properties") item.system.properties = new Set(v);
+      else if (path === "system.damage.base.types") item.system.damage.base.types = new Set(v);
+      else if (del) { const i = path.lastIndexOf("."); const o = globalThis.foundry.utils.getProperty(item, path.slice(0, i)); if (o) delete o[path.slice(i + 1)]; }
+      else globalThis.foundry.utils.setProperty(item, path, v);
     }
     return item;
   };
@@ -201,3 +235,15 @@ if (process.env.DIAG_SHOW) console.log(diagnosticsReport(results));
 }
 
 console.log("diagnostics OK");
+
+// 2.7.11: los errores dicen dónde saltaron.
+{
+  const { errWhere } = await import("../scripts/diagnostics.mjs");
+  const e = new Error("x");
+  e.stack = "Error: x\n    at foundry.mjs:1:2\n    at statusLabel (http://localhost:30000/modules/armas-ampliadas/scripts/engine/poisons.mjs:114:80)";
+  assert.equal(errWhere(e), "engine/poisons.mjs:114");
+  e.stack = "Error: x\n    at Localization.localize (http://localhost:30000/scripts/foundry.mjs:5501:12)";
+  assert.equal(errWhere(e), "scripts/foundry.mjs:5501");
+  assert.equal(errWhere({}), "");
+  console.log("diagnostics errWhere OK");
+}

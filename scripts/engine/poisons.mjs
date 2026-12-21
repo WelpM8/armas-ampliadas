@@ -111,7 +111,8 @@ export function coatedPoisonOf(item, ammo) {
   return null;
 }
 
-const statusLabel = (s) => { const c = globalThis.CONFIG?.DND5E?.conditionTypes?.[s]; return c ? (game.i18n?.localize?.(c.label ?? c) ?? s) : s; };
+/** Nombre del estado (en dnd5e 6 `conditionTypes.x` es un objeto con `name`; antes, `label` o el texto). */
+const statusLabel = (s) => { const c = globalThis.CONFIG?.DND5E?.conditionTypes?.[s]; const k = typeof c === "string" ? c : (c?.name ?? c?.label); return k ? (game.i18n?.localize?.(k) ?? s) : s; };
 
 /** Lo que le pasa a la víctima si falla: daño y estado, en texto. */
 export function poisonEffectText(p) {

@@ -51,6 +51,13 @@ export function matchesCreatureType(actor, targetTypes) {
   });
 }
 
+/** Si el objeto tiene esa actividad (en dnd5e es una Collection: `activities[id]` no existe; en datos sueltos, un objeto). */
+export const hasActivity = (item, id) => Boolean(item?.system?.activities?.get?.(id) ?? (item?.system?.activities instanceof Map ? null : item?.system?.activities?.[id]));
+
+/** Valor para un bonificador mágico de dnd5e (FormulaField, texto): null no vale, Foundry lo quita de la actualización
+ *  y el bonificador se queda como estaba. Sin bonificador es "". */
+export const bonusValue = (v) => (v === null || v === undefined ? "" : String(v));
+
 /** Borra una clave en un parche de actualización usando ForcedDeletion en Foundry v14+ o '-=' en v13/tests. */
 export function unsetPath(patch, path) {
   const FD = globalThis.foundry?.data?.operators?.ForcedDeletion;

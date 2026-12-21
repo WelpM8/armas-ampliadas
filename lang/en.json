@@ -7901,7 +7901,7 @@
         "diseaseFlyPox": "Disease: fly pox (giant insects)",
         "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)",
         "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)",
-        "weatherEffects": "Tactical weather effects (armor in heat, visibility, mud)",
+        "weatherEffects": "Tactical weather effects (weather events, armor in heat, visibility, mud, forecast)",
         "aaWetPowder": "Armas Ampliadas: heavy rain and storms wet blackpowder",
         "hamundHerbs": "Hamund's Herbs (247 biome herbs in foraging and caches)",
         "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)"

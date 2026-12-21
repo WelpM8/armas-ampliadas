@@ -7,6 +7,7 @@ import { wbPlaque, wbIndex, wbPurse, wbReplace } from "../../apps/workbench.mjs"
 import { HT, L, herbName } from "../i18n.mjs";
 import { gp as gpText, herbFull, herbNameHtml, herbNameText, herbSummary, hmText, usesLabel } from "../herb-text.mjs";
 import { card, postCard } from "../chat.mjs";
+import { chultHerbBonus } from "../../chult-bridge.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
 import { AMETHYST_FLORA_HERBS } from "../data/amethyst-dragon-flora.mjs";
@@ -587,8 +588,10 @@ export class HamundApp extends ApplicationV2 {
     const actor = this._selectedActor();
     if (!actor) return ui.notifications.warn(loc("Hamund.NoActor"));
     const biome = this._selectedBiome();
-    const total = await this._rollSkillDialog(actor, "sur");
-    if (total === null) return; // diálogo cancelado
+    const rolled = await this._rollSkillDialog(actor, "sur");
+    if (rolled === null) return; // diálogo cancelado
+    // Clima del día de Expedición por Chult (si está): la humedad facilita el forrajeo, el calor extremo lo dificulta.
+    const total = rolled + chultHerbBonus();
     const found = herbsFromForage(total, biome);
     for (const h of found) await giveHamundHerb(actor, h.id, 1);
     const medLbs = total >= 16 ? await forageMedicinalHerbs(actor) : 0;

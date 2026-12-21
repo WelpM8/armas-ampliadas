@@ -1,3 +1,9 @@
+## 2.7.13 — El clima de Expedición en el Herbolario
+
+- `chultHerbBonus()` (`chult-bridge.mjs`): bono del clima de hoy de *Expedición por Chult* al forrajeo (`ExpedicionChult.herbForageBonus()`, 1.42.0+); 0 sin Expedición, con una versión anterior o si falla. El Herbolario (`herbolario/apps/hamund-app.mjs`, `_doForage`) lo suma a la tirada de Supervivencia.
+- Texto `EXP.Rules.Extra.weatherEffects` igualado con Expedición 1.42.0.
+- Prueba nueva `chult-herb-bonus`.
+
 ## 2.7.12 — Recubrimientos y cargas a la vista en el HUD
 
 - **`coatingsOf(actor, item)`** (`apps/hud.mjs`): `[{ kind: "oil"|"herb"|"poison", icon, name, left, frac, tip }]`, ordenados por lo que antes se acaba (`frac` nulo al final). Aceite: 60 min (10 si es condensado) desde `appliedWorldTime`. Hierba: `∞` si es permanente, «hasta descansar» (`Hud.CoatRestShort`) si dura hasta el descanso, y si no por sus segundos. Veneno: `×golpes`. Si el arma no lleva nada, mira su munición. Lo caducado no sale. `shortLeft()` da «45m» / «3h».

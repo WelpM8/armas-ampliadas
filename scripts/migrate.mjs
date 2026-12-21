@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.13": [
+    "Con <em>Expedición por Chult</em> 1.42.0, el forrajeo del Herbolario usa el clima del día: la humedad y las esporas lo facilitan y el calor extremo lo dificulta."
+  ],
   "2.7.12": [
     "<strong>Recubrimientos a la vista en el HUD de armas:</strong> el aceite, la hierba y el veneno que lleva un arma salen en su casilla de la barra de BG3 con lo que les queda (minutos u horas de juego, o golpes del veneno) y una barra que se vacía; si lleva más de uno, «+N». En el panel propio, una ficha por recubrimiento con su nombre, lo que queda y su barra. Se actualiza solo al pasar el tiempo del mundo.",
     "Las armas con cargas propias (usos) enseñan las que les quedan en la esquina de su casilla y en el panel, sin abrir la ficha; en rojo cuando no queda ninguna."

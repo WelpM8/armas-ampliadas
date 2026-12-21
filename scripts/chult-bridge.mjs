@@ -36,3 +36,17 @@ export function buildChultItem(id, qty = 1, opts = {}) {
     return null;
   }
 }
+
+/**
+ * Bono del clima de hoy de Expedición por Chult al forrajeo de hierbas (se suma a la tirada): la humedad y las esporas
+ * lo facilitan, el calor extremo lo dificulta. 0 sin Expedición, con una versión anterior o si algo falla.
+ */
+export function chultHerbBonus() {
+  try {
+    const ec = globalThis.game?.modules?.get?.("expedicion-chult");
+    if (!ec?.active) return 0;
+    return Number(ec.api?.herbForageBonus?.()) || 0;
+  } catch {
+    return 0;
+  }
+}

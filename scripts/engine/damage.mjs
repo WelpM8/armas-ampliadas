@@ -861,7 +861,7 @@ export function onPreDamage(config) {
   }
   const cPoison = item.flags?.[MODULE_ID]?.coatedPoison ?? ammo?.flags?.[MODULE_ID]?.coatedPoison ?? null;
   if (cPoison && ref) {
-    notes(ref, `${cPoison.name}: ${String(cPoison.ability || "con").toUpperCase()} CD ${cPoison.dc}${cPoison.damage ? ` (${cPoison.damage})` : ""}`);
+    notes(ref, `${cPoison.name}: ${String(cPoison.ability || "con").toUpperCase()} ${loc("Herbal.NextDc", { dc: cPoison.dc })}${cPoison.damage ? ` (${cPoison.damage})` : ""}`);
   }
   const aBrands = activeBrands(item, actorOf(config));
   if (aBrands.length) {

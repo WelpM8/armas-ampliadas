@@ -1175,7 +1175,7 @@ export function hudModel(actor) {
       const list = active.map(a => {
         const e = AD_GEAR_BY_ID[a.id];
         const nm = e ? (isEs ? e.es : e.en) : a.id;
-        return `${nm} (CD ${a.dc}, ${a.satiationDays}d)`;
+        return `${nm} (${loc("Herbal.NextDc", { dc: a.dc })}, ${a.satiationDays}d)`;
       }).join(", ");
       return { count: active.length, firstId: active[0].id, list };
     })(),
@@ -1847,7 +1847,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
         const e = AD_GEAR_BY_ID[a.id];
         const nm = e ? (isEs ? e.es : e.en) : a.id;
         const due = wt != null && a.satiationDays > 0 && (Number(wt) - Number(a.updatedAt ?? 0)) >= Number(a.satiationDays) * SECONDS_PER_DAY;
-        return `<option value="${esc(a.id)}">${esc(nm)} (CD ${esc(a.dc)}, ${esc(a.satiationDays)}d${due ? ` — ${esc(loc("Hud.AddictDueTag"))}` : ""})</option>`;
+        return `<option value="${esc(a.id)}">${esc(nm)} (${esc(loc("Herbal.NextDc", { dc: a.dc }))}, ${esc(a.satiationDays)}d${due ? ` — ${esc(loc("Hud.AddictDueTag"))}` : ""})</option>`;
       }).join("");
       return DialogV2.prompt({
         window: { title: loc("Hud.AddictSelectTitle") },

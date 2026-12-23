@@ -168,6 +168,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.38": [
+    "<strong>Textos de Expedición</strong> igualados con la 1.50.73 y la CD de venenos, adicciones y toxicidad en el idioma de la mesa (salía «CD» en inglés)."
+  ],
   "2.7.37": [
     "<strong>Daño que se pegaba a otra actividad:</strong> al usar una segunda actividad de la misma arma en los 15 segundos siguientes a un ataque, se le sumaba el daño extra de ese ataque; ya no.",
     "<strong>Generador de botín:</strong> el botón de importar preajustes sale también cuando aún no hay ninguno, y la tabla exportada usa el nombre de cada resultado (Foundry 14).",

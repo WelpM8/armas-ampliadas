@@ -1,3 +1,7 @@
+## 2.7.38
+- **Textos `EXP.*`** igualados con Expedición por Chult 1.50.73.
+- **CD en el idioma de la mesa** en las notas de veneno, las adicciones del HUD y la toxicidad del Herbolario.
+
 ## 2.7.37
 - **Daño (`scripts/engine/damage.mjs`):** lo que se repone cuando Midi-QOL rehace la tirada es solo de la misma actividad. Antes, otra actividad del arma usada en los 15 s siguientes heredaba el daño extra del ataque.
 - **Generador de botín:** importar preajustes aparece aunque no haya ninguno guardado; renombrar y borrar, solo el DJ; las tablas exportadas usan `name` (en v14 `text` está en desuso); sin etiquetas en mayúsculas.

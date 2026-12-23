@@ -432,7 +432,7 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-status">
           <span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${active ? `${esc(active.name)} <button type="button" class="exp-btn exp-mini" data-action="clearActive">${esc(loc("Hamund.ClearActive"))}</button>` : esc(loc("Hamund.None"))}</span>
           <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gpText(Number(actor?.system?.currency?.gp ?? 0))}</span>
-          ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> CD ${toxicityDC(used + 1)}</span>` : ""}
+          ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> ${esc(loc("ActCard.DC", { dc: toxicityDC(used + 1) }))}</span>` : ""}
           ${items.some(i => !isHerbIdentified(i)) ? `<span><strong>Identificaciones:</strong> ${herbIdentifyBudget(actor)} restantes</span>` : ""}
           ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>${esc(HT("Addiction"))}:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
         </div>

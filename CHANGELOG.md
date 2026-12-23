@@ -1,3 +1,12 @@
+## 2.7.40
+- **Ventaja y desventaja en efectos (`scripts/roll-modes.mjs`):** campos `….roll.mode` de dnd5e 6 en vez de `flags.midi-qol.(dis)advantage.…` y `flags.ac5e.(dis)advantage.…`. Midi-QOL eliminó `advantage.ability.save/check.X`; AC5E solo mira el tipo de tirada de la clave («save.con» contaba para todas las salvaciones y «all» también para ataques). De 63 efectos con ventaja o desventaja, 36 estaban mal: 11 no hacían nada y 25 tocaban tiradas de más.
+- **Condiciones de AC5E 14 (`rollWhen`, `WHEN`):** luz (`rollingActor.lightLevel`), veneno y asustado (`riderStatuses`); `dimLight` y `statuses` ya no existen.
+- **Migración:** `migrateRollModes` convierte los efectos ya repartidos en objetos, personajes y fichas de escena.
+- **Intoxicación:** la competencia perdida se pone en `rolls[0].data.prof`, que dnd5e 6 respeta.
+- **Lentitud (Nybor):** la lleva su efecto; se retira el gancho de iniciativa para no contarla dos veces.
+- **Aceite de brillo argénteo** (`traits.weaponBypass` no existe), **reducción de daño arcana** (`dm.amount.ALL`) y **arbusto adormecedor** (`damageType=temphp`).
+- **Prueba:** `tests/roll-modes.test.mjs` lee los 367 efectos del módulo como lo hacen dnd5e, Midi-QOL y AC5E.
+
 ## 2.7.39
 - **Daño que se perdía al rehacer la tirada (`scripts/engine/damage.mjs`):** la foto de `onPreDamage` guarda la tirada entera (partes, modificador, tipo, crítico, propiedades y notas) y `restorePreDamage` la repone lo primero en `onBuildDamage`, sin duplicar. Compara sumandos sueltos, porque AC5E parte la fórmula por cada «+» y Nik's Tweaks etiqueta los modificadores. La foto se borra al empezar la siguiente tirada del arma.
 - **Se recuperan:** cambios de tipo de daño, munición que sustituye el daño, `mgc`/`ada`/`sil` añadidas, notas sin daño y lo que da otro objeto equipado. Demolición y Asedio ya no pueden contarse dos veces.

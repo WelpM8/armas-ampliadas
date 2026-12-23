@@ -169,7 +169,7 @@ function buildArcaneArtifacts(item, list) {
     if (entry.key === "damageReduction") effects.push({
       _id: "aaArcDR000000000", name: `${name} (${tVal})`, img: "icons/magic/defensive/shield-barrier-blue.webp",
       transfer: true, disabled: false, statuses: [],
-      changes: [aeChange("system.traits.dm.amount.all", "add", String(-Number(tVal)))],
+      changes: [aeChange("system.traits.dm.amount.ALL", "add", String(-Number(tVal)))],
       description: loc("Arcane.Desc.damageReduction"), flags: { [MODULE_ID]: { arcaneEffect: entry.key } }
     });
     if (entry.key === "invulnerability") {

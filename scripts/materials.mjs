@@ -9,6 +9,7 @@ import { aeChange, hasActivity, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { FB_BODY_MATERIALS } from "./data/faz-bindlestick.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
+import { WHEN, rollWhen } from "./roll-modes.mjs";
 
 export const DRAGONHIDE_TYPES = Object.freeze(["acid", "cold", "fire", "lightning", "poison"]);
 
@@ -566,7 +567,7 @@ export async function applyMaterial(item, material, choice = null) {
       img: "icons/commodities/gems/gem-faceted-blue.webp",
       transfer: true,
       disabled: false,
-      changes: [aeChange("flags.ac5e.advantage.save.all", "override", "isSpell || item?.type === 'spell'")],
+      changes: [rollWhen("save:all", "adv", WHEN.spell)],
       flags: { [MODULE_ID]: { azurite: true } }
     }]);
   }
@@ -596,25 +597,25 @@ export async function applyMaterial(item, material, choice = null) {
   }
   if (material === "targath") {
     motrChanges.push(aeChange("system.traits.dr.value", "add", "poison"));
-    motrChanges.push(aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison'"));
+    motrChanges.push(rollWhen("save:all", "adv", WHEN.poison));
   }
-  if (material === "shadowstuff") motrChanges.push(aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness"));
-  if (material === "calomel") motrChanges.push(aeChange("flags.ac5e.disadvantage.skill.ste", "override", "brightLight"));
+  if (material === "shadowstuff") motrChanges.push(rollWhen("skill:ste", "adv", WHEN.dark));
+  if (material === "calomel") motrChanges.push(rollWhen("skill:ste", "dis", WHEN.bright));
   if (material === "flametouchedIron" || material === "purpleMournlode") {
     motrChanges.push(aeChange("system.rolls.attack.msak.bonus", "add", "+1"));
     motrChanges.push(aeChange("system.rolls.attack.rsak.bonus", "add", "+1"));
   }
   if (material === "astralDriftmetal") {
-    motrChanges.push(aeChange("flags.ac5e.advantage.save.cha", "override", "/possess|posesi[oó]n/i.test(activity?.name ?? item?.name ?? '')"));
+    motrChanges.push(rollWhen("save:cha", "adv", "/possess|posesi[oó]n/i.test(activity?.name ?? item?.name ?? '')"));
   }
   if (material === "elukianClay") {
     motrChanges.push(aeChange("flags.midi-qol.DR.all", "add", "1"));
   }
   if (material === "soarwood" && (k === "armor" || item.system?.type?.value === "shield")) {
-    motrChanges.push(aeChange("flags.ac5e.advantage.skill.ath", "override", "/swim|nadar/i.test(activity?.name ?? '')"));
+    motrChanges.push(rollWhen("skill:ath", "adv", "/swim|nadar/i.test(activity?.name ?? '')"));
   }
   if (material === "urdukar") {
-    motrChanges.push(aeChange("flags.ac5e.advantage.save.wis", "override", "/scry|escudriñ/i.test(activity?.name ?? item?.name ?? '')"));
+    motrChanges.push(rollWhen("save:wis", "adv", "/scry|escudriñ/i.test(activity?.name ?? item?.name ?? '')"));
   }
   if (motrChanges.length && item.createEmbeddedDocuments && !item.effects?.some?.(e => e.flags?.[MODULE_ID]?.motrEffect === material)) {
     await item.createEmbeddedDocuments("ActiveEffect", [{

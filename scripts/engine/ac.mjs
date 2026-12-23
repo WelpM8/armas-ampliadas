@@ -8,6 +8,7 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { aeChange, aeTypeOf } from "./util.mjs";
 import { hasProp, propValue } from "../registry.mjs";
+import { WHEN, rollWhen } from "../roll-modes.mjs";
 
 const ARMOR_CATS = new Set(["light", "medium", "heavy"]);
 const isTower = (i) => i.type === "equipment" && i.system?.type?.value === "shield"
@@ -224,7 +225,7 @@ export async function syncGuard(actor) {
   const shdOn = armor && hasProp(armor, "aaShadowsilk");
   await syncEffect(actor, "armorShadowsilk", shdOn ? 1 : 0, {
     name: loc("Prop.aaShadowsilk"), img: "icons/equipment/chest/shirt-simple-black.webp", description: loc("PropDesc.aaShadowsilk")
-  }, shdOn ? [aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness")] : []);
+  }, shdOn ? [rollWhen("skill:ste", "adv", WHEN.dark)] : []);
 
   // Arraigada (Rooted): desventaja en pruebas y salvaciones de Destreza
   const rootOn = armor && hasProp(armor, "aaRooted");
@@ -245,7 +246,7 @@ export async function syncGuard(actor) {
   const swOn = armor && hasProp(armor, "aaShadowWreathed");
   await syncEffect(actor, "armorShadowWreathed", swOn ? 1 : 0, {
     name: loc("Prop.aaShadowWreathed"), img: "icons/equipment/chest/shirt-simple-black.webp", description: loc("PropDesc.aaShadowWreathed")
-  }, swOn ? [aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness")] : []);
+  }, swOn ? [rollWhen("skill:ste", "adv", WHEN.dark)] : []);
 
   // Quitina (Chitin): permite usar 1/2 competencia en lugar de DES para la CA si es mayor
   let chitinBonus = 0;

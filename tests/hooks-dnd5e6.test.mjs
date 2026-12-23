@@ -48,7 +48,6 @@ globalThis.game = {
 const { MODULE_ID } = await importScript("constants.mjs");
 // Firmas de los ganchos de dnd5e 6.x (2.5.3): el módulo debe leer los argumentos como los pasa dnd5e 6.1.2.
 const { woundClosingHitDie } = await importScript("engine/damage.mjs");
-const { sluggishInitiative } = await importScript("engine/attack.mjs");
 
 // Cicatriza-heridas: dnd5e 6 llama dnd5e.preRollHitDie(config, dialog, message), con config.subject = actor y la
 // fórmula en config.rolls[0].parts (Actor5e#rollHitDie). Antes el módulo esperaba (actor, config.formula) y no hacía nada.
@@ -67,30 +66,10 @@ const { sluggishInitiative } = await importScript("engine/attack.mjs");
   assert.equal(woundClosingHitDie(null), false, "sin configuración, no rompe");
 }
 
-// Lentitud (maldición de Nybor): dnd5e 6 llama dnd5e.preRollInitiative(actor, roll) con un D20Roll ya preparado.
-// La desventaja se pone en roll.options.advantageMode y se vuelve a configurar la tirada; con ventaja, se anulan.
-{
-  const cursed = { items: [{ system: { equipped: true }, flags: { [MODULE_ID]: { nybor: [{ key: "cursedSluggish" }] } } }] };
-  const mkRoll = (mode) => { const r = { constructor: { ADV_MODE: { NORMAL: 0, ADVANTAGE: 1, DISADVANTAGE: -1 } }, options: { advantageMode: mode }, reconfigured: 0 }; r.configureModifiers = () => { r.reconfigured++; }; return r; };
-  const r1 = mkRoll(0);
-  assert.equal(sluggishInitiative(cursed, r1), true);
-  assert.equal(r1.options.advantageMode, -1, "desventaja en la iniciativa");
-  assert.equal(r1.reconfigured, 1, "la tirada se vuelve a configurar");
-  const r2 = mkRoll(1);
-  sluggishInitiative(cursed, r2);
-  assert.equal(r2.options.advantageMode, 0, "ventaja y desventaja se anulan");
-  const r3 = mkRoll(0);
-  assert.equal(sluggishInitiative({ items: [] }, r3), false, "sin la maldición, nada");
-  assert.equal(r3.options.advantageMode, 0);
-  assert.equal(sluggishInitiative(cursed, null), false, "sin tirada, no rompe");
-}
-
 // Los ganchos se registran con el nombre de dnd5e 6 (uno solo: dnd5e llama con y sin V2).
 {
   const dmg = fs.readFileSync(path.join(SCRIPTS, "engine/damage.mjs"), "utf8");
   assert.match(dmg, /Hooks\.on\("dnd5e\.preRollHitDie", woundClosingHitDie\)/);
   assert.doesNotMatch(dmg, /preRollHitDieV2/, "sin los dos nombres a la vez (duplicaría dos veces)");
-  const atk = fs.readFileSync(path.join(SCRIPTS, "engine/attack.mjs"), "utf8");
-  assert.match(atk, /Hooks\.on\("dnd5e\.preRollInitiative", sluggishInitiative\)/);
 }
 console.log("hooks-dnd5e6 OK");

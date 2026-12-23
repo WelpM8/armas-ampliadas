@@ -9,6 +9,7 @@ import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 import { aeChange } from "../compat.mjs";
 import { MP_ING_EN, MP_LABEL_EN, MP_REC_EN } from "./medica-plantarum.en.mjs";
 import { L, LBL, herbLang, rarityLabel } from "../i18n.mjs";
+import { rollMode } from "../../roll-modes.mjs";
 
 const MP_SOURCE = { es: "Medica Plantarum (v1.0) · Herbolario y Alquimia", en: "Medica Plantarum (v1.0) · Herbalism & Apothecary" };
 
@@ -391,8 +392,7 @@ const MP_EFFECT_SPECS = {
   mpAcademicPursuit: {
     sec: 3600,
     changes: [
-      aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1"),
-      aeChange("flags.ac5e.advantage.ability.check.int", "override", "1"),
+      ...rollMode("check:int", "adv"),
       aeChange("flags.midi-qol.advantage.tool.tinker", "override", "1")
     ]
   },
@@ -400,7 +400,7 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     changes: [
       aeChange("system.attributes.movement.speeds.climb", "upgrade", "@attributes.movement.speeds.walk"),
-      aeChange("flags.midi-qol.advantage.skill.ath", "override", "1")
+      ...rollMode("skill:ath", "adv")
     ]
   },
   mpFlying: {
@@ -412,7 +412,7 @@ const MP_EFFECT_SPECS = {
     changes: [
       aeChange("system.attributes.ac.bonus", "add", "2"),
       aeChange("system.attributes.movement.speeds.walk", "multiply", "2"),
-      aeChange("flags.midi-qol.advantage.ability.save.dex", "override", "1")
+      ...rollMode("save:dex", "adv")
     ]
   },
   mpInvisibility: { sec: 3600, statuses: ["invisible"], changes: [] },
@@ -435,8 +435,8 @@ const MP_EFFECT_SPECS = {
     changes: [
       aeChange("system.bonuses.mwak.damage", "add", "+1d6"),
       aeChange("system.bonuses.rwak.damage", "add", "+1d6"),
-      aeChange("flags.midi-qol.advantage.skill.sur", "override", "1"),
-      aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")
+      ...rollMode("skill:sur", "adv"),
+      ...rollMode("skill:prc", "adv")
     ]
   },
   mpLuckyCat: {

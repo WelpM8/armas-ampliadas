@@ -18,6 +18,7 @@ import { AMETHYST_FLORA_EN } from "../herbolario/data/amethyst-dragon-flora.en.m
 import { isMeatgrinder } from "../settings.mjs";
 import { actorLevel as resolveActorLevel } from "../brands.mjs";
 import { aeChange, moveKey } from "./util.mjs";
+import { rollMode } from "../roll-modes.mjs";
 
 export const AD_GEAR_BY_ID = Object.freeze(Object.fromEntries(AD_GEAR.map(g => [g.id, g])));
 const AD_HERB_BY_ID = Object.freeze(Object.fromEntries(AD_HERB_ITEMS.map(g => [g.id, g])));
@@ -136,17 +137,11 @@ export function intoxicationEffectChanges(level, actor = null) {
 
   if (lvl >= 3) {
     changes.push(aeChange(moveKey("walk"), "add", "-5"));
-    changes.push(aeChange("flags.midi-qol.disadvantage.ability.check.cha", "override", "1"));
-    changes.push(aeChange("flags.midi-qol.disadvantage.ability.save.cha", "override", "1"));
-    changes.push(aeChange("flags.ac5e.disadvantage.ability.check.cha", "override", "1"));
-    changes.push(aeChange("flags.ac5e.disadvantage.ability.save.cha", "override", "1"));
+    changes.push(...rollMode("check:cha", "dis"), ...rollMode("save:cha", "dis"));
   }
   if (lvl >= 4) {
     for (const ab of ["int", "wis"]) {
-      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.check.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.save.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.ac5e.disadvantage.ability.check.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.ac5e.disadvantage.ability.save.${ab}`, "override", "1"));
+      changes.push(...rollMode(`check:${ab}`, "dis"), ...rollMode(`save:${ab}`, "dis"));
     }
   }
   if (lvl >= 6) {
@@ -154,10 +149,7 @@ export function intoxicationEffectChanges(level, actor = null) {
   }
   if (lvl >= 7) {
     for (const ab of ["str", "dex", "con"]) {
-      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.check.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.midi-qol.disadvantage.ability.save.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.ac5e.disadvantage.ability.check.${ab}`, "override", "1"));
-      changes.push(aeChange(`flags.ac5e.disadvantage.ability.save.${ab}`, "override", "1"));
+      changes.push(...rollMode(`check:${ab}`, "dis"), ...rollMode(`save:${ab}`, "dis"));
     }
   }
   if (lvl >= 8) {
@@ -550,13 +542,9 @@ export function registerIntoxication() {
         || (level >= 2 && INT_WIS_SKILLS.has(skill))
         || (level >= 5 && PHY_SKILLS.has(skill))
         || level >= 8;
-      if (loseProf && config.rolls?.[0]?.options) {
-        config.rolls[0].options.proficiency = 0;
-      }
-      if (loseProf && config.rolls?.[0]?.data) {
-        config.rolls[0].data.prof = 0;
-      }
-    } catch {}
+      // dnd5e 6 monta los datos de la tirada después y respeta los que ya traiga: «@prof» queda en 0.
+      if (loseProf && config.rolls?.[0]) config.rolls[0].data = { ...(config.rolls[0].data ?? {}), prof: 0 };
+    } catch (err) { console.warn(`${MODULE_ID} | intoxicación`, err); }
   });
 
   Hooks.on("dnd5e.restCompleted", async (actor, result) => {

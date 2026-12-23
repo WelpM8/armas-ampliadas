@@ -334,14 +334,22 @@ export function onPreDamage(config) {
   const eqItems = atkActor?.items ? [...atkActor.items].filter(eq => eq.system?.equipped) : [];
   const hasEqNyb = eqItems.some(eq => Array.isArray(eq.flags?.[MODULE_ID]?.nybor) && eq.flags[MODULE_ID].nybor.length);
   const hasEqBalanced = isMelee(item) && eqItems.some(eq => hasProp(eq, "aaBalanced"));
+  // Aceite de brillo argénteo: el arma cuenta como plateada mientras dure.
+  const hasSilverSheen = [...(atkActor?.effects ?? [])].find(e => !e.disabled && e.flags?.[MODULE_ID]?.buff === "silver-sheen-oil");
   const hasEqUnarmedMod = eqItems.some(eq => hasProp(eq, "aaFingerblades") || hasProp(eq, "aaSparkBracers"));
-  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
+  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod && !hasSilverSheen) return;
   const tActor = damageTargets(config)[0]?.actor ?? null;
   const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
   const _aaBefore = base && Array.isArray(base.parts) ? baseState(base) : null;
   try {
 
   if (base) {
+    if (hasSilverSheen) {
+      const props = ((base.options ??= {}).properties ??= []);
+      if (props instanceof Set) props.add("sil");
+      else if (!props.includes("sil")) props.push("sil");
+      notes(base, hasSilverSheen.name);
+    }
     const die = weaponDie(item);
     applyModeDice(item, base, mode);
     // Mayal cuádruple: 1d4 cabezas; dado y modificador tantas veces.

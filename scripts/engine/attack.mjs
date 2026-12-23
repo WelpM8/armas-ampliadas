@@ -848,21 +848,6 @@ const equippedNyborKeys = (actor) => {
   return keys;
 };
 
-/**
- * Lentitud (maldición de Nybor): desventaja en la iniciativa. dnd5e 6 llama `dnd5e.preRollInitiative(actor, roll)` con el
- * D20Roll ya preparado: se cambia `options.advantageMode` (con ventaja, se anulan) y se vuelve a configurar la tirada.
- * Devuelve true si la ha cambiado.
- */
-export function sluggishInitiative(actor, roll) {
-  try {
-    if (!roll?.options || !equippedNyborKeys(actor).has("cursedSluggish")) return false;
-    const M = roll.constructor?.ADV_MODE ?? { NORMAL: 0, ADVANTAGE: 1, DISADVANTAGE: -1 };
-    roll.options.advantageMode = roll.options.advantageMode === M.ADVANTAGE ? M.NORMAL : M.DISADVANTAGE;
-    roll.configureModifiers?.();
-    return true;
-  } catch (err) { console.warn(`${MODULE_ID} | iniciativa`, err); return false; }
-}
-
 const originNameOf = (obj) => {
   const o = obj?.origin;
   if (!o) return obj?.item?.name ?? "";
@@ -942,6 +927,5 @@ export function registerAttack() {
   }
   Hooks.on("dnd5e.postBuildSavingThrowRollConfig", (process, config, index) => { try { onBuildSave(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); } });
   Hooks.on("dnd5e.postBuildSkillRollConfig", (process, config, index) => { try { onBuildSkill(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | habilidad`, err); } });
-  Hooks.on("dnd5e.preRollInitiative", sluggishInitiative);
   Hooks.on("dnd5e.restCompleted", (actor) => { if (actor?.isOwner) dryOnRest(actor).catch(err => console.warn(`${MODULE_ID} | pólvora`, err)); });
 }

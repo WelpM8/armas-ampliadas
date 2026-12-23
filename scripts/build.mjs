@@ -16,6 +16,7 @@ import { ITEM_ICONS } from "./data/icons.mjs";
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R } from "./data/locked-loaded.mjs";
 import { aeChange } from "./engine/util.mjs";
 import { englishName, itemName } from "./names.mjs";
+import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
 
 /* -------------------------------------------- */
 /*  Utilidades                                  */
@@ -779,7 +780,7 @@ function buildArmor(entry) {
       transfer: true, disabled: false, statuses: [],
       changes: [
         aeChange("system.attributes.ac.bonus", "add", "1"),
-        aeChange("flags.ac5e.advantage.save.con", "override", "/poison|veneno|dart|dardo|needle|aguja/i.test(activity?.name ?? item?.name ?? '')")
+        rollWhen("save:con", "adv", "/poison|veneno|dart|dardo|needle|aguja/i.test(activity?.name ?? item?.name ?? '')")
       ],
       flags: { [MODULE_ID]: { adSilkUnderguard: true } }
     });
@@ -789,7 +790,7 @@ function buildArmor(entry) {
       _id: stableId(`${entry.id}-cold-weather`), name: loc("Prop.aaColdWeather"), img: IMG(entry.id),
       transfer: true, disabled: false, statuses: [],
       changes: [
-        aeChange("flags.ac5e.advantage.save.con", "override", "/cold|fr[ií]o|exhaust|agotam/i.test(activity?.name ?? item?.name ?? '')")
+        rollWhen("save:con", "adv", "/cold|fr[ií]o|exhaust|agotam/i.test(activity?.name ?? item?.name ?? '')")
       ],
       flags: { [MODULE_ID]: { aaColdWeather: true } }
     });
@@ -1219,39 +1220,39 @@ export function buildGear(entry) {
     "potion-flying": { seconds: 3600, changes: [aeChange("system.attributes.movement.fly", "upgrade", "30")] },
     "potion-heroism": { seconds: 3600, changes: [aeChange("system.rolls.attack.mwak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.rwak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.msak.bonus", "add", "+1d4"), aeChange("system.rolls.attack.rsak.bonus", "add", "+1d4"), aeChange("system.bonuses.abilities.save", "add", "+1d4")] },
     "fireproof-oil": { seconds: 3600, changes: [aeChange("system.traits.dr.value", "add", "fire")] },
-    "shadow-oil": { seconds: 3600, changes: [aeChange("system.skills.ste.bonuses.check", "add", "+2"), aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness")] },
+    "shadow-oil": { seconds: 3600, changes: [aeChange("system.skills.ste.bonuses.check", "add", "+2"), rollWhen("skill:ste", "adv", WHEN.dark)] },
     "whetstone-oil": { seconds: 3600, changes: [aeChange("system.rolls.damage.mwak.bonus", "add", "+1")] },
     "oil-sharpness": { seconds: 3600, changes: [aeChange("system.rolls.attack.mwak.bonus", "add", "+3"), aeChange("system.rolls.damage.mwak.bonus", "add", "+3"), aeChange("system.rolls.attack.rwak.bonus", "add", "+3"), aeChange("system.rolls.damage.rwak.bonus", "add", "+3")] },
-    "silver-sheen-oil": { seconds: 3600, changes: [aeChange("system.traits.weaponBypass", "add", "sil")] },
-    "drunkards-healing-potion": { seconds: 600, changes: [aeChange("flags.ac5e.advantage.save.all", "override", "effect?.statuses?.has('frightened') || statuses?.frightened")] },
-    "armor-insulation-foam": { seconds: 86400, changes: [aeChange("flags.ac5e.advantage.save.con", "override", "/cold|fr[ií]o/i.test(activity?.name ?? item?.name ?? '')")] },
-    "suregrip": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.ath", "override", "/climb|trep/i.test(activity?.name ?? '')")] },
-    "bluestone": { seconds: 3600, changes: [aeChange("system.traits.dr.value", "add", "poison"), aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison'")] },
-    "greenstone": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.save.wis", "override", "/divin|scry|detect|escudriñ|mente/i.test(activity?.name ?? item?.name ?? '')")] },
-    "irtios": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison' || /disease|enfermedad/i.test(activity?.name ?? item?.name ?? '')")] },
+    "silver-sheen-oil": { seconds: 3600, changes: [] },
+    "drunkards-healing-potion": { seconds: 600, changes: [rollWhen("save:all", "adv", WHEN.frightened)] },
+    "armor-insulation-foam": { seconds: 86400, changes: [rollWhen("save:con", "adv", "/cold|fr[ií]o/i.test(activity?.name ?? item?.name ?? '')")] },
+    "suregrip": { seconds: 3600, changes: [rollWhen("skill:ath", "adv", "/climb|trep/i.test(activity?.name ?? '')")] },
+    "bluestone": { seconds: 3600, changes: [aeChange("system.traits.dr.value", "add", "poison"), rollWhen("save:all", "adv", WHEN.poison)] },
+    "greenstone": { seconds: 3600, changes: [rollWhen("save:wis", "adv", "/divin|scry|detect|escudriñ|mente/i.test(activity?.name ?? item?.name ?? '')")] },
+    "irtios": { seconds: 3600, changes: [rollWhen("save:all", "adv", `${WHEN.poison} || /disease|enfermedad/i.test(activity?.name ?? item?.name ?? '')`)] },
     "hanseath-rock-stout": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "upgrade", "23")] },
-    "ambrosia-ad": { seconds: 600, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), aeChange("flags.ac5e.advantage.save.cha", "override", "1")] },
+    "ambrosia-ad": { seconds: 600, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), ...rollMode("save:cha", "adv")] },
     "still-storm": { seconds: 3600, changes: [aeChange("system.traits.ci.value", "add", "charmed"), aeChange("system.traits.ci.value", "add", "frightened")] },
-    "black-eye": { seconds: 10800, changes: [aeChange("system.attributes.senses.darkvision", "upgrade", "60"), aeChange("flags.ac5e.disadvantage.ability.check.int", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.int", "override", "1")] },
-    "coca-leaf": { seconds: 1800, changes: [aeChange("flags.ac5e.advantage.save.con", "override", "1")] },
+    "black-eye": { seconds: 10800, changes: [aeChange("system.attributes.senses.darkvision", "upgrade", "60"), ...rollMode("check:int", "dis"), ...rollMode("save:int", "dis")] },
+    "coca-leaf": { seconds: 1800, changes: [...rollMode("save:con", "adv")] },
     "mushroom-powder": { seconds: 3600, changes: [aeChange("system.abilities.int.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "2")] },
     "luhix": { seconds: 3600, changes: ["str", "dex", "con", "int", "wis", "cha"].map(a => aeChange(`system.abilities.${a}.value`, "add", "2")) },
     "ink-drug": { seconds: 3000, changes: [aeChange("system.abilities.con.value", "add", "4"), aeChange("system.attributes.senses.darkvision", "upgrade", "90")] },
     "terran-brandy": { seconds: 1800, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), aeChange("system.rolls.attack.msak.bonus", "add", "+1"), aeChange("system.rolls.attack.rsak.bonus", "add", "+1")] },
-    "absinthe": { seconds: 1800, changes: [aeChange("flags.ac5e.disadvantage.ability.check.wis", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.wis", "override", "1")] },
+    "absinthe": { seconds: 1800, changes: [...rollMode("check:wis", "dis"), ...rollMode("save:wis", "dis")] },
     "baccaran": { seconds: 1500, changes: [aeChange("system.abilities.wis.value", "add", "3"), aeChange("system.abilities.str.value", "add", "-2")] },
-    "bee-gee": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.prc", "override", "1")] },
-    "cannabis": { seconds: 1440, changes: [aeChange("flags.ac5e.disadvantage.ability.check.int", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.int", "override", "1"), aeChange("system.attributes.init.bonus", "add", "-1")] },
+    "bee-gee": { seconds: 3600, changes: [...rollMode("skill:prc", "adv")] },
+    "cannabis": { seconds: 1440, changes: [...rollMode("check:int", "dis"), ...rollMode("save:int", "dis"), aeChange("system.attributes.init.bonus", "add", "-1")] },
     "devilweed": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "-1")] },
-    "dream-herb": { seconds: 10800, changes: [aeChange("flags.ac5e.advantage.ability.check.wis", "override", "1"), aeChange("flags.ac5e.advantage.ability.save.wis", "override", "1"), aeChange("system.abilities.con.value", "add", "-2")] },
-    "inebriating-mint": { seconds: 1200, changes: [aeChange("system.abilities.dex.value", "add", "-2"), aeChange("flags.ac5e.disadvantage.initiative", "override", "1")] },
-    "mandrake-root": { seconds: 7200, changes: [aeChange("system.abilities.cha.value", "add", "2"), aeChange("flags.ac5e.disadvantage.ability.check.all", "override", "1")] },
-    "poppy": { seconds: 720, changes: [aeChange("flags.ac5e.disadvantage.initiative", "override", "1"), aeChange("system.traits.ci.value", "add", "frightened")] },
-    "psilocybe": { seconds: 1200, changes: [aeChange("flags.ac5e.disadvantage.ability.check.dex", "override", "1"), aeChange("flags.ac5e.disadvantage.ability.save.dex", "override", "1")] },
-    "slannish": { seconds: 3600, changes: [aeChange("system.abilities.wis.value", "add", "-1"), aeChange("flags.ac5e.disadvantage.initiative", "override", "1")] },
+    "dream-herb": { seconds: 10800, changes: [...rollMode("check:wis", "adv"), ...rollMode("save:wis", "adv"), aeChange("system.abilities.con.value", "add", "-2")] },
+    "inebriating-mint": { seconds: 1200, changes: [aeChange("system.abilities.dex.value", "add", "-2"), ...rollMode("init", "dis")] },
+    "mandrake-root": { seconds: 7200, changes: [aeChange("system.abilities.cha.value", "add", "2"), ...rollMode("check:all", "dis")] },
+    "poppy": { seconds: 720, changes: [...rollMode("init", "dis"), aeChange("system.traits.ci.value", "add", "frightened")] },
+    "psilocybe": { seconds: 1200, changes: [...rollMode("check:dex", "dis"), ...rollMode("save:dex", "dis")] },
+    "slannish": { seconds: 3600, changes: [aeChange("system.abilities.wis.value", "add", "-1"), ...rollMode("init", "dis")] },
     "tobacco": { seconds: 600, changes: [aeChange("system.attributes.init.bonus", "add", "+1")] },
-    "vodare": { seconds: 3600, changes: [aeChange("flags.ac5e.advantage.skill.itm", "override", "1"), aeChange("flags.ac5e.disadvantage.skill.per", "override", "1"), aeChange("flags.ac5e.disadvantage.skill.dec", "override", "1")] },
-    "white-magnolia": { seconds: 7200, changes: [aeChange("flags.ac5e.advantage.ability.check.cha", "override", "1"), aeChange("flags.ac5e.advantage.ability.save.cha", "override", "1")] }
+    "vodare": { seconds: 3600, changes: [...rollMode("skill:itm", "adv"), ...rollMode("skill:per", "dis"), ...rollMode("skill:dec", "dis")] },
+    "white-magnolia": { seconds: 7200, changes: [...rollMode("check:cha", "adv"), ...rollMode("save:cha", "adv")] }
   };
   const gearDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
   const buffSpec = GEAR_BUFFS[entry.id] ?? null;

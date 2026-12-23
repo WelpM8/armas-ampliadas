@@ -20,6 +20,7 @@ import { FB_BODY_MATERIALS } from "./data/faz-bindlestick.mjs";
 import { aeChange } from "./engine/util.mjs";
 import { buildChultItem, chultCatalog } from "./chult-bridge.mjs";
 import { getSetting, isMeatgrinder } from "./settings.mjs";
+import { WHEN, rollWhen } from "./roll-modes.mjs";
 
 export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "herbalist", "healing", "blacksmith", "barovia", "realms", "chult"]);
 
@@ -347,9 +348,9 @@ function imbueRandomMaterial(itemData, maxRarity) {
   if (mat === "fyrite") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "cold"));
   if (mat === "livewood") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire"));
   if (mat === "riverine") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire")); motrLootChanges.push(aeChange("system.traits.dr.value", "add", "force")); }
-  if (mat === "targath") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "poison")); motrLootChanges.push(aeChange("flags.ac5e.advantage.save.all", "override", "statuses?.poisoned || item?.system?.type?.value === 'poison'")); }
-  if (mat === "shadowstuff") motrLootChanges.push(aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness"));
-  if (mat === "calomel") motrLootChanges.push(aeChange("flags.ac5e.disadvantage.skill.ste", "override", "brightLight"));
+  if (mat === "targath") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "poison")); motrLootChanges.push(rollWhen("save:all", "adv", WHEN.poison)); }
+  if (mat === "shadowstuff") motrLootChanges.push(rollWhen("skill:ste", "adv", WHEN.dark));
+  if (mat === "calomel") motrLootChanges.push(rollWhen("skill:ste", "dis", WHEN.bright));
   if (mat === "flametouchedIron" || mat === "purpleMournlode") {
     motrLootChanges.push(aeChange("system.rolls.attack.msak.bonus", "add", "+1"));
     motrLootChanges.push(aeChange("system.rolls.attack.rsak.bonus", "add", "+1"));

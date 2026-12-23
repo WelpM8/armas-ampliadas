@@ -160,7 +160,7 @@ const lvl8Changes = intoxicationEffectChanges(8, mockActor);
 assert.ok(lvl8Changes.some(c => c.key === "system.attributes.movement.walk" && c.value === "-5"));
 assert.ok(lvl8Changes.some(c => c.key === "system.attributes.hp.tempmax" && c.value === "-5"));
 assert.ok(lvl8Changes.some(c => c.key === "system.attributes.prof" && c.value === "0"));
-assert.ok(lvl8Changes.some(c => c.key === "flags.ac5e.disadvantage.ability.save.cha" && c.value === "1"));
+assert.ok(lvl8Changes.some(c => c.key === "system.abilities.cha.save.roll.mode" && c.value === "-1"));
 assert.equal(isFeyOrElf({ system: { details: { type: { value: "fey" } } } }), true);
 
 assert.equal(computeIntoxicationGain(AD_ALCOHOL[0], true), 0);

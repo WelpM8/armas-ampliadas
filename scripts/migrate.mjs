@@ -8,6 +8,7 @@ import { getSetting, setSetting } from "./settings.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { buildItem, buildGear } from "./build.mjs";
+import { migrateRollModes } from "./roll-modes.mjs";
 
 const OLD_ITEM_ICONS = new Set([
   "icons/weapons/swords/sword-guard-brown.webp", "icons/weapons/swords/greatsword-guard.webp",
@@ -168,6 +169,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.40": [
+    "<strong>Pociones, drogas, hierbas y borrachera:</strong> sus ventajas y desventajas vuelven a funcionar. Midi-QOL retiró parte de las claves que usaban y AC5E las aplicaba a más tiradas de la cuenta (la coca daba ventaja en <em>todas</em> las salvaciones, no solo en Constitución). Ahora usan los campos propios de D&amp;D 5e y cada una toca solo lo que dice.",
+    "<strong>Con condición:</strong> la ventaja en Sigilo con luz tenue (aceite de sombra, seda sombría…) y contra veneno (piedra azul, irtios…) no saltaba nunca; ya sí, con AC5E.",
+    "<strong>Borrachera:</strong> perder la competencia en habilidades se notaba en el texto pero no en la tirada; corregido.",
+    "<strong>También:</strong> el aceite de brillo argénteo hace que el arma cuente como plateada, la reducción de daño arcana reduce, y el arbusto adormecedor da sus PG temporales.",
+    "<strong>Lo ya repartido</strong> se pone al día solo al entrar el DJ."
+  ],
   "2.7.39": [
     "<strong>Daño de propiedades, mejoras, runas, encantamientos, marcas, aceites y munición:</strong> si Midi-QOL, AC5E o la ventana de daño rehacen la tirada, todo vuelve a su sitio una sola vez: dados, bonos, tipo de daño, propiedades (mágica, plata, adamantina) y notas. Se perdían las armas y munición que cambian el tipo, la munición que sustituye el daño y lo que da otro objeto equipado; <em>Demolición</em> y <em>Asedio</em> podían contar el daño dos veces.",
     "<strong>Ventajas y desventajas del arma:</strong> ahora cambian el dado también en las tiradas rápidas y salen marcadas en la ventana (antes solo se leía el motivo). <em>A quemarropa</em>, <em>Combate cercano</em> y <em>Vuelo certero</em> quitan de verdad la desventaja de Midi-QOL.",
@@ -1411,7 +1419,8 @@ export async function runMigrations() {
   const previous = getSetting("migrated");
   const n = await migrateIcons()
     + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; })
-    + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; });
+    + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
+    + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);
   await setSetting("migrated", VERSION);
   return n;

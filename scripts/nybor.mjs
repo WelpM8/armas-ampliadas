@@ -10,6 +10,7 @@ import { NYBOR_BY_KEY, NYBOR_COST_TABLE, NYBOR_CREATURE_TYPES, NYBOR_ENCHANTS } 
 import { aeChange, bonusValue, unsetPath } from "./engine/util.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
+import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
 
 const GEMDUST_VALUE = { common: 10, uncommon: 100, rare: 1000 };
 
@@ -268,7 +269,7 @@ function buildNyborArtifacts(item, list) {
       effects.push({
         _id: "aaNybDragonScEff", name, img: "icons/equipment/chest/breastplate-scale-grey.webp",
         transfer: true, disabled: false, statuses: [],
-        changes: [aeChange("flags.ac5e.advantage.save.all", "override", "/dragon|breath|aliento|frightful|pavoros/i.test((item?.name ?? '') + ' ' + (opponentActor?.system?.details?.type?.value ?? ''))")],
+        changes: [rollWhen("save:all", "adv", "/dragon|breath|aliento|frightful|pavoros/i.test((item?.name ?? '') + ' ' + (opponentActor?.details?.type?.value ?? ''))")],
         description: loc("Nybor.Desc.dragonscale"), flags: { [MODULE_ID]: { nyborEffect: entry.key } }
       });
     }
@@ -276,7 +277,7 @@ function buildNyborArtifacts(item, list) {
       effects.push({
         _id: "aaNybShadowTpEff", name, img: "icons/magic/perception/silhouette-stealth-shadow.webp",
         transfer: true, disabled: false, statuses: [],
-        changes: [aeChange("flags.ac5e.advantage.skill.ste", "override", "dimLight || darkness")],
+        changes: [rollWhen("skill:ste", "adv", WHEN.dark)],
         description: loc("Nybor.Desc.shadowtop"), flags: { [MODULE_ID]: { nyborEffect: entry.key } }
       });
     }
@@ -284,7 +285,7 @@ function buildNyborArtifacts(item, list) {
       effects.push({
         _id: "aaNybRangerEff00", name, img: "icons/skills/tracking/footprints-paw-green.webp",
         transfer: true, disabled: false, statuses: [],
-        changes: [aeChange("flags.ac5e.advantage.skill.sur", "override", "1")],
+        changes: [...rollMode("skill:sur", "adv")],
         description: loc("Nybor.Desc.ranger"), flags: { [MODULE_ID]: { nyborEffect: entry.key } }
       });
     }
@@ -301,8 +302,8 @@ function buildNyborArtifacts(item, list) {
         _id: "aaNybCurseSlugEf", name, img: "icons/magic/time/hourglass-tilted-gray.webp",
         transfer: true, disabled: false, statuses: [],
         changes: [
-          aeChange("flags.ac5e.disadvantage.initiative", "override", "1"),
-          aeChange("flags.ac5e.disadvantage.save.dex", "override", "1")
+          ...rollMode("init", "dis"),
+          ...rollMode("save:dex", "dis")
         ],
         description: loc("Nybor.Desc.cursedSluggish"), flags: { [MODULE_ID]: { nyborEffect: entry.key } }
       });

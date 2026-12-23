@@ -17,6 +17,7 @@ import { HERBAL_MEDICINE_ITEMS, HM_BY_ID, hmCoreExtraDocs, hmItemData } from "./
 import { getDCMod, getRules, getToxicityBaseDC } from "./settings.mjs";
 import { getSetting } from "./settings.mjs";
 import { currentZone } from "./zones.mjs";
+import { rollMode } from "../roll-modes.mjs";
 
 export const hamundActive = (rules = null) => { try { return (rules ?? getRules())?.extras?.hamundHerbs !== false; } catch { return true; } };
 
@@ -291,10 +292,8 @@ async function _applyHmSideEffects(actor, spec, { rollConSave = null } = {}) {
         const changes = [aeChange("system.attributes.hp.tempmax", "add", String(-hd))];
         if (spec.id === "hmPoppyTears") {
           changes.push(
-            aeChange("flags.midi-qol.disadvantage.attack.mwak", "override", "1"),
-            aeChange("flags.midi-qol.disadvantage.ability.check.str", "override", "1"),
-            aeChange("flags.ac5e.disadvantage.attack.mwak", "override", "1"),
-            aeChange("flags.ac5e.disadvantage.ability.check.str", "override", "1")
+            ...rollMode("attack:mwak", "dis"),
+            ...rollMode("check:str", "dis")
           );
         }
         await actor.createEmbeddedDocuments("ActiveEffect", [{

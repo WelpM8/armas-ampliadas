@@ -61,6 +61,7 @@ const SUITES = [
   "nimble-execute.test.mjs",
   "damage-rebuild.test.mjs",
   "attack-sides.test.mjs",
+  "roll-modes.test.mjs",
   "improvised-fighting.test.mjs",
   "meatgrinder.test.mjs",
   "chult-integration.test.mjs",

@@ -109,6 +109,17 @@ assert.doesNotMatch(src, /options\.criticalBonusDamage/, "dnd5e 6 no lee options
   assert.deepEqual(one({ flags }, { crit: false, parts: ["1d6", "@mod"] }).roll.parts, ["1d6", "@mod"]);
 }
 
+// Aceite de brillo argénteo: el arma cuenta como plateada, también si la tirada se rehace.
+{
+  const { item, actor } = make({});
+  actor.effects.push({ name: "Aceite de brillo argénteo", flags: { [MODULE_ID]: { buff: "silver-sheen-oil" } } });
+  const mk = () => ({ base: true, parts: ["1d8", "@mod"], data: { mod: 2 }, options: { type: "slashing", properties: [] } });
+  const c = { subject: { id: "act", item, actor, damage: { includeBase: true } }, rolls: [mk()] };
+  onPreDamage(c);
+  const again = mk(); onBuildDamage(c, again, 0);
+  assert.deepEqual([c.rolls[0].options.properties, again.options.properties], [["sil"], ["sil"]]);
+}
+
 // La foto no se pega a la siguiente tirada: gastado el aceite, el daño vuelve a ser el del arma.
 {
   const { c, item } = one({ flags: { llOils: [{ name: "Fuego", baseKey: "elemental", dmg: "1d6", dmgType: "fire" }] } });

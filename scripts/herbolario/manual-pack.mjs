@@ -267,7 +267,7 @@ export function buildManualDoc() {
   <ul class="exp-item-list">
     <li><strong>Foundry VTT v14</strong> + <strong>dnd5e 6.1.2</strong>: todos los <code>ActiveEffect</code> usan <code>type: "base"</code> y <code>system.changes</code> con <code>type</code> en texto (sin <code>mode</code> numérico antiguo).</li>
     <li><strong>Velocidades v6.1+:</strong> todas las mejoras y penalizaciones de movimiento usan <code>system.attributes.movement.speeds.*</code>.</li>
-    <li><strong>Midi-QOL y AC5e:</strong> ventajas de iniciativa y concentración usando <code>flags.dnd5e.initiativeAdv</code>, <code>flags.dnd5e.concentrationAdvantage</code> y equivalentes de AC5e. La abstinencia se aplica en ambos módulos.</li>
+    <li><strong>Midi-QOL y AC5e:</strong> las ventajas y desventajas usan los campos propios de dnd5e 6, que leen los dos. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e. La abstinencia se aplica en ambos módulos.</li>
     <li><strong>Heridas Graves:</strong> conexión automática vía <code>globalThis.HerbolarioAlquimia</code> (con respaldo si <em>Expedición por Chult</em> está activo). La clínica detecta <em>Hierba de sangre</em> (<code>bloodstaunch</code>), <em>Hierba de carne</em> (<code>fleshwort</code>) y la intoxicación herbal acumulada.</li>
     <li><strong>Armas Ampliadas (Generador de Botín y Tiendas):</strong> puente de <strong>439 entradas</strong> compatibles con todas las temáticas (<em>Herbolario</em>, <em>Alquimista</em>, <em>Cazador</em>, <em>Taberna</em>, <em>Inframundo</em> y <strong>Barovia</strong>).</li>
   </ul>

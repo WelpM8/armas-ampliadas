@@ -2702,7 +2702,8 @@
       "BrokenTipAsinine": "Broken firearm (repairs with tools without a check).",
       "BrokenTipOil": "Broken firearm: carrying Gunsmith's oil (auto-repair by spending 1 dose).",
       "BrokenTipDC": "Broken firearm: repair with Tinker's Tools (DC {dc}).",
-      "BrokenTipNoTools": "Broken firearm: requires Tinker's Tools (DC {dc}) or Gunsmith's oil."
+      "BrokenTipNoTools": "Broken firearm: requires Tinker's Tools (DC {dc}) or Gunsmith's oil.",
+      "HerbsTip": "Identify herbs: {n} unidentified. Attempts until the next rest: {left}."
     },
     "Folder": {
       "armas": {
@@ -6990,7 +6991,11 @@
       "Condition": "condition",
       "InspectTip": "Show the full item card",
       "OpenSheetTip": "Open from the compendium (you can drag it onto a sheet)",
-      "SheetMissing": "This item isn't in the Herbalism compendium."
+      "SheetMissing": "This item isn't in the Herbalism compendium.",
+      "SkillSurvival": "Survival",
+      "SkillNature": "Nature",
+      "UnidentifiedMore": "+{n} unidentified",
+      "IdentifyFirst": "You don't know what it is yet. Identify it first in the Herbalism window."
     },
     "Coat": {
       "AppliedTitle": "Coating applied",

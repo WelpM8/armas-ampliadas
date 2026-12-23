@@ -1,3 +1,8 @@
+## 2.7.41
+- **HUD:** botón `identifyHerbs` (barra BG3 y panel) con `unidentifiedHerbs(actor)`; `openHerbalism(actorId, { tab })`.
+- **Herbolario:** `herbKind`, `stackUnidentified`; `giveMedicinalHerbs(actor, lbs, { identified })` y las hierbas a granel se identifican; al revelar, se juntan las iguales. Sin identificar no cuentan para cataplasmas ni fabricar.
+- **Arreglos:** la botica mostraba «Usar» en plantas sin identificar; `dnd5e.preUseActivity` las para en la ficha; `updateItem` revela las identificadas desde dnd5e; textos fijos en español pasan a `lang`.
+
 ## 2.7.40
 - **Ventaja y desventaja en efectos (`scripts/roll-modes.mjs`):** campos `….roll.mode` de dnd5e 6 en vez de `flags.midi-qol.(dis)advantage.…` y `flags.ac5e.(dis)advantage.…`. Midi-QOL eliminó `advantage.ability.save/check.X`; AC5E solo mira el tipo de tirada de la clave («save.con» contaba para todas las salvaciones y «all» también para ataques). De 63 efectos con ventaja o desventaja, 36 estaban mal: 11 no hacían nada y 25 tocaban tiradas de más.
 - **Condiciones de AC5E 14 (`rollWhen`, `WHEN`):** luz (`rollingActor.lightLevel`), veneno y asustado (`riderStatuses`); `dimLight` y `statuses` ya no existen.

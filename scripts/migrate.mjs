@@ -169,6 +169,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.41": [
+    "<strong>Identificar hierbas desde el HUD:</strong> si el personaje lleva hierbas sin identificar, sale un botón con cuántas son. Abre el Herbolario en «Usar / Tinturas».",
+    "<strong>Lo que forrajea Expedición por Chult</strong> (1.53.0 o posterior) llega aquí y se puede identificar. También las hierbas medicinales a granel, que ahora piden identificarse.",
+    "<strong>En montones:</strong> las iguales sin identificar van juntas (un intento, no uno por hoja) y, al reconocer una, se reconocen todas.",
+    "<strong>Arreglos:</strong> la pestaña de la botica delataba las plantas sin identificar; ya no se pueden usar desde la ficha sin saber qué son; identificarlas desde la ficha de dnd5e también pone su nombre."
+  ],
   "2.7.40": [
     "<strong>Pociones, drogas, hierbas y borrachera:</strong> sus ventajas y desventajas vuelven a funcionar. Midi-QOL retiró parte de las claves que usaban y AC5E las aplicaba a más tiradas de la cuenta (la coca daba ventaja en <em>todas</em> las salvaciones, no solo en Constitución). Ahora usan los campos propios de D&amp;D 5e y cada una toca solo lo que dice.",
     "<strong>Con condición:</strong> la ventaja en Sigilo con luz tenue (aceite de sombra, seda sombría…) y contra veneno (piedra azul, irtios…) no saltaba nunca; ya sí, con AC5E.",

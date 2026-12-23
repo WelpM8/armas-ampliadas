@@ -22,6 +22,7 @@ import {
   HERB_BIOMES,
   brewTincture,
   herbIdentifyBudget,
+  herbKind,
   herbIdentifyDC,
   identifyHamundHerb,
   isHerbIdentified,
@@ -315,7 +316,7 @@ export class HamundApp extends ApplicationV2 {
     const ownedMap = new Map();
     for (const i of actor?.items ?? []) {
       const k = i.flags?.[MODULE_ID]?.herbalMed;
-      if (k && !ownedMap.has(k)) ownedMap.set(k, i);
+      if (k && isHerbIdentified(i) && !ownedMap.has(k)) ownedMap.set(k, i);
     }
     return HERBAL_MEDICINE_ITEMS.filter(x => { const t = hmText(x); return !q || norm(`${x.name} ${x.enName} ${x.summary} ${x.lore} ${x.effect} ${x.ingredient ?? ""} ${t.summary} ${t.lore} ${t.effect}`).includes(q); }).map(x => {
       const owned = ownedMap.get(x.id);
@@ -390,7 +391,7 @@ export class HamundApp extends ApplicationV2 {
       const toxOn = !!getRules()?.extras?.hamundToxicity;
       const items = (actor?.items ?? []).filter(i => {
         const fl = i.flags?.[MODULE_ID];
-        return fl?.hamundHerb || ((fl?.mpIngredient || fl?.herbalMed) && !isHerbIdentified(i));
+        return fl?.hamundHerb || (herbKind(i) && !isHerbIdentified(i));
       });
       const rows = items.length
         ? items.map(i => {
@@ -433,7 +434,7 @@ export class HamundApp extends ApplicationV2 {
           <span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${active ? `${esc(active.name)} <button type="button" class="exp-btn exp-mini" data-action="clearActive">${esc(loc("Hamund.ClearActive"))}</button>` : esc(loc("Hamund.None"))}</span>
           <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gpText(Number(actor?.system?.currency?.gp ?? 0))}</span>
           ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> ${esc(loc("ActCard.DC", { dc: toxicityDC(used + 1) }))}</span>` : ""}
-          ${items.some(i => !isHerbIdentified(i)) ? `<span><strong>Identificaciones:</strong> ${herbIdentifyBudget(actor)} restantes</span>` : ""}
+          ${items.some(i => !isHerbIdentified(i)) ? `<span>${esc(HT("AttemptsLeft", { n: herbIdentifyBudget(actor) }))}</span>` : ""}
           ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>${esc(HT("Addiction"))}:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
         </div>
         <ul class="exp-hamund-list">${rows}</ul>`;
@@ -470,7 +471,7 @@ export class HamundApp extends ApplicationV2 {
       const ownedIngs = allMpIngs.filter(i => isHerbIdentified(i));
       const unidMpCount = allMpIngs.length - ownedIngs.length;
       const ownedParts = ownedIngs.map(i => `${i.name} ×${Number(i.system?.quantity ?? 1)}`);
-      if (unidMpCount > 0) ownedParts.push(`+${unidMpCount} ${(String(game.i18n?.lang ?? "es").toLowerCase().startsWith("es") ? "sin identificar" : "unidentified")}`);
+      if (unidMpCount > 0) ownedParts.push(HT("UnidentifiedMore", { n: unidMpCount }));
       const ownedSummary = ownedParts.length ? ownedParts.join(" · ") : loc("Hamund.MP.NoIngredients");
       const ingOpts = MP_INGREDIENTS.map(i => `<option value="${i.id}"${i.id === this.mpIngId ? " selected" : ""}>${esc(L({ es: `${i.name} (${i.en})`, en: i.en }))}</option>`).join("");
       body = `
@@ -832,8 +833,9 @@ export class HamundApp extends ApplicationV2 {
 }
 
 let app = null;
-export function openHerbalism(actorId = null) {
+export function openHerbalism(actorId = null, { tab = null } = {}) {
   app ??= new HamundApp();
   if (actorId) app.actorId = actorId;
+  if (tab) app.tab = tab;
   return app.render({ force: true });
 }

@@ -7,6 +7,7 @@
 import { MODULE_ID } from "./constants.mjs";
 import { getDCMod, getMpDCs, getSetting } from "./settings.mjs";
 import { HT, rarityLabel } from "./i18n.mjs";
+import { stackUnidentified } from "./hamund.mjs";
 import {
   MP_BIOMES,
   MP_DAMAGE_TYPES,
@@ -90,6 +91,9 @@ export async function giveMpIngredient(actor, ingId, qty = 1, { identified = nul
       await existing.update({ "system.quantity": cur + qty });
       return existing;
     }
+  } else {
+    const same = await stackUnidentified(actor, "mpIngredient", ingId, qty);
+    if (same) return same;
   }
   const data = mpIngredientItemData(ingId, qty);
   if (needId) {

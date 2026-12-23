@@ -31,6 +31,7 @@ import { openLoot } from "./loot-app.mjs";
 import { coatingHudInfo, coatingOf, coatingTimeText, herbCoatingRemoval } from "../engine/herb-coatings.mjs";
 import { coatingMagicUpdate } from "../engine/coatings.mjs";
 import { isHerbCoating } from "../herbolario/data/herb-coatings.mjs";
+import { herbIdentifyBudget, unidentifiedHerbs } from "../herbolario/hamund.mjs";
 
 const SHOWN_SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret", "mgc", "sil", "ada"];
 const SMALL = ["tiny", "sm"];
@@ -1180,6 +1181,8 @@ export function hudModel(actor) {
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryCoatingsOf(actor),
+    // Hierbas sin identificar: cuántas clases y los intentos que quedan hasta el próximo descanso.
+    herbs: (() => { const n = unidentifiedHerbs(actor).length; return n ? { n, left: herbIdentifyBudget(actor) } : null; })(),
     // Banco de armero: sólo con kit de armero. El número: armas de fuego que piden atención (rotas, saboteadas o con
     // la fiabilidad en 2 o menos).
     gunsmith: gunsmithKitOf(actor) ? {
@@ -1587,6 +1590,7 @@ export function bg3BarHTML(m) {
     rb("forge", "fa-solid fa-hammer", loc("Forge.Title")),
     m.unequipped?.length ? rb("toggleArsenal", "fa-solid fa-suitcase", `${loc("Hud.ArsenalBtn", { n: m.unequipped.length })} · ${loc("Hud.ArsenalTip")}`, { active: arsenalOpen, badge: m.unequipped.length }) : "",
     m.oils?.length ? rb("useOil", "fa-solid fa-flask", loc("Hud.CoatBtn"), { badge: m.oils.length }) : "",
+    m.herbs ? rb("identifyHerbs", "fa-solid fa-seedling", loc("Hud.HerbsTip", m.herbs), { badge: m.herbs.n, tone: m.herbs.left ? "warn" : "" }) : "",
     m.gunsmith ? rb("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention, tone: m.gunsmith.attention ? "warn" : "" }) : "",
     getMerchants().length ? rb("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
     game.user?.isGM ? rb("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
@@ -1686,6 +1690,7 @@ export function hudHTML(m, { collapsed = false, bg3Deck = false } = {}) {
       getMerchants().length ? icon("shop", "fa-solid fa-store", loc("Merchant.OpenStoreBtn")) : "",
       game.user?.isGM ? icon("loot", "fa-solid fa-treasure-chest", loc("Hud.LootBtn")) : "",
       m.oils?.length ? icon("useOil", "fa-solid fa-flask", loc("Hud.CoatBtn"), { badge: m.oils.length }) : "",
+      m.herbs ? icon("identifyHerbs", "fa-solid fa-seedling", loc("Hud.HerbsTip", m.herbs), { badge: m.herbs.n }) : "",
       m.gunsmith ? icon("gunsmith", "fa-solid fa-screwdriver-wrench", loc("Gunsmith.HudTip"), { badge: m.gunsmith.attention || null }) : "",
       icon("togglePrefs", "fa-solid fa-ellipsis", loc("Hud.MoreTip"), { active: prefsOpen })
     ].join("");
@@ -1886,6 +1891,7 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "loot": return openLoot();
     case "manual": return openForgeManual();
     case "useOil": return pickAndUseOil(actor, event);
+    case "identifyHerbs": return globalThis.HerbolarioAlquimia?.openHerbalism?.(actor.id, { tab: "use" });
     case "useGunOil": return pickAndUseOil(actor, event, { oilsOnly: true });
     case "pickAmmo": return pickWeaponAmmo(actor, item);
     case "rename": return renameWeapon(item);

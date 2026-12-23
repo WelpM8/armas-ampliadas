@@ -2702,7 +2702,8 @@
       "BrokenTipAsinine": "Arma de fuego rota (se repara con herramientas sin prueba).",
       "BrokenTipOil": "Arma de fuego rota: llevas Aceite de armero (reparación automática gastando 1 dosis).",
       "BrokenTipDC": "Arma de fuego rota: reparar con Herramientas de hojalatero (CD {dc}).",
-      "BrokenTipNoTools": "Arma de fuego rota: requiere Herramientas de hojalatero (CD {dc}) o Aceite de armero."
+      "BrokenTipNoTools": "Arma de fuego rota: requiere Herramientas de hojalatero (CD {dc}) o Aceite de armero.",
+      "HerbsTip": "Identificar hierbas: {n} sin identificar. Intentos hasta el próximo descanso: {left}."
     },
     "Folder": {
       "armas": {
@@ -6990,7 +6991,11 @@
       "Condition": "estado",
       "InspectTip": "Ver la ficha completa",
       "OpenSheetTip": "Abrir desde el compendio (se puede arrastrar a una ficha)",
-      "SheetMissing": "No encuentro este objeto en el compendio del Herbolario."
+      "SheetMissing": "No encuentro este objeto en el compendio del Herbolario.",
+      "SkillSurvival": "Supervivencia",
+      "SkillNature": "Naturaleza",
+      "UnidentifiedMore": "+{n} sin identificar",
+      "IdentifyFirst": "Aún no saben qué es. Identifíquenla antes en el Herbolario."
     },
     "Coat": {
       "AppliedTitle": "Recubrimiento aplicado",
@@ -8256,8 +8261,8 @@
         "roll": "Tirada de hoy",
         "gets": "Qué consigue"
       },
-      "Dis": "con desventaja (sin ella si os quedáis el día)",
-      "NoDis": "sin desventaja (hoy os quedáis)",
+      "Dis": "con desventaja (sin ella si se quedan el día)",
+      "NoDis": "sin desventaja (hoy se quedan)",
       "Storm": "con desventaja por la tormenta",
       "Day": {
         "navigate": "Tira para no perderse. Lo eliges en el panel del DM.",
@@ -8298,9 +8303,9 @@
       "inPlace": "Día sin viajar (tormenta, descanso, explorar un sitio): sin orientación ni movimiento.",
       "continueDay": "Sigue el día (termina el amanecer o continúa tras un encuentro).",
       "nextStep": "Hace el siguiente paso del amanecer.",
-      "shelter": "Os refugiáis: el día pasa en el sitio.",
+      "shelter": "Se refugian: el día pasa en el sitio.",
       "go": "Seguís bajo la tormenta: orientación con desventaja y, en canoa, a pie.",
-      "arrive": "Llegáis a vuestro destino a mitad del día: termina el viaje de hoy.",
+      "arrive": "Llegan a su destino a mitad del día: termina el viaje de hoy.",
       "endTravel": "Termina el viaje del día: últimos encuentros, tarjeta para todos y campamento.",
       "resolveCamp": "Suma lo conseguido, reparte agua y comida, pide las salvaciones y tira el encuentro nocturno.",
       "dawn": "Repelente, enfermedades, descanso largo, día +1 y página del diario.",
@@ -8321,8 +8326,8 @@
       "rollAbsent": "Tira las actividades de quien no está conectado.",
       "castMagic": "Lanza el conjuro con el nivel elegido: gasta el espacio y lo apunta para la cena.",
       "card": {
-        "exp-enc-play": "Lo jugáis: el día sigue parado hasta que pulses «Continuar» en el panel.",
-        "exp-enc-avoid": "Lo evitáis o no pasa a más: el día sigue.",
+        "exp-enc-play": "Lo juegan: el día sigue parado hasta que pulses «Continuar» en el panel.",
+        "exp-enc-avoid": "Lo evitan o no pasa a más: el día sigue.",
         "exp-enc-reroll": "Otra tirada en la tabla de encuentros.",
         "exp-open-cache": "Tira el alijo y reparte lo que hay.",
         "exp-open-camp": "Abre tu ventana de campamento.",

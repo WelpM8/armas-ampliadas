@@ -39,6 +39,7 @@ const SUITES = [
   "pfr-victim-effects.test.mjs",
   "effect-names-i18n.test.mjs",
   "herb-coatings.test.mjs",
+  "herb-identify.test.mjs",
   "weapon-coatings.test.mjs",
   "diagnostics.test.mjs",
   "packs-prebuilt.test.mjs",

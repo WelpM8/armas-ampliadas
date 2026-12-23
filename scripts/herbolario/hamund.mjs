@@ -77,6 +77,26 @@ export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|m
 
 export const HERB_IDENTIFY_DC = Object.freeze({ common: 10, uncommon: 13, rare: 16, veryRare: 19, legendary: 21 });
 
+/** ¿Es algo del Herbolario que se puede identificar? (hierba, planta medicinal, ingrediente o hierbas a granel). */
+export const herbKind = (item) => {
+  const f = item?.flags?.[MODULE_ID] ?? {};
+  if (f.hamundHerb) return { key: "hamundHerb", id: f.hamundHerb };
+  if (f.mpIngredient) return { key: "mpIngredient", id: f.mpIngredient };
+  if (f.herbalMed) return { key: "herbalMed", id: f.herbalMed };
+  return f.herbalMedExtra === "medicinalHerbs" ? { key: "herbalMedExtra", id: "medicinalHerbs" } : null;
+};
+/** Lo que lleva sin identificar (lo cuentan el HUD y el Herbolario). */
+export const unidentifiedHerbs = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])]).filter(i => herbKind(i) && !isHerbIdentified(i) && (Number(i.system?.quantity ?? 1) || 0) > 0);
+const chargesOf = (item) => Number(item?.system?.uses?.max) || 1;
+
+/** Suma a un montón igual aún sin identificar (sin cargas), para no gastar un intento por cada hoja. Null si no hay. */
+export async function stackUnidentified(actor, key, id, qty) {
+  const same = unidentifiedHerbs(actor).find(i => i.flags[MODULE_ID][key] === id && !i.flags[MODULE_ID].tincture && chargesOf(i) <= 1);
+  if (!same) return null;
+  await same.update({ "system.quantity": (Number(same.system?.quantity ?? 1) || 0) + qty });
+  return same;
+}
+
 export const isHerbIdentified = (item) => !(item?.flags?.[MODULE_ID]?.identified === false || item?.system?.identified === false);
 
 export function herbIdentifyDC(herbId, item = null) {
@@ -124,6 +144,10 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
       return [existing];
     }
   }
+  if (!spec.charges && needId) {
+    const same = await stackUnidentified(actor, "hamundHerb", herbId, totalQty);
+    if (same) return [same];
+  }
   const data = adSpec ? adFloraItemData(herbId, totalQty) : herbItemData(herbId, totalQty, { charges });
   if (!data) return [];
   if (needId) {
@@ -143,8 +167,22 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
   return created;
 }
 
+/** Ya reconocida: también las demás iguales que lleve, y todo lo que no tenga cargas, en un solo montón. */
+async function gatherKnown(actor, item) {
+  const kind = herbKind(item);
+  if (!kind) return;
+  const same = (actor.items?.contents ?? [...(actor.items ?? [])]).filter(i => i !== item && i.id !== item.id && herbKind(i)?.key === kind.key && herbKind(i)?.id === kind.id && !i.flags[MODULE_ID].tincture);
+  for (const i of same.filter(x => !isHerbIdentified(x))) await identifyHamundHerb(actor, i, { force: true, alone: true });
+  if (chargesOf(item) > 1) return;
+  const pile = same.filter(i => chargesOf(i) <= 1);
+  if (!pile.length) return;
+  const qty = [item, ...pile].reduce((n, i) => n + (Number(i.system?.quantity ?? 1) || 0), 0);
+  await item.update({ "system.quantity": qty });
+  for (const i of pile) await i.delete?.();
+}
+
 /** Intenta identificar una hierba o ingrediente sin identificar (Hamund, Flora AD, Medica Plantarum o Herbal Medicine). */
-export async function identifyHamundHerb(actor, item, { rollFn = null, force = false } = {}) {
+export async function identifyHamundHerb(actor, item, { rollFn = null, force = false, alone = false } = {}) {
   const flags = item?.flags?.[MODULE_ID] ?? {};
   const herbId = flags.hamundHerb ?? null;
   const mpId = flags.mpIngredient ?? null;
@@ -152,7 +190,8 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
   const adSpec = herbId ? AMETHYST_FLORA_BY_ID[herbId] : null;
   const mpSpec = mpId ? MP_ING_BY_ID[mpId] : null;
   const hmSpec = hmId ? HM_BY_ID[hmId] : null;
-  const spec = (herbId ? (HERBS_BY_ID[herbId] ?? adSpec) : null) ?? mpSpec ?? hmSpec;
+  const bulk = flags.herbalMedExtra === "medicinalHerbs" ? medicinalHerbsDoc() : null;
+  const spec = (herbId ? (HERBS_BY_ID[herbId] ?? adSpec) : null) ?? mpSpec ?? hmSpec ?? bulk;
   if (!actor || !item || !spec) return { ok: false, reason: "missing" };
   if (isHerbIdentified(item)) return { ok: false, reason: "alreadyIdentified" };
 
@@ -177,7 +216,7 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
       }
     } else if (hmId) {
       fresh = hmItemData(hmId, qty, { customDC: apothecaryDC(actor) });
-    }
+    } else if (bulk) fresh = bulk;
     const trueName = flags.trueName ?? fresh?.name ?? spec.name;
     await item.update({
       name: trueName,
@@ -186,6 +225,7 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
       "system.unidentified.description": "",
       [`flags.${MODULE_ID}.identified`]: true
     });
+    if (!alone) await gatherKnown(actor, item);
     return trueName;
   };
 
@@ -200,7 +240,7 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
   const dc = herbIdentifyDC(herbId ?? hmId ?? mpId, item);
   const nat = Number(actor.system?.skills?.nat?.total ?? actor.system?.abilities?.int?.mod ?? 0);
   const sur = Number(actor.system?.skills?.sur?.total ?? actor.system?.abilities?.wis?.mod ?? 0);
-  const useSkill = sur >= nat ? "Supervivencia" : "Naturaleza";
+  const useSkill = HT(sur >= nat ? "SkillSurvival" : "SkillNature");
   const profBonus = Number(actor.system?.attributes?.prof ?? 2);
   const extraProf = (hasHerbalismKit(actor) || hasRipePickings(actor) || hasNaturesBounty(actor)) ? Math.max(0, profBonus) : 0;
   const baseMod = Math.max(nat, sur);
@@ -653,18 +693,30 @@ export function apothecaryDC(actor) {
   return 8 + prof + intMod;
 }
 
-const findMedHerbsItem = (actor) => (actor?.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? ""));
+const medicinalHerbsDoc = () => hmCoreExtraDocs().find(d => d.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs");
+/** Las que ya se sabe qué son: sin identificar no valen para cataplasmas ni para fabricar. */
+const findMedHerbsItem = (actor) => (actor?.items ?? []).find(i => isHerbIdentified(i) && (i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? "")));
 export const medicinalHerbsQty = (actor) => Number(findMedHerbsItem(actor)?.system?.quantity ?? 0);
 
-/** Entrega libras de Hierbas medicinales (5 po/lb) apilando si ya tiene. */
-export async function giveMedicinalHerbs(actor, lbs = 1) {
+/** Entrega libras de Hierbas medicinales (5 po/lb) apilando si ya tiene (respeta «Identificar hierbas en descansos»). */
+export async function giveMedicinalHerbs(actor, lbs = 1, { identified = null } = {}) {
   if (!actor || lbs <= 0) return null;
+  const needId = identified === null ? (getSetting("requireHerbIdentification") !== false) : !identified;
+  if (needId) {
+    const same = await stackUnidentified(actor, "herbalMedExtra", "medicinalHerbs", lbs);
+    if (same) return same;
+    const tpl = medicinalHerbsDoc(), rLabel = rarityLabel("common"), unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
+    const [made] = await actor.createEmbeddedDocuments("Item", [{ name: HT("UnidentifiedName", { rarity: rLabel }), type: tpl.type, img: tpl.img,
+      system: { ...tpl.system, quantity: lbs, identified: false, description: { value: unidDesc }, unidentified: { description: unidDesc } },
+      flags: { [MODULE_ID]: { ...tpl.flags[MODULE_ID], identified: false, trueName: tpl.name, rarity: "common" } } }]) ?? [];
+    return made ?? null;
+  }
   const existing = findMedHerbsItem(actor);
   if (existing) {
     await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 0) + lbs });
     return existing;
   }
-  const tpl = hmCoreExtraDocs().find(d => d.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs");
+  const tpl = medicinalHerbsDoc();
   if (!tpl) return null;
   const doc = { ...tpl, system: { ...tpl.system, quantity: lbs } };
   delete doc._id;
@@ -789,6 +841,9 @@ export async function giveWildHerbalMed(actor, id, qty = 1, { identified = null 
       await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + qty });
       return existing;
     }
+  } else if ((Number(spec.uses ?? 1) || 1) <= 1) {
+    const same = await stackUnidentified(actor, "herbalMed", id, qty);
+    if (same) return same;
   }
   const data = hmItemData(id, qty, { customDC: apothecaryDC(actor) });
   if (needId) {

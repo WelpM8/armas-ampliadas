@@ -88,6 +88,19 @@ export function registerHerbolarioReady() {
   globalThis.HerbolarioAlquimia = herbolarioApi;
 
 
+  // Sin identificar no se usa: hacerlo diría qué es.
+  Hooks.on("dnd5e.preUseActivity", (activity) => {
+    const item = activity?.item;
+    if (!Hamund.herbKind(item) || Hamund.isHerbIdentified(item)) return;
+    ui.notifications?.warn(HT("IdentifyFirst"));
+    return false;
+  });
+  // Identificada desde la ficha de dnd5e: que se le ponga también el nombre y el texto de verdad.
+  Hooks.on("updateItem", (item, changes, _options, userId) => {
+    if (userId !== globalThis.game?.user?.id || changes?.system?.identified !== true || item?.flags?.[MODULE_ID]?.identified !== false || !item.actor) return;
+    Hamund.identifyHamundHerb(item.actor, item, { force: true }).catch(err => logError("error al revelar una hierba", err));
+  });
+
   Hooks.on("dnd5e.postUseActivity", async (activity) => {
     try {
       const item = activity?.item;

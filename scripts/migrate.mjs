@@ -168,6 +168,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.39": [
+    "<strong>Daño de propiedades, mejoras, runas, encantamientos, marcas, aceites y munición:</strong> si Midi-QOL, AC5E o la ventana de daño rehacen la tirada, todo vuelve a su sitio una sola vez: dados, bonos, tipo de daño, propiedades (mágica, plata, adamantina) y notas. Se perdían las armas y munición que cambian el tipo, la munición que sustituye el daño y lo que da otro objeto equipado; <em>Demolición</em> y <em>Asedio</em> podían contar el daño dos veces.",
+    "<strong>Ventajas y desventajas del arma:</strong> ahora cambian el dado también en las tiradas rápidas y salen marcadas en la ventana (antes solo se leía el motivo). <em>A quemarropa</em>, <em>Combate cercano</em> y <em>Vuelo certero</em> quitan de verdad la desventaja de Midi-QOL.",
+    "<strong>Críticos:</strong> el daño extra de <em>Mejora marcial</em> no llegaba a la tirada; <em>Cruel</em> no sumaba si el arma ya tiraba ese mismo dado; <em>Atronadora</em> y el <em>Rifle matador feroz</em> cuentan también el crítico elegido en la ventana; <em>Acero lavado por las olas</em> bajaba la CA con cualquier golpe y ahora solo con un crítico.",
+    "<strong>Arco corazón de tormenta:</strong> le faltaba su 1d6 de relámpago. El disparo preciso al torso amplía el crítico y la culata hidráulica ya no cuenta ataques al redibujar la ventana."
+  ],
   "2.7.38": [
     "<strong>Textos de Expedición</strong> igualados con la 1.50.73 y la CD de venenos, adicciones y toxicidad en el idioma de la mesa (salía «CD» en inglés)."
   ],

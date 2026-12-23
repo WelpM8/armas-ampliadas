@@ -1,3 +1,13 @@
+## 2.7.39
+- **Daño que se perdía al rehacer la tirada (`scripts/engine/damage.mjs`):** la foto de `onPreDamage` guarda la tirada entera (partes, modificador, tipo, crítico, propiedades y notas) y `restorePreDamage` la repone lo primero en `onBuildDamage`, sin duplicar. Compara sumandos sueltos, porque AC5E parte la fórmula por cada «+» y Nik's Tweaks etiqueta los modificadores. La foto se borra al empezar la siguiente tirada del arma.
+- **Se recuperan:** cambios de tipo de daño, munición que sustituye el daño, `mgc`/`ada`/`sil` añadidas, notas sin daño y lo que da otro objeto equipado. Demolición y Asedio ya no pueden contarse dos veces.
+- **AC5E sin Midi-QOL:** el daño extra va en la tirada base con su tipo, porque AC5E recorta las tiradas añadidas.
+- **Ventaja y desventaja (`scripts/engine/attack.mjs`):** dnd5e 6 decide el modo antes de `postBuildAttackRollConfig`, así que solo se escribía el motivo. Se calculan en `preRollAttack` (`attackSides`), donde las cuentan dnd5e, Midi-QOL y AC5E; en la ventana se corrige el botón si se cambia de modo o munición.
+- **A quemarropa, Combate cercano y Vuelo certero** quitan su desventaja del recuento de Midi-QOL. La de AC5E, si se activan allí sus comprobaciones de alcance, sigue siendo cosa suya.
+- **Críticos:** `critical.bonusDamage` en vez de `criticalBonusDamage`, que dnd5e 6 no lee (Mejora marcial, Senda brutal); Cruel se marca por tirada y no por texto; Atronadora y Rifle matador feroz se deciden con el crítico ya elegido; Acero lavado por las olas solo en crítico.
+- **Arco corazón de tormenta:** 1d6 de relámpago que faltaba al crearlo.
+- **Pruebas:** `tests/damage-rebuild.test.mjs` (12 360 combinaciones por cada forma de rehacer la tirada) y `tests/attack-sides.test.mjs`.
+
 ## 2.7.38
 - **Textos `EXP.*`** igualados con Expedición por Chult 1.50.73.
 - **CD en el idioma de la mesa** en las notas de veneno, las adicciones del HUD y la toxicidad del Herbolario.

@@ -15,7 +15,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { distance, note, targetsOf, unsetPath } from "./util.mjs";
+import { addSide, distance, note, sideSources, targetsOf, unsetPath } from "./util.mjs";
 
 const DRAKE = ["aaDrakeCone00000", "aaDrakeLine00000"];
 const RELOAD = "aaReload00000000", REPAIR = "aaRepair00000000";
@@ -340,7 +340,7 @@ export function onGunBuildAttack(process, config) {
   const ammo = process?.ammunition ?? config?.ammunition ?? null;
   const mf = misfireOf(item, process?.subject?.actor ?? process?.config?.subject?.actor ?? item.actor, ammo);
   if (mf) { config.options.criticalFailure = mf; note(config, "aaReasons", loc("Guns.MisfireRange", { n: mf })); }
-  if (item.flags?.[MODULE_ID]?.gcCowboyAdv) { config.advantage = true; note(config, "aaReasons", loc("Guns.GcCowboyAdv")); }
+  if (item.flags?.[MODULE_ID]?.gcCowboyAdv) { addSide(config, "adv", loc("Guns.GcCowboyAdv")); note(config, "aaReasons", loc("Guns.GcCowboyAdv")); }
   if (item.flags?.[MODULE_ID]?.gcSongfireBonus) { if (Array.isArray(config.parts)) config.parts.push("@abilities.cha.mod"); note(config, "aaReasons", loc("Guns.GcSongfireNote")); }
   const cap = capacityOf(item);
   if (cap) note(config, "aaNotes", loc("Guns.Loaded", { n: Math.max(0, loadedOf(item) - 1), max: cap }));
@@ -356,6 +356,7 @@ export function onGunBuildAttack(process, config) {
     if (llBrandOf(item) === "progressCo") note(config, "aaNotes", loc("Engine.LLBrandProgress"));
   }
 }
+sideSources.push(onGunBuildAttack);
 
 /** Tras tirar: gasta un disparo y, con pifia dentro del fallo, rompe el arma. */
 export async function onGunRolled(rolls, data = {}) {

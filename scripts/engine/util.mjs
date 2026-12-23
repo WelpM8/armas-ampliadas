@@ -107,6 +107,15 @@ export const turnKey = () => game.combat ? `${game.combat.id}.${game.combat.roun
 /** Apunta un motivo o un aviso en las opciones de la tirada (se ven en la tarjeta del chat). */
 export const note = (config, kind, text) => { const arr = (config.options[kind] ??= []); if (!arr.includes(text)) arr.push(text); };
 
+/** Lo que monta la tirada de ataque y puede dar ventaja o desventaja: `attackSides` lo prueba antes de tirar. */
+export const sideSources = [];
+/** Ventaja («adv»), desventaja («dis») o desventaja que el arma ignora («ignores») en esta tirada, con su motivo. */
+export function addSide(config, side, why) {
+  if (side === "adv") config.options.advantage = true;
+  if (side === "dis") config.options.disadvantage = true;
+  (config.options._aaSides ??= { adv: [], dis: [], ignores: [] })[side].push(why);
+}
+
 /** ¿Tiene el objeto alguna propiedad del módulo o una que el módulo cambia? */
 export const touched = (item) => [...(item?.system?.properties ?? [])].some(p => p.startsWith?.("aa") || p === "hvy") || ["machete", "heavy-draw-bow", "assassins-crossbow", "piercing-bolt", "precision-bolt", "bodkin-arrows", "broadhead-arrows", "shadow-ammo", "berserk-dart", "sleep-dart", "fimr-beltines-kiss", "fimr-blade-of-natus", "fimr-earthbreaker"].includes(item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) || Boolean(item?.flags?.[MODULE_ID]?.arcane?.length) || Boolean(item?.flags?.[MODULE_ID]?.runestone) || Boolean(item?.flags?.[MODULE_ID]?.coatedOil) || Boolean(item?.flags?.[MODULE_ID]?.herbCoating) || Boolean(item?.flags?.[MODULE_ID]?.coatedPoison) || Boolean(item?.flags?.[MODULE_ID]?.llOils?.length) || Boolean(item?.flags?.[MODULE_ID]?.llBrand) || Boolean(item?.flags?.[MODULE_ID]?.brands?.length) || Boolean(item?.flags?.[MODULE_ID]?.nybor?.length) || item?.flags?.[MODULE_ID]?.book === "nybor" || ["enchantedAmmo", "legendaryLocker", "archersArmory", "fimr", "lockedLoaded", "gunpowderCodex", "fazBindlestick", "grimHollow", "tomeOfHeroes", "amethystDragon"].includes(item?.flags?.[MODULE_ID]?.book) || Boolean(item?.flags?.[MODULE_ID]?.fbBody || item?.flags?.[MODULE_ID]?.fbStock || item?.flags?.[MODULE_ID]?.fbMeta || item?.flags?.[MODULE_ID]?.fbAmmo);
 

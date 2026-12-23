@@ -330,7 +330,7 @@ function buildWeapon(entry) {
   const extraParts = entry.id === "macuahuitl" ? [damagePart({ number: 1, denomination: 4, types: ["slashing"] })] : [];
   for (const p of entry.extraParts ?? []) extraParts.push(damagePart(p));
   if (entry.bonusDamage) {
-    const bm = String(entry.bonusDamage).match(/(\d+)d(\d+)\s+(\w+)/i);
+    const bm = [entry.bonusDamage].flat().join(" ").match(/(\d+)d(\d+)\s+(\w+)/i);
     if (bm) extraParts.push(damagePart({ number: Number(bm[1]), denomination: Number(bm[2]), types: [bm[3].toLowerCase()] }));
   }
   if (entry.id !== "dwarven-drakegun")

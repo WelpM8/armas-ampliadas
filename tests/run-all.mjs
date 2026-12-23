@@ -59,6 +59,8 @@ const SUITES = [
   "expedition-rain.test.mjs",
   "deck-scrollbar.test.mjs",
   "nimble-execute.test.mjs",
+  "damage-rebuild.test.mjs",
+  "attack-sides.test.mjs",
   "improvised-fighting.test.mjs",
   "meatgrinder.test.mjs",
   "chult-integration.test.mjs",

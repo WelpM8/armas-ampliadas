@@ -18,7 +18,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { distance, note, targetsOf, tokenOf, turnKey } from "./util.mjs";
+import { addSide, distance, note, sideSources, targetsOf, tokenOf, turnKey } from "./util.mjs";
 import { asGM, isAuthority, register } from "../socket.mjs";
 import { isFirearmWeapon } from "./guns.mjs";
 
@@ -145,8 +145,8 @@ export function onArtilleryBuildAttack(process, config) {
   const actor = actorOf(process, item);
   const tgt = targetsOf(process)[0] ?? null;
   const aim = aimOf(actor, item);
-  const adv = () => { config.options.advantage = true; };
-  const dis = () => { config.options.disadvantage = true; };
+  const adv = () => addSide(config, "adv", item.name);
+  const dis = () => addSide(config, "dis", item.name);
   if (aim && !aim.spent) {
     const n = (Number(aim.level) || 1) + accessoryAim(item);
     if (n) { config.parts.push(String(n)); note(config, "aaReasons", loc("Artillery.AimBonus", { n: n > 0 ? `+${n}` : String(n) })); }
@@ -177,6 +177,8 @@ export function onArtilleryBuildAttack(process, config) {
     if (k > 0 && k < barrels(item)) { config.parts.push(String(-k)); note(config, "aaReasons", loc("Artillery.MultiShot", { n: k })); }
   }
 }
+
+sideSources.push(onArtilleryBuildAttack);
 
 /** Tras tirar: gasta el apuntado, cuenta ataques y salvas, cerrojo, desgarradora, rompecoberturas y culatazo. */
 export async function onArtilleryAttackRolled(rolls, data = {}) {

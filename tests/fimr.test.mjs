@@ -193,6 +193,7 @@ const lvl10 = makeActor({ name: "Guerrero 10", system: { details: { level: 10 } 
 const lvl3 = makeActor({ name: "Guerrero 3", system: { details: { level: 3 } } });
 const brandList = [{ key: "magicalPlus1", level: 1 }, { key: "elementalStrike", level: 5, choice: "cold" }];
 const shakujo = makeItem({
+  uuid: "Item.shakujo",
   name: "Shakujo Yari",
   type: "weapon",
   actor: lvl10,

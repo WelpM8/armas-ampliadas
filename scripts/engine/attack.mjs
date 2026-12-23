@@ -9,7 +9,7 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { armorOf, distance, matchesCreatureType, note, shieldBonus, targetsOf, tokenOf, touched, turnKey } from "./util.mjs";
+import { addSide, armorOf, distance, matchesCreatureType, note, shieldBonus, sideSources, targetsOf, tokenOf, touched, turnKey } from "./util.mjs";
 import { applyOnHit, onHitProps } from "./onhit.mjs";
 import { applyAimingPenalty } from "./ac.mjs";
 import { contestCard } from "./cards.mjs";
@@ -52,6 +52,55 @@ const ammoOf = (actor, config, process) => {
 };
 const either = (item, ammo, key) => hasProp(item, key) || hasProp(ammo, key);
 
+/** Ventaja y desventaja que da el arma en esta tirada, con sus motivos, y las desventajas por distancia que ignora. */
+export function attackSides(process, options = {}) {
+  const roll = process?.rolls?.[0] ?? {};
+  const scratch = { parts: [], data: { ...(roll.data ?? {}) }, options: { ...(roll.options ?? {}), ...options, aaReasons: [], aaNotes: [], _aaSides: { adv: [], dis: [], ignores: [] } } };
+  for (const build of sideSources) build(process, scratch, 0, { dry: true });
+  return scratch.options._aaSides;
+}
+
+/** Quita del recuento de Midi-QOL una desventaja que el arma ignora («nearbyFoe», «range»). */
+function dropMidiDisadvantage(tracker, source) {
+  const list = tracker?.attribution?.DIS;
+  if (!list?.[source] || typeof tracker.disadvantage?.restore !== "function") return false;
+  delete list[source];
+  tracker.legacyAttribution?.delete?.(`DIS:${source}`);
+  const { count, suppressed, override } = tracker.disadvantage.get;
+  tracker.disadvantage.restore({ count: Math.max(0, count - 1), suppressed, override });
+  return true;
+}
+
+/**
+ * dnd5e decide ventaja o desventaja antes de construir la tirada: ponerlas en `postBuild` solo dejaba el motivo escrito.
+ * Aquí, en `preRollAttack`, las cuentan dnd5e, Midi-QOL (con su motivo) y AC5E, y salen marcadas en la ventana.
+ */
+function applyAttackSides(process) {
+  const roll = process.rolls?.[0];
+  if (!roll) return;
+  roll.options ??= {};
+  const sides = attackSides(process);
+  const tracker = process.workflow?.attackRollModifierTracker ?? null;
+  const dropped = sides.ignores.map(src => dropMidiDisadvantage(tracker, src)).some(Boolean);
+  if (dropped && !tracker.disadvantage.isActive) { process.disadvantage = false; roll.options.disadvantage = false; }
+  process._aaBase = { adv: !!(process.advantage || roll.options.advantage), dis: !!(process.disadvantage || roll.options.disadvantage) };
+  process._aaSides = { adv: !!sides.adv.length, dis: !!sides.dis.length };
+  if (sides.adv.length) { process.advantage = true; tracker?.advantage?.add?.(`${MODULE_ID}.adv`, sides.adv.join(", ")); }
+  if (sides.dis.length) { process.disadvantage = true; tracker?.disadvantage?.add?.(`${MODULE_ID}.dis`, sides.dis.join(", ")); }
+}
+
+/** En la ventana se puede cambiar de modo o de munición: si eso cambia la ventaja del arma, se marca el botón que toca. */
+function syncAttackButton(process, config, app) {
+  const base = process?._aaBase, first = process?._aaSides;
+  if (!app?.options || !base || !first) return;
+  const sides = attackSides(process, config.options);
+  const adv = !!sides.adv.length, dis = !!sides.dis.length;
+  if (adv === first.adv && dis === first.dis && !process._aaButton) return;
+  process._aaButton = true;
+  const a = base.adv || adv, d = base.dis || dis;
+  app.options.defaultButton = a === d ? "normal" : a ? "advantage" : "disadvantage";
+}
+
 /** Antes del diálogo: lo que impide atacar. Devuelve `false` para pararlo. */
 export function onPreAttack(process) {
   const item = itemOf(process), actor = actorOf(process);
@@ -78,15 +127,16 @@ export function onPreAttack(process) {
       return false;
     }
   }
+  try { applyAttackSides(process); } catch (err) { console.warn(`${MODULE_ID} | ventaja del arma`, err); }
 }
 
 /** Tras elegir el modo de ataque (diálogo o tirada rápida): ventajas, desventajas, bonificadores y avisos. */
-export function onBuildAttack(process, config) {
+export function onBuildAttack(process, config, _index = 0, { dry = false } = {}) {
   const item = itemOf(process), actor = actorOf(process);
   if (!item || item.type !== "weapon" || !config?.options) return;
   const subject = subjectOf(process);
   const mode = config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode;
-  if (item?.uuid && mode) {
+  if (item?.uuid && mode && !dry) {
     const prev = lastAttackMode.get(item.uuid);
     const isDefault = mode === "oneHanded" || mode === "twoHanded" || mode === "normal";
     if (!prev?.rolled || (Date.now() - prev.ts > 30000) || !isDefault) {
@@ -99,8 +149,8 @@ export function onBuildAttack(process, config) {
   if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const tgt = targetsOf(process)[0] ?? null;
   const tActor = tgt?.actor ?? null;
-  const adv = (why) => { config.options.advantage = true; note(config, "aaReasons", loc("Engine.Adv", { why })); };
-  const dis = (why) => { config.options.disadvantage = true; note(config, "aaReasons", loc("Engine.Dis", { why })); };
+  const adv = (why) => { addSide(config, "adv", why); note(config, "aaReasons", loc("Engine.Adv", { why })); };
+  const dis = (why) => { addSide(config, "dis", why); note(config, "aaReasons", loc("Engine.Dis", { why })); };
 
   // Ventajas
   if (either(item, ammo, "aaArmorPiercing") && (Number(tActor?.system?.attributes?.ac?.value) || 0) >= 20) adv(loc("Prop.aaArmorPiercing"));
@@ -217,7 +267,6 @@ export function onBuildAttack(process, config) {
       const k = `${tk}:${item.uuid}`;
       const n = hydraulicCount.get(k) ?? 0;
       if (n > 0) { config.parts.push(String(n)); note(config, "aaReasons", loc("Engine.FazStockHydraulic", { n })); }
-      hydraulicCount.set(k, n + 1);
     }
   }
   const fbAtts = Array.isArray(fbFlags.fbAttachments) ? fbFlags.fbAttachments : [];
@@ -227,7 +276,7 @@ export function onBuildAttack(process, config) {
   const csPart = item.getFlag?.(MODULE_ID, "fbCalledShot");
   if (csPart && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-called-shots" || /called\s*shots|disparos\s*precisos/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
     config.parts.push("-5");
-    if (csPart === "torso") config.critical = Math.max(1, (Number(config.critical) || 20) - 1);
+    if (csPart === "torso") config.options.criticalSuccess = Math.max(1, (Number(config.options.criticalSuccess) || 20) - 1);
     note(config, "aaReasons", loc("Engine.FazCalledShot", { part: csPart }));
   }
   if (atClose && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-frontliner" || /frontliner|primera\s*l[ií]nea/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
@@ -266,12 +315,13 @@ export function onBuildAttack(process, config) {
       }
     }
   }
+  // «Por estar a 5 pies de una criatura hostil»: da igual a qué distancia esté el objetivo.
+  if (hasProp(item, "aaPointBlank") && ranged) addSide(config, "ignores", "nearbyFoe");
   if (hasProp(item, "aaPointBlank") && ranged && tgt && distance(tokenOf(actor), tgt) <= 5) {
-    config.options.disadvantage = false;
     note(config, "aaReasons", loc("Engine.PointBlank"));
   }
   if (hasProp(item, "aaCloseQuarters") && ranged && tgt && distance(tokenOf(actor), tgt) <= 5) {
-    config.options.disadvantage = false;
+    addSide(config, "ignores", "nearbyFoe");
     note(config, "aaReasons", loc("Engine.CloseQuarters"));
   }
   const _aaAmmoId = ammo?.flags?.[MODULE_ID]?.id ?? ammo?.system?.identifier;
@@ -302,7 +352,7 @@ export function onBuildAttack(process, config) {
   }
   if (hasProp(item, "aaTrueFlight")) {
     if (ranged && tgt && item.system?.range?.value && distance(tokenOf(actor), tgt) > item.system.range.value) {
-      config.options.disadvantage = false;
+      addSide(config, "ignores", "range");
     }
     note(config, "aaNotes", loc("Engine.TrueFlight"));
   }
@@ -634,6 +684,7 @@ export function onBuildAttack(process, config) {
   }
   if ((mode === "aaSplit" || subject?.id === "aaSplitOffhand00") && hasProp(item, "aaSplit")) note(config, "aaNotes", loc("Engine.SplitNoReach"));
 }
+sideSources.unshift(onBuildAttack);
 
 /** Tras tirar: Veloz (fallo contra ese objetivo) y los ataques de este turno. */
 export async function onAttackRolled(rolls, data = {}) {
@@ -641,6 +692,10 @@ export async function onAttackRolled(rolls, data = {}) {
   const item = subject?.item ?? data?.item ?? null, actor = subject?.actor ?? item?.actor ?? null;
   if (!item || item.type !== "weapon") return;
   if (hasProp(item, "aaUnwieldy")) { const key = turnKey(); if (key) usedThisTurn.set(item.uuid, key); }
+  if (item.flags?.[MODULE_ID]?.fbStock === "hydraulicStock") {
+    const tk = turnKey();
+    if (tk) { const k = `${tk}:${item.uuid}`; hydraulicCount.set(k, (hydraulicCount.get(k) ?? 0) + 1); }
+  }
   const roll = rolls?.[0];
   const actId = subject?.id;
   const flagMode = actId ? item?.getFlag?.("dnd5e", `last.${actId}.attackMode`) : null;
@@ -880,7 +935,7 @@ function onBuildSkill(process, config, index = 0) {
 
 export function registerAttack() {
   Hooks.on("dnd5e.preRollAttack", (config) => onPreAttack(config));
-  Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config, index) => { try { onBuildAttack(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | ataque`, err); } });
+  Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config, index, opts) => { try { onBuildAttack(process, config, index); syncAttackButton(process, config, opts?.app); } catch (err) { console.warn(`${MODULE_ID} | ataque`, err); } });
   Hooks.on("dnd5e.rollAttack", (rolls, data) => { onAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | ataque`, err)); });
   for (const h of ["dnd5e.preRollSavingThrowV2", "dnd5e.preRollSavingThrow"]) {
     Hooks.on(h, (config) => { try { onPreSave(config); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); } });

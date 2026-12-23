@@ -169,7 +169,7 @@ await onGunUsed({ id: "aaGcCowboy000000", item: cowboyItem, actor: actorWithShie
 assert.equal(cowboyItem.flags["armas-ampliadas"].gcCowboyAdv, true, "Cowboy's Sidearm activa ventaja");
 const cbCfg = { options: {} };
 onGunBuildAttack({ subject: { item: cowboyItem, actor: actorWithShield } }, cbCfg);
-assert.equal(cbCfg.advantage, true, "onGunBuildAttack aplica ventaja de Cowboy's Sidearm");
+assert.equal(cbCfg.options.advantage, true, "onGunBuildAttack aplica ventaja de Cowboy's Sidearm");
 await onGunRolled([{ options: {} }], { subject: { item: cowboyItem, actor: actorWithShield } });
 assert.equal(cowboyItem.flags["armas-ampliadas"].gcCowboyAdv, false, "Cowboy's Sidearm consume la ventaja tras tirar");
 

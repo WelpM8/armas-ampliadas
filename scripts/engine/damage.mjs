@@ -195,44 +195,110 @@ const typeOf = (item, roll) => roll?.options?.type ?? item?.system?.damage?.base
 const statusesOf = (actor) => actor?.statuses ?? new Set();
 const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
 
-/** Antes del diálogo de daño. */
+/**
+ * Lo que `onPreDamage` dejó en la tirada base, por arma. AC5E, Midi-QOL y la ventana de daño pueden rehacer la
+ * configuración desde una copia y borrar lo añadido (dados, bonos, tipo, propiedades, notas): `restorePreDamage` lo repone.
+ */
 const lastPreDamage = new Map();
-function recordPreDamageSnapshot(item, beforeParts, base, origCrit, activityId = null) {
-  if (!item?.uuid || !Array.isArray(beforeParts) || !Array.isArray(base?.parts)) return;
-  const count = (arr) => {
-    const m = new Map();
-    for (const x of arr) { const s = String(x).trim(); if (s) m.set(s, (m.get(s) || 0) + 1); }
-    return m;
-  };
-  const bMap = count(beforeParts);
-  const aMap = count(base.parts);
-  const added = [];
-  for (const [tok, n] of aMap) {
-    const diff = n - (bMap.get(tok) || 0);
-    for (let i = 0; i < diff; i++) added.push(tok);
-  }
-  const curCrit = String(base.options?.criticalBonusDamage ?? "").trim();
-  const critAdded = curCrit && curCrit !== origCrit ? curCrit : "";
-  const addedNotes = Array.isArray(base.options?.aaNotes) ? [...base.options.aaNotes] : [];
-  if (added.length || critAdded) {
-    lastPreDamage.set(item.uuid, {
-      beforeParts: [...beforeParts],
-      added,
-      critAdded,
-      notes: addedNotes,
-      activityId,
-      ts: Date.now()
-    });
-    base.options ??= {};
-    base.options._aaInjectedParts = [...added];
-  } else {
-    lastPreDamage.delete(item.uuid);
-  }
+/** Con la ventana abierta un jugador puede tardar: vale hasta la siguiente tirada de esa arma, con este tope. */
+const SNAPSHOT_MS = 10 * 60 * 1000;
+
+/**
+ * Una lista de partes, en sumandos sueltos: AC5E parte la fórmula por cada «+» («(1d8 + @mod) * 2» → «(1d8», «@mod) * 2»)
+ * y Nik's Tweaks etiqueta los modificadores («@mod[STR]»). Así se compara lo mismo con lo mismo.
+ */
+const atomsOf = (parts) => (parts ?? []).join(" + ").split("+").map(x => x.trim().replace(/(@[\w.-]+)\[[^\]]*\]/g, "$1")).filter(Boolean);
+/** Los elementos de `arr` que quedan al quitar, uno a uno, los de `taken`. */
+const atomsLeft = (arr, taken) => {
+  const m = new Map();
+  for (const x of taken) m.set(x, (m.get(x) || 0) + 1);
+  return arr.filter(x => { const n = m.get(x) || 0; if (n) m.set(x, n - 1); return !n; });
+};
+const hasAtoms = (arr, wanted) => atomsLeft(wanted, arr).length === 0;
+const LOOSE = /^[^()]*$/;
+
+const propList = (base) => { const p = base.options?.properties; return p instanceof Set ? [...p] : Array.isArray(p) ? [...p] : []; };
+const critOf = (roll) => String(roll?.options?.critical?.bonusDamage ?? "").trim();
+/** Suma al daño extra del crítico de dnd5e (`critical.bonusDamage`, que no se duplica) sin perder el de la actividad. */
+const addCrit = (roll, process, formula) => {
+  const cur = critOf(roll) || String(process?.critical?.bonusDamage ?? "").trim();
+  roll.options ??= {};
+  roll.options.critical = { ...(roll.options.critical ?? {}), bonusDamage: cur ? `${cur} + ${formula}` : formula };
+};
+
+/** Una parte más solo en crítico, una vez por tirada: por marca y no por texto, que el arma puede tirar ese mismo dado. */
+const addOnCrit = (config, key, part) => {
+  const done = (config.options._aaOnCrit ??= []);
+  if (!Array.isArray(config.parts) || done.includes(key)) return;
+  done.push(key);
+  config.parts.push(part);
+};
+
+const baseState = (base) => ({
+  parts: (base.parts ?? []).map(String), mod: base.data?.mod, type: base.options?.type,
+  types: Array.isArray(base.options?.types) ? [...base.options.types] : null, crit: critOf(base), props: propList(base)
+});
+
+function recordPreDamageSnapshot(item, before, base, activityId = null) {
+  if (!item?.uuid || !before || !Array.isArray(base?.parts)) return;
+  const after = baseState(base);
+  const notesNow = Array.isArray(base.options?.aaNotes) ? [...base.options.aaNotes] : [];
+  if (JSON.stringify(before) === JSON.stringify(after) && !notesNow.length) return;
+  const flags = {};
+  for (const k of ["_aaFlatUpgrades", "_aaBrandsApplied", "_aaBrandTokens"]) if (base.options?.[k] !== undefined) flags[k] = Array.isArray(base.options[k]) ? [...base.options[k]] : base.options[k];
+  lastPreDamage.set(item.uuid, { before, after, notes: notesNow, flags, activityId, ts: Date.now() });
 }
 
+/**
+ * Si la tirada se rehízo, vuelve a dejarla como la dejó `onPreDamage` (y conserva lo que otros le hayan sumado).
+ * Devuelve true si había foto de esta tirada: entonces no hay que volver a sumar nada.
+ */
+function restorePreDamage(item, subject, config) {
+  const snap = item?.uuid ? lastPreDamage.get(item.uuid) : null;
+  if (!snap || !Array.isArray(config.parts) || Date.now() - snap.ts > SNAPSHOT_MS) return false;
+  // Solo en la misma actividad que la guardó: si no, el daño de un ataque se pegaba a otra actividad del arma.
+  if (snap.activityId && subject?.id && snap.activityId !== subject.id) return false;
+  const { before, after } = snap;
+  config.options ??= {};
+  const now = atomsOf(config.parts), was = atomsOf(before.parts), want = atomsOf(after.parts);
+  const added = atomsLeft(want, was), removed = atomsLeft(was, want);
+  // Está como la dejamos si tiene todo lo nuestro y no han vuelto las partes que quitamos (munición que sustituye el daño).
+  const intact = hasAtoms(now, want) && !(removed.length && hasAtoms(atomsLeft(now, want), removed));
+  if (!intact) {
+    if (hasAtoms(now, was)) config.parts = [...after.parts, ...atomsLeft(atomsLeft(now, was), added)];
+    else {
+      // Otro módulo cambió el dado: se repone solo lo que sumamos, no lo que sustituía a una parte (dado del modo de ataque).
+      let swaps = removed.filter(x => /\dd\d/.test(x)).length;
+      const pure = added.filter(x => LOOSE.test(x) && !(swaps > 0 && /\dd\d/.test(x) && swaps--));
+      config.parts.push(...atomsLeft(pure, atomsLeft(now, atomsLeft(was, pure))));
+    }
+  }
+  if (config.data && after.mod !== before.mod && config.data.mod === before.mod) config.data.mod = after.mod;
+  // El tipo, solo si lo cambió el arma y nadie eligió otro en la ventana.
+  if (after.type !== before.type && config.options.type === before.type) config.options.type = after.type;
+  if (after.types && String(after.types) !== String(before.types) && String(config.options.types) === String(before.types)) config.options.types = [...after.types];
+  if (after.crit !== before.crit && critOf(config) === before.crit) config.options.critical = { ...(config.options.critical ?? {}), bonusDamage: after.crit };
+  const props = config.options.properties;
+  for (const k of after.props.filter(x => !before.props.includes(x))) {
+    if (props instanceof Set) props.add(k);
+    else if (Array.isArray(props) && !props.includes(k)) props.push(k);
+  }
+  for (const [k, v] of Object.entries(snap.flags)) if (config.options[k] === undefined) config.options[k] = Array.isArray(v) ? [...v] : v;
+  for (const nt of snap.notes) if (!config.options.aaNotes?.includes(nt)) notes(config, nt);
+  return true;
+}
+
+/** Con Midi-QOL o AC5E, el daño extra va en la tirada base con su tipo: las tiradas añadidas se recortan. */
+const foldsExtra = () => ["midi-qol", "automated-conditions-5e"].some(id => globalThis.game?.modules?.get?.(id)?.active);
+/** «1d4+1» de frío → «1d4[cold] + 1[cold]»: el tipo se pone a cada sumando. */
+const tagType = (formula, type) => String(formula).split("+").map(x => `${x.trim()}[${type}]`).join(" + ");
+
+/** Antes del diálogo de daño. */
 export function onPreDamage(config) {
   const item = itemOf(config);
   if (!item || !Array.isArray(config.rolls)) return;
+  // La foto de la tirada anterior ya no vale (el aceite pudo gastarse, el objetivo cambiar).
+  if (item.uuid) lastPreDamage.delete(item.uuid);
   if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "drunkards-healing-potion") {
     const drinker = targetsOf(config)[0]?.actor ?? actorOf(config);
     const base = baseRoll(config);
@@ -272,8 +338,7 @@ export function onPreDamage(config) {
   if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
   const tActor = damageTargets(config)[0]?.actor ?? null;
   const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
-  const _aaBeforeParts = base && Array.isArray(base.parts) ? base.parts.map(String) : null;
-  const _aaBeforeCrit = base ? String(base.options?.criticalBonusDamage ?? "").trim() : "";
+  const _aaBefore = base && Array.isArray(base.parts) ? baseState(base) : null;
   try {
 
   if (base) {
@@ -396,7 +461,7 @@ export function onPreDamage(config) {
     }
     if (hasProp(item, "aaMartialImp") && !appliedFlat.includes("aaMartialImp")) {
       const mRank = Number(propValue(item, "aaMartialImp")) || 1;
-      base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1` : "1";
+      addCrit(base, config, "1");
       if (mRank >= 2) {
         base.parts.push("1");
         notes(base, loc("Engine.MartialImpDmg"));
@@ -409,8 +474,7 @@ export function onPreDamage(config) {
     notes(base, loc("Engine.PathBrutal"));
     const isMeleeNonFin = CONFIG.DND5E.weaponTypeMap?.[item.system?.type?.value] === "melee" && !hasProp(item, "fin");
     if (isMeleeNonFin && hasProp(item, "aaMartialImp")) {
-      base.options ??= {};
-      base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1d4` : "1d4";
+      addCrit(base, config, "1d4");
     }
   }
   if (base && hasProp(item, "aaPathSwift") && mode === "oa") {
@@ -440,9 +504,9 @@ export function onPreDamage(config) {
   // Daño extra de los encantamientos (arma o munición), en tiradas aparte con su tipo.
   const ref = base ?? config.rolls[0];
   const extra = (formula, type) => {
-    if (base && Array.isArray(base.parts) && game?.modules?.get?.("midi-qol")?.active) {
+    if (base && Array.isArray(base.parts) && foldsExtra()) {
       const t = type || typeOf(item, ref);
-      base.parts.push(t === typeOf(item, ref) ? String(formula) : `${formula}[${t}]`);
+      base.parts.push(t === typeOf(item, ref) ? String(formula) : tagType(formula, t));
       return;
     }
     config.rolls.push({
@@ -488,8 +552,8 @@ export function onPreDamage(config) {
   if (herbDmg) {
     // Con Midi-QOL, siempre etiquetado ("1d8[cold]"): así onBuildDamage lo reconoce y no lo duplica aunque el arma
     // haga daño del mismo tipo.
-    const tagged = `${herbDmg.formula}[${herbDmg.type}]`;
-    if (base && Array.isArray(base.parts) && game?.modules?.get?.("midi-qol")?.active) {
+    const tagged = tagType(herbDmg.formula, herbDmg.type);
+    if (base && Array.isArray(base.parts) && foldsExtra()) {
       if (!base.parts.includes(tagged)) base.parts.push(tagged);
     } else {
       extra(herbDmg.formula, herbDmg.type);
@@ -837,10 +901,6 @@ export function onPreDamage(config) {
   if (hasProp(item, "aaBlessedMod") && tActor && !isBaneHandled(item, "prop:aaBlessedMod")) {
     if (matchesCreatureType(tActor, ["fiend", "undead"])) extra("2d10", "radiant");
   }
-  const isCritPre = !!(config.isCritical ?? config.options?.isCritical ?? ref?.options?.isCritical);
-  if (hasProp(item, "aaThundering") && isCritPre) {
-    extra("1d8", "thunder");
-  }
   if (hasProp(item, "aaElementalEdge") && !isBaked("aaElementalEdge")) {
     const lvl = Math.min(2, Math.max(1, Number(propValue(item, "aaElementalEdge")) || 1));
     const dmgType = item.flags?.[MODULE_ID]?.elementalEdgeType || "fire";
@@ -1052,7 +1112,7 @@ export function onPreDamage(config) {
     }
   }
   } finally {
-    if (_aaBeforeParts) recordPreDamageSnapshot(item, _aaBeforeParts, base, _aaBeforeCrit, subjectOf(config)?.id ?? null);
+    if (_aaBefore) recordPreDamageSnapshot(item, _aaBefore, base, subjectOf(config)?.id ?? null);
   }
 }
 
@@ -1082,7 +1142,6 @@ export function onBuildDamage(process, config, index = 0) {
   }
   if (item.type !== "weapon") return;
   const gcWId = item.flags?.[MODULE_ID]?.baseId ?? item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
-  if ((config.isCritical || process?.isCritical) && gcWId === "gc-fiercebane-rifle" && Array.isArray(config.parts) && !config.parts.includes("1d10[radiant]")) config.parts.push("1d10[radiant]");
   const subject = subjectOf(process);
   const rawMode = config.attackMode ?? config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode ?? null;
   const mode = resolveAttackMode(item, subject, rawMode);
@@ -1090,12 +1149,14 @@ export function onBuildDamage(process, config, index = 0) {
   const rawAmmoEarly = process.ammunition ?? process.config?.ammunition ?? config.ammunition ?? config.options?.ammunition ?? null;
   const ammoEarly = rawAmmoEarly && typeof rawAmmoEarly === "object" ? rawAmmoEarly : (typeof rawAmmoEarly === "string" ? atkActorEarly?.items?.get?.(rawAmmoEarly) : null);
   const hasEqBalancedEarly = isMelee(item) && atkActorEarly?.items && [...atkActorEarly.items].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
-  if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly) return;
+  // Lo primero: si la tirada se rehízo, como estaba (también lo que da otro objeto equipado). Con foto no se suma nada más.
+  const restored = restorePreDamage(item, subject, config);
+  if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly && !restored) return;
   // Recubrimiento de hierba con Midi-QOL: va en la tirada base; si la configuración se reconstruyó, se repone sin duplicar.
-  const herbDmgB = game?.modules?.get?.("midi-qol")?.active && Array.isArray(config.parts) ? coatingDamage(item, ammoEarly) : null;
+  const herbDmgB = foldsExtra() && Array.isArray(config.parts) ? coatingDamage(item, ammoEarly) : null;
   if (herbDmgB) {
-    const part = `${herbDmgB.formula}[${herbDmgB.type}]`;
-    if (!config.parts.includes(part)) config.parts.push(part);
+    const part = tagType(herbDmgB.formula, herbDmgB.type);
+    if (!hasAtoms(atomsOf(config.parts), atomsOf([part]))) config.parts.push(part);
   }
   if (subject?.damage?.includeBase !== false) {
     applyModeDice(item, config, mode);
@@ -1116,7 +1177,7 @@ export function onBuildDamage(process, config, index = 0) {
       }
     }
     // Midi-QOL rehace la tirada al abrir la ventana y se pierde lo que se añadió antes: se asegura aquí, sin duplicar.
-    if (Array.isArray(config.parts)) {
+    if (Array.isArray(config.parts) && !restored) {
       const note = (text) => { if (!config.options?.aaNotes?.includes(text)) notes(config, text); };
       if (addsOffhandMod(item, mode, subject, actorOf(process)) && !hasModTerm(config.parts)) {
         config.parts.push(modTerm(actorOf(process), config, subject, item));
@@ -1179,12 +1240,12 @@ export function onBuildDamage(process, config, index = 0) {
     }
     notes(config, loc("Mode.twinNock"));
   }
-  if (subject?.id === "aaSplitOffhand00" && (hasProp(item, "aaNimble") || hasTWF(actorOf(process))) && Array.isArray(config.parts) && !hasModTerm(config.parts)) config.parts.push(modTerm(actorOf(process), config, subject, item));
-  if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && Array.isArray(config.parts) && !config.parts.includes("@abilities.str.mod")) {
+  if (!restored && subject?.id === "aaSplitOffhand00" && (hasProp(item, "aaNimble") || hasTWF(actorOf(process))) && Array.isArray(config.parts) && !hasModTerm(config.parts)) config.parts.push(modTerm(actorOf(process), config, subject, item));
+  if ((item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "heavy-draw-bow" && !restored && Array.isArray(config.parts) && !config.parts.includes("@abilities.str.mod")) {
     const strMod = Number(actorOf(process)?.system?.abilities?.str?.mod) || 0;
     if (strMod !== 0) config.parts.push("@abilities.str.mod");
   }
-  if (hasProp(item, "aaCrippling") && Array.isArray(config.parts)) {
+  if (!restored && hasProp(item, "aaCrippling") && Array.isArray(config.parts)) {
     const used = config.options?.ability ?? subject?.ability ?? item.abilityMod ?? "str";
     const extraAb = used === "dex" ? "str" : "dex";
     const token = `@abilities.${extraAb}.mod`;
@@ -1193,7 +1254,7 @@ export function onBuildDamage(process, config, index = 0) {
       if (mod !== 0) config.parts.push(token);
     }
   }
-  if (Array.isArray(config.parts)) {
+  if (Array.isArray(config.parts) && !restored) {
     const flatApplied = Array.isArray(config.options?._aaFlatUpgrades) ? config.options._aaFlatUpgrades : null;
     const flatNeed = [];
     if (hasProp(item, "aaStrengthened")) flatNeed.push(["aaStrengthened", "1", "Engine.Strengthened"]);
@@ -1203,7 +1264,8 @@ export function onBuildDamage(process, config, index = 0) {
       const mRank = Number(propValue(item, "aaMartialImp")) || 1;
       if (!flatApplied?.includes("aaMartialImp")) {
         config.options ??= {};
-        config.options.criticalBonusDamage = config.options.criticalBonusDamage ? `${config.options.criticalBonusDamage} + 1` : "1";
+        addCrit(config, process, "1");
+        (config.options._aaFlatUpgrades ??= []).push("aaMartialImp");
       }
       if (mRank >= 2) flatNeed.push(["aaMartialImp", "1", "Engine.MartialImpDmg"]);
     }
@@ -1230,39 +1292,10 @@ export function onBuildDamage(process, config, index = 0) {
     }
   }
   if (!touched(item)) return;
-  // Reinyectar automáticamente cualquier parte añadida por onPreDamage (71+ propiedades) que Midi-QOL haya borrado al reconstruir config.parts.
-  if (Array.isArray(config.parts) && item.uuid) {
-    const snap = lastPreDamage.get(item.uuid);
-    // Solo en la misma actividad que la guardó: si no, el daño de un ataque se pegaba a otra actividad del arma.
-    const sameActivity = !snap?.activityId || !subject?.id || snap.activityId === subject.id;
-    if (snap && sameActivity && (Date.now() - snap.ts) < 15000) {
-      const countIn = (arr, tok) => arr.reduce((n, p) => n + (String(p).trim() === tok ? 1 : 0), 0);
-      const addedCounts = new Map();
-      for (const tok of snap.added) addedCounts.set(tok, (addedCounts.get(tok) || 0) + 1);
-      for (const [tok, needAdded] of addedCounts) {
-        const beforeN = countIn(snap.beforeParts, tok);
-        const haveN = countIn(config.parts, tok);
-        if (haveN < beforeN + needAdded) {
-          const toAdd = (beforeN + needAdded) - haveN;
-          for (let i = 0; i < toAdd; i++) config.parts.push(tok);
-        }
-      }
-      if (snap.critAdded && !String(config.options?.criticalBonusDamage ?? "").includes(snap.critAdded)) {
-        config.options ??= {};
-        config.options.criticalBonusDamage = snap.critAdded;
-      }
-      if (snap.notes?.length) {
-        config.options ??= {};
-        for (const nt of snap.notes) {
-          if (!config.options.aaNotes?.includes(nt)) notes(config, nt);
-        }
-      }
-    }
-  }
   const tActorPre = damageTargets(process)[0]?.actor ?? null;
   const preTokens = config.options?._aaBrandTokens;
   const partsRebuilt = !config.options?._aaBrandsApplied || (Array.isArray(preTokens) && preTokens.includes("1") && !config.parts?.includes?.("1"));
-  if (partsRebuilt && Array.isArray(config.parts)) {
+  if (partsRebuilt && !restored && Array.isArray(config.parts)) {
     const bBrands = activeBrands(item, actorOf(process));
     if (bBrands.length) {
       const bLvl = actorLevel(actorOf(process));
@@ -1305,16 +1338,19 @@ export function onBuildDamage(process, config, index = 0) {
     notes(config, loc("Engine.NyborAdamantine"));
     return;
   }
+  // Aquí y no antes de la ventana: el crítico también se elige en ella, y la adamantina lo quita.
+  if (gcWId === "gc-fiercebane-rifle") addOnCrit(config, "fiercebane", "1d10[radiant]");
+  if (hasProp(item, "aaThundering")) addOnCrit(config, "thundering", "1d8[thunder]");
   const nybVicious = (Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : []).find(e => e.key === "vicious");
   if (nybVicious) {
     const vDice = nybVicious.tier === "rare" ? "2d6" : "1d6";
-    if (Array.isArray(config.parts) && !config.parts.includes(vDice)) config.parts.push(vDice);
+    addOnCrit(config, "nybor", vDice);
     if (!config.options?.aaNotes?.includes(loc("Engine.NyborVicious", { dice: vDice }))) notes(config, loc("Engine.NyborVicious", { dice: vDice }));
   }
   for (const lo of llOilsOf(item)) {
     if (lo.baseKey === "vicious") {
       const vBonus = String(lo.critDmg || 7);
-      if (Array.isArray(config.parts) && !config.parts.includes(vBonus)) config.parts.push(vBonus);
+      addOnCrit(config, "oil", vBonus);
       if (!config.options?.aaNotes?.includes(`${lo.name} (+${vBonus})`)) notes(config, `${lo.name} (+${vBonus})`);
     }
   }
@@ -1804,7 +1840,7 @@ export function registerTohDamage() {
     const attacker = data?.subject?.actor ?? item?.actor ?? null;
     const prof = Number(attacker?.system?.attributes?.prof ?? 2) || 2;
     const targets = [...(game.user?.targets ?? [])].map(t => t?.actor).filter(Boolean);
-    const isCrit = Boolean(data?.isCritical || data?.subject?.isCritical || rolls?.some?.(r => r?.options?.critical));
+    const isCrit = Boolean(data?.isCritical || data?.subject?.isCritical || rolls?.some?.(r => r?.isCritical || r?.options?.isCritical));
 
     if (hasProp(item, "aaGunpowder")) {
       const burst = explodeGunpowderRolls(rolls, prof);

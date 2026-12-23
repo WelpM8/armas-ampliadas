@@ -197,7 +197,7 @@ const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.
 
 /** Antes del diálogo de daño. */
 const lastPreDamage = new Map();
-function recordPreDamageSnapshot(item, beforeParts, base, origCrit) {
+function recordPreDamageSnapshot(item, beforeParts, base, origCrit, activityId = null) {
   if (!item?.uuid || !Array.isArray(beforeParts) || !Array.isArray(base?.parts)) return;
   const count = (arr) => {
     const m = new Map();
@@ -220,6 +220,7 @@ function recordPreDamageSnapshot(item, beforeParts, base, origCrit) {
       added,
       critAdded,
       notes: addedNotes,
+      activityId,
       ts: Date.now()
     });
     base.options ??= {};
@@ -1051,7 +1052,7 @@ export function onPreDamage(config) {
     }
   }
   } finally {
-    if (_aaBeforeParts) recordPreDamageSnapshot(item, _aaBeforeParts, base, _aaBeforeCrit);
+    if (_aaBeforeParts) recordPreDamageSnapshot(item, _aaBeforeParts, base, _aaBeforeCrit, subjectOf(config)?.id ?? null);
   }
 }
 
@@ -1232,7 +1233,9 @@ export function onBuildDamage(process, config, index = 0) {
   // Reinyectar automáticamente cualquier parte añadida por onPreDamage (71+ propiedades) que Midi-QOL haya borrado al reconstruir config.parts.
   if (Array.isArray(config.parts) && item.uuid) {
     const snap = lastPreDamage.get(item.uuid);
-    if (snap && (Date.now() - snap.ts) < 15000) {
+    // Solo en la misma actividad que la guardó: si no, el daño de un ataque se pegaba a otra actividad del arma.
+    const sameActivity = !snap?.activityId || !subject?.id || snap.activityId === subject.id;
+    if (snap && sameActivity && (Date.now() - snap.ts) < 15000) {
       const countIn = (arr, tok) => arr.reduce((n, p) => n + (String(p).trim() === tok ? 1 : 0), 0);
       const addedCounts = new Map();
       for (const tok of snap.added) addedCounts.set(tok, (addedCounts.get(tok) || 0) + 1);

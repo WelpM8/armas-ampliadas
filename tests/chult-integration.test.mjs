@@ -65,6 +65,13 @@ assert.ok(MERCHANT_SPECIALTIES.chultTrader);
 const herbLoot = generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
 assert.equal(herbLoot.items.length, 5);
 assert.ok(herbLoot.items.every(x => ["consumable", "loot"].includes(x.itemData?.type)));
+// 2.7.37: el equipo de expedición no sale con temática de herbolario, y en la de Chult cuenta como equipo, no como hierba.
+for (let i = 0; i < 60; i++) {
+  const herbs = generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
+  assert.ok(herbs.items.every(x => x.itemData?.type !== "equipment"), "herbolario sin machetes ni botas");
+  const chult = generateLoot({ theme: "chult", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
+  assert.ok(chult.items.filter(x => x.itemData?.type === "equipment").every(x => x.category !== "herbs"), "el equipo no va en hierbas");
+}
 
 addLootEntry(herbLoot, "herbs", { theme: "chult", maxRarity: "rare" });
 assert.equal(herbLoot.items.length, 6);

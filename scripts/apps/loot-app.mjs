@@ -145,6 +145,7 @@ export class LootCreatorApp extends ApplicationV2 {
       },
       renameCustomPreset: async function (_ev, target) {
         evStop(_ev);
+        if (!game.user?.isGM) return;
         const id = target?.dataset?.id;
         const list = readCustomPresets();
         const item = list.find(x => x.id === id);
@@ -222,7 +223,7 @@ export class LootCreatorApp extends ApplicationV2 {
           type: "text",
           weight: 1,
           range: [idx + 1, idx + 1],
-          text: `${x.itemData?.name ?? x.name}${(Number(x.quantity) || 1) > 1 ? ` ×${x.quantity}` : ""}`,
+          name: `${x.itemData?.name ?? x.name}${(Number(x.quantity) || 1) > 1 ? ` ×${x.quantity}` : ""}`,
           img: x.itemData?.img ?? x.img ?? "icons/svg/chest.svg"
         }));
         try {
@@ -241,6 +242,7 @@ export class LootCreatorApp extends ApplicationV2 {
       },
       deleteCustomPreset: async function (_ev, target) {
         evStop(_ev);
+        if (!game.user?.isGM) return;
         const id = target?.dataset?.id;
         if (!id) return;
         const next = readCustomPresets().filter(x => x.id !== id);
@@ -430,7 +432,8 @@ export class LootCreatorApp extends ApplicationV2 {
         }).join("")}</div></div>`).join("")}
         ${(() => {
           const custom = readCustomPresets();
-          if (!custom.length) return "";
+          // Sin preajustes propios también se puede importar (en un mundo nuevo no hay ninguno).
+          if (!custom.length && !game.user?.isGM) return "";
           const ioBtns = `<span class="aa-custom-preset-io"><button type="button" class="aa-custom-preset-del" data-action="importCustomPresets" data-tooltip="${esc(loc("Loot.CustomPresetImport"))}" aria-label="${esc(loc("Loot.CustomPresetImport"))}"><i class="fa-solid fa-file-import" inert></i></button>${custom.length ? `<button type="button" class="aa-custom-preset-del" data-action="exportCustomPresets" data-tooltip="${esc(loc("Loot.CustomPresetExport"))}" aria-label="${esc(loc("Loot.CustomPresetExport"))}"><i class="fa-solid fa-file-export" inert></i></button>` : ""}</span>`;
           return `<div class="aa-preset-group"><div class="aa-preset-head"><span class="aa-preset-group-label">${esc(loc("Loot.PresetGroup.custom"))}</span>${ioBtns}</div><div class="aa-wb-chips aa-preset-row">${custom.map(p => `<span class="aa-custom-preset-wrap"><button type="button" class="aa-wb-chip${this.activePreset === `custom:${p.id}` ? " is-active" : ""}" data-action="applyCustomPreset" data-id="${esc(p.id)}">${esc(p.name)}</button><button type="button" class="aa-custom-preset-del" data-action="renameCustomPreset" data-id="${esc(p.id)}" aria-label="${esc(loc("Loot.CustomPresetRenameTitle"))}" data-tooltip="${esc(loc("Loot.CustomPresetRenameTitle"))}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="aa-custom-preset-del" data-action="deleteCustomPreset" data-id="${esc(p.id)}" aria-label="${esc(loc("Loot.CustomPresetDelete"))}" data-tooltip="${esc(loc("Loot.CustomPresetDelete"))}">×</button></span>`).join("")}</div></div>`;
         })()}

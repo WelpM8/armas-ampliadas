@@ -42,7 +42,7 @@ assert.equal(herbalCompendiumId("herb", "noExiste"), null);
 let opened = null;
 game.packs = { get: (k) => (k === "armas-ampliadas.herbolario" ? { getDocument: async (id) => ({ id, sheet: { render: (f) => { opened = { id, f }; } } }) } : null) };
 assert.equal(await openHerbalSheet("herb", "nofallLeaves"), true);
-assert.deepEqual(opened, { id: herbalCompendiumId("herb", "nofallLeaves"), f: true });
+assert.deepEqual(opened, { id: herbalCompendiumId("herb", "nofallLeaves"), f: { force: true } });
 game.packs = { get: () => null };
 assert.equal(await openHerbalSheet("herb", "nofallLeaves"), false, "sin compendio no revienta");
 

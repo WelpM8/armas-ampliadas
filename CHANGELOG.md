@@ -1,3 +1,9 @@
+## 2.7.37
+- **Daño (`scripts/engine/damage.mjs`):** lo que se repone cuando Midi-QOL rehace la tirada es solo de la misma actividad. Antes, otra actividad del arma usada en los 15 s siguientes heredaba el daño extra del ataque.
+- **Generador de botín:** importar preajustes aparece aunque no haya ninguno guardado; renombrar y borrar, solo el DJ; las tablas exportadas usan `name` (en v14 `text` está en desuso); sin etiquetas en mayúsculas.
+- **Botín de herbolario:** ya no salen machetes, botas ni mosquiteros de Expedición entre las hierbas; en la temática de Chult cuentan como equipo.
+- **Textos `EXP.*`** igualados con Expedición por Chult 1.50.72; versión de `package.json` y compendios al día.
+
 ## 2.7.36
 - **Descripciones ES/EN:** añadida la descripción de *Estuche impermeable para pólvora* (`waterproof-case`) y corregido *Aceite de armero* (`gunsmith-oil`) para aclarar que es exclusivo de armas de fuego (sin ballestas).
 

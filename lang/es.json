@@ -7593,7 +7593,7 @@
       "Brewed": "1× {name}",
       "BrewHerbs": "Con hierbas (ventaja)",
       "BrewHerbsHint": "Usa 1 hierba medicinal del inventario para tirar con ventaja (se gasta si tiene éxito).",
-      "BrewTier2": "Útil + 2 hierbas",
+      "BrewTier2": "Nivel 2 (requiere comp. alquimia + 2 hierbas)",
       "BrewTier2Hint": "Requiere competencia con útiles de herborista o alquimista y gasta 2 hierbas medicinales al tener éxito.",
       "WatchEmptyWarn": "Faltan vigías en el turno {shifts} antes de resolver el campamento.",
       "WoundsOne": "1 herida en el grupo",
@@ -7776,53 +7776,53 @@
       "NoIncenseLog": "Sin incienso esta noche: no hay descanso largo."
     },
     "Disease": {
-      "shivering": "Mal de los temblores: visión borrosa y temblores. Recupera solo la mitad de PG al gastar Dados de Golpe, no recupera PG en un descanso largo y tiene desventaja en las pruebas de característica y las tiradas de ataque. Al final de cada descanso largo repite la salvación de Constitución CD 11; si la supera, se cura.",
-      "leeches": "Sanguijuelas de la garganta: garganta inflamada y dificultad para respirar. Su nivel de cansancio no se quita mientras dure. Al final de cada descanso largo repite la salvación de Constitución CD 12: si falla, +1 nivel; si la supera, −1 nivel, y se cura al bajar de 1.",
-      "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura.",
-      "malaria": "Paludismo: fiebres que van y vienen, escalofríos y sudores. Lo transmiten los mosquitos de pantanos, ríos y costas; incuba unos días sin síntomas, y quien llega a la fase 3 puede recaer una vez días después de curarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "dysentery": "Disentería: retortijones y diarrea por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "bogRot": "Pie de pantano: pies llagados por pasar días con ellos mojados. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "fungal": "Podredumbre fúngica: esporas que arraigan en los pulmones; tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "flyPox": "Viruela de mosca: pústulas por picaduras de insectos gigantes; los músculos se debilitan. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "blinding": "Ceguera de la jungla: ojos inflamados por agua sucia o mordeduras; en la última fase la ceguera ya no se va sin magia. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "shivering": "Mal de los temblores: Visión borrosa, escalofríos violentos y temblores incontrolables. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "leeches": "Sanguijuelas de la garganta: Parásitos alojados en las vías respiratorias que dificultan tragar y respirar. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "mist": "Fiebre de la bruma azul: Delirio febril y alucinaciones de monos azules provocados por brumas mágicas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "malaria": "Paludismo: Fiebres cíclicas, escalofríos y sudores transmitidos por mosquitos de pantanos, ríos y costas. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "dysentery": "Disentería: Retortijones y diarrea aguda por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "bogRot": "Pie de pantano: Pies llagados y tejido macerado por caminar varios días con el calzado empapado. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "fungal": "Podredumbre fúngica: Esporas que arraigan en los pulmones causando tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "flyPox": "Viruela de mosca: Pústulas purulentas y debilidad muscular por picaduras de insectos gigantes. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "blinding": "Ceguera de la jungla: Ojos inflamados por agua sucia o mordeduras; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
       "Stage": "Fase {n}",
-      "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (sólo lo sabes tú).",
+      "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (solo lo sabes tú).",
       "Stages": {
         "malaria": {
-          "1": "Desventaja en las pruebas de característica.",
-          "2": "Igual, y +1 de cansancio.",
-          "3": "Además no recupera PG en el descanso largo; +1 de cansancio. Si se cura, puede recaer.",
+          "1": "Fiebre intermitente: desventaja en pruebas de característica.",
+          "2": "Escalofríos persistentes: +1 de cansancio.",
+          "3": "Cansancio febril: no recupera PG en el descanso largo; +1 de cansancio. Si se cura, puede recaer.",
           "4": "Postrado por la fiebre: +1 de cansancio."
         },
         "dysentery": {
-          "1": "Desventaja en las salvaciones de Constitución.",
-          "2": "Velocidad −10 pies; +1 de cansancio.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Deshidratación digestiva: desventaja en salvaciones de Constitución.",
+          "2": "Debilidad abdominal: velocidad −10 pies; +1 de cansancio.",
+          "3": "Deshidratación severa: +1 de cansancio.",
+          "4": "Colapso intestinal: +1 de cansancio."
         },
         "bogRot": {
-          "1": "Velocidad −5 pies.",
-          "2": "Velocidad −10 pies.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Llagas iniciales: velocidad −5 pies.",
+          "2": "Infección plantar: velocidad −10 pies.",
+          "3": "Fiebre local: +1 de cansancio.",
+          "4": "Necrosis avanzada: +1 de cansancio."
         },
         "fungal": {
-          "1": "Desventaja en Sigilo (la tos).",
-          "2": "Desventaja en las salvaciones de Constitución; +1 de cansancio.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Tos persistente: desventaja en Sigilo.",
+          "2": "Pulmones congestionados: desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "3": "Falta de aire grave: +1 de cansancio.",
+          "4": "Invasión fúngica pulmonar: +1 de cansancio."
         },
         "flyPox": {
-          "1": "Desventaja en las pruebas y salvaciones de Fuerza.",
-          "2": "Las pústulas se extienden.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Debilidad muscular: desventaja en pruebas y salvaciones de Fuerza.",
+          "2": "Pústulas purulentas: desventaja en pruebas de Carisma y velocidad −5 pies; +1 de cansancio.",
+          "3": "Infección sistémica: no recupera PG en el descanso largo y velocidad −10 pies; +1 de cansancio.",
+          "4": "Colapso séptico: desventaja en salvaciones de Constitución y tiradas de ataque; +1 de cansancio."
         },
         "blinding": {
-          "1": "Desventaja en Percepción.",
-          "2": "+1 de cansancio.",
-          "3": "Cegado; +1 de cansancio.",
-          "4": "Cegado para siempre: ya no baja con salvaciones; sólo la magia (restablecimiento menor o mayor, sanar…) lo cura."
+          "1": "Vista irritada: desventaja en Percepción.",
+          "2": "Infección ocular: +1 de cansancio.",
+          "3": "Pérdida de visión: Cegado; +1 de cansancio.",
+          "4": "Ceguera permanente. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
         }
       },
       "Expose": "Exponer: {disease}",
@@ -8210,7 +8210,7 @@
         "day": "vuelve al amanecer y conserva el plan (no mueve el grupo)",
         "reserve": "agua, comida, repelente… a cero",
         "marks": "días sin comer y desnutrición de cada uno",
-        "diseases": "temblores, sanguijuelas y fiebre de la niebla (el cansancio se queda)",
+        "diseases": "enfermedades activas y en incubación de todo el grupo (el cansancio se queda)",
         "trail": "los caminos dibujados en el mapa de Chult"
       },
       "Cleared": "Historial borrado: {parts}.",
@@ -8445,7 +8445,7 @@
         "info": "Activo: {on}."
       },
       "calendar": {
-        "label": "Calendario de dnd5e",
+        "label": "Calendario (dnd5e / Calendaria)",
         "info": "Activo: {on}."
       },
       "mode": {

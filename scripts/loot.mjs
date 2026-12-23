@@ -52,7 +52,9 @@ export function lootThemeMatches(entry, theme) {
   if (!theme || theme === "any" || !entry) return true;
   if (entry.source === "chult" || entry.source === "herbolario") {
     if (theme === "barovia") return Array.isArray(entry.tags) && entry.tags.includes("barovia");
-    if (theme === "chult" || theme === "herbalist") return true;
+    if (theme === "chult") return true;
+    // El equipo de expedición (machetes, botas, mosquiteros…) no es cosa de herbolario.
+    if (theme === "herbalist") return entry.chultKind !== "shelterGear";
     if (theme === "alchemist") return ["mpPotion", "herbalMed", "mpIngredient", "expPotion", "remedy"].includes(entry.chultKind);
     if (theme === "monsterHunter") return ["herbalMed", "remedy", "mpPotion", "herb"].includes(entry.chultKind);
     if (theme === "underdark") return entry.env === "cave" || (entry.biomes ?? []).includes("caverns");
@@ -417,7 +419,7 @@ export function buildLootEntry(source, entry, opts = {}) {
     uid: foundry?.utils?.randomID?.() ?? `l${Math.random().toString(36).slice(2, 10)}`,
     source,
     book: entry.book ?? itemData.flags?.[MODULE_ID]?.book ?? "expanded",
-    category: source === "chult" ? "herbs"
+    category: source === "chult" ? (entry?.chultKind === "shelterGear" ? "equipment" : "herbs")
       : entry.book === "alcoholDrugs" ? "drugs"
       : entry.kind === "ammo" ? "ammo"
       : entry.kind === "weapon" ? "weapon"

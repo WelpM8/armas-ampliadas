@@ -67,7 +67,7 @@ const SUITES = [
   "adhoe-integration-v27.test.mjs",
   "regressions-2-4.test.mjs", "herbolario-descriptions.test.mjs",
   "enchanted-ammo-descriptions.test.mjs", "tome-of-heroes-descriptions.test.mjs",
-  "amethyst-dragon-descriptions.test.mjs", "attack-only-ammo.test.mjs"
+  "amethyst-dragon-descriptions.test.mjs", "attack-only-ammo.test.mjs", "loot-presets.test.mjs"
 ];
 
 for (const file of SUITES) {

@@ -168,6 +168,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.37": [
+    "<strong>Daño que se pegaba a otra actividad:</strong> al usar una segunda actividad de la misma arma en los 15 segundos siguientes a un ataque, se le sumaba el daño extra de ese ataque; ya no.",
+    "<strong>Generador de botín:</strong> el botón de importar preajustes sale también cuando aún no hay ninguno, y la tabla exportada usa el nombre de cada resultado (Foundry 14).",
+    "<strong>Textos de Expedición</strong> igualados con la 1.50.72 y compendios regenerados con esta versión."
+  ],
   "2.7.36": [
     "<strong>Descripciones pulidas (ES/EN):</strong> añadida la descripción de <em>Estuche impermeable para pólvora</em> (<code>waterproof-case</code>) y corregido <em>Aceite de armero</em> (<code>gunsmith-oil</code>) para indicar que es exclusivo de armas de fuego (sin ballestas).",
   ],
@@ -179,6 +184,48 @@ export const UPDATE_NOTES = {
   ],
   "2.7.33": [
     "<strong>Sincronización bidireccional de <em>Medica Plantarum</em>:</strong> al identificar un espécimen desde el Herbolario de Armas Ampliadas, también queda registrado en <code>expedicion-chult.mpSeen</code> si el módulo está activo."
+  ],
+  "2.7.27": [
+    "<strong>Mantenimiento interno:</strong> versión sincronizada y ventanas del botín abiertas como pide Foundry 14."
+  ],
+  "2.7.26": [
+    "<strong>Encargos en curso siempre visibles en la Forja (fix DJ):</strong> quitada la condición <code>st.m ?</code> en <code>scripts/apps/forge-app.mjs:1127</code> que ocultaba la caja <strong>In progress</strong> (y los botones del DJ <strong>Deliver / Cancel</strong>) cuando la Forja se abría de forma directa sin venir de un mercader concreto."
+  ],
+  "2.7.25": [
+    "<strong>Iconos 404 corregidos en Foundry v14:</strong> sustituido <code>icons/commodities/treasure/chest-wooden-gold.webp</code> (incluido el <code>onerror</code> fallback de <code>loot-app.mjs</code>) por <code>icons/svg/chest.svg</code>, y <code>shield/buckler-wooden-round-brown</code> en <code>tome-of-heroes.mjs</code> por <code>icons/svg/shield.svg</code>."
+  ],
+  "2.7.24": [
+    "<strong>Historial reciente (<code>lootHistory</code>)</strong>: guarda automáticamente los últimos 10 botines generados en el <em>Loot Creator</em> para restaurarlos en un clic o vaciar la lista.",
+    "<strong>Exportar a <code>RollTable</code></strong>: botón en el pie del botín para convertir la tirada actual en una tabla nativa tirabile de Foundry VTT (<code>1dN</code>) con nombres, cantidades e iconos.",
+    "<strong>Presets personalizados completos</strong>: ahora se pueden <strong>renombrar</strong> (<code>✎</code>) y <strong>exportar/importar por JSON</strong> entre campañas o mundos."
+  ],
+  "2.7.23": [
+    "<strong>Presets agrupados y personalizados (<code>scripts/apps/loot-app.mjs</code>, <code>scripts/settings.mjs</code>, <code>styles/workbench.css</code>)</strong>: los 19 presets del <em>Loot Creator</em> se muestran ahora en tres grupos (<em>Grado</em>, <em>Especialidades</em> y <em>Temáticos y raros</em>); además el DJ puede <strong>guardar y eliminar sus propios presets</strong> (<code>customLootPresets</code>).",
+    "<strong>Opción «Evitar duplicados» (<code>scripts/loot.mjs</code>)</strong>: activada por defecto en <code>generateLoot()</code> y en <em>Más opciones</em>, para que las tiradas de varios materiales, hierbas o drogas no repitan objetos mientras queden opciones únicas.",
+    "<strong>Pruebas (<code>tests/loot-presets.test.mjs</code>)</strong>: nuevas verificaciones para los temas <code>healing</code> y <code>blacksmith</code>, <code>noDuplicates</code> y el preset <em>Herrero</em>."
+  ],
+  "2.7.20": [
+    "Añadidos <strong>9 presets nuevos</strong> (<em>Herrero / Forja</em>, <em>Solo minerales</em>, <em>Solo drogas y licores</em>, <em>Solo curaciones</em>, <em>Solo hierbas</em>, <em>Supervivencia en Chult</em>, <em>Contrabando exótico</em>, <em>Cripta y no muertos</em> y <em>Alijo de la Suboscura</em>) y los temas <code>healing</code> y <code>blacksmith</code>.",
+    "Los presets temáticos respetan tu <code>Encounter tier</code>, <code>Maximum rarity</code> y <code>1×–4×</code> actuales; solo los presets de grado (<em>Minion</em>, <em>Boss / Elite</em>, <em>Legendary Hoard</em>) cambian Tier y rareza.",
+    "Corregido el resaltado CSS <code>.aa-wb-chip.is-active</code> en <code>styles/workbench.css</code> y añadidos tooltips distintivos en cada chip."
+  ],
+  "2.7.18": [
+    "Sincronización de los <strong>20 remedios herbales</strong> de <code>expedicion-chult</code> con sus <code>_id</code> fijos de 16 caracteres y paridad ES/EN."
+  ],
+  "2.7.17": [
+    "<strong>Pulidora de identificación en la ficha de Foundry (<code>dnd5e 6.1.2</code>)</strong>: <code>giveHamundHerb()</code>, <code>giveMpIngredient()</code> y <code>giveWildHerbalMed()</code> ahora también rellenan <code>system.unidentified.description</code> al crear el ítem oculto y <code>identifyHamundHerb()</code> lo limpia al identificarlo, evitando descripciones vacías o incongruencias al abrir la ficha directamente fuera del panel del Herbolario.",
+    "<strong>Pulidora de <em>Medica Plantarum</strong></em>: el resumen de la bolsa (<em>Pouch</em>) en la pestaña <em>Medica Plantarum</em> ahora separa los ingredientes ya identificados de los pendientes (<code>+N sin identificar</code>), y el forrajeo directo (<code>_doMpForage</code>) tampoco revela el nombre real en el chat cuando la identificación está activa."
+  ],
+  "2.7.16": [
+    "<strong>Identificación unificada de hierbas e ingredientes</strong>: cuando <strong>Identificar hierbas en descansos</strong> está activo, <code>giveMpIngredient()</code> (<em>Medica Plantarum</em>) y <code>giveWildHerbalMed()</code> (<em>Herbal Medicine</em> silvestre) ahora también entregan los hallazgos <strong>sin identificar</strong> (sin marcar <code>mpSeen</code> ni revelar nombre/efecto en el chat), aparecen en la pestaña <strong>Usar / Tinturas</strong> con los botones <strong>Identificar</strong> y <strong>Revelar (DJ)</strong> usando el mismo presupuesto de descansos, y <code>identifyHamundHerb()</code> revela cualquiera de los tres pools.",
+    "<strong>Protección de recetas</strong>: <code>mpMatchIngredients()</code> ignora ingredientes de <em>Medica Plantarum</em> que sigan sin identificar."
+  ],
+  "2.7.15": [
+    "<strong>Compatibilidad dnd5e 6.1.2 (Médica Plantarum)</strong>: actualizadas las 8 claves de ataque en <code>scripts/herbolario/data/medica-plantarum.mjs</code> de <code>system.bonuses.{mwak,rwak,msak,rsak}.attack</code> a <code>system.rolls.attack.{mwak,rwak,msak,rsak}.bonus</code> para eliminar los avisos de depreciación en consola."
+  ],
+  "2.7.14": [
+    "<strong>Traducciones (<code>lang/es.json</code>, <code>lang/en.json</code>):</strong> eliminadas las 7 claves huérfanas de Flash Token Bar heredadas de <em>Expedición por Chult</em> (<code>EXP.Save.RollAll</code>, <code>EXP.Save.RollFlash</code>, <code>EXP.Settings.flashAuto.{Name,Hint}</code>, <code>EXP.Tip.card.exp-save-all</code>, <code>EXP.Tip.flashCamp</code>, <code>EXP.Tip.flashMarch</code>).",
+    "<strong>Compatibilidad (<code>module.json</code>):</strong> añadido <code>\"verified\": \"6.1.2\"</code> para <code>dnd5e</code>."
   ],
   "2.7.13": [
     "Con <em>Expedición por Chult</em> 1.42.0, el forrajeo del Herbolario usa el clima del día: la humedad y las esporas lo facilitan y el calor extremo lo dificulta."

@@ -50,7 +50,7 @@ const { MODULE_ID } = await importScript("constants.mjs");
 const { woundClosingHitDie } = await importScript("engine/damage.mjs");
 const { sluggishInitiative } = await importScript("engine/attack.mjs");
 
-// Cicatriza-heridas: dnd5e 6 llama dnd5e.preRollHitDieV2(config, dialog, message), con config.subject = actor y la
+// Cicatriza-heridas: dnd5e 6 llama dnd5e.preRollHitDie(config, dialog, message), con config.subject = actor y la
 // fórmula en config.rolls[0].parts (Actor5e#rollHitDie). Antes el módulo esperaba (actor, config.formula) y no hacía nada.
 {
   const armor = { system: { equipped: true, properties: new Set(["aaWoundClosing"]) }, flags: { [MODULE_ID]: { props: { aaWoundClosing: true } } } };
@@ -85,11 +85,11 @@ const { sluggishInitiative } = await importScript("engine/attack.mjs");
   assert.equal(sluggishInitiative(cursed, null), false, "sin tirada, no rompe");
 }
 
-// Los ganchos se registran con el nombre de dnd5e 6 (V2 para los Dados de Golpe).
+// Los ganchos se registran con el nombre de dnd5e 6 (uno solo: dnd5e llama con y sin V2).
 {
   const dmg = fs.readFileSync(path.join(SCRIPTS, "engine/damage.mjs"), "utf8");
-  assert.match(dmg, /Hooks\.on\("dnd5e\.preRollHitDieV2", woundClosingHitDie\)/);
-  assert.doesNotMatch(dmg, /Hooks\.on\("dnd5e\.preRollHitDie",/, "sin el gancho antiguo (si no, duplicaría dos veces)");
+  assert.match(dmg, /Hooks\.on\("dnd5e\.preRollHitDie", woundClosingHitDie\)/);
+  assert.doesNotMatch(dmg, /preRollHitDieV2/, "sin los dos nombres a la vez (duplicaría dos veces)");
   const atk = fs.readFileSync(path.join(SCRIPTS, "engine/attack.mjs"), "utf8");
   assert.match(atk, /Hooks\.on\("dnd5e\.preRollInitiative", sluggishInitiative\)/);
 }

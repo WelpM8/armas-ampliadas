@@ -112,6 +112,18 @@ delete globalThis.MidiQOL;
 }
 
 
+// 5b. 2.7.37: lo que se repone es de esa actividad; otra del mismo arma, justo después, tira solo su daño.
+{
+  game.user.targets = new Set([target("restrained")]);
+  const w = weapon(["aaExecute"]);
+  roll(w, { attackMode: "oneHanded" });
+  const other = { subject: { id: "otraactividad000", item: w, actor, damage: { includeBase: false } }, attackMode: "oneHanded" };
+  const r = { parts: ["2d6"], data: {}, options: { type: "fire" } };
+  onBuildDamage(other, r, 0);
+  assert.deepEqual(r.parts, ["2d6"], "sin el daño del ataque anterior");
+  game.user.targets = new Set();
+}
+
 // 6. Re-aplicación idempotente en onBuildDamage para Obra maestra, Monje, Demoledora, Pólvora (regla común) y Munición especial.
 {
   const mw = weapon(["aaMasterwork"]);

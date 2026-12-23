@@ -7593,7 +7593,7 @@
       "Brewed": "1× {name}",
       "BrewHerbs": "With herbs (advantage)",
       "BrewHerbsHint": "Uses 1 medicinal herb from inventory to roll with advantage (consumed on success).",
-      "BrewTier2": "Tool + 2 herbs",
+      "BrewTier2": "Tier 2 (requires alchemy prof. + 2 herbs)",
       "BrewTier2Hint": "Requires proficiency with herbalism kit or alchemist's supplies and spends 2 medicinal herbs on success.",
       "WatchEmptyWarn": "No watchers assigned to watch shift {shifts} before resolving camp.",
       "WoundsOne": "1 wound in party",
@@ -7776,53 +7776,53 @@
       "NoIncenseLog": "No incense tonight: no long rest."
     },
     "Disease": {
-      "shivering": "Shivering sickness: blurred vision and shivering. Regains only half the hit points from Hit Dice, regains none on a long rest and has disadvantage on ability checks and attack rolls. Repeats the DC 11 Constitution save at the end of each long rest; on a success it is cured.",
-      "leeches": "Throat leeches: swollen throat and trouble breathing. Its exhaustion level cannot be removed while it lasts. Repeats the DC 12 Constitution save at the end of each long rest: on a failure +1 level, on a success −1 level, cured when it drops below 1.",
-      "mist": "Mad monkey fever: hallucinations of blue monkeys. Repeats the DC 13 Constitution save every 24 hours; on a success it is cured.",
-      "malaria": "Malaria: fevers that come and go, chills and sweats. Spread by mosquitoes in swamps, rivers and coasts; it incubates a few days without symptoms, and anyone who reaches stage 3 may relapse once some days after being cured. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "dysentery": "Dysentery: cramps and diarrhea from drinking unboiled stagnant water. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "bogRot": "Swamp foot: sores from spending days with wet feet. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "fungal": "Fungal rot: spores take root in the lungs; dry cough and shortness of breath. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "flyPox": "Fly pox: pustules from giant insect bites; the muscles weaken. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "blinding": "Jungle blindness: inflamed eyes from dirty water or bites; at the last stage the blindness no longer goes away without magic. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "shivering": "Shivering sickness: Blurred vision, violent chills, and uncontrollable tremors. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "leeches": "Throat leeches: Parasites lodged in the airways that make swallowing and breathing difficult. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "mist": "Mad monkey fever: Feverish delirium and hallucinations of blue monkeys caused by magical mists. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "malaria": "Malaria: Cyclic fevers, chills, and sweats transmitted by mosquitoes in swamps, rivers, and coasts. Incubates for a few days without symptoms and can relapse once if it reached stage 3. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "dysentery": "Dysentery: Cramps and acute diarrhea from drinking unboiled stagnant water. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "bogRot": "Swamp foot: Blistered feet and macerated tissue from marching for days with soaked footwear. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "fungal": "Fungal rot: Spores that root in the lungs causing dry cough and shortness of breath. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "flyPox": "Fly pox: Purulent pustules and muscle weakness from giant insect bites. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "blinding": "Jungle blindness: Inflamed eyes from dirty water or bites; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
       "Stage": "Stage {n}",
       "IncubatingGM": "{name} has contracted {disease}: it incubates for {days} days without symptoms (only you know).",
       "Stages": {
         "malaria": {
-          "1": "Disadvantage on ability checks.",
-          "2": "As above, and +1 exhaustion.",
-          "3": "Also regains no HP on a long rest; +1 exhaustion. Once cured, may relapse.",
+          "1": "Intermittent fever: disadvantage on ability checks.",
+          "2": "Persistent chills: +1 exhaustion.",
+          "3": "Fever exhaustion: cannot regain HP on a long rest; +1 exhaustion. May relapse if cured.",
           "4": "Bedridden with fever: +1 exhaustion."
         },
         "dysentery": {
-          "1": "Disadvantage on Constitution saving throws.",
-          "2": "Speed −10 feet; +1 exhaustion.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Digestive dehydration: disadvantage on Constitution saving throws.",
+          "2": "Abdominal weakness: speed −10 ft; +1 exhaustion.",
+          "3": "Severe dehydration: +1 exhaustion.",
+          "4": "Intestinal collapse: +1 exhaustion."
         },
         "bogRot": {
-          "1": "Speed −5 feet.",
-          "2": "Speed −10 feet.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Early blisters: speed −5 ft.",
+          "2": "Foot infection: speed −10 ft.",
+          "3": "Local fever: +1 exhaustion.",
+          "4": "Advanced necrosis: +1 exhaustion."
         },
         "fungal": {
-          "1": "Disadvantage on Stealth (the cough).",
-          "2": "Disadvantage on Constitution saving throws; +1 exhaustion.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Persistent cough: disadvantage on Stealth.",
+          "2": "Congested lungs: disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "Severe breathlessness: +1 exhaustion.",
+          "4": "Fungal lung invasion: +1 exhaustion."
         },
         "flyPox": {
-          "1": "Disadvantage on Strength checks and saving throws.",
-          "2": "The pustules spread.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Muscle weakness: disadvantage on Strength checks and saving throws.",
+          "2": "Spreading pustules: disadvantage on Charisma checks and speed −5 ft; +1 exhaustion.",
+          "3": "Systemic infection: cannot regain HP on a long rest and speed −10 ft; +1 exhaustion.",
+          "4": "Septic collapse: disadvantage on Constitution saving throws and attack rolls; +1 exhaustion."
         },
         "blinding": {
-          "1": "Disadvantage on Perception.",
-          "2": "+1 exhaustion.",
-          "3": "Blinded; +1 exhaustion.",
-          "4": "Permanently blinded: saves no longer lower it; only magic (lesser or greater restoration, heal…) cures it."
+          "1": "Irritated vision: disadvantage on Perception.",
+          "2": "Ocular infection: +1 exhaustion.",
+          "3": "Loss of vision: Blinded; +1 exhaustion.",
+          "4": "Permanent blindness. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
         }
       },
       "Expose": "Expose: {disease}",
@@ -8210,7 +8210,7 @@
         "day": "back to dawn, keeps the plan (doesn't move the party)",
         "reserve": "water, food, repellent… to zero",
         "marks": "each one's days without food and malnutrition",
-        "diseases": "shivering, leeches and mist fever (exhaustion stays)",
+        "diseases": "active and incubating diseases on the whole party (exhaustion stays)",
         "trail": "the paths drawn on the Chult map"
       },
       "Cleared": "History cleared: {parts}.",
@@ -8445,7 +8445,7 @@
         "info": "Active: {on}."
       },
       "calendar": {
-        "label": "dnd5e calendar",
+        "label": "Calendar (dnd5e / Calendaria)",
         "info": "Active: {on}."
       },
       "mode": {

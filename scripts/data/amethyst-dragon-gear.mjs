@@ -177,7 +177,7 @@ export const AMETHYST_GEAR_ICONS = Object.freeze({
   "ad-mat-bone": "icons/commodities/bones/bone-white.webp",
   "ad-mat-bone-collector-silk": "icons/commodities/cloth/silk-white.webp",
   "ad-mat-chitin": "icons/commodities/leather/chitin-plate-brown.webp",
-  "ad-mat-deadwood": "icons/commodities/wood/log-dark.webp",
+  "ad-mat-deadwood": "icons/svg/chest.svg",
   "ad-mat-dragon-hide": "icons/commodities/leather/leather-red.webp",
   "ad-mat-dragon-scale": "icons/commodities/leather/scale-green.webp",
   "ad-mat-ghostfeather-weave": "icons/commodities/cloth/cloth-silver.webp",

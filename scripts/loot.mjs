@@ -21,7 +21,7 @@ import { aeChange } from "./engine/util.mjs";
 import { buildChultItem, chultCatalog } from "./chult-bridge.mjs";
 import { getSetting, isMeatgrinder } from "./settings.mjs";
 
-export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "herbalist", "barovia", "realms", "chult"]);
+export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "herbalist", "healing", "blacksmith", "barovia", "realms", "chult"]);
 
 export const LOOT_TIERS = Object.freeze({
   t1: { key: "t1", maxRarity: "uncommon", brandMilestone: 1, brandChance: 0.2, pp: [0, 0], gp: [2, 6, 5], sp: [3, 6, 10] },
@@ -57,6 +57,8 @@ export function lootThemeMatches(entry, theme) {
     if (theme === "monsterHunter") return ["herbalMed", "remedy", "mpPotion", "herb"].includes(entry.chultKind);
     if (theme === "underdark") return entry.env === "cave" || (entry.biomes ?? []).includes("caverns");
     if (theme === "tavern") return entry.chultKind === "herb" || entry.chultKind === "expPotion";
+    if (theme === "healing") return ["herbalMed", "remedy", "mpPotion", "expPotion"].includes(entry.chultKind) || /heal|curac|cure|remed|antidot|ant[ií]dot|balm|b[aá]lsamo|salve|ung[uü]ento|elixir|tonic|t[oó]nico|poultice|cataplasma/i.test(`${entry.en ?? ""} ${entry.es ?? ""} ${entry.id ?? ""}`);
+    if (theme === "blacksmith") return false;
     return false;
   }
   if (theme === "herbalist") {
@@ -79,6 +81,8 @@ export function lootThemeMatches(entry, theme) {
   if (theme === "monsterHunter") return entry.book === "monsterHunterOils" || entry.book === "monsterHunter" || entry.folder === "traps" || entry.folder === "bombs" || (entry.book === "materialsRealms" && (entry.folder === "poisons" || entry.folder === "gear")) || ["silver-stake-gas-bombs", "dragonsbane-amber", "variscite", "stone-salve", "scentbreaker", "dwarfbane", "belladonna"].includes(entry.id) || /silver|plata|coldIron|hierro fr[ií]o|hunter|cazador|slay|matar/i.test(txt);
   if (theme === "tavern") return entry.book === "alcoholDrugs" || entry.folder === "potions" || (entry.kind === "weapon" && (entry.props?.has?.("lgt") || entry.props?.has?.("fin") || entry.props?.has?.("thr") || entry.category === "simpleM"));
   if (theme === "alchemist") return entry.folder === "potions" || entry.folder === "poisons" || entry.folder === "bombs" || entry.folder === "weaponOils" || entry.book === "monsterHunterOils" || (entry.book === "materialsRealms" && (entry.folder === "materials" || entry.folder === "gear")) || entry.book === "alcoholDrugs";
+  if (theme === "healing") return entry.folder === "potions" || /heal|curac|curar|cure|remed|antidot|ant[ií]dot|balm|b[aá]lsamo|salve|ung[uü]ento|elixir|tonic|t[oó]nico|poultice|cataplasma|restor|vital/i.test(txt);
+  if (theme === "blacksmith") return entry.kind === "weapon" || entry.kind === "armor" || entry.kind === "shield" || entry.folder === "materials" || entry.folder === "runestones" || entry.folder === "weaponOils" || /ingot|lingote|ore|mineral|steel|acero|iron|hierro|mithral|adamant|forge|forja|anvil|yunque|hammer|martillo|whetstone|afilar/i.test(txt);
   if (theme === "realms") return entry.book === "materialsRealms" || entry.book === "fimr" || entry.folder === "runestones" || entry.folder === "materials";
   return true;
 }
@@ -87,6 +91,20 @@ function pickThemed(arr, theme) {
   if (!theme || theme === "any") return pick(arr);
   const sub = arr.filter(x => lootThemeMatches(x?.entry ?? x, theme));
   return sub.length ? pick(sub) : pick(arr);
+}
+function entryKey(x) {
+  const e = x?.entry ?? x;
+  return `${x?.source ?? "gear"}:${e?.id ?? e?.es ?? e?.en ?? ""}`;
+}
+function pickThemedUnique(arr, theme, used = null) {
+  if (!arr?.length) return null;
+  if (!used) return pickThemed(arr, theme);
+  const base = (!theme || theme === "any") ? arr : arr.filter(x => lootThemeMatches(x?.entry ?? x, theme));
+  const pool = base.length ? base : arr;
+  const fresh = pool.filter(x => !used.has(entryKey(x)));
+  const chosen = pick(fresh.length ? fresh : pool);
+  if (chosen) used.add(entryKey(chosen));
+  return chosen;
 }
 const rollDice = (n, d, mult = 1) => {
   if (!n || !d) return 0;
@@ -447,6 +465,8 @@ export function generateLoot(opts = {}) {
   const coinMult = (Number(opts.coinMult ?? 1) || 1) * scale;
   const includeBrands = opts.includeBrands !== false;
   const includeMaterials = opts.includeMaterials !== false;
+  const noDuplicates = opts.noDuplicates !== false;
+  const usedKeys = noDuplicates ? new Set() : null;
   const brandChance = Math.max(0, Math.min(1, Number(opts.brandChance ?? tier.brandChance)));
   const brandMaxMilestone = BRAND_MILESTONES.includes(Number(opts.brandMaxMilestone)) ? Number(opts.brandMaxMilestone) : tier.brandMilestone;
   const equipmentScope = ["all", "weapon", "armor", "wondrous"].includes(opts.equipmentScope) ? opts.equipmentScope : "all";
@@ -457,34 +477,34 @@ export function generateLoot(opts = {}) {
   const conPool = consumablesPool(maxRarity);
 
   for (let i = 0; i < eqCount && eqPool.length; i++) {
-    const c = pickThemed(eqPool, theme);
+    const c = pickThemedUnique(eqPool, theme, usedKeys);
     const built = buildLootEntry(c.source, c.entry, { includeBrands, includeMaterials, maxRarity, brandChance, brandMaxMilestone });
     if (built) items.push(built);
   }
   for (let i = 0; i < matCount && matPool.length; i++) {
-    const built = buildLootEntry("gear", pickThemed(matPool, theme));
+    const built = buildLootEntry("gear", pickThemedUnique(matPool, theme, usedKeys));
     if (built) items.push(built);
   }
   const ammoP = ammoCount ? ammoPool(maxRarity) : [];
   for (let i = 0; i < ammoCount && ammoP.length; i++) {
-    const c = pickThemed(ammoP, theme);
+    const c = pickThemedUnique(ammoP, theme, usedKeys);
     const built = buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   const herbsP = herbsCount ? herbsPool(maxRarity) : [];
   for (let i = 0; i < herbsCount && herbsP.length; i++) {
-    const c = pickThemed(herbsP, theme);
+    const c = pickThemedUnique(herbsP, theme, usedKeys);
     const built = buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   const drugsP = drugsCount ? drugsAlcoholPool(maxRarity) : [];
   for (let i = 0; i < drugsCount && drugsP.length; i++) {
-    const c = pickThemed(drugsP, theme);
+    const c = pickThemedUnique(drugsP, theme, usedKeys);
     const built = buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   for (let i = 0; i < conCount && conPool.length; i++) {
-    const c = pickThemed(conPool, theme);
+    const c = pickThemedUnique(conPool, theme, usedKeys);
     const built = buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }

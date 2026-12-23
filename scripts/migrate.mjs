@@ -168,6 +168,18 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.36": [
+    "<strong>Descripciones pulidas (ES/EN):</strong> añadida la descripción de <em>Estuche impermeable para pólvora</em> (<code>waterproof-case</code>) y corregido <em>Aceite de armero</em> (<code>gunsmith-oil</code>) para indicar que es exclusivo de armas de fuego (sin ballestas).",
+  ],
+  "2.7.35": [
+    "<strong>Pulido del tooltip de arma rota en el HUD:</strong> importado <code>misfireOf</code> en <code>scripts/apps/hud.mjs</code> para que el tooltip de arma de fuego rota muestre la CD real (<code>CD 10 + fallo</code>, más <code>+2</code> en Meatgrinder) en vez de <code>CD 10</code> fijo."
+  ],
+  "2.7.34": [
+    "<strong>Tooltip inteligente de reparación y Estuche impermeable:</strong> el chip de arma rota en el HUD detecta <em>Aceite de armero</em> (exclusivo de armas de fuego), herramientas de hojalatero o reparación sin prueba (Asinine); añadido el objeto <em>Estuche impermeable para pólvora</em> (5 po, 1 lb) que protege armas de fuego de la lluvia salvo inmersión forzada."
+  ],
+  "2.7.33": [
+    "<strong>Sincronización bidireccional de <em>Medica Plantarum</em>:</strong> al identificar un espécimen desde el Herbolario de Armas Ampliadas, también queda registrado en <code>expedicion-chult.mpSeen</code> si el módulo está activo."
+  ],
   "2.7.13": [
     "Con <em>Expedición por Chult</em> 1.42.0, el forrajeo del Herbolario usa el clima del día: la humedad y las esporas lo facilitan y el calor extremo lo dificulta."
   ],

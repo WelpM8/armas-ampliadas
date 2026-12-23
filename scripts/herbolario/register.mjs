@@ -59,23 +59,18 @@ export function registerHerbolarioInit() {
 
   // Compatibilidad directa con heridas-graves (clinic.mjs lee globalThis.HerbolarioAlquimia)
   globalThis.HerbolarioAlquimia = herbolarioApi;
-}
 
-export function registerHerbolarioReady() {
-  if (globalThis.game?.modules?.get?.(LEGACY_HYA_ID)?.active) {
-    globalThis.ui?.notifications?.warn?.(HT("LegacyModuleWarn"));
-  }
-  globalThis.HerbolarioAlquimia = herbolarioApi;
-
+  // Debe registrarse en `init` (no en `ready`), porque Foundry v14 construye los controles de escena antes de `ready`.
   Hooks.on("getSceneControlButtons", (controls) => {
-    const tokenControls = controls?.tokens ?? (Array.isArray(controls) ? controls.find(c => c.name === "token") : null);
+    const tokenControls = controls?.tokens ?? controls?.token ?? (Array.isArray(controls) ? controls.find(c => c.name === "token") : null);
     if (!tokenControls?.tools) return;
     const tool = {
       name: "herbolario-y-alquimia",
       title: "AA.Herbal.ToolTitle",
       icon: "fa-solid fa-seedling",
       button: true,
-      order: 95,
+      visible: true,
+      order: Array.isArray(tokenControls.tools) ? 95 : Object.keys(tokenControls.tools).length,
       onChange: () => openHerbalism()
     };
     if (Array.isArray(tokenControls.tools)) {
@@ -84,6 +79,14 @@ export function registerHerbolarioReady() {
       tokenControls.tools[tool.name] = tool;
     }
   });
+}
+
+export function registerHerbolarioReady() {
+  if (globalThis.game?.modules?.get?.(LEGACY_HYA_ID)?.active) {
+    globalThis.ui?.notifications?.warn?.(HT("LegacyModuleWarn"));
+  }
+  globalThis.HerbolarioAlquimia = herbolarioApi;
+
 
   Hooks.on("dnd5e.postUseActivity", async (activity) => {
     try {

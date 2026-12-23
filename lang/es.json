@@ -2698,7 +2698,11 @@
       "CoatPoison": "Veneno",
       "CoatHits": "le quedan {n} golpe(s)",
       "CoatRestShort": "desc.",
-      "ItemCharges": "Cargas {rem}/{max}"
+      "ItemCharges": "Cargas {rem}/{max}",
+      "BrokenTipAsinine": "Arma de fuego rota (se repara con herramientas sin prueba).",
+      "BrokenTipOil": "Arma de fuego rota: llevas Aceite de armero (reparación automática gastando 1 dosis).",
+      "BrokenTipDC": "Arma de fuego rota: reparar con Herramientas de hojalatero (CD {dc}).",
+      "BrokenTipNoTools": "Arma de fuego rota: requiere Herramientas de hojalatero (CD {dc}) o Aceite de armero."
     },
     "Folder": {
       "armas": {
@@ -3324,7 +3328,7 @@
       "bear-trap": "Se coloca en un espacio de 5 pies. La primera criatura que lo pise debe superar una salvación de Destreza CD 13 o sufrir 1d8 de daño perforante y quedar apresada (velocidad 0; acción con prueba de Fuerza CD 13 para liberarse).",
       "barbed-caltrops": "Esparces abrojos dentados en un área de 5 pies. Quien entre debe superar una salvación de Destreza CD 15 o detener su movimiento, sufrir 1d4 de daño perforante y perder 10 pies de velocidad hasta recuperar 1 punto de golpe.",
       "powder-horn": "Cuerno sellado contra la humedad con pólvora negra suficiente para 20 disparos de arma de fuego o para improvisar cargas explosivas.",
-      "gunsmith-oil": "Aceite fino de mantenimiento. Como acción, limpia y lubrica un arma de fuego encasquillada o el mecanismo de una ballesta para repararla sin tirada de herramientas.",
+      "gunsmith-oil": "Aceite fino de mantenimiento exclusivo para armas de fuego. Como acción, limpia y lubrica un arma de fuego encasquillada o rota para repararla sin tirada de herramientas.",
       "armor-blades": "Cuchillas acopladas a la armadura (+10 lb.). Cada vez que tengas éxito en una prueba de presa o seas apresado por un enemigo, esa criatura sufre 3 puntos de daño cortante.",
       "flexible-metal-wire": "Alambre metálico flexible de 10 pies (5 puntos de golpe). Puede romperse con una prueba de Fuerza CD 20.",
       "bounty-hunters-pack": "Incluye un cofre, 2 estuches para mapas y pergaminos, ariete portátil, martillo, 10 pies de cadena, 50 pies de cuerda de cáñamo, linterna sorda, cerradura, grilletes, 5 frascos de aceite, 10 pitones, 10 clavos de hierro, 10 hojas de pergamino, 1 frasco de tinta, 5 plumas, 5 días de raciones y un odre.",
@@ -3334,6 +3338,7 @@
       "bandolier-charges": "Bandolera de cuero para el hombro equipada con cartuchos de papel medidos de pólvora negra y tubos de munición para recargar con rapidez en pleno combate (2 lb, 5 po). Facilita acceso de recarga rápida para armas de fuego.",
       "gun-cleaning-kit": "Estuche compacto con baquetas, cepillos de alambre, paños aceitados, agujas de limpieza y disolvente para retirar los residuos de pólvora de cañones y llaves (1 lb, 4 po). Evita las penalizaciones por suciedad (-1 al ataque y +1 a fallo de tiro tras 5 disparos).",
       "fine-powder-flask": "Frasco calibrado de latón y asta con boquilla de precisión que dosifica la carga exacta de pólvora fina (1 lb, 8 po). Reduce en 1 el valor de fallo de tiro (misfire) de un arma de fuego.",
+      "waterproof-case": "Estuche sellado e impermeable de cuero encerado y latón que protege la pólvora negra y las armas de fuego de la humedad (1 lb, 5 po). Mientras lo lleves en el inventario, la lluvia no moja tus armas de fuego (salvo inmersión o efectos forzados).",
       "Stun": "Aturdido (Bomba aturdidora)",
       "Poison": "Envenenado (Bomba venenosa)",
       "antimagic-bomb": "*Bomba alquímica arrojadiza (20/60 pies) · Compra: 200 po · Fabricación: 100 po*\n\n### Efecto (Base)\n- **Esfera antimagia:** Crea una **esfera de 5 pies de radio** de espacio antimagia que expira al final de tu siguiente turno.\n- **Supresión arcana:** Impide lanzar conjuros dentro o a través del área (incluidas transformaciones), rompe la concentración y desactiva objetos y efectos mágicos hasta que salgan del área.\n- **Constructos mágicos:** Deben superar una salvación de **Carisma CD 10** o quedar **inconscientes** hasta ser reactivados (**apresados** hasta que acabe el efecto si superan).\n\n### Esquemas superiores\n- **Mejorada** *(600 po / 400 po)*: **CD 14**, dura **2 asaltos** (hasta el final de tu turno posterior al siguiente) y el radio aumenta a **10 pies**.\n- **Perfeccionada** *(1,200 po / 800 po)*: **CD 18**, radio de **15 pies**; al terminar, el área queda drenada de magia durante **15 minutos** (impide lanzar conjuros, pero no bloquea efectos activos, conjuros lanzados a través ni objetos).",
@@ -5251,7 +5256,16 @@
         "hunterPack": "Botín cazamonstruos",
         "relicVault": "Cámara de reliquias",
         "herbalistSatchel": "Zurrón de herbolario",
-        "chultExpedition": "Expedición por Chult"
+        "chultExpedition": "Expedición por Chult",
+        "chultSurvival": "Supervivencia en Chult",
+        "blacksmith": "Herrero / Forja",
+        "mineralsOnly": "Solo minerales",
+        "drugsOnly": "Solo drogas y licores",
+        "healingOnly": "Solo curaciones",
+        "herbsOnly": "Solo hierbas",
+        "smugglerWeird": "Contrabando exótico",
+        "undeadCrypt": "Cripta y no muertos",
+        "underdarkStash": "Alijo de la Suboscura"
       },
       "AddEquip": "Equipo",
       "AddMat": "Material",
@@ -5286,7 +5300,9 @@
         "realms": "Tesoros de Faerûn",
         "chult": "Chult (selva)",
         "herbalist": "Herbolario y Botánica",
-        "barovia": "Barovia (nieblas y horror)"
+        "barovia": "Barovia (nieblas y horror)",
+        "healing": "Curaciones y remedios",
+        "blacksmith": "Herrero y forja"
       },
       "ScaleLabel": "Escala de encuentro",
       "AddSearchPlaceholder": "Buscar objeto exacto del compendio para añadir...",
@@ -5332,7 +5348,35 @@
       "ItemsCount": "{n} objetos",
       "ClearAll": "Vaciar el botín",
       "EmptyHint": "Elige una plantilla o ajusta la configuración y pulsa Generar botín.",
-      "PlaqueSub": "Botín de un encuentro"
+      "PlaqueSub": "Botín de un encuentro",
+      "PresetTierTip": "Preset de grado: ajusta también el Tier y la rareza máxima (mantiene tu 1×–4×).",
+      "PresetThemeTip": "Preset temático: respeta tu Tier, rareza máxima y multiplicador (1×–4×) actuales.",
+      "PresetGroup": {
+        "tier": "Grado",
+        "specialty": "Especialidades",
+        "theme": "Temáticos y raros",
+        "custom": "Tus presets"
+      },
+      "NoDuplicates": "Evitar duplicados",
+      "CustomPresetSave": "Guardar",
+      "CustomPresetSaveTitle": "Guardar preset personalizado",
+      "CustomPresetName": "Nombre del preset",
+      "CustomPresetPlaceholder": "Ej.: Cofre de Omu",
+      "CustomPresetDelete": "Eliminar preset",
+      "CustomPresetRenameTitle": "Renombrar preset",
+      "CustomPresetExport": "Exportar presets (JSON)",
+      "CustomPresetExportHint": "Copia este JSON para guardarlo o importarlo en otro mundo.",
+      "CustomPresetExported": "{n} preset(s) copiados al portapapeles.",
+      "CustomPresetImport": "Importar presets (JSON)",
+      "CustomPresetImportHint": "Pega aquí el JSON exportado de presets personalizados.",
+      "CustomPresetImported": "{n} preset(s) importado(s).",
+      "CustomPresetImportErr": "No se pudo importar: {msg}",
+      "HistoryTitle": "Historial reciente ({n})",
+      "HistoryClear": "Vaciar historial",
+      "RollTableBtn": "Exportar a RollTable",
+      "RollTablePrefix": "Botín",
+      "RollTableEmpty": "No hay objetos en el botín para exportar.",
+      "RollTableDone": "Tabla creada: {name} ({n} entradas)."
     },
     "ItemDesc": {
       "falchion": "Espada ancha y pesada de un solo filo con punta recortada pensada para tajos brutales.",
@@ -7125,10 +7169,6 @@
         "Name": "Dotes y rasgos del campamento",
         "Hint": "Chef, Ambrosía y Mantenimiento de constructo: golosinas, comida del descanso corto y mantenimiento con sus fases de desgaste. Apágalo para llevarlo a mano."
       },
-      "flashAuto": {
-        "Name": "Flash Token Bar automático en salvaciones",
-        "Hint": "Si Flash Token Bar 5e está activo, envía automáticamente las salvaciones de expedición al aparecer la tarjeta (sin pulsar el botón)."
-      },
       "hamundMeatgrinder": {
         "Name": "Picadora de carne (Herbolario)",
         "Hint": "Aplica +2 a las CDs del Herbolario de Hamund y Herbal Medicine (toxicidad, adicciones, venenos y recolección dirigida) de forma independiente o sincronizada con Chult.",
@@ -7658,7 +7698,6 @@
       "AutoPass": "la supera sola (resistencia al fuego)",
       "PlusExhaustion": "+1 cansancio",
       "Sick": "enfermo",
-      "RollAll": "Tirar todas",
       "Flavor": "{kind} (CD {dc})",
       "shiveringCure": "Mal de los temblores (repetición)",
       "leechesCure": "Sanguijuelas (repetición)",
@@ -7680,7 +7719,17 @@
       "Remedy": "+1d4 del remedio",
       "AdvantageTreated": "con ventaja (tratada en la clínica)",
       "AdvantageNursed": "con ventaja (cuidados de anoche)",
-      "RollFlash": "Pedir con Flash"
+      "bloodRot": "Putrefacción de sangre",
+      "cackleFever": "Fiebre de la risa",
+      "boneAche": "Dolor de huesos",
+      "greenRot": "Podredumbre verde",
+      "dengue": "Fiebre quebrantahuesos",
+      "venomFever": "Fiebre del veneno",
+      "jungleScab": "Sarna de la jungla",
+      "riverBlind": "Oncocercosis del río",
+      "ashLung": "Pulmón de ceniza",
+      "redSlough": "Descamación roja",
+      "swampMadness": "Locura del pantano"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -8278,7 +8327,6 @@
         "exp-open-cache": "Tira el alijo y reparte lo que hay.",
         "exp-open-camp": "Abre tu ventana de campamento.",
         "exp-save": "Tira esta salvación.",
-        "exp-save-all": "Tira todas las salvaciones pendientes (las de quien no está conectado).",
         "exp-enc-place": "Pone en la escena que tengas abierta las criaturas del encuentro, ocultas, para revelarlas cuando aparezcan.",
         "exp-ambrosia-divine": "Gasta un uso de Canalizar Divinidad: +2 × nivel de clérigo a cada comensal y cura sus enfermedades."
       },
@@ -8295,8 +8343,6 @@
       "castEnhance": "Lanza Potenciar característica sobre el compañero elegido.",
       "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)",
       "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo.",
-      "flashCamp": "Pide las tiradas de campamento pendientes a los jugadores con Flash Token Bar",
-      "flashMarch": "Pide las tiradas de marcha pendientes a los jugadores con Flash Token Bar",
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo)."
     },
@@ -8804,6 +8850,50 @@
       "mist": {
         "Name": "Infusión de loto azul",
         "Desc": "Pétalos secos de loto azul de los lagos de Chult. Despeja la cabeza de la fiebre de la bruma."
+      },
+      "bloodRot": {
+        "Name": "Bálsamo cauterizante",
+        "Desc": "Resina roja de copal mezclada con ceniza caliente y miel. Sella heridas supurantes y frena la putrefacción de sangre."
+      },
+      "cackleFever": {
+        "Name": "Brebaje de valeriana",
+        "Desc": "Extracto amargo de raíz de valeriana y hoja de tilo. Calma los espasmos y la risa descontrolada de la fiebre."
+      },
+      "boneAche": {
+        "Name": "Cataplasma de sauce",
+        "Desc": "Corteza de sauce hervida con arcilla tibia para vendar las articulaciones. Alivia el dolor de huesos."
+      },
+      "greenRot": {
+        "Name": "Pasta de ceniza y cal",
+        "Desc": "Mezcla alcalina que quema los zarcillos superficiales sin dañar la piel sana. Combate la podredumbre verde."
+      },
+      "dengue": {
+        "Name": "Infusión de hoja de papaya",
+        "Desc": "Cocimiento verde amargo usado por los guías de Chult para frenar la fiebre quebrantahuesos."
+      },
+      "venomFever": {
+        "Name": "Infusión de bezoar",
+        "Desc": "Polvo de piedra estomacal disuelto en vino tibio con hierbas amargas. Ayuda a purgar la fiebre del veneno."
+      },
+      "jungleScab": {
+        "Name": "Aceite de neem y alquitrán",
+        "Desc": "Aceite espeso de olor fuerte que ahoga los ácaros bajo la piel y alivia la sarna de la jungla."
+      },
+      "riverBlind": {
+        "Name": "Lavado de manzanilla",
+        "Desc": "Infusión colada dos veces en paño limpio para lavar los párpados y combatir la oncocercosis del río."
+      },
+      "ashLung": {
+        "Name": "Jarabe de miel y menta",
+        "Desc": "Miel silvestre tibia con hojas de menta machacadas. Abre los bronquios congestionados por el pulmón de ceniza."
+      },
+      "redSlough": {
+        "Name": "Tónico de sangre de dragón",
+        "Desc": "Savia escarlata muy concentrada de un árbol raro de la selva profunda. Detiene el sangrado de la descamación roja."
+      },
+      "swampMadness": {
+        "Name": "Cocimiento de salvia",
+        "Desc": "Salvia blanca, romero y raíz de loto hervidos a fuego lento. Despeja la mente de la locura del pantano."
       }
     },
     "Hamund": {

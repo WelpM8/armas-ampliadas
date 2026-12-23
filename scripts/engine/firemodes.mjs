@@ -135,6 +135,6 @@ export async function onFireModeAction(message, action, data = {}) {
 export function registerFireModes() {
   register("aaKnockOutArm", (payload) => armKnockOut(payload));
   Hooks.on("updateActor", (actor, change) => { if (isAuthority()) onKnockOutUpdate(actor, change).catch(err => console.warn(`${MODULE_ID} | cañón aturdidor`, err)); });
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { onFireModeAttack(rolls, data).catch(err => console.warn(`${MODULE_ID} | modos de fuego`, err)); });
-  Hooks.on("dnd5e.rollDamageV2", (rolls, data) => { try { onFireModeDamage(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | modos de fuego`, err); } });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => { onFireModeAttack(rolls, data).catch(err => console.warn(`${MODULE_ID} | modos de fuego`, err)); });
+  Hooks.on("dnd5e.rollDamage", (rolls, data) => { try { onFireModeDamage(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | modos de fuego`, err); } });
 }

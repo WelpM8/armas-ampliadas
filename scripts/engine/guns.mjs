@@ -435,9 +435,9 @@ export async function onGunUsed(activity) {
 }
 
 export function registerGuns() {
-  Hooks.on("dnd5e.preRollAttackV2", (process) => onGunPreAttack(process));
+  Hooks.on("dnd5e.preRollAttack", (process) => onGunPreAttack(process));
   Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config) => { try { onGunBuildAttack(process, config); } catch (err) { console.warn(`${MODULE_ID} | armas de fuego`, err); } });
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { onGunRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | armas de fuego`, err)); });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => { onGunRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | armas de fuego`, err)); });
   Hooks.on("dnd5e.preUseActivity", (activity) => onGunPreUse(activity));
   Hooks.on("dnd5e.postUseActivity", (activity) => { onGunUsed(activity).catch(err => ui.notifications?.warn?.(err.message)); });
 }

@@ -28,6 +28,31 @@ import {
   splitCoinsToParty
 } from "../loot.mjs";
 
+const TIER_PRESETS = new Set(["minion", "boss", "hoard"]);
+const PRESET_GROUPS = [
+  { key: "tier", ids: ["minion", "boss", "hoard"] },
+  { key: "specialty", ids: ["blacksmith", "mineralsOnly", "healingOnly", "herbsOnly", "drugsOnly", "chultSurvival"] },
+  { key: "theme", ids: ["tavernBrawl", "alchemistStash", "gunpowderCache", "hunterPack", "relicVault", "herbalistSatchel", "chultExpedition", "undeadCrypt", "underdarkStash", "smugglerWeird"] }
+];
+const readCustomPresets = () => {
+  try {
+    const v = game.settings.get(MODULE_ID, "customLootPresets");
+    return Array.isArray(v) ? v.filter(x => x && x.id && x.name && x.cfg) : [];
+  } catch { return []; }
+};
+const writeCustomPresets = async (list) => {
+  try { await game.settings.set(MODULE_ID, "customLootPresets", list); } catch { /* sin ajuste */ }
+};
+const MAX_LOOT_HISTORY = 10;
+const readLootHistory = () => {
+  try {
+    const v = game.settings.get(MODULE_ID, "lootHistory");
+    return Array.isArray(v) ? v.filter(x => x && x.id && x.loot && Array.isArray(x.loot.items)) : [];
+  } catch { return []; }
+};
+const writeLootHistory = async (list) => {
+  try { await game.settings.set(MODULE_ID, "lootHistory", list.slice(0, MAX_LOOT_HISTORY)); } catch { /* sin ajuste */ }
+};
 const LOOT_PRESETS = {
   minion: { tier: "t1", maxRarity: "uncommon", theme: "any", equipmentCount: 1, equipmentScope: "all", materialsCount: 0, ammoCount: 1, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: false, includeBrands: true, brandChance: 0.25, brandMaxMilestone: 1 },
   boss: { tier: "t2", maxRarity: "rare", theme: "any", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 2, ammoCount: 1, herbsCount: 1, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 1.5, includeMaterials: true, includeBrands: true, brandChance: 0.6, brandMaxMilestone: 5 },
@@ -38,14 +63,24 @@ const LOOT_PRESETS = {
   hunterPack: { tier: "t2", maxRarity: "rare", theme: "monsterHunter", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, ammoCount: 2, herbsCount: 1, drugsCount: 0, consumablesCount: 2, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.4, brandMaxMilestone: 5 },
   relicVault: { tier: "t3", maxRarity: "veryRare", theme: "realms", equipmentCount: 2, equipmentScope: "wondrous", materialsCount: 3, ammoCount: 1, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 2, includeMaterials: true, includeBrands: true, brandChance: 0.5, brandMaxMilestone: 11 },
   herbalistSatchel: { tier: "t1", maxRarity: "rare", theme: "herbalist", equipmentCount: 0, equipmentScope: "all", materialsCount: 1, ammoCount: 0, herbsCount: 4, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 0.75, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
-  chultExpedition: { tier: "t2", maxRarity: "rare", theme: "chult", equipmentCount: 1, equipmentScope: "all", materialsCount: 1, ammoCount: 1, herbsCount: 2, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 }
+  chultExpedition: { tier: "t2", maxRarity: "rare", theme: "chult", equipmentCount: 1, equipmentScope: "all", materialsCount: 1, ammoCount: 1, herbsCount: 2, drugsCount: 1, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.35, brandMaxMilestone: 5 },
+  chultSurvival: { tier: "t2", maxRarity: "rare", theme: "chult", equipmentCount: 1, equipmentScope: "armor", materialsCount: 1, ammoCount: 1, herbsCount: 4, drugsCount: 0, consumablesCount: 2, includeCoins: false, coinMult: 0, includeMaterials: true, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  blacksmith: { tier: "t2", maxRarity: "rare", theme: "blacksmith", equipmentCount: 2, equipmentScope: "weapon", materialsCount: 4, ammoCount: 1, herbsCount: 0, drugsCount: 0, consumablesCount: 1, includeCoins: true, coinMult: 1, includeMaterials: true, includeBrands: true, brandChance: 0.3, brandMaxMilestone: 5 },
+  mineralsOnly: { tier: "t2", maxRarity: "veryRare", theme: "realms", equipmentCount: 0, equipmentScope: "all", materialsCount: 6, ammoCount: 0, herbsCount: 0, drugsCount: 0, consumablesCount: 0, includeCoins: false, coinMult: 0, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  drugsOnly: { tier: "t1", maxRarity: "rare", theme: "tavern", equipmentCount: 0, equipmentScope: "all", materialsCount: 0, ammoCount: 0, herbsCount: 0, drugsCount: 5, consumablesCount: 0, includeCoins: false, coinMult: 0, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  healingOnly: { tier: "t2", maxRarity: "rare", theme: "healing", equipmentCount: 0, equipmentScope: "all", materialsCount: 0, ammoCount: 0, herbsCount: 2, drugsCount: 0, consumablesCount: 4, includeCoins: false, coinMult: 0, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  herbsOnly: { tier: "t2", maxRarity: "rare", theme: "herbalist", equipmentCount: 0, equipmentScope: "all", materialsCount: 0, ammoCount: 0, herbsCount: 6, drugsCount: 0, consumablesCount: 0, includeCoins: false, coinMult: 0, includeMaterials: false, includeBrands: false, brandChance: 0, brandMaxMilestone: 1 },
+  smugglerWeird: { tier: "t3", maxRarity: "veryRare", theme: "any", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, ammoCount: 2, herbsCount: 2, drugsCount: 2, consumablesCount: 2, includeCoins: true, coinMult: 1.5, includeMaterials: true, includeBrands: true, brandChance: 0.45, brandMaxMilestone: 11 },
+  undeadCrypt: { tier: "t2", maxRarity: "rare", theme: "undead", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, ammoCount: 1, herbsCount: 1, drugsCount: 0, consumablesCount: 2, includeCoins: true, coinMult: 1.25, includeMaterials: true, includeBrands: true, brandChance: 0.4, brandMaxMilestone: 5 },
+  underdarkStash: { tier: "t3", maxRarity: "veryRare", theme: "underdark", equipmentCount: 1, equipmentScope: "all", materialsCount: 2, ammoCount: 1, herbsCount: 1, drugsCount: 2, consumablesCount: 1, includeCoins: true, coinMult: 1.25, includeMaterials: true, includeBrands: true, brandChance: 0.45, brandMaxMilestone: 11 }
 };
 
 const { ApplicationV2 } = foundry.applications.api;
+const evStop = (ev) => { try { ev?.preventDefault?.(); ev?.stopPropagation?.(); } catch { /* noop */ } };
 const opt = (v, l, sel) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(l)}</option>`;
 const field = (label, input) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
 /** Campos que se recuerdan entre sesiones (el nombre del encuentro y el destinatario, no). */
-const REMEMBERED = ["tier", "maxRarity", "equipmentCount", "equipmentScope", "materialsCount", "ammoCount", "herbsCount", "drugsCount", "consumablesCount", "includeCoins", "coinMult", "includeMaterials", "includeBrands", "brandChance", "brandMaxMilestone", "theme", "scale"];
+const REMEMBERED = ["tier", "maxRarity", "equipmentCount", "equipmentScope", "materialsCount", "ammoCount", "herbsCount", "drugsCount", "consumablesCount", "includeCoins", "coinMult", "includeMaterials", "includeBrands", "noDuplicates", "brandChance", "brandMaxMilestone", "theme", "scale"];
 function savedLootConfig() {
   try {
     const v = game.settings.get(MODULE_ID, "lootConfig");
@@ -82,10 +117,153 @@ export class LootCreatorApp extends ApplicationV2 {
         } catch (err) { ui.notifications?.error?.(err.message); }
         this.render();
       },
-      applyPreset: function (_ev, target) {
-        const p = LOOT_PRESETS[target?.dataset?.preset];
+      saveCustomPreset: async function () {
+        if (!game.user?.isGM) return;
+        const name = await foundry.applications.api.DialogV2.prompt({
+          window: { title: loc("Loot.CustomPresetSaveTitle"), icon: "fa-solid fa-bookmark" },
+          content: `<div class="form-group"><label>${esc(loc("Loot.CustomPresetName"))}</label><div class="form-fields"><input type="text" name="presetName" maxlength="40" placeholder="${esc(loc("Loot.CustomPresetPlaceholder"))}" autofocus></div></div>`,
+          ok: { label: loc("Loot.CustomPresetSave"), icon: "fa-solid fa-check", callback: (_e, btn) => btn.form?.elements?.presetName?.value?.trim() || "" },
+          rejectClose: false
+        });
+        if (!name) return;
+        const list = readCustomPresets();
+        const id = foundry?.utils?.randomID?.(8) ?? `cp${Date.now().toString(36)}`;
+        const cfgSnap = Object.fromEntries(REMEMBERED.map(k => [k, this.cfg[k]]));
+        list.push({ id, name: name.slice(0, 40), cfg: cfgSnap });
+        await writeCustomPresets(list);
+        this.activePreset = `custom:${id}`;
+        this.render();
+      },
+      applyCustomPreset: function (_ev, target) {
+        const id = target?.dataset?.id;
+        const p = readCustomPresets().find(x => x.id === id);
         if (!p) return;
-        this.cfg = { ...this.cfg, ...p };
+        this.activePreset = `custom:${id}`;
+        this.cfg = { ...this.cfg, ...p.cfg };
+        this._saveCfg();
+        this.doGenerate();
+      },
+      renameCustomPreset: async function (_ev, target) {
+        evStop(_ev);
+        const id = target?.dataset?.id;
+        const list = readCustomPresets();
+        const item = list.find(x => x.id === id);
+        if (!item) return;
+        const name = await foundry.applications.api.DialogV2.prompt({
+          window: { title: loc("Loot.CustomPresetRenameTitle"), icon: "fa-solid fa-pen" },
+          content: `<div class="form-group"><label>${esc(loc("Loot.CustomPresetName"))}</label><div class="form-fields"><input type="text" name="presetName" maxlength="40" value="${esc(item.name)}" autofocus></div></div>`,
+          ok: { label: loc("Loot.CustomPresetSave"), icon: "fa-solid fa-check", callback: (_e, btn) => btn.form?.elements?.presetName?.value?.trim() || "" },
+          rejectClose: false
+        });
+        if (!name) return;
+        item.name = name.slice(0, 40);
+        await writeCustomPresets(list);
+        this.render();
+      },
+      exportCustomPresets: async function () {
+        const list = readCustomPresets();
+        const jsonText = JSON.stringify(list, null, 2);
+        try { await navigator.clipboard?.writeText?.(jsonText); ui.notifications?.info?.(loc("Loot.CustomPresetExported", { n: list.length })); } catch { /* fallback dialog */ }
+        await foundry.applications.api.DialogV2.prompt({
+          window: { title: loc("Loot.CustomPresetExport"), icon: "fa-solid fa-file-export" },
+          content: `<p>${esc(loc("Loot.CustomPresetExportHint"))}</p><textarea rows="10" style="width:100%;font-family:monospace;font-size:11px;" readonly>${esc(jsonText)}</textarea>`,
+          ok: { label: "OK", icon: "fa-solid fa-check" },
+          rejectClose: false
+        });
+      },
+      importCustomPresets: async function () {
+        if (!game.user?.isGM) return;
+        const raw = await foundry.applications.api.DialogV2.prompt({
+          window: { title: loc("Loot.CustomPresetImport"), icon: "fa-solid fa-file-import" },
+          content: `<p>${esc(loc("Loot.CustomPresetImportHint"))}</p><textarea name="json" rows="10" style="width:100%;font-family:monospace;font-size:11px;" placeholder="[{ &quot;name&quot;: &quot;...&quot;, &quot;cfg&quot;: { ... } }]"></textarea>`,
+          ok: { label: loc("Loot.CustomPresetImport"), icon: "fa-solid fa-check", callback: (_e, btn) => btn.form?.elements?.json?.value?.trim() || "" },
+          rejectClose: false
+        });
+        if (!raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) throw new Error("JSON array expected");
+          const current = readCustomPresets();
+          let added = 0;
+          for (const entry of parsed) {
+            if (!entry?.name || typeof entry.cfg !== "object" || !entry.cfg) continue;
+            const id = foundry?.utils?.randomID?.(8) ?? `cp${Date.now().toString(36)}${added}`;
+            const cfgSnap = Object.fromEntries(REMEMBERED.filter(k => k in entry.cfg).map(k => [k, entry.cfg[k]]));
+            current.push({ id, name: String(entry.name).slice(0, 40), cfg: cfgSnap });
+            added++;
+          }
+          await writeCustomPresets(current);
+          ui.notifications?.info?.(loc("Loot.CustomPresetImported", { n: added }));
+          this.render();
+        } catch (err) {
+          ui.notifications?.error?.(loc("Loot.CustomPresetImportErr", { msg: err?.message ?? String(err) }));
+        }
+      },
+      restoreHistory: function (_ev, target) {
+        const id = target?.dataset?.id;
+        const entry = readLootHistory().find(x => x.id === id);
+        if (!entry?.loot) return;
+        this.loot = JSON.parse(JSON.stringify(entry.loot));
+        this.assign = {};
+        this.inspectUid = null;
+        this.catFilter = "all"; this.rarityFilter = "all"; this.bookFilter = "all";
+        this.render();
+      },
+      clearHistory: async function () {
+        await writeLootHistory([]);
+        this.render();
+      },
+      exportRollTable: async function () {
+        if (!game.user?.isGM) return;
+        if (!this.loot?.items?.length) { ui.notifications?.warn?.(loc("Loot.RollTableEmpty")); return; }
+        const label = this.loot.sourceName || (this.activePreset && LOOT_PRESETS[this.activePreset] ? loc(`Loot.Preset.${this.activePreset}`) : loc("Loot.Title"));
+        const name = `${loc("Loot.RollTablePrefix")}: ${label}`;
+        const results = this.loot.items.map((x, idx) => ({
+          type: "text",
+          weight: 1,
+          range: [idx + 1, idx + 1],
+          text: `${x.itemData?.name ?? x.name}${(Number(x.quantity) || 1) > 1 ? ` ×${x.quantity}` : ""}`,
+          img: x.itemData?.img ?? x.img ?? "icons/svg/chest.svg"
+        }));
+        try {
+          const table = await RollTable.create({
+            name,
+            formula: `1d${results.length}`,
+            replacement: true,
+            displayRoll: true,
+            results
+          });
+          ui.notifications?.info?.(loc("Loot.RollTableDone", { name: table?.name ?? name, n: results.length }));
+          table?.sheet?.render?.({ force: true });
+        } catch (err) {
+          ui.notifications?.error?.(err?.message ?? String(err));
+        }
+      },
+      deleteCustomPreset: async function (_ev, target) {
+        evStop(_ev);
+        const id = target?.dataset?.id;
+        if (!id) return;
+        const next = readCustomPresets().filter(x => x.id !== id);
+        await writeCustomPresets(next);
+        if (this.activePreset === `custom:${id}`) this.activePreset = null;
+        this.render();
+      },
+      applyPreset: function (_ev, target) {
+        const key = target?.dataset?.preset;
+        const p = LOOT_PRESETS[key];
+        if (!p) return;
+        this.activePreset = key;
+        const isTierPreset = TIER_PRESETS.has(key);
+        const next = isTierPreset
+          ? { ...this.cfg, ...p }
+          : {
+              ...this.cfg,
+              ...p,
+              tier: this.cfg.tier,
+              maxRarity: this.cfg.maxRarity,
+              brandMaxMilestone: LOOT_TIERS[this.cfg.tier]?.brandMilestone ?? this.cfg.brandMaxMilestone
+            };
+        this.cfg = next;
         this._saveCfg();
         this.doGenerate();
       },
@@ -185,6 +363,7 @@ export class LootCreatorApp extends ApplicationV2 {
     coinMult: 1,
     includeMaterials: true,
     includeBrands: true,
+    noDuplicates: true,
     brandChance: 0.4,
     brandMaxMilestone: 5,
     theme: "any",
@@ -216,6 +395,12 @@ export class LootCreatorApp extends ApplicationV2 {
     this.rarityFilter = "all";
     this.bookFilter = "all";
     this.loot = generateLoot(this.cfg);
+    if (this.loot?.items?.length) {
+      const hist = readLootHistory();
+      const label = this.loot.sourceName || (this.activePreset?.startsWith("custom:") ? (readCustomPresets().find(p => `custom:${p.id}` === this.activePreset)?.name ?? loc("Loot.Title")) : (this.activePreset && LOOT_PRESETS[this.activePreset] ? loc(`Loot.Preset.${this.activePreset}`) : loc(`Loot.Theme.${this.loot.theme}`)));
+      hist.unshift({ id: this.loot.id || `${Date.now()}`, ts: Date.now(), label, count: this.loot.items.length, totalGp: lootTotalValueGp(this.loot), loot: JSON.parse(JSON.stringify(this.loot)) });
+      void writeLootHistory(hist);
+    }
     if (render) this.render();
   }
 
@@ -238,8 +423,17 @@ export class LootCreatorApp extends ApplicationV2 {
 
     const configHTML = `<aside class="aa-wb-aside aa-forge-section">
       <div class="aa-wb-aside-block">
-        <h4>${esc(loc("Loot.PresetsLabel"))}</h4>
-        <div class="aa-wb-chips aa-preset-row">${Object.keys(LOOT_PRESETS).map(k => `<button type="button" class="aa-wb-chip" data-action="applyPreset" data-preset="${k}">${esc(loc(`Loot.Preset.${k}`))}</button>`).join("")}</div>
+        <div class="aa-preset-head"><h4>${esc(loc("Loot.PresetsLabel"))}</h4><button type="button" class="aa-wb-chip aa-preset-save-btn" data-action="saveCustomPreset" data-tooltip="${esc(loc("Loot.CustomPresetSaveTitle"))}"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Loot.CustomPresetSave"))}</button></div>
+        ${PRESET_GROUPS.map(g => `<div class="aa-preset-group"><span class="aa-preset-group-label">${esc(loc(`Loot.PresetGroup.${g.key}`))}</span><div class="aa-wb-chips aa-preset-row">${g.ids.filter(k => LOOT_PRESETS[k]).map(k => {
+          const tip = loc(TIER_PRESETS.has(k) ? "Loot.PresetTierTip" : "Loot.PresetThemeTip");
+          return `<button type="button" class="aa-wb-chip${this.activePreset === k ? " is-active" : ""}" data-action="applyPreset" data-preset="${k}" data-kind="${TIER_PRESETS.has(k) ? "tier" : "theme"}" data-tooltip="${esc(tip)}">${esc(loc(`Loot.Preset.${k}`))}</button>`;
+        }).join("")}</div></div>`).join("")}
+        ${(() => {
+          const custom = readCustomPresets();
+          if (!custom.length) return "";
+          const ioBtns = `<span class="aa-custom-preset-io"><button type="button" class="aa-custom-preset-del" data-action="importCustomPresets" data-tooltip="${esc(loc("Loot.CustomPresetImport"))}" aria-label="${esc(loc("Loot.CustomPresetImport"))}"><i class="fa-solid fa-file-import" inert></i></button>${custom.length ? `<button type="button" class="aa-custom-preset-del" data-action="exportCustomPresets" data-tooltip="${esc(loc("Loot.CustomPresetExport"))}" aria-label="${esc(loc("Loot.CustomPresetExport"))}"><i class="fa-solid fa-file-export" inert></i></button>` : ""}</span>`;
+          return `<div class="aa-preset-group"><div class="aa-preset-head"><span class="aa-preset-group-label">${esc(loc("Loot.PresetGroup.custom"))}</span>${ioBtns}</div><div class="aa-wb-chips aa-preset-row">${custom.map(p => `<span class="aa-custom-preset-wrap"><button type="button" class="aa-wb-chip${this.activePreset === `custom:${p.id}` ? " is-active" : ""}" data-action="applyCustomPreset" data-id="${esc(p.id)}">${esc(p.name)}</button><button type="button" class="aa-custom-preset-del" data-action="renameCustomPreset" data-id="${esc(p.id)}" aria-label="${esc(loc("Loot.CustomPresetRenameTitle"))}" data-tooltip="${esc(loc("Loot.CustomPresetRenameTitle"))}"><i class="fa-solid fa-pen" inert></i></button><button type="button" class="aa-custom-preset-del" data-action="deleteCustomPreset" data-id="${esc(p.id)}" aria-label="${esc(loc("Loot.CustomPresetDelete"))}" data-tooltip="${esc(loc("Loot.CustomPresetDelete"))}">×</button></span>`).join("")}</div></div>`;
+        })()}
       </div>
       <div class="aa-wb-aside-block is-form">
         <h4>${esc(loc("Loot.ConfigLegend"))}</h4>
@@ -259,12 +453,18 @@ export class LootCreatorApp extends ApplicationV2 {
           <label class="aa-check"><input type="checkbox" name="includeCoins"${c.includeCoins ? " checked" : ""}> ${esc(loc("Loot.IncludeCoins"))}</label>
           <label class="aa-check"><input type="checkbox" name="includeMaterials"${c.includeMaterials ? " checked" : ""}> ${esc(loc("Loot.IncludeMaterials"))}</label>
           <label class="aa-check"><input type="checkbox" name="includeBrands"${c.includeBrands ? " checked" : ""}> ${esc(loc("Loot.IncludeBrands"))}</label>
+          <label class="aa-check"><input type="checkbox" name="noDuplicates"${c.noDuplicates !== false ? " checked" : ""}> ${esc(loc("Loot.NoDuplicates"))}</label>
         </div>
         ${c.includeCoins ? field(loc("Loot.CoinMult"), `<input type="number" name="coinMult" min="0.25" max="10" step="0.25" value="${c.coinMult}">`) : ""}
         ${c.includeBrands ? field(loc("Loot.BrandSettings"), `<div class="aa-loot-pair"><select name="brandChance">${chanceOpts}</select><select name="brandMaxMilestone">${mstoneOpts}</select></div>`) : ""}
       </details>
       </div>
       <div class="aa-loot-roll-bar"><button type="button" class="wb-btn is-primary is-big aa-forge-cta aa-loot-roll" data-action="rollLoot"><i class="fa-solid fa-dice-d20" inert></i> ${esc(loc(this.loot ? "Loot.RerollBtn" : "Loot.RollBtn"))}</button></div>
+      ${(() => {
+        const hist = readLootHistory();
+        if (!hist.length) return "";
+        return `<details class="aa-loot-more aa-loot-history"><summary><i class="fa-solid fa-clock-rotate-left" inert></i> ${esc(loc("Loot.HistoryTitle", { n: hist.length }))}</summary><div class="aa-history-list">${hist.map(h => `<div class="aa-history-row"><button type="button" class="aa-history-btn" data-action="restoreHistory" data-id="${esc(h.id)}"><b>${esc(h.label)}</b> <span>(${h.count})</span></button></div>`).join("")}<button type="button" class="aa-wb-chip aa-history-clear" data-action="clearHistory">${esc(loc("Loot.HistoryClear"))}</button></div></details>`;
+      })()}
     </aside>`;
 
     let resultHTML = "";
@@ -319,7 +519,7 @@ export class LootCreatorApp extends ApplicationV2 {
         const tags = `${brandPills}${x.source === "chult" ? `<span class="aa-wb-tag">${esc(loc(`ChultTag.${x.book || "expedicionChult"}`))}</span>` : ""}`;
         return `<div class="aa-shop-entry${isOpen ? " is-open" : ""}">
           <div class="aa-wb-row aa-loot-row r-${esc(x.rarity || "common")}">
-            <span class="aa-wb-icon"><img src="${esc(x.img || "icons/commodities/treasure/chest-wooden-gold.webp")}" alt="" width="32" height="32" onerror="this.onerror=null;this.src='icons/commodities/treasure/chest-wooden-gold.webp'"></span>
+            <span class="aa-wb-icon"><img src="${esc(x.img || "icons/svg/chest.svg")}" alt="" width="32" height="32" onerror="this.onerror=null;this.src='icons/svg/chest.svg'"></span>
             <div class="aa-shop-info">
               <div class="aa-wb-name aa-loot-card-title"><button type="button" class="aa-link-btn" data-action="inspectItem" data-uid="${esc(x.uid)}" aria-expanded="${isOpen}">${esc(x.name)}</button>${rarityPill(x.rarity)}</div>
               ${(meta || tags || party.length) ? `<div class="aa-wb-meta aa-loot-meta">${party.length ? `<label class="aa-loot-assign"><i class="fa-solid fa-hand-holding-hand" inert></i><select data-assign="${esc(x.uid)}" aria-label="${esc(`${loc("Loot.AssignTo")}: ${x.name}`)}" data-tooltip="${esc(loc("Loot.AssignTo"))}">${opt("", loc("Loot.AssignNone"), this.assign[x.uid] ?? "")}${party.map(p => opt(p.id, p.name, this.assign[x.uid] ?? "")).join("")}</select></label>` : ""}${tags}${meta}</div>` : ""}
@@ -357,6 +557,7 @@ export class LootCreatorApp extends ApplicationV2 {
       const actorSel = chars.length ? `<select name="targetActorId" aria-label="${esc(loc("Loot.AwardBtn"))}">${chars.map(a => opt(a.id, a.name, defActor)).join("")}</select>` : "";
       lootFoot = `<footer class="aa-wb-foot aa-loot-footer">
           <div class="aa-wb-foot-info aa-loot-total"><strong>${lootTotalValueGp(this.loot).toLocaleString(game.i18n.lang)} ${esc(loc("Coin.gp"))}</strong><span>${esc(loc("Loot.TotalValue"))}</span></div>
+          ${this.loot.items.length ? `<button type="button" class="wb-btn is-icon is-big" data-action="exportRollTable" data-tooltip="${esc(loc("Loot.RollTableBtn"))}" aria-label="${esc(loc("Loot.RollTableBtn"))}"><i class="fa-solid fa-table-list" inert></i></button>` : ""}
           ${this.loot.items.length ? `<button type="button" class="wb-btn is-icon is-big" data-action="clearLoot" data-tooltip="${esc(loc("Loot.ClearAll"))}" aria-label="${esc(loc("Loot.ClearAll"))}"><i class="fa-solid fa-trash" inert></i></button>` : ""}
           <span class="aa-wb-spacer"></span>
           <button type="button" class="wb-btn is-big" data-action="sendChat"><i class="fa-solid fa-comments" inert></i> ${esc(loc("Loot.SendChatBtn"))}</button>

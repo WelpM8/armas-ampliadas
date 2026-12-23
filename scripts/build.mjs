@@ -1616,7 +1616,7 @@ export function buildTables() {
     mkTable("enchanted-ammo-101", "icons/weapons/ammunition/arrow-broadhead-glowing-orange.webp", ea101, "municion"),
     mkTable("legendary-locker", "icons/weapons/ammunition/arrow-broadhead.webp", eaLeg, "municion"),
     mkTable("fimr-runes", "icons/magic/symbols/runes-star-pentagon-orange-purple.webp", fimrRunes, "materiales"),
-    mkTable("fimr-treasures", "icons/commodities/treasure/chest-wooden-gold.webp", fimrLootGear),
+    mkTable("fimr-treasures", "icons/svg/chest.svg", fimrLootGear),
     mkTable("motr-materials", "icons/commodities/gems/gem-faceted-blue.webp", motrMaterials, "materiales"),
     mkTable("motr-alchemy-poisons", "icons/commodities/materials/liquid-green.webp", motrAlchPoisons),
     mkTable("ad-tavern-drinks", "icons/consumables/potions/potion-flask-corked-orange.webp", adTavernDrinks)

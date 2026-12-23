@@ -271,7 +271,7 @@ export function registerArtillery() {
   Hooks.on("dnd5e.preUseActivity", (activity) => onArtilleryPreUse(activity));
   Hooks.on("dnd5e.postUseActivity", (activity) => { onArtilleryUsed(activity).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });
   Hooks.on("updateToken", (doc, change, options, userId) => { if (doc?.actor?.isOwner) onArtilleryTokenMove(doc, change, options, userId).catch(() => {}); });
-  Hooks.on("dnd5e.preRollAttackV2", (process) => onArtilleryPreAttack(process));
+  Hooks.on("dnd5e.preRollAttack", (process) => onArtilleryPreAttack(process));
   Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config) => { try { onArtilleryBuildAttack(process, config); } catch (err) { console.warn(`${MODULE_ID} | artillería`, err); } });
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { onArtilleryAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => { onArtilleryAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });
 }

@@ -1,4 +1,5 @@
 import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS, adFloraItemData } from "./data/amethyst-dragon-flora.mjs";
+import { MP_ING_BY_ID, mpIngredientItemData } from "./data/medica-plantarum.mjs";
 /**
  * Motor de herbolaria de Hamund's Herbalism Handbook en Herbolario y Alquimia:
  * forrajeo por bioma, recolección dirigida (Picking CD 25), uso, toxicidad opcional,
@@ -77,9 +78,10 @@ export const HERB_IDENTIFY_DC = Object.freeze({ common: 10, uncommon: 13, rare: 
 
 export const isHerbIdentified = (item) => !(item?.flags?.[MODULE_ID]?.identified === false || item?.system?.identified === false);
 
-export function herbIdentifyDC(herbId) {
-  const spec = HERBS_BY_ID[herbId] ?? AMETHYST_FLORA_BY_ID[herbId];
-  const base = HERB_IDENTIFY_DC[spec?.rarity ?? "common"] ?? 10;
+export function herbIdentifyDC(herbId, item = null) {
+  const spec = HERBS_BY_ID[herbId] ?? AMETHYST_FLORA_BY_ID[herbId] ?? HM_BY_ID[herbId];
+  const rarity = item?.flags?.[MODULE_ID]?.rarity ?? spec?.rarity ?? "common";
+  const base = HERB_IDENTIFY_DC[rarity] ?? 10;
   return base + getDCMod();
 }
 
@@ -132,31 +134,55 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
     data.name = HT("UnidentifiedName", { rarity: rLabel });
     data.system ??= {};
     data.system.identified = false;
-    data.system.description = {
-      value: `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`
-    };
+    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
+    data.system.description = { value: unidDesc };
+    data.system.unidentified = { description: unidDesc };
   }
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created;
 }
 
-/** Intenta identificar una hierba sin identificar (actividad ligera de descanso: 1 en corto, 3 en largo). */
+/** Intenta identificar una hierba o ingrediente sin identificar (Hamund, Flora AD, Medica Plantarum o Herbal Medicine). */
 export async function identifyHamundHerb(actor, item, { rollFn = null, force = false } = {}) {
-  const herbId = item?.flags?.[MODULE_ID]?.hamundHerb;
-  const adSpec = AMETHYST_FLORA_BY_ID[herbId];
-  const spec = HERBS_BY_ID[herbId] ?? adSpec;
+  const flags = item?.flags?.[MODULE_ID] ?? {};
+  const herbId = flags.hamundHerb ?? null;
+  const mpId = flags.mpIngredient ?? null;
+  const hmId = flags.herbalMed ?? null;
+  const adSpec = herbId ? AMETHYST_FLORA_BY_ID[herbId] : null;
+  const mpSpec = mpId ? MP_ING_BY_ID[mpId] : null;
+  const hmSpec = hmId ? HM_BY_ID[hmId] : null;
+  const spec = (herbId ? (HERBS_BY_ID[herbId] ?? adSpec) : null) ?? mpSpec ?? hmSpec;
   if (!actor || !item || !spec) return { ok: false, reason: "missing" };
   if (isHerbIdentified(item)) return { ok: false, reason: "alreadyIdentified" };
 
   const reveal = async () => {
     const qty = Number(item.system?.quantity ?? 1);
     const maxUses = Number(item.system?.uses?.max ?? 1);
-    const fresh = adSpec ? adFloraItemData(herbId, qty) : herbItemData(herbId, qty, { charges: maxUses });
-    const trueName = item.flags?.[MODULE_ID]?.trueName ?? fresh?.name ?? spec.name;
+    let fresh = null;
+    if (herbId) fresh = adSpec ? adFloraItemData(herbId, qty) : herbItemData(herbId, qty, { charges: maxUses });
+    else if (mpId) {
+      fresh = mpIngredientItemData(mpId, qty);
+      const seen = new Set(actor.getFlag?.(MODULE_ID, "mpSeen") ?? []);
+      if (!seen.has(mpId) && actor.setFlag) {
+        seen.add(mpId);
+        await actor.setFlag(MODULE_ID, "mpSeen", [...seen]);
+      }
+      if (globalThis.game?.modules?.get?.("expedicion-chult")?.active && actor.setFlag) {
+        const ecSeen = new Set(actor.getFlag?.("expedicion-chult", "mpSeen") ?? []);
+        if (!ecSeen.has(mpId)) {
+          ecSeen.add(mpId);
+          await actor.setFlag("expedicion-chult", "mpSeen", [...ecSeen]);
+        }
+      }
+    } else if (hmId) {
+      fresh = hmItemData(hmId, qty, { customDC: apothecaryDC(actor) });
+    }
+    const trueName = flags.trueName ?? fresh?.name ?? spec.name;
     await item.update({
       name: trueName,
       "system.identified": true,
       "system.description.value": fresh?.system?.description?.value ?? item.system?.description?.value ?? "",
+      "system.unidentified.description": "",
       [`flags.${MODULE_ID}.identified`]: true
     });
     return trueName;
@@ -170,7 +196,7 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
   const budget = herbIdentifyBudget(actor);
   if (budget <= 0) return { ok: false, reason: "noBudget", remaining: 0 };
 
-  const dc = herbIdentifyDC(herbId);
+  const dc = herbIdentifyDC(herbId ?? hmId ?? mpId, item);
   const nat = Number(actor.system?.skills?.nat?.total ?? actor.system?.abilities?.int?.mod ?? 0);
   const sur = Number(actor.system?.skills?.sur?.total ?? actor.system?.abilities?.wis?.mod ?? 0);
   const useSkill = sur >= nat ? "Supervivencia" : "Naturaleza";
@@ -753,16 +779,33 @@ export function wildHerbalMedForage(total, biome = "forest", rand = Math.random)
   return pool[Math.floor(rand() * pool.length)] ?? null;
 }
 
-/** Entrega 1 planta silvestre de Herbal Medicine (apilando si ya tiene). */
-export async function giveWildHerbalMed(actor, id, qty = 1) {
+/** Entrega 1 planta silvestre de Herbal Medicine (respeta «Identificar hierbas en descansos»). */
+export async function giveWildHerbalMed(actor, id, qty = 1, { identified = null } = {}) {
   const spec = HM_BY_ID[id];
   if (!actor || !spec) return null;
-  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMed === id);
-  if (existing && (Number(existing.system?.uses?.max ?? 1) <= 1)) {
-    await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + qty });
-    return existing;
+  const needId = identified === null ? (getSetting("requireHerbIdentification") !== false) : !identified;
+  if (!needId) {
+    const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMed === id && isHerbIdentified(i));
+    if (existing && (Number(existing.system?.uses?.max ?? 1) <= 1)) {
+      await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + qty });
+      return existing;
+    }
   }
   const data = hmItemData(id, qty, { customDC: apothecaryDC(actor) });
+  if (needId) {
+    const rLabel = rarityLabel(spec.rarity ?? "common");
+    data.flags ??= {};
+    data.flags[MODULE_ID] ??= {};
+    data.flags[MODULE_ID].identified = false;
+    data.flags[MODULE_ID].trueName = data.name;
+    data.flags[MODULE_ID].rarity = spec.rarity ?? "common";
+    data.name = HT("UnidentifiedName", { rarity: rLabel });
+    data.system ??= {};
+    data.system.identified = false;
+    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
+    data.system.description = { value: unidDesc };
+    data.system.unidentified = { description: unidDesc };
+  }
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created?.[0] ?? null;
 }

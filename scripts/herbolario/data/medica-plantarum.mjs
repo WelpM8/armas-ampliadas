@@ -392,7 +392,7 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     changes: [
       aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1"),
-      aeChange("flags.automated-conditions-5e.check.advantage.int", "override", "1"),
+      aeChange("flags.ac5e.advantage.ability.check.int", "override", "1"),
       aeChange("flags.midi-qol.advantage.tool.tinker", "override", "1")
     ]
   },
@@ -423,10 +423,10 @@ const MP_EFFECT_SPECS = {
   mpHeroism: {
     sec: 3600,
     changes: [
-      aeChange("system.bonuses.mwak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.rwak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.msak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.rsak.attack", "add", "+1d4"),
+      aeChange("system.rolls.attack.mwak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.rwak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.msak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.rsak.bonus", "add", "+1d4"),
       aeChange("system.bonuses.abilities.save", "add", "+1d4")
     ]
   },
@@ -443,10 +443,10 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     flags: { [MODULE_ID]: { hmLuckyCatOnEnd: true } },
     changes: [
-      aeChange("system.bonuses.mwak.attack", "add", "+3"),
-      aeChange("system.bonuses.rwak.attack", "add", "+3"),
-      aeChange("system.bonuses.msak.attack", "add", "+3"),
-      aeChange("system.bonuses.rsak.attack", "add", "+3"),
+      aeChange("system.rolls.attack.mwak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.rwak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.msak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.rsak.bonus", "add", "+3"),
       aeChange("system.bonuses.abilities.check", "add", "+3"),
       aeChange("system.bonuses.abilities.save", "add", "+3")
     ]

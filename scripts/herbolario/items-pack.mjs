@@ -46,7 +46,18 @@ const REMEDY_IDS = Object.freeze({
   blinding: "expRemedyBlind01",
   shivering: "expRemedyShiver1",
   leeches: "expRemedyLeech01",
-  mist: "expRemedyMist001"
+  mist: "expRemedyMist001",
+  bloodRot: "expRemedyBloodR1",
+  cackleFever: "expRemedyCackle1",
+  boneAche: "expRemedyBoneAc1",
+  greenRot: "expRemedyGreenR1",
+  dengue: "expRemedyDengue1",
+  venomFever: "expRemedyVenomF1",
+  jungleScab: "expRemedyJScab01",
+  riverBlind: "expRemedyRiverB1",
+  ashLung: "expRemedyAshLun1",
+  redSlough: "expRemedyRedSlo1",
+  swampMadness: "expRemedySwampM1"
 });
 
 const FOLDER_DEFS = Object.freeze([
@@ -134,7 +145,7 @@ export async function openHerbalSheet(kind, id) {
   if (!docId || !pack) return false;
   const doc = await pack.getDocument(docId);
   if (!doc?.sheet) return false;
-  doc.sheet.render(true);
+  doc.sheet.render({ force: true });
   return true;
 }
 

@@ -1,3 +1,59 @@
+## 2.7.36
+- **Descripciones ES/EN:** añadida la descripción de *Estuche impermeable para pólvora* (`waterproof-case`) y corregido *Aceite de armero* (`gunsmith-oil`) para aclarar que es exclusivo de armas de fuego (sin ballestas).
+
+## 2.7.35
+- **Corrección en tooltip de arma rota (`scripts/apps/hud.mjs`):** importado `misfireOf` desde `../engine/guns.mjs` para mostrar la CD real (`10 + fallo`, `+2` en Meatgrinder) en lugar de `CD 10` fijo.
+
+## 2.7.34
+- **Tooltip inteligente de reparación en el HUD:** muestra si el personaje lleva *Aceite de armero* (`gunsmith-oil`, exclusivo de armas de fuego), herramientas de hojalatero (con CD exacta) o si el arma se repara sin prueba (Asinine).
+- **Estuche impermeable para pólvora (`waterproof-case`, 5 po, 1 lb):** añadido en equipo; `setWet(item, true)` protege el arma de la lluvia salvo cuando se pasa `{ force: true }`.
+
+## 2.7.33
+- **Sincronización bidireccional `mpSeen`:** al identificar un espécimen de *Medica Plantarum* en el Herbolario, se añade también a `expedicion-chult.mpSeen` si el módulo está activo.
+
+## 2.7.27
+- **Sincronización de versión:** actualizado `VERSION` en `scripts/constants.mjs` (estaba en `2.7.13`) para coincidir con `module.json` (`2.7.27`), y reemplazadas las llamadas legacy `.render?.(true)` por `.render?.({ force: true })` en `scripts/apps/loot-app.mjs`, pasando `tests/static.test.mjs`.
+
+## 2.7.26
+- **Encargos en curso siempre visibles en la Forja (fix DJ):** quitada la condición `st.m ?` en `scripts/apps/forge-app.mjs:1127` que ocultaba la caja **In progress** (y los botones del DJ **Deliver / Cancel**) cuando la Forja se abría de forma directa sin venir de un mercader concreto.
+
+## 2.7.25
+- **Iconos 404 corregidos en Foundry v14:** sustituido `icons/commodities/treasure/chest-wooden-gold.webp` (incluido el `onerror` fallback de `loot-app.mjs`) por `icons/svg/chest.svg`, y `shield/buckler-wooden-round-brown` en `tome-of-heroes.mjs` por `icons/svg/shield.svg`.
+
+## 2.7.24
+- **Historial reciente (`lootHistory`)**: guarda automáticamente los últimos 10 botines generados en el *Loot Creator* para restaurarlos en un clic o vaciar la lista.
+- **Exportar a `RollTable`**: botón en el pie del botín para convertir la tirada actual en una tabla nativa tirabile de Foundry VTT (`1dN`) con nombres, cantidades e iconos.
+- **Presets personalizados completos**: ahora se pueden **renombrar** (`✎`) y **exportar/importar por JSON** entre campañas o mundos.
+
+## 2.7.23
+- **Presets agrupados y personalizados (`scripts/apps/loot-app.mjs`, `scripts/settings.mjs`, `styles/workbench.css`)**: los 19 presets del *Loot Creator* se muestran ahora en tres grupos (*Grado*, *Especialidades* y *Temáticos y raros*); además el DJ puede **guardar y eliminar sus propios presets** (`customLootPresets`).
+- **Opción «Evitar duplicados» (`scripts/loot.mjs`)**: activada por defecto en `generateLoot()` y en *Más opciones*, para que las tiradas de varios materiales, hierbas o drogas no repitan objetos mientras queden opciones únicas.
+- **Pruebas (`tests/loot-presets.test.mjs`)**: nuevas verificaciones para los temas `healing` y `blacksmith`, `noDuplicates` y el preset *Herrero*.
+
+## 2.7.20–2.7.22
+- Añadidos **9 presets nuevos** (*Herrero / Forja*, *Solo minerales*, *Solo drogas y licores*, *Solo curaciones*, *Solo hierbas*, *Supervivencia en Chult*, *Contrabando exótico*, *Cripta y no muertos* y *Alijo de la Suboscura*) y los temas `healing` y `blacksmith`.
+- Los presets temáticos respetan tu `Encounter tier`, `Maximum rarity` y `1×–4×` actuales; solo los presets de grado (*Minion*, *Boss / Elite*, *Legendary Hoard*) cambian Tier y rareza.
+- Corregido el resaltado CSS `.aa-wb-chip.is-active` en `styles/workbench.css` y añadidos tooltips distintivos en cada chip.
+
+## 2.7.18–2.7.19
+- Sincronización de los **20 remedios herbales** de `expedicion-chult` con sus `_id` fijos de 16 caracteres y paridad ES/EN.
+
+## 2.7.17
+- **Pulidora de identificación en la ficha de Foundry (`dnd5e 6.1.2`)**: `giveHamundHerb()`, `giveMpIngredient()` y `giveWildHerbalMed()` ahora también rellenan `system.unidentified.description` al crear el ítem oculto y `identifyHamundHerb()` lo limpia al identificarlo, evitando descripciones vacías o incongruencias al abrir la ficha directamente fuera del panel del Herbolario.
+- **Pulidora de *Medica Plantarum***: el resumen de la bolsa (*Pouch*) en la pestaña *Medica Plantarum* ahora separa los ingredientes ya identificados de los pendientes (`+N sin identificar`), y el forrajeo directo (`_doMpForage`) tampoco revela el nombre real en el chat cuando la identificación está activa.
+
+## 2.7.16
+- **Identificación unificada de hierbas e ingredientes**: cuando **Identificar hierbas en descansos** está activo, `giveMpIngredient()` (*Medica Plantarum*) y `giveWildHerbalMed()` (*Herbal Medicine* silvestre) ahora también entregan los hallazgos **sin identificar** (sin marcar `mpSeen` ni revelar nombre/efecto en el chat), aparecen en la pestaña **Usar / Tinturas** con los botones **Identificar** y **Revelar (DJ)** usando el mismo presupuesto de descansos, y `identifyHamundHerb()` revela cualquiera de los tres pools.
+- **Protección de recetas**: `mpMatchIngredients()` ignora ingredientes de *Medica Plantarum* que sigan sin identificar.
+
+## 2.7.15
+- **Compatibilidad dnd5e 6.1.2 (Médica Plantarum)**: actualizadas las 8 claves de ataque en `scripts/herbolario/data/medica-plantarum.mjs` de `system.bonuses.{mwak,rwak,msak,rsak}.attack` a `system.rolls.attack.{mwak,rwak,msak,rsak}.bonus` para eliminar los avisos de depreciación en consola.
+
+## 2.7.14 — Limpieza de claves huérfanas de Flash y compatibilidad dnd5e 6.1.2
+
+- **Traducciones (`lang/es.json`, `lang/en.json`):** eliminadas las 7 claves huérfanas de Flash Token Bar heredadas de *Expedición por Chult* (`EXP.Save.RollAll`, `EXP.Save.RollFlash`, `EXP.Settings.flashAuto.{Name,Hint}`, `EXP.Tip.card.exp-save-all`, `EXP.Tip.flashCamp`, `EXP.Tip.flashMarch`).
+- **Compatibilidad (`module.json`):** añadido `"verified": "6.1.2"` para `dnd5e`.
+
 ## 2.7.13 — El clima de Expedición en el Herbolario
 
 - `chultHerbBonus()` (`chult-bridge.mjs`): bono del clima de hoy de *Expedición por Chult* al forrajeo (`ExpedicionChult.herbForageBonus()`, 1.42.0+); 0 sin Expedición, con una versión anterior o si falla. El Herbolario (`herbolario/apps/hamund-app.mjs`, `_doForage`) lo suma a la tirada de Supervivencia.

@@ -2,9 +2,9 @@
  * Motor de ataque: ventajas, desventajas y bonificadores de las propiedades, según el modo de ataque elegido, el
  * objetivo marcado y el atacante. Se engancha a la tirada de dnd5e, así que vale igual con o sin Midi-QOL.
  *
- * - `onPreAttack` (dnd5e.preRollAttackV2): impide el ataque (Difícil de manejar, Pólvora mojada).
+ * - `onPreAttack` (dnd5e.preRollAttack): impide el ataque (Difícil de manejar, Pólvora mojada).
  * - `onBuildAttack` (dnd5e.postBuildAttackRollConfig): ventaja/desventaja, bonificadores y avisos.
- * - `onAttackRolled` (dnd5e.rollAttackV2): apunta lo que pasó (Veloz, ataques del turno).
+ * - `onAttackRolled` (dnd5e.rollAttack): apunta lo que pasó (Veloz, ataques del turno).
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
@@ -767,8 +767,12 @@ export async function onAttackRolled(rolls, data = {}) {
 }
 
 /** Marca (o seca) un arma de pólvora mojada. */
-export function setWet(item, wet = true) {
-  if (wet && (llBrandOf(item) === "hunterKiller" || llOilsOf(item).some(o => o.baseKey === "waterproofing"))) return false;
+export function setWet(item, wet = true, { force = false } = {}) {
+  if (wet && !force) {
+    if (llBrandOf(item) === "hunterKiller" || llOilsOf(item).some(o => o.baseKey === "waterproofing")) return false;
+    const hasCase = (item?.actor?.items ?? []).some(i => i.flags?.[MODULE_ID]?.id === "waterproof-case" && Number(i.system?.quantity ?? 1) > 0);
+    if (hasCase) return false;
+  }
   return item.setFlag(MODULE_ID, "wet", !!wet);
 }
 
@@ -875,9 +879,9 @@ function onBuildSkill(process, config, index = 0) {
 }
 
 export function registerAttack() {
-  Hooks.on("dnd5e.preRollAttackV2", (config) => onPreAttack(config));
+  Hooks.on("dnd5e.preRollAttack", (config) => onPreAttack(config));
   Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config, index) => { try { onBuildAttack(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | ataque`, err); } });
-  Hooks.on("dnd5e.rollAttackV2", (rolls, data) => { onAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | ataque`, err)); });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => { onAttackRolled(rolls, data).catch(err => console.warn(`${MODULE_ID} | ataque`, err)); });
   for (const h of ["dnd5e.preRollSavingThrowV2", "dnd5e.preRollSavingThrow"]) {
     Hooks.on(h, (config) => { try { onPreSave(config); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); } });
   }

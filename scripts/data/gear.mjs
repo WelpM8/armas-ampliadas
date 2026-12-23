@@ -130,6 +130,7 @@ export const GEAR = Object.freeze([
   { id: "powder-horn", en: "Blackpowder horn", es: "Cuerno de pólvora negra", cost: 35, weight: 2, kind: "equipment", folder: "gear" },
   { id: "gunsmith-oil", en: "Gunsmith's oil", es: "Aceite de armero", cost: 15, weight: 0.5, kind: "consumable", folder: "gear",
     use: { type: "utility", range: "self" } },
+  { id: "waterproof-case", en: "Waterproof gun case", es: "Estuche impermeable para pólvora", cost: 5, weight: 1, kind: "equipment", folder: "gear" },
   { id: "armor-blades", en: "Armor blades", es: "Cuchillas de armadura", cost: 50, weight: 10, kind: "equipment", folder: "gear", book: "armoryGear",
     use: { type: "damage", activation: "special", range: "touch", damage: [[null, 0, "slashing", "3"]] } },
   { id: "flexible-metal-wire", en: "Flexible metal wire", es: "Alambre metálico flexible", cost: 5, weight: 0.5, kind: "equipment", folder: "gear", book: "armoryGear" },

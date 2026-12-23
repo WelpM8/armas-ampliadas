@@ -19,7 +19,7 @@ import { syncWeaponBane } from "../bane-bridge.mjs";
 import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
-import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf } from "../engine/guns.mjs";
+import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, misfireOf } from "../engine/guns.mjs";
 import { toggleGlow } from "../engine/cards.mjs";
 import { AD_GEAR_BY_ID, SECONDS_PER_DAY, clearAddictionState, getIntoxicationState, intoxicationPenaltiesFor, recoverIntoxication } from "../engine/intoxication.mjs";
 import { targetsOf, unsetPath } from "../engine/util.mjs";
@@ -330,7 +330,15 @@ export function statesOf(actor, item) {
   if (hasProp(item, "hvy") && getSetting("smallHeavy") && SMALL.includes(actor.system?.traits?.size) && !f.small)
     out.push({ key: "small", icon: PROP_ICONS.hvy, label: loc("Hud.SmallHeavy"), css: "bad" });
   if (capacityOf(item)) { const n = loadedOf(item), max = capacityOf(item); out.push({ key: "loaded", icon: PROP_ICONS.aaCapacity, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" }); }
-  if (isBroken(item)) out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad" });
+  if (isBroken(item)) {
+    const dc = 10 + misfireOf(item, actor) + (globalThis.ArmasAmpliadas?.isMeatgrinder?.("guns") ? 2 : 0);
+    const hasOil = (actor?.items ?? []).some(i => i.flags?.[MODULE_ID]?.id === "gunsmith-oil" && Number(i.system?.quantity) > 0);
+    const hasTinker = (actor?.items ?? []).some(i => i.type === "tool" && (/tinker|hojalatero|chapucero/i.test(i.name ?? "") || i.system?.type?.baseItem === "tinker"));
+    const tipKey = item?.flags?.[MODULE_ID]?.book === "asinine"
+      ? "Hud.BrokenTipAsinine"
+      : (hasOil ? "Hud.BrokenTipOil" : (hasTinker ? "Hud.BrokenTipDC" : "Hud.BrokenTipNoTools"));
+    out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad", tip: loc(tipKey, { dc }) });
+  }
   if (llMaxReload(item)) {
     const n = llReloadOf(item), max = llMaxReload(item);
     out.push({ key: "llLoaded", icon: PROP_ICONS.aaLLReload, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" });

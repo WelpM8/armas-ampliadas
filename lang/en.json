@@ -2698,7 +2698,11 @@
       "CoatPoison": "Poison",
       "CoatHits": "{n} hit(s) left",
       "CoatRestShort": "rest",
-      "ItemCharges": "Charges {rem}/{max}"
+      "ItemCharges": "Charges {rem}/{max}",
+      "BrokenTipAsinine": "Broken firearm (repairs with tools without a check).",
+      "BrokenTipOil": "Broken firearm: carrying Gunsmith's oil (auto-repair by spending 1 dose).",
+      "BrokenTipDC": "Broken firearm: repair with Tinker's Tools (DC {dc}).",
+      "BrokenTipNoTools": "Broken firearm: requires Tinker's Tools (DC {dc}) or Gunsmith's oil."
     },
     "Folder": {
       "armas": {
@@ -3324,7 +3328,7 @@
       "bear-trap": "Set in a 5-ft space. The first creature to step on it must succeed on a DC 13 Dexterity saving throw or take 1d8 piercing damage and be restrained (speed 0; action with a DC 13 Strength check to escape).",
       "barbed-caltrops": "Scatter barbed caltrops over a 5-ft area. Any creature entering must succeed on a DC 15 Dexterity saving throw or stop moving, take 1d4 piercing damage, and lose 10 ft of speed until it regains at least 1 hit point.",
       "powder-horn": "Moisture-sealed horn holding enough blackpowder for 20 firearm shots or improvised explosive charges.",
-      "gunsmith-oil": "Fine maintenance oil. As an action, clean and lubricate a jammed firearm or crossbow mechanism to clear a misfire without a tool check.",
+      "gunsmith-oil": "Fine maintenance oil exclusively for firearms. As an action, clean and lubricate a jammed or broken firearm to repair it without a tool check.",
       "armor-blades": "Blades mounted to armor (+10 lb.). Whenever you succeed on a grapple check or are grappled by an enemy, that creature takes 3 slashing damage.",
       "flexible-metal-wire": "10 feet of flexible metal wire (5 hit points). Can be burst with a successful DC 20 Strength check.",
       "bounty-hunters-pack": "Includes a chest, 2 map/scroll cases, portable ram, hammer, 10 ft of chain, 50 ft of hempen rope, bullseye lantern, lock, manacles, 5 flasks of oil, 10 pitons, 10 iron spikes, 10 sheets of parchment, bottle of ink, 5 ink pens, 5 days of rations, and a waterskin.",
@@ -3334,6 +3338,7 @@
       "bandolier-charges": "A leather shoulder bandolier fitted with pre-measured paper blackpowder cartridges and shot tubes for rapid reloading in the heat of battle (2 lb, 5 gp). Grants quick reload access for firearms.",
       "gun-cleaning-kit": "A compact roll of wire brushes, oilcloths, picking pins, and solvent used to scrub blackpowder fouling from barrels and locks (1 lb, 4 gp). Prevents fouling penalties (-1 to hit and +1 misfire after 5 shots).",
       "fine-powder-flask": "A calibrated brass-and-horn flask with a precision spout that meters an exact priming and main charge (1 lb, 8 gp). Reduces a firearm's misfire score by 1.",
+      "waterproof-case": "Sealed waterproof case of waxed leather and brass that keeps blackpowder and firearms dry (1 lb, 5 gp). While carried in your inventory, rain does not wet your firearms (unless submerged or forced).",
       "Stun": "Stunned (Stun bomb)",
       "Poison": "Poisoned (Poison bomb)",
       "antimagic-bomb": "*Thrown alchemical bomb (20/60 ft) · Purchase: 200 gp · Crafting: 100 gp*\n\n### Effect (Base)\n- **Anti-Magic Sphere:** Creates a **5-foot-radius sphere** of anti-magic space that expires at the end of your next turn.\n- **Arcane Suppression:** Prevents casting spells within or through it (including transformations), breaks concentration, and disables magic items and effects until they leave the area.\n- **Magical Constructs:** Must succeed on a **DC 10 Charisma** saving throw or become **unconscious** until reactivated (**restrained** until the effect ends on a success).\n\n### Higher Tiers\n- **Improved** *(600 gp / 400 gp)*: **DC 14**, lasts **2 rounds** (until the end of your turn after the next), and radius increases to **10 feet**.\n- **Perfected** *(1,200 gp / 800 gp)*: **DC 18**, **15-foot radius**; afterward, the area remains drained of magic for **15 minutes** (prevents spellcasting, without blocking active effects, spells cast through it, or items).",
@@ -4288,7 +4293,7 @@
       "Do": "Forge upgrade",
       "Done": "Upgrade applied to {name}",
       "PerUnitCost": "{cost} gp/ea",
-      "Card": "{name} commissions an upgrade for {item} ({craft}, {time}) for {cost} gp.",
+      "Card": "{name} upgrades {item} ({craft}, {time}) for {cost} gp.",
       "Craft": {
         "weaponsmith": "Weaponsmith",
         "bowyer": "Fletcher & Bowyer",
@@ -5251,7 +5256,16 @@
         "hunterPack": "Monster Hunter Pack",
         "relicVault": "Relic Vault",
         "herbalistSatchel": "Herbalist's satchel",
-        "chultExpedition": "Chult expedition"
+        "chultExpedition": "Chult expedition",
+        "chultSurvival": "Chult Survival",
+        "blacksmith": "Blacksmith / Forge",
+        "mineralsOnly": "Minerals Only",
+        "drugsOnly": "Drugs & Spirits Only",
+        "healingOnly": "Healing Only",
+        "herbsOnly": "Herbs Only",
+        "smugglerWeird": "Exotic Smuggler",
+        "undeadCrypt": "Undead Crypt",
+        "underdarkStash": "Underdark Stash"
       },
       "AddEquip": "Gear",
       "AddMat": "Material",
@@ -5286,7 +5300,9 @@
         "realms": "Treasures of Faerûn",
         "chult": "Chult (jungle)",
         "herbalist": "Herbalist & Botany",
-        "barovia": "Barovia (Mists & Horror)"
+        "barovia": "Barovia (Mists & Horror)",
+        "healing": "Healing & Remedies",
+        "blacksmith": "Blacksmith & Forge"
       },
       "ScaleLabel": "Encounter scale",
       "AddSearchPlaceholder": "Search exact compendium item to add...",
@@ -5332,7 +5348,35 @@
       "ItemsCount": "{n} items",
       "ClearAll": "Clear the loot",
       "EmptyHint": "Pick a preset or adjust the settings and press Generate loot.",
-      "PlaqueSub": "Loot from an encounter"
+      "PlaqueSub": "Loot from an encounter",
+      "PresetTierTip": "Tier preset: also sets Encounter tier and Maximum rarity (keeps your 1×–4×).",
+      "PresetThemeTip": "Thematic preset: keeps your current Tier, Maximum rarity, and multiplier (1×–4×).",
+      "PresetGroup": {
+        "tier": "Tier",
+        "specialty": "Specialties",
+        "theme": "Themed & Exotic",
+        "custom": "Your presets"
+      },
+      "NoDuplicates": "Avoid duplicates",
+      "CustomPresetSave": "Save",
+      "CustomPresetSaveTitle": "Save custom preset",
+      "CustomPresetName": "Preset name",
+      "CustomPresetPlaceholder": "e.g., Omu Vault",
+      "CustomPresetDelete": "Delete preset",
+      "CustomPresetRenameTitle": "Rename preset",
+      "CustomPresetExport": "Export presets (JSON)",
+      "CustomPresetExportHint": "Copy this JSON to back up or import into another world.",
+      "CustomPresetExported": "{n} preset(s) copied to clipboard.",
+      "CustomPresetImport": "Import presets (JSON)",
+      "CustomPresetImportHint": "Paste exported custom presets JSON here.",
+      "CustomPresetImported": "{n} preset(s) imported.",
+      "CustomPresetImportErr": "Import failed: {msg}",
+      "HistoryTitle": "Recent history ({n})",
+      "HistoryClear": "Clear history",
+      "RollTableBtn": "Export to RollTable",
+      "RollTablePrefix": "Loot",
+      "RollTableEmpty": "There are no loot items to export.",
+      "RollTableDone": "RollTable created: {name} ({n} entries)."
     },
     "ItemDesc": {
       "falchion": "A broad, heavy single-edged sword with a clipped tip built for brutal slashing blows.",
@@ -7125,10 +7169,6 @@
         "Name": "Camp feats and traits",
         "Hint": "Chef, Ambrosia and construct Maintenance: treats, short rest food and maintenance with its wear stages. Turn off to handle them by hand."
       },
-      "flashAuto": {
-        "Name": "Auto-send saves via Flash Token Bar",
-        "Hint": "If Flash Token Bar 5e is active, automatically requests expedition saves when the card is posted (without clicking the button)."
-      },
       "hamundMeatgrinder": {
         "Name": "Meatgrinder (Herbalism)",
         "Hint": "Adds +2 to Hamund's Herbalism & Herbal Medicine DCs (toxicity, addictions, poisons, targeted picking), independently or synced with Chult.",
@@ -7658,7 +7698,6 @@
       "AutoPass": "succeeds automatically (fire resistance)",
       "PlusExhaustion": "+1 exhaustion",
       "Sick": "sick",
-      "RollAll": "Roll all",
       "Flavor": "{kind} (DC {dc})",
       "shiveringCure": "Shivering sickness (repeat)",
       "leechesCure": "Throat leeches (repeat)",
@@ -7680,7 +7719,17 @@
       "Remedy": "+1d4 from the remedy",
       "AdvantageTreated": "with advantage (treated in the clinic)",
       "AdvantageNursed": "with advantage (last night's care)",
-      "RollFlash": "Request via Flash"
+      "bloodRot": "Blood rot",
+      "cackleFever": "Cackle fever",
+      "boneAche": "Bone ache",
+      "greenRot": "Green rot",
+      "dengue": "Breakbone fever",
+      "venomFever": "Venom fever",
+      "jungleScab": "Jungle scab",
+      "riverBlind": "River blindness",
+      "ashLung": "Ash lung",
+      "redSlough": "Red slough",
+      "swampMadness": "Swamp madness"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -8278,7 +8327,6 @@
         "exp-open-cache": "Rolls the cache and shares out what's in it.",
         "exp-open-camp": "Opens your camp window.",
         "exp-save": "Roll this save.",
-        "exp-save-all": "Rolls all pending saves (those of players not connected).",
         "exp-enc-place": "Puts the encounter's creatures, hidden, on the scene you have open, so you can reveal them when they appear.",
         "exp-ambrosia-divine": "Spend a Channel Divinity use: +2 × cleric level to each diner and cure their diseases."
       },
@@ -8295,8 +8343,6 @@
       "castEnhance": "Cast Enhance Ability on the chosen companion.",
       "encounterGen": "Filtered encounter generator (testing or extra encounters)",
       "careTools": "Fix by hand the stage, treatment and remedy of each patient.",
-      "flashCamp": "Request pending camp rolls from players via Flash Token Bar",
-      "flashMarch": "Request pending march rolls from players via Flash Token Bar",
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog)."
     },
@@ -8804,6 +8850,50 @@
       "mist": {
         "Name": "Blue lotus tea",
         "Desc": "Dried blue lotus petals from the lakes of Chult. Clears the head of the mist fever."
+      },
+      "bloodRot": {
+        "Name": "Cauterizing salve",
+        "Desc": "Red copal resin mixed with warm ash and honey. Seals festering wounds and slows blood rot."
+      },
+      "cackleFever": {
+        "Name": "Valerian draught",
+        "Desc": "Bitter extract of valerian root and linden leaf. Calms the spasms and uncontrolled laughter of cackle fever."
+      },
+      "boneAche": {
+        "Name": "Willow poultice",
+        "Desc": "Boiled willow bark bound with warm clay around the joints. Eases bone ache."
+      },
+      "greenRot": {
+        "Name": "Ash and lime paste",
+        "Desc": "Alkaline paste that burns off surface tendrils without harming healthy skin. Fights green rot."
+      },
+      "dengue": {
+        "Name": "Papaya leaf tea",
+        "Desc": "Bitter green decoction used by Chultan guides to break breakbone fever."
+      },
+      "venomFever": {
+        "Name": "Bezoar infusion",
+        "Desc": "Powdered bezoar stone steeped in warm wine and bitter herbs. Helps purge venom fever."
+      },
+      "jungleScab": {
+        "Name": "Neem tar oil",
+        "Desc": "Thick, pungent oil that suffocates burrowing mites and soothes jungle scab."
+      },
+      "riverBlind": {
+        "Name": "Chamomile eye wash",
+        "Desc": "Twice-strained infusion for rinsing the eyelids and fighting river blindness."
+      },
+      "ashLung": {
+        "Name": "Honey-mint syrup",
+        "Desc": "Warm wild honey with crushed mint leaves. Clears airways choked by ash lung."
+      },
+      "redSlough": {
+        "Name": "Dragon's blood tonic",
+        "Desc": "Concentrated scarlet sap from a rare deep-jungle tree. Slows the hemorrhaging of red slough."
+      },
+      "swampMadness": {
+        "Name": "Sage clarity brew",
+        "Desc": "White sage, rosemary, and lotus root simmered slowly. Clears the mind of swamp madness."
       }
     },
     "Hamund": {

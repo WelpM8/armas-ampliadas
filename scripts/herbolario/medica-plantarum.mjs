@@ -5,7 +5,8 @@
  * - Elaboración sin tirada de recetas conocidas con soporte de sustituciones y etiquetas de daño/bioma.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { getDCMod, getMpDCs } from "./settings.mjs";
+import { getDCMod, getMpDCs, getSetting } from "./settings.mjs";
+import { HT, rarityLabel } from "./i18n.mjs";
 import {
   MP_BIOMES,
   MP_DAMAGE_TYPES,
@@ -63,21 +64,49 @@ export function mpRollForage(biome, total, { actor = null, rand = Math.random, d
   return pool[Math.floor(rand() * pool.length)];
 }
 
-/** Añade unidades de un ingrediente de Medica Plantarum al inventario del actor y lo registra en «Ya lo he visto». */
-export async function giveMpIngredient(actor, ingId, qty = 1) {
-  if (!actor || !MP_ING_BY_ID[ingId] || qty <= 0) return null;
-  const seen = new Set(actor.getFlag?.(MODULE_ID, "mpSeen") ?? []);
-  if (!seen.has(ingId) && actor.setFlag) {
-    seen.add(ingId);
-    await actor.setFlag(MODULE_ID, "mpSeen", [...seen]);
-  }
-  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.mpIngredient === ingId);
-  if (existing) {
-    const cur = Number(existing.system?.quantity ?? 0);
-    await existing.update({ "system.quantity": cur + qty });
-    return existing;
+/** Determina la rareza efectiva más común de un ingrediente de Medica Plantarum (por defecto "common"). */
+function mpRarityOf(spec, biome = null) {
+  const b = spec?.biomes ?? {};
+  if (biome && b[biome]) return b[biome];
+  const order = ["common", "uncommon", "rare", "veryRare", "legendary"];
+  const vals = Object.values(b);
+  return vals.sort((a, c) => order.indexOf(a) - order.indexOf(c))[0] ?? "common";
+}
+
+/** Añade unidades de un ingrediente de Medica Plantarum al inventario del actor (respeta «Identificar hierbas en descansos»). */
+export async function giveMpIngredient(actor, ingId, qty = 1, { identified = null, biome = null } = {}) {
+  const spec = MP_ING_BY_ID[ingId];
+  if (!actor || !spec || qty <= 0) return null;
+  const needId = identified === null ? (getSetting("requireHerbIdentification") !== false) : !identified;
+  if (!needId) {
+    const seen = new Set(actor.getFlag?.(MODULE_ID, "mpSeen") ?? []);
+    if (!seen.has(ingId) && actor.setFlag) {
+      seen.add(ingId);
+      await actor.setFlag(MODULE_ID, "mpSeen", [...seen]);
+    }
+    const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.mpIngredient === ingId && i.flags?.[MODULE_ID]?.identified !== false && i.system?.identified !== false);
+    if (existing) {
+      const cur = Number(existing.system?.quantity ?? 0);
+      await existing.update({ "system.quantity": cur + qty });
+      return existing;
+    }
   }
   const data = mpIngredientItemData(ingId, qty);
+  if (needId) {
+    const rarity = mpRarityOf(spec, biome);
+    const rLabel = rarityLabel(rarity);
+    data.flags ??= {};
+    data.flags[MODULE_ID] ??= {};
+    data.flags[MODULE_ID].identified = false;
+    data.flags[MODULE_ID].trueName = data.name;
+    data.flags[MODULE_ID].rarity = rarity;
+    data.name = HT("UnidentifiedName", { rarity: rLabel });
+    data.system ??= {};
+    data.system.identified = false;
+    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
+    data.system.description = { value: unidDesc };
+    data.system.unidentified = { description: unidDesc };
+  }
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created?.[0] ?? null;
 }
@@ -123,7 +152,7 @@ export function mpMatchIngredients(actor, recipeId) {
   const stock = new Map();
   for (const item of actor.items ?? []) {
     const ingId = item.flags?.[MODULE_ID]?.mpIngredient;
-    if (!ingId) continue;
+    if (!ingId || item.flags?.[MODULE_ID]?.identified === false || item.system?.identified === false) continue;
     const qty = Number(item.system?.quantity ?? 0);
     if (qty > 0) stock.set(ingId, (stock.get(ingId) ?? 0) + qty);
   }

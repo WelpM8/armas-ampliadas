@@ -539,7 +539,7 @@ export function registerIntoxication() {
     }
   });
 
-  Hooks.on("dnd5e.preRollSkillV2", (config) => {
+  Hooks.on("dnd5e.preRollSkill", (config) => {
     try {
       const actor = config?.subject;
       const skill = config?.skill;

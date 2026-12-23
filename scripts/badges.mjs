@@ -322,7 +322,6 @@ function handleItemSheetRender(app, html) {
 
 export function registerBadges() {
   Hooks.on("renderItemSheet5e", handleItemSheetRender);
-  Hooks.on("renderItemSheet", handleItemSheetRender);
   Hooks.on("renderApplicationV2", handleItemSheetRender);
   Hooks.on("tidy5e-sheet.renderItemSheet", handleItemSheetRender);
 }

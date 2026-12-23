@@ -1,6 +1,6 @@
 /**
  * Motor de daño. Dos momentos de la tirada de dnd5e (los mismos con Midi-QOL):
- * - `onPreDamage` (dnd5e.preRollDamageV2): lo que no depende del crítico — Impulso, Montado, Ejecutora, Diestra,
+ * - `onPreDamage` (dnd5e.preRollDamage): lo que no depende del crítico — Impulso, Montado, Ejecutora, Diestra,
  *   Demoledora, regla de armas de fuego, mayal cuádruple y el daño extra de Elemental, Exótica y Matadora.
  * - `onBuildDamage` (dnd5e.postBuildDamageRollConfig): con el crítico ya decidido — dados extra de Brutal,
  *   Aplastante, Desgarradora, Penetrante y Liquidadora, y la armadura de adamantina del objetivo.
@@ -196,6 +196,39 @@ const statusesOf = (actor) => actor?.statuses ?? new Set();
 const isObject = (actor) => ["vehicle"].includes(actor?.type) || actor?.system?.details?.type?.value === "object";
 
 /** Antes del diálogo de daño. */
+const lastPreDamage = new Map();
+function recordPreDamageSnapshot(item, beforeParts, base, origCrit) {
+  if (!item?.uuid || !Array.isArray(beforeParts) || !Array.isArray(base?.parts)) return;
+  const count = (arr) => {
+    const m = new Map();
+    for (const x of arr) { const s = String(x).trim(); if (s) m.set(s, (m.get(s) || 0) + 1); }
+    return m;
+  };
+  const bMap = count(beforeParts);
+  const aMap = count(base.parts);
+  const added = [];
+  for (const [tok, n] of aMap) {
+    const diff = n - (bMap.get(tok) || 0);
+    for (let i = 0; i < diff; i++) added.push(tok);
+  }
+  const curCrit = String(base.options?.criticalBonusDamage ?? "").trim();
+  const critAdded = curCrit && curCrit !== origCrit ? curCrit : "";
+  const addedNotes = Array.isArray(base.options?.aaNotes) ? [...base.options.aaNotes] : [];
+  if (added.length || critAdded) {
+    lastPreDamage.set(item.uuid, {
+      beforeParts: [...beforeParts],
+      added,
+      critAdded,
+      notes: addedNotes,
+      ts: Date.now()
+    });
+    base.options ??= {};
+    base.options._aaInjectedParts = [...added];
+  } else {
+    lastPreDamage.delete(item.uuid);
+  }
+}
+
 export function onPreDamage(config) {
   const item = itemOf(config);
   if (!item || !Array.isArray(config.rolls)) return;
@@ -238,6 +271,9 @@ export function onPreDamage(config) {
   if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod) return;
   const tActor = damageTargets(config)[0]?.actor ?? null;
   const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
+  const _aaBeforeParts = base && Array.isArray(base.parts) ? base.parts.map(String) : null;
+  const _aaBeforeCrit = base ? String(base.options?.criticalBonusDamage ?? "").trim() : "";
+  try {
 
   if (base) {
     const die = weaponDie(item);
@@ -339,25 +375,32 @@ export function onPreDamage(config) {
   if (splitRoll && (hasProp(item, "aaNimble") || hasTWF(actorOf(config))) && Array.isArray(splitRoll.parts) && !hasModTerm(splitRoll.parts)) {
     splitRoll.parts.push(modTerm(actorOf(config), splitRoll, subject));
   }
-  if (base && hasProp(item, "aaStrengthened")) {
-    base.parts.push("1");
-    notes(base, loc("Engine.Strengthened"));
-  }
-  if (base && hasProp(item, "aaHeavyStriking")) {
-    base.parts.push("1");
-    notes(base, loc("Engine.HeavyStriking"));
-  }
-  if (base && hasProp(item, "aaMuzzleBrake")) {
-    base.parts.push("2");
-    notes(base, loc("Engine.MuzzleBrake"));
-  }
-  if (base && hasProp(item, "aaMartialImp")) {
-    const mRank = Number(propValue(item, "aaMartialImp")) || 1;
+  if (base) {
     base.options ??= {};
-    base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1` : "1";
-    if (mRank >= 2) {
+    const appliedFlat = (base.options._aaFlatUpgrades ??= []);
+    if (hasProp(item, "aaStrengthened") && !appliedFlat.includes("aaStrengthened")) {
       base.parts.push("1");
-      notes(base, loc("Engine.MartialImpDmg"));
+      appliedFlat.push("aaStrengthened");
+      notes(base, loc("Engine.Strengthened"));
+    }
+    if (hasProp(item, "aaHeavyStriking") && !appliedFlat.includes("aaHeavyStriking")) {
+      base.parts.push("1");
+      appliedFlat.push("aaHeavyStriking");
+      notes(base, loc("Engine.HeavyStriking"));
+    }
+    if (hasProp(item, "aaMuzzleBrake") && !appliedFlat.includes("aaMuzzleBrake")) {
+      base.parts.push("2");
+      appliedFlat.push("aaMuzzleBrake");
+      notes(base, loc("Engine.MuzzleBrake"));
+    }
+    if (hasProp(item, "aaMartialImp") && !appliedFlat.includes("aaMartialImp")) {
+      const mRank = Number(propValue(item, "aaMartialImp")) || 1;
+      base.options.criticalBonusDamage = base.options.criticalBonusDamage ? `${base.options.criticalBonusDamage} + 1` : "1";
+      if (mRank >= 2) {
+        base.parts.push("1");
+        notes(base, loc("Engine.MartialImpDmg"));
+      }
+      appliedFlat.push("aaMartialImp");
     }
   }
   if (base && hasProp(item, "aaPathBrutal")) {
@@ -1007,6 +1050,9 @@ export function onPreDamage(config) {
       notes(base, loc("Rune.Desc.fimr:vampiric"));
     }
   }
+  } finally {
+    if (_aaBeforeParts) recordPreDamageSnapshot(item, _aaBeforeParts, base, _aaBeforeCrit);
+  }
 }
 
 /** Con el crítico decidido (vale para el diálogo y para la tirada rápida). */
@@ -1146,7 +1192,70 @@ export function onBuildDamage(process, config, index = 0) {
       if (mod !== 0) config.parts.push(token);
     }
   }
+  if (Array.isArray(config.parts)) {
+    const flatApplied = Array.isArray(config.options?._aaFlatUpgrades) ? config.options._aaFlatUpgrades : null;
+    const flatNeed = [];
+    if (hasProp(item, "aaStrengthened")) flatNeed.push(["aaStrengthened", "1", "Engine.Strengthened"]);
+    if (hasProp(item, "aaHeavyStriking")) flatNeed.push(["aaHeavyStriking", "1", "Engine.HeavyStriking"]);
+    if (hasProp(item, "aaMuzzleBrake")) flatNeed.push(["aaMuzzleBrake", "2", "Engine.MuzzleBrake"]);
+    if (hasProp(item, "aaMartialImp")) {
+      const mRank = Number(propValue(item, "aaMartialImp")) || 1;
+      if (!flatApplied?.includes("aaMartialImp")) {
+        config.options ??= {};
+        config.options.criticalBonusDamage = config.options.criticalBonusDamage ? `${config.options.criticalBonusDamage} + 1` : "1";
+      }
+      if (mRank >= 2) flatNeed.push(["aaMartialImp", "1", "Engine.MartialImpDmg"]);
+    }
+    if (flatNeed.length) {
+      config.options ??= {};
+      const list = (config.options._aaFlatUpgrades ??= []);
+      const countIn = (arr, tok) => arr.filter(p => String(p).trim() === tok).length;
+      const needByTok = {};
+      for (const [, tok] of flatNeed) needByTok[tok] = (needByTok[tok] || 0) + 1;
+      const rebuilt = !flatApplied || Object.entries(needByTok).some(([tok, n]) => countIn(config.parts, tok) < n);
+      if (rebuilt) {
+        const addedByTok = {};
+        for (const [key, tok, noteKey] of flatNeed) {
+          if (!list.includes(key)) list.push(key);
+          const have = countIn(config.parts, tok);
+          const added = addedByTok[tok] || 0;
+          if (have < needByTok[tok]) {
+            config.parts.push(tok);
+            addedByTok[tok] = added + 1;
+            if (!config.options.aaNotes?.includes(loc(noteKey))) notes(config, loc(noteKey));
+          }
+        }
+      }
+    }
+  }
   if (!touched(item)) return;
+  // Reinyectar automáticamente cualquier parte añadida por onPreDamage (71+ propiedades) que Midi-QOL haya borrado al reconstruir config.parts.
+  if (Array.isArray(config.parts) && item.uuid) {
+    const snap = lastPreDamage.get(item.uuid);
+    if (snap && (Date.now() - snap.ts) < 15000) {
+      const countIn = (arr, tok) => arr.reduce((n, p) => n + (String(p).trim() === tok ? 1 : 0), 0);
+      const addedCounts = new Map();
+      for (const tok of snap.added) addedCounts.set(tok, (addedCounts.get(tok) || 0) + 1);
+      for (const [tok, needAdded] of addedCounts) {
+        const beforeN = countIn(snap.beforeParts, tok);
+        const haveN = countIn(config.parts, tok);
+        if (haveN < beforeN + needAdded) {
+          const toAdd = (beforeN + needAdded) - haveN;
+          for (let i = 0; i < toAdd; i++) config.parts.push(tok);
+        }
+      }
+      if (snap.critAdded && !String(config.options?.criticalBonusDamage ?? "").includes(snap.critAdded)) {
+        config.options ??= {};
+        config.options.criticalBonusDamage = snap.critAdded;
+      }
+      if (snap.notes?.length) {
+        config.options ??= {};
+        for (const nt of snap.notes) {
+          if (!config.options.aaNotes?.includes(nt)) notes(config, nt);
+        }
+      }
+    }
+  }
   const tActorPre = damageTargets(process)[0]?.actor ?? null;
   const preTokens = config.options?._aaBrandTokens;
   const partsRebuilt = !config.options?._aaBrandsApplied || (Array.isArray(preTokens) && preTokens.includes("1") && !config.parts?.includes?.("1"));
@@ -1316,9 +1425,9 @@ export function onCalculateDamage(actor, damages, options) {
 
 export function registerDamage() {
   Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => { try { onCalculateDamage(actor, damages, options); } catch (err) { console.warn(`${MODULE_ID} | calculateDamage`, err); } });
-  Hooks.on("dnd5e.preRollDamageV2", (config) => { try { onPreDamage(config); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
+  Hooks.on("dnd5e.preRollDamage", (config) => { try { onPreDamage(config); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
   Hooks.on("dnd5e.postBuildDamageRollConfig", (process, config, index) => { try { onBuildDamage(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
-  Hooks.on("dnd5e.rollDamageV2", (rolls, data) => { try { onDamageRolled(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
+  Hooks.on("dnd5e.rollDamage", (rolls, data) => { try { onDamageRolled(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
   Hooks.on("updateCombat", (combat, changed) => {
     try {
       if (!game?.user?.isGM || !("turn" in changed || "round" in changed)) return;
@@ -1377,12 +1486,12 @@ export function registerDamage() {
     } catch (err) { console.warn(`${MODULE_ID} | troll`, err); }
   });
   Hooks.on("deleteCombat", () => { trollBurned.clear(); });
-  Hooks.on("dnd5e.preRollHitDieV2", woundClosingHitDie);
+  Hooks.on("dnd5e.preRollHitDie", woundClosingHitDie);
 }
 
 /**
  * Cicatriza-heridas: duplica los PG recuperados con Dados de Golpe. dnd5e 6 llama
- * `dnd5e.preRollHitDieV2(config, dialog, message)` con `config.subject` (el actor) y la fórmula en `config.rolls[0].parts`.
+ * `dnd5e.preRollHitDie(config, dialog, message)` con `config.subject` (el actor) y la fórmula en `config.rolls[0].parts`.
  * Devuelve true si la ha duplicado.
  */
 export function woundClosingHitDie(config) {
@@ -1686,7 +1795,7 @@ export function peachwoodNote(item, targetActor) {
 
 /** Registra los efectos post-daño de Tome of Heroes (Pólvora explosiva, Madera de melocotonero y Acero lavado por las olas). */
 export function registerTohDamage() {
-  Hooks.on("dnd5e.rollDamageV2", (rolls, data = {}) => {
+  Hooks.on("dnd5e.rollDamage", (rolls, data = {}) => {
     const item = data?.subject?.item ?? data?.item;
     if (!item) return;
     const attacker = data?.subject?.actor ?? item?.actor ?? null;

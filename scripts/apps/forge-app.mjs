@@ -564,7 +564,8 @@ export class ForgeApp extends ApplicationV2 {
     ].filter(Boolean).map(esc).join(" · ");
     const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;
     if (rsKey && !pills.some(p => p.includes("Rune."))) pills.push(`<span class="aa-forge-pill is-runestone"><i class="fa-solid fa-scroll" inert></i> ${esc(loc(`Rune.Name.${rsKey}`))}</span>`);
-    const pillRow = pills.length ? `<div class="aa-forge-pills">${pills.join("")}</div>` : `<span class="aa-muted" style="font-size:0.8em;">${esc(loc("Forge.NoUpgradesYet"))}</span>`;
+    const hasRemovable = item.system?.properties && [...item.system.properties].some(k => String(k).startsWith("aa"));
+    const pillRow = pills.length ? `<div class="aa-forge-pills">${pills.join("")}</div>` : (hasRemovable ? "" : `<span class="aa-muted" style="font-size:0.8em;">${esc(loc("Forge.NoUpgradesYet"))}</span>`);
     return `<div class="aa-forge-item-card">`
       + `<img src="${esc(item.img ?? "icons/weapons/swords/sword-guard.webp")}" alt="" width="34" height="34">`
       + `<div class="aa-forge-item-info"><div class="aa-forge-item-title"><strong>${esc(item.name)}</strong></div>${meta ? `<div class="aa-forge-item-meta">${meta}</div>` : ""}${pillRow}</div>`
@@ -595,7 +596,7 @@ export class ForgeApp extends ApplicationV2 {
     const statMap = {
       aaDefensive: [["AC", "+1"]], aaBolstered: [["AC", "+1"]], aaShielded: [["AC", "+1"]],
       aaKeenBalance: [["Atk", "+1"]], aaModMasterworkBuild: [["Atk", "+1"]],
-      aaHeavyStriking: [["Dmg", "+2"]], aaHeated: [["Dmg", "+1d🔥"]], aaFrozen: [["Dmg", "+1d4❄️"]],
+      aaHeavyStriking: [["Dmg", "+1"]], aaHeated: [["Dmg", "+1dW🔥"]], aaFrozen: [["Dmg", "+1d4❄️"]],
       aaSlaying: [["Dmg", "+2d6"]], aaVengeful: [["Dmg", "+1d6"]],
       "fimr:accuracy": [["Atk", "+1"]], "fimr:power": [["Dmg", "+1"]], "fimr:defense": [["AC", "+1"]],
       "fimr:fire": [["Dmg", "+1d6🔥"]], "fimr:cold": [["Dmg", "+1d6❄️"]], "fimr:lightning": [["Dmg", "+1d6⚡"]],
@@ -1124,7 +1125,7 @@ export class ForgeApp extends ApplicationV2 {
     }
 
     const activeTab = TABS.find(t => t.id === st.tab) ?? TABS[0];
-    const mine = st.m ? commissionsOf(a).map(c => ({ actor: a, c })) : [];
+    const mine = a ? commissionsOf(a).map(c => ({ actor: a, c })) : [];
     const cBox = mine.length ? `<details class="aa-commission-box" open><summary><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Commission.InProgress"))} (${mine.length})</summary>${commissionsPanelHTML(mine, { gm: !!game.user?.isGM })}</details>` : "";
     let main;
     if (st.tab === "shop") {

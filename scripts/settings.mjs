@@ -43,6 +43,8 @@ export function registerSettings() {
   client("hudPos", { config: false, type: Object, default: null });
   game.settings.register(MODULE_ID, "forgeMemory", { scope: "client", config: false, type: Object, default: {} });
   game.settings.register(MODULE_ID, "lootConfig", { scope: "client", config: false, type: Object, default: {} });
+  game.settings.register(MODULE_ID, "customLootPresets", { scope: "world", config: false, type: Array, default: [] });
+  game.settings.register(MODULE_ID, "lootHistory", { scope: "client", config: false, type: Array, default: [] });
   reg("exoticProficiency", { name: "AA.Settings.exoticProficiency.Name", hint: "AA.Settings.exoticProficiency.Hint", type: String,
     choices: { own: "AA.Settings.exoticProficiency.own", martial: "AA.Settings.exoticProficiency.martial" }, default: "own", requiresReload: true });
   reg("firearmsCommon", { name: "AA.Settings.firearmsCommon.Name", hint: "AA.Settings.firearmsCommon.Hint", type: Boolean, default: false });

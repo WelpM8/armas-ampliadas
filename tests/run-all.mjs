@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const SUITES = [
   "static.test.mjs",
+  "manual-facts.test.mjs",
   "nybor-properties.test.mjs",
   "forge-hud.test.mjs",
   "loot-merchants.test.mjs",

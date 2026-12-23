@@ -169,6 +169,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.42": [
+    "<strong>Manuales al día</strong>, el del módulo y el del Herbolario: identificar hierbas, recubrir armas, pruebas del módulo, plantillas de botín y todos los ajustes.",
+    "<strong>Se leen bien:</strong> las descripciones de objetos mágicos, aceites, runas y conjuros salían con asteriscos y almohadillas. Ahora llevan sus títulos, listas y negritas.",
+    "<strong>Página nueva:</strong> «Equipo y materiales por libro». Antes todo ese equipo estaba dentro de la página de Galore, que pesaba tanto que costaba abrirla.",
+    "El índice enlaza todas las páginas, y los conjuros de Arcane Artillery y Arcanis enseñan su alcance."
+  ],
   "2.7.41": [
     "<strong>Identificar hierbas desde el HUD:</strong> si el personaje lleva hierbas sin identificar, sale un botón con cuántas son. Abre el Herbolario en «Usar / Tinturas».",
     "<strong>Lo que forrajea Expedición por Chult</strong> (1.53.0 o posterior) llega aquí y se puede identificar. También las hierbas medicinales a granel, que ahora piden identificarse.",

@@ -1,4 +1,4 @@
-# Armas y Armaduras Ampliadas
+# Armería y Botica Ampliadas (Armas y Armaduras Ampliadas)
 
 Módulo de Foundry VTT (v13–14) para **dnd5e 6.1** (reglas 2014) que trae todas las armas, armaduras, escudos,
 munición y propiedades de **Expanded Weapons & Armor [5E]** (GM Binder), también las armas del manual con sus
@@ -18,7 +18,7 @@ Foundry está en español, y en inglés si no.
 
 ## Qué trae
 
-- **Compendios completos**: **665 armas** (simples, marciales, avanzadas y exóticas), **134 armaduras y escudos**, **421 municiones**, **751 objetos, consumibles y dotes**, **295 materiales, kits y runas**, **557 paquetes de equipo**, **43 conjuros**, **15 tablas aleatorias** y un **Manual interactivo** con páginas divididas por categoría y *enrichers* nativos de `dnd5e` (`&Reference[...]`, `[[/damage]]`, `[[/save]]`, `[[/check]]`, `[[/tool]]`, `[[/heal]]`). Incluye *Forged in Magic: REFORGED (Arcanis 5E)*.
+- **Compendios completos**: **746 armas** (simples, marciales, avanzadas y exóticas), **146 armaduras y escudos**, **481 municiones**, **887 objetos y consumibles**, **343 materiales, kits y runas**, **557 paquetes de equipo**, **43 conjuros**, **15 tablas aleatorias** y un **Manual interactivo** con páginas divididas por categoría y un manual aparte del Herbolario y *enrichers* nativos de `dnd5e` (`&Reference[...]`, `[[/damage]]`, `[[/save]]`, `[[/check]]`, `[[/tool]]`, `[[/heal]]`). Incluye *Forged in Magic: REFORGED (Arcanis 5E)*.
 - **Arma improvisada**: para lo que se coja del entorno. Al atacar se elige el objeto, el dado (1d4–1d12), el tipo de daño, si se arroja y las propiedades que conceda el DJ —cualquiera de las del módulo, y funcionan—; el DJ lo ve en privado en el chat.
 - **La Forja, Mercaderes y Botín**: taller de **9 pestañas** (Mejoras, Encantar, Arcanos, Nybor, Piedras rúnicas, Marcas de Arma, Materiales, Munición especial y Tienda) con buscadores, filtros «Solo lo que puedo pagar» y reversión individual; además de generadores de **Mercaderes** y **Botín** por grado de encuentro.
 - **Barra integrada estilo BG3**: con *BG3 Inspired HUD* activo, el botón «Armas» de su columna derecha cambia su barra central por la de armas, en el mismo sitio y con la misma altura, casillas, colores y contadores que BG3 (sigue el tema que tengas puesto). Cada arma es un bloque de casillas: el ataque con la imagen del arma (bonificador arriba a la izquierda, munición o carga arriba a la derecha), sus acciones con su propio icono (dorado acción, verde adicional, morado reacción) y la munición elegida. Los bordes avisan: ámbar fiabilidad baja, rojo sin carga o encasquillada. Con − y + (en la esquina, al pasar el ratón) eliges el tamaño de las casillas: Como BG3, Grande (por defecto, 2 filas en la misma altura), Muy grande o Enorme. Al pasar el ratón, la ficha del arma como las de BG3 (ataque, daño, propiedades, Mejoras y Marcas, estado del arma de fuego). Clic derecho en una casilla: detalles del arma (mejoras, carga, fiabilidad, renombrar, guardar). A la izquierda, la CA, las manos ocupadas, los avisos (intoxicación, adicción) y las herramientas; el arsenal se abre en una bandeja encima de la barra. Sin BG3, el panel propio flota sobre la barra de macros.
@@ -30,7 +30,7 @@ Foundry está en español, y en inglés si no.
 - **Asinine**: 56 armas más (11 exóticas, 13 armas de fuego, el cañón, la balista de mano, naipes, bumerán, ancla…),
   6 municiones nuevas (cartuchos de fusil y de escopeta, granadas de lanzador, balas de cañón, virotes de balista,
   arpones) y la **munición especial** (12 tipos que cambian el tipo de daño, hecha en la Forja).
-- **339 propiedades** registradas en dnd5e (240 de arma, de las que 224 actúan solas: efectos en la tirada, modos de
+- **362 propiedades** registradas en dnd5e (casi todas las de arma actúan solas: efectos en la tirada, modos de
   ataque, actividades o efectos; salen en la hoja y en las tarjetas como las oficiales), la **categoría Avanzada** (la competencia marcial la incluye) y la **categoría Exótica** (competencia
   propia «Armas exóticas», o la marcial con un ajuste).
 - **Armas de fuego de Galore y Asinine**: capacidad (disparos cargados), fallo (la pifia la encasquilla y saca una
@@ -68,13 +68,17 @@ Foundry está en español, y en inglés si no.
   avisos de las tiradas como suplementos.
 - **Forja** (martillo en la cabecera de la hoja y en los controles de la escena, entre las herramientas de los tokens): encantamientos (E), versiones de adamantina, plata, mithral y obra
   maestra, y munición especial; enseña la bolsa, el coste y cómo quedará el objeto antes de pulsar.
+- **Recubrir armas**: aceites, 19 hierbas y venenos de herida desde un solo botón del panel, con lo que les queda a la vista y su salvación en el chat al impactar.
+- **Herbolario y Botica** (**Shift + B**): 293 hierbas, plantas y hongos (Hamund y sus ampliaciones, y Amethyst Dragon), Herbal Medicine, Medica Plantarum, bebidas, toxicidad y adicciones. Lo que se forrajea o se halla llega **sin identificar**: se reconoce en un descanso, con Naturaleza o Supervivencia (1 intento en el corto, 3 en el largo), y el panel de armas avisa de cuántas quedan.
+- **Pruebas del módulo** (ajustes): comprueban en tu mundo, con un personaje temporal, que todo funciona, y dan un informe para copiar.
 - **Conjuros revisados**: Piel de corteza, Armadura de mago, Semblante inspirador y Favor de otro mundo.
 - **Regla opcional** de armas de fuego comunes (ajuste).
-- Con **Expedición por Chult**: la lluvia fuerte avisa al DJ de las armas de pólvora del grupo para mojarlas.
+- Con **Expedición por Chult**: la lluvia intensa moja la pólvora, los alijos pueden traer algo del arsenal, y lo que se forrajea (desde su 1.53.0) llega a este Herbolario.
+- Con **Midi-QOL, DAE y AC5e**: las ventajas y desventajas usan los campos de dnd5e 6. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.
 
 ## API
 
-`ArmasAmpliadas.openForge(actor)`, `openUpdate()`, `enchant(actor, objeto, propiedad, tipo)`,
+`ArmasAmpliadas.openForge(actor)`, `openUpdate()`, `openDiagnostics()`, `herbolario.openHerbalism(actorId, { tab })`, `enchant(actor, objeto, propiedad, tipo)`,
 `applyMaterial(objeto, material)`, `setWet(objeto, true|false)`, `toggleGlow(objeto)`, `syncPacks({ force: true })`,
 `renderHud()`, `reload(objeto)`, `repair(actor, objeto)`.
 

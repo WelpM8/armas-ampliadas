@@ -1,3 +1,10 @@
+## 2.7.42
+- **Manual** (`scripts/manual.mjs`): `RICH` pasa las descripciones por `formatRichBody` (antes salía el formato en crudo); página `gearIndex` con los libros sin página propia, y Galore solo con lo suyo (de 777 KB a 10 KB); índice con todas las páginas; navegación también en las dos del Herbolario; HUD, integraciones, herramientas y ajustes al día; alcance de los conjuros (salía `[object Object]`).
+- **Manual del Herbolario** (`herbolario/manual-pack.mjs`): identificar, untar en armas, ajustes con su nombre real, cifras y CD sacadas de los datos, y preguntas frecuentes corregidas.
+- **`formatInlineMd`**: la negrita puede llevar cursiva dentro.
+- **README**: cifras y novedades.
+- **Prueba nueva** `manual-facts`.
+
 ## 2.7.41
 - **HUD:** botón `identifyHerbs` (barra BG3 y panel) con `unidentifiedHerbs(actor)`; `openHerbalism(actorId, { tab })`.
 - **Herbolario:** `herbKind`, `stackUnidentified`; `giveMedicinalHerbs(actor, lbs, { identified })` y las hierbas a granel se identifican; al revelar, se juntan las iguales. Sin identificar no cuentan para cataplasmas ni fabricar.

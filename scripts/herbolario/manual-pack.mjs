@@ -4,7 +4,10 @@
  * Se sincroniza de forma segura dentro de `withUnlocked(pack, ...)` y puede abrirse en 1 clic desde el HUD.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { HAMUND_TABLES, HERBS_BY_ID } from "./data/hamund-herbs.mjs";
+import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID } from "./data/hamund-herbs.mjs";
+import { HERB_COATINGS } from "./data/herb-coatings.mjs";
+import { HERB_IDENTIFY_DC } from "./hamund.mjs";
+import { loc } from "../constants.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
 import { AMETHYST_FLORA_HERBS } from "./data/amethyst-dragon-flora.mjs";
@@ -46,29 +49,33 @@ function baroviaRows(ids, rarityLabel) {
 
 export function buildManualDoc() {
   const bCommon = baroviaRows(HAMUND_TABLES.barovia?.common ?? [], "Común");
+  const setting = (key, text) => `<tr><td><strong>${loc(`Herbal.Setting.${key}.Name`)}</strong></td><td>${text}</td></tr>`;
+  const tabName = (key) => `<em>${game.i18n?.localize?.(`EXP.Hamund.Tab.${key}`) ?? key}</em>`;
   const bRare = baroviaRows(HAMUND_TABLES.barovia?.rare ?? [], "Rara");
 
   const pages = [
     page("hyaManPage000001", "1 · Guía rápida y flujo de juego", 1000, `
 <div class="exp-item-desc">
-  <p><strong>Herbolario y Alquimia</strong> reúne tres subsistemas complementarios de <strong>D&amp;D 5e</strong> adaptados a Foundry v14 (<code>dnd5e 6.1.2</code>): <em>Hamund's Herbalism Handbook</em> y <em>Plants and Fungi of the Realms</em> (B Simon Smith) y <em>The Barovian Plant Companion</em> (Olivia Louise Dobbs) y <em>A Botanical Guide to Barovia</em> (BrassikArts y XhangoGames), <em>Herbal Medicine</em> (boticario, cataplasmas y remedios) y <em>Medica Plantarum v1.0</em> (alquimia botánica con cuaderno de recetas).</p>
+  <p><strong>Herbolario y Alquimia</strong> reúne tres subsistemas complementarios de <strong>D&amp;D 5e</strong> para Foundry 14 y dnd5e 6.1: <em>Hamund's Herbalism Handbook</em> y <em>Plants and Fungi of the Realms</em> (B Simon Smith) y <em>The Barovian Plant Companion</em> (Olivia Louise Dobbs) y <em>A Botanical Guide to Barovia</em> (BrassikArts y XhangoGames), <em>Herbal Medicine</em> (boticario, cataplasmas y remedios) y <em>Medica Plantarum v1.0</em> (alquimia botánica con cuaderno de recetas).</p>
 
   <h4 class="exp-subhead">Accesos rápidos</h4>
   <ul class="exp-item-list">
     <li><strong>Atajo de teclado:</strong> <code>Shift + B</code> abre o enfoca el HUD desde cualquier escena.</li>
+    <li><strong>Panel de armas:</strong> si el personaje lleva hierbas sin identificar, sale un botón con cuántas son; abre la ventana en la pestaña donde se identifican.</li>
     <li><strong>Barra de Tokens:</strong> icono de brote verde (<i class="fa-solid fa-seedling"></i>) en el lateral izquierdo.</li>
     <li><strong>Manual integrado:</strong> botón <em>Manual</em> en la cabecera del HUD.</li>
-    <li><strong>Compendio de objetos:</strong> <code>Armas Ampliadas · Herbolario y Botica</code> (compendio propio de <strong>Armería y Botica Ampliadas</strong> con 247 hierbas de Hamund, 24 plantas/hongos de <em>Amethyst Dragon Cap. 13</em>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em> y 81 ítems de botica/alcohol).</li>
+    <li><strong>Compendio de objetos:</strong> <code>Armas Ampliadas · Herbolario y Botica</code> (compendio propio de <strong>Armería y Botica Ampliadas</strong> con ${HAMUND_HERBS.length} hierbas de Hamund y sus ampliaciones, ${AMETHYST_FLORA_HERBS.length} plantas y hongos de <em>Amethyst Dragon Cap. 13</em>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em> y 81 ítems de botica/alcohol).</li>
   </ul>
 
-  <h4 class="exp-subhead">El ciclo completo en 4 pasos</h4>
+  <h4 class="exp-subhead">El ciclo completo</h4>
   <table class="exp-item-table">
     <thead><tr><th>Paso</th><th>Dónde hacerlo</th><th>Qué ocurre</th></tr></thead>
     <tbody>
-      <tr><td><strong>1. Forrajear o buscar</strong></td><td>Pestaña <em>Forrajeo</em> o <em>Medica Plantarum</em></td><td>Encuentras hierbas de Hamund por bioma, ingredientes botánicos o hierbas medicinales.</td></tr>
-      <tr><td><strong>2. Preparar o destilar</strong></td><td>Pestaña <em>Usar / Preparar</em></td><td>Las hierbas con <em>Prep.: Sí</em> requieren 1 hora en un descanso corto o largo; también pueden destilarse en tinturas de 1 acción.</td></tr>
-      <tr><td><strong>3. Consumir o fabricar</strong></td><td><em>Usar / Preparar</em>, <em>Boticario</em> o <em>Medica Plantarum</em></td><td>Aplica efectos v14 compatibles con Midi-QOL y AC5e, fabrica cataplasmas, remedios o pociones sin tirada.</td></tr>
-      <tr><td><strong>4. Gestionar riesgos</strong></td><td>Barra superior / <em>Heridas Graves</em></td><td>Controla la única hierba activa permitida, las dosis del día, la toxicidad opcional y las adicciones.</td></tr>
+      <tr><td><strong>1. Forrajear o buscar</strong></td><td>Pestaña ${tabName("forage")} o ${tabName("medica")}</td><td>Encuentras hierbas de Hamund por bioma, ingredientes botánicos o hierbas medicinales.</td></tr>
+      <tr><td><strong>2. Identificar</strong></td><td>Pestaña ${tabName("use")}</td><td>Lo hallado llega sin identificar. Se reconoce en un descanso, con Naturaleza o Supervivencia (página 3).</td></tr>
+      <tr><td><strong>3. Preparar o destilar</strong></td><td>Pestaña ${tabName("use")}</td><td>Las hierbas con <em>Prep.: Sí</em> requieren 1 hora en un descanso corto o largo; también pueden destilarse en tinturas de 1 acción.</td></tr>
+      <tr><td><strong>4. Consumir o fabricar</strong></td><td>${tabName("use")}, ${tabName("apothecary")} o ${tabName("medica")}</td><td>Aplica efectos v14 compatibles con Midi-QOL y AC5e, fabrica cataplasmas, remedios o pociones sin tirada.</td></tr>
+      <tr><td><strong>5. Gestionar riesgos</strong></td><td>Barra superior / <em>Heridas Graves</em></td><td>Controla la única hierba activa permitida, las dosis del día, la toxicidad opcional y las adicciones.</td></tr>
     </tbody>
   </table>
 
@@ -76,14 +83,20 @@ export function buildManualDoc() {
   <table class="exp-item-table">
     <thead><tr><th>Ajuste</th><th>Descripción</th></tr></thead>
     <tbody>
-      <tr><td><strong>Bioma por defecto</strong></td><td>Bioma inicial al abrir el HUD (p. ej., <code>Barovia (Curse of Strahd)</code>, <code>Bosque</code>, <code>Pantano</code>). Al elegir Barovia se activa el tema gótico carmesí.</td></tr>
-      <tr><td><strong>Modificador global de CDs</strong></td><td>Ajuste modular de <code>-5</code> a <code>+10</code> (editable también desde el HUD del DJ). Se suma a todas las CDs del módulo.</td></tr>
-      <tr><td><strong>CD base de recolección dirigida</strong></td><td>Configurable en ajustes del mundo (por defecto <code>25</code> según <em>Hamund</em>).</td></tr>
-      <tr><td><strong>Toxicidad diaria y CD base</strong></td><td>Interruptor para activar/desactivar la toxicidad y ajustar su CD inicial (por defecto <code>10 + 5 × dosis</code>).</td></tr>
-      <tr><td><strong>Umbrales de <em>Medica Plantarum</em></strong></td><td>CDs base configurables para ingredientes comunes (<code>5</code>), poco comunes (<code>11</code>) y raros (<code>18</code>).</td></tr>
-      <tr><td><strong>Forrajeo unificado</strong></td><td>Activado por defecto: una sola tirada entrega hierbas de <em>Hamund</em>, hierbas medicinales e ingredientes de <em>Medica Plantarum</em>.</td></tr>
+      ${setting("defaultBiome", "Bioma inicial al abrir la ventana. Con Barovia se activa el tema gótico carmesí. Con Expedición por Chult activa manda el hexágono donde esté el grupo.")}
+      ${setting("dcModifier", "De <code>-5</code> a <code>+10</code>, también desde la ventana del DJ. Se suma a todas las CD del Herbolario.")}
+      ${setting("requireHerbIdentification", "Activado por defecto: lo forrajeado o hallado llega sin identificar. Apagado, llega ya reconocido.")}
+      ${setting("pickDC", "Para buscar una hierba concreta (por defecto <code>25</code>, la de <em>Hamund</em>).")}
+      ${setting("useToxicity", "Usar otra hierba bajo el efecto de una anterior pide una salvación de Constitución.")}
+      ${setting("toxicityBaseDC", "CD inicial de esa salvación (por defecto <code>10 + 5 × dosis</code>).")}
+      ${setting("mpCommonDC", "Resultado que pide un ingrediente común (<code>5</code>).")}
+      ${setting("mpUncommonDC", "Uno poco común (<code>11</code>).")}
+      ${setting("mpRareDC", "Uno raro (<code>18</code>).")}
+      ${setting("unifiedForage", "Activado por defecto: una sola tirada entrega hierbas de <em>Hamund</em>, hierbas medicinales e ingredientes de <em>Medica Plantarum</em>.")}
+      ${setting("autoSyncItems", "Pone al día los compendios de objetos y este manual cuando entra el DJ.")}
     </tbody>
   </table>
+  <p>Con la <strong>picadora de carne</strong> del módulo suben también las CD de intoxicación, adicción y abstinencia.</p>
 </div>`),
 
     page("hyaManPage000002", "2 · Forrajeo, recolección y Barovia (Hamund)", 2000, `
@@ -106,11 +119,11 @@ export function buildManualDoc() {
     <li>Solo puede hacerse como <strong>actividad de tiempo libre</strong> (no mientras se viaja).</li>
     <li>Declara exactamente qué hierba buscas (debe pertenecer al bioma actual) y dedica <strong>8 horas</strong> a rastrearla.</li>
     <li>Realiza una prueba de <strong>Sabiduría (Supervivencia) CD 25</strong> (más tu <em>modificador global de CDs</em> si lo cambias).</li>
-    <li><strong>Éxito:</strong> encuentras la hierba buscada. <strong>Fallo:</strong> la hierba no está en la zona local; debes viajar un día completo antes de que tú (o cualquier miembro del grupo) podáis volver a intentar buscar esa misma hierba.</li>
+    <li><strong>Éxito:</strong> encuentras la hierba buscada. <strong>Fallo:</strong> la hierba no está en la zona local; hay que viajar un día completo antes de que alguien del grupo pueda volver a buscarla.</li>
   </ul>
 
   <h4 class="exp-subhead">Tabla especial de Barovia (<em>Curse of Strahd</em>)</h4>
-  <p>Selección curada de <strong>91 hierbas, plantas y hongos exclusivos y góticos</strong> (42 comunes y 49 raras) listas para jugar en Ravenloft. En <em>Medica Plantarum</em>, el bioma <code>barovia</code> combina <em>Bosque templado</em>, <em>Agua dulce</em>, <em>Alpino</em> y <em>Tundra</em>.</p>
+  <p>Selección curada de <strong>${(HAMUND_TABLES.barovia?.common.length ?? 0) + (HAMUND_TABLES.barovia?.rare.length ?? 0)} hierbas, plantas y hongos exclusivos y góticos</strong> (${HAMUND_TABLES.barovia?.common.length} comunes y ${HAMUND_TABLES.barovia?.rare.length} raras) listas para jugar en Ravenloft. En <em>Medica Plantarum</em>, el bioma <code>barovia</code> combina <em>Bosque templado</em>, <em>Agua dulce</em>, <em>Alpino</em> y <em>Tundra</em>.</p>
   <table class="exp-item-table">
     <thead><tr><th>Hierba</th><th>Rareza</th><th>Precio</th><th>Prep.</th><th>Resumen</th></tr></thead>
     <tbody>
@@ -120,8 +133,18 @@ export function buildManualDoc() {
   </table>
 </div>`),
 
-    page("hyaManPage000003", "3 · Preparar hierbas, tinturas y ayudantes (Hamund)", 3000, `
+    page("hyaManPage000003", "3 · Identificar, preparar y destilar (Hamund)", 3000, `
 <div class="exp-item-desc">
+  <h4 class="exp-subhead">Identificar una hierba</h4>
+  <p>Lo que se forrajea o se halla llega como <strong>Hierba sin identificar</strong>, con su rareza a la vista. Las iguales van en un montón: un intento por montón, no por hoja. También las hierbas medicinales a granel, las plantas silvestres y los ingredientes de <em>Medica Plantarum</em>. Lo que se compra o se recolecta a propósito ya se sabe qué es.</p>
+  <ul class="exp-item-list">
+    <li><strong>Tirada:</strong> Naturaleza o Supervivencia, la mejor, en la pestaña ${tabName("use")}.</li>
+    <li><strong>Intentos:</strong> 1 por descanso corto y 3 por descanso largo.</li>
+    <li><strong>CD por rareza:</strong> común ${HERB_IDENTIFY_DC.common}, poco común ${HERB_IDENTIFY_DC.uncommon}, rara ${HERB_IDENTIFY_DC.rare}, muy rara ${HERB_IDENTIFY_DC.veryRare} y legendaria ${HERB_IDENTIFY_DC.legendary}, más el modificador global.</li>
+    <li><strong>Al reconocer una</strong>, se reconocen todas las iguales que lleve. El DJ puede revelarla sin tirada.</li>
+    <li><strong>Hasta entonces</strong> no se puede usar, tampoco desde la ficha, ni untar, destilar o gastar en recetas y remedios.</li>
+  </ul>
+
   <h4 class="exp-subhead">Regla de oro: solo 1 hierba o tintura activa</h4>
   <p>Una criatura solo puede estar bajo el efecto de <strong>una hierba o tintura a la vez</strong>. Si consumes una nueva mientras el efecto de otra sigue activo, el efecto de la primera <strong>termina inmediatamente</strong>. La barra rápida del HUD te muestra siempre cuál está activa y permite despejarla con <em>Limpiar</em>.</p>
 
@@ -133,14 +156,17 @@ export function buildManualDoc() {
     <li><strong>Al terminar el descanso debe usarse de inmediato.</strong> No hace falta que quien la prepara y quien la usa sean la misma persona: un personaje puede prepararla y otro consumirla al final del descanso.</li>
   </ol>
 
+  <h4 class="exp-subhead">Hierbas que se untan en un arma</h4>
+  <p><strong>${Object.keys(HERB_COATINGS).length} hierbas</strong> no se toman: al usarlas se elige el arma o la munición, y el efecto salta al impactar, con su salvación en el chat. El panel de armas enseña lo que lleva el arma y lo que le queda, y desde <strong>Recubrir</strong> salen juntos aceites, hierbas y venenos.</p>
+
   <h4 class="exp-subhead">Tinturas: usar cualquier hierba en 1 acción</h4>
   <table class="exp-item-table">
     <thead><tr><th>Aspecto</th><th>Regla oficial de <em>Hamund</em></th></tr></thead>
     <tbody>
       <tr><td><strong>Uso</strong></td><td>Consumir una <em>Tintura de [hierba]</em> requiere solo <strong>1 acción</strong> y aplica todos los efectos descritos en la hierba original.</td></tr>
       <tr><td><strong>Fabricación propia</strong></td><td>Requiere competencia y acceso a <strong>Suministros de alquimista</strong>, gastar <strong>el doble del precio base</strong> de la hierba en materiales y <strong>1 semana laboral</strong>. La hierba original se consume.</td></tr>
-      <tr><td><strong>Mona (destiladora)</strong></td><td>NPC destiladora de Hamund capaz de crear cualquier tintura en <strong>1 solo día</strong>. Cobras los materiales normales más un <strong>+20 % de recargo</strong> (el botón <em>Mona</em> del HUD calcula el precio exacto).</td></tr>
-      <tr><td><strong>Harry Holderhek</strong></td><td>Mercader nómada medio mediano y medio enano, primo segundo de Hamund. Vende hierbas de su bolsa de especias sin fondo desde la pestaña <em>Tienda</em> del DJ (con opción de descuento).</td></tr>
+      <tr><td><strong>Mona (destiladora)</strong></td><td>NPC destiladora de Hamund capaz de crear cualquier tintura en <strong>1 solo día</strong>. Cobra los materiales normales más un <strong>+20 % de recargo</strong> (el botón <em>Mona</em> del HUD calcula el precio exacto).</td></tr>
+      <tr><td><strong>Harry Holderhek</strong></td><td>Mercader nómada medio mediano y medio enano, primo segundo de Hamund. Vende hierbas de su bolsa de especias sin fondo desde la pestaña ${tabName("shop")} del DJ (con opción de descuento).</td></tr>
     </tbody>
   </table>
 
@@ -261,29 +287,30 @@ export function buildManualDoc() {
   </table>
 </div>`),
 
-    page("hyaManPage000008", "8 · Compatibilidad técnica y preguntas frecuentes", 8000, `
+    page("hyaManPage000008", "8 · Con otros módulos y preguntas frecuentes", 8000, `
 <div class="exp-item-desc">
-  <h4 class="exp-subhead">Stack verificado</h4>
+  <h4 class="exp-subhead">Con otros módulos</h4>
   <ul class="exp-item-list">
-    <li><strong>Foundry VTT v14</strong> + <strong>dnd5e 6.1.2</strong>: todos los <code>ActiveEffect</code> usan <code>type: "base"</code> y <code>system.changes</code> con <code>type</code> en texto (sin <code>mode</code> numérico antiguo).</li>
-    <li><strong>Velocidades v6.1+:</strong> todas las mejoras y penalizaciones de movimiento usan <code>system.attributes.movement.speeds.*</code>.</li>
-    <li><strong>Midi-QOL y AC5e:</strong> las ventajas y desventajas usan los campos propios de dnd5e 6, que leen los dos. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e. La abstinencia se aplica en ambos módulos.</li>
-    <li><strong>Heridas Graves:</strong> conexión automática vía <code>globalThis.HerbolarioAlquimia</code> (con respaldo si <em>Expedición por Chult</em> está activo). La clínica detecta <em>Hierba de sangre</em> (<code>bloodstaunch</code>), <em>Hierba de carne</em> (<code>fleshwort</code>) y la intoxicación herbal acumulada.</li>
-    <li><strong>Armas Ampliadas (Generador de Botín y Tiendas):</strong> puente de <strong>439 entradas</strong> compatibles con todas las temáticas (<em>Herbolario</em>, <em>Alquimista</em>, <em>Cazador</em>, <em>Taberna</em>, <em>Inframundo</em> y <strong>Barovia</strong>).</li>
+    <li><strong>Expedición por Chult</strong> (1.53.0 o posterior): sus botones abren este Herbolario, dice en qué bioma está el grupo y entrega aquí lo que se forrajea y las hierbas de los alijos, sin identificar. Las que repartió antes se pasan solas al abrir el mundo. El clima del día ayuda o estorba al forrajeo.</li>
+    <li><strong>Heridas Graves</strong>: su clínica lee las hierbas curativas, el botiquín de antídotos, la toxicidad, la intoxicación y las adicciones.</li>
+    <li><strong>Midi-QOL y AC5e</strong>: las ventajas y desventajas usan los campos de dnd5e 6, que leen los dos. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.</li>
+    <li><strong>Generador de Botín y Tiendas</strong>: hierbas, ingredientes y pociones salen con todas las temáticas (Herbolario, Alquimista, Cazador, Taberna, Inframundo y Barovia).</li>
   </ul>
 
-  <h4 class="exp-subhead">Automatización de uso directo y tablas aleatorias (v1.7–v1.8)</h4>
+  <h4 class="exp-subhead">Lo que hace solo</h4>
   <ul class="exp-item-list">
-    <li><strong>Uso desde hoja / barra rápida / BG3 HUD / Midi-QOL:</strong> el gancho <code>dnd5e.postUseActivity</code> procesa automáticamente el efecto activo, la toxicidad acumulada (con aviso en pantalla si se intoxica) y las tablas aleatorias de cada hierba.</li>
+    <li><strong>Al usar una hierba</strong> desde la ficha, la barra rápida o un HUD: pone su efecto, suma la toxicidad (con aviso si se intoxica) y tira sus tablas.</li>
     <li><strong>Tablas aleatorias automáticas en el chat:</strong> <em>Polen marchito</em> (<code>1d6</code> reacción alérgica grave + aviso de Envenenado), <em>Apuesta del sastre</em> (<code>1d8</code> color), <em>Nenúfar tonto</em> (<code>1d6</code> transformación cómica) y <em>Seta círculo feérico</em> (<code>1d4</code> bendición).</li>
-    <li><strong>Actividades nativas extra en Barovia:</strong> <em>Musgo del bufón</em> (Supervivencia CD 12), <em>Orquídea fantasma</em> (Supervivencia CD 14), <em>Pétalos yesca — Polvo yesca azul</em> (CON CD 10, cegado 1 asalto a 20 pies) y <em>Klob — Sacudir frutos</em> (1 daño perforante).</li>
-    <li><strong>Ciclo de vida automático:</strong> <code>deleteActiveEffect</code> aplica efectos al expirar y limpia <code>hamundActive</code> si no quedan otros efectos activos; <code>dnd5e.restCompleted</code> reinicia la toxicidad tras un descanso largo.</li>
+    <li><strong>Con actividades propias en Barovia:</strong> <em>Musgo del bufón</em> (Supervivencia CD 12), <em>Orquídea fantasma</em> (Supervivencia CD 14), <em>Pétalos yesca — Polvo yesca azul</em> (CON CD 10, cegado 1 asalto a 20 pies) y <em>Klob — Sacudir frutos</em> (1 daño perforante).</li>
+    <li><strong>Al acabar un efecto</strong> se aplica lo que venga después y la hierba deja de contar como activa. Un descanso largo pone a cero la toxicidad.</li>
   </ul>
 
   <h4 class="exp-subhead">Preguntas frecuentes</h4>
   <ul class="exp-item-list">
-    <li><strong>¿Puedo tener <em>Herbolario y Alquimia</em> y <em>Expedición por Chult</em> a la vez?</strong> Sí; usan IDs de ventana y compendios distintos, por lo que no colisionan.</li>
-    <li><strong>¿Qué pasa al actualizar el módulo?</strong> Al iniciar como DJ se sincronizan automáticamente todos los objetos en el compendio <code>Armas Ampliadas · Herbolario y Botica</code> y este manual (sin sobrescribir el manual principal de Armas Ampliadas), desbloqueando el compendio de forma segura y volviéndolo a cerrar al terminar.</li>
+    <li><strong>¿Tengo que tener el módulo <em>Herbolario y Alquimia</em>?</strong> No: ya va dentro de este. Si lo tienes activo, desactívalo para no duplicar hierbas.</li>
+    <li><strong>¿Por qué no puedo usar una hierba?</strong> Porque aún no saben qué es. Identifíquenla antes en ${tabName("use")}.</li>
+    <li><strong>¿Y las fichas que ya llevan los personajes?</strong> En <em>Actualizar armas de las fichas</em>, el botón <em>Refrescar fichas del Herbolario</em> pone al día sus textos, acciones y efectos.</li>
+    <li><strong>¿Qué pasa al actualizar el módulo?</strong> Al iniciar como DJ se sincronizan automáticamente todos los objetos en el compendio <code>Armas Ampliadas · Herbolario y Botica</code> y este manual (sin sobrescribir el manual principal de Armas Ampliadas), y los compendios quedan bloqueados como estaban.</li>
   </ul>
 </div>`)
     ,page("hyaManualPage009", "9 · Flora de Amethyst Dragon (Cap. 13) y Toxicidad", 9000, `<div class="exp-manual-page">

@@ -123,12 +123,14 @@ function itemMetaBar(entry, magic) {
 
 function formatInlineMd(s) {
   let out = esc(s);
-  out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  // La negrita puede llevar cursiva dentro («**dura el doble *Trepar***»).
+  out = out.replace(/\*\*((?:[^*]|\*[^*]+\*(?!\*(?!\*)))+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g, "$1<em>$2</em>");
   return out;
 }
 
-function formatRichBody(rawText) {
+/** Texto con formato sencillo (títulos, listas, tablas, negritas) a HTML. Lo usan las fichas y el manual. */
+export function formatRichBody(rawText) {
   const txt = String(rawText ?? "").trim();
   if (!txt) return "";
   const curseMatch = txt.match(/(?:^|\n|\s)(Maldición|Maldita|Maldito|Curse)\s*:\s*([\s\S]+)$/i);

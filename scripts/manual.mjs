@@ -5,6 +5,7 @@ import { LL_BRANDS, LL_MOD_ITEMS, LL_OILS, LL_PROPERTIES } from "./data/locked-l
  * los objetos.
  */
 import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { HAMUND_HERBS } from "./herbolario/data/hamund-herbs.mjs";
 import { AMETHYST_FLORA_HERBS } from "./herbolario/data/amethyst-dragon-flora.mjs";
 import { CHULT_ZONE_TO_BIOME } from "./herbolario/zones.mjs";
 import { AD_HERB_ITEMS } from "./herbolario/data/amethyst-dragon-herbalism.mjs";
@@ -14,7 +15,7 @@ import { PROPERTIES } from "./data/properties.mjs";
 import { SPELLS } from "./data/spells.mjs";
 import { ROUNDS } from "./data/rounds.mjs";
 import { ROUND_AMMO } from "./rounds.mjs";
-import { propText } from "./build.mjs";
+import { formatRichBody, propText } from "./build.mjs";
 import { ENCHANT_COST } from "./enchant.mjs";
 import { UPGRADE_DEFS } from "./upgrades.mjs";
 import { MAGIC_RARITIES, isMagicItem, magicItemText, magicRarity } from "./magic-items.mjs";
@@ -34,6 +35,14 @@ import { MOTR_PROPERTIES, MOTR_POISONS, MOTR_GEMS, MOTR_ALCHEMIST, MOTR_INGOTS }
 import { INTOXICATION_LEVELS, ADDICTION_RISKS, AD_ALCOHOL, AD_DRUGS } from "./data/alcohol-drugs.mjs";
 
 const P = (t) => `<p>${t}</p>`;
+/** Descripción de un objeto en una celda: con sus títulos, listas y negritas si los lleva. */
+const RICH = (t) => (/[\n*]/.test(t ?? "") ? `<div class="aa-item-desc">${formatRichBody(t)}</div>` : esc(t ?? ""));
+/** Lo primero que dice una descripción, sin formato: para los índices. */
+const lead = (t) => {
+  const line = String(t ?? "").split("\n").map(x => x.replace(/^[-#\s]+/, "").replace(/\*+/g, "").trim()).find(x => x && !/^\|/.test(x)) ?? "";
+  const first = line.match(/^.{20,}?[.!?](?=\s|$)/)?.[0] ?? line;
+  return first.length > 170 ? `${first.slice(0, 167).replace(/\s+\S*$/, "")}…` : first;
+};
 const B = (t) => `<strong>${esc(t)}</strong>`;
 const UL = (items) => `<ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
 const T = (head, rows) => `<div class="aa-manual-table-wrap"><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -51,6 +60,7 @@ const descOf = (id, fb = "—") => { if (GEAR_DESC_MAP.has(id)) return GEAR_DESC
 const tocLink = (k, label) => `@UUID[.${pageId(k)}]{${label}}`;
 const cost = (c) => c.value ? `${c.value} ${c.denomination === "gp" ? "po" : c.denomination === "sp" ? "pp" : c.denomination === "cp" ? "pc" : c.denomination}` : "—";
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const rangeText = (r) => ({ touch: "Toque", self: "Lanzador", spec: "Especial", any: "Ilimitado" }[r?.units] ?? (r?.value ? `${r.value} ${r.units === "mi" ? "millas" : "pies"}` : "—"));
 const lb = (w) => w ? `${w} lb` : "—";
 const HOW = { auto: "Sola, al tirar", mode: "Modo de ataque al tirar", activity: "Actividad en el objeto", effect: "Efecto en la ficha", info: "Descripción y aviso en la tirada" };
 const CAT = { simpleM: "Armas simples cuerpo a cuerpo", martialM: "Armas marciales cuerpo a cuerpo", simpleR: "Armas simples a distancia",
@@ -89,6 +99,10 @@ function armorTable(category) {
     e.spikes ? `[[/damage ${e.spikes.number}d${e.spikes.die} ${e.spikes.types[0]}]]` : "—", lb(e.weight)]));
 }
 
+/** Los ajustes que explica la página «Herramientas» (una prueba comprueba que no falta ninguno). */
+const SETTINGS_SHOWN = ["showHud", "hudMode", "bg3BarSize", "handsRule", "smallHeavy", "exoticProficiency", "firearmsCommon", "firearmRules", "chultCaches", "chultCacheChance", "chultFirearms", "meatgrinder", "meatgrinderDrugs", "meatgrinderGuns", "meatgrinderMerchants"];
+const GEAR_BOOK_NAMES = { mrhexx: "What They Don't Tell You About Magic Items", armorer: "The Complete Armorer's Handbook", gunpowderCodex: "The Gunpowder Codex", fazBindlestick: "Faz Bindlestick's Guide to Firearms", tomeOfHeroes: "Tome of Heroes", amethystDragon: "The Amethyst Dragon's Hoard of Everything" };
+
 export function manualPages() {
   const pages = [];
   const page = (key, name, html) => pages.push({ _id: pageId(key), name, type: "text", title: { show: true, level: 1 }, text: { format: 1, content: `<div class="aa-manual">${html}</div>` }, sort: pages.length * 100 });
@@ -102,7 +116,7 @@ export function manualPages() {
 
   page("intro", "Bienvenida",
     `<div class="aa-manual-hero"><div class="aa-manual-kicker">Foundry VTT · dnd5e 6.1+ · Midi-QOL &amp; AC5e</div>`
-    + P(`${B("Armas y Armaduras Ampliadas")} unifica y automatiza en Foundry VTT (<code>dnd5e</code>, Midi-QOL y AC5e) el arsenal completo de ${B("Expanded Weapons & Armor [5E]")}, ${B("Galore")}, ${B("Asinine Armory")}, ${B("Expanded Armoury")}, ${B("Armory & Gear Vol. 1 & 2")}, ${B("Clockwork Dragon")}, ${B("Exotic Weapons")} (Harris / Tounzen / Fighter's Manual), ${B("Travelling Merchant")}, ${B("Monster Hunter's Armory & Weapon Oils")}, ${B("From Wrists to Fists 2.0")}, ${B("The Complete Armorer's Handbook")}, ${B("Oriental Campaigns")}, ${B("The Archer's Armory")}, ${B("Ghesh's Guide to Making Things")}, ${B("Enchanted Ammunition 101 & The Legendary Locker")}, ${B("Martial Weapon Upgrades")}, ${B("Goblin Arsenal")}, ${B("Arcane Artillery")}, ${B("What They Don't Tell You About Magic Items")} (MrRhexx), ${B("Weapon Brands")} ${B("Nybor's Tome of Enchantments")} ${B("Forged in Magic: REFORGED (Arcanis 5E)")} ${B("Locked &amp; Loaded: A Guide to Firearms &amp; The Gunslinger")} ${B("Materials of the Realms")} y ${B("Alcohol &amp; Drugs")}. Todo se muestra automáticamente en español si Foundry está en español, o en inglés en caso contrario.`)
+    + P(`${B("Armas y Armaduras Ampliadas")} unifica y automatiza en Foundry VTT (<code>dnd5e</code>, Midi-QOL y AC5e) el arsenal completo de ${B("Expanded Weapons & Armor [5E]")}, ${B("Galore")}, ${B("Asinine Armory")}, ${B("Expanded Armoury")}, ${B("Armory & Gear Vol. 1 & 2")}, ${B("Clockwork Dragon")}, ${B("Exotic Weapons")} (Harris / Tounzen / Fighter's Manual), ${B("Travelling Merchant")}, ${B("Monster Hunter's Armory & Weapon Oils")}, ${B("From Wrists to Fists 2.0")}, ${B("The Complete Armorer's Handbook")}, ${B("Oriental Campaigns")}, ${B("The Archer's Armory")}, ${B("Ghesh's Guide to Making Things")}, ${B("Enchanted Ammunition 101 & The Legendary Locker")}, ${B("Martial Weapon Upgrades")}, ${B("Goblin Arsenal")}, ${B("Arcane Artillery")}, ${B("What They Don't Tell You About Magic Items")} (MrRhexx), ${B("Weapon Brands")}, ${B("Nybor's Tome of Enchantments")}, ${B("Forged in Magic: REFORGED (Arcanis 5E)")}, ${B("Locked &amp; Loaded: A Guide to Firearms &amp; The Gunslinger")}, ${B("Materials of the Realms")} y ${B("Alcohol &amp; Drugs")}. Todo se muestra automáticamente en español si Foundry está en español, o en inglés en caso contrario.`)
     + `<div class="aa-manual-stats">${[
         STAT("fa-khanda", `${weaponCount} armas`),
         STAT("fa-shield-halved", `${armorCount} armaduras y escudos`),
@@ -125,13 +139,15 @@ export function manualPages() {
           `${B("Panel de armas")}: al seleccionar tu token aparece sobre la barra de macros con modos de ataque, acciones y estado (pólvora mojada, carga, luz).`,
           `${B("La Forja")}: pulsa el icono del martillo en tu ficha o en el panel para aplicar materiales, mejoras, encantamientos, runas, marcas o munición especial.`,
           `${B("Aceites y consumibles")}: usa cualquier aceite o bomba desde tu inventario; las plantillas, salvaciones interactivas en chat y efectos se aplican solos.`,
+          `${B("Hierbas")}: ${B("Shift + B")} abre el Herbolario. Si llevas alguna sin identificar, el panel de armas te lo dice con un botón.`,
           `${B("Armas avanzadas y exóticas")}: si eres competente con todas las armas marciales, lo eres con las avanzadas.`
         ])),
         CARD("fa-crown", "Guía rápida para el DJ", UL([
           `${B("Actualizar fichas")}: en Ajustes del módulo (o botón en La Forja), convierte armas existentes de los PJs a su versión ampliada conservando bonificadores mágicos.`,
           `${B("Mercaderes y Tiendas")}: genera herrerías, arcanistas, alquimistas, joyeros y tabernas por tamaño de asentamiento con stock diario editable, carrito y venta/recompra.`,
           `${B("Creador de Botín")}: genera tesoros por grado de encuentro (1–4), afinidad temática y filtro por suplemento con equipo, materiales, monedas y armas con Marcas + Lore.`,
-          `${B("Tablas aleatorias")}: ${TABLE_IDS.length} tablas listas en el compendio correspondiente para botín, bebidas, bombas, aceites y munición.`
+          `${B("Tablas aleatorias")}: ${TABLE_IDS.length} tablas listas en el compendio correspondiente para botín, bebidas, bombas, aceites y munición.`,
+          `${B("Pruebas del módulo")}: en los ajustes, comprueban en tu mundo que todo funciona, sin cambiar nada.`
         ]))
       ])
     + CALLOUT("fa-dice-d20", P(`Este manual usa ${B("enrichers interactivos de dnd5e")}: pasa el cursor sobre estados, tipos de daño, habilidades o coberturas para ver su regla y pulsa cualquier tirada de daño, curación, salvación, prueba o herramienta para lanzarla directamente desde el diario.`), "is-tip")
@@ -139,8 +155,10 @@ export function manualPages() {
     + `<div class="aa-manual-toc">
         <div class="aa-manual-toc-item"><strong>Combate e Interfaz</strong>${UL([tocLink("hud", "Panel de armas (HUD)"), tocLink("props", "Propiedades"), tocLink("modes", "Modos de ataque"), tocLink("spells", "Conjuros revisados")])}</div>
         <div class="aa-manual-toc-item"><strong>Forja y Sistemas</strong>${UL([tocLink("forja", "La Forja y Precios"), tocLink("armorer", "Piedras rúnicas"), tocLink("brands", "Marcas de Arma"), tocLink("nybor", "Nybor"), tocLink("oils", "Aceites de arma")])}</div>
-        <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora"), tocLink("magic", "Objetos mágicos (recompensas)")])}</div>
-        <div class="aa-manual-toc-item"><strong>Suplementos y DJ</strong>${UL([tocLink("lockedLoaded", "Locked & Loaded"), tocLink("fimr", "Forged in Magic (Arcanis)"), tocLink("ghesh", "Ghesh y Azurita"), tocLink("materialsRealms", "Materials of the Realms"), tocLink("alcoholDrugs", "Alcohol & Drugs"), tocLink("goblinArtillery", "Goblin y Arcane Artillery"), tocLink("packsTables", "Paquetes y Tablas"), tocLink("combatGuide", "Combate, Economía e Integraciones"), tocLink("tools", "Herramientas y API")])}</div>
+        <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora"), tocLink("magic", "Objetos mágicos (recompensas)"), tocLink("gearIndex", "Equipo y materiales por libro")])}</div>
+        <div class="aa-manual-toc-item"><strong>Libros</strong>${UL([tocLink("galore", "Galore"), tocLink("asinine", "Asinine"), tocLink("armoury", "Expanded Armoury"), tocLink("oriental", "Oriental Campaigns"), tocLink("archers", "The Archer's Armory"), tocLink("enchantedAmmo", "Munición encantada 101"), tocLink("fazBindlestick", "Faz Bindlestick"), tocLink("grimHollow", "Grim Hollow"), tocLink("tomeOfHeroes", "Tome of Heroes")])}</div>
+        <div class="aa-manual-toc-item"><strong>Herbolario y taberna</strong>${UL([`@UUID[.aaManHerbolario1]{Herbolario, Flora y Chult}`, tocLink("alcoholDrugs", "Alcohol & Drugs"), `@UUID[.aaManAlcohol0001]{Alcoholes, Toxicidad y Drogas}`])}</div>
+        <div class="aa-manual-toc-item"><strong>Suplementos y DJ</strong>${UL([tocLink("lockedLoaded", "Locked & Loaded"), tocLink("fimr", "Forged in Magic (Arcanis)"), tocLink("ghesh", "Ghesh y Azurita"), tocLink("materialsRealms", "Materials of the Realms"), tocLink("goblinArtillery", "Goblin y Arcane Artillery"), tocLink("packsTables", "Paquetes y Tablas"), tocLink("combatGuide", "Combate, Economía e Integraciones"), tocLink("tools", "Herramientas y API")])}</div>
       </div>`
     + H2("fa-book", "Compendios incluidos")
     + UL([
@@ -171,7 +189,8 @@ export function manualPages() {
         `${B("Bono de ataque y crítico en vivo")}: cada arma muestra su modificador real (${B("+X")}) incluyendo habilidad, competencia, magia, Arquería, ${B("Precisa")}, ${B("Obra maestra")}, ${B("Runa de precisión")} y bonificadores globales, además de su rango de crítico (${B("Crit 19–20")}).`,
         `${B("Selector rápido de munición")}: en armas con munición compatible, cambia la munición activa en ${B("1 clic")} desde el desplegable sin abrir diálogos.`,
         `${B("Modos y actividades")}: modos tácticos (${B("Con impulso")}, Montado, Ráfaga, Ki, Separada, Doble carga…), actividades secundarias (bayoneta, lanza oculta, lanzallamas/escopeta acoplados, desviar, extremo doble, ráfaga mecánica) y ${B("cargas restantes (N/M)")}.`,
-        `${B("Aceite rápido y estado")}: botón de aceite por arma cuando llevas aceites en el inventario, además de estado en vivo (aceite activo, pólvora mojada, encasquillada, luz y material).`
+        `${B("Recubrir")}: en cada arma que se puede untar, un botón con todo lo que llevas para ella: aceites, hierbas identificadas y venenos. Lo que lleva puesto sale en su casilla, con lo que le queda (minutos, horas o golpes), y se limpia desde ahí.`,
+        `${B("Estado")}: pólvora mojada, encasquillada, luz, material y las ${B("cargas propias")} del arma, en rojo cuando no queda ninguna.`
       ])),
       CARD("fa-wrench", "Mejoras, Arsenal y BG3 HUD", UL([
         `${B("Nombres siempre limpios")}: aplicar mejoras, materiales, runas, arcanos, Nybor o marcas no ensucia el nombre del arma; puedes renombrarla con ${B("Renombrar (✏️)")}.`,
@@ -186,6 +205,7 @@ export function manualPages() {
         `${B("Barra que se desplaza")}: si las armas no caben en la barra de BG3, se mueve a lo ancho con la barrita, arrastrando o con la rueda del ratón.`
       ]))
     ])
+    + CALLOUT("fa-seedling", P(`${B("Identificar hierbas")}: si el personaje lleva hierbas sin identificar, sale un botón con cuántas son. Al pasar el ratón dice cuántos intentos quedan hasta el próximo descanso, y al pulsarlo abre el Herbolario en ${B("Usar / Tinturas")}. Ahí llega también lo que se forrajea con Expedición por Chult.`), "is-tip")
   );
 
   const fmtCost = (u) => {
@@ -260,7 +280,7 @@ export function manualPages() {
       `${B("Selectores")}: mejoras como <em>Camuflada</em> (terreno), <em>Aptitud rúnica</em> (habilidad), <em>Resistente</em> (tipo de daño), <em>Filo/Afinidad elemental</em> (ácido, frío, fuego o relámpago) y <em>Detectora/Atrayente/Vengativa/Maravillosa</em> (tipo de criatura) guardan tu elección al forjarse.`
     ])
     + T(["Mejora", "Oficio", "Tiempo", "Rangos / Coste"], UPGRADE_DEFS.map(u => [
-      `${B(loc(`Prop.${u.key}`))}<br><small>${esc(loc(`PropDesc.${u.key}`))}</small>`,
+      `${B(loc(`Prop.${u.key}`))}<br><small>${RICH(loc(`PropDesc.${u.key}`))}</small>`,
       esc(loc(`Upgrade.Craft.${u.craft}`)),
       esc(loc(`Upgrade.Time.${u.time}`)),
       esc(fmtCost(u))
@@ -293,7 +313,7 @@ export function manualPages() {
       `${B("Encantamientos Arcanos (MrRhexx)")}: cada arma, armadura, escudo o munición admite ${B("hasta 2 encantamientos menores")} o ${B("1 menor y 1 mayor")}. En los encantamientos por rangos (+1/+2/+3, 2d6/4d8/6d10, 1d4/2d6/3d8, RD 3/4/5) puedes subir a un rango superior más adelante pagando ${B("únicamente la diferencia de oro")}. Ritmo al fabricar: 100 po/día sin competencia en [[/skill arc]], 200 po/día con competencia y 300 po/día con pericia (o al comprar). ${B("Desencantar")} un objeto cuesta ${B(`${DISENCHANT_COST.toLocaleString("es-ES")} po`)}.`
     ])
     + T(["Encantamiento arcano", "Objeto", "Ranura", "Sintonización", "Rangos y precios"], ARCANE_ENCHANTS.map(a => [
-      `${B(loc(`Arcane.Name.${a.key}`))}<br><small>${esc(loc(`Arcane.Desc.${a.key}`))}</small>`,
+      `${B(loc(`Arcane.Name.${a.key}`))}<br><small>${RICH(loc(`Arcane.Desc.${a.key}`))}</small>`,
       esc(a.target === "weapon" ? "Arma" : a.target === "armor" ? "Armadura" : a.target === "shield" ? "Escudo" : "Munición"),
       a.slot === "major" ? "Mayor" : "Menor",
       a.attunement ? "Sí" : "No",
@@ -317,7 +337,7 @@ export function manualPages() {
   const propRow = (p) => {
     const o = propOrigin(p.key);
     const sub = [esc(p.en), o.alsoUpgrade ? "también se puede forjar como mejora" : ""].filter(Boolean).join(" · ");
-    return [`${B(loc(`Prop.${p.key}`))}<br><small>${sub}</small>`, esc(loc(`PropDesc.${p.key}`)), BADGE(p.how)];
+    return [`${B(loc(`Prop.${p.key}`))}<br><small>${sub}</small>`, RICH(loc(`PropDesc.${p.key}`)), BADGE(p.how)];
   };
   const bySection = (origin) => PROPERTIES.filter(p => propOrigin(p.key).origin === origin)
     .sort((a, b) => loc(`Prop.${a.key}`).localeCompare(loc(`Prop.${b.key}`), "es"));
@@ -389,7 +409,7 @@ export function manualPages() {
     + H2("fa-crosshairs", CAT.exoticR) + weaponTable("exoticR")
     + CALLOUT("fa-star", P("* Zweihänder: el PDF lo nombra en sus novedades pero no da sus datos; las estadísticas son una propuesta para que las ajustes."))
     + GRID([
-      CARD("fa-star", "Armas especiales", UL(SPECIAL.map(id => CATALOG.find(e => e.id === id)).filter(e => e?.kind === "weapon").map(e => `${B(e.es)}: ${esc(loc(`Special.${e.id}`))}`))),
+      CARD("fa-star", "Armas especiales", UL(SPECIAL.map(id => CATALOG.find(e => e.id === id)).filter(e => e?.kind === "weapon").map(e => `${B(e.es)}: ${RICH(loc(`Special.${e.id}`))}`))),
       CARD("fa-chair", "Armas improvisadas", P("Un objeto que se parece a un arma puede tratarse como ella (una pata de mesa es una clava). Si no se parece a ninguna, hace [[/damage 1d4]] (tipo a elección del DJ). Usar un arma a distancia cuerpo a cuerpo, o arrojar un arma sin la propiedad arrojadiza, también hace [[/damage 1d4]]. Alcance al arrojarla: 20/60.") + P(`En el compendio ${B("Armas")} está el ${B("Arma improvisada")}: ponla en la ficha y, al atacar, una ventana pregunta qué objeto es, su dado (de 1d4 a 1d12), el tipo de daño, si se arroja, si eres competente (marcado con Camorrista de taberna) y las propiedades que te conceda el DJ, que funcionan en ese ataque como en cualquier arma. El DJ recibe en privado lo que elijas. Con «No volver a preguntar» atacas directo; la actividad ${B("Cambiar objeto improvisado")} vuelve a abrir la ventana.`) + P(`${B("Lucha improvisada")} (Improvised Fighting, dote con requisito Fuerza 11): si el personaje la tiene (por su nombre en inglés o español), es competente con todas las improvisadas y puede destrozar una improvisada no mágica para hacer el daño máximo con su dado, una vez por turno. Con ${B("Automated Conditions 5e")} activo, la improvisada lleva un efecto y al tirar el daño (ya impactado, como dice la dote) sale la casilla opcional ${B("Destrozar (daño máximo)")} en la ventana del daño; con Midi-QOL, la ventana del daño tiene que mostrarse para poder marcarla. Sin ese módulo, es el modo de ataque ${B("Destrozar (daño máximo)")}, que se elige al atacar y sólo cuenta si el golpe entra. Si el daño sale con el dado al máximo, el objeto se rompe y la improvisada vuelve a preguntar qué coges la próxima vez.`))
     ])
   );
@@ -412,7 +432,7 @@ export function manualPages() {
       ])),
       CARD("fa-star", "Piezas y escudos especiales", UL([
         `${B("Escudos")}: sólo cuenta un escudo a la vez. Un personaje que empieza con escudo lleva un Escudo redondo.`,
-        ...["plated-chainmail", "spiked-shield", "steel-buckler", "pavise", "aspis"].map(id => `${B(CATALOG.find(e => e.id === id).es)}: ${esc(loc(`Special.${id}`))}`),
+        ...["plated-chainmail", "spiked-shield", "steel-buckler", "pavise", "aspis"].map(id => `${B(CATALOG.find(e => e.id === id).es)}: ${RICH(loc(`Special.${id}`))}`),
         `${B("Placas de acero")} (compendio Equipo): +1 a la CA sin armadura o con ligera, y sin escudo; también con un efecto del módulo.`
       ]))
     ])
@@ -440,7 +460,7 @@ export function manualPages() {
       const rows = list.filter(e => magicRarity(e) === r).sort((a, b) => a.es.localeCompare(b.es, "es"));
       return rows.length ? H3(RARITY_ICON[r], `${loc(`Rarity.${r}`)} (${rows.length})`) + T(["Objeto", "Tipo", "Valor", "Efecto"], rows.map(e => [
         `${B(e.es)}<br><small>${esc(e.en)}${tag(e)}${e.attunement ? " · requiere sintonía" : ""}</small>`,
-        esc(base(e)), cost(e.cost), esc(magicItemText(e)) || "—"])) : "";
+        esc(base(e)), cost(e.cost), RICH(magicItemText(e)) || "—"])) : "";
     }).join("") : "";
     page("magic", "Objetos mágicos (recompensas)",
       CALLOUT("fa-wand-magic-sparkles", P(`Estas ${B(`${MAGIC.length} armas, armaduras, escudos y municiones`)} son ${B("objetos mágicos")} con nombre propio, como los de la Guía del Dungeon Master: se encuentran en tesoros o se dan como ${B("recompensa")}, no se compran en cualquier tienda. Por eso no salen en las listas de armas, armaduras y munición.`)
@@ -465,8 +485,17 @@ export function manualPages() {
       `${B("Afianzado")}, ${B("Ráfaga")}, ${B("Ki")} y ${B("Separada")}: modos de ataque (página «Modos de ataque»).`,
       `${B("Obra maestra")}: en la Forja; los dados del arma repiten los 1.`
     ])
-    + H2("fa-suitcase", "Equipo, bombas, pociones y materiales") + T(["Objeto", "Precio propuesto", "Qué hace"], GEAR.filter(g => g.book !== "monsterHunterOils" && g.book !== "materialsRealms" && g.book !== "alcoholDrugs").map(g => [`${B(g.es)}<br><small>${esc(g.en)}</small>`, `${g.cost} po`, esc(loc(`Gear.${g.id}`))]))
+    + H2("fa-suitcase", "Equipo, bombas y pociones") + T(["Objeto", "Precio propuesto", "Qué hace"], GEAR.filter(g => !g.book && g.kind !== "loot").map(g => [`${B(g.es)}<br><small>${esc(g.en)}</small>`, `${g.cost} po`, RICH(loc(`Gear.${g.id}`))]))
     + P("Galore deja el precio y la rareza al DJ: los de la tabla son una propuesta. Las bombas y trampas traen su salvación, su plantilla y su segunda actividad (las llamas que quedan, el daño necrótico, la curación del limpiador)."));
+
+  // Los libros sin página propia con sus objetos: un índice (la ficha entera está en el compendio).
+  const GEAR_BOOKS = ["", "armoryGear", "merchant", "monsterHunter", "mrhexx", "clockwork", "packs", "oriental", "armorer", "martialUpgrades", "gunpowderCodex", "fazBindlestick", "tomeOfHeroes", "amethystDragon"];
+  const gearIndex = GEAR_BOOKS.map(book => [book, GEAR.filter(g => (book ? g.book === book : !g.book && g.kind === "loot"))]).filter(([, list]) => list.length);
+  page("gearIndex", "Equipo y materiales por libro",
+    CALLOUT("fa-suitcase", P(`Índice de ${B(`${gearIndex.reduce((n, [, l]) => n + l.length, 0)} objetos`)} que no tienen página propia: herramientas, bombas, venenos, aceites, minerales y materiales de forja. Aquí va lo justo para encontrarlos; la ficha entera, con sus actividades, está en los compendios ${B("Equipo")} y ${B("Materiales y runas")}.`))
+    + gearIndex.map(([book, list]) => H2(book ? "fa-book" : "fa-hammer", `${book ? BOOK[book] ?? GEAR_BOOK_NAMES[book] ?? book : "Forja: lingotes, maderas y kits de mejora"} (${list.length})`)
+      + T(["Objeto", "Precio", "Resumen"], [...list].sort((a, b) => a.es.localeCompare(b.es, "es")).map(g => [`${B(g.es)}<br><small>${esc(g.en)}</small>`, `${Number(g.cost).toLocaleString("es-ES")} po`, esc(lead(descOf(g.id)))]))).join("")
+  );
 
   const asinine = CATALOG.filter(e => e.book === "asinine");
   page("asinine", "Asinine: armas de fuego, palabras clave y munición especial",
@@ -526,7 +555,7 @@ export function manualPages() {
       `${B(r.es)}<br><small>${esc(r.en)}</small>`,
       esc(r.slot === "weapon" ? "Arma" : r.slot === "armor" ? "Armadura" : r.slot === "shield" ? "Escudo" : "Armadura / Escudo"),
       `${esc(loc(`Rarity.${r.rarity}`) || r.rarity)} · ${r.cost.toLocaleString("es-ES")} po`,
-      esc(loc(`Rune.Desc.${r.key}`))
+      RICH(loc(`Rune.Desc.${r.key}`))
     ]))
   );
 
@@ -578,7 +607,7 @@ export function manualPages() {
       `${B(b.es)}<br><small>${esc(b.en)}</small>`,
       `${esc(loc(`Rarity.${b.rarity ?? "common"}`))} · ${b.cost} po`,
       b.use?.range ? `${b.use.range} pies` : "—",
-      esc(loc(`Gear.${b.id}`))
+      RICH(loc(`Gear.${b.id}`))
     ]))
   );
 
@@ -600,7 +629,7 @@ export function manualPages() {
     + T(["Munición legendaria", "Rareza y Coste", "Regla"], CATALOG.filter(e => e.book === "legendaryLocker").map(e => [
       `${B(e.es)}<br><small>${esc(e.en)}</small>`,
       `${esc(loc(`Rarity.${e.rarity ?? "legendary"}`))} · ${cost(e.cost ?? {})}`,
-      esc(descOf(e.id, propText(e) || "—"))
+      RICH(descOf(e.id, propText(e) || "—"))
     ]))
   );
 
@@ -629,7 +658,7 @@ export function manualPages() {
       return [
         `${B(b.es)}<br><small>${esc(b.en)}</small>`,
         esc(oilTarget(b.creature)),
-        `<strong>Base:</strong> ${esc(b.esDesc)}<br><strong>Mej.:</strong> ${esc(imp.esDesc)}<br><strong>Perf.:</strong> ${esc(perf.esDesc)}`
+        `<strong>Base</strong>${RICH(b.esDesc)}<strong>Mejorado</strong>${RICH(imp.esDesc)}<strong>Perfeccionado</strong>${RICH(perf.esDesc)}`
       ];
     }))
   );
@@ -661,14 +690,14 @@ export function manualPages() {
         `${B(a.es)}<br><small>${esc(a.en)}</small>`,
         `${styleLabel(a.alcoholStyle)} · ${a.cost} po`,
         `[[/save con ${a.dc}]]`,
-        esc(a.esDesc)
+        RICH(a.esDesc)
       ]))
     + H2("fa-pills", `Drogas naturales y maravillosas (${AD_DRUGS.length})`)
     + T(["Droga", "Rareza · Coste", "Salvación / Adicción", "Efectos y sobredosis"], AD_DRUGS.map(d => [
         `${B(d.es)}<br><small>${esc(d.en)}</small>`,
         `${esc(loc(`Rarity.${d.rarity ?? "common"}`))} · ${d.cost} po`,
         `[[/save ${d.saveAbility} ${d.dc}]] · ${riskLabel(d.addiction)} (+${d.intoxLevel} intox.)`,
-        esc(d.esDesc)
+        RICH(d.esDesc)
       ]))
   );
 
@@ -700,8 +729,8 @@ export function manualPages() {
     + T(["Conjuro", "Nivel", "Alcance", "Efecto"], AA_SPELLS.map(s => [
       `${B(s.es)}<br><small>${esc(s.en)}</small>`,
       s.level === 0 ? "Truco" : `Nv. ${s.level}`,
-      esc(s.range || "—"),
-      esc(s.descEs || s.descEn || "")
+      rangeText(s.range),
+      RICH(s.descEs || s.descEn)
     ]))
     + H2("fa-skull-crossbones", "Armas del Arsenal Goblin")
     + T(["Arma goblin", "Daño", "Coste", "Propiedades"], CATALOG.filter(e => e.book === "goblinArsenal").map(w => [
@@ -786,7 +815,7 @@ export function manualPages() {
         [B("Acero lavado por las olas"), "+250 po", "En armas metálicas: los críticos reducen la CA del objetivo en 1 acumulativo (mín. 10) hasta reparar o descanso largo."],
         [B("Acero forjado por el viento"), "+25 %", "Un 25 % más ligero, doble de PG, inmune al óxido y ventaja en salvaciones contra daño o destrucción."]
       ])
-    + CALLOUT("fa-circle-info", P(`Todas las armas y armaduras de <em>Tome of Heroes</em> incluyen propiedades tácticas <code>aa*</code> del módulo tras el rebalanceo de la <strong>1.89.1</strong>, y sus 8 armas mágicas y 2 flechas mágicas incluyen sus reglas especiales desde la <strong>1.89.2</strong>.`))
+    + CALLOUT("fa-circle-info", P(`Todas las armas y armaduras de <em>Tome of Heroes</em> usan las propiedades del módulo, y sus 8 armas mágicas y 2 flechas mágicas traen sus reglas propias.`))
   );
 
   page("brands", "Marcas de Arma y Lore",
@@ -801,7 +830,7 @@ export function manualPages() {
       `${B(loc(`Brand.Name.${b.key}`))}<br><small>${esc(b.en)}</small>`,
       b.levels.join(", "),
       b.mode === "melee" ? "Cuerpo a cuerpo" : b.mode === "ranged" ? "A distancia" : "Cualquier arma",
-      esc(loc(`Brand.Desc.${b.key}`))
+      RICH(loc(`Brand.Desc.${b.key}`))
     ]))
   );
 
@@ -836,7 +865,7 @@ export function manualPages() {
         B(loc(`Nybor.Name.${e.key}`)),
         esc(kLbl + (e.hasGreater ? " (+Mayor)" : "")),
         esc(tgt || "Cualquiera"),
-        esc(loc(`Nybor.Desc.${e.key}`))
+        RICH(loc(`Nybor.Desc.${e.key}`))
       ];
     }))
     + H2("fa-crown", `Objetos únicos de Nybor (${NYBOR_WEAPONS.length + NYBOR_ARMORS.length + NYBOR_WONDROUS.length})`)
@@ -844,7 +873,7 @@ export function manualPages() {
       `${B(i.es)}<br><small>${esc(i.en)}</small>`,
       esc(i._cat),
       `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
-      esc(descOf(i.id))
+      RICH(descOf(i.id))
     ]))
   );
 
@@ -880,34 +909,34 @@ export function manualPages() {
     + T(["Runa de Arcanis", "Rareza", "Efecto"], fimrRunes.map(r => [
       `${B(r.es)}<br><small>${esc(r.en)}</small>`,
       esc(loc(`Rarity.${r.rarity}`) || r.rarity),
-      esc(loc(`Rune.Desc.${r.forRunestone}`))
+      RICH(loc(`Rune.Desc.${r.forRunestone}`))
     ]))
     + H2("fa-khanda", `Armas y Armaduras Mágicas de Arcanis (${FIMR_MAGIC_WEAPONS.length + FIMR_ARMORS.length})`)
     + T(["Objeto", "Tipo", "Rareza y Coste", "Descripción"], [...FIMR_MAGIC_WEAPONS.map(i => ({ ...i, _cat: "Arma" })), ...FIMR_ARMORS.map(i => ({ ...i, _cat: "Armadura / Escudo" }))].map(i => [
       `${B(i.es)}<br><small>${esc(i.en)}</small>`,
       esc(i._cat),
       `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
-      esc(descOf(i.id))
+      RICH(descOf(i.id))
     ]))
     + H2("fa-ring", `Fetiches y Anillos de Arcanis (${FIMR_FETISHES.length + FIMR_RINGS.length})`)
     + T(["Objeto", "Tipo", "Rareza y Coste", "Descripción"], [...FIMR_FETISHES.map(i => ({ ...i, _cat: "Fetiche" })), ...FIMR_RINGS.map(i => ({ ...i, _cat: "Anillo" }))].map(i => [
       `${B(i.es)}<br><small>${esc(i.en)}</small>`,
       esc(i._cat),
       `${esc(loc(`Rarity.${i.rarity ?? "uncommon"}`))} · ${(i.cost ?? 0).toLocaleString("es-ES")} po`,
-      esc(descOf(i.id))
+      RICH(descOf(i.id))
     ]))
     + H2("fa-bullseye", `Munición de asedio de Arcanis (${FIMR_AMMO.length})`)
     + T(["Munición", "Coste", "Descripción"], FIMR_AMMO.map(a => [
       `${B(a.es)}<br><small>${esc(a.en)}</small>`,
       cost(a.cost ?? {}),
-      esc(descOf(a.id))
+      RICH(descOf(a.id))
     ]))
     + H2("fa-wand-magic-sparkles", `Conjuros de Arcanis (${FIMR_SPELLS.length})`)
     + T(["Conjuro", "Nivel", "Alcance", "Descripción"], FIMR_SPELLS.map(s => [
       `${B(s.es)}<br><small>${esc(s.en)}</small>`,
       s.level === 0 ? "Truco" : `Nv. ${s.level}`,
-      esc(s.range || "—"),
-      esc(s.descEs || s.descEn || "")
+      rangeText(s.range),
+      RICH(s.descEs || s.descEn)
     ]))
   )
 
@@ -960,7 +989,7 @@ export function manualPages() {
     + T(["Marca", "Coste", "Lema y Beneficios"], LL_BRANDS.map(b => [
       `${B(b.en)}<br><small><em>"${esc(b.motto)}"</em></small>`,
       `×${b.costMult}`,
-      esc(loc(`LLBrand.Desc.${b.key}`))
+      RICH(loc(`LLBrand.Desc.${b.key}`))
     ]))
     + H2("fa-wrench", `Modificaciones de Armas de Fuego (${LL_MOD_ITEMS.length} Mods)`)
     + T(["Modificación", "Ranura", "Rareza y Coste", "Efecto"], LL_MOD_ITEMS.map(m => {
@@ -969,7 +998,7 @@ export function manualPages() {
         `${B(m.es)}<br><small>${esc(m.en)}</small>`,
         esc(pDef?.modSlot ? loc(`ModSlot.${pDef.modSlot}`) : "—"),
         `${esc(loc(`Rarity.${m.rarity ?? "common"}`))} · ${m.cost} po`,
-        esc(loc(`PropDesc.${m.forUpgrade}`))
+        RICH(loc(`PropDesc.${m.forUpgrade}`))
       ];
     }))
     + H2("fa-crosshairs", "Armas de Fuego y Munición (Locked & Loaded)")
@@ -985,7 +1014,7 @@ export function manualPages() {
     + T(["Aceite", "Rareza y Coste", "Efecto (24 h o Fiabilidad 1)"], LL_OILS.map(o => [
       `${B(o.es)}<br><small>${esc(o.en)}</small>`,
       `${esc(loc(`Rarity.${o.rarity ?? "common"}`))} · ${o.cost} po`,
-      esc(o.esDesc ?? "")
+      RICH(o.esDesc)
     ]))
   );
 
@@ -1008,7 +1037,7 @@ export function manualPages() {
     + H2("fa-dice", `Tablas aleatorias incluidas (${TABLE_IDS.length})`)
     + T(["Tabla aleatoria", "Para qué sirve"], TABLE_IDS.map(id => [
       B(loc(`Table.${id}.Name`)),
-      esc(loc(`Table.${id}.Desc`))
+      RICH(loc(`Table.${id}.Desc`))
     ]))
   );
 
@@ -1017,8 +1046,8 @@ export function manualPages() {
     + H2("fa-bolt", "Cómo funciona la automatización en combate")
     + GRID([
       CARD("fa-wand-magic-sparkles", "Automático al tirar (dnd5e / AC5e / Midi-QOL)", UL([
-        `${B("Modificadores y ventaja/desventaja")}: <em>Perforadora</em>, <em>Voluminosa</em>, <em>Sortea escudos</em>, <em>Exigente</em>, <em>Penetrante</em>, <em>Sigilosa</em>, <em>Seda sombría</em>, <em>Azurita</em> y <em>Fiabilidad baja</em> actúan solos al tirar.`,
-        `${B("Daños adicionales y tipos")}: <em>Hierro frío</em> (+1d4 feéricos), <em>Acero sarishano templado</em>, <em>Encantamientos (E)</em>, <em>Arcanos</em>, <em>Marcas</em>, <em>Aceites</em> y <em>Munición especial</em> aplican o cambian el daño al impactar.`,
+        `${B("Modificadores y ventaja/desventaja")}: <em>Perforadora</em>, <em>Voluminosa</em>, <em>Sortea escudos</em>, <em>Exigente</em>, <em>Penetrante</em>, <em>Sigilosa</em>, <em>Seda sombría</em>, <em>Azurita</em> y <em>Fiabilidad baja</em> actúan solos al tirar. Cambian el dado también en las tiradas rápidas, y salen marcadas en la ventana.`,
+        `${B("Daños adicionales y tipos")}: <em>Hierro frío</em> (+1d4 feéricos), <em>Acero sarishano templado</em>, <em>Encantamientos (E)</em>, <em>Arcanos</em>, <em>Marcas</em>, <em>Aceites</em> y <em>Munición especial</em> aplican o cambian el daño al impactar. Si Midi-QOL, AC5e o la ventana de daño rehacen la tirada, todo se aplica una sola vez.`,
         `${B("Bono de ataque y crítico en HUD")}: el panel calcula en vivo Arquería, <em>Precisa</em>, <em>Obra maestra</em>, <em>Runa de precisión</em> y <em>Crítico 19–20</em>.`
       ])),
       CARD("fa-hand-pointer", "Actividades del HUD y tarjetas en chat", UL([
@@ -1040,6 +1069,8 @@ export function manualPages() {
         `${B("Temática Chult y Herbolario")}: sin pólvora ni armadura media o pesada, con maderas, ámbar, obsidiana y escamas de dinosaurio, venenos y aceites; las Marcas llevan historia de Chult (Puerto Nyanzaru, Mezro, Omu, Kir Sabal…). La temática ${B("Herbolario y Botánica")} prioriza hierbas, ingredientes, remedios y pociones.`,
         `${B("Rápido")}: las plantillas y ${B("Generar botín")} están arriba; cantidades, casillas, multiplicador de monedas y Marcas van en ${B("Más opciones")}. La configuración se recuerda entre sesiones (salvo el nombre del encuentro).`,
         `${B("Repartir")}: elige en cada objeto ${B("Para…")} qué personaje se lo lleva y pulsa ${B("Repartir (n)")}; lo asignado entra en su ficha, sale del botín y queda una tarjeta en el chat. Lo que no asignes sigue en el botín.`,
+        `${B("Plantillas")}: por grado, por especialidad y por tema. Las tuyas se guardan, se renombran y se exportan o importan entre mundos. ${B("Evitar duplicados")} viene activado.`,
+        `${B("Historial y tablas")}: los diez últimos botines se recuperan con un clic, y cualquiera se convierte en una tabla aleatoria de Foundry.`,
         `${B("Recogida en chat")}: los jugadores reclaman piezas o monedas directamente desde la tarjeta del chat sin editar inventario a mano.`
       ]))
     ])
@@ -1054,10 +1085,13 @@ export function manualPages() {
     ])
     + H2("fa-puzzle-piece", "Configuración recomendada por módulo")
     + UL([
-      `${B("Midi-QOL + AC5e + DAE")}: activa el manejo automático de efectos y tarjetas; las salvaciones de bombas, propiedades y runas se resuelven directamente en el flujo de Midi-QOL.`,
+      `${B("Midi-QOL + AC5e + DAE")}: las salvaciones de bombas, propiedades y runas se resuelven en el flujo de Midi-QOL. Las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres; las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.`,
       `${B("BG3 Inspired HUD")}: deja el ajuste del Panel de armas en modo ${B("Automático")} para integrarlo dentro de su barra con casilla de ataque, mejoras y franja de fiabilidad.`,
       `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
-      `${B("Expedición por Chult")}: cuando haya lluvia fuerte o tormenta, el DJ recibe aviso automático para mojar las armas de pólvora expuestas. Y desde su 1.8.1, al abrir un ${B("alijo")} (de «Explorar» en el campamento o del encuentro «Alijo abandonado») puede aparecer algo del arsenal: una tarjeta sólo para el DJ con 1 hallazgo (2 con la picadora de carne) —arma con Marca e historia de Chult o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición, nunca pólvora— y los botones ${B("Entregar a…")} (a quien se quedó el alijo, con una línea pública en el chat), ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa y se ajusta la probabilidad (50 % por defecto) en los ajustes del módulo. Además, con Herbolario y Alquimia <code>1.8.2+</code> (o Expedición por Chult <code>1.24.0+</code>), sus <strong>439 entradas</strong> (247 hierbas de Hamund y expansiones de Barovia, ingredientes y pociones de <em>Medica Plantarum</em>, <em>Medicina Herbal</em> y remedios de expedición) aparecen directamente en el Creador de Botín y en las Tiendas, incluyendo la temática específica <strong>Barovia (nieblas y horror)</strong> para filtrar flora, venenos, aceites y equipo gótico.`
+      `${B("Expedición por Chult")}, el clima: la lluvia intensa y las tormentas mojan solas la pólvora al amanecer; si algún arma sigue seca, el DJ recibe un aviso para mojarla.`,
+      `${B("Expedición por Chult")}, los alijos: al abrir uno puede aparecer algo del arsenal, en una tarjeta solo para el DJ con 1 hallazgo (2 con la picadora de carne): un arma con Marca o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición. Tiene ${B("Entregar a…")}, ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa, y se ajusta su probabilidad, en los ajustes.`,
+      `${B("Expedición por Chult")}, las hierbas: desde su versión 1.53.0, lo que se forrajea y las hierbas de los alijos llegan a este Herbolario sin identificar.`,
+      `${B("Herbolario en botín y tiendas")}: las hierbas, los ingredientes, los remedios y las pociones salen en el Creador de Botín y en las Tiendas, con su temática propia y la de ${B("Barovia")}.`
     ])
   );
 
@@ -1081,7 +1115,7 @@ export function manualPages() {
     + T(["Material", "Uso", "Regla y automatización"], MOTR_PROPERTIES.map(p => [
         `${B(loc(`Prop.${p.key}`))} <small>(${esc(p.en)})</small>`,
         p.on?.includes("equipment") && !p.on?.includes("weapon") ? "Armadura / Escudo" : p.on?.includes("equipment") ? "Arma / Armadura" : "Arma / Munición",
-        `${esc(loc(`PropDesc.${p.key}`))} ${BADGE(p.how)}`
+        `${RICH(loc(`PropDesc.${p.key}`))} ${BADGE(p.how)}`
       ]))
     + H2("fa-cubes", `Lingotes y núcleos de materia prima (${MOTR_INGOTS.length})`)
     + P(`Cualquier lingote o núcleo en el inventario del personaje se detecta automáticamente en ${tocLink("forja", "La Forja")} y reduce en su valor el coste de forjar el material correspondiente.`)
@@ -1096,19 +1130,19 @@ export function manualPages() {
         `${B(p.es)}<br><small>${esc(p.en)}</small>`,
         poisonEnrich(p),
         `${esc(rarLabel(p.rarity))} · ${p.cost.toLocaleString("es-ES")} po`,
-        esc(p.esDesc)
+        RICH(p.esDesc)
       ]))
     + H2("fa-gem", `The Gemcutters Workshop (${MOTR_GEMS.length} gemas)`)
     + T(["Gema", "Rareza · Coste", "Efecto"], MOTR_GEMS.map(g => [
         `${B(g.es)}<br><small>${esc(g.en)}</small>`,
         `${esc(rarLabel(g.rarity))} · ${g.cost.toLocaleString("es-ES")} po`,
-        esc(g.esDesc)
+        RICH(g.esDesc)
       ]))
     + H2("fa-mortar-pestle", `The Alchemist Laboratory (${MOTR_ALCHEMIST.length} objetos)`)
     + T(["Objeto", "Rareza · Coste", "Efecto"], MOTR_ALCHEMIST.map(a => [
         `${B(a.es)}<br><small>${esc(a.en)}</small>`,
         `${esc(rarLabel(a.rarity))} · ${a.cost.toLocaleString("es-ES")} po`,
-        esc(a.esDesc)
+        RICH(a.esDesc)
       ]))
     + H2("fa-compass", "Apéndice A: Dónde encontrar estos materiales")
     + T(["Región / Bioma", "Materiales, lingotes y gemas habituales"], [
@@ -1122,35 +1156,26 @@ export function manualPages() {
 
   page("tools", "Herramientas, ajustes y compatibilidad",
     GRID([
-      CARD("fa-arrows-rotate", "Actualizar armas de las fichas", P(`En Ajustes del módulo → Abrir, o mediante <code>ArmasAmpliadas.openUpdate()</code>. Lista por personaje todo lo que tiene versión ampliada con el resumen de cambios («1d4 → 1d6 · +Sutil»). Reconoce objetos del sistema, de Plutonium y en inglés o español, conservando bonificadores mágicos, rareza, imagen, equipamiento, cantidad y actividades no ofensivas.`)),
+      CARD("fa-arrows-rotate", "Actualizar armas de las fichas", P(`En Ajustes del módulo → Abrir, o mediante <code>ArmasAmpliadas.openUpdate()</code>. Lista por personaje todo lo que tiene versión ampliada con el resumen de cambios («1d4 → 1d6 · +Sutil»). Reconoce objetos del sistema, de Plutonium y en inglés o español, conservando bonificadores mágicos, rareza, imagen, equipamiento, cantidad y actividades no ofensivas.`) + P(`En la misma ventana, ${B("Refrescar descripciones e iconos")} y ${B("Refrescar fichas del Herbolario")} ponen al día lo que ya llevan los personajes: textos, acciones y efectos.`)),
+      CARD("fa-vial-circle-check", "Pruebas del módulo", P(`En Ajustes del módulo, o con un botón en la ventana anterior. Comprueban dentro de tu mundo versiones, datos, propiedades, Forja, recubrimientos e intoxicación, con un personaje temporal que se borra al terminar. No cambian nada, y ${B("Copiar informe")} deja el resultado listo para enviarlo.`)),
       CARD("fa-store", "Creador de Mercaderes y Tienda", P(`Sólo DJ (Ajustes del módulo o botón <em>Mercaderes</em> de La Forja). Genera herrerías, arcanistas, alquimistas, joyeros/gemólogos, tabernas o forjas completas por tamaño de asentamiento (<em>Aldea</em> a <em>Metrópolis</em>), con editor colapsable de stock diario, verificación previa al cobro, carrito, venta/recompra y envío al chat.`)),
       CARD("fa-coins", "Creador de Botín (Loot)", P(`Sólo DJ (Ajustes del módulo o botón <em>Botín</em> de La Forja). Genera botín para encuentros (grados 1–4), afinidad temática, rareza máxima y filtro por suplemento (<code>MotR</code>, <code>AyD</code>, <code>L&amp;L</code>, <code>FiMR</code>, <code>Nybor</code>) combinando armas, armaduras, objetos maravillosos, materiales/lingotes/runas, aceites/bombas/bebidas y reparto de monedas al grupo, con botón de <em>Recoger botín</em> en el chat.`)),
       CARD("fa-puzzle-piece", "Ajustes y compatibilidad", UL([
-        `${B("Ajustes del mundo")}: armas pesadas en criaturas pequeñas, regla opcional de armas de fuego comunes, competencia con armas exóticas, panel de armas del token (por jugador) y ${B("Modo Picadora de carne")} (interruptor maestro Desactivado/Activado/Auto más toggles independientes para Alcohol y drogas, Armas de fuego y Mercaderes).`,
         `${B("Heridas Graves")}: puente automático para listar y tratar adicciones activas de <em>Alcohol y drogas</em> en la Clínica (sin duplicar el +2 de Picadora de carne).`,
-        `${B("Foundry v14 · dnd5e 6.1+ · Midi-QOL y AC5e")}: trabaja sobre las tiradas nativas de <code>dnd5e</code>, usa el esquema moderno de <code>ActiveEffect</code> de v14, genera tarjetas interactivas de salvación en el chat y aplica efectos vía socket del DJ y DAE.`,
+        `${B("Foundry v14 · dnd5e 6.1+ · Midi-QOL y AC5e")}: trabaja sobre las tiradas nativas de <code>dnd5e</code>, genera tarjetas interactivas de salvación en el chat y aplica efectos vía socket del DJ y DAE.`,
         `${B("BG3 Inspired HUD y Tidy 5e")}: en Tidy 5e el botón de La Forja aparece en la cabecera; con BG3 HUD el Panel de armas se integra en su barra con bono de ataque, casilla de mejoras, marcas y mantenimiento.`,
         `${B("bane-weapons-5e")}: sincroniza automáticamente los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites con Midi-QOL (protegiendo los compendios bloqueados).`
       ]))
     ])
+    + H2("fa-gear", "Ajustes")
+    + T(["Ajuste", "Qué hace"], SETTINGS_SHOWN.map(k => [B(loc(`Settings.${k}.Name`)), esc(loc(`Settings.${k}.Hint`))]))
+    + P("Los del Herbolario están en su propio manual, página «Guía rápida».")
     + H2("fa-code", "API de macros y objetos propios")
     + UL([
-      `${B("API disponible en <code>ArmasAmpliadas</code>")}: <code>isMeatgrinder(part?)</code>, <code>openForge(actor, merchant?)</code>, <code>openMerchants()</code>, <code>openLoot()</code>, <code>openManual()</code>, <code>openUpdate()</code>, <code>enchant(actor, objeto, propiedad, tipo)</code>, <code>applyMaterial(objeto, material)</code>, <code>applyBrand(objeto, marca)</code>, <code>removeBrand(objeto, marca)</code>, <code>inscribeLore(objeto)</code>, <code>syncWeaponBane(objeto)</code>, <code>setWet(objeto, true|false)</code>, <code>toggleGlow(objeto)</code>, <code>syncPacks({force: true})</code>, <code>renderHud()</code>, <code>reload(objeto)</code>, <code>repair(actor, objeto)</code>, <code>applyFirearmQuality(objeto, calidad)</code>, <code>llFixMalfunction(objeto)</code>, <code>llHummingbirdReload(objeto)</code>, <code>llUseHexBreaker(objeto)</code>, <code>setIntoxicationLevel(actor, nivel)</code>, <code>adjustIntoxication(actor, delta)</code>, <code>recoverIntoxication(actor, niveles)</code>, <code>refreshImportedItems({dryRun})</code>.`,
+      `${B("Funciones de")} <code>ArmasAmpliadas</code>: <code>isMeatgrinder(part?)</code>, <code>openForge(actor, merchant?)</code>, <code>openMerchants()</code>, <code>openLoot()</code>, <code>openManual()</code>, <code>openUpdate()</code>, <code>openDiagnostics()</code>, <code>herbolario.openHerbalism(actorId, { tab })</code>, <code>enchant(actor, objeto, propiedad, tipo)</code>, <code>applyMaterial(objeto, material)</code>, <code>applyBrand(objeto, marca)</code>, <code>removeBrand(objeto, marca)</code>, <code>inscribeLore(objeto)</code>, <code>syncWeaponBane(objeto)</code>, <code>setWet(objeto, true|false)</code>, <code>toggleGlow(objeto)</code>, <code>syncPacks({force: true})</code>, <code>renderHud()</code>, <code>reload(objeto)</code>, <code>repair(actor, objeto)</code>, <code>applyFirearmQuality(objeto, calidad)</code>, <code>llFixMalfunction(objeto)</code>, <code>llHummingbirdReload(objeto)</code>, <code>llUseHexBreaker(objeto)</code>, <code>setIntoxicationLevel(actor, nivel)</code>, <code>adjustIntoxication(actor, delta)</code>, <code>recoverIntoxication(actor, niveles)</code>, <code>refreshImportedItems({dryRun})</code>.`,
       `${B("Para tus propias armas")}: marca en la hoja del arma las propiedades del módulo (Impulso, Ejecutora…) y funcionarán automáticamente. Las que llevan valor entre paréntesis (Flexible, Impulso, Dispersión, Elemental…) lo guardan en <code>flags.${MODULE_ID}.props</code>.`
     ])
   );
-  const introId = pages[0]?._id;
-  for (let i = 0; i < pages.length; i++) {
-    const prev = i > 0 ? pages[i - 1] : null;
-    const next = i < pages.length - 1 ? pages[i + 1] : null;
-    const nav = `<nav class="aa-manual-nav">`
-      + `<span>${prev ? `@UUID[.${prev._id}]{← ${esc(prev.name)}}` : ""}</span>`
-      + `<span class="aa-manual-nav-center">${i > 0 && introId ? `@UUID[.${introId}]{Índice}` : ""}</span>`
-      + `<span>${next ? `@UUID[.${next._id}]{${esc(next.name)} →}` : ""}</span>`
-      + `</nav>`;
-    pages[i].text.content = pages[i].text.content.replace(/<\/div>$/, `${nav}</div>`);
-  }
-
   // Página unificada de Herbolario, Botica, Flora (Cap. 13) y Chult (v2.1.0)
   const floraRows = AMETHYST_FLORA_HERBS.map(h => [
     `<strong>${esc(h.name)}</strong><br><small>${esc(h.en)}</small>`,
@@ -1162,8 +1187,9 @@ export function manualPages() {
   ]);
   const zoneRows = Object.entries(CHULT_ZONE_TO_BIOME).map(([z, b]) => [esc(z), esc(b)]);
   const herbHtml = [
-    `<div class="aa-manual-hero"><h2>Armería y Botica Ampliadas — Herbolario, Flora y Alcohol</h2><p>Abre el panel unificado con <strong>Shift+B</strong> o el botón de hoja verde en la barra de controles. Reúne las <strong>247 hierbas de Hamund</strong>, las <strong>24 plantas y hongos del Capítulo 13 de Amethyst Dragon</strong>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em>, las <strong>22 bebidas con alcoholDC/toxicity</strong> y el motor de <strong>Alcohol &amp; Drugs</strong> (intoxicación 1–10 y adicción).</p></div>`,
-    `<div class="aa-manual-callout"><p><strong>Compatibilidad sin duplicados:</strong> el id técnico sigue siendo <code>armas-ampliadas</code>. <strong>Expedición por Chult</strong> aporta el bioma del hexágono activo automáticamente; <strong>Heridas Graves</strong> lee las hierbas curativas, botiquín de antídotos e intoxicación directamente desde este módulo.</p></div>`,
+    `<div class="aa-manual-hero"><h2>Herbolario, Flora y Alcohol</h2><p>Se abre con <strong>Shift+B</strong>, con el botón de la hoja en la barra de controles o desde el panel de armas. Reúne <strong>${HAMUND_HERBS.length + AMETHYST_FLORA_HERBS.length} hierbas, plantas y hongos</strong> (${HAMUND_HERBS.length} de Hamund y sus ampliaciones, y ${AMETHYST_FLORA_HERBS.length} del Capítulo 13 de Amethyst Dragon), <em>Herbal Medicine</em>, <em>Medica Plantarum</em>, las bebidas y el motor de <strong>Alcohol &amp; Drugs</strong>. Su manual completo es <strong>Manual de Herbolario y Botica</strong>, en este mismo compendio.</p></div>`,
+    `<div class="aa-manual-callout"><i class="fa-solid fa-magnifying-glass"></i><div><p><strong>Sin identificar:</strong> lo que se forrajea o se halla llega como «Hierba sin identificar», las iguales en un montón. Se identifican en la pestaña <em>Usar / Tinturas</em> con Naturaleza o Supervivencia: un intento por descanso corto y tres por descanso largo. Hasta entonces no se pueden usar, untar ni gastar en recetas.</p></div></div>`,
+    `<div class="aa-manual-callout"><i class="fa-solid fa-puzzle-piece"></i><div><p><strong>Con los demás módulos:</strong> Expedición por Chult entrega aquí lo que se forrajea y dice en qué bioma están. Heridas Graves lee las hierbas curativas, el botiquín de antídotos y la intoxicación.</p></div></div>`,
     `<h3>Flora y hongos del Capítulo 13 (Amethyst Dragon · formato Hamund)</h3>`,
     `<div class="aa-manual-table-wrap"><table><thead><tr><th>Planta / Hongo</th><th>Bioma</th><th>Rareza</th><th>Precio</th><th>Toxicidad</th><th>Efecto</th></tr></thead><tbody>${floraRows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
     `<h3>Mapeo automático: zonas de Chult → biomas de Hamund</h3>`,
@@ -1174,7 +1200,7 @@ export function manualPages() {
     name: "Herbolario, Flora y Chult",
     type: "text",
     title: { show: false, level: 1 },
-    text: { format: 1, content: herbHtml },
+    text: { format: 1, content: `<div class="aa-manual">${herbHtml}</div>` },
     sort: (pages.length + 1) * 100
   });
 
@@ -1204,9 +1230,21 @@ export function manualPages() {
     name: "Alcoholes, Toxicidad y Drogas",
     type: "text",
     title: { show: false, level: 1 },
-    text: { format: 1, content: alcHtml },
+    text: { format: 1, content: `<div class="aa-manual">${alcHtml}</div>` },
     sort: (pages.length + 1) * 100
   });
+
+  const introId = pages[0]?._id;
+  for (let i = 0; i < pages.length; i++) {
+    const prev = i > 0 ? pages[i - 1] : null;
+    const next = i < pages.length - 1 ? pages[i + 1] : null;
+    const nav = `<nav class="aa-manual-nav">`
+      + `<span>${prev ? `@UUID[.${prev._id}]{← ${esc(prev.name)}}` : ""}</span>`
+      + `<span class="aa-manual-nav-center">${i > 0 && introId ? `@UUID[.${introId}]{Índice}` : ""}</span>`
+      + `<span>${next ? `@UUID[.${next._id}]{${esc(next.name)} →}` : ""}</span>`
+      + `</nav>`;
+    pages[i].text.content = pages[i].text.content.replace(/<\/div>$/, `${nav}</div>`);
+  }
 
   return pages;
 }
@@ -1238,7 +1276,8 @@ function enhanceManualDom(html) {
     }
 
     for (const wrap of container.querySelectorAll(".aa-manual-table-wrap")) {
-      const rows = [...wrap.querySelectorAll("tbody tr")];
+      // Solo las filas de la tabla del manual, no las de una tabla dentro de una descripción.
+      const rows = [...wrap.querySelectorAll(":scope > table > tbody > tr")];
       if (rows.length < 8) continue;
       const bar = document.createElement("div");
       bar.className = "aa-manual-search";

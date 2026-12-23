@@ -48,9 +48,11 @@ assert(!mart.includes("Natüs") && mart.includes("Espada larga"), "Armas marcial
 const armor = pages.find(p => p.name === "Armaduras y escudos").text.content;
 assert(!armor.includes("Escudo protector"), "Armaduras y escudos sin escudos mágicos");
 const magic = pages.find(p => p.name.startsWith("Objetos mágicos")).text.content;
+// Sin las tablas que algunas descripciones llevan dentro (p. ej. las de tirada).
+const outer = magic.replace(/<table class="aa-item-table">.*?<\/table>/gs, "");
 const nMagic = CATALOG.filter(isMagicItem).length;
 assert(magic.includes("Natüs") && magic.includes("Escudo protector") && magic.includes("Munición de asedio"), "la página de objetos mágicos los recoge");
-assert.equal((magic.match(/<tr>/g) ?? []).length - (magic.match(/<thead>/g) ?? []).length, nMagic, `los ${nMagic} objetos mágicos están en la página`);
+assert.equal((outer.match(/<tr>/g) ?? []).length - (outer.match(/<thead>/g) ?? []).length, nMagic, `los ${nMagic} objetos mágicos están en la página`);
 // «Se parece a…» del arma improvisada: sólo armas de equipo (un objeto no se parece a la Hoja de Natüs).
 const { resembleOptions } = await imp("improvised.mjs");
 assert.equal(resembleOptions().filter(o => isMagicItem(entry(o.id))).length, 0, "«Se parece a…» sin armas mágicas");

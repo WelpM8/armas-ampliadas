@@ -417,6 +417,17 @@ export function manualPages() {
   page("armor", "Armaduras y escudos",
     CALLOUT("fa-shield-halved", P(`Las ${B(`${armorCount - magicOf(["armor", "shield"]).length} armaduras, ropas y escudos`)} de equipo, con sus bonificadores de CA, límites de Destreza, requisitos de Fuerza, penalizadores de Sigilo y daño de pinchos.`))
     + magicNote("armaduras y escudos mágicos", magicOf(["armor", "shield"]).length)
+    + H2("fa-scale-balanced", "Cuál comprar")
+    + UL([
+      `${B("Actuar primero")}: Cuero (Articulada) o Armadura de asesino (Aligerada).`,
+      `${B("Aguantar el calor de Chult")}: Coraza, Coraza de madera, Corteza, Mimbre o Láminas de madera. Son ${B("Transpirables")}: con Expedición por Chult no hacen la salvación por ir acorazado con calor.`,
+      `${B("Que no te hundan los críticos")}: Semiplacas, Placas o Armadura de monedas. Son ${B("Endurecidas")}: el primer impacto crítico de cada descanso largo pasa a ser un impacto normal, sin hacer nada.`,
+      `${B("Recuperarte mejor")}: Acolchada, Pieles, Cuerda o Cota de anillas. Las ${B("Acolchadas")} devuelven un Dado de Golpe más en cada descanso largo.`,
+      `${B("Parar flechas")}: Cuero tachonado (Antibalas), Pavés o Sode (Atrapa-flechas).`,
+      `${B("Pasar inadvertido")}: Camisote de mallas (Ocultable), Tejido sombrío (Seda sombría) o Piel de medianoche.`,
+      `${B("Trepar y nadar")}: Cuerda, Cueros de claro o Piel mimética para trepar; Mimbre para nadar.`
+    ])
+    + P("En la Tienda, bajo cada armadura salen sus ventajas y sus pegas, y al abrirla se ve lo que ganas y lo que pierdes frente a la que llevas puesta.")
     + H2("fa-shirt", "Ropa") + armorTable("clothing")
     + H2("fa-shield", "Armaduras ligeras") + armorTable("light")
     + H2("fa-shield-halved", "Armaduras medias") + armorTable("medium")

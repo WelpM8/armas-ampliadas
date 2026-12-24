@@ -15,6 +15,7 @@ import { PACKS, STD_DESC, STD_GEAR } from "./data/packs.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R } from "./data/locked-loaded.mjs";
 import { aeChange } from "./engine/util.mjs";
+import { armorPropParts } from "./armor-props.mjs";
 import { magicArmorParts } from "./magic-armor.mjs";
 import { englishName, itemName } from "./names.mjs";
 import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
@@ -722,6 +723,9 @@ function scatterActivity(entry, props) {
 /*  Armaduras y escudos                         */
 /* -------------------------------------------- */
 
+/** Piezas para montar actividades fuera de este archivo (la forja las usa igual que el catálogo). */
+export const buildTools = { activity, damagePart, stableId };
+
 function buildArmor(entry) {
   const acts = {};
   if (entry.spikes) {
@@ -870,10 +874,17 @@ function buildArmor(entry) {
     if (entry.uses) act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
     acts[actId] = act;
   }
-  const magic = magicArmorParts(entry, IMG(entry.id), itemName(entry), { activity, damagePart, stableId });
+  const tools = buildTools;
+  for (const p of entry.props) {
+    const parts = armorPropParts(p, { seed: entry.id, img: IMG(entry.id), tier: Number(entry.values?.[p]) || 1 }, tools);
+    Object.assign(acts, parts.activities); effects.push(...parts.effects);
+  }
+  const magic = magicArmorParts(entry, IMG(entry.id), itemName(entry), tools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const uses = magic ? magic.uses : entry.uses;
   const props = [...entry.props];
+  // Decorada: lleva el símbolo a la vista, así que sirve de canalizador (dnd5e lo llama «foc»).
+  if (entry.props.has("aaDecorated")) props.push("foc");
   if (entry.stealth) props.unshift("stealthDisadvantage");
   return {
     _id: stableId(entry.id), name: itemName(entry), type: "equipment", img: IMG(entry.id),

@@ -13,6 +13,7 @@ import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
 import { armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
+import { asGM, register } from "../socket.mjs";
 import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
 import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
@@ -1124,16 +1125,29 @@ export function onPreDamage(config) {
   }
 }
 
+const HARDENED = "aaHardened000000";
+const hardenedAct = (item) => item?.system?.activities?.get?.(HARDENED) ?? item?.system?.activities?.[HARDENED] ?? null;
+/** ¿Le queda a esta pieza endurecida su uso del descanso largo? */
+const hardenedReady = (item) => { const u = hardenedAct(item)?.uses; return !!u && (Number(u.spent) || 0) < (Number(u.max) || 0); };
+/** Gasta el uso de la pieza endurecida que acaba de parar un crítico. Lo hace el cliente del DJ. */
+async function spendHardened({ uuid }) {
+  const item = await fromUuid(uuid);
+  if (hardenedReady(item)) await item.update({ [`system.activities.${HARDENED}.uses.spent`]: (Number(hardenedAct(item).uses.spent) || 0) + 1 });
+}
+
 /** La armadura de adamantina del objetivo (o la que lo imita) convierte el crítico en un golpe normal. Vale contra cualquier arma. */
 function cancelCrit(process, config) {
   if (!(config.options.isCritical ?? process.isCritical ?? process.config?.isCritical)) return false;
-  const armor = damageTargets(process)[0]?.actor?.system?.attributes?.ac?.equippedArmor;
-  if (!armor) return false;
-  const hardened = (Array.isArray(armor.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : []).some(e => e.key === "hardenedArmor");
-  const why = armor.system?.properties?.has?.("ada") || hardened ? (hardened ? "Engine.HardenedArmor" : "Engine.Adamantine")
-    : enchantsOf(armor).some(e => e.key === "adamantine") ? "Engine.NyborAdamantine" : null;
-  if (!why) return false;
+  const victim = damageTargets(process)[0]?.actor;
+  const armor = victim?.system?.attributes?.ac?.equippedArmor;
+  const hardened = (Array.isArray(armor?.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : []).some(e => e.key === "hardenedArmor");
+  // Endurecida (armadura o escudo): una vez por descanso largo. Se gasta al tirar el daño, no al abrir la ventana.
+  const spare = [...(victim?.items ?? [])].find(i => i.system?.equipped && hasProp(i, "aaHardened") && hardenedReady(i));
+  const why = armor?.system?.properties?.has?.("ada") || hardened ? (hardened ? "Engine.HardenedArmor" : "Engine.Adamantine")
+    : armor && enchantsOf(armor).some(e => e.key === "adamantine") ? "Engine.NyborAdamantine" : null;
+  if (!why && !spare) return false;
   config.options.isCritical = false;
+  if (!why) { config.options.aaHardened = spare.uuid; notes(config, loc("Engine.HardenedPlates", { item: spare.name })); return true; }
   notes(config, loc(why));
   return true;
 }
@@ -1471,6 +1485,7 @@ export function onCalculateDamage(actor, damages, options) {
 }
 
 export function registerDamage() {
+  register("spendHardened", spendHardened);
   Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => { try { onCalculateDamage(actor, damages, options); } catch (err) { console.warn(`${MODULE_ID} | calculateDamage`, err); } });
   Hooks.on("dnd5e.preRollDamage", (config) => { try { onPreDamage(config); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
   Hooks.on("dnd5e.postBuildDamageRollConfig", (process, config, index) => { try { onBuildDamage(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
@@ -1554,6 +1569,8 @@ export function woundClosingHitDie(config) {
 }
 
 export function onDamageRolled(rolls, data = {}) {
+  const saved = rolls?.find?.(r => r?.options?.aaHardened)?.options.aaHardened;
+  if (saved) asGM("spendHardened", { uuid: saved }).catch(err => console.warn(`${MODULE_ID} | endurecida`, err));
   const cmItem = data?.subject?.item ?? data?.item;
   const cmActor = data?.subject?.actor ?? cmItem?.actor;
   const isStrRanged = cmItem?.type === "weapon" && (Number(cmItem?.flags?.[MODULE_ID]?.fbStrReq) > 0 || hasProp(cmItem, "aaCumbersome") || hasProp(cmItem, "aaLLBulky"));

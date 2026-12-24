@@ -1,3 +1,17 @@
+## 2.7.50
+
+### Armaduras y escudos no mágicos: elegir por algo más que la CA (balanceo intencional)
+- `ARMOR_REBALANCE_PATCHES` reparte propiedades que ya existían en la forja entre todas las piezas normales, las 12 clásicas incluidas. Ninguna queda sin propiedad ni superada en todo por otra más barata (`tests/armor-choice.test.mjs`). La CA no cambia.
+- Precios subidos: Placas de quitina 1700, Caparazón blindado 3800, Piel de centinela 1600, Tejido explosivo 300, Seda drow 160, Mallas recias 150, Escudo muralla 110, Pavés, Monedas, Tejido sombrío y Escudo torre de bastión 90, Tachones recios y Casaca de cazador 75, Piel mimética y Escudo de embestida 60, Sode 45, Abrigo blindado y Escamas ss'ressen 40, Hueso 35, Ladrón 30, Mimbre 25, Cueros de claro 20, Ratán 15.
+- El Pavés cambia *Arraigada* por *Atrapa-flechas*; la Coraza de madera, *Aislada* (incompatible con *Transpirable*) por *Acolchada*.
+
+### Propiedades que no hacían nada
+- De serie (sin pasar por la forja) no traían su efecto ni su acción: *Liberación rápida*, *Con aletas*, *Articulada*, *Lastre pesado* (`scripts/armor-props.mjs`).
+- *Endurecida* para sola el primer crítico de cada descanso largo; *Acolchada* devuelve un Dado de Golpe adicional (texto nuevo); *Empaladora* y *Bruñida* tienen acción; *Decorada* añade la propiedad Canalizador de dnd5e; *Aparatosa* reduce a la mitad trepar y nadar.
+
+### Tienda
+- Rasgos a favor, mixtos y en contra bajo cada armadura, y comparación completa con la que llevas puesta.
+
 ## 2.7.49
 
 ### Armaduras y escudos mágicos automatizados

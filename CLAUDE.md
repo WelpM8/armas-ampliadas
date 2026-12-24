@@ -60,7 +60,8 @@ Cuando se revisen descripciones o tablas contra PDFs originales (*Amethyst Drago
    - **PDF original:** `3 po` (`common`).
    - **Motivo:** a 3 po se volvían compra obligatoria para cualquier personaje; se subió a 50 po / poco común de forma deliberada en `v2.4.13`.
 2. **Rebalanceo táctico permanente de armas, armaduras y munición (`scripts/data/rebalance.mjs`):**
-   - `REBALANCE_PATCHES` (111 armas), `ARMOR_REBALANCE_PATCHES` (35) y `AMMO_REBALANCE_PATCHES` (41): precios coherentes en *Grim Hollow*, mejoras de daño/impulso en armas pesadas o caras y propiedades tácticas `aa*` para armas simples, marciales y exóticas (`catalog.mjs`, `grim-hollow.mjs`, `archers.mjs`, `gunpowder-codex.mjs`, etc.).
+   - **Armaduras y escudos (desde `2.7.50`):** cada pieza no mágica, clásicas incluidas, tiene al menos una propiedad de la forja y ninguna es superada en todo por otra más barata (`tests/armor-choice.test.mjs`). Usa propiedades que ya existan antes de crear una nueva; si una propiedad de serie necesita efecto o acción, va en `scripts/armor-props.mjs`. La tienda clasifica los rasgos en `armorTraits` (`merchants.mjs`).
+   - `REBALANCE_PATCHES` (111 armas), `ARMOR_REBALANCE_PATCHES` y `AMMO_REBALANCE_PATCHES` (41): precios coherentes en *Grim Hollow*, mejoras de daño/impulso en armas pesadas o caras y propiedades tácticas `aa*` para armas simples, marciales y exóticas (`catalog.mjs`, `grim-hollow.mjs`, `archers.mjs`, `gunpowder-codex.mjs`, etc.).
 3. **Armas, armaduras y escudos de *Tome of Heroes* (31 armas + 4 armaduras/escudos):**
    - Todas tienen propiedades tácticas `aa*` propias del módulo (no degradar a entradas básicas).
    - Ajustes explícitos: *Khopesh (ToH)* `25 → 15 po` (`aaBypass, aaDisarm, aaHook`); *Escudo cometa (ToH)* (`aaBlock, aaMount`); *Mánica* `6 → 10 po` (`aaBalanced, aaDefensive`).

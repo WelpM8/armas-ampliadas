@@ -584,15 +584,15 @@
       "aaBashing": "The shield is reinforced as a light martial melee weapon dealing 1d6 bludgeoning damage.",
       "aaBurnished": "Mirror-polished metal: in bright light, the first attacker must make a WIS save (DC 10 + prof) or be blinded; disadvantage on sight-based Stealth in bright light.",
       "aaClimbingSpikes": "Iron spikes on boots and greaves: advantage on climbing checks.",
-      "aaComfortable": "Soft quilted padding: recover half your Hit Dice normally when finishing a long rest in medium or heavy armor.",
+      "aaComfortable": "Soft inner padding: you sleep well while wearing it. When you finish a long rest, you regain one additional Hit Die.",
       "aaFingerblades": "Gauntlet fingerblades: advantage on Sleight of Hand checks to pick pockets and +1 slashing damage on unarmed strikes.",
       "aaFinned": "Fins and flippers sewn in: grants a swimming speed of 30 feet.",
       "aaFrightening": "Decorated with teeth, claws, and bones: advantage on Intimidation checks.",
       "aaNimbleArmor": "Articulated mobility (+1/+2/+3): grants a +1 to +3 bonus to initiative.",
-      "aaSkewering": "Armor spikes: deals 1d4 piercing damage each round to any creature grappling you.",
+      "aaSkewering": "Armor spikes: while a creature has you grappled, it takes 1d4 piercing damage at the start of each of its turns.",
       "aaArrowCatcher": "Arcane arrow-catching sigil: +2 AC against nonmagical ranged weapon attacks.",
       "aaDefiant": "Defiant shield: as a reaction (1/short or long rest), turn a critical hit against you into a normal hit.",
-      "aaHardened": "Hardened plating: 1/long rest turn a critical hit against you into a regular hit.",
+      "aaHardened": "Hardened plates: once per long rest, the first critical hit you suffer becomes a normal hit.",
       "aaHealthy": "Healthy armor: immune to contracting diseases, and existing disease effects are suppressed while worn.",
       "aaHeavyArmorMod": "Heavy-weighted: speed reduced by 5 ft, but advantage against being knocked prone or moved against your will.",
       "aaJarring": "Jarring armor: melee misses by 5+ force CON save (DC 10 + prof) or drop weapon (stunned if missed by 10+).",
@@ -1548,7 +1548,10 @@
         "adTowerCover": "Brace Tower Shield (¾ Cover)",
         "adTowerCoverWhen": "Bonus action: three-quarters cover (+5 AC and Dex saves) from the chosen direction until the start of your next turn.",
         "adTowerCoverEffect": "¾ Cover (Bastion Tower Shield)",
-        "arbalestImpact": "Kinetic Impact (DC 14 STR)"
+        "arbalestImpact": "Kinetic Impact (DC 14 STR)",
+        "skewering": "Skewer Your Grappler",
+        "hardened": "Stop a Critical Hit",
+        "burnished": "Dazzle the Attacker"
       },
       "Range": "range",
       "Props": "Properties",
@@ -2113,7 +2116,12 @@
       "AttackOnlyAmmo": "{name}: +{n} to attack only",
       "CocaCrashEffect": "Coca leaf crash (-1 to saving throws)",
       "LegionShield": "Legion Steady Shield: −{n} from allies at the bearer's side",
-      "BurnishedScutum": "Scutum of the Burnished Steel: −1 against a fiend's attack"
+      "BurnishedScutum": "Scutum of the Burnished Steel: −1 against a fiend's attack",
+      "HardenedPlates": "{item}: the critical hit becomes a normal hit (once per long rest).",
+      "ComfortableRest": "{name} sleeps well in padded armor and regains one additional {die}.",
+      "Concealed": "Concealable: advantage if the check is made to hide the armor under clothing.",
+      "CumbersomeArmor": "Cumbersome: disadvantage if the check is made to climb or swim.",
+      "HeavyArmorMod": "Heavy-Weighted: advantage if it is to avoid being knocked prone or moved."
     },
     "OnHit": {
       "aaBlessed": "No reactions (Blessed)",
@@ -5102,7 +5110,17 @@
       "SellPct": "They pay {pct}%",
       "SellFootHint": "Tick items to sell them together.",
       "ClearSelection": "Clear selection",
-      "PlaqueSub": "{n} saved shops"
+      "PlaqueSub": "{n} saved shops",
+      "TraitStealth": "Disadvantage on Stealth",
+      "TraitStr": "Strength {n}",
+      "CmpGain": "You gain: {list}",
+      "CmpLose": "You lose: {list}",
+      "CmpArmorTip": "Compared with {name}",
+      "Without": {
+        "stealth": "no disadvantage on Stealth",
+        "strength": "no Strength requirement",
+        "trait": "no longer {trait}"
+      }
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",
@@ -7320,8 +7338,8 @@
         "clearNav": "Clear sky: good visibility (−2 to navigation DC).",
         "lightHunt": "Light rain: fresh tracks in the mud (−2 to hunting DC).",
         "heavyNav": "Heavy rain: reduced visibility (+2 to navigation DC).",
-        "hotArmor": "Heat in heavy armor: anyone wearing heavy armor makes a heat save at the end of the day.",
-        "scorchingArmor": "Extreme heat in medium or heavy armor: +2 DC and mandatory heat save even if hydrated.",
+        "hotArmor": "Heat in heavy armor: anyone wearing heavy armor makes a heat save at the end of the day. Breathable armor doesn't count.",
+        "scorchingArmor": "Extreme heat in medium or heavy armor: +2 DC and mandatory heat save even if hydrated. Breathable armor doesn't count.",
         "fogPlus": "Lightly obscured morning: −5 passive Perception for lookouts, +2 navigation DC, and +2 hunting DC.",
         "aaWet": "Armas Ampliadas: rain wets non-waterproofed blackpowder firearms."
       }

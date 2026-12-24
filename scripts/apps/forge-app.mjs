@@ -27,9 +27,9 @@ import { NYBOR_BY_KEY, NYBOR_CREATURE_TYPES } from "../data/nybor.mjs";
 import { BRAND_ELEMENTS, BRAND_MILESTONES } from "../data/brands.mjs";
 import { actorLevel, applyBrand, brandable, brandsOf, eligibleBrands, inscribeLore, removeBrand, rollBrandForMilestone } from "../brands.mjs";
 import {
-  RARITY_ORDER, buyCartItems, buyShopItem, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
+  RARITY_ORDER, buyCartItems, buyShopItem, compareArmorTraits, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
   getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
-  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary
+  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary, shopTraits
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 import { isCoatingActive, isOilActive } from "../engine/coatings.mjs";
@@ -992,6 +992,9 @@ export class ForgeApp extends ApplicationV2 {
           const desc = summary || rawDesc || (gearDesc !== `AA.${gearKey}` ? gearDesc : "");
           const cmp = compareWithEquipped(a, x);
           const cmpPill = cmp ? `<span class="aa-cmp ${cmp.better ? "is-better" : "is-worse"}" data-tooltip="${esc(loc("Merchant.CmpTip"))}"><i class="fa-solid ${cmp.better ? "fa-arrow-up" : "fa-arrow-down"}" inert></i> ${esc(cmp.label)}</span>` : "";
+          const traits = shopTraits(x);
+          const traitCmp = traits.length ? compareArmorTraits(a, x) : null;
+          const traitsHTML = traits.length ? `<div class="aa-shop-traits">${traits.map(t => `<span class="aa-trait is-${t.tone}"${t.tip ? ` data-tooltip="${esc(t.tip)}"` : ""}>${t.icon} ${esc(t.label)}</span>`).join("")}</div>` : "";
           const outOfStock = !st.shopAllCatalog && x.stock <= 0;
           const maxAttr = !st.shopAllCatalog && x.stock > 0 ? ` max="${x.stock}"` : ` max="99"`;
           const isOpen = st.shopInspect === x.id;
@@ -1003,7 +1006,9 @@ export class ForgeApp extends ApplicationV2 {
               const propList = det.props.length
                 ? `<ul class="aa-shop-prop-list">${det.props.map(pr => `<li>${pr.icon} <strong>${esc(pr.label)}</strong>${pr.rule ? `<span class="aa-muted">${esc(pr.rule)}</span>` : ""}</li>`).join("")}</ul>`
                 : "";
-              detailHTML = `<div class="aa-shop-detail">${statChips ? `<div class="aa-forge-pills">${statChips}</div>` : ""}${propList}${det.description ? `<div class="aa-shop-detail-desc">${det.description}</div>` : ""}</div>`;
+              const cmpList = (key, list) => list.length ? `<p class="aa-trait-cmp">${esc(loc(key, { list: list.join(", ") }))}</p>` : "";
+              const cmpHTML = traitCmp ? `<div class="aa-trait-cmps"><strong>${esc(loc("Merchant.CmpArmorTip", { name: traitCmp.name }))}</strong>${cmpList("Merchant.CmpGain", traitCmp.gain)}${cmpList("Merchant.CmpLose", traitCmp.lose)}</div>` : "";
+              detailHTML = `<div class="aa-shop-detail">${cmpHTML}${statChips ? `<div class="aa-forge-pills">${statChips}</div>` : ""}${propList}${det.description ? `<div class="aa-shop-detail-desc">${det.description}</div>` : ""}</div>`;
             }
           }
           const stock = st.shopAllCatalog ? `<span class="aa-wb-stock"></span>`
@@ -1016,6 +1021,7 @@ export class ForgeApp extends ApplicationV2 {
               <div class="aa-shop-info">
                 <div class="aa-wb-name aa-shop-title"><button type="button" class="aa-link-btn" data-action="inspectShop" data-id="${esc(x.id)}" aria-expanded="${isOpen}" data-tooltip="${esc(loc("Merchant.InspectItem"))}"><strong>${esc(name)}</strong></button>${rarityPill(x.rarity)}${x.source === "chult" ? `<span class="aa-wb-tag">${esc(loc(`ChultTag.${x.entry?.book || "expedicionChult"}`))}</span>` : ""}${cmpPill}</div>
                 <div class="aa-wb-meta aa-shop-meta">${meta}</div>
+                ${traitsHTML}
               </div>
               ${stock}
               <span class="aa-wb-price aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} <small>${esc(loc("Coin.gp"))}</small></span>

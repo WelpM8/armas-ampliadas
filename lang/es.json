@@ -584,15 +584,15 @@
       "aaBashing": "El escudo está reforzado como arma marcial cuerpo a cuerpo ligera que inflige 1d6 de daño contundente.",
       "aaBurnished": "Pulida como un espejo: en luz brillante, el primer atacante debe superar SAB CD 10 + comp. o quedar cegado; tienes desventaja en Sigilo visual en luz brillante.",
       "aaClimbingSpikes": "Púas de acero en botas y grebas: tienes ventaja en las pruebas de escalada.",
-      "aaComfortable": "Acolchado interior suave: al hacer un descanso largo con armadura media o pesada recuperas la mitad normal de Dados de Golpe.",
+      "aaComfortable": "Acolchado interior suave: se duerme bien con ella puesta. Al terminar un descanso largo recuperas un Dado de Golpe adicional.",
       "aaFingerblades": "Cuchillas en los dedos: ventaja en Juego de Manos para hurtar y +1 de daño cortante adicional en ataques sin armas.",
       "aaFinned": "Aletas y membranas integradas: obtienes una velocidad de nado de 30 pies.",
       "aaFrightening": "Adornada con colmillos, garras y huesos: tienes ventaja en las pruebas de Intimidación.",
       "aaNimbleArmor": "Articulaciones móviles (+1/+2/+3): otorga un bonificador de +1 a +3 a la iniciativa según su nivel.",
-      "aaSkewering": "Púas de armadura: cuando una criatura te tiene agarrado, sufre 1d4 de daño perforante en cada uno de sus turnos.",
+      "aaSkewering": "Púas de armadura: cuando una criatura te tiene agarrado, sufre 1d4 de daño perforante al empezar cada uno de sus turnos.",
       "aaArrowCatcher": "Sigilo deflector en el escudo: +2 a la CA contra ataques de arma a distancia no mágicos.",
       "aaDefiant": "Escudo desafiante: como reacción (1/descanso corto o largo), convierte un impacto crítico sufrido en un impacto normal.",
-      "aaHardened": "Placas endurecidas: 1/descanso largo convierte un impacto crítico sufrido en un impacto normal.",
+      "aaHardened": "Placas endurecidas: una vez por descanso largo, el primer impacto crítico que sufres pasa a ser un impacto normal.",
       "aaHealthy": "Armadura saludable: eres inmune a contraer enfermedades y suprimes sus efectos mientras la llevas.",
       "aaHeavyArmorMod": "Lastre pesado: tu velocidad se reduce en 5 pies, pero tienes ventaja contra ser derribado o movido contra tu voluntad.",
       "aaJarring": "Armadura estremecedora: si un atacante cuerpo a cuerpo falla por 5 o más, CON CD 10 + comp. o suelta su arma (aturdido si falla por 10 o más).",
@@ -1548,7 +1548,10 @@
         "adTowerCover": "Plantar escudo torre (Cobertura ¾)",
         "adTowerCoverWhen": "Acción adicional: cobertura de tres cuartos (+5 CA y salv. Destreza) desde el lado elegido hasta el inicio de tu siguiente turno.",
         "adTowerCoverEffect": "Cobertura ¾ (Escudo torre de bastión)",
-        "arbalestImpact": "Choque cinético (FUE CD 14)"
+        "arbalestImpact": "Choque cinético (FUE CD 14)",
+        "skewering": "Pinchar a quien te agarra",
+        "hardened": "Parar un impacto crítico",
+        "burnished": "Deslumbrar al atacante"
       },
       "Range": "alcance",
       "Props": "Propiedades",
@@ -2113,7 +2116,12 @@
       "AttackOnlyAmmo": "{name}: +{n} solo al ataque",
       "CocaCrashEffect": "Bajón de hoja de coca (-1 a las salvaciones)",
       "LegionShield": "Escudo firme de la legión: −{n} por los aliados que lo flanquean",
-      "BurnishedScutum": "Escudo de acero bruñido: −1 contra el ataque de un infernal"
+      "BurnishedScutum": "Escudo de acero bruñido: −1 contra el ataque de un infernal",
+      "HardenedPlates": "{item}: el impacto crítico pasa a ser un impacto normal (una vez por descanso largo).",
+      "ComfortableRest": "{name} duerme bien con su armadura acolchada: recupera 1{die} adicional.",
+      "Concealed": "Ocultable: ventaja si la prueba es para esconder la armadura bajo la ropa.",
+      "CumbersomeArmor": "Aparatosa: desventaja si la prueba es para trepar o nadar.",
+      "HeavyArmorMod": "Lastre pesado: ventaja si es para evitar que te derriben o te muevan."
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",
@@ -5102,7 +5110,17 @@
       "SellPct": "Te pagan el {pct} %",
       "SellFootHint": "Marca objetos para venderlos juntos.",
       "ClearSelection": "Quitar la selección",
-      "PlaqueSub": "{n} tiendas guardadas"
+      "PlaqueSub": "{n} tiendas guardadas",
+      "TraitStealth": "Desventaja en Sigilo",
+      "TraitStr": "Fuerza {n}",
+      "CmpGain": "Ganas: {list}",
+      "CmpLose": "Pierdes: {list}",
+      "CmpArmorTip": "Comparada con {name}",
+      "Without": {
+        "stealth": "sin desventaja en Sigilo",
+        "strength": "no pide Fuerza",
+        "trait": "deja de ser {trait}"
+      }
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",
@@ -7320,8 +7338,8 @@
         "clearNav": "Cielo despejado: buena visibilidad (−2 a la CD de orientación).",
         "lightHunt": "Lluvia ligera: huellas frescas en el barro (−2 a la CD de cazar).",
         "heavyNav": "Lluvia intensa: visibilidad reducida (+2 a la CD de orientación).",
-        "hotArmor": "Calor con armadura pesada: quien lleve armadura pesada hace salvación de calor al final del día.",
-        "scorchingArmor": "Calor extremo con armadura media o pesada: +2 a la CD y salvación obligatoria aunque beban agua.",
+        "hotArmor": "Calor con armadura pesada: quien lleve armadura pesada hace salvación de calor al final del día. Las armaduras transpirables no cuentan.",
+        "scorchingArmor": "Calor extremo con armadura media o pesada: +2 a la CD y salvación obligatoria aunque beban agua. Las armaduras transpirables no cuentan.",
         "fogPlus": "Mañana ligeramente oscurecida: −5 a la Percepción pasiva de los vigías, +2 a la CD de orientación y +2 a la CD de cazar.",
         "aaWet": "Armas Ampliadas: la lluvia moja las armas de pólvora no impermeabilizadas."
       }

@@ -170,6 +170,14 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.50": [
+    "<strong>Cada armadura tiene su motivo.</strong> Las normales, clásicas incluidas, traen ahora propiedades de las que ya había en la forja: el <em>Cuero</em> es Articulado (+1 a la iniciativa), la <em>Coraza</em> es Transpirable, las <em>Placas</em> están Endurecidas, el <em>Camisote</em> es Ocultable… La CA no cambia.",
+    "<strong>La tienda lo enseña:</strong> bajo cada armadura salen sus ventajas y sus pegas, y al abrirla ves lo que ganas y lo que pierdes frente a la que llevas puesta.",
+    "<strong>Propiedades que eran solo texto y ya funcionan:</strong> <em>Endurecida</em> para sola el primer crítico, <em>Acolchada</em> devuelve un Dado de Golpe más al descansar, <em>Empaladora</em>, <em>Bruñida</em> y <em>Liberación rápida</em> tienen su botón, <em>Decorada</em> sirve de canalizador y <em>Aparatosa</em> frena al trepar y nadar.",
+    "<strong>Calor de Chult:</strong> con Expedición 1.55.2, una armadura Transpirable no pide salvación por el calor.",
+    "<strong>Precios:</strong> suben las que daban demasiado por poco (Placas de quitina 1700 po, Piel de centinela 1600, Caparazón blindado 3800, Tachones recios 75, Escudo torre de bastión 90…).",
+    "Las del módulo que ya tengan tus personajes ganan sus propiedades solas. Las normales de dnd5e se cambian en <em>Actualizar armas de las fichas</em>."
+  ],
   "2.7.49": [
     "<strong>Las armaduras y escudos mágicos ya hacen lo que dicen.</strong> 52 piezas de Nybor y Forged in Magic traen sus resistencias, ventajas, conjuros, reacciones y cargas listas para usar en la ficha: antes casi todas eran solo texto. Las que piden sintonización solo funcionan sintonizadas.",
     "Las que ya tengan tus personajes se ponen al día solas, sin perder las cargas gastadas.",
@@ -1451,6 +1459,44 @@ export async function migrateMagicArmor() {
   return n;
 }
 
+/**
+ * 2.7.50: las armaduras y escudos normales del módulo ganan propiedades. A los que ya estaban en el mundo se les añaden las
+ * que les falten (con su efecto o su acción); no se toca el precio, la CA ni lo que tengan de más.
+ */
+export async function migrateArmorProps() {
+  let n = 0;
+  const fix = async (item) => {
+    const id = item?.type === "equipment" ? item.flags?.[MODULE_ID]?.id : null;
+    const entry = id && !MAGIC_ARMOR_FX[id] ? CATALOG_BY_ID.get(id) : null;
+    if (!entry || !["armor", "shield"].includes(entry.kind)) return;
+    const built = buildItem(entry);
+    const props = new Set(item.system?.properties ?? []);
+    const update = {};
+    let add = [...built.system.properties].filter(p => !props.has(p) && p !== "stealthDisadvantage");
+    // Lo que se contradice con una mejora hecha en la forja se queda como lo dejó el jugador.
+    if (props.has("aaInsulated")) add = add.filter(p => p !== "aaBreathable");
+    // El Pavés perdió Arraigada: castigaba la Destreza sin que se notara.
+    const drop = id === "pavise" && props.has("aaRooted") && !item.flags[MODULE_ID].upgradeHistory?.aaRooted;
+    if (drop) props.delete("aaRooted");
+    if (add.length || drop) update["system.properties"] = [...props, ...add];
+    for (const [k, v] of Object.entries(entry.values ?? {})) if (add.includes(k)) update[`flags.${MODULE_ID}.props.${k}`] = v;
+    for (const p of add) if (built.flags[MODULE_ID].props?.[p] !== undefined) update[`flags.${MODULE_ID}.props.${p}`] = built.flags[MODULE_ID].props[p];
+    for (const [key, act] of Object.entries(built.system.activities)) {
+      if (!(item.system?.activities?.has?.(key) ?? item.system?.activities?.[key])) update[`system.activities.${key}`] = foundry.utils.deepClone(act);
+    }
+    // Un efecto de la misma propiedad (p. ej. Articulada +2 de la forja) manda sobre el de serie.
+    const effects = built.effects.filter(e => !item.effects?.some?.(x => (x.id ?? x._id) === e._id
+      || (e.flags?.[MODULE_ID]?.upgradeKey && x.flags?.[MODULE_ID]?.upgradeKey === e.flags[MODULE_ID].upgradeKey)));
+    if (!Object.keys(update).length && !effects.length) return;
+    if (Object.keys(update).length) await item.update(update);
+    if (effects.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(effects), { keepId: true });
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 const ATTACK_ONLY_AMMO = Object.freeze({
   "hasted-ammo": 2,
   "vampiric-ammo": 1,
@@ -1491,6 +1537,7 @@ export async function runMigrations() {
   const n = await migrateIcons()
     + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; })
     + await migrateMagicArmor().catch(err => { console.warn(`${MODULE_ID} | armaduras mágicas`, err); return 0; })
+    + await migrateArmorProps().catch(err => { console.warn(`${MODULE_ID} | armaduras`, err); return 0; })
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

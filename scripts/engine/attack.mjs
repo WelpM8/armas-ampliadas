@@ -834,6 +834,17 @@ export function setWet(item, wet = true, { force = false } = {}) {
 /** ¿Ya atacó con esta arma difícil de manejar en el turno actual del combate? */
 export const unwieldyUsed = (item) => { const key = turnKey(); return !!key && usedThisTurn.get(item?.uuid) === key; };
 
+/** Acolchada: se duerme bien con ella puesta, así que un descanso largo devuelve un Dado de Golpe más. */
+export async function comfortableRest(actor, result) {
+  if (!result?.longRest || ![...(actor?.items ?? [])].some(i => i.system?.equipped && hasProp(i, "aaComfortable"))) return false;
+  const spent = [...actor.items].filter(i => i.type === "class" && Number(i.system?.hd?.spent) > 0)
+    .sort((a, b) => (parseInt(String(b.system.hd.denomination).slice(1)) || 0) - (parseInt(String(a.system.hd.denomination).slice(1)) || 0))[0];
+  if (!spent) return false;
+  await spent.update({ "system.hd.spent": Number(spent.system.hd.spent) - 1 });
+  ui.notifications?.info?.(loc("Engine.ComfortableRest", { name: actor.name, die: spent.system.hd.denomination }));
+  return true;
+}
+
 /** En un descanso en seco, las armas de pólvora del que descansa se secan. */
 async function dryOnRest(actor) {
   for (const it of actor?.items ?? []) if (it.getFlag?.(MODULE_ID, "wet")) await setWet(it, false);
@@ -925,6 +936,9 @@ function onBuildSkill(process, config, index = 0) {
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingHarness"))) note(config, "aaNotes", loc("Engine.ClimbingHarness"));
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingSpikes"))) note(config, "aaNotes", loc("Engine.ClimbingSpikes"));
   if ((sk === "acr" || sk === "ath") && eq.some(i => hasProp(i, "aaSlick"))) note(config, "aaNotes", loc("Engine.Slick"));
+  if (sk === "slt" && eq.some(i => hasProp(i, "aaConcealed"))) note(config, "aaNotes", loc("Engine.Concealed"));
+  if (sk === "ath" && eq.some(i => hasProp(i, "aaCumbersomeArmor"))) note(config, "aaNotes", loc("Engine.CumbersomeArmor"));
+  if ((sk === "ath" || sk === "acr") && eq.some(i => hasProp(i, "aaHeavyArmorMod"))) note(config, "aaNotes", loc("Engine.HeavyArmorMod"));
   if (sk === "slt" && eq.some(i => hasProp(i, "aaPocketed"))) note(config, "aaNotes", loc("Engine.Pocketed"));
   if ((sk === "ste" || sk === "prc") && eq.some(i => (i.flags?.[MODULE_ID]?.id ?? i.system?.identifier) === "fimr-garb-foresters")) note(config, "aaNotes", loc("Engine.GarbForesters"));
   magicArmorSkill(actor, sk, config, eq);
@@ -970,5 +984,6 @@ export function registerAttack() {
   });
   Hooks.on("dnd5e.postUseActivity", (activity, usage) => { magicArmorOnUse(activity, usage).catch(err => console.warn(`${MODULE_ID} | armadura mágica`, err)); });
   Hooks.on("dnd5e.postBuildSkillRollConfig", (process, config, index) => { try { onBuildSkill(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | habilidad`, err); } });
+  Hooks.on("dnd5e.restCompleted", (actor, result) => { if (actor?.isOwner) comfortableRest(actor, result).catch(err => console.warn(`${MODULE_ID} | acolchada`, err)); });
   Hooks.on("dnd5e.restCompleted", (actor) => { if (actor?.isOwner) dryOnRest(actor).catch(err => console.warn(`${MODULE_ID} | pólvora`, err)); });
 }

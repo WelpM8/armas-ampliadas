@@ -1,3 +1,5 @@
+import { ARMOR_PROP_ACTIVITY_IDS, armorPropParts } from "./armor-props.mjs";
+import { buildTools } from "./build.mjs";
 import { LL_BRAND_BY_KEY, LL_PROPERTIES } from "./data/locked-loaded.mjs";
 /**
  * Forjadora de mejoras (Expanded Armoury): permite a un herrero, armero, arquero/flechero,
@@ -582,6 +584,7 @@ function blazingActivity() {
 }
 
 /** Aplica la mejora de forja al objeto (y cobra el oro si `pay` es true). */
+const FORGED_LIKE_SERIAL = new Set(["aaHardened", "aaSkewering", "aaBurnished"]);
 export async function applyUpgrade(actor, item, prop, option = null, { pay = true } = {}) {
   const plan = upgradePlan(actor, item, prop, option, pay);
   if (plan.error) throw new Error(plan.error);
@@ -790,6 +793,9 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
       name: loc("Upgrade.QuickReleaseAct")
     });
   }
+  // Endurecida, Empaladora, Bruñida y Aparatosa: lo mismo que trae una pieza de serie.
+  const serial = FORGED_LIKE_SERIAL.has(prop) ? armorPropParts(prop, { seed: item.id, img: item.img }, buildTools) : null;
+  for (const [id, act] of Object.entries(serial?.activities ?? {})) if (!item.system?.activities?.get?.(id)) update[`system.activities.${id}`] = act;
   if (prop === "aaSpikedArmor" && !item.system?.activities?.get?.("aaSpiked00000000")) {
     update["system.activities.aaSpiked00000000"] = spikedArmorActivity();
   }
@@ -860,6 +866,7 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
   };
   await item.update(update);
 
+  if (serial?.effects.length && item.createEmbeddedDocuments) await item.createEmbeddedDocuments("ActiveEffect", serial.effects, { keepId: true });
   // Active Effects automáticos para mejoras pasivas de armadura (Ghesh)
   const aeKey = {
     aaFinned: "finned", aaNimbleArmor: "nimbleArmor", aaHealthy: "healthy", aaHeavyArmorMod: "heavyArmorMod",
@@ -922,6 +929,7 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
 
 const UPGRADE_KEYS = new Set(UPGRADE_DEFS.map(d => d.key));
 const UPGRADE_ACTIVITY_IDS = {
+  ...ARMOR_PROP_ACTIVITY_IDS,
   aaBashing: "aaBashing0000000", aaTripper: "aaTripper0000000", aaVenomous: "aaVenomous000000", aaBlazing: "aaBlazing0000000",
   aaAttracting: "aaAttracting0000", aaBracing: "aaBracing0000000", aaDisguised: "aaDisguised00000", aaScalding: "aaScalding000000",
   aaGlamoured: "aaGlamoured00000", aaDuplicit: "aaDuplicit000000", aaEtherealness: "aaEthereal000000", aaInvulnerable: "aaInvulnAct00000",

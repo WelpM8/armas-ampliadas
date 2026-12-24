@@ -148,50 +148,90 @@ export const REBALANCE_PATCHES = Object.freeze({
  * - stealth: booleano (desventaja en Sigilo)
  * - costGp: número entero en piezas de oro
  * - addProps: array de claves de propiedad tácticas mundanas
+ * - dropProps: claves que se quitan (solo junto a addProps)
  * - values: mapa de valores de propiedad
  */
 export const ARMOR_REBALANCE_PATCHES = Object.freeze({
-  // --- Armaduras ligeras ---
+  // Cada pieza tiene un motivo para comprarla además de su CA, con propiedades que ya existen en la forja. Lo que la forja
+  // cobra por ellas es la guía del precio.
+
+  // --- Clásicas del manual ---
+  "padded":                 { addProps: ["aaComfortable"] },
+  "leather":                { addProps: ["aaNimbleArmor"], values: { aaNimbleArmor: 1 } },
+  "studded-leather":        { addProps: ["aaShotproof"] },
+  "hide":                   { addProps: ["aaComfortable"] },
+  "chain-shirt":            { addProps: ["aaConcealed"] },
+  "scale-mail":             { addProps: ["aaReinforcedArmor"] },
+  "breastplate":            { addProps: ["aaBreathable", "aaQuickRelease"] },
+  "half-plate":             { addProps: ["aaHardened"] },
+  "ring-mail":              { addProps: ["aaInsulated", "aaComfortable"] },
+  "chain-mail":             { addProps: ["aaDecorated", "aaReinforcedArmor"] },
+  "splint":                 { addProps: ["aaHeavyArmorMod"] },
+  "plate":                  { addProps: ["aaHardened", "aaReinforcedArmor"] },
+
+  // --- Ligeras ---
   "bark-armor":             { addProps: ["aaCamouflaged", "aaBreathable"] },
-  "wicker-armor":           { addProps: ["aaBreathable"] },
-  "bone-armor":             { addProps: ["aaFrightening"] },
+  "wicker-armor":           { costGp: 25, addProps: ["aaBreathable", "aaFinned"] },
+  "bone-armor":             { costGp: 35, addProps: ["aaFrightening", "aaSkewering"] },
   "cord-armor":             { addProps: ["aaClimbingHarness", "aaComfortable"] },
   "puff-and-slash":         { addProps: ["aaDecorated", "aaPocketed"] },
-  "fimr-armored-coat":      { addProps: ["aaPocketed", "aaQuickRelease"] },
-  "fimr-ssressen-scale":    { addProps: ["aaSlick", "aaBreathable"] },
+  "thiefs-armour":          { costGp: 30, addProps: ["aaFingerblades"] },
+  "glade-leathers":         { costGp: 20, addProps: ["aaClimbingSpikes"] },
+  "tough-studs":            { costGp: 75 },
+  "shadoweave":             { costGp: 90, addProps: ["aaShadowsilk"] },
+  "drowsilk":               { costGp: 160, addProps: ["aaSlick"] },
+  "ad-light-chain-shirt":   { addProps: ["aaNimbleArmor"], values: { aaNimbleArmor: 1 } },
+  "fimr-armored-coat":      { costGp: 40, addProps: ["aaPocketed", "aaQuickRelease"] },
+  "fimr-ssressen-scale":    { costGp: 40, addProps: ["aaSlick", "aaBreathable"] },
   "brigandine":             { costGp: 350, addProps: ["aaReinforcedArmor", "aaPocketed"] },
   "light-spiked":           { costGp: 600, addProps: ["aaSpikedArmor"] },
   "light-carapace":         { costGp: 1800, addProps: ["aaProofed", "aaReinforcedArmor"] },
 
-  // --- Armaduras medias ---
-  "coin-armor":             { costGp: 35, stealth: false, addProps: ["aaDecorated"] },
+  // --- Medias ---
+  "coin-armor":             { costGp: 90, stealth: false, addProps: ["aaDecorated", "aaHardened"] },
   "lamellar-armor":         { costGp: 180, addProps: ["aaBalanced", "aaQuickRelease"] },
-  "wooden-cuirass":         { costGp: 45, addProps: ["aaBreathable", "aaInsulated"] },
-  "segmented-plate":        { costGp: 350, addProps: ["aaBalanced"] },
+  "mimic-hide":             { costGp: 60, addProps: ["aaClimbingSpikes"] },
+  "wooden-cuirass":         { costGp: 45, addProps: ["aaBreathable", "aaComfortable"] },
+  "segmented-plate":        { costGp: 350, addProps: ["aaBalanced", "aaReinforcedArmor"] },
+  "wooden-slat":            { addProps: ["aaBreathable"] },
   "metal-cuirass":          { addProps: ["aaBolstered", "aaProofed"] },
-  "hunters-short-coat":     { addProps: ["aaCamouflaged", "aaPocketed"] },
+  "hunters-short-coat":     { costGp: 75, addProps: ["aaCamouflaged", "aaPocketed", "aaBreathable"] },
+  "tough-breastplate":      { addProps: ["aaBreathable"] },
+  "spiked-half-plate":      { addProps: ["aaJarring"] },
   "fimr-lorica-segmentata": { addProps: ["aaReinforcedArmor", "aaQuickRelease"] },
   "laminar-plate":          { costGp: 950, addProps: ["aaBalanced", "aaChainLinked"] },
   "medium-spiked":          { costGp: 1200, addProps: ["aaSpikedArmor"] },
+  "sentinels-skin":         { costGp: 1600 },
   "medium-carapace":        { costGp: 2800, addProps: ["aaProofed", "aaReinforcedArmor"] },
 
-  // --- Armaduras pesadas ---
+  // --- Pesadas ---
   "bronze-plate-mail":      { costGp: 120, addProps: ["aaBurnished", "aaDecorated"] },
-  "ring-mail":              { addProps: ["aaInsulated", "aaComfortable"] },
+  "blastweave":             { costGp: 300, addProps: ["aaShotproof"] },
+  "tough-chain-mail":       { costGp: 150, addProps: ["aaDecorated"] },
+  "chitin-plate":           { costGp: 1700, addProps: ["aaFrightening"] },
+  "leathered-plate":        { addProps: ["aaHardened"] },
+  "ad-bladed-plate":        { addProps: ["aaHardened"] },
   "lamellan-plate":         { addProps: ["aaMuffled", "aaBalanced"] },
   "plated-chainmail":       { addProps: ["aaReinforcedArmor", "aaBalanced"] },
   "heavy-spiked":           { costGp: 2400, addProps: ["aaSpikedArmor"] },
+  // Voluminosa y Engorrosa son propiedades de arma: en una armadura la pega es Aparatosa.
+  "toh-stonesteel":         { addProps: ["aaCumbersomeArmor"], dropProps: ["aaBulky", "aaCumbersome"] },
+  "shellskin":              { costGp: 3800 },
   "heavy-carapace":         { costGp: 4500, addProps: ["aaProofed", "aaRooted", "aaReinforcedArmor"] },
 
   // --- Escudos y ropa táctica ---
-  "rattan-shield":          { addProps: ["lgt"] },
+  "sode-shield":            { costGp: 45, addProps: ["aaArrowCatcher"] },
+  "rattan-shield":          { costGp: 15, addProps: ["lgt", "aaDeflect"] },
   "round":                  { addProps: ["aaBashing"] },
-  "tower":                  { costGp: 180, addProps: ["aaTowerShield", "aaRooted"] },
+  "steel-buckler":          { addProps: ["aaDeflect"] },
+  "tower":                  { costGp: 180, addProps: ["aaTowerShield", "aaRooted", "aaBlock"] },
+  "tower-shield":           { costGp: 110, addProps: ["aaHardened"] },
+  "ad-tower-shield":        { costGp: 90 },
   "spiked-shield":          { addProps: ["aaSpikedArmor", "aaBashing"] },
-  "pavise":                 { addProps: ["aaRooted"] },
+  "pavise":                 { costGp: 90, addProps: ["aaArrowCatcher"] },
   "heater-shield":          { addProps: ["aaDecorated", "aaBlock"] },
-  "aspis":                  { costGp: 60 },
-  "bashing-shield":         { costGp: 40, addProps: ["aaBashing"] },
+  "aspis":                  { costGp: 60, addProps: ["aaBlock"] },
+  "bashing-shield":         { costGp: 60, addProps: ["aaBashing", "aaBlock"] },
   "spiked-clothing":        { addProps: ["aaSpikedArmor", "aaFrightening"] },
 });
 
@@ -281,7 +321,7 @@ export function applyTacticalRebalance(entry) {
     out.cost = { value: patch.costGp, denomination: "gp" };
   }
   if (patch.addProps?.length) {
-    const nextProps = new Set(entry.props ?? []);
+    const nextProps = new Set([...(entry.props ?? [])].filter(k => !patch.dropProps?.includes(k)));
     for (const k of patch.addProps) nextProps.add(k);
     out.props = nextProps;
   }

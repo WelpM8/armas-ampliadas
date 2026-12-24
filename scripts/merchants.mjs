@@ -10,6 +10,7 @@ import { damageTypeLabel, propIcon, propName, propTooltip, propValueText } from 
 import { applyTacticalRebalance } from "./data/rebalance.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
+import { PROP } from "./data/properties.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
 import { addGold, payGold, purseCp } from "./money.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
@@ -558,6 +559,15 @@ function builtOf(shopEntry) {
   return _builtCache.get(key);
 }
 
+const _traitsCache = new Map();
+/** Los rasgos de una armadura de la tienda (se guardan: la lista se repinta con cada letra del buscador). */
+export function shopTraits(shopEntry) {
+  if (!shopEntry?.id) return [];
+  const key = `${game.i18n?.lang ?? ""}:${shopEntry.source}:${shopEntry.id}`;
+  if (!_traitsCache.has(key)) _traitsCache.set(key, armorTraits(builtOf(shopEntry)));
+  return _traitsCache.get(key);
+}
+
 /** Línea corta para la fila de la tienda: «1d8 cortante · 3 lb». Vacía si no hay datos. */
 export function shopSummary(shopEntry) {
   if (!shopEntry?.id) return "";
@@ -581,6 +591,48 @@ function armorAC(it, dexMod = 0) {
   const cap = ar.dex === null || ar.dex === undefined || ar.dex === "" ? Infinity : Number(ar.dex);
   return base + Math.min(dexMod, Number.isFinite(cap) ? cap : dexMod);
 }
+/** Propiedades de armadura que son una pega, y las que dan una cosa a cambio de otra. Las demás son ventajas. */
+const TRAIT_BAD = new Set(["aaNoisy", "aaCumbersomeArmor", "aaWoodenArmor"]);
+const TRAIT_MIXED = new Set(["aaPlated", "aaChainLinked", "aaLeathered", "aaBolstered", "aaLightened", "aaRooted", "aaCamouflaged", "aaSpikedArmor", "aaHeavyArmorMod",
+  "aaBurnished", "aaTowerShield", "aaLockable", "aaInsulated", "aaColdWeather"]);
+/**
+ * Lo que distingue a una armadura o escudo además de su CA: sus propiedades (con su regla como ayuda), la desventaja en
+ * Sigilo y la Fuerza que pide. `tone`: «good», «mixed» o «bad», en ese orden.
+ */
+export function armorTraits(it) {
+  const kind = armorKind(it);
+  if (kind !== "shield" && kind !== "clothing" && !BODY_ARMOR.has(kind)) return [];
+  const sys = it.system ?? {}, props = [...(sys.properties ?? [])];
+  const vals = it.flags?.[MODULE_ID]?.props ?? {};
+  const out = props.filter(k => PROP[k]).map(key => {
+    const val = vals[key] !== undefined ? propValueText(key, vals[key]) : "";
+    return { key, label: val ? `${propName(key)} (${val})` : propName(key), tip: propTooltip(key), icon: propIcon(key), tone: TRAIT_BAD.has(key) ? "bad" : TRAIT_MIXED.has(key) ? "mixed" : "good" };
+  });
+  const flaw = (key, label, icon) => out.push({ key, label, without: loc(`Merchant.Without.${key}`), tip: "", icon: `<i class="fa-solid ${icon}" inert></i>`, tone: "bad" });
+  if (props.includes("stealthDisadvantage") && !props.includes("aaMuffled")) flaw("stealth", loc("Merchant.TraitStealth"), "fa-shoe-prints");
+  if (Number(sys.strength) > 0) flaw("strength", loc("Merchant.TraitStr", { n: sys.strength }), "fa-dumbbell");
+  const order = { good: 0, mixed: 1, bad: 2 };
+  return out.sort((a, b) => order[a.tone] - order[b.tone]);
+}
+
+/**
+ * Qué gana y qué pierde el personaje al cambiar su armadura (o su escudo) por la de la tienda, sin contar la CA.
+ * @returns {{name: string, gain: string[], lose: string[]}|null}
+ */
+export function compareArmorTraits(actor, shopEntry) {
+  const built = builtOf(shopEntry), kind = armorKind(built);
+  if (!actor || (kind !== "shield" && !BODY_ARMOR.has(kind))) return null;
+  const mine = [...(actor.items ?? [])].find(it => it?.system?.equipped && (kind === "shield" ? armorKind(it) === "shield" : BODY_ARMOR.has(armorKind(it))));
+  if (!mine) return null;
+  const a = armorTraits(mine), b = armorTraits(built);
+  const only = (x, y, tones) => x.filter(t => tones.includes(t.tone) && !y.some(o => o.key === t.key)).map(t => t.label);
+  // Quitarse una pega es ganar, y cargar con una nueva es perder.
+  const freed = a.filter(t => t.tone === "bad" && !b.some(o => o.key === t.key)).map(t => t.without ?? loc("Merchant.Without.trait", { trait: t.label }));
+  const gain = [...only(b, a, ["good", "mixed"]), ...freed];
+  const lose = [...only(a, b, ["good", "mixed"]), ...only(b, a, ["bad"])];
+  return gain.length || lose.length ? { name: mine.name, gain, lose } : null;
+}
+
 const weaponReach = (it) => (it?.type === "weapon" ? String(it.system?.type?.value ?? "").slice(-1) : "");
 function avgDamage(it) {
   const b = it?.system?.damage?.base;

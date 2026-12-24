@@ -3,6 +3,7 @@
  *
  * - A medida: «Reconfigurar» pregunta el tipo de daño (contundente, perforante o cortante) y lo cambia en el arma
  *   (también en su «Golpe de vuelta», si lo tiene).
+ * - Bomba pegajosa (Goblin Arsenal): gasta una al lanzarla.
  * - Acorralar: tira tu Atletismo contra el objetivo marcado (Mediano o más pequeño) y saca la tarjeta enfrentada.
  *
  * Explosiva, Gancho, Elevar y Retorno son actividades normales (salvación, prueba y daño); Sujeta y Escudo, efectos
@@ -11,6 +12,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { contestCard } from "./cards.mjs";
+import { STICKY } from "../build.mjs";
 import { targetsOf } from "./util.mjs";
 
 export const KITTED_TYPES = Object.freeze(["bludgeoning", "piercing", "slashing"]);
@@ -68,12 +70,21 @@ export async function onAsinineUsed(activity) {
   if (!item) return null;
   if (activity.id === KITTED) return reconfigure(item, actor);
   if (activity.id === CORRAL && actor) return corral(actor, item);
+  if (activity.id === STICKY && Number(item.system?.quantity) > 0) return item.update({ "system.quantity": Number(item.system.quantity) - 1 });
   return null;
 }
 
+/** Sin bombas en la bolsa no se lanza ninguna. */
+export function onStickyPreUse(activity) {
+  if (activity?.id !== STICKY || !activity.item?.isEmbedded || Number(activity.item.system?.quantity) > 0) return undefined;
+  ui.notifications?.warn?.(loc("Asinine.NoBombs", { name: activity.item.name }));
+  return false;
+}
+
 export function registerAsinine() {
+  Hooks.on("dnd5e.preUseActivity", (activity) => onStickyPreUse(activity));
   Hooks.on("dnd5e.postUseActivity", (activity) => {
-    if (![KITTED, CORRAL].includes(activity?.id)) return;
+    if (![KITTED, CORRAL, STICKY].includes(activity?.id)) return;
     onAsinineUsed(activity).catch(err => ui.notifications?.warn?.(err.message));
   });
 }

@@ -73,7 +73,11 @@ export function magicParts(entry, def, img, name, { activity, damagePart, stable
   // Una sola cosa «al amanecer» y un objeto de un uso: la cuenta la lleva el propio objeto.
   const single = daily === 1 && entry.uses?.max === "1";
   const label = (a) => a.name ? loc(a.name) : loc(`${ns}.Act.${a.k}`);
-  const part = ([number, denomination, type, bonus = ""]) => damagePart({ number, denomination, bonus: String(bonus), types: [type].flat() });
+  const part = (p) => {
+    if (p.formula) return { ...damagePart({ number: null, denomination: null, types: [p.type].flat() }), custom: { enabled: true, formula: p.formula } };
+    const [number, denomination, type, bonus = ""] = p;
+    return damagePart({ number, denomination, bonus: String(bonus), types: [type].flat() });
+  };
   const partsOf = (dmg) => !dmg ? [] : Array.isArray(dmg[0]) ? dmg.map(part) : [part(dmg)];
   const spend = (act, cost, when, times = 1) => {
     if (cost || (when === "day" && single)) act.consumption.targets = [itemUse(cost || 1)];

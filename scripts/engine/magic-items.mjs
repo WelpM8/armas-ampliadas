@@ -73,7 +73,14 @@ const kindNames = (c) => c.object ? loc("MagicItem.Kind.object") : [c.vs ?? c.no
 /* ---------- golpes sin armas ---------- */
 export const isUnarmed = (item) => item?.system?.type?.baseItem === "unarmed" || /unarmed|sin armas|desarmad/i.test(`${item?.system?.identifier ?? ""} ${item?.name ?? ""}`);
 /** Objetos puestos que mejoran los golpes sin armas (guantes, anillos). */
-const fistsOf = (actor) => list(actor?.items).filter(i => wornMagic(i)).map(i => ({ item: i, fists: MAGIC_GEAR_FX[idOf(i)]?.fists })).filter(x => x.fists);
+const fistsOf = (actor) => list(actor?.items).filter(i => wornMagic(i)).map(i => ({ item: i, fists: atLevel(MAGIC_GEAR_FX[idOf(i)]?.fists, actor) })).filter(x => x.fists);
+/** Lo que crece con el nivel de quien lo lleva (la Daga de Yig): la última fila que ya alcanza. */
+function atLevel(fists, actor) {
+  if (!fists?.byLevel) return fists;
+  const lvl = Number(actor?.system?.details?.level ?? actor?.system?.details?.cr) || 1;
+  const [, bonus, poison] = fists.byLevel.filter(([min]) => lvl >= min).at(-1) ?? fists.byLevel[0];
+  return { bonus, dice: [poison, "poison"] };
+}
 
 /* ---------- ataque y daño ---------- */
 

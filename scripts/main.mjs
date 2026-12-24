@@ -26,6 +26,8 @@ import { registerBaneBridge, syncWeaponBane } from "./bane-bridge.mjs";
 import { registerHud, renderHud } from "./apps/hud.mjs";
 import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, llUseHexBreaker } from "./engine/guns.mjs";
 import { registerFireModes } from "./engine/firemodes.mjs";
+import { registerArmorWear } from "./engine/armor-wear.mjs";
+import { registerForgeLive } from "./engine/forge-live.mjs";
 import { registerArtillery } from "./engine/artillery.mjs";
 import { registerGunsmith } from "./engine/gunsmith.mjs";
 import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
@@ -71,6 +73,8 @@ Hooks.once("init", () => {
   registerGuns();
   registerFireModes();
   registerArtillery();
+  registerArmorWear();
+  registerForgeLive();
   registerGunsmith();
   registerGunsmithApp();
   registerImprovised();

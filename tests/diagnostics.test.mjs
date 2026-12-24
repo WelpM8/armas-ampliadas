@@ -168,7 +168,7 @@ const results = await runDiagnostics({ createActor });
 const failed = results.filter(r => r.status === "fail");
 if (failed.length) console.log(failed);
 assert.equal(failed.length, 0, "sin fallos en un mundo sano");
-for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle"]) {
+for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear"]) {
   assert.ok(results.some(r => r.key === key && r.status === "pass"), `prueba «${key}» hecha`);
 }
 assert.match(results.find(r => r.key === "engine").detail, /\d+/, "dice cuántas armas probó");

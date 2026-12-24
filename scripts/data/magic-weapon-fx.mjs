@@ -35,7 +35,7 @@ export const MAGIC_WEAPON_FX = Object.freeze({
   },
   "fimr-canceri-champion-blade": { acts: [{ k: "bloodPrize", type: "heal", on: "special", temp: "1d10" }], offer: [{ on: "kill", act: "bloodPrize" }] },
   "fimr-capharran-war-glaive": { acts: [{ k: "glaiveGuard", type: "utility", on: "reaction", range: 5, fx: { list: [AC(2)], until: ["isAttacked", "turnStart"], rounds: 1, target: true } }] },
-  "fimr-culdari": { dmg: [[2, 6, "necrotic"]] },
+  "fimr-culdari": { dmg: [], hit: [{ dice: "3d6", vs: ["dragon", "ssethric"] }], acts: [{ k: "tombLord", type: "utility", on: "action", range: 120, count: 6, fx: { statuses: ["charmed"], secs: 86400, target: true } }] },
   "fimr-cutlass-buccaneer": { acts: [{ k: "trueNorth", type: "utility", on: "action" }] },
   "fimr-despair": { riders: [{ k: "despair", on: "20", fx: LESS_MAX("2d10") }] },
   "fimr-devil-kings-lash": {
@@ -44,7 +44,11 @@ export const MAGIC_WEAPON_FX = Object.freeze({
   },
   "fimr-duelists-surprise": { notes: { slt: "miniature" }, acts: [{ k: "shrinkWeapon", type: "utility", on: "bonus" }] },
   "fimr-duelists-surprise-1": { notes: { slt: "miniature" }, acts: [{ k: "shrinkWeapon", type: "utility", on: "bonus" }] },
-  "fimr-earthbreaker": { riders: [{ k: "despair", on: "20", fx: LESS_MAX("2d10") }] },
+  "fimr-earthbreaker": {
+    uses: 3, recharge: "1d3",
+    acts: [{ k: "quakeSlam", type: "save", on: "action", cost: 1, area: ["cone", 30], save: ["dex", 16], fx: { statuses: ["prone", "stunned"], until: ["turnEndSource"], rounds: 1, target: true } },
+      { k: "earthAlly", type: "summon", on: "action", cost: 2, range: 30, creatures: [["earthElemental"]] }]
+  },
   "fimr-emerald-scale-tail-bracer": { dmg: [[1, 4, "piercing"]], passive: [["when", "check:str", "adv", SHOVE]], notes: { ath: "shove" } },
   "fimr-firecrux-flamberge": {
     dmg: [], acts: [{ k: "igniteBlade", type: "utility", on: "bonus", fx: { mark: true } }, { k: "quench", type: "save", on: "special", range: 5, save: ["con", 15], fx: { statuses: ["dead"], target: true } }],
@@ -75,7 +79,7 @@ export const MAGIC_WEAPON_FX = Object.freeze({
   "fimr-moon-blade": { acts: [{ k: "trueShape", type: "save", on: "special", range: 5, save: ["con", 12], fx: { mark: true, secs: 86400, target: true } }], offer: [{ on: "hit", act: "trueShape", vs: ["shapechanger"] }], notes: { sur: "shapeTrack" } },
   "fimr-screaming-sword": { dmg: [], recharge: "1", acts: [{ k: "psiscream", type: "save", on: "bonus", cost: 1, area: ["radius", 15], save: ["wis", 14], dmg: [2, 8, "psychic"], onSave: "half" }], say: "psionicFoe" },
   "fimr-shadow-mother": { dmg: [[1, 10, "necrotic"]], say: "shadowToll" },
-  "fimr-sickle-sword-myrantian": { acts: [{ k: "reap", type: "save", on: "special", day: 1, range: 5, save: ["con", 17], fx: { statuses: ["dead"], target: true } }], offer: [{ on: "20", act: "reap" }] },
+  "fimr-sickle-sword-myrantian": { acts: [{ k: "reap", type: "save", on: "special", day: 1, range: 5, save: ["con", 17], fx: { statuses: ["dead"], target: true } }, { k: "myrantianBlood", type: "damage", on: "turnStart", dmg: [3, 10, "necrotic"] }], offer: [{ on: "20", act: "reap" }] },
   "fimr-spear-wind-wave": { passive: [["raw", "system.attributes.movement.swim", "upgrade", "30"]] },
   "fimr-spell-spinner": { acts: [{ k: "interposeBlade", type: "check", on: "reaction", check: ["", 15, "dex"], fx: { adv: ["save:all"], until: ["isSave"], rounds: 1 } }] },
   "fimr-stalwart": { dmg: [[2, 8, "lightning"], [2, 8, "thunder"]] },
@@ -86,7 +90,7 @@ export const MAGIC_WEAPON_FX = Object.freeze({
   "fimr-sword-of-wonder-1": { acts: [{ k: "reshapeSword", type: "utility", on: "bonus" }] },
   "fimr-sword-of-wonder-2": { acts: [{ k: "reshapeSword", type: "utility", on: "bonus" }] },
   "fimr-warhammer-clarity": { uses: 0, dmg: [[2, 8, "radiant"]], passive: [["raw", "flags.dnd5e.jackOfAllTrades", "override", "1"]] },
-  "fimr-whip-hussuma": { magic: 1, dmg: [[2, 6, "poison"]], acts: [{ k: "entanglingRope", type: "save", on: "action", range: 20, save: ["dex", 15], fx: { statuses: ["restrained"], target: true } }] },
+  "fimr-whip-hussuma": { magic: 1, dmg: [[2, 6, "poison"]], acts: [{ k: "entanglingRope", type: "save", on: "action", day: 1, range: 20, save: ["dex", 15], fx: { statuses: ["restrained"], target: true } }] },
   "fimr-wrath": {
     dmg: [[2, 8, "fire"]],
     acts: [

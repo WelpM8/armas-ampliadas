@@ -11,7 +11,7 @@
  *   y «a un objetivo» (con desventaja; ⌈1d6/2⌉ o 1d6 tiradas de daño). Ráfaga, dos ataques por ronda; Automática,
  *   uno; Armazón ligero, dos. El compensador de retroceso quita la desventaja.
  * - Multidisparo: varias tiradas al mismo objetivo en el turno, −1 acumulado tras la primera, hasta los cañones.
- * - Destrozadora (Shredding): CA −1 a la armadura del objetivo al impactar; se destroza en −3 / −5 / −8. Rompecoberturas: aviso.
+ * - Destrozadora (Shredding): CA −1 a la armadura del objetivo al impactar (`armor-wear.mjs`). Rompecoberturas: aviso.
  * - Culatazo: salvación de CON (CD 8 + comp. + DES), con desventaja con armadura pesada, o derribado.
  * - Cerrojo, palanca y corredera: accionar el mecanismo tras cada disparo.
  */
@@ -19,7 +19,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { addSide, distance, note, sideSources, targetsOf, tokenOf, turnKey } from "./util.mjs";
-import { asGM, isAuthority, register } from "../socket.mjs";
+import { wearOnHit } from "./armor-wear.mjs";
 import { isFirearmWeapon } from "./guns.mjs";
 
 export const AIM = "aaAim00000000000";
@@ -210,10 +210,7 @@ export async function onArtilleryAttackRolled(rolls, data = {}) {
   const ac = Number(tActor.system?.attributes?.ac?.value) || 10;
   const hit = !roll.isFumble && (roll.isCritical || Number(roll.total) >= ac);
   if (!hit) return;
-  if (hasProp(item, "aaShredding") || hasProp(data?.ammunition, "aaShredding")) {
-    if (isAuthority()) await shredArmor(tActor);
-    else await asGM("aaShred", { target: tActor.uuid }).catch(() => null);
-  }
+  if (hasProp(item, "aaShredding") || hasProp(data?.ammunition, "aaShredding")) await wearOnHit(tActor, "shred");
   if (hasProp(item, "aaCoverBreaking")) {
     ChatMessage.create?.({ speaker: { alias: actor?.name ?? item.name }, content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-house-crack"></i> ${esc(loc("Artillery.CoverBreaking", { prop: loc("Prop.aaCoverBreaking") }))}</div>` });
   }
@@ -227,27 +224,6 @@ export async function onArtilleryAttackRolled(rolls, data = {}) {
         buttons: [{ action: "aa-save-status", icon: "fa-solid fa-shield-heart", label: loc("Artillery.PuntingSave", { dc }), data: { target: tActor.uuid, dc, ability: "con", status: "prone", mode: heavy ? "dis" : "" } }] })
     });
   }
-}
-
-/* ---------------- desgarradora (en el DJ) ---------------- */
-
-const SHRED_LIMIT = { light: 3, medium: 5, heavy: 8 };
-
-/** Baja 1 la CA de la armadura equipada del objetivo y la destroza al llegar a su límite. */
-export async function shredArmor(target) {
-  const items = target?.items?.contents ?? [...(target?.items ?? [])];
-  const armor = items.find(i => i.type === "equipment" && i.system?.equipped && SHRED_LIMIT[i.system?.type?.value]);
-  if (!armor) return null;
-  const limit = SHRED_LIMIT[armor.system.type.value];
-  const n = (Number(armor.flags?.[MODULE_ID]?.shred) || 0) + 1;
-  if (n >= limit) {
-    await armor.update({ "system.equipped": false, name: `${armor.name} (${loc("Artillery.Shredded")})`, [`flags.${MODULE_ID}.shred`]: n });
-    ChatMessage.create?.({ speaker: { alias: target.name }, content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-shield-virus"></i> ${esc(loc("Artillery.ShredBroken", { name: target.name, armor: armor.name }))}</div>` });
-    return "broken";
-  }
-  await armor.update({ "system.armor.value": Math.max(0, (Number(armor.system?.armor?.value) || 0) - 1), [`flags.${MODULE_ID}.shred`]: n });
-  ChatMessage.create?.({ speaker: { alias: target.name }, content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-shield-virus"></i> ${esc(loc("Artillery.Shred", { name: target.name, armor: armor.name, n, limit }))}</div>` });
-  return n;
 }
 
 /* ---------------- daño ---------------- */
@@ -266,10 +242,6 @@ export function onArtilleryPreDamage(config, item, mode) {
 }
 
 export function registerArtillery() {
-  register("aaShred", async ({ target }) => {
-    const doc = typeof fromUuid === "function" ? await fromUuid(target) : null;
-    return shredArmor(doc?.actor ?? doc);
-  });
   Hooks.on("dnd5e.preUseActivity", (activity) => onArtilleryPreUse(activity));
   Hooks.on("dnd5e.postUseActivity", (activity) => { onArtilleryUsed(activity).catch(err => console.warn(`${MODULE_ID} | artillería`, err)); });
   Hooks.on("updateToken", (doc, change, options, userId) => { if (doc?.actor?.isOwner) onArtilleryTokenMove(doc, change, options, userId).catch(() => {}); });

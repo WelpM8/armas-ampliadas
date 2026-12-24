@@ -2,7 +2,7 @@
 export const SKIP = new Set(["improvised-weapon", "unarmed-strike", "big-rock", "joker-card", "magefist", "manawhip", "spellsaber"]);
 /** Daño que no sale en los datos del arma porque lo cuenta su regla. */
 export const DAMAGE = {
-  "macuahuitl": "1d4 contundente + 1d4 cortante", "dwarven-drakegun": "2d6 ácido + 2d6 fuego", "sticky-bomb": "Lo fija el DJ",
+  "macuahuitl": "1d4 contundente + 1d4 cortante", "dwarven-drakegun": "2d6 ácido + 2d6 fuego", "sticky-bomb": "Sin daño",
   "toh-hand-trebuchet": "El del frasco"
 };
 export const RANGE = { "toh-blunderbuss": "cono de 15 pies", "dwarven-drakegun": "cono de 15 pies o línea de 60" };
@@ -14,6 +14,16 @@ export const DESC = {
   "net": "Red lastrada de cuerda gruesa. No hiere: atrapa.",
   "quadflail": "Mayal de cuatro cabezas. Nunca se sabe cuántas van a dar.",
   "cestus": "Guantelete de combate de cuero y metal que refuerza cada puñetazo.",
+  "punching-dagger": "Hoja de acero de empuñadura transversal, para estocadas a fondo.",
+  "fighting-claws": "Hojas curvas sujetas al antebrazo que abren heridas sangrantes.",
+  "punching-daggers": "Barra de metal con puntas entre los dedos que perfora con cada puñetazo.",
+  "padded-gloves": "Guantes gruesos con placas que dan más peso al puñetazo.",
+  "fimr-cestus-myrmex": "Guante de cuero con placas sobre los nudillos y el dorso de la mano.",
+  "fimr-cestus-sphairai": "Guante de correas con placas de canto afilado sobre los nudillos.",
+  "brass-knuckles": "Puño americano de latón. Cabe en cualquier bolsillo.",
+  "leather-gauntlets": "Guanteletes curtidos para el pugilato y para sujetar equipo peligroso.",
+  "toh-granite-fist": "Guantelete macizo de placas de piedra que derriba puertas.",
+  "steel-fan": "Abanico de guerra con varillas de acero y bordes afilados.",
   "macuahuitl": "Garrote plano de madera con los bordes incrustados de obsidiana.",
   "flamberge-bastard-sword": "Espada bastarda de hoja ondulada, forjada para trabar y desviar golpes.",
   "gladius": "Espada corta y ancha de doble filo, hecha para pelear en formación cerrada.",
@@ -76,7 +86,7 @@ export const DESC = {
   "fimr-tail-bracer": "Brazal con hoja para la cola. Solo sirve si tienes cola.",
   "goblin-firestick": "Escopeta goblin hecha de chatarra. Mejor no mirar por el cañón.",
   "ratcatchers-net": "Red goblin con pesos de plomo, para bichos grandes y pequeños.",
-  "sticky-bomb": "Bomba goblin cubierta de brea. Se pega y luego estalla.",
+  "sticky-bomb": "Bomba goblin rellena de brea. No hiere: pega al enemigo en el sitio.",
   "gobblerang": "Bumerán goblin de borde dentado que vuelve a la mano si nada lo para.",
   "aa-shoulder-cannon": "Cañón pesado que se dispara apoyado en el hombro.",
   "aa-nock-gun": "Fusil de siete cañones que disparan a la vez. Tu hombro lo va a notar.",
@@ -159,7 +169,7 @@ export const RULE = {
   "bladed-gauntlet": "No te lo pueden quitar si tú no quieres.",
   "ravens-beak": OPCION("contundente", "perforante"),
   "heavy-draw-bow": "Solo haces un ataque con él por acción de Atacar, pero sumas tu modificador de Fuerza además del de Destreza al ataque y al daño.",
-  "net-blade": null, "net-launcher": null, "fimr-man-catcher": null, "fimr-spiked-chain": null, "fimr-flintlock-rifle": null,
+  "net-blade": null, "net-launcher": "Una criatura Grande o menor queda apresada. Se libera con una prueba de Fuerza CD 10 o haciendo 5 de daño cortante a la red (CA 10).", "fimr-man-catcher": null, "fimr-spiked-chain": null, "fimr-flintlock-rifle": null,
   "knightly-crossbow": "Si impactas a una criatura Grande o mayor, el virote se queda clavado: si intenta alejarse de ti, su velocidad baja a la mitad ese turno.",
   "rogueish-crossbow": "La recargas aunque tengas la otra mano ocupada. Si fallas un disparo estando oculto, no te delatas.",
   "assassins-crossbow": "Suma 1d6 perforante contra criaturas sorprendidas.",
@@ -188,7 +198,7 @@ export const RULE = {
   "nagamaki": "Montado y a la carga, puedes usar su Impulso con una sola mano.",
   "fimr-tail-bracer": "Al impactar, tienes ventaja en Atletismo para empujar.",
   "ratcatchers-net": "Una criatura Grande o menor queda apresada. Se libera con una prueba de Fuerza CD 10 o haciendo 5 de daño cortante a la red (CA 10).",
-  "sticky-bomb": "Al impactar se pega al objetivo y estalla al final de su turno. Se despega con Atletismo CD 12.",
+  "sticky-bomb": "No se tira ataque: el objetivo supera una salvación de Destreza CD 12 o queda apresado. Se suelta con una acción y Atletismo CD 12; un aliado a su alcance puede intentarlo por él. Se gasta al lanzarla.",
   "goblin-firestick": "Con un 1 en el ataque te explota en las manos y sufres 1d4 de fuego.",
   "aa-shoulder-cannon": "Necesita un apoyo firme o Fuerza 15 para que el retroceso no te derribe a ti.",
   "aa-nock-gun": "Por cada cañón que dispares después de los dos primeros sufres 1d4 contundente, que ninguna resistencia reduce. Apuntar cuesta una acción.",

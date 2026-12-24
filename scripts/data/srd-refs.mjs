@@ -7,13 +7,13 @@ export const SRD_SPELLS = Object.freeze({
   augury: ["4v2H3hHb3Ph9XLNd", 2], bane: ["95K2aUhAGV9qXjnf", 1], banishment: ["pxpb2eOB6bv4phAf", 4], beaconOfHope: ["ZU9d6woBdUP8pIPt", 3],
   bestowCurse: ["pO4zGe5LmFIYqJiL", 3], blackTentacles: ["DGONTFbk5eORs5qv", 4], bless: ["8dzaICjGy6mTUaUr", 1], blight: ["pybg5MNc3lkerH4Y", 4],
   blink: ["GSvLWcdCZLQkilXT", 3], burningHands: ["5SuJewoa1CRWaj1F", 1], callLightning: ["ehvmg9U9fcMEhE4z", 3], charmMonster: ["phbsplCharmMonst", 4, "spells24"],
-  charmPerson: ["eS7XnnApoxRxYXPs", 1], chillTouch: ["vrN18tbTw7io5MWd", 0], chromaticOrb: ["phbsplChromaticO", 1, "spells24"], command: ["arzCrMRgcNiQuh43", 1],
+  charmPerson: ["eS7XnnApoxRxYXPs", 1], chillTouch: ["vrN18tbTw7io5MWd", 0], chromaticOrb: ["phbsplChromaticO", 1, "spells24"], clairvoyance: ["cg50KpBkBdPK6vPL", 3], cloudkill: ["LkvI11Uue774QBKZ", 5], command: ["arzCrMRgcNiQuh43", 1],
   communeWithNature: ["dp6xny4v8PDoIGjh", 5], comprehendLanguages: ["4dSvfvTy2ZIJ3K4k", 1], compulsion: ["P6f1PPKPd9BCb742", 4], coneOfCold: ["RpKjTlYASrfqUPVA", 5],
   confusion: ["9hQXdMSmerkTsHDe", 4], conjureAnimals: ["1Drt0SHxbEAHxprN", 3], conjureElemental: ["1LkZvINag7KqBmDR", 5], conjureMinorElementals: ["KgEw3sDr39C6g8nY", 4],
   contagion: ["CjIq8Ed7bu3vVwT1", 5], controlWater: ["7fFHlBk3UNX8gPKL", 4], counterspell: ["Ek45cBpVXvJdv1Qy", 3], createFoodAndWater: ["BV0mpbHh29IbbIj5", 3],
   createOrDestroyWater: ["a3XtAO5n2GrqiAh5", 1], createUndead: ["E4NXux0RHvME1XgP", 6], cureWounds: ["uUWb1wZgtMou0TVP", 1], darkness: ["S7VbUetIfVT7B6Eq", 2],
   daylight: ["BP3GCwa66IAw1yTG", 3], detectEvilAndGood: ["Mzh95utKDPIrjiH8", 1], detectMagic: ["ghXTfe7sgCbgf1Q8", 1], detectThoughts: ["ppWAAEul0QHtm4er", 2],
-  disguiseSelf: ["A3q2gTNqG6fvNGrv", 1], dispelMagic: ["15Fa6q1nH27XfbR8", 3], divineFavor: ["8MICCMeOXT3aJUy9", 1], divineWord: ["T1vpZLam7LezjToj", 7],
+  disguiseSelf: ["A3q2gTNqG6fvNGrv", 1], dispelMagic: ["15Fa6q1nH27XfbR8", 3], divination: ["XqzXSKNR75ZdYTA9", 4], divineFavor: ["8MICCMeOXT3aJUy9", 1], divineWord: ["T1vpZLam7LezjToj", 7],
   dominateMonster: ["eEpy1ONlXumKS1mp", 8], dominatePerson: ["91Sw6vOIaO7U8DvM", 5], dragonsBreath: ["phbsplDragonsBre", 2, "spells24"], dream: ["kSPRpeIx3w3nihrF", 5],
   enhanceAbility: ["9eOZDBImVKxbeOyZ", 2], entangle: ["gMrWeG8fMDPRFiVe", 1], enthrall: ["30ZgXtijJVCxQk5N", 2], etherealness: ["PQuEgKyCdovOvhqN", 7],
   expeditiousRetreat: ["zPGohqJRir6MyQ3U", 1], faerieFire: ["nqBDWkVOfcGZt4YU", 1], faithfulHound: ["SAj03P2WBDiWu7zu", 4], falseLife: ["7e3QXF10hLNDEdr6", 1],
@@ -28,7 +28,7 @@ export const SRD_SPELLS = Object.freeze({
   holyAura: ["j8S49Rea8b1640Zi", 8], huntersMark: ["0xmXiPiuYws1OGcX", 1], iceStorm: ["WN2LWEljYU6QqnRH", 4], identify: ["3OZnNhunvRtPOQmH", 1],
   inflictWounds: ["ksaaTxIbKx2sJfia", 1], insectPlague: ["OVikYmSdHliAG2YD", 5], invisibility: ["1N8dDMMgZ1h1YJ3B", 2], irresistibleDance: ["TfRzwEgBHHkCc6Ql", 6],
   jump: ["ZrTc23tToJ0JpH2h", 1], knock: ["1nhIxh0DsJsntCfj", 2], legendLore: ["W4Qx5z0id6da0vqg", 5], lesserRestoration: ["F0GsG0SJzsIOacwV", 2],
-  levitate: ["MRxldJd6C4bsBo3O", 2], light: ["Bnn9Nzajixvow9xi", 0], locateObject: ["SleYkHovQ8NagmeV", 2], longstrider: ["B0pnIcc52O6G8hi8", 1],
+  levitate: ["MRxldJd6C4bsBo3O", 2], light: ["Bnn9Nzajixvow9xi", 0], locateAnimalsOrPlants: ["Iv2qqSAT7OkXKPFx", 2], lightningBolt: ["IyikgTEOTv701jgQ", 3], locateObject: ["SleYkHovQ8NagmeV", 2], longstrider: ["B0pnIcc52O6G8hi8", 1],
   mageArmor: ["CKZTpZlxj7hjjo2H", 1], mageHand: ["Utk1OQRwYkMkFRD3", 0], magicCircle: ["y8A4HfTwd93ypdEz", 3], magicMissile: ["41JIhpDyM9Anm7cs", 1],
   magicMouth: ["7v06rdmUakoTk1LQ", 2], majorImage: ["nslx2nT3p4lNkmdp", 3], massCureWounds: ["Pyzmm8R7rVsNAPsd", 5], massSuggestion: ["5OGFdJw35QXp6mh6", 6],
   maze: ["clwv2PWOcT822hlr", 8], mending: ["kjmjY0zlE6IEiQVL", 0], message: ["icZokbgV1jIMpNCv", 0], mindBlank: ["bllEWfm9xfEKynhv", 8],
@@ -41,16 +41,16 @@ export const SRD_SPELLS = Object.freeze({
   seeming: ["mbFw57uyfLkyiw5k", 5], sending: ["GtGjNjPBgUHxGYAD", 3], shatter: ["wJKpSvSTbSkTjqyb", 2], shield: ["z1mx84ONwkXKUZd7", 1],
   shieldOfFaith: ["jZ6JNykRtdQ90MOo", 1], shockingGrasp: ["XvbiNhNqXXIFisIy", 0], silence: ["5VhqFROQYjr1P9lp", 2], sleep: ["KhwiSi9fwVfUPtku", 1],
   sleetStorm: ["dhqBY4TvVjxVmOZd", 3], slow: ["yqUDoxk4x0NWG5Bz", 3], spareTheDying: ["8zT7njvqbpXs4Cel", 0], speakWithAnimals: ["aL1F8fvYLtNzUbKu", 1],
-  speakWithDead: ["I2LUSF5ogc7Bj62e", 3], spiderClimb: ["KJRVzeMQXPj8Gtyx", 2], spiritGuardians: ["uCud2s4TjMfjiXUb", 3], stoneskin: ["ReMbjfeOKoSj3O79", 4],
+  speakWithDead: ["I2LUSF5ogc7Bj62e", 3], spiderClimb: ["KJRVzeMQXPj8Gtyx", 2], spiritGuardians: ["uCud2s4TjMfjiXUb", 3], stinkingCloud: ["TwlD4PLcltv7Xh7j", 3], stoneskin: ["ReMbjfeOKoSj3O79", 4],
   suggestion: ["zMAWdyc8UVb37BK4", 2], sunbeam: ["2RC0EyvBLPH88PZF", 6], telekinesis: ["HQfd7jJyULIoGxrZ", 5], thaumaturgy: ["MUO1uYN7JR1hm4dR", 0],
   thunderwave: ["WTbOQBsarsL1LuXJ", 1], timeStop: ["JYuRBwxpoFhXduvD", 9], trueSeeing: ["XzkJpE6XpZfKjODD", 6], vampiricTouch: ["UfHQhA54M4323gVO", 3],
   wallOfIce: ["fzZnVKLmBMo2f5up", 6], wallOfStone: ["NmoRmM1mhuM3pqnY", 5], waterBreathing: ["13uVuBQP6VaiSPvC", 3], waterWalk: ["YBda6nLKjxdT1LbS", 3],
-  web: ["UJJu9c2UvCzVljiP", 2], windWall: ["ew6GA8dJy2spQmFW", 3], zoneOfTruth: ["CylBa7jR8DSbo8Z3", 2]
+  tongues: ["gopnZvS0c2jD5FP8", 3], web: ["UJJu9c2UvCzVljiP", 2], windWall: ["ew6GA8dJy2spQmFW", 3], zoneOfTruth: ["CylBa7jR8DSbo8Z3", 2]
 });
 /** Criaturas del compendio `dnd5e.monsters`: formas en las que transforman algunas piezas y criaturas que invocan otras. */
 export const SRD_FORMS = Object.freeze({
   airElemental: "banHjKDMCegbUwYE", baboon: "JW8bXggOMBx1S6tF", blackBear: "D5WjGwKskeUT8HXa", brownBear: "omcDpBoB69esCXeM", bulette: "1ES45ODWg3pCrkzv",
-  cat: "hIf83RD3ZVW4Egfi", cockatrice: "EpYl7qifM5pq6W6B", ghoul: "OBujQLLPSmlJiZnL", giantPoisonousSnake: "ZW39DE2zI3TXVYC9", giantShark: "MWlwLlKXh8jUUxOL",
+  cat: "hIf83RD3ZVW4Egfi", cockatrice: "EpYl7qifM5pq6W6B", earthElemental: "sApYLZj9PTZ40wJr", ghoul: "OBujQLLPSmlJiZnL", giantPoisonousSnake: "ZW39DE2zI3TXVYC9", giantShark: "MWlwLlKXh8jUUxOL",
   gibberingMouther: "8pX2JhWUpTNNRBVx", gorgon: "nZthq6WHLhcdu3te", hawk: "fnkPNfIpS62LqOu4", imp: "dLQiESMsfsXijD5c", shadow: "QGcQYZbVl4bWzi4E",
   skeleton: "nU8GN8La8DCt8SDb", specter: "PuPo4H4Dcxigf0fY", werewolf: "7tRhrxuknTpHpYcA", zombie: "NAISFPoNNgUCsEyW"
 });

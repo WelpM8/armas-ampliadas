@@ -42,6 +42,11 @@ const damagePart = ({ number, denomination, types, bonus = "" }) => ({
 });
 const BPS = ["bludgeoning", "piercing", "slashing"];
 
+/** Redes: al impactar apresan. Cada una dice cómo se sale de ella en `Build.NetEscape`. */
+const NETS = new Set(["net", "netcaster-crossbow", "ratcatchers-net", "net-launcher"]);
+/** Lanzar la bomba pegajosa (salvación o apresado). */
+export const STICKY = "aaStickyBomb0000";
+
 /** Esqueleto común de una actividad (como las del sistema). */
 function activity(_id, type, { name = "", activation = "action", range = {}, target = {}, extra = {} } = {}) {
   return foundry.utils.mergeObject({
@@ -341,14 +346,14 @@ function buildWeapon(source) {
   if (entry.id === "whipblade") props.add("ret");
   const acts = {};
   const dmg = entry.damage;
-  // Macuahuitl: 1d4 cortante más al impactar. El cañón dracónico no ataca: sólo sus dos salvaciones.
+  // Macuahuitl: 1d4 cortante más al impactar. El cañón dracónico y la bomba pegajosa no atacan: piden una salvación.
   const extraParts = entry.id === "macuahuitl" ? [damagePart({ number: 1, denomination: 4, types: ["slashing"] })] : [];
   for (const p of entry.extraParts ?? []) extraParts.push(damagePart(p));
   if (entry.bonusDamage) {
     const bm = [entry.bonusDamage].flat().join(" ").match(/(\d+)d(\d+)\s+(\w+)/i);
     if (bm) extraParts.push(damagePart({ number: Number(bm[1]), denomination: Number(bm[2]), types: [bm[3].toLowerCase()] }));
   }
-  if (entry.id !== "dwarven-drakegun")
+  if (!["dwarven-drakegun", "sticky-bomb"].includes(entry.id))
     acts.aaAttack00000000 = attackActivity("aaAttack00000000", { melee, ability: (props.has("aaCumbersome") || props.has("aaLLBulky") || (entry.fbMeta?.strReq > 0)) ? "str" : "", includeBase: !!dmg, parts: extraParts });
   // Actividades condicionales (contra tipo de criatura / golpe adicional)
   if (Array.isArray(entry.baneActs)) {
@@ -564,11 +569,19 @@ function buildWeapon(source) {
     statuses: ["restrained"], changes: [], description: loc("PropDesc.aaRestraining"), flags: { [MODULE_ID]: { restraining: true } } });
   if (props.has("aaLift")) effects.push({ _id: stableId(`${entry.id}-lift`), name: loc("Build.LiftEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false,
     statuses: ["grappled"], changes: [], description: loc("PropDesc.aaLift"), flags: { [MODULE_ID]: { lift: true } } });
-  if (entry.id === "net" || entry.id === "netcaster-crossbow") {
-    const eid = stableId("net-effect");
-    effects.push({ _id: eid, name: loc("Build.NetEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false, statuses: ["restrained"], changes: [],
-      description: loc("Special.net"), flags: { [MODULE_ID]: { net: true } } });
-    acts.aaAttack00000000.effects = [{ _id: eid }];
+  if (NETS.has(entry.id)) {
+    const _id = stableId(["net", "netcaster-crossbow"].includes(entry.id) ? "net-effect" : `${entry.id}-effect`);
+    effects.push({ _id, name: loc("Build.NetEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false, statuses: ["restrained"], changes: [],
+      description: loc(`Build.NetEscape.${entry.id}`), flags: { [MODULE_ID]: { net: true } } });
+    acts.aaAttack00000000.effects = [{ _id }];
+  }
+  if (entry.id === "sticky-bomb") {
+    const _id = stableId("sticky-bomb-effect");
+    effects.push({ _id, name: loc("Build.StickyEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false, statuses: ["restrained"], changes: [],
+      description: loc("Build.StickyEscape"), flags: { [MODULE_ID]: { sticky: true } } });
+    acts[STICKY] = activity(STICKY, "save", { name: loc("Build.Act.stickyBomb"), range: { value: entry.range.value, long: entry.range.long, units: "ft" },
+      target: { affects: { count: "1", type: "creature", choice: false, special: "" } },
+      extra: { save: { ability: ["dex"], dc: { calculation: "", formula: "12" } }, damage: { onSave: "none", parts: [] }, effects: [{ _id }] } });
   }
   const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }

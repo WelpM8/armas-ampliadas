@@ -383,6 +383,54 @@ const undead = () => mkActor("undead", { name: "Esqueleto" }), man = (o) => mkAc
   assert.equal(await migrateMagicItems(), 1, "la segunda vez solo queda el escudo de prueba, que no guarda nada");
 }
 
+/* ---------- 2.7.55: lo recuperado de Forged in Magic ---------- */
+{
+  const uses = (id) => [built.get(id).system.uses.max, built.get(id).system.uses.recovery[0]?.formula];
+  const has = (id, k) => built.get(id).system.activities[stableId(`${id}:act:${k}`)];
+  assert.deepEqual(uses("fimr-earthbreaker"), ["3", "1d3"]);
+  assert.deepEqual([has("fimr-earthbreaker", "quakeSlam").save.dc.formula, has("fimr-earthbreaker", "quakeSlam").consumption.targets[0].value, has("fimr-earthbreaker", "earthAlly").consumption.targets[0].value], ["16", "1", "2"]);
+  assert.deepEqual(uses("fimr-staff-of-clouds"), ["10", "1d6 + 4"]); assert.deepEqual(uses("fimr-stormhorn"), ["10", "2d4 + 2"]);
+  assert.equal(built.get("fimr-sanctified-oil").system.uses.autoDestroy, true); assert(!built.get("fimr-sanctified-oil").system.activities.aaGearUse0000000);
+  const c = live("fimr-culdari"); man({ items: [c] });
+  assert.deepEqual(swing(c, mkActor("dragon")).dice.map(d => d.split(" ")[0]), ["3d6"], "Culdari: 3d6 contra dragones");
+  assert.deepEqual(swing(c, man()).dice, []);
+  // Daga de Yig: crece con el nivel del anfitrión (también los golpes sin armas).
+  const yig = built.get("fimr-dagger-of-yig"), hitParts = has("fimr-dagger-of-yig", "yigDagger").damage.parts, at20 = (f, level) => Number(Function("floor", "return " + f.replaceAll("@details.level", level).replace("@mod + ", ""))(Math.floor));
+  assert.equal(yig.system.attunement, "", "no pide sintonización");
+  assert.deepEqual([1, 5, 6, 11, 16, 20].map(l => at20(hitParts[0].bonus, l)), [0, 0, 1, 2, 3, 3]);
+  assert.deepEqual([1, 6, 16].map(l => at20(hitParts[1].custom.formula.replace("d6", ""), l)), [2, 3, 5]);
+  const fists = { type: "weapon", name: "Golpe sin armas", uuid: "Item.fists", id: "fists", isOwner: true, flags: {}, effects: [], system: { properties: new Set(), type: { value: "natural", baseItem: "unarmed" }, damage: { base: {} }, activities: new Map([["aaAttack00000000", { id: "aaAttack00000000" }]]) } };
+  const host = man({ items: [fists, live("fimr-dagger-of-yig")] }); host.system.details.level = 7;
+  const u = swing(fists, man()); assert(u.dice.includes("3d6 poison") && u.atk.includes("1"), `nivel 7: +1 y 3d6 (${u.dice}, ${u.atk})`);
+
+  // Lo que ya estaba en el mundo.
+  const { migrateRecovered } = await imp("migrate.mjs");
+  const old = (id, change) => {
+    const e = CATALOG.find(x => x.id === id) ?? GEAR.find(x => x.id === id), d = structuredClone(CATALOG.includes(e) ? buildItem(e) : buildGear(e)); change(d);
+    const item = { ...d, id, isOwner: true };
+    item.update = async (x) => { for (const [k, v] of Object.entries(x)) { const ks = k.split("."), del = ks.at(-1).startsWith("-="); let o = item; for (const y of ks.slice(0, -1)) o = (o[y] ??= {}); if (del) delete o[ks.at(-1).slice(2)]; else o[ks.at(-1)] = v; } };
+    item.createEmbeddedDocuments = async (_t, l) => item.effects.push(...l); item.deleteEmbeddedDocuments = async (_t, ids) => { item.effects = item.effects.filter(x => !ids.includes(x._id)); };
+    return item;
+  };
+  const bomb = old("sticky-bomb", d => { d.effects = []; d.system.properties.push("aaDemolish"); d.system.activities = { aaAttack00000000: { _id: "aaAttack00000000", type: "attack" } }; d.system.description.value = "estalla"; });
+  const cul = old("fimr-culdari", d => { d.effects = []; d.system.activities.aaAttack00000000.damage.parts = [{ number: 2, denomination: 6, types: ["necrotic"] }]; });
+  const hammer = old("fimr-earthbreaker", d => { d.effects = []; d.system.attunement = ""; d.system.uses = { max: "", spent: 0, recovery: [] }; d.system.activities = { aaAttack00000000: d.system.activities.aaAttack00000000 }; });
+  const plate = old("fimr-tourney-armor", d => { d.system.activities = {}; d.effects = [{ _id: stableId("fimr-tourney-armor:passive") }]; });
+  const hatchet = old("hatchet", d => { d.system.properties = d.system.properties.filter(p => p !== "aaNimble"); d.system.description.value = "<li><strong>Maestría — Muesca</strong></li><blockquote class=\"aa-lore\">Del abuelo</blockquote>"; });
+  const net = old("net-launcher", d => { d.effects = []; d.system.activities.aaAttack00000000.effects = []; d.system.properties = d.system.properties.filter(p => p !== "aaEntangling"); delete d.system.activities.aaEntangling0000; });
+  const sword = old("longsword", () => {});
+  game.items = [bomb, cul, hammer, plate, hatchet, net, sword]; game.actors = [];
+  await migrateRecovered();
+  assert.deepEqual(Object.keys(bomb.system.activities), ["aaStickyBomb0000"]); assert(!bomb.system.properties.includes("aaDemolish") && bomb.effects.length === 1 && /apresado/.test(bomb.system.description.value));
+  assert.deepEqual(cul.system.activities.aaAttack00000000.damage.parts, []); assert.match(cul.system.description.value, /Matadragones/);
+  assert.equal(hammer.system.attunement, "required"); assert.equal(hammer.system.uses.max, "3");
+  assert(plate.effects.every(e => e._id !== stableId("fimr-tourney-armor:passive")) && Object.keys(plate.system.activities).length === 1);
+  assert(hatchet.system.properties.includes("aaNimble") && !/Maestría/.test(hatchet.system.description.value) && /Del abuelo/.test(hatchet.system.description.value), "el texto se renueva y el trasfondo se queda");
+  assert(net.system.activities.aaAttack00000000.effects.length === 1 && net.effects.length === 1 && net.system.activities.aaEntangling0000);
+  const before = JSON.stringify(game.items.map(i => [i.system, i.effects])); await migrateRecovered();
+  assert.equal(JSON.stringify(game.items.map(i => [i.system, i.effects])), before, "la segunda vez no cambia nada");
+}
+
 /* ---------- salvaciones que ponen su estado ---------- */
 for (const [id, status] of [["eggshell-flash", "blinded"], ["eggshell-dust", "blinded"], ["ad-net", "restrained"], ["antimagic-bomb", "unconscious"]]) {
   const d = buildGear(GEAR.find(e => e.id === id)); const a = d.system.activities.aaGearUse0000000;

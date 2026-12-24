@@ -38,7 +38,8 @@ for (const [id, patch] of Object.entries(REBALANCE_PATCHES)) {
 const plain = CATALOG.filter(e => e.kind === "weapon" && !isMagicItem(e)).map(applyTacticalRebalance);
 const FLAW = new Set(["aaUnwieldy", "aaBulky", "aaCumbersome", "aaLongLoad", "aaMisfire", "aaGoblinFit", "aaLLBulky", "aaStrength", "aaKnockback"]);
 const COST = new Set([...FLAW, "hvy", "two", "lod", "spc", "amm"]);
-for (const e of plain) if (e.id !== "improvised-weapon") assert([...e.props].some(p => PROP[p] && !FLAW.has(p)), `${e.id} no tiene ninguna propiedad que la distinga`);
+// La bomba pegajosa no ataca: pide una salvación (DES CD 12) y apresa.
+for (const e of plain) if (!["improvised-weapon", "sticky-bomb"].includes(e.id)) assert([...e.props].some(p => PROP[p] && !FLAW.has(p)), `${e.id} no tiene ninguna propiedad que la distinga`);
 
 const gp = (e) => typeof e.cost === "number" ? e.cost : (e.cost?.value ?? 0) * ({ cp: 0.01, sp: 0.1, gp: 1, pp: 10 }[e.cost?.denomination] ?? 1);
 const avg = (e) => e.damage ? (e.damage.number ?? 1) * ((e.damage.die ?? 1) + 1) / 2 : 0;

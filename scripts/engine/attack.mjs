@@ -20,6 +20,8 @@ import { llBrandOf, llRelOf } from "./guns.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
 import { REPEAT_SHOT } from "../forge-fx.mjs";
 import { chatCard } from "../chat-card.mjs";
+import { offerLucky } from "./forge-live.mjs";
+import { wearOnHit } from "./armor-wear.mjs";
 import { isMagicAct, magicNotes, magicAdvantage, magicAttackBonus, magicTriggers, wearsMetal } from "./magic-items.mjs";
 
 const isGoblin = (actor) => {
@@ -827,6 +829,8 @@ export async function onAttackRolled(rolls, data = {}) {
   const ammo = typeof ammoIdRolled === "object" ? ammoIdRolled : (ammoIdRolled ? actor?.items?.get?.(ammoIdRolled) : null);
   const props = onHitProps(item, ammo);
   if (hit && props.length) await applyOnHit(tActor, props, actor);
+  if (hit && hasProp(item, "aaFlanged") && !isMagicAct(item, subject)) await wearOnHit(tActor, "dent");
+  if (!hit && subject?.type === "attack") await offerLucky({ item, actor, target: tActor, act: subject, roll });
   if (hit && subject?.type === "attack" && !isMagicAct(item, subject)) {
     const natural = Number(roll.dice?.[0]?.total ?? roll.d20?.total);
     const ctx = { item, ammo, actor, target: tActor, mode: rolledMode };
@@ -851,6 +855,8 @@ export function setWet(item, wet = true, { force = false } = {}) {
   return item.setFlag(MODULE_ID, "wet", !!wet);
 }
 
+/** El ataque fallido se va a repetir: no cuenta como el del turno. */
+export const forgetAttack = (item) => usedThisTurn.delete(item?.uuid);
 /** ¿Ya atacó con esta arma difícil de manejar en el turno actual del combate? */
 export const unwieldyUsed = (item) => { const key = turnKey(); return !!key && usedThisTurn.get(item?.uuid) === key; };
 

@@ -12,6 +12,7 @@ import { buildItem } from "./build.mjs";
 import { HERB_COATINGS } from "./herbolario/data/herb-coatings.mjs";
 import { HAMUND_HERBS, HERBS_BY_ID } from "./herbolario/data/hamund-herbs.mjs";
 import { ITEMS_PACK, herbalCompendiumId } from "./herbolario/items-pack.mjs";
+import { MEND, dentArmor, restoreArmor, shredArmor } from "./engine/armor-wear.mjs";
 import { onBuildAttack } from "./engine/attack.mjs";
 import { onBuildDamage, onDamageRolled, onPreDamage } from "./engine/damage.mjs";
 import { coatWeaponWithOil, expireOilsForActor } from "./engine/oils.mjs";
@@ -327,6 +328,19 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
         return { label: d.key, plan: (i) => upgradePlan(actor, i, d.key, opt, false).error, apply: (i) => applyUpgrade(actor, i, d.key, opt, { pay: false }), remove: (i) => removeUpgrade(actor, i, d.key) };
       });
     })));
+    // Una armadura abollada y rota baja la CA, y al repararla vuelve a ser la misma.
+    await check("forge", "armorWear", async () => {
+      const [armor] = await actor.createEmbeddedDocuments("Item", [{ ...bases.armor, system: { ...bases.armor.system, equipped: true, type: { ...bases.armor.system.type, value: "medium" } } }]);
+      const ac = () => Number(armor.system.armor.value), start = ac(), name = armor.name;
+      await dentArmor(actor); await dentArmor(actor); await shredArmor(actor);
+      const worn = ac(), act = Boolean(armor.system.activities?.get?.(MEND) ?? armor.system.activities?.[MEND]);
+      await restoreArmor(armor);
+      const left = Boolean(armor.system.activities?.get?.(MEND) ?? armor.system.activities?.[MEND]);
+      const ok = worn === start - 2 && act && ac() === start && armor.name === name && !left;
+      const detail = loc("Diag.ArmorWearDetail", { start, worn, end: ac() });
+      await armor.delete?.();
+      return ok ? pass(detail) : fail(detail);
+    });
     await check("forge", "materials", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo", "firearm"], (item) =>
       materialOptions(item).map(m => ({
         label: m, flag: m.startsWith("fb_") ? "fbBody" : (m === "masterwork" || m === "masterforged" ? m : "material"),

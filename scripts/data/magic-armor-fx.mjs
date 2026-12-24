@@ -150,7 +150,7 @@ export const MAGIC_ARMOR_FX = Object.freeze({
   "fimr-marines-brigandine": { recharge: "1d3", cast: [["waterWalk", 1]] },
   "fimr-minstrels-mail": { acts: [{ k: "inspiration", type: "utility", on: "bonus", range: 60, rest: 1 }] },
   "fimr-roofwalkers-hauberk": { passive: [["when", "skill:ath", "adv", CLIMB]], notes: { ath: "climb" } },
-  "fimr-tourney-armor": { pool: false, passive: [["adv", "skill:prf"]] },
+  "fimr-tourney-armor": { acts: [{ k: "tourneyShow", type: "save", on: "bonus", day: 1, area: ["radius", 60], save: ["wis", "8 + @prof + @abilities.cha.mod"], fx: { dis: ["skill:prc"], secs: 60, target: true } }] },
   "fimr-khitani-rune-robe": { acts: [{ k: "chargeRobe", type: "utility", on: "action", slot: true }] },
   /* ---------- Forged in Magic: escudos ---------- */
   "fimr-cradok-morket": { recharge: "1d3", passive: FOOTING, notes: { ath: "footing", acr: "footing" }, cast: [["wallOfStone", 1, { dc: 17 }]] },

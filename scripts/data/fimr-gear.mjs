@@ -64,7 +64,7 @@ export const FIMR_POTIONS = Object.freeze([
   g("fimr-potion-satiety", "Potion of Satiety", "Poción de saciedad", { cost: 300, weight: 0.5, kind: "consumable", subtype: "potion", folder: "potions", rarity: "rare", use: { type: "utility", range: "self", affects: "self" } }),
   g("fimr-potion-steely-nerves", "Potion of Steely Nerves", "Poción de nervios de acero", { cost: 150, weight: 0.5, kind: "consumable", subtype: "potion", folder: "potions", rarity: "uncommon", use: { type: "utility", range: "self", affects: "self" } }),
   g("fimr-potion-uncanny-alertness", "Potion of Uncanny Alertness", "Poción de alerta sobrenatural", { cost: 400, weight: 0.5, kind: "consumable", subtype: "potion", folder: "potions", rarity: "rare", use: { type: "utility", range: "self", affects: "self" } }),
-  g("fimr-sanctified-oil", "Sanctified Oil", "Aceite santificado", { cost: 200, weight: 0.5, kind: "consumable", subtype: "potion", folder: "weaponOils", rarity: "uncommon", use: { type: "utility", activation: "action", range: "touch" } }),
+  g("fimr-sanctified-oil", "Sanctified Oil", "Aceite santificado", { cost: 200, weight: 0.5, kind: "consumable", subtype: "potion", folder: "weaponOils", rarity: "uncommon" }),
   g("fimr-voei-skin-salve", "Voei Skin Salve", "Ungüento de piel voei", { cost: 3000, weight: 1, kind: "consumable", subtype: "potion", folder: "potions", rarity: "veryRare", use: { type: "utility", range: "self", affects: "self" } }),
   g("fimr-war-paints-skohir", "War Paints of the Skohir", "Pinturas de guerra de los Skohir", { cost: 2500, weight: 1, kind: "consumable", subtype: "potion", folder: "potions", rarity: "veryRare", use: { type: "utility", activation: "hour", range: "self", affects: "self" } }),
   g("fimr-elixir-deceiver", "Elixir of the Deceiver", "Elixir del engañador", { cost: 500, weight: 0.5, kind: "consumable", subtype: "potion", folder: "potions", rarity: "rare", cursed: true, use: { type: "utility", range: "self", affects: "self" } })
@@ -75,7 +75,7 @@ export const FIMR_ARTIFACTS = Object.freeze([
   g("fimr-amulet-tatlakli", "Amulet of Tatlakli", "Amuleto de Tatlakli", { cost: 50000, weight: 1, rarity: "artifact", attunement: "required" }),
   g("fimr-brazen-heads", "Brazen Heads", "Cabezas de bronce", { cost: 50000, weight: 10, rarity: "artifact", attunement: "required" }),
   g("fimr-crown-of-shadows", "Crown of Shadows", "Corona de las sombras", { cost: 50000, weight: 2, rarity: "artifact", attunement: "required" }),
-  g("fimr-dagger-of-yig", "Dagger of Yig", "Daga de Yig", { cost: 50000, weight: 1, rarity: "artifact", attunement: "required" }),
+  g("fimr-dagger-of-yig", "Dagger of Yig", "Daga de Yig", { cost: 50000, weight: 1, rarity: "artifact" }),
   g("fimr-glory", "Glory", "Gloria", { cost: 50000, weight: 3, rarity: "artifact", attunement: "required" }),
   g("fimr-hand-dark-splendor", "Hand of Dark Splendor", "Mano del esplendor oscuro", { cost: 50000, weight: 2, rarity: "artifact", attunement: "required" }),
   g("fimr-horn-of-sohbuk", "Horn of Sohbuk", "Cuerno de Sohbuk", { cost: 50000, weight: 4, rarity: "artifact", attunement: "required" }),

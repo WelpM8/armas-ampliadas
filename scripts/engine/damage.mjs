@@ -9,6 +9,7 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { getSetting } from "../settings.mjs";
 import { hasProp, isMonk, propValue } from "../registry.mjs";
+import { rememberHit } from "./forge-live.mjs";
 import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
@@ -796,9 +797,6 @@ export function onPreDamage(config) {
       notes(ref, loc("Engine.SawToothed"));
     }
   }
-  if (hasProp(item, "aaFlanged") && tActor && armorOf(tActor) === "armor") {
-    notes(ref, loc("Engine.Flanged"));
-  }
   const ammoId = ammo?.flags?.[MODULE_ID]?.baseId ?? ammo?.flags?.[MODULE_ID]?.id ?? ammo?.system?.identifier;
   if (ammo?.flags?.[MODULE_ID]?.replaceDamage && base) {
     base.parts = [];
@@ -1443,7 +1441,6 @@ export function onBuildDamage(process, config, index = 0) {
   }
   const critItemId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
   if (critItemId === "fimr-blade-of-natus") notes(config, loc("Engine.BladeOfNatusCrit"));
-  if (critItemId === "fimr-earthbreaker") notes(config, loc("Engine.EarthbreakerCrit"));
   const kind = armorOf(tActor);
   let n = 0;
   const ghCritAmmo = typeof process?.ammunition === "object" ? process.ammunition : (process?.ammunition ? actorOf(process)?.items?.get?.(process.ammunition) : null);
@@ -1689,6 +1686,7 @@ export function onDamageRolled(rolls, data = {}) {
   const totalDmg = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);
   if ((data?.subject?.type ?? "attack") === "attack") {
     const ctx = { item, ammo, actor: atkActor, target: tActor, mode: lastAttackMode.get(item.uuid)?.mode, dmg: totalDmg };
+    rememberHit({ item, actor: atkActor, target: tActor });
     const hp = Number(tActor?.system?.attributes?.hp?.value), kills = hp > 0 && hp <= totalDmg;
     magicTriggers("hit", ctx).then(() => kills ? magicTriggers("kill", ctx) : null)
       .catch(err => console.warn(`${MODULE_ID} | objeto mágico`, err));

@@ -1,3 +1,23 @@
+## 2.7.55
+
+### Forja
+- `engine/armor-wear.mjs` (nuevo; `shredArmor` venía de `artillery.mjs`): Con rebordes baja 1 la CA de la armadura intermedia o pesada, una vez hasta repararla; Destrozadora sigue igual. Irrompible (armadura) evita las dos. La pieza dañada gana la acción «Reparar armadura» y guarda en `acLost` los puntos que hay que devolver. A un PNJ con la CA fija se le baja esa CA.
+- `engine/forge-live.mjs` (nuevo): Afortunada saca una tarjeta al fallar que deshace el gasto del tiro (munición, cargador, cerrojo, Veloz, Difícil de manejar) y repite la misma acción. Ensangrentada cura al caer la víctima, por el daño que recibe de verdad (`dnd5e.damageActor`), no por el que se tiró.
+- Pruebas del módulo: «Armadura que se estropea y se repara».
+
+### Armas
+- Fuera las líneas de «Maestría» (reglas de 2024) de 54 armas y los resúmenes entre paréntesis con dados y precios viejos; también las notas internas del machete y la arbalesta de Grim Hollow.
+- Ajuste de equilibrio: `studded-mace` +Veloz, `heavy-javelin` +Impulso 1d10, `windlass-crossbow` +Demoledora, `spring-loaded-javelin-thrower` +Afianzada 1d12, `knobbed-club` +Pendenciera, `masons-hammer` +Con asta, `hatchet` +Diestra, `net-launcher` +Enredadora.
+- Bomba pegajosa: salvación de Destreza CD 12 o apresado, sin daño ni explosión (*Goblin Arsenal*: apresa y se suelta con Atletismo CD 12; la salvación en vez del ataque es de la casa). Se gasta al lanzarla. Pierde Demoledora y Ajuste goblin, que solo cuentan al atacar.
+- `net-launcher` y `ratcatchers-net` apresan al impactar; cada red lleva en su efecto cómo soltarse (`Build.NetEscape`).
+
+### Forged in Magic (textos cortados o cambiados, comparados con el libro)
+- *Culdari*: 3d6 contra dragones y sséthricos (tenía 2d6 necrótico inventado) y dominio de muertos vivientes. *Rompetierras*: 3 cargas, onda de choque y elemental de tierra (llevaba el efecto de *Desesperación*). *Armadura de torneo*: acapara las miradas (tenía ventaja en Interpretación, inventada; el libro no da la CD).
+- Texto y acciones nuevos: *Daga de Yig* (crece con el nivel; no pide sintonización), *Cabezas de bronce*, *Bastón de las nubes* (cargas y conjuros), *Cuerno de tormenta*, *Anillo de bilocación*, *Vara del segador* (zombi), *Aceite santificado*, *Espada hoz* (maldición), *Hermandad de la Cicatriz*. *Látigo de la hussuma*: enredar, una vez al amanecer.
+- *Amuleto de los fieles* y *Guantes del diplomático*: sus aptitudes están más allá de las páginas legibles; el texto lo dice y las fija el DJ.
+- Fichas inglesas: restos de maquetación en siete objetos y siete armas de Arcanis con la frase cortada.
+- Migración `migrateRecovered`.
+
 ## 2.7.54
 
 - Panel: `actionIcon` da un icono por tipo a las acciones sin uno propio y una acción sin cargas suficientes sale apagada (`canUse`).

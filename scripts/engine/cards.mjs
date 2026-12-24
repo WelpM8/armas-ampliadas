@@ -12,7 +12,8 @@ import { chatCard, closeCard } from "../chat-card.mjs";
 import { coatingEffectText } from "./herb-coatings.mjs";
 import { onFireModeAction } from "./firemodes.mjs";
 import { itemFromUuid, repair } from "./guns.mjs";
-import { setWet } from "./attack.mjs";
+import { forgetAttack, setWet } from "./attack.mjs";
+import { luckyReroll } from "./forge-live.mjs";
 import { openForge } from "../apps/forge-app.mjs";
 import { magicCardAction } from "./magic-items.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
@@ -191,6 +192,7 @@ export async function onCardAction(message, action, data = {}) {
     if (!done) ui.notifications?.warn?.(loc("Chult.Gone"));
     return done;
   }
+  if (action === "aa-lucky") return luckyReroll(message, data, forgetAttack);
   if (action === "aa-magic-act" || action === "aa-magic-save") return magicCardAction(message, action, data);
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);

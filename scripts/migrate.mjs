@@ -9,7 +9,7 @@ import { unsetPath } from "./engine/util.mjs";
 import { forgeActivity } from "./upgrades.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
-import { TRIP_DC, buildItem, buildGear } from "./build.mjs";
+import { STICKY, TRIP_DC, buildItem, buildGear, stableId } from "./build.mjs";
 import { REBALANCE_PATCHES } from "./data/rebalance.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
 import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
@@ -177,6 +177,16 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.55": [
+    "<strong>Con rebordes baja la CA de verdad:</strong> al impactar a quien lleva armadura intermedia o pesada, su CA baja 1 (sin acumularse). <strong>Irrompible (armadura)</strong> protege de esto y de <em>Destrozadora</em>.",
+    "<strong>Armaduras que se reparan:</strong> una armadura dañada gana la acción <em>Reparar armadura</em> (1 hora, herramientas de herrero o de peletero, CD 10 + los puntos perdidos). Si la usa el DJ, queda reparada sin tirada.",
+    "<strong>Ensangrentada</strong> cura 2d6 sola cuando la víctima cae a 0. <strong>Afortunada</strong> ofrece repetir el ataque al fallarlo, y la flecha o la bala del fallo vuelve.",
+    "<strong>Bomba pegajosa:</strong> ya no estalla ni ataca. Salvación de Destreza CD 12 o apresado; se suelta con Atletismo CD 12, también un aliado. Se gasta al lanzarla.",
+    "<strong>Redes:</strong> el <em>Lanzarredes</em> y la <em>Red cazarratas</em> no apresaban; ahora sí, y cada red dice cómo salir de ella.",
+    "<strong>54 armas</strong> hablaban de una «Maestría» de las reglas de 2024 que no hacía nada: fuera del texto. Todas conservan sus propiedades, y ocho que se quedaban cortas ganan otra: <em>Maza tachonada</em> (Veloz), <em>Jabalina pesada</em> (Impulso 1d10), <em>Ballesta de torno</em> (Demoledora), <em>Lanzador de jabalinas</em> (Afianzada 1d12), <em>Clava nudosa</em> (Pendenciera), <em>Martillo de cantero</em> (Con asta), <em>Hachuela</em> (Diestra) y <em>Lanzarredes</em> (Enredadora).",
+    "<strong>Recuperado de Forged in Magic:</strong> <em>Culdari</em>, <em>Rompetierras</em>, <em>Daga de Yig</em>, <em>Cabezas de bronce</em>, <em>Bastón de las nubes</em>, <em>Cuerno de tormenta</em>, <em>Anillo de bilocación</em>, <em>Vara del segador</em>, <em>Aceite santificado</em>, <em>Armadura de torneo</em> y otros tenían el texto cortado o equivocado. Ahora dicen y hacen lo del libro.",
+    "<strong>Lo ya repartido</strong> se pone al día solo al entrar el DJ."
+  ],
   "2.7.54": [
     "<strong>Panel de armas:</strong> las acciones de las armas mágicas llevan un icono según lo que hacen (conjuro, salvación, ataque, curación, invocación…) y se apagan cuando ya no quedan cargas para usarlas.",
     "<strong>La última flecha mágica también cuenta:</strong> la munición que da una acción al impactar (<em>Llama verde</em>, <em>Flecha perforadora</em>, <em>Flechas de gusanos</em>, <em>Virote nocturno de Mabar</em>…) se queda en la ficha con 0 en vez de desaparecer antes de poder usarla.",
@@ -1469,12 +1479,12 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
  * 2.7.49: las armaduras y escudos mágicos con nombre propio traen efectos y acciones. A las que ya estaban en el mundo se les
  * añade lo que les falte, sin tocar lo que el DJ haya cambiado ni las cargas gastadas.
  */
-export async function migrateMagicArmor() {
+export async function migrateMagicArmor(only = null) {
   let n = 0;
   const fix = async (item) => {
     const id = item?.type === "equipment" ? item.flags?.[MODULE_ID]?.id : null;
     const def = MAGIC_ARMOR_FX[id];
-    if (!def) return;
+    if (!def || (only && !only.has(id))) return;
     const built = buildItem(CATALOG_BY_ID.get(id));
     const update = {};
     for (const [key, act] of Object.entries(built.system.activities)) {
@@ -1611,10 +1621,11 @@ const listActs = (item) => { const a = item.system?.activities; return a?.conten
  * que no hacían nada, las suyas. Se añade lo que falte a lo que ya hay en el mundo; se corrige el daño que venía mal solo si
  * nadie lo cambió, y no se tocan las cargas gastadas.
  */
-export async function migrateMagicItems() {
+export async function migrateMagicItems(only = null) {
   let n = 0;
   const fix = async (item) => {
     const f = item?.flags?.[MODULE_ID] ?? {}, id = f.id;
+    if (only && !only.has(id)) return;
     const entry = CATALOG_BY_ID.get(id) ?? GEAR.find(g => g.id === id);
     const def = MAGIC_WEAPON_FX[id] ?? MAGIC_AMMO_FX[f.baseId ?? id] ?? MAGIC_GEAR_FX[id];
     const update = {}, effects = [];
@@ -1674,6 +1685,60 @@ export async function migrateMagicItems() {
   return n;
 }
 
+/** Armas que solo tenían una propiedad muy de nicho y ganan otra. */
+const WEAPONS_55 = new Set(["studded-mace", "windlass-crossbow", "heavy-javelin", "spring-loaded-javelin-thrower", "knobbed-club", "hatchet", "masons-hammer", "net-launcher"]);
+/** Objetos de *Forged in Magic* a los que les faltaba texto (o llevaban el de otro), con las acciones que les tocan. */
+const MAGIC_55 = new Set(["fimr-culdari", "fimr-earthbreaker", "fimr-sickle-sword-myrantian", "fimr-whip-hussuma", "fimr-sanctified-oil", "fimr-brazen-heads", "fimr-dagger-of-yig",
+  "fimr-ring-bilocation", "fimr-rod-of-the-reaper", "fimr-staff-of-clouds", "fimr-stormhorn", "fimr-tourney-armor"]);
+/** Los que solo cambian de texto. */
+const TEXT_55 = new Set([...MAGIC_55, "fimr-brotherhood-scar-armor", "fimr-amulet-faithful", "fimr-gloves-diplomat", "sticky-bomb", "ratcatchers-net", "net-launcher", "machete", "gh-arbalest"]);
+const ATTUNE_55 = { "fimr-earthbreaker": ["", "required"], "fimr-sickle-sword-myrantian": ["", "required"], "fimr-dagger-of-yig": ["required", ""] };
+
+/**
+ * 2.7.55: las propiedades de ocho armas, las acciones y los textos recuperados del libro, la bomba pegajosa (salvación en vez de
+ * ataque) y las redes que no apresaban. Lo que la forja puso o quitó se respeta.
+ */
+export async function migrateRecovered() {
+  let n = await migrateWeaponProps(WEAPONS_55) + await migrateMagicItems(MAGIC_55) + await migrateMagicArmor(MAGIC_55);
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID], id = f?.id;
+    const entry = CATALOG_BY_ID.get(id) ?? GEAR_BY_ID.get(id);
+    if (!entry || f.improvised) return;
+    const cur = String(item.system?.description?.value ?? ""), stale = TEXT_55.has(id) || /Maestría —|Mastery —/.test(cur);
+    if (!stale) return;
+    const built = CATALOG_BY_ID.has(id) ? buildItem(entry) : buildGear(entry), update = {}, drop = [];
+    const desc = preserveCustomBlocks(built.system.description.value, cur);
+    if (desc !== cur) update["system.description.value"] = desc;
+    const [was, now] = ATTUNE_55[id] ?? [];
+    if (was !== undefined && (item.system?.attunement ?? "") === was) update["system.attunement"] = now;
+    if (id === "sticky-bomb") {
+      const props = [...(item.system?.properties ?? [])];
+      if (props.includes("aaDemolish") && !f.upgradeHistory?.aaDemolish) update["system.properties"] = props.filter(p => p !== "aaDemolish");
+      if (!actIn(item, STICKY)) update[`system.activities.${STICKY}`] = foundry.utils.deepClone(built.system.activities[STICKY]);
+      if (actIn(item, "aaAttack00000000")) unsetPath(update, "system.activities.aaAttack00000000");
+    }
+    // Enredar gastaba siempre; el aceite tenía un uso que no hacía nada.
+    if (id === "fimr-whip-hussuma") for (const [key, act] of Object.entries(built.system.activities)) if (act.uses?.max && actIn(item, key) && !actIn(item, key).uses?.max) {
+      update[`system.activities.${key}.uses`] = foundry.utils.deepClone(act.uses);
+      update[`system.activities.${key}.consumption.targets`] = foundry.utils.deepClone(act.consumption.targets);
+    }
+    if (id === "fimr-sanctified-oil" && actIn(item, "aaGearUse0000000")) unsetPath(update, "system.activities.aaGearUse0000000");
+    const attack = built.system.activities.aaAttack00000000;
+    if (["ratcatchers-net", "net-launcher"].includes(id) && actIn(item, "aaAttack00000000") && !actIn(item, "aaAttack00000000").effects?.length) update["system.activities.aaAttack00000000.effects"] = foundry.utils.deepClone(attack.effects);
+    const has = (e) => item.effects?.some?.(x => (x.id ?? x._id) === e._id);
+    const add = ["sticky-bomb", "ratcatchers-net", "net-launcher"].includes(id) ? built.effects.filter(e => !has(e)) : [];
+    if (id === "fimr-tourney-armor") for (const e of all(item.effects)) if ((e.id ?? e._id) === stableId("fimr-tourney-armor:passive")) drop.push(e.id ?? e._id);
+    if (!Object.keys(update).length && !add.length && !drop.length) return;
+    if (add.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(add), { keepId: true });
+    if (drop.length) await item.deleteEmbeddedDocuments("ActiveEffect", drop);
+    if (Object.keys(update).length) await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 const ATTACK_ONLY_AMMO = Object.freeze({
   "hasted-ammo": 2,
   "vampiric-ammo": 1,
@@ -1721,6 +1786,7 @@ export async function runMigrations() {
     + await once("2.7.51", migrateWeaponProps, "armas")
     + await once("2.7.52", migrateWeaponDice, "daño de armas")
     + await once("2.7.54", migrateMagicItems, "objetos mágicos")
+    + await once("2.7.55", migrateRecovered, "textos y acciones recuperados")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

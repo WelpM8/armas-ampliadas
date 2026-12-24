@@ -3,7 +3,7 @@
  * uno sigue en `Gear.<id>`; aquí solo va lo que se automatiza. Formato común en `magic-parts.mjs`. Además:
  *
  * - `bare`: efecto solo sin armadura ni escudo; `unarmored`: solo sin armadura (los pone y quita el motor al equiparse).
- * - `fists`: golpes sin armas: { bonus, dice: [dados, tipo], type, magic, while }.
+ * - `fists`: golpes sin armas: { bonus, dice: [dados, tipo], type, magic, while } o `byLevel`: [[nivel, bonificador, veneno]].
  * - `onSpell`: { k, min, fx }: efecto al lanzar un conjuro de nivel `min` o más.
  * - `notes`: aviso en la tirada de una habilidad (MagicItem.Note).
  * - `props`: propiedades que gana («foc»: sirve de canalizador).
@@ -28,6 +28,8 @@ const ALL_ATTACK = (n) => ["mwak", "rwak", "msak", "rsak"].map(k => [`system.bon
 const ADV_SAVE = { adv: ["save:all"], until: ["isSave"], rounds: 1 };
 const FOCUS = ["foc"];
 const CELERITY = { raw: [["system.attributes.movement.walk", "multiply", "2"], ["system.attributes.ac.bonus", "add", "+2"]], adv: ["save:dex"], until: ["turnStart"], rounds: 1 };
+/** Bonificador de la Daga de Yig según el nivel del anfitrión. */
+const YIG = "floor((@details.level - 1) / 5)";
 /** Golpe con un bastón o una vara que el libro deja usar de arma. */
 const strike = (k, n, dmg, extra = []) => ({ k, type: "attack", on: "action", range: 5, atk: { bonus: n }, dmg: [[...dmg, n ? `@mod + ${n}` : "@mod"], ...extra] });
 const STAFF = (n, extra) => strike("staffStrike", n, [1, 6, "bludgeoning"], extra);
@@ -56,6 +58,19 @@ export const MAGIC_GEAR_FX = Object.freeze({
     acts: [{ k: "shockingPalm", type: "utility", on: "bonus", fx: { mark: true, until: ["1Hit"], secs: 60 } }, { k: "palmDischarge", type: "damage", on: "special", range: 5, dmg: [1, 6, "lightning"], fx: { mark: true, until: ["turnStart"], rounds: 1, target: true } }]
   },
   "fimr-ring-master-thievery": { uses: 6, recharge: "1d4 + 1", passive: [raw("system.attributes.senses.darkvision", "upgrade", "20")], cast: [["invisibility", 2, { self: true }], ["knock", 2]], acts: [{ k: "nimbleFingers", type: "utility", on: "bonus", cost: 1, fx: { adv: ["check:dex"], secs: 60 } }] },
+  "fimr-ring-bilocation": { acts: [{ k: "bilocate", type: "utility", on: "action", day: 1, fx: { mark: true, secs: 21600 } }] },
+  "fimr-stormhorn": {
+    uses: 10, recharge: "2d4 + 2", proficient: 1,
+    acts: [STAFF(1), { k: "behirGift", type: "save", on: "action", cost: 5, area: ["line", 20, 5], save: ["dex", 16], dmg: [6, 10, "lightning"], onSave: "half" }, { k: "thunderSmite", type: "damage", on: "bonus", cost: 1, range: 5, dmg: [2, 12, "thunder"] }]
+  },
+  "fimr-sanctified-oil": {
+    uses: 1, recharge: "none", destroy: true,
+    acts: [{ k: "sanctifyWeapon", type: "utility", on: "action", cost: 1, range: 5, fx: { raw: ["attack", "damage"].flatMap(r => ["mwak", "rwak"].map(k => [`system.rolls.${r}.${k}.bonus`, "add", "+1"])), secs: 3600, target: true } },
+      { k: "sanctifyArmor", type: "utility", on: "action", cost: 1, range: 5, fx: { list: [AC(1)], secs: 3600, target: true } }]
+  },
+  "fimr-brazen-heads": {
+    uses: 3, cast: [["comprehendLanguages", 0, { self: true }], ["tongues", 0, { self: true }], ["guidance", 0], ["identify", "day", { times: 4 }], ["locateAnimalsOrPlants", 1], ["locateObject", 1], ["clairvoyance", "day", { times: 3 }], ["divination", "day"]]
+  },
   "fimr-ring-awareness": { passive: S("prc"), notes: { ins: "paranoia" } },
   "fimr-ring-nightmares": { cast: [["dream", 0, { dc: 18 }]] },
   "fimr-ring-scaly-hide": { passive: [raw("system.attributes.ac.calcs", "add", "mage"), ["dis", "check:cha"], ["adv", "skill:itm"]] },
@@ -79,7 +94,7 @@ export const MAGIC_GEAR_FX = Object.freeze({
   },
   "fimr-mhyrs-sentinel-staff": { uses: 10, recharge: "2d6 + 3", proficient: 1, cast: [["animalMessenger", 1], ["conjureAnimals", 3], ["communeWithNature", 5, { on: "action" }]], acts: [STAFF(2), { k: "verdantSentinel", type: "utility", on: "special", cost: 10 }] },
   "fimr-cadics-staff-night": { uses: 10, recharge: "1d4 + 1", proficient: 1, cast: [["darkness", 2], ["fimr-shadow-step", 2], ["silence", 2, { on: "action" }]], acts: [STAFF(1), { k: "shapelessStaff", type: "utility", on: "action", cost: 1 }, frighten("eerieMelody", 16, 30, { cost: 2 })] },
-  "fimr-staff-of-clouds": { proficient: 1, acts: [STAFF(1), { ...STAFF(3), k: "staffSerpents" }] },
+  "fimr-staff-of-clouds": { uses: 10, recharge: "1d6 + 4", proficient: 1, cast: [["featherFall", 1], ["fogCloud", 1], ["levitate", 2], ["lightningBolt", 3], ["stinkingCloud", 3], ["cloudkill", 5]], acts: [STAFF(1), { ...STAFF(3), k: "staffSerpents" }] },
   "fimr-beroes-staff-deep": { uses: 10, recharge: "1d8 + 2", proficient: 1, cast: [["fogCloud", 1], ["waterBreathing", 2, { on: "action" }], ["controlWater", 4], ["conjureMinorElementals", 6, { on: "action" }]], acts: [STAFF(1)] },
   "fimr-staff-of-cats": { uses: 3, recharge: "1", proficient: 1, acts: [{ ...STAFF(0), atk: { ability: "dex" } }, { k: "catsFavour", type: "utility", on: "special", cost: 1 }] },
   "fimr-staff-of-dreams": { uses: 10, recharge: "1d6 + 4", proficient: 1, cast: [["protectionFromEvilAndGood", 1], ["seeInvisibility", 2], ["magicCircle", 3, { on: "action" }], ["dream", 5, { on: "action" }]], acts: [STAFF(0)] },
@@ -178,7 +193,11 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "fimr-horn-of-sohbuk": { passive: [raw("system.abilities.con.value", "upgrade", "19"), ["di", "necrotic"]], acts: [{ k: "hornOfDead", type: "save", on: "action", area: ["radius", 30], save: ["con", 20], dmg: [10, 10, "necrotic"], onSave: "half" }, frighten("tornSpirit", 20, 100, { on: "special" }), { k: "deadFear", type: "save", on: "special", range: 30, save: ["wis", 20], fx: { mark: true, secs: 86400, target: true } }] },
   "fimr-horn-winter": { passive: [["dr", "cold"]], cast: [["coneOfCold", "day", { dc: 15 }]] },
   "fimr-horn-terror": { acts: [frighten("hornTerror", 17, 60, { day: 1 })] },
-  "fimr-dagger-of-yig": { acts: [{ ...strike("yigDagger", 0, [1, 4, "piercing"]), atk: { ability: "" } }] },
+  // Su veneno y su bonificador crecen con el nivel del anfitrión: 2d6 y +0 al principio, 5d6 y +3 desde el 16.
+  "fimr-dagger-of-yig": {
+    passive: [["di", "poison"], ["ci", "poisoned"]], fists: { byLevel: [[1, 0, "2d6"], [6, 1, "3d6"], [11, 2, "4d6"], [16, 3, "5d6"]] },
+    acts: [{ ...strike("yigDagger", 0, [1, 4, "piercing"]), atk: { ability: "", bonus: YIG }, dmg: [[1, 4, "piercing", `@mod + ${YIG}`], { formula: `(${YIG} + 2)d6`, type: "poison" }] }]
+  },
   "fimr-diadem-mental-clarity": { uses: 3, recharge: "1d3", acts: [{ k: "clearMind", type: "utility", on: "reaction", cost: 1, fx: ADV_SAVE }] },
   "fimr-circlet-sagacity": { passive: [PASSIVE_PRC] },
   "fimr-ordainer-circlet": { uses: 3, recharge: "1d3", cast: [["detectMagic", 0], ["fimr-arcane-sight", 1]], acts: [{ k: "spellInsistence", type: "utility", on: "reaction", cost: 1 }, { k: "spellReturn", type: "utility", on: "special", cost: 1 }] },
@@ -283,7 +302,7 @@ export const MAGIC_GEAR_FX = Object.freeze({
   },
   "fimr-rod-sky-kings": { uses: 1, proficient: 1, notes: { ani: "flyers" }, cast: [["fly", 1], ["windWall", 1]], acts: [strike("rodLance", 1, [1, 12, "piercing"])] },
   "fimr-archaeologists-rod": { passive: [PROF("his")], notes: { his: "stonework" } },
-  "fimr-rod-of-the-reaper": { proficient: 1, acts: [strike("rodMace", 0, [1, 6, "bludgeoning"], [[2, 8, "necrotic"]]), { k: "deathWave", type: "save", on: "reaction", day: 1, range: 5, save: ["con", 16], dmg: [7, 8, "necrotic", "30"], onSave: "half" }] },
+  "fimr-rod-of-the-reaper": { proficient: 1, acts: [{ k: "raiseServant", type: "summon", on: "special", range: 30, creatures: [["zombie"]] }, strike("rodMace", 0, [1, 6, "bludgeoning"], [[2, 8, "necrotic"]]), { k: "deathWave", type: "save", on: "reaction", day: 1, range: 5, save: ["con", 16], dmg: [7, 8, "necrotic", "30"], onSave: "half" }] },
   "fimr-wand-distraction": { uses: 7, recharge: "1d4 + 1", acts: [{ k: "distraction", type: "save", on: "reaction", cost: 1, range: 30, save: ["dex", 16], fx: { dis: ["attack:all", "check:all", "save:all"], until: ["turnEnd"], rounds: 1, target: true } }] },
   "fimr-wand-dancing-spirits": { uses: 7, recharge: "1d6 + 1", cast: [["faerieFire", 1, { dc: 14 }]] },
   "fimr-wand-of-ice": { uses: 7, recharge: "1d6 + 1", cast: [["fimr-black-ice", 1, { dc: 14 }]] },
@@ -355,7 +374,7 @@ export const MAGIC_GEAR_FX = Object.freeze({
  * de clase), «choice» (el DJ elige el tipo) y «incomplete» (al texto del libro que tenemos le falta el final).
  */
 export const GEAR_TEXT_ONLY = Object.freeze({
-  "fimr-collar-resistance": "choice", "fimr-artisans": "choice", "fimr-pipes-madcap-minstrel": "incomplete",
+  "fimr-collar-resistance": "choice", "fimr-artisans": "choice", "fimr-pipes-madcap-minstrel": "incomplete", "fimr-amulet-faithful": "incomplete", "fimr-gloves-diplomat": "incomplete",
   "nyb-valor-bards-bracers": "class", "nyb-life-clerics-bracelet": "class", "nyb-torms-gauntlet": "class", "nyb-chieftains-headdress": "class",
   "toh-fletchers-retort-gloves": "class", "toh-soulbound-wraps": "class"
 });

@@ -35,6 +35,7 @@ import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
 import { registerImprovised } from "./improvised.mjs";
 import { applyFirearmQuality } from "./upgrades.mjs";
 import { registerAsinine } from "./engine/asinine.mjs";
+import { registerLiveAmmo } from "./engine/live-ammo.mjs";
 import { registerCommissions } from "./commissions.mjs";
 import { registerChultCaches } from "./chult-caches.mjs";
 import { runMigrations, refreshImportedItems } from "./migrate.mjs";
@@ -93,6 +94,7 @@ Hooks.once("ready", () => {
   registerCards();
   registerGuard();
   registerAsinine();
+  registerLiveAmmo();
   registerSpells();
   registerOils();
   registerHerbCoatings();

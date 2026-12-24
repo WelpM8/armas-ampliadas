@@ -1,6 +1,7 @@
 /** Conjuros y criaturas del SRD en los compendios de dnd5e: los de 2014 primero; lo que el SRD 5.1 no trae, del de 2024. */
 /** [id, nivel, compendio («spells» si se omite)]. */
 export const SRD_SPELLS = Object.freeze({
+  locateCreature: ["gXtzz9t1DTzJeLr4", 4], phantomSteed: ["wpx42mtoZ5BmXRs1", 3], purifyFoodAndDrink: ["Kn7K5PtYUJAKZTTp", 1],
   aid: ["Opwh2PdX4runSBlm", 2], enlargeReduce: ["WahI41a3goVUg0x1", 2], mirageArcane: ["f38w5rd9SgdmWc6F", 7], alarm: ["7p9IuWrSWFgfyQo2", 1], alterSelf: ["8RTDOt80u8aBv9qx", 2], animalFriendship: ["hDOENzjuj5WpLq7B", 1],
   animalMessenger: ["X8w9EzYLGc4vQ1H2", 2], animateDead: ["oyE5nVppa5mde5gT", 3], antimagicField: ["Eon0jzGzQRNluTPQ", 8], antipathySympathy: ["GJ2WYm3SQFR0winH", 8],
   arcaneEye: ["ImlCJQwR1VL40Qem", 4], arcaneHand: ["a2KJHCIbY5Mi4Dmn", 5], arcaneLock: ["8cse7rit0oswRPUP", 2], arcanistsMagicAura: ["RvEqsD89Zvd5yex4", 2],
@@ -52,5 +53,6 @@ export const SRD_FORMS = Object.freeze({
   airElemental: "banHjKDMCegbUwYE", baboon: "JW8bXggOMBx1S6tF", blackBear: "D5WjGwKskeUT8HXa", brownBear: "omcDpBoB69esCXeM", bulette: "1ES45ODWg3pCrkzv",
   cat: "hIf83RD3ZVW4Egfi", cockatrice: "EpYl7qifM5pq6W6B", earthElemental: "sApYLZj9PTZ40wJr", ghoul: "OBujQLLPSmlJiZnL", giantPoisonousSnake: "ZW39DE2zI3TXVYC9", giantShark: "MWlwLlKXh8jUUxOL",
   gibberingMouther: "8pX2JhWUpTNNRBVx", gorgon: "nZthq6WHLhcdu3te", hawk: "fnkPNfIpS62LqOu4", imp: "dLQiESMsfsXijD5c", shadow: "QGcQYZbVl4bWzi4E",
-  skeleton: "nU8GN8La8DCt8SDb", specter: "PuPo4H4Dcxigf0fY", werewolf: "7tRhrxuknTpHpYcA", zombie: "NAISFPoNNgUCsEyW"
+  skeleton: "nU8GN8La8DCt8SDb", specter: "PuPo4H4Dcxigf0fY", werewolf: "7tRhrxuknTpHpYcA", zombie: "NAISFPoNNgUCsEyW",
+  ape: "K5cKmPoFkpuOotis", eagle: "EI8w6XjzCZICkox9", owl: "d0prpsGSAorDadec", raven: "LPdX5YLlwci0NDZx", giantConstrictorSnake: "NpvwE1feOHyEqAbP", giantLizard: "pLzSh4dA517Tn73E", giantScorpion: "GxgIVRX5GbVTifiF", giantSpider: "v99wOosUJjUgcUNF", mastiff: "YTpL2c3NO4sOn2UA", rustMonster: "WJsxqbHU28D64lWT", stirge: "gKRtiMNAjZiCVfwz", swarmOfInsects: "S0zDrv6lbnwWaz9E", swarmOfRavens: "g40zN6xMye6bSS94"
 });

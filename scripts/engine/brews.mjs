@@ -4,10 +4,13 @@
  * - Al usarla, quita las condiciones que cura.
  * - Al acabar su efecto, saca una tarjeta con lo que viene después (el cansancio del elixir de furia). Es un botón y no algo
  *   automático porque el DJ puede quitar el efecto a mano antes de tiempo.
+ * - Las de maná tiran solas al beberlas y preguntan qué espacios de conjuro vuelven, una vez por descanso largo.
  */
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { chatCard } from "../chat-card.mjs";
 import { BREWS } from "../data/brews.mjs";
+import { manaSlots, manaUpdate } from "../data/mana.mjs";
+import { openManaDialog } from "../apps/mana-dialog.mjs";
 import { asGM, isAuthority, register } from "../socket.mjs";
 import { actorFromUuid } from "./onhit.mjs";
 
@@ -54,6 +57,38 @@ export async function onDrink(activity) {
   return gone;
 }
 
+/* Maná: `flags.mana` = { total, done } desde que se bebe hasta el siguiente descanso largo. */
+
+/** Antes de beberla: si no serviría de nada, no se gasta. */
+export function onManaPreUse(activity) {
+  if (!brewOf(activity?.item)?.mana) return undefined;
+  const actor = activity.actor ?? activity.item.actor, name = actor?.name ?? "—";
+  const why = flags(actor).mana ? "Mana.Already" : !manaSlots(actor).length ? "Mana.NoSlots" : null;
+  if (!why) return undefined;
+  ui.notifications?.warn?.(loc(why, { name }));
+  return false;
+}
+
+const sharing = new Set();
+/** La tirada de la poción: lo que sale se guarda, y la ventana reparte los espacios. Volver a tirar no cambia el resultado. */
+export async function onManaRolled(rolls, activity) {
+  const item = activity?.item, actor = activity?.actor ?? item?.actor;
+  if (!brewOf(item)?.mana || !actor?.isOwner) return null;
+  const mana = flags(actor).mana ?? { total: Number(rolls?.[0]?.total), done: false };
+  if (mana.done) { ui.notifications?.warn?.(loc("Mana.Already", { name: actor.name })); return null; }
+  if (!Number.isFinite(mana.total)) return null;
+  if (!flags(actor).mana) await actor.setFlag(MODULE_ID, "mana", mana);
+  if (sharing.has(actor.uuid)) return null;
+  sharing.add(actor.uuid);
+  const slots = manaSlots(actor), picked = await openManaDialog(actor, item, mana.total).finally(() => sharing.delete(actor.uuid)), update = picked && manaUpdate(actor, picked, mana.total);
+  if (!update) { ui.notifications?.info?.(loc("Mana.Pending", { n: mana.total })); return null; }
+  await actor.update({ ...update, [`flags.${MODULE_ID}.mana`]: { total: mana.total, done: true } });
+  const what = slots.filter(s => picked[s.key]).map(s => loc(s.key === "pact" ? "Mana.GotPact" : "Mana.Got", { x: picked[s.key], n: s.level })).join(", ");
+  await ChatMessage.create?.({ speaker: { alias: actor.name },
+    content: chatCard({ img: item.img, title: item.name, subtitle: actor.name, body: `<p>${esc(loc("Mana.Done", { name: actor.name, what }))}</p>` }) });
+  return update;
+}
+
 /** Se acabó una poción con resaca: la tarjeta para apuntarla. */
 export async function onBrewEnd(effect) {
   const actor = effect?.parent, id = flags(effect).buff, after = BREWS[id]?.after;
@@ -80,7 +115,13 @@ export async function brewAfter(message, data) {
 export function registerBrews() {
   register("cleanseActor", cleanseImpl);
   const quiet = (p) => p.catch(err => console.warn(`${MODULE_ID} | poción`, err));
-  Hooks.on("dnd5e.postUseActivity", (activity) => { quiet(onDrink(activity)); });
+  Hooks.on("dnd5e.postUseActivity", (activity) => {
+    quiet(onDrink(activity));
+    if (brewOf(activity?.item)?.mana) quiet(Promise.resolve(activity.rollFormula?.()));
+  });
+  Hooks.on("dnd5e.preUseActivity", (activity) => onManaPreUse(activity));
+  Hooks.on("dnd5e.rollFormula", (rolls, { subject } = {}) => { quiet(onManaRolled(rolls, subject)); });
+  Hooks.on("dnd5e.restCompleted", (actor, result) => { if (result?.longRest && actor?.isOwner && flags(actor).mana) quiet(actor.unsetFlag(MODULE_ID, "mana")); });
   Hooks.on("deleteActiveEffect", (effect) => { if (!effect.disabled) quiet(onBrewEnd(effect)); });
   // Los efectos que caducan pueden apagarse en vez de borrarse.
   Hooks.on("updateActiveEffect", (effect, changed) => { if (changed?.disabled === true) quiet(onBrewEnd(effect)); });

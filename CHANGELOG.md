@@ -1,3 +1,27 @@
+## 2.7.57
+
+### Pociones de maná
+- `data/mana.mjs` (cuentas) y `apps/mana-dialog.mjs` (ventana): al beberlas tiran solas y se eligen los espacios gastados que vuelven, hasta nivel 5, también los de pacto. El resultado se guarda en `flags.mana` hasta el siguiente descanso largo: cerrar la ventana no lo pierde y volver a tirar no lo cambia.
+- Sin espacios gastados, o si ya se ha tomado una, avisan antes de gastarse.
+
+### Munición viva
+- `engine/live-ammo.mjs` (nuevo): «Cargar con una criatura» en el cañón (`aaLiveAmmo000000`). De buen grado o con tirada enfrentada (`load`); quien está dentro a la fuerza intenta salir al empezar su turno (`escape`). El disparo no gasta bala y saca la tarjeta del aterrizaje (daño del paréntesis, o el del arma si fue a la fuerza, y Atletismo o Acrobacias CD 10).
+
+### Arcanis
+- Munición de asedio según la tabla del libro: carmesí, *bola de fuego* de nivel 6 (11d6; era un muro de fuego de 5d8); amarilla, *plaga de insectos* de nivel 6 (5d10 perforante; era nube aniquiladora); negra y carmesí, *oscuridad* y *bola de fuego* de nivel 6 (11d6; era nube incendiaria de 10d8).
+- Silbatos de monstruo: cuatro poco comunes (400 po) y cuatro raros (2500 po); eran raros y muy raros.
+- 41 objetos que solo tenían texto ganan sus acciones en `magic-gear-fx.mjs`: silbatos, figurillas, cuernos, anillos, capas, tocados, *Reloj de arena de Kroneus*, *Guardia de Lord Khidath*…
+
+### Textos
+- Munición corriente, cartuchos especiales, munición de asedio, armas de fuego mágicas y piezas de equipo que se quedaban en una frase.
+- 50 fichas en inglés con sus habilidades en lista, como en español. Las viñetas sangradas se pintan dentro de la de arriba (`formatRichBody`).
+- Fuera las referencias a capítulos y páginas del libro; los objetos que se sintonizan con un lugar explican cómo.
+- «ft» pasa a «pies» en los textos en español.
+
+### Diagnóstico
+- Grupo «Pociones»: botón y efecto de cada una, el ciclo completo del elixir de furia y los espacios de las de maná.
+- Migración `migrateArcanisActs`.
+
 ## 2.7.56
 
 ### Forged in Magic, comparado con el libro completo

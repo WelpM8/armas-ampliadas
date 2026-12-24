@@ -43,6 +43,7 @@ globalThis.ui = { notifications: { info: () => {}, warn: () => {}, error: () => 
 globalThis.game.user = { isGM: true, targets: new Set() };
 globalThis.game.modules = { get: () => null };
 globalThis.game.user = { isGM: true, targets: new Set() };
+globalThis.game.users = { activeGM: globalThis.game.user };
 globalThis.game.version = "14.371";
 globalThis.game.system = { version: "6.1.2" };
 globalThis.game.i18n.has = (k) => ES[k] !== undefined;
@@ -89,6 +90,8 @@ globalThis.CONFIG.DND5E.conditionTypes = { poisoned: { name: "DND5E.ConPoisoned"
 }
 
 let idn = 0;
+const BREAK = {};
+globalThis.fromUuidSync = (u) => created.find(a => a.uuid === u) ?? null;
 function makeItem(doc, actor) {
   const item = globalThis.foundry.utils.deepClone(doc);
   item.id = `i${++idn}`;
@@ -140,7 +143,7 @@ function makeItem(doc, actor) {
 }
 const created = [];
 const createActor = async (data) => {
-  const actor = { id: `a${created.length + 1}`, name: data.name, type: data.type, flags: data.flags ?? {}, effects: [], system: { abilities: { str: { mod: 2, value: 14 }, dex: { mod: 2, value: 14 }, con: { mod: 1 } }, attributes: { prof: 2, ac: {} }, traits: {} }, deleted: false };
+  const actor = { id: `a${created.length + 1}`, name: data.name, type: data.type, flags: data.flags ?? {}, effects: [], system: { abilities: { str: { mod: 2, value: 14 }, dex: { mod: 2, value: 14 }, con: { mod: 1 } }, attributes: { prof: 2, ac: {} }, traits: { dr: { value: [] } }, spells: { spell1: {}, spell5: {}, pact: {} } }, deleted: false, isOwner: true };
   actor.uuid = `Actor.${actor.id}`;
   const items = [];
   items.get = (id) => items.find(i => i.id === id);
@@ -149,10 +152,16 @@ const createActor = async (data) => {
   actor.getFlag = (ns, k) => actor.flags?.[ns]?.[k];
   actor.setFlag = async (ns, k, v) => { (actor.flags[ns] ??= {})[k] = v; return actor; };
   actor.unsetFlag = async (ns, k) => { delete actor.flags?.[ns]?.[k]; };
-  actor.createEmbeddedDocuments = async (_t, docs) => { const out = docs.map(d => makeItem(d, actor)); items.push(...out); return out; };
+  // Un efecto en el personaje cambia sus datos mientras dura, como al preparar la ficha.
+  const resist = () => { actor.system.traits.dr.value = BREAK.dr ? [] : actor.effects.flatMap(e => (e.changes ?? []).filter(c => c.key === "system.traits.dr.value").map(c => c.value)); };
+  actor.effects.get = (id) => actor.effects.find(e => e.id === id);
+  actor.createEmbeddedDocuments = async (t, docs) => {
+    if (t === "ActiveEffect") { const out = docs.map(d => ({ ...d, id: `ae${++idn}`, parent: actor })); for (const e of out) { e.delete = async () => actor.deleteEmbeddedDocuments("ActiveEffect", [e.id]); e.update = async (x) => Object.assign(e, x); } actor.effects.push(...out); resist(); return out; }
+    const out = docs.map(d => makeItem(d, actor)); items.push(...out); return out; };
   actor.createEmbeddedDocuments.bind(actor);
-  actor.deleteEmbeddedDocuments = async () => [];
-  actor.update = async () => actor;
+  actor.documentName = "Actor";
+  actor.deleteEmbeddedDocuments = async (_t, ids) => { for (const id of ids) actor.effects.splice(actor.effects.findIndex(e => e.id === id), 1); resist(); return ids; };
+  actor.update = async (patch) => { if (!BREAK.update) for (const [k, v] of Object.entries(patch)) if (k.startsWith("system.attributes.exhaustion")) globalThis.foundry.utils.setProperty(actor, k, v); return actor; };
   actor.delete = async () => { actor.deleted = true; };
   created.push(actor);
   return actor;
@@ -168,7 +177,7 @@ const results = await runDiagnostics({ createActor });
 const failed = results.filter(r => r.status === "fail");
 if (failed.length) console.log(failed);
 assert.equal(failed.length, 0, "sin fallos en un mundo sano");
-for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear"]) {
+for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear", "brewData", "brewCycle", "mana"]) {
   assert.ok(results.some(r => r.key === key && r.status === "pass"), `prueba «${key}» hecha`);
 }
 assert.match(results.find(r => r.key === "engine").detail, /\d+/, "dice cuántas armas probó");
@@ -189,6 +198,12 @@ assert.equal(bad.find(r => r.key === "registered").status, "fail");
 assert.match(bad.find(r => r.key === "registered").detail, /aaAgile/);
 assert.equal(bad.find(r => r.key === "conflict").status, "fail");
 assert.equal(bad.find(r => r.key === "srd").status, "fail", "avisa del conjuro que ya no está en dnd5e");
+// Y las pociones que no hacen nada.
+BREAK.dr = true;
+assert.equal((await runDiagnostics({ createActor })).find(r => r.key === "brewCycle").detail, ES["AA.Diag.BrewNoEffect"]);
+BREAK.dr = false; BREAK.update = true;
+assert.equal((await runDiagnostics({ createActor })).find(r => r.key === "brewCycle").detail, ES["AA.Diag.BrewNoAfter"]);
+BREAK.update = false;
 // Si algo revienta a mitad, el personaje temporal se borra igual.
 const boom = async (data) => { const a = await createActor(data); a.createEmbeddedDocuments = async () => { throw new Error("boom"); }; return a; };
 const broken = await runDiagnostics({ createActor: boom });

@@ -8,7 +8,12 @@ import { MODULE_ID, VERSION, loc } from "./constants.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { WEAPON_OIL_BY_ID } from "./data/weapon-oils.mjs";
-import { buildItem } from "./build.mjs";
+import { buildGear, buildItem } from "./build.mjs";
+import { BREWS } from "./data/brews.mjs";
+import { GEAR } from "./data/gear.mjs";
+import { manaPick, manaSlots, manaUpdate } from "./data/mana.mjs";
+import { brewAfter, cleanse, onBrewEnd } from "./engine/brews.mjs";
+import { isAuthority } from "./socket.mjs";
 import { HERB_COATINGS } from "./herbolario/data/herb-coatings.mjs";
 import { HAMUND_HERBS, HERBS_BY_ID } from "./herbolario/data/hamund-herbs.mjs";
 import { ITEMS_PACK, herbalCompendiumId } from "./herbolario/items-pack.mjs";
@@ -33,7 +38,7 @@ import { BRAND_MILESTONES } from "./data/brands.mjs";
 import { LL_BRANDS } from "./data/locked-loaded.mjs";
 import { PROP } from "./data/properties.mjs";
 
-export const DIAG_GROUPS = ["env", "data", "props", "forge", "coat", "intox", "herb"];
+export const DIAG_GROUPS = ["env", "data", "props", "forge", "coat", "brews", "intox", "herb"];
 const PACKS = ["armas", "armaduras", "municion", "conjuros", "equipo", "materiales", "paquetes", "tablas", "manual", ITEMS_PACK];
 const TABLE_MODULES = ["midi-qol", "dae", "automated-conditions-5e", "flash-rolls-5e", "bg3-hud-core", "bg3-hud-dnd5e", "elkan5e", "tidy5e-sheet", "item-piles", "expedicion-chult", "heridas-graves"];
 
@@ -432,6 +437,40 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       await wait(300);
       if (!captured.some(c => c?.flags?.[MODULE_ID]?.kind === "poisonSave")) return fail(loc("Diag.NoSaveCard"));
       return fresh(dagger).flags?.[MODULE_ID]?.coatedPoison ? fail(loc("Diag.PoisonNotSpent")) : pass();
+    });
+
+    /* ---------- Pociones ---------- */
+    const brewed = (id) => buildGear(GEAR.find(g => g.id === id));
+    await check("brews", "brewData", () => {
+      const bad = Object.entries(BREWS).filter(([id, b]) => {
+        const d = brewed(id), use = d.system.activities.aaGearUse0000000;
+        return !use || (b.secs && !use.effects?.length) || (b.roll && !use.roll?.formula);
+      }).map(([id]) => id);
+      return bad.length ? fail(bad.join(", ")) : pass(loc("Diag.BrewDataDetail", { n: Object.keys(BREWS).length }));
+    });
+    // El elixir de furia de principio a fin: resistencias al beberlo, tarjeta y cansancio al acabar, y la cura.
+    await check("brews", "brewCycle", async () => {
+      const id = "fimr-fury-elixir", { _id, ...data } = brewed(id).effects[0], tired = () => Number(actor.system.attributes?.exhaustion) || 0;
+      const resists = () => ["bludgeoning", "piercing", "slashing"].every(t => [...(actor.system.traits?.dr?.value ?? [])].includes(t));
+      const [fx] = await actor.createEmbeddedDocuments("ActiveEffect", [{ ...data, disabled: false }]);
+      const drunk = resists();
+      captured.length = 0;
+      await onBrewEnd(fx);
+      const card = !isAuthority() || captured.some(c => c?.flags?.[MODULE_ID]?.kind === "brewAfter");
+      await actor.deleteEmbeddedDocuments("ActiveEffect", [fx.id]);
+      await wait(50);
+      const over = !resists();
+      await brewAfter(null, { actor: actor.uuid, brew: id });
+      const after = tired();
+      await cleanse(actor, BREWS["potion-vitality"].cleanse);
+      const wrong = [[drunk, "BrewNoEffect"], [card, "BrewNoCard"], [over, "BrewStuck"], [after === 1, "BrewNoAfter"], [tired() === 0, "BrewNoCure"]].find(([ok]) => !ok);
+      return wrong ? fail(loc(`Diag.${wrong[1]}`)) : pass(loc("Diag.BrewCycleDetail"));
+    });
+    await check("brews", "mana", () => {
+      if (!["spell1", "spell5", "pact"].every(k => k in (actor.system.spells ?? {}))) return fail(loc("Diag.ManaNoSlots"));
+      const caster = { system: { spells: { spell1: { value: 1, max: 4 }, spell3: { value: 0, max: 2 }, spell6: { value: 0, max: 1 } } } };
+      const picked = manaPick(manaSlots(caster), 5), update = manaUpdate(caster, picked, 5);
+      return update?.["system.spells.spell3.value"] === 1 && update["system.spells.spell1.value"] === 3 && !("system.spells.spell6.value" in update) ? pass() : fail(JSON.stringify(update));
     });
 
     /* ---------- Intoxicación ---------- */

@@ -156,3 +156,21 @@
 .aa-imp-prop:not(:has(input[name="props"]:checked)) .aa-imp-val { opacity: 0.45; }
 .aa-imp-none { margin: 8px 0; opacity: 0.7; font-style: italic; }
 .aa-imp-chosen { margin: 0 0 6px; font-size: 0.88em; color: #e8c97a; }
+
+/* Poción de maná: qué espacios de conjuro vuelven. */
+.aa-mana p { margin: 0; }
+.aa-mana { display: flex; flex-direction: column; gap: 10px; }
+.aa-mana-list { display: flex; flex-direction: column; }
+.aa-mana-row { display: grid; grid-template-columns: 152px 1fr auto; align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px solid rgb(127 127 127 / 25%); }
+.aa-mana-row:last-child { border-bottom: 0; }
+.aa-mana-row small { opacity: 0.75; white-space: nowrap; }
+.aa-mana-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.aa-mana-full, .aa-mana-slot span { display: block; width: 24px; height: 24px; border-radius: 5px; border: 1.5px solid #5b8fd6; transform: rotate(45deg) scale(0.72); }
+.aa-mana-full { background: #5b8fd6; opacity: 0.35; }
+.aa-mana-slot { position: relative; display: block; cursor: pointer; }
+.aa-mana-slot input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.aa-mana-slot input:checked + span { background: #5b8fd6; box-shadow: 0 0 8px rgb(91 143 214 / 70%); }
+.aa-mana-slot input:focus-visible + span { outline: 2px solid #d9b45f; outline-offset: 2px; }
+.aa-mana-slot input:disabled { cursor: not-allowed; }
+.aa-mana-slot input:disabled + span { opacity: 0.55; border-style: dashed; }
+.aa-mana-left { font-weight: 600; font-variant-numeric: tabular-nums; }

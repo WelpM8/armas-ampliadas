@@ -16,13 +16,14 @@ import { forgetAttack, setWet } from "./attack.mjs";
 import { luckyReroll } from "./forge-live.mjs";
 import { openForge } from "../apps/forge-app.mjs";
 import { brewAfter } from "./brews.mjs";
+import { afterLiveContest, liveAction } from "./live-ammo.mjs";
 import { magicCardAction } from "./magic-items.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
 import { cancelCommission, deliverCommission } from "../commissions.mjs";
 import { chultFindToGenerator, discardChultFind, giveChultFind } from "../chult-caches.mjs";
 
 const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
-const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
+const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound", load: "fa-solid fa-person-falling-burst", escape: "fa-solid fa-person-running" };
 /** Sujeta, Guantelete y Vestida: van en la mano o el brazo y nadie se las puede quitar. */
 const grippedOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && ["aaGripped", "aaGlove", "aaWorn"].some(k => hasProp(i, k))) ?? [];
 const basketHiltOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaBasketHilt")) ?? [];
@@ -44,10 +45,13 @@ export function notesHTML(message) {
 const contestFace = (f, attacker, target) => ({ img: f.img || undefined, icon: CONTEST_ICON[f.type], title: loc(`Contest.Title.${f.type}`),
   subtitle: `${attacker?.name ?? "—"} → ${target?.name ?? "—"}` });
 
-/** Tarjeta de Desarmar, Arrastrar o Acorralar (con la imagen del arma, si se sabe). Acorralar: sin ventaja por tamaño. */
+/** Tiradas enfrentadas en las que el tamaño no da ventaja: Acorralar y Munición viva. */
+const SIZELESS = new Set(["corral", "load", "escape"]);
+
+/** Tarjeta de Desarmar, Arrastrar, Acorralar o Munición viva (con la imagen del arma, si se sabe). */
 export async function contestCard(type, attacker, target, total, item = null) {
   const ds = SIZES.indexOf(target.system?.traits?.size ?? "med") - SIZES.indexOf(attacker.system?.traits?.size ?? "med");
-  const mode = type === "corral" ? null : ds > 0 ? "adv" : ds < 0 ? "dis" : null;
+  const mode = SIZELESS.has(type) ? null : ds > 0 ? "adv" : ds < 0 ? "dis" : null;
   const gripped = type === "disarm" ? grippedOf(target) : [];
   const basket = type === "disarm" ? basketHiltOf(target) : [];
   const vgrip = type === "disarm" ? verticalGripOf(target) : [];
@@ -66,7 +70,7 @@ export async function contestCard(type, attacker, target, total, item = null) {
   const img = item?.img ?? null;
   return ChatMessage.create({ content: chatCard({ ...contestFace({ type, img }, attacker, target), body, buttons }),
     speaker: ChatMessage.getSpeaker?.({ actor: attacker }) ?? { alias: attacker.name },
-    flags: { [MODULE_ID]: { kind: "contest", type, total, attacker: attacker.uuid, target: target.uuid, mode: effMode, img, sling } } });
+    flags: { [MODULE_ID]: { kind: "contest", type, total, attacker: attacker.uuid, target: target.uuid, item: item?.uuid ?? null, mode: effMode, img, sling } } });
 }
 
 /** El objetivo tira su prueba (Atletismo o Acrobacias) y se resuelve la tarjeta. */
@@ -88,9 +92,10 @@ async function contestResultImpl({ messageId, total, skill }) {
   const win = f.total > total;
   // Con correa táctica, ganar la tirada no le quita el arma (la correa la sujeta).
   const held = win && f.type === "disarm" && (f.sling?.length ?? 0) > 0;
-  const text = held ? loc("Contest.SlingHeld", { target: target?.name ?? "—", names: f.sling.join(", ") }) : loc(win ? `Contest.Win.${f.type}` : "Contest.Lose", { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total, skill: loc(`Contest.${skill === "ath" ? "Ath" : "Acr"}`) });
+  const text = held ? loc("Contest.SlingHeld", { target: target?.name ?? "—", names: f.sling.join(", ") }) : loc(win ? `Contest.Win.${f.type}` : f.type === "escape" ? "Contest.LoseEscape" : "Contest.Lose", { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total, skill: loc(`Contest.${skill === "ath" ? "Ath" : "Acr"}`) });
   const body = `<p>${esc(loc(`Contest.${f.type}`, { attacker: attacker?.name ?? "—", target: target?.name ?? "—", total: f.total }))}</p><p class="aa-result ${win && !held ? "aa-good" : "aa-bad"}"><strong>${esc(text)}</strong></p>`;
   await msg.update({ content: chatCard({ ...contestFace(f, attacker, target), body }), [`flags.${MODULE_ID}.result`]: { total, win: win && !held, held } });
+  if (f.type === "load" || f.type === "escape") await afterLiveContest(f, win);
   return win && !held;
 }
 
@@ -195,6 +200,7 @@ export async function onCardAction(message, action, data = {}) {
   }
   if (action === "aa-lucky") return luckyReroll(message, data, forgetAttack);
   if (action === "aa-brew-after") return brewAfter(message, data);
+  if (action === "aa-live-out" || action === "aa-live-land") return liveAction(message, action, data);
   if (action === "aa-magic-act" || action === "aa-magic-save") return magicCardAction(message, action, data);
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);

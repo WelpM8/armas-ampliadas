@@ -86,7 +86,7 @@ export const PROPERTIES = Object.freeze([
   { key: "aaExplosive", en: "Explosive", kind: "weapon", book: "asinine", how: "activity" },
   { key: "aaHook", en: "Hook", kind: "weapon", book: "asinine", how: "activity" },
   { key: "aaJunk", en: "Junk-fed", kind: "weapon", book: "asinine", param: "dice", how: "mode" },
-  { key: "aaLiveAmmo", en: "Live ammo", kind: "weapon", book: "asinine", how: "info" },
+  { key: "aaLiveAmmo", en: "Live ammo", kind: "weapon", book: "asinine", how: "activity" },
   { key: "aaKnockback", en: "Knockback", kind: "weapon", book: "asinine", param: "number", how: "auto" },
   { key: "aaLift", en: "Lift", kind: "weapon", book: "asinine", how: "activity" },
   { key: "aaReturn", en: "Return", kind: "weapon", book: "asinine", how: "activity" },

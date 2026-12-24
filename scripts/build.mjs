@@ -164,10 +164,13 @@ export function formatRichBody(rawText) {
         } else if (line.startsWith("- ")) {
           const items = [];
           while (i < lines.length && lines[i].trim().startsWith("- ")) {
-            items.push(`<li>${formatInlineMd(lines[i].trim().slice(2).trim())}</li>`);
+            const text = formatInlineMd(lines[i].trim().slice(2).trim());
+            // Una viñeta sangrada es una opción de la de arriba.
+            if (/^\s{2,}-/.test(lines[i]) && items.length) items.at(-1).sub.push(`<li>${text}</li>`);
+            else items.push({ text, sub: [] });
             i++;
           }
-          out.push(`<ul class="aa-item-list">${items.join("")}</ul>`);
+          out.push(`<ul class="aa-item-list">${items.map(x => `<li>${x.text}${x.sub.length ? `<ul class="aa-item-list">${x.sub.join("")}</ul>` : ""}</li>`).join("")}</ul>`);
         } else if (line.startsWith("|")) {
           const rows = [];
           while (i < lines.length && lines[i].trim().startsWith("|")) {
@@ -723,6 +726,9 @@ function armouryActivities(entry, props, melee) {
 /** CD de Zancadilla: 8 + competencia + la mejor entre Fuerza y Destreza, como dice su regla. */
 export const TRIP_DC = "8 + @prof + max(@abilities.str.mod, @abilities.dex.mod)";
 
+/** «Cargar con una criatura» (Munición viva). */
+export const LIVE_AMMO = "aaLiveAmmo000000";
+
 /** Actividades de las palabras clave de Asinine. */
 function asinineActivities(entry, props) {
   const acts = {};
@@ -730,6 +736,8 @@ function asinineActivities(entry, props) {
     extra: { activation: { condition: loc("Build.Act.kittedWhen") } } });
   if (props.has("aaCorral")) acts.aaCorral00000000 = activity("aaCorral00000000", "utility", { name: loc("Build.Act.corral"), activation: "bonus",
     extra: { activation: { condition: loc("Build.Act.corralWhen") } } });
+  if (props.has("aaLiveAmmo")) acts[LIVE_AMMO] = activity(LIVE_AMMO, "utility", { name: loc("Build.Act.liveAmmo"), activation: "action",
+    extra: { activation: { condition: loc("Build.Act.liveAmmoWhen") } } });
   if (props.has("aaExplosive")) acts.aaExplode0000000 = activity("aaExplode0000000", "save", { name: loc("Build.Act.explode"), activation: "special",
     target: { template: { count: "1", contiguous: false, type: "radius", size: "5", width: "", height: "", units: "ft" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true },
     extra: { activation: { condition: loc("Build.Act.explodeWhen") }, save: { ability: ["dex"], dc: { calculation: "dex", formula: "" } },

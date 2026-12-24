@@ -100,8 +100,8 @@ for (const row of [...FB_SIMPLE_R, ...FB_MARTIAL_R, ...FB_AMMO]) {
 }
 for (const g of FB_GEAR) {
   assert.ok(ITEM_ICONS[g.id], `Falta icono para equipo ${g.id}`);
-  assert.ok(es.ItemDesc?.[g.id], `Falta descripción ES para equipo ${g.id}`);
-  assert.ok(en.ItemDesc?.[g.id], `Falta descripción EN para equipo ${g.id}`);
+  assert.ok(es.Gear?.[g.id] || es.ItemDesc?.[g.id], `Falta descripción ES para equipo ${g.id}`);
+  assert.ok(en.Gear?.[g.id] || en.ItemDesc?.[g.id], `Falta descripción EN para equipo ${g.id}`);
 }
 
 

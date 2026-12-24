@@ -58,7 +58,7 @@ const ACTION_ICONS = {
   aaUnarmed0000000: "fa-solid fa-hand-fist", aaScabbard000000: "fa-solid fa-grip-lines", aaDrakeCone00000: "fa-solid fa-fire-flame-curved",
   aaDrakeLine00000: "fa-solid fa-arrows-left-right-to-line", aaPavise00000000: "fa-solid fa-shield", aaAspis000000000: "fa-solid fa-shield-halved", aaThrowShield000: "fa-solid fa-shield-halved",
   // Asinine
-  aaKitted00000000: PROP_ICONS.aaKitted, aaCorral00000000: PROP_ICONS.aaCorral, aaExplode0000000: PROP_ICONS.aaExplosive,
+  aaKitted00000000: PROP_ICONS.aaKitted, aaCorral00000000: PROP_ICONS.aaCorral, aaLiveAmmo000000: PROP_ICONS.aaLiveAmmo, aaExplode0000000: PROP_ICONS.aaExplosive,
   aaHook0000000000: PROP_ICONS.aaHook, aaLift0000000000: PROP_ICONS.aaLift, aaReturn00000000: PROP_ICONS.aaReturn,
   aaDoubleEnded000: PROP_ICONS.aaDoubleEnded, aaBayonet0000000: PROP_ICONS.aaBayonetted, aaParrying000000: PROP_ICONS.aaParrying, aaLockable000000: PROP_ICONS.aaLockable, aaSpiked00000000: PROP_ICONS.aaSpikedArmor,
   aaPopOutKnife000: PROP_ICONS.aaPopOutKnife, aaPopOutSpear000: PROP_ICONS.aaPopOutSpear, aaUnderFlamer000: PROP_ICONS.aaUnderslungFlamer, aaUnderShotgun00: PROP_ICONS.aaUnderslungShotgun,

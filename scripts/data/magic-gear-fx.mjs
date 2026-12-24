@@ -378,6 +378,42 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "toh-serpentine-sandals": { passive: [["when", "skill:ath", "adv", GRAPPLE], ["when", "skill:acr", "adv", GRAPPLE]], notes: { ath: "escapeHold", acr: "escapeHold" } },
   "toh-knight-sergeants-surcoat": { notes: { ani: "horses", per: "rank" } },
   "toh-campaign-field-tent": { acts: [{ k: "unfoldFieldTent", type: "save", on: "action", area: ["cube", 15], save: ["dex", 15], dmg: [5, 10, "bludgeoning"], onSave: "half" }] },
+  /* ---------- Arcanis: silbatos, figurillas y conjuros que solo estaban en el texto ---------- */
+  ...Object.fromEntries([["azure-lizard", "giantLizard", 8], ["bird-omens", "swarmOfRavens", 8], ["glistening-crawlers", "swarmOfInsects", 4], ["silken-spinner", "giantSpider", 2], ["blood-wing", "stirge", 8], ["grim-hounds", "mastiff", 8], ["iron-eater", "rustMonster", 4], ["marrow-men", "zombie", 8]]
+    .map(([k, who, n]) => [`fimr-whistle-${k}`, { acts: [{ k: "blowWhistle", type: "summon", on: "action", week: 1, range: 60, creatures: [[who, n]] }] }])),
+  ...Object.fromEntries([["jade-scorpion", "giantScorpion"], ["adamantine-spider", "giantSpider"], ["brass-monkey", "ape"], ["sapphire-serpent", "giantConstrictorSnake"]]
+    .map(([k, who]) => [`fimr-figurine-${k}`, { acts: [{ k: "wakeFigurine", type: "summon", on: "action", week: 1, range: 60, creatures: [[who]] }] }])),
+  "fimr-figurine-adamantine-ants": { acts: [{ k: "wakeFigurine", type: "utility", on: "action", week: 1, range: 60 }] },
+  "fimr-figurine-bone-leviathan": { acts: [{ k: "wakeFigurine", type: "utility", on: "action", week: 1 }] },
+  "fimr-headdress-osalian": { acts: [["Eagle", "eagle"], ["Hawk", "hawk"], ["Owl", "owl"], ["Raven", "raven"]].map(([k, who]) => ({ k: `feather${k}`, type: "summon", on: "action", day: 1, range: 60, creatures: [[who]] })) },
+  "fimr-horn-war": { uses: 1, cast: [["bless", 1]], acts: [{ k: "callMastiffs", type: "summon", on: "action", cost: 1, range: 60, creatures: [["mastiff", 4]] }] },
+  "fimr-horn-saluwes-bounty": { cast: [["heroesFeast", "week"]] },
+  "fimr-horn-saluwes-plenty": { cast: [["createFoodAndWater", "day"]] },
+  "fimr-ring-communication": { cast: [["message", 0]] },
+  "fimr-ring-subtlety": { cast: [["dominatePerson", "day", { dc: 20 }]] },
+  "fimr-imperial-rod-judgment": { cast: [["detectEvilAndGood", 0], ["detectThoughts", 0]], acts: [strike("rodStrike", 0, [1, 8, "bludgeoning"])] },
+  "fimr-bones-divination": { cast: [["augury", "day"]] },
+  "fimr-cloak-invincible-warrior": { cast: [["shieldOfFaith", 0, { on: "bonus" }]] },
+  "fimr-vestment-defender": { cast: [["shieldOfFaith", 0, { on: "bonus" }]] },
+  "fimr-hood-cats-meow": { cast: [["speakWithAnimals", 0]] },
+  "fimr-orb-hidden-flame": { cast: [["locateCreature", 0]] },
+  "fimr-phantom-steed-saddle": { cast: [["phantomSteed", 0]] },
+  "fimr-pot-simmering": { cast: [["purifyFoodAndDrink", 0]] },
+  "fimr-scarab-bronze-catacombs": { cast: [["maze", "day"]] },
+  "fimr-tiara-white-prophetess": { cast: [["fimr-precognition", "day"]] },
+  "fimr-kroneus-hourglass": { cast: [["haste", 0], ["slow", 0], ["timeStop", "day"]], acts: [{ k: "stillTime", type: "utility", on: "action", area: ["radius", 50], fx: { mark: true, secs: 86400 } }] },
+  "fimr-larissas-coin": { acts: [{ k: "flipCoin", type: "utility", on: "action", day: 1, roll: "1d2" }] },
+  "fimr-rope-security": { acts: [{ k: "raiseWard", type: "utility", on: "action", day: 1, area: ["radius", 20], fx: { mark: true, secs: 28800 } }] },
+  "fimr-tabard-tenacity": { acts: [{ k: "shrugCrit", type: "utility", on: "reaction", day: 1 }] },
+  "fimr-tapestry-portals": { acts: [{ k: "openPortal", type: "utility", on: "action", day: 1, range: 500 }] },
+  "fimr-stone-bridge": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "growBridge", type: "utility", on: "action", cost: 1 }] },
+  "fimr-holiday-hat": { acts: [{ k: "festiveRest", type: "utility", on: "special", rest: 1 }] },
+  "fimr-lord-khidaths-guard": { acts: [{ k: "unfoldArmor", type: "utility", on: "bonus", day: 1,
+    fx: { raw: [["system.attributes.ac.calc", "override", "custom"], ["system.attributes.ac.formula", "override", "15 + min(@abilities.dex.mod, 2)"], ["system.attributes.senses.darkvision", "upgrade", "60"]], secs: 600 } }] },
+  "fimr-harness-carrying": { passive: [raw("system.attributes.encumbrance.bonuses.overall", "add", "60")] },
+  "fimr-stone-weightlessness": { passive: [raw("system.attributes.encumbrance.bonuses.overall", "add", "90")] },
+  "fimr-veil-silt-sea": { notes: { ste: "desertTrace" } },
+
   /* ---------- Fetiches, polvos y otros objetos de un solo uso ---------- */
   ...Object.fromEntries([["hyena", "itm"], ["monkey", "acr"], ["owl", "inv"], ["panther", "ste"], ["rhino", "ath"], ["wolf", "prc"]].map(([k, sk]) => [`fimr-fetish-${k}`, {
     uses: 1, recharge: "none", destroy: true, acts: [{ k: "callSpirit", type: "utility", on: "bonus", cost: 1, fx: { adv: [`skill:${sk}`], secs: 60 } }]

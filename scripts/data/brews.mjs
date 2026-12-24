@@ -4,6 +4,7 @@
  * - `secs`: cuánto dura el efecto. `list`: sus cambios, en el formato de `magic-parts.mjs` (["adv", tirada], ["dr", tipo], ["raw", …]).
  * - `status`: condición que da el propio efecto. `claws`: [dado, tipo] de los golpes sin armas mientras dura.
  * - `roll`: tirada que hace falta al usarla (días, años, espacios…).
+ * - `mana`: lo que salga son niveles de espacios de conjuro gastados que vuelven; una ventana pregunta cuáles.
  * - `after`: al acabar sale una tarjeta que lo aplica: { exhaustion: n } o { status }.
  * - `cleanse`: condiciones que quita al usarla; `exhaustion: true` quita también todo el cansancio.
  */
@@ -36,9 +37,9 @@ export const BREWS = Object.freeze({
   "fimr-voei-skin-salve": { secs: HOUR, list: [raw("flags.midi-qol.OverTime", "override", "turn=start,damageRoll=10,damageType=healing,label=Voei")], after: { exhaustion: 1 } },
   "fimr-smelling-salts": { cleanse: { statuses: ["unconscious"] } },
   /* MrRhexx */
-  "mana-potion": { roll: "1d4 + 1" },
-  "greater-mana-potion": { roll: "2d4 + 2" },
-  "superior-mana-potion": { roll: "4d4 + 4" },
+  "mana-potion": { roll: "1d4 + 1", mana: true },
+  "greater-mana-potion": { roll: "2d4 + 2", mana: true },
+  "superior-mana-potion": { roll: "4d4 + 4", mana: true },
   "potion-longevity": { roll: "1d6 + 6" },
   "potion-water-breathing": { secs: HOUR, list: [] },
   "elixir-health": { cleanse: { statuses: ["blinded", "deafened", "paralyzed", "poisoned", "diseased"] } },

@@ -131,7 +131,7 @@ export async function migrateIcons() {
 }
 
 /** Acciones que se añadieron después a armas del catálogo y que las ya repartidas no tienen. */
-const LATE_ACTIVITIES = ["aaRepeater000000", "aaDoubleEnded000", "aaBayonet0000000", "aaParrying000000", "aaAim00000000000", "aaCycleAction000"];
+const LATE_ACTIVITIES = ["aaRepeater000000", "aaDoubleEnded000", "aaBayonet0000000", "aaParrying000000", "aaAim00000000000", "aaCycleAction000", "aaLiveAmmo000000"];
 
 /**
  * Da a las armas del mundo y de las fichas las acciones que les faltan: Repetición (L&L) desde 1.69 (también en
@@ -180,6 +180,14 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.57": [
+    "<strong>Pociones de maná:</strong> al beberlas tiran solas y una ventana os deja marcar qué espacios de conjuro vuelven, con la cuenta de los niveles que quedan. Si no serviría de nada (sin espacios gastados, o ya habéis tomado una desde el último descanso largo), avisa y no se gasta.",
+    "<strong>Munición viva:</strong> el cañón tiene por fin su botón, <em>Cargar con una criatura</em>. Pregunta si quiere; si no, sale la tirada enfrentada, y en su turno otra para que intente salir. Al disparar, una tarjeta le aplica el daño y la prueba del aterrizaje.",
+    "<strong>Munición de asedio de Arcanis, como en el libro:</strong> la carmesí es una <em>bola de fuego</em> de nivel 6 (no un muro), la amarilla una <em>plaga de insectos</em> y la negra y carmesí <em>oscuridad</em> con <em>bola de fuego</em>. Los ocho silbatos de monstruo bajan a su rareza y precio.",
+    "<strong>41 objetos de Arcanis con su botón:</strong> silbatos y figurillas invocan a sus criaturas; cuernos, anillos, capas, tiaras, el <em>Reloj de arena de Kroneus</em>, la <em>Moneda de Larissa</em>, el <em>Puente pétreo</em>… lanzan o hacen lo que antes solo estaba escrito.",
+    "<strong>Textos:</strong> la munición, las armas de fuego mágicas y varias piezas de equipo que solo tenían una frase cuentan ya algo más; 50 fichas en inglés que iban en un bloque tienen sus habilidades en lista, como en español; y nadie os manda ya a un capítulo o a una página del libro.",
+    "<strong>Pruebas del módulo:</strong> comprueban también las pociones: beber, acabarse, la resaca, la cura y las de maná."
+  ],
   "2.7.56": [
     "<strong>Arcanis, comparado con el libro entero:</strong> 142 objetos de <em>Forged in Magic</em> tenían mal la rareza, la sintonización o el precio, y diez de <em>Tome of Heroes</em> no decían que piden sintonización: revisa las que ya lleváis puestas. También se corrigen textos cortados o mezclados y vuelve la historia de <em>Culdari</em>, <em>Rompetierras</em>, <em>Hoja de Natüs</em>, <em>Beso de Beltine</em> y otras armas.",
     "<strong>Pociones que ahora hacen algo:</strong> <em>Elixir de furia</em>, <em>Furia roja</em>, <em>Pujanza</em>, <em>Aceite de desvío</em>, <em>Nervios de acero</em>, <em>Alerta sobrenatural</em>, <em>Tigre sagrado</em>, <em>Ungüento voei</em>, <em>Pinturas de guerra</em>… ponen su efecto. Si dejan cansancio al acabar, sale una tarjeta para aplicarlo.",
@@ -1822,11 +1830,11 @@ const TEXT_56 = new Set(`
   toh-deepstone-cestus toh-gardeners-tools toh-giantstrike-cestus`.trim().split(/\s+/));
 const PIECES_56 = /^(kit|rune|fimr-rune)-|-ingot$/;
 /** Notas de versiones anteriores que ya no salen en las fichas. */
-const NOTES_56 = /m[óo]dulo\b|\bPDF\b|\bmodule\b|Galore|Ajústalas|Adjust as you like/i;
+const NOTES_56 = /Cap[íi]tulo Nueve|Chapter Nine|p[áa]?g\. ?103|m[óo]dulo\b|\bPDF\b|\bmodule\b|Galore|Ajústalas|Adjust as you like/i;
 
 /** ¿El texto de una ficha es el nuestro sin retoques? Todas sus frases siguen en el texto nuevo (que solo añade). */
 export function ourText(cur, next) {
-  const plain = (html) => String(html).replace(/<(blockquote|div)\s+class="aa-(lore|brands-block)"[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const plain = (html) => String(html).replace(/<(blockquote|div)\s+class="aa-(lore|brands-block)"[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/(\d) ?ft\b\.?/g, "$1 pies").replace(/\s+/g, " ").trim();
   const now = plain(next);
   return plain(cur).split(/(?<=[.!?])\s+/).every(s => now.includes(s.replace(/[.!?]$/, "")) || NOTES_56.test(s));
 }
@@ -1891,6 +1899,71 @@ export async function migrateArcanis() {
   return n;
 }
 
+/* ---------- 2.7.57: munición de asedio, silbatos, objetos de Arcanis con su botón y fichas ordenadas ---------- */
+
+/** Objetos de Arcanis que solo tenían texto y ganan sus acciones. */
+const MAGIC_57 = new Set([
+  ...["azure-lizard", "bird-omens", "glistening-crawlers", "silken-spinner", "blood-wing", "grim-hounds", "iron-eater", "marrow-men"].map(k => `fimr-whistle-${k}`),
+  ...["jade-scorpion", "adamantine-spider", "brass-monkey", "sapphire-serpent", "adamantine-ants", "bone-leviathan"].map(k => `fimr-figurine-${k}`),
+  ...["headdress-osalian", "horn-war", "horn-saluwes-bounty", "horn-saluwes-plenty", "ring-communication", "ring-subtlety", "imperial-rod-judgment", "bones-divination", "cloak-invincible-warrior",
+    "vestment-defender", "hood-cats-meow", "orb-hidden-flame", "phantom-steed-saddle", "pot-simmering", "scarab-bronze-catacombs", "tiara-white-prophetess", "kroneus-hourglass", "larissas-coin",
+    "rope-security", "tabard-tenacity", "tapestry-portals", "stone-bridge", "holiday-hat", "lord-khidaths-guard", "harness-carrying", "stone-weightlessness", "veil-silt-sea"].map(k => `fimr-${k}`)
+]);
+/** Silbatos: el libro los da por poco comunes y raros. */
+const WHISTLE_WAS = Object.freeze({ uncommon: ["rare", 2500], rare: ["veryRare", 8000] });
+/** Munición de asedio con otro conjuro: el nombre y el daño que traía. */
+const SIEGE_WAS = Object.freeze({
+  "fimr-siege-crimson": [/\((Muro de fuego|Wall of Fire)\)/, "5d8 fire"],
+  "fimr-siege-yellow": [/\((Nube aniquiladora|Cloudkill)\)/, "5d8 poison"],
+  "fimr-siege-black-crimson": [/\((Nube incendiaria|Incendiary Cloud)\)/, "10d8 fire"]
+});
+/** Textos corregidos o reescritos: los demás solo cambian si nadie los ha tocado. */
+const TEXT_57 = new Set(`
+  cannon fb-aether-rounds fb-ammo-belt fb-bayonet-1h fb-bayonet-2h fb-birdshot fb-ceramic-rounds fb-crank-stand fb-dragons-breath
+  fb-flintlock-fire-rifle fb-flintlock-spear-rifle fb-fmj fb-hollow-point fb-inscribed-round fb-slug fb-speedloader fb-stripper-clip fimr-addertongue
+  fimr-aegis-crusader fimr-cape-of-glory fimr-crotalus-gauntlet fimr-cutlass-buccaneer fimr-despair fimr-doom-bell-canceri fimr-elixir-deceiver
+  fimr-emerald-scale-tail-bracer fimr-fire-gloves fimr-forger-of-chains fimr-gladius-indomitable-gladiator fimr-grand-gladius-coryan
+  fimr-icon-spirit-storing fimr-locker-lost-mariner fimr-marines-brigandine fimr-mask-ancient-yahssremore fimr-mask-death fimr-mask-voei-witchdoctor
+  fimr-mirror-minions fimr-moon-cauldron fimr-orb-lore fimr-orb-opalescence fimr-ordainer-circlet fimr-pomander-purity fimr-robe-shadowshaping
+  fimr-sarishan-seal fimr-scabbard-blessed fimr-scutum-burnished-steel fimr-staff-deadly-wards fimr-staff-oceanwalker fimr-staff-of-dreams
+  fimr-tabard-sea fimr-tabard-stealth fimr-tapestry-tomb-guarding fimr-thurible-guarding fimr-titan-bone-altar fimr-wand-of-ice fimr-war-paints-skohir
+  fimr-whistle-azure-lizard fimr-wrath gc-concussive-cartridge gc-explosive-cartridge gc-fancy-firearm gc-gunpowder-horn gc-gunpowder-keg
+  gc-musketball gc-seers-pistol gc-songfire gc-travellers-rifle gc-winters-breath gh-alch-arrow-acid gh-alch-arrow-fire gh-alch-arrow-holy
+  gh-alch-arrow-oil gh-alch-bolt-acid gh-alch-bolt-fire gh-alch-bolt-holy gh-alch-bolt-oil gh-alch-sling-acid gh-alch-sling-fire gh-alch-sling-holy
+  gh-alch-sling-oil gh-arrow-ranging gh-arrow-whistling gh-bullet-ranging gh-bullet-whistling gh-spec-arrow-ap gh-spec-arrow-blessed
+  gh-spec-arrow-brutal gh-spec-arrow-incendiary gh-spec-arrow-silvered gh-spec-bolt-ap gh-spec-bolt-blessed gh-spec-bolt-brutal
+  gh-spec-bolt-incendiary gh-spec-bolt-silvered gh-spec-cart-ap gh-spec-cart-blessed gh-spec-cart-brutal gh-spec-cart-incendiary gh-spec-cart-silvered
+  gh-spec-sling-ap gh-spec-sling-blessed gh-spec-sling-brutal gh-spec-sling-incendiary gh-spec-sling-silvered`.trim().split(/\s+/));
+
+/** 2.7.57: lo anterior y los textos, en lo que ya hay en el mundo. Lo que el DJ haya cambiado a mano se queda como está. */
+export async function migrateArcanisActs() {
+  let n = await migrateMagicItems(MAGIC_57);
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID], id = f?.id, entry = CATALOG_BY_ID.get(id) ?? GEAR_BY_ID.get(id);
+    if (!entry || f.improvised) return;
+    const built = CATALOG_BY_ID.has(id) ? buildItem(entry) : buildGear(entry), update = {}, sys = item.system ?? {};
+    if (id.startsWith("fimr-whistle-")) {
+      const [rarity, price] = WHISTLE_WAS[entry.rarity];
+      if (sys.rarity === rarity) update["system.rarity"] = entry.rarity;
+      if (Number(sys.price?.value) === price) update["system.price.value"] = built.system.price.value;
+    }
+    const [name, dice] = SIEGE_WAS[id.replace(/-bolt$/, "")] ?? [];
+    if (name) {
+      if (name.test(item.name)) update.name = built.name;
+      const [want] = Object.values(built.system.activities), old = listActs(item).find(a => plainParts(a.damage?.parts) === dice);
+      if (old) update[`system.activities.${old.id ?? old._id}`] = { ...foundry.utils.deepClone(want), _id: old.id ?? old._id };
+    }
+    const cur = String(sys.description?.value ?? ""), next = preserveCustomBlocks(built.system.description.value, cur);
+    if (next !== cur && (id.startsWith("fimr-siege-") || TEXT_57.has(id) || ourText(cur, next))) update["system.description.value"] = next;
+    if (!Object.keys(update).length) return;
+    await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -1907,6 +1980,7 @@ export async function runMigrations() {
     + await once("2.7.54", migrateMagicItems, "objetos mágicos")
     + await once("2.7.55", migrateRecovered, "textos y acciones recuperados")
     + await once("2.7.56", migrateArcanis, "Arcanis, pociones y textos")
+    + await once("2.7.57", migrateArcanisActs, "botones de Arcanis y textos")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

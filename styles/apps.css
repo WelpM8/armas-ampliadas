@@ -125,7 +125,7 @@
 .aa-imp-dmg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .aa-imp-lbl { font-weight: 600; }
 .aa-seg { display: inline-flex; border: 1px solid rgb(127 127 127 / 40%); border-radius: 5px; overflow: hidden; }
-.aa-seg-opt { display: flex; cursor: pointer; }
+.aa-seg-opt { position: relative; display: flex; cursor: pointer; }
 .aa-seg-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .aa-seg-opt span { display: grid; place-items: center; min-width: 44px; height: 30px; padding: 0 8px; font-variant-numeric: tabular-nums; border-left: 1px solid rgb(127 127 127 / 30%); }
 .aa-seg-opt:first-child span { border-left: 0; }

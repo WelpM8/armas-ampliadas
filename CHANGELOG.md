@@ -1,3 +1,6 @@
+## 2.7.44
+- **Botones de opción invisibles**: `position: relative` en `.aa-seg-opt`, `.aa-hands-opt` y las fichas de la Forja, para que no estiren la ventana ni la desplacen al recibir el foco.
+
 ## 2.7.43
 - **Remedios** (`herbolario/data/remedies.mjs`, `herbolario/items-pack.mjs`): los 12 de las enfermedades nuevas de Expedición por Chult 1.54.0, con los mismos ids y textos (`EXP.Remedy.*`, `EXP.Save.*`).
 - **Prueba nueva** `module-load`: el módulo se carga como en Foundry, cuando `game.i18n` aún no existe.

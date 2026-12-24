@@ -886,7 +886,7 @@
 .aa-hands-pick { margin: 0; padding: 8px 10px 6px; border: 1px solid rgb(127 127 127 / 30%); border-radius: 6px; }
 .aa-hands-pick legend { padding: 0 4px; font-weight: 600; }
 .aa-hands-seg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
-.aa-hands-opt { display: flex; cursor: pointer; }
+.aa-hands-opt { position: relative; display: flex; cursor: pointer; }
 .aa-hands-opt:first-child { grid-column: 1 / -1; }
 .aa-hands-opt span { flex: 1; }
 .aa-hands-opt input { position: absolute; opacity: 0; pointer-events: none; }

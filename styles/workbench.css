@@ -434,7 +434,7 @@
 .aa-wb-app .aa-wb .aa-wb-seg > button.is-active { background: var(--wb-leather-2); color: var(--wb-ink); box-shadow: 0 1px 0 var(--wb-line-strong); }
 .aa-wb-app .aa-wb .aa-wb-seg > button:focus-visible { outline: 2px solid var(--wb-accent); outline-offset: -2px; }
 .aa-wb .aa-wb-chips { align-items: center; }
-.aa-wb .aa-wb-chip { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 9px; border-radius: 999px; border: 1px solid var(--wb-line); color: var(--wb-muted); font-size: 12px; cursor: pointer; }
+.aa-wb .aa-wb-chip { all: unset; position: relative; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 9px; border-radius: 999px; border: 1px solid var(--wb-line); color: var(--wb-muted); font-size: 12px; cursor: pointer; }
 .aa-wb .aa-wb-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .aa-wb label.aa-wb-chip::before { content: "\f0c8"; font: 400 12px "Font Awesome 6 Pro", "Font Awesome 7 Free", "Font Awesome 6 Free", "Font Awesome 5 Free"; opacity: 0.6; }
 .aa-wb button.aa-wb-chip:hover { border-color: var(--wb-accent); color: var(--wb-ink); }

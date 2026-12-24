@@ -169,6 +169,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.44": [
+    "<strong>Arma improvisada y manos del HUD:</strong> al elegir una opción, la ventana ya no puede desplazarse y dejar un hueco vacío (pasaba en la de elegir guía de Expedición)."
+  ],
   "2.7.43": [
     "<strong>Doce remedios de la selva nuevos</strong> en el Herbolario, uno por cada enfermedad que añade Expedición por Chult 1.54.0: fiebre amarilla, chikungunya, rabia, tifoidea y las demás.",
     "La malaria y el dengue se llaman así en todas partes (antes, «paludismo» y «fiebre quebrantahuesos»)."

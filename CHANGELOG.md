@@ -1,3 +1,6 @@
+## 2.7.48
+- **Textos compartidos:** `EXP.Settings.dsnTheme.Hint`, igual que en Expedición por Chult 1.55.0.
+
 ## 2.7.47
 - **Flash Rolls** (`flash-guard.mjs`): su marca `tempInitiativeConfig` se quedaba en el personaje si la petición de iniciativa no terminaba, y Flash borraba cada tarjeta suya con tiradas; Midi-QOL se quedaba sin dónde escribir el daño. Se quita al usar una actividad o tirar otra cosa, al borrarse el mensaje de la petición, al irse el jugador y al cargar si la petición ya no existe.
 - **Prueba nueva** `flash-guard`.

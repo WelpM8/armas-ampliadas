@@ -169,6 +169,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.48": [
+    "Al día con Expedición por Chult 1.55 (dados 3D). En la armería no cambia nada."
+  ],
   "2.7.47": [
     "<strong>Ataques sin dados de daño, arreglado:</strong> si una iniciativa pedida con Flash Rolls se quedaba a medias, Flash Rolls borraba las tarjetas de ataque de ese personaje. Ahora se quita sola la marca que dejaba."
   ],

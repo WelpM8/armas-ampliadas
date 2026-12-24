@@ -89,7 +89,7 @@ export const PROP_GROUPS = [
     ["aaSteady", "Con una acción adicional te afianzas y, mientras no te muevas, tus disparos hacen el daño entre paréntesis."],
     ["aaMagazine", "Lleva un cargador con los disparos entre paréntesis. Ponerlo o quitarlo cuesta una acción, y llenar uno vacío, 1 minuto. Viene con un cargador vacío."],
     ["aaCloseQuarters"],
-    ["aaBayonetted", "Lleva bayoneta: puedes atacar cuerpo a cuerpo con el mismo dado de daño."],
+    ["aaBayonetted", "Lleva bayoneta: puedes atacar cuerpo a cuerpo con el mismo dado de daño, sin gastar munición."],
     ["aaWhisperString", "El disparo no se oye a más de 5 pies de ti."],
     ["aaJunk", "Dispara cualquier objeto que quepa. Con esa munición improvisada hace el daño entre paréntesis y el objeto se rompe."],
     ["aaAiming", "+1 al ataque. A cambio, al usarla tienes −1 a la CA hasta el final de tu próximo turno."],

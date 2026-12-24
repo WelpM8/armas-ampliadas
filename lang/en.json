@@ -1551,7 +1551,9 @@
         "arbalestImpact": "Kinetic Impact (DC 14 STR)",
         "skewering": "Skewer Your Grappler",
         "hardened": "Stop a Critical Hit",
-        "burnished": "Dazzle the Attacker"
+        "burnished": "Dazzle the Attacker",
+        "ghRestraining": "Restrain (Second Grapple)",
+        "ghRestrainingWhen": "When you succeed on a second grapple with this weapon against the same target"
       },
       "Range": "range",
       "Props": "Properties",
@@ -2121,7 +2123,9 @@
       "ComfortableRest": "{name} sleeps well in padded armor and regains one additional {die}.",
       "Concealed": "Concealable: advantage if the check is made to hide the armor under clothing.",
       "CumbersomeArmor": "Cumbersome: disadvantage if the check is made to climb or swim.",
-      "HeavyArmorMod": "Heavy-Weighted: advantage if it is to avoid being knocked prone or moved."
+      "HeavyArmorMod": "Heavy-Weighted: advantage if it is to avoid being knocked prone or moved.",
+      "Hidden": "Hidden: you carry {names} concealed; finding it while searching you takes a DC 20 Investigation check.",
+      "Watertravel": "Watertravel: underwater, it shoots twice its range."
     },
     "OnHit": {
       "aaBlessed": "No reactions (Blessed)",
@@ -5115,12 +5119,12 @@
       "TraitStr": "Strength {n}",
       "CmpGain": "You gain: {list}",
       "CmpLose": "You lose: {list}",
-      "CmpArmorTip": "Compared with {name}",
       "Without": {
         "stealth": "no disadvantage on Stealth",
         "strength": "no Strength requirement",
         "trait": "no longer {trait}"
-      }
+      },
+      "CmpWith": "Compared with {name}"
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",

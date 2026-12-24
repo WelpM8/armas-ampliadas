@@ -1551,7 +1551,9 @@
         "arbalestImpact": "Choque cinético (FUE CD 14)",
         "skewering": "Pinchar a quien te agarra",
         "hardened": "Parar un impacto crítico",
-        "burnished": "Deslumbrar al atacante"
+        "burnished": "Deslumbrar al atacante",
+        "ghRestraining": "Apresar (segunda presa)",
+        "ghRestrainingWhen": "Cuando logras una segunda presa con esta arma sobre el mismo objetivo"
       },
       "Range": "alcance",
       "Props": "Propiedades",
@@ -2121,7 +2123,9 @@
       "ComfortableRest": "{name} duerme bien con su armadura acolchada: recupera 1{die} adicional.",
       "Concealed": "Ocultable: ventaja si la prueba es para esconder la armadura bajo la ropa.",
       "CumbersomeArmor": "Aparatosa: desventaja si la prueba es para trepar o nadar.",
-      "HeavyArmorMod": "Lastre pesado: ventaja si es para evitar que te derriben o te muevan."
+      "HeavyArmorMod": "Lastre pesado: ventaja si es para evitar que te derriben o te muevan.",
+      "Hidden": "Oculta: llevas escondida {names}; para encontrarla al registrarte hace falta Investigación CD 20.",
+      "Watertravel": "Subacuática: bajo el agua dispara al doble de su alcance."
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",
@@ -5115,12 +5119,12 @@
       "TraitStr": "Fuerza {n}",
       "CmpGain": "Ganas: {list}",
       "CmpLose": "Pierdes: {list}",
-      "CmpArmorTip": "Comparada con {name}",
       "Without": {
         "stealth": "sin desventaja en Sigilo",
         "strength": "no pide Fuerza",
         "trait": "deja de ser {trait}"
-      }
+      },
+      "CmpWith": "Comparada con {name}"
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",

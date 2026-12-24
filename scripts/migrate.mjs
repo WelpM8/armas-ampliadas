@@ -7,7 +7,8 @@ import { ITEM_ICONS } from "./data/icons.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
-import { buildItem, buildGear } from "./build.mjs";
+import { TRIP_DC, buildItem, buildGear } from "./build.mjs";
+import { REBALANCE_PATCHES } from "./data/rebalance.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 
@@ -170,6 +171,14 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.51": [
+    "<strong>Cada arma tiene su motivo.</strong> Más de 80 armas normales ganan propiedades de las que ya había: el <em>Arco largo</em> y la <em>Jabalina</em> ignoran la desventaja a largo alcance, el <em>Arco corto</em> y la <em>Ballesta de mano</em> disparan sin desventaja con un enemigo encima, la <em>Guadaña</em> derriba, la <em>Sartén</em> desvía golpes… Ninguna arma sobra ya por culpa de otra más barata.",
+    "<strong>La tienda lo enseña también en las armas:</strong> sus ventajas y sus pegas bajo cada una, y al abrirla, lo que ganas y lo que pierdes frente a la que llevas.",
+    "<strong>Zancadilla, arreglada:</strong> su CD usaba la característica de lanzar conjuros; ahora usa Fuerza o Destreza, la mejor, y al fallar el objetivo queda derribado.",
+    "<strong>Desarmar:</strong> las armas de <em>Guantelete</em> y <em>Vestidas</em> ya cuentan como imposibles de quitar. <em>Apresadora</em> tiene su botón.",
+    "<strong>Precios:</strong> las armas de pólvora básicas bajan (Trabuco 750 → 300 po, Pistola de pólvora 250 → 150…) y suben el Bastón-pistola (220) y el Rifle de ráfaga (1200), que hacían demasiado por poco.",
+    "Las del módulo que ya tengan tus personajes ganan sus propiedades solas, una única vez: si quitas alguna a mano, no vuelve. Las normales de dnd5e se cambian en <em>Actualizar armas de las fichas</em>."
+  ],
   "2.7.50": [
     "<strong>Cada armadura tiene su motivo.</strong> Las normales, clásicas incluidas, traen ahora propiedades de las que ya había en la forja: el <em>Cuero</em> es Articulado (+1 a la iniciativa), la <em>Coraza</em> es Transpirable, las <em>Placas</em> están Endurecidas, el <em>Camisote</em> es Ocultable… La CA no cambia.",
     "<strong>La tienda lo enseña:</strong> bajo cada armadura salen sus ventajas y sus pegas, y al abrirla ves lo que ganas y lo que pierdes frente a la que llevas puesta.",
@@ -1497,6 +1506,45 @@ export async function migrateArmorProps() {
   return n;
 }
 
+/**
+ * 2.7.51: las armas normales del módulo que ganaron propiedades en la cuarta pasada del rebalanceo. Solo se añaden esas, con su
+ * acción y su efecto; lo que el jugador quitó en la forja no vuelve. De paso, Zancadilla deja de usar la CD de conjuros.
+ */
+export async function migrateWeaponProps() {
+  let n = 0;
+  const fix = async (item) => {
+    if (item?.type !== "weapon") return;
+    const update = {};
+    const trip = item.system?.activities?.get?.("aaTripping000000") ?? item.system?.activities?.aaTripping000000;
+    if (trip?.save?.dc?.calculation === "spellcasting") update["system.activities.aaTripping000000.save.dc"] = { calculation: "", formula: TRIP_DC };
+    const id = item.flags?.[MODULE_ID]?.id, patch = id ? REBALANCE_PATCHES[id] : null, entry = patch?.addProps ? CATALOG_BY_ID.get(id) : null;
+    let effects = [];
+    if (entry && !item.flags[MODULE_ID].improvised) {
+      const built = buildItem(entry), props = new Set(item.system?.properties ?? []);
+      const removed = new Set(Object.values(item.flags[MODULE_ID].upgradeHistory ?? {}).flatMap(h => h?.deletedProps ?? []));
+      const add = patch.addProps.filter(p => !props.has(p) && !removed.has(p));
+      if (add.length) {
+        update["system.properties"] = [...props, ...add];
+        for (const p of add) if (patch.values?.[p] !== undefined) update[`flags.${MODULE_ID}.props.${p}`] = patch.values[p];
+        for (const [key, act] of Object.entries(built.system.activities)) {
+          if (!(item.system?.activities?.has?.(key) ?? item.system?.activities?.[key])) update[`system.activities.${key}`] = foundry.utils.deepClone(act);
+        }
+      }
+      if (add.length || trip) effects = built.effects.filter(e => !item.effects?.some?.(x => (x.id ?? x._id) === e._id));
+      // La Zancadilla de antes no llevaba el efecto de derribar.
+      const prone = built.effects.find(e => e.flags?.[MODULE_ID]?.tripping);
+      if (trip && prone && !(trip.effects?.length)) update["system.activities.aaTripping000000.effects"] = [{ _id: prone._id }];
+    }
+    if (!Object.keys(update).length && !effects.length) return;
+    if (effects.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(effects), { keepId: true });
+    if (Object.keys(update).length) await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 const ATTACK_ONLY_AMMO = Object.freeze({
   "hasted-ammo": 2,
   "vampiric-ammo": 1,
@@ -1534,10 +1582,14 @@ export async function migrateAttackOnlyAmmo() {
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
   const previous = getSetting("migrated");
+  // Cada reparto de propiedades se hace una sola vez: si el DJ quita una a mano, no vuelve con la siguiente versión.
+  const before = (v) => !/^\d+\.\d+\.\d+$/.test(String(previous ?? "")) || cmpVersion(previous, v) < 0;
+  const once = (v, fn, what) => before(v) ? fn().catch(err => { console.warn(`${MODULE_ID} | ${what}`, err); return 0; }) : 0;
   const n = await migrateIcons()
     + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; })
-    + await migrateMagicArmor().catch(err => { console.warn(`${MODULE_ID} | armaduras mágicas`, err); return 0; })
-    + await migrateArmorProps().catch(err => { console.warn(`${MODULE_ID} | armaduras`, err); return 0; })
+    + await once("2.7.49", migrateMagicArmor, "armaduras mágicas")
+    + await once("2.7.50", migrateArmorProps, "armaduras")
+    + await once("2.7.51", migrateWeaponProps, "armas")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

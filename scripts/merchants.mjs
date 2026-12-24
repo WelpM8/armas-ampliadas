@@ -560,11 +560,11 @@ function builtOf(shopEntry) {
 }
 
 const _traitsCache = new Map();
-/** Los rasgos de una armadura de la tienda (se guardan: la lista se repinta con cada letra del buscador). */
+/** Los rasgos de un arma o armadura de la tienda (se guardan: la lista se repinta con cada letra del buscador). */
 export function shopTraits(shopEntry) {
   if (!shopEntry?.id) return [];
   const key = `${game.i18n?.lang ?? ""}:${shopEntry.source}:${shopEntry.id}`;
-  if (!_traitsCache.has(key)) _traitsCache.set(key, armorTraits(builtOf(shopEntry)));
+  if (!_traitsCache.has(key)) _traitsCache.set(key, itemTraits(builtOf(shopEntry)));
   return _traitsCache.get(key);
 }
 
@@ -591,45 +591,56 @@ function armorAC(it, dexMod = 0) {
   const cap = ar.dex === null || ar.dex === undefined || ar.dex === "" ? Infinity : Number(ar.dex);
   return base + Math.min(dexMod, Number.isFinite(cap) ? cap : dexMod);
 }
-/** Propiedades de armadura que son una pega, y las que dan una cosa a cambio de otra. Las demás son ventajas. */
-const TRAIT_BAD = new Set(["aaNoisy", "aaCumbersomeArmor", "aaWoodenArmor"]);
+/** Propiedades que son una pega, y las que dan una cosa a cambio de otra. Las demás del módulo son ventajas. */
+const TRAIT_BAD = new Set(["aaNoisy", "aaCumbersomeArmor", "aaWoodenArmor", "aaUnwieldy", "aaBulky", "aaCumbersome", "aaMisfire", "aaGoblinFit", "aaLongLoad", "aaStrength", "aaLLBulky", "aaKnockback"]);
 const TRAIT_MIXED = new Set(["aaPlated", "aaChainLinked", "aaLeathered", "aaBolstered", "aaLightened", "aaRooted", "aaCamouflaged", "aaSpikedArmor", "aaHeavyArmorMod",
-  "aaBurnished", "aaTowerShield", "aaLockable", "aaInsulated", "aaColdWeather"]);
+  "aaBurnished", "aaTowerShield", "aaLockable", "aaInsulated", "aaColdWeather",
+  "aaBlackpowder", "aaCapacity", "aaReload", "aaLLReload", "aaLLReliability", "aaMagazine", "aaStrongDraw", "aaCompositeDraw", "aaAiming", "aaGripped", "aaStrengthened"]);
+/** Propiedades de dnd5e que se enseñan en un arma, y cuáles son pega. El resto (Munición, Especial) ya se ve en otra parte. */
+const SYS_TRAITS = { fin: "plain", lgt: "plain", ver: "plain", rch: "plain", thr: "plain", hvy: "plain", two: "plain", lod: "bad" };
+/** Se enseñan sin color, pero al comparar cuentan como algo que se deja de cargar. */
+const DRAWBACK = new Set(["hvy", "two"]);
 /**
- * Lo que distingue a una armadura o escudo además de su CA: sus propiedades (con su regla como ayuda), la desventaja en
- * Sigilo y la Fuerza que pide. `tone`: «good», «mixed» o «bad», en ese orden.
+ * Lo que distingue a una pieza además de su CA o su daño: sus propiedades (con su regla como ayuda) y, en una armadura, la
+ * desventaja en Sigilo y la Fuerza que pide. `tone`: «good», «mixed», «plain» (dnd5e) o «bad», en ese orden.
  */
-export function armorTraits(it) {
+export function itemTraits(it) {
   const kind = armorKind(it);
-  if (kind !== "shield" && kind !== "clothing" && !BODY_ARMOR.has(kind)) return [];
+  const weapon = it?.type === "weapon";
+  if (!weapon && kind !== "shield" && kind !== "clothing" && !BODY_ARMOR.has(kind)) return [];
   const sys = it.system ?? {}, props = [...(sys.properties ?? [])];
   const vals = it.flags?.[MODULE_ID]?.props ?? {};
-  const out = props.filter(k => PROP[k]).map(key => {
-    const val = vals[key] !== undefined ? propValueText(key, vals[key]) : "";
-    return { key, label: val ? `${propName(key)} (${val})` : propName(key), tip: propTooltip(key), icon: propIcon(key), tone: TRAIT_BAD.has(key) ? "bad" : TRAIT_MIXED.has(key) ? "mixed" : "good" };
+  const out = props.filter(k => PROP[k] || (weapon && SYS_TRAITS[k])).map(key => {
+    const die = weapon && key === "ver" && sys.damage?.versatile?.denomination ? `${sys.damage.versatile.number}d${sys.damage.versatile.denomination}` : "";
+    const val = die || (vals[key] !== undefined ? propValueText(key, vals[key]) : "");
+    return { key, label: val ? `${propName(key)} (${val})` : propName(key), tip: propTooltip(key), icon: propIcon(key), tone: SYS_TRAITS[key] ?? (TRAIT_BAD.has(key) ? "bad" : TRAIT_MIXED.has(key) ? "mixed" : "good") };
   });
   const flaw = (key, label, icon) => out.push({ key, label, without: loc(`Merchant.Without.${key}`), tip: "", icon: `<i class="fa-solid ${icon}" inert></i>`, tone: "bad" });
   if (props.includes("stealthDisadvantage") && !props.includes("aaMuffled")) flaw("stealth", loc("Merchant.TraitStealth"), "fa-shoe-prints");
   if (Number(sys.strength) > 0) flaw("strength", loc("Merchant.TraitStr", { n: sys.strength }), "fa-dumbbell");
-  const order = { good: 0, mixed: 1, bad: 2 };
+  const order = { good: 0, mixed: 1, plain: 2, bad: 3 };
   return out.sort((a, b) => order[a.tone] - order[b.tone]);
 }
 
 /**
- * Qué gana y qué pierde el personaje al cambiar su armadura (o su escudo) por la de la tienda, sin contar la CA.
+ * Qué gana y qué pierde el personaje al cambiar lo que lleva por lo de la tienda, sin contar la CA ni el daño: armadura por
+ * armadura, escudo por escudo y arma por la mejor equipada del mismo alcance.
  * @returns {{name: string, gain: string[], lose: string[]}|null}
  */
-export function compareArmorTraits(actor, shopEntry) {
+export function compareTraits(actor, shopEntry) {
   const built = builtOf(shopEntry), kind = armorKind(built);
-  if (!actor || (kind !== "shield" && !BODY_ARMOR.has(kind))) return null;
-  const mine = [...(actor.items ?? [])].find(it => it?.system?.equipped && (kind === "shield" ? armorKind(it) === "shield" : BODY_ARMOR.has(armorKind(it))));
+  const reach = weaponReach(built);
+  if (!actor || (!reach && kind !== "shield" && !BODY_ARMOR.has(kind))) return null;
+  const worn = [...(actor.items ?? [])].filter(it => it?.system?.equipped);
+  const mine = reach ? worn.filter(it => weaponReach(it) === reach).sort((x, y) => avgDamage(y) - avgDamage(x))[0]
+    : worn.find(it => (kind === "shield" ? armorKind(it) === "shield" : BODY_ARMOR.has(armorKind(it))));
   if (!mine) return null;
-  const a = armorTraits(mine), b = armorTraits(built);
-  const only = (x, y, tones) => x.filter(t => tones.includes(t.tone) && !y.some(o => o.key === t.key)).map(t => t.label);
+  const a = itemTraits(mine), b = itemTraits(built);
+  const burden = (t) => t.tone === "bad" || DRAWBACK.has(t.key);
+  const only = (x, y, bad) => x.filter(t => burden(t) === bad && !y.some(o => o.key === t.key));
   // Quitarse una pega es ganar, y cargar con una nueva es perder.
-  const freed = a.filter(t => t.tone === "bad" && !b.some(o => o.key === t.key)).map(t => t.without ?? loc("Merchant.Without.trait", { trait: t.label }));
-  const gain = [...only(b, a, ["good", "mixed"]), ...freed];
-  const lose = [...only(a, b, ["good", "mixed"]), ...only(b, a, ["bad"])];
+  const gain = [...only(b, a, false).map(t => t.label), ...only(a, b, true).map(t => t.without ?? loc("Merchant.Without.trait", { trait: t.label }))];
+  const lose = [...only(a, b, false), ...only(b, a, true)].map(t => t.label);
   return gain.length || lose.length ? { name: mine.name, gain, lose } : null;
 }
 

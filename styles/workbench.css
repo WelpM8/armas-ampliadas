@@ -840,13 +840,14 @@
 .aa-history-btn span { color: var(--wb-muted); font-size: 11px; }
 .aa-history-clear { align-self: flex-end; margin-top: 4px; font-size: 11px !important; }
 
-/* Tienda: lo que distingue a cada armadura además de su CA. */
+/* Tienda: lo que distingue a cada pieza además de su CA o su daño. */
 .aa-wb .aa-shop-traits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .aa-wb .aa-trait { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--wb-line); font-size: 11.5px; line-height: 18px; color: var(--wb-ink); white-space: nowrap; }
 .aa-wb .aa-trait > i { width: 12px; text-align: center; font-size: 10px; }
 .aa-wb .aa-trait.is-good { border-color: color-mix(in srgb, var(--wb-good) 45%, transparent); }
 .aa-wb .aa-trait.is-good > i { color: var(--wb-good); }
 .aa-wb .aa-trait.is-mixed > i { color: var(--wb-accent); }
+.aa-wb .aa-trait.is-plain { color: var(--wb-muted); }
 .aa-wb .aa-trait.is-bad { border-color: color-mix(in srgb, var(--wb-bad) 45%, transparent); color: var(--wb-bad); }
 .aa-wb .aa-trait-cmps { font-size: 12.5px; }
 .aa-wb .aa-trait-cmp { margin: 2px 0 0; }

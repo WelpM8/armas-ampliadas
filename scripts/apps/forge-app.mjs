@@ -27,7 +27,7 @@ import { NYBOR_BY_KEY, NYBOR_CREATURE_TYPES } from "../data/nybor.mjs";
 import { BRAND_ELEMENTS, BRAND_MILESTONES } from "../data/brands.mjs";
 import { actorLevel, applyBrand, brandable, brandsOf, eligibleBrands, inscribeLore, removeBrand, rollBrandForMilestone } from "../brands.mjs";
 import {
-  RARITY_ORDER, buyCartItems, buyShopItem, compareArmorTraits, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
+  RARITY_ORDER, buyCartItems, buyShopItem, compareTraits, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
   getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
   logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary, shopTraits
 } from "../merchants.mjs";
@@ -993,7 +993,7 @@ export class ForgeApp extends ApplicationV2 {
           const cmp = compareWithEquipped(a, x);
           const cmpPill = cmp ? `<span class="aa-cmp ${cmp.better ? "is-better" : "is-worse"}" data-tooltip="${esc(loc("Merchant.CmpTip"))}"><i class="fa-solid ${cmp.better ? "fa-arrow-up" : "fa-arrow-down"}" inert></i> ${esc(cmp.label)}</span>` : "";
           const traits = shopTraits(x);
-          const traitCmp = traits.length ? compareArmorTraits(a, x) : null;
+          const traitCmp = traits.length ? compareTraits(a, x) : null;
           const traitsHTML = traits.length ? `<div class="aa-shop-traits">${traits.map(t => `<span class="aa-trait is-${t.tone}"${t.tip ? ` data-tooltip="${esc(t.tip)}"` : ""}>${t.icon} ${esc(t.label)}</span>`).join("")}</div>` : "";
           const outOfStock = !st.shopAllCatalog && x.stock <= 0;
           const maxAttr = !st.shopAllCatalog && x.stock > 0 ? ` max="${x.stock}"` : ` max="99"`;
@@ -1003,11 +1003,12 @@ export class ForgeApp extends ApplicationV2 {
             const det = inspectShopEntry(x);
             if (det) {
               const statChips = det.stats.map(t => `<span class="aa-wb-tag">${esc(t)}</span>`).join("");
-              const propList = det.props.length
+              // La ficha ya explica cada propiedad: la lista aparte solo hace falta si no lo hace.
+              const propList = det.props.length && !det.description.includes('class="aa-props"')
                 ? `<ul class="aa-shop-prop-list">${det.props.map(pr => `<li>${pr.icon} <strong>${esc(pr.label)}</strong>${pr.rule ? `<span class="aa-muted">${esc(pr.rule)}</span>` : ""}</li>`).join("")}</ul>`
                 : "";
               const cmpList = (key, list) => list.length ? `<p class="aa-trait-cmp">${esc(loc(key, { list: list.join(", ") }))}</p>` : "";
-              const cmpHTML = traitCmp ? `<div class="aa-trait-cmps"><strong>${esc(loc("Merchant.CmpArmorTip", { name: traitCmp.name }))}</strong>${cmpList("Merchant.CmpGain", traitCmp.gain)}${cmpList("Merchant.CmpLose", traitCmp.lose)}</div>` : "";
+              const cmpHTML = traitCmp ? `<div class="aa-trait-cmps"><strong>${esc(loc("Merchant.CmpWith", { name: traitCmp.name }))}</strong>${cmpList("Merchant.CmpGain", traitCmp.gain)}${cmpList("Merchant.CmpLose", traitCmp.lose)}</div>` : "";
               detailHTML = `<div class="aa-shop-detail">${cmpHTML}${statChips ? `<div class="aa-forge-pills">${statChips}</div>` : ""}${propList}${det.description ? `<div class="aa-shop-detail-desc">${det.description}</div>` : ""}</div>`;
             }
           }

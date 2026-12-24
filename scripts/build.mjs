@@ -429,8 +429,14 @@ function buildWeapon(entry) {
     acts.aaTripping000000 = activity("aaTripping000000", "save", {
       name: loc("Build.Act.ghTripping"),
       activation: "bonus",
-      extra: { save: { ability: ["str"], dc: { calculation: "spellcasting", formula: "" } } }
+      extra: { save: { ability: ["str"], dc: { calculation: "", formula: TRIP_DC } }, damage: { onSave: "none", parts: [] } }
     });
+    acts.aaTripping000000.effects = [{ _id: stableId(`${entry.id}-trip`) }];
+  }
+  if (props.has("aaRestraining")) {
+    acts.aaRestraining000 = activity("aaRestraining000", "utility", { name: loc("Build.Act.ghRestraining"), activation: "special",
+      target: { affects: { count: "1", type: "creature", choice: false, special: "" } }, extra: { activation: { condition: loc("Build.Act.ghRestrainingWhen") } } });
+    acts.aaRestraining000.effects = [{ _id: stableId(`${entry.id}-restrain`) }];
   }
   if (entry.fbMeta?.attachments?.some(a => a === "fbBayonet1h" || a === "fbBayonet2h")) {
     const bayDie = entry.fbMeta.attachments.includes("fbBayonet2h") ? 8 : 4;
@@ -542,6 +548,10 @@ function buildWeapon(entry) {
   if (entry.gcAct === "wellspring") {
     acts.aaGcWellspring00 = activity("aaGcWellspring00", "utility", { name: loc("Build.Act.gcWellspring"), activation: "special" });
   }
+  if (props.has("aaTripping")) effects.push({ _id: stableId(`${entry.id}-trip`), name: loc("Build.Act.ghTripping"), img: "icons/svg/falling.svg", transfer: false, disabled: false,
+    statuses: ["prone"], changes: [], description: loc("PropDesc.aaTripping"), flags: { [MODULE_ID]: { tripping: true } } });
+  if (props.has("aaRestraining")) effects.push({ _id: stableId(`${entry.id}-restrain`), name: loc("Build.Act.ghRestraining"), img: "icons/svg/net.svg", transfer: false, disabled: false,
+    statuses: ["restrained"], changes: [], description: loc("PropDesc.aaRestraining"), flags: { [MODULE_ID]: { restraining: true } } });
   if (props.has("aaLift")) effects.push({ _id: stableId(`${entry.id}-lift`), name: loc("Build.LiftEffect"), img: "icons/svg/net.svg", transfer: false, disabled: false,
     statuses: ["grappled"], changes: [], description: loc("PropDesc.aaLift"), flags: { [MODULE_ID]: { lift: true } } });
   if (entry.id === "net" || entry.id === "netcaster-crossbow") {
@@ -671,6 +681,9 @@ function armouryActivities(entry, props, melee) {
   }
   return acts;
 }
+
+/** CD de Zancadilla: 8 + competencia + la mejor entre Fuerza y Destreza, como dice su regla. */
+export const TRIP_DC = "8 + @prof + max(@abilities.str.mod, @abilities.dex.mod)";
 
 /** Actividades de las palabras clave de Asinine. */
 function asinineActivities(entry, props) {

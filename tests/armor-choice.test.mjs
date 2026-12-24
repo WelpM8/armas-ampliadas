@@ -25,7 +25,7 @@ const { applyTacticalRebalance } = await imp("data/rebalance.mjs");
 const { PROP } = await imp("data/properties.mjs");
 const { buildItem } = await imp("build.mjs");
 const { isMagicItem } = await imp("magic-items.mjs");
-const { armorTraits, compareArmorTraits } = await imp("merchants.mjs");
+const { itemTraits, compareTraits } = await imp("merchants.mjs");
 
 /* ---------- el catálogo ---------- */
 const plain = CATALOG.filter(e => ["armor", "shield"].includes(e.kind) && !isMagicItem(e)).map(applyTacticalRebalance);
@@ -92,15 +92,15 @@ const { comfortableRest } = await imp("engine/attack.mjs");
 }
 
 /* ---------- la tienda ---------- */
-const labels = (id, tone) => armorTraits(make(id)).filter(t => t.tone === tone).map(t => t.label);
+const labels = (id, tone) => itemTraits(make(id)).filter(t => t.tone === tone).map(t => t.label);
 assert.deepEqual(labels("breastplate", "bad"), []);
 assert.deepEqual(labels("breastplate", "good").sort(), ["Liberación rápida", "Transpirable"]);
 assert.deepEqual(labels("chain-mail", "bad"), ["Desventaja en Sigilo", "Fuerza 13"]);
 assert(!labels("lamellan-plate", "bad").includes("Desventaja en Sigilo"));
-assert.deepEqual(armorTraits({ type: "weapon", system: {} }), []);
-const cmp = compareArmorTraits({ items: [make("chain-mail")] }, { id: "breastplate", source: "catalog", entry: CATALOG.find(e => e.id === "breastplate") });
+assert.deepEqual(itemTraits({ type: "loot", system: {} }), []);
+const cmp = compareTraits({ items: [make("chain-mail")] }, { id: "breastplate", source: "catalog", entry: CATALOG.find(e => e.id === "breastplate") });
 assert(cmp.gain.includes("Transpirable") && cmp.gain.includes("sin desventaja en Sigilo") && cmp.gain.includes("no pide Fuerza") && cmp.lose.includes("Decorada"), JSON.stringify(cmp));
-assert.equal(compareArmorTraits({ items: [] }, { id: "breastplate", source: "catalog", entry: CATALOG.find(e => e.id === "breastplate") }), null);
+assert.equal(compareTraits({ items: [] }, { id: "breastplate", source: "catalog", entry: CATALOG.find(e => e.id === "breastplate") }), null);
 
 /* ---------- las que ya estaban en el mundo ---------- */
 const { migrateArmorProps } = await imp("migrate.mjs");

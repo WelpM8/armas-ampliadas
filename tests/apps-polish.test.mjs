@@ -87,7 +87,7 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   for (const nm of ["shopSearch", "shopCat", "shopRarity", "shopSort"]) assert.ok(new RegExp(`class="aa-shop-toolbar">[\\s\\S]*name="${nm}"`).test(html), `${nm} en la barra`);
   assert.doesNotMatch(html, /<label>Categoría<\/label>/, "sin filas de formulario para los filtros");
   const list = html.slice(html.indexOf('aa-shop-list"'));
-  assert.doesNotMatch(list, /fa-eye/, "el nombre abre los detalles; sin botón de ojo");
+  assert.doesNotMatch(list, /<button[^>]*>\s*<i class="[^"]*fa-eye/, "el nombre abre los detalles; sin botón de ojo");
   assert.match(list, /class="aa-rarity aa-rarity-/);
   assert.match(list, /aria-expanded="false"/, "el nombre dice si los detalles están abiertos");
   app.sel.shopMode = "sell";

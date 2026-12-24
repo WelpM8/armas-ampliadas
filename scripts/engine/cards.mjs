@@ -20,7 +20,8 @@ import { chultFindToGenerator, discardChultFind, giveChultFind } from "../chult-
 
 const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
 const CONTEST_ICON = { disarm: "fa-solid fa-hand", drag: "fa-solid fa-link", corral: "fa-solid fa-hands-bound" };
-const grippedOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaGripped")) ?? [];
+/** Sujeta, Guantelete y Vestida: van en la mano o el brazo y nadie se las puede quitar. */
+const grippedOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && ["aaGripped", "aaGlove", "aaWorn"].some(k => hasProp(i, k))) ?? [];
 const basketHiltOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaBasketHilt")) ?? [];
 /** Empuñadura vertical: ventaja para resistir que le desarmen. Correa táctica: no se le puede obligar a soltar el arma. */
 const verticalGripOf = (actor) => actor?.items?.filter?.(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaVerticalGrip")) ?? [];

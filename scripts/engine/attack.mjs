@@ -188,6 +188,7 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   const tgt = targetsOf(process)[0] ?? null;
   const tActor = tgt?.actor ?? null;
   const ranged = ["ranged", "thrown", "thrown-offhand"].includes(mode) || item.system?.attackType === "ranged";
+  if (ranged && hasProp(item, "aaWatertravel")) note(config, "aaNotes", loc("Engine.Watertravel"));
   targetDefences(process, config, { item, actor, tgt, tActor, ranged });
   if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const adv = (why) => { addSide(config, "adv", why); note(config, "aaReasons", loc("Engine.Adv", { why })); };
@@ -936,6 +937,8 @@ function onBuildSkill(process, config, index = 0) {
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingHarness"))) note(config, "aaNotes", loc("Engine.ClimbingHarness"));
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingSpikes"))) note(config, "aaNotes", loc("Engine.ClimbingSpikes"));
   if ((sk === "acr" || sk === "ath") && eq.some(i => hasProp(i, "aaSlick"))) note(config, "aaNotes", loc("Engine.Slick"));
+  const hidden = [...(actor.items ?? [])].filter(i => i.type === "weapon" && hasProp(i, "aaHidden")).map(i => i.name);
+  if (sk === "slt" && hidden.length) note(config, "aaNotes", loc("Engine.Hidden", { names: hidden.join(", ") }));
   if (sk === "slt" && eq.some(i => hasProp(i, "aaConcealed"))) note(config, "aaNotes", loc("Engine.Concealed"));
   if (sk === "ath" && eq.some(i => hasProp(i, "aaCumbersomeArmor"))) note(config, "aaNotes", loc("Engine.CumbersomeArmor"));
   if ((sk === "ath" || sk === "acr") && eq.some(i => hasProp(i, "aaHeavyArmorMod"))) note(config, "aaNotes", loc("Engine.HeavyArmorMod"));

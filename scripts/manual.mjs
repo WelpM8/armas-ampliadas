@@ -378,7 +378,19 @@ export function manualPages() {
   const magicOf = (kinds) => MAGIC.filter(e => kinds.includes(e.kind));
   const magicNote = (what, n) => CALLOUT("fa-wand-magic-sparkles", P(`${B(`${n} ${what}`)} con nombre propio (Forged in Magic, Nybor, The Archer's Armory, munición encantada…) no salen en esta lista: son ${B("objetos mágicos")}, tesoro para dar como recompensa, no equipo de tienda. Están en ${tocLink("magic", "Objetos mágicos")}.`), "is-brand");
   page("weaponsSimp", "Armas: Simples",
-    CALLOUT("fa-khanda", P(`Armas de uso general para cualquier aventurero, divididas en cuerpo a cuerpo y a distancia.`)
+    H2("fa-scale-balanced", "Cuál comprar")
+    + P("Ninguna arma es peor en todo que otra más barata: cada una tiene algo suyo. En la Tienda, bajo cada arma salen sus ventajas y sus pegas, y al abrirla, lo que ganas y lo que pierdes frente a la mejor que llevas.")
+    + UL([
+      `${B("Disparar lejos")}: Arco largo o Jabalina (Vuelo certero: sin desventaja a largo alcance).`,
+      `${B("Disparar con el enemigo encima")}: Arco corto o Ballesta de mano (A quemarropa).`,
+      `${B("Contra armaduras muy duras")}: Ballesta pesada o Gran arco (Perforadora: ventaja contra CA 20 o más).`,
+      `${B("Pegar más si te preparas")}: Ballesta ligera (Afianzada: 1d10 si no te mueves) o Dardos (Ráfaga: dos de una vez).`,
+      `${B("Derribar")}: Guadaña o Azada (Zancadilla). ${B("Agarrar")}: Cadena con gancho (Enredadora). ${B("Arrastrar")}: Red (Arrastrar).`,
+      `${B("Defenderte")}: Tonfa (Defensiva), Sartén de hierro (Desviar) o Jian doble (Parada).`,
+      `${B("Romper puertas y muros")}: Hachuela, Mazo de madera o Akanabo (Demoledora).`,
+      `${B("Que no te delate el ruido")}: Arco de caza (Cuerda silenciosa).`
+    ])
+    + CALLOUT("fa-khanda", P(`Armas de uso general para cualquier aventurero, divididas en cuerpo a cuerpo y a distancia.`)
       + `<div class="aa-manual-stats">${STAT("fa-hand-fist", `Cuerpo a cuerpo: ${countCat("simpleM")}`)}${STAT("fa-bullseye", `A distancia: ${countCat("simpleR")}`)}</div>`)
     + magicNote("armas mágicas", magicOf(["weapon"]).length)
     + H2("fa-hand-fist", CAT.simpleM) + weaponTable("simpleM")

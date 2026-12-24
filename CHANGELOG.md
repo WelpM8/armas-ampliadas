@@ -1,3 +1,18 @@
+## 2.7.51
+
+### Armas no mágicas: cada una con su motivo (balanceo intencional)
+- Cuarta pasada de `REBALANCE_PATCHES`, con propiedades que ya existían: las clásicas que venían peladas (Arco largo y corto, ballestas, Jabalina, Dardo, Honda, Guadaña, Red…), herramientas y armas de aldea, armas gemelas, las de *Goblin Arsenal* (su ajuste solo era una pega) y las que solo traían desventajas.
+- `tests/weapon-choice.test.mjs`: ninguna arma sin propiedad ni superada en todo por otra igual o más barata. Excepción razonada: chispa y mecha de *Faz Bindlestick* (la mecha no dispara con lluvia fuerte).
+- Precios: Pistola de pólvora 250 → 150, Trabuco y Fuelle de llamas 750 → 300, Mosquete de mecha 350 → 150, de rueda 600 → 200, Pistola de chispa (Altheria) 300 → 180, Ballesta picaresca 100 → 60, Jian doble 60 → 45, Bayoneta 5 → 3; suben Rifle de ráfaga 240 → 1200, Bastón-pistola 55 → 220, Arco compuesto 50 → 90 y Gythka 5 → 40.
+
+### Arreglos
+- *Zancadilla (GH)*: la CD usaba la característica de lanzar conjuros; ahora 8 + competencia + la mejor de Fuerza y Destreza, y trae el efecto de derribar.
+- *Apresadora* tiene acción y efecto; *Guantelete* y *Vestida* cuentan al desarmar; *Oculta* y *Subacuática* avisan en su tirada.
+- Los repartos de propiedades (2.7.49 a 2.7.51) se aplican una sola vez a lo que ya estaba en el mundo: antes, una propiedad quitada a mano habría vuelto con cada versión.
+
+### Tienda
+- Rasgos y comparación también en las armas (`itemTraits`, `compareTraits`).
+
 ## 2.7.50
 
 ### Armaduras y escudos no mágicos: elegir por algo más que la CA (balanceo intencional)

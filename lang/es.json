@@ -955,7 +955,7 @@
       "thunder-arrows": "Sobre un astil de acero se disponen anillos metálicos concéntricos que evocan ondas sonoras.\n\n### Mecánica\n- **Onda de choque:** Quien sea impactado debe superar una salvación de Destreza **CD 13** o ser **empujado 10 pies hacia atrás** (sin efecto si supera).\n- **Área de efecto:** Puede dispararse junto a enemigos para afectar a todas las criaturas a **5 pies o menos** del punto de impacto; cada una debe realizar la tirada de salvación.",
       "rope-arrows": "Flecha estándar con un tramo de **20 pies de cuerda** firmemente atado.\n\n### Mecánica\n- **Gancho o arrastre:** Además de usarse como gancho improvisado, mientras la flecha siga clavada en una criatura viva de tamaño **Mediano o menor**, puedes realizar una **prueba enfrentada de Fuerza** para tirar de la cuerda. Si ganas, el objetivo queda **derribado** y es **atraído 10 pies** hacia ti.",
       "smoke-arrows": "Cuenta con una pequeña cápsula metálica por punta que se fractura al chocar.\n\n### Mecánica\n- **Cortina de humo:** Al impactar contra una superficie, dispersa humo denso en una esfera de **10 pies de radio**. Cualquier criatura dentro del humo sufre el estado **cegado**.",
-      "armor-piercing-arrows": "Su astil está hecho de un metal muy pesado y denso, pero vuela con la misma facilidad que una flecha tradicional. La punta posee cuatro púas afiladas como navajas diseñadas para penetrar puntos débiles.\n\n### Mecánica\n- **Perforación:** Al atacar con esta flecha, **reduce la CA del objetivo en 2** para este ataque (**+2 al ataque** en Foundry), pero **reduce el daño total en 4**.",
+      "armor-piercing-arrows": "Su astil está hecho de un metal muy pesado y denso, pero vuela con la misma facilidad que una flecha tradicional. La punta posee cuatro púas afiladas como navajas diseñadas para penetrar puntos débiles.\n\n### Mecánica\n- **Perforación:** Al atacar con esta flecha, **reduce la CA del objetivo en 2** para este ataque, pero **reduce el daño total en 4**.",
       "charm-arrows": "Una flecha estándar rematada con una punta en forma de corazón. Cupido estaría orgulloso.\n\n### Mecánica\n- **Flechazo:** El objetivo impactado sufre el daño normal del ataque y debe superar una salvación de **Sabiduría** o quedar bajo los efectos del conjuro *Hechizar persona* (te considera un conocido amistoso hasta que termine el conjuro o tú o tus compañeros le hagáis daño; al finalizar, sabe que fue hechizado).",
       "mark-hunter-arrows": "Con una punta tallada en forma de hoja, esta flecha garantiza que su portador nunca pierda el rastro de su presa.\n\n### Mecánica\n- **Marca del cazador:** El objetivo impactado sufre los efectos del conjuro *Marca del cazador* durante **1 hora** (o hasta que muera el objetivo o el tirador): infliges **+1d6 de daño** en tus impactos con armas contra él y tienes **ventaja** en pruebas de Sabiduría (**Percepción** y **Supervivencia**) para encontrarlo.",
       "suppressing-arrows": "Aunque a simple vista parecen flechas comunes, resultan mucho más ligeras y presentan puntas con ranuras aerodinámicas.\n\n### Mecánica\n- **Supresión sensorial:** El objetivo impactado debe realizar una salvación de Sabiduría **CD 15**. Si falla, queda **cegado** y **ensordecido** durante **2 asaltos** (o **1 asalto** si supera la salvación).",
@@ -1132,7 +1132,7 @@
       "thunder-bolts": "Sobre un astil de acero se disponen anillos metálicos concéntricos que evocan ondas sonoras.\n\n### Mecánica\n- **Onda de choque:** Quien sea impactado debe superar una salvación de Destreza **CD 13** o ser **empujado 10 pies hacia atrás** (sin efecto si supera).\n- **Área de efecto:** Puede dispararse junto a enemigos para afectar a todas las criaturas a **5 pies o menos** del punto de impacto; cada una debe realizar la tirada de salvación.",
       "rope-bolts": "Virote estándar con un tramo de **20 pies de cuerda** firmemente atado.\n\n### Mecánica\n- **Gancho o arrastre:** Además de usarse como gancho improvisado, mientras el virote siga clavada en una criatura viva de tamaño **Mediano o menor**, puedes realizar una **prueba enfrentada de Fuerza** para tirar de la cuerda. Si ganas, el objetivo queda **derribado** y es **atraído 10 pies** hacia ti.",
       "smoke-bolts": "Cuenta con una pequeña cápsula metálica por punta que se fractura al chocar.\n\n### Mecánica\n- **Cortina de humo:** Al impactar contra una superficie, dispersa humo denso en una esfera de **10 pies de radio**. Cualquier criatura dentro del humo sufre el estado **cegado**.",
-      "armor-piercing-bolts": "Su astil está hecho de un metal muy pesado y denso, pero vuela con la misma facilidad que un virote tradicional. La punta posee cuatro púas afiladas como navajas diseñadas para penetrar puntos débiles.\n\n### Mecánica\n- **Perforación:** Al atacar con este virote, **reduce la CA del objetivo en 2** para este ataque (**+2 al ataque** en Foundry), pero **reduce el daño total en 4**.",
+      "armor-piercing-bolts": "Su astil está hecho de un metal muy pesado y denso, pero vuela con la misma facilidad que un virote tradicional. La punta posee cuatro púas afiladas como navajas diseñadas para penetrar puntos débiles.\n\n### Mecánica\n- **Perforación:** Al atacar con este virote, **reduce la CA del objetivo en 2** para este ataque, pero **reduce el daño total en 4**.",
       "charm-bolts": "Un virote estándar rematada con una punta en forma de corazón. Cupido estaría orgulloso.\n\n### Mecánica\n- **Flechazo:** El objetivo impactado sufre el daño normal del ataque y debe superar una salvación de **Sabiduría** o quedar bajo los efectos del conjuro *Hechizar persona* (te considera un conocido amistoso hasta que termine el conjuro o tú o tus compañeros le hagáis daño; al finalizar, sabe que fue hechizado).",
       "mark-hunter-bolts": "Con una punta tallada en forma de hoja, este virote garantiza que su portador nunca pierda el rastro de su presa.\n\n### Mecánica\n- **Marca del cazador:** El objetivo impactado sufre los efectos del conjuro *Marca del cazador* durante **1 hora** (o hasta que muera el objetivo o el tirador): infliges **+1d6 de daño** en tus impactos con armas contra él y tienes **ventaja** en pruebas de Sabiduría (**Percepción** y **Supervivencia**) para encontrarlo.",
       "suppressing-bolts": "Aunque a simple vista parecen virotes comunes, resultan mucho más ligeras y presentan puntas con ranuras aerodinámicas.\n\n### Mecánica\n- **Supresión sensorial:** El objetivo impactado debe realizar una salvación de Sabiduría **CD 15**. Si falla, queda **cegado** y **ensordecido** durante **2 asaltos** (o **1 asalto** si supera la salvación).",
@@ -4049,7 +4049,7 @@
       "fimr-rune-unassailable": "Los sitiadores la odian: es la runa de las puertas que nunca se abrieron.",
       "fimr-rune-vampiric": "Bebe despacio y comparte lo bebido con su dueño, que duerme peor desde que la tiene.",
       "ll-bandolier": "Un correaje resistente de cuero provisto de cananas para cartuchos y dos fundas de desenfundado rápido.\n\n### Capacidad\n- **Munición:** Aloja hasta **40 disparos** de munición para armas de fuego en sus bolsillos.\n- **Fundas:** Incluye dos fundas: una en la cadera para **1 arma pequeña** y otra en la espalda para **1 arma larga o de dispersión**.",
-      "ll-gun-oil": "Aceite lubricante y limpiador especializado indispensable para mantener armas de fuego en buen estado.\n\n### Mantenimiento\n- **Restaura la fiabilidad:** Se consume durante el mantenimiento (1 hora de actividad ligera con un kit de armero de fuego, 1 aceite por arma) para devolver el dado de fiabilidad al máximo.\n- **En Foundry:** También puede aplicarse directamente desde la ficha o desde el Banco de armero.",
+      "ll-gun-oil": "Aceite lubricante y limpiador especializado indispensable para mantener armas de fuego en buen estado.\n\n### Mantenimiento\n- **Restaura la fiabilidad:** Se consume durante el mantenimiento (1 hora de actividad ligera con un kit de armero de fuego, 1 aceite por arma) para devolver el dado de fiabilidad al máximo.",
       "ll-gunsmiths-kit": "Este estuche de herramientas especializadas incluye limas metálicas, rascadores, paños, pulimento y útiles de precisión para desmontar, limpiar, modificar y reparar armas de fuego.\n\n### Usos del kit\n- **Mantenimiento (1 hora, actividad ligera):** Con el kit y aceite de arma, mantienes un número de armas de fuego igual a tu modificador de Destreza (mínimo 1), gastando 1 aceite por arma para restaurar su dado de fiabilidad al valor máximo (actividad «Mantenimiento» del arma). Durante esa misma hora puedes acoplar o quitar mods y aplicar aceites.\n- **Reparar arma rota o saboteada (1 hora):** Realiza una prueba de **Destreza (kit de armero)** según la categoría del arma. Un arma de calidad rota que supere la prueba pasa a ser de calidad pobre; si falla, queda destruida permanentemente.\n- **Sabotear (1 minuto):** Inutilizas un arma de fuego o pieza similar (como un cañón) de forma discreta; el sabotaje no es evidente sin inspeccionarla y el arma no puede realizar ataques a distancia hasta ser mantenida o reparada.\n- **Otras pruebas de competencia:** Tu competencia con el kit también aporta conocimiento práctico en **Arcanos** e **Historia** (identificar armas de fuego y mods mágicos), **Investigación** (analizar la escena de un tiroteo) y **Medicina** (tratar heridas de bala).\n- **Desencasquillar (una acción):** Si el arma falla y se avería, con el kit tienes ventaja en la prueba para repararla; si superas la CD por 5 o más, de paso baja su número de fallo en 1. En un descanso corto, el kit deja tus armas de fuego sin averías ni suciedad.\n\n### CD de reparación\n| Categoría de arma | CD |\n| --- | --- |\n| Arma de fuego simple | CD 10 |\n| Arma de fuego marcial | CD 15 |\n| Pieza de artillería | CD 20 |",
       "ll-gunners-pack": "Paquete de equipo inicial para tiradores y artilleros, más económico que adquirir sus componentes por separado.\n\n### Contenido del paquete\n- 1 mochila y 1 cantimplora\n- 1 kit de armero y 2 frascos de aceite de arma\n- 1 farol con capucha\n- Raciones para 10 días",
       "ll-duergar-gunner-hat": "Un sombrero alto de cuero de ala ancha, copa marcada y borde vuelto en un característico tono gris violáceo.\n\n### Beneficios (Requiere sintonización)\n- **Sin sensibilidad solar:** Si posees el rasgo *Sensibilidad a la luz solar*, no te afecta.\n- **Competencia balística:** Obtienes competencia con **armas de fuego simples** y **marciales**.\n- **Escrutinio agudo:** Tienes **ventaja en las pruebas de Sabiduría (Perspicacia)** para detectar mentiras u omisiones.\n- **Idioma:** Puedes hablar, leer y escribir **Infracomún**.\n\n### Peculiaridad\nCada día al amanecer mientras estés sintonizado, hay un **50% de probabilidad** de que te crezca un frondoso bigote de manillar (o de que el que ya tengas se rice y espese visiblemente).",
@@ -4201,9 +4201,9 @@
       "toh-bloodspeed-elixir": "Un líquido turbio y carmesí, espeso como el lodo, que huele a ozono. Poción, rara.\n\nAl beberla, tu velocidad se triplica durante 1 minuto.\n\nPero si usas la acción de Correr mientras dura, sufres **2d6 de daño de veneno** porque tu cuerpo se fuerza más allá de sus límites.",
       "toh-chain-cilice": "Un brazalete de cadena con púas pensado para ceñirse al tobillo, la muñeca o el muslo. Objeto maravilloso, poco común.\n\nMientras lo llevas, puedes usar una acción para decir su palabra de mando: se aprieta sobre tu piel y te inflige **1d6 de daño perforante** al inicio de cada uno de tus turnos hasta que uses una acción adicional para detenerlo. Si tienes el rasgo Ki o puntos de ki de otra fuente, recuperas 1 punto de ki por cada 5 de daño que te cause.\n\nSi fuera a dejarte a 0 puntos de golpe, te deja a 1 y el efecto termina; si terminó así, no puede volver a usarse hasta el siguiente amanecer.",
       "toh-cloak-of-tentacles": "Esta capa se asienta sobre tus hombros como una criatura que se retuerce, a la vez cálida al tacto y helada contra la piel. Objeto maravilloso, raro (requiere sintonización).\n\n**Piel tornasolada:** como acción, muestras su forro reluciente. Cada criatura a 10 pies o menos que pueda verte debe hacer una salvación de Sabiduría CD 15 o queda incapacitada hasta el final de su siguiente turno. Una vez usada, no vuelve a funcionar hasta el siguiente amanecer.\n\n**Tentáculos retorcidos:** como acción adicional, haces que brote de la capa cuatro tentáculos durante 1 minuto. Cuando una criatura a 10 pies o menos te impacta con un ataque cuerpo a cuerpo, un tentáculo la ataca con +7; si impacta, inflige **2d10 de daño contundente** y se queda inerte. Al terminar la duración o cuando los cuatro estén inertes, no vuelve a funcionar hasta el siguiente amanecer.",
-      "toh-esquires-rowels": "Unas espuelas cinceladas en plata. Objeto maravilloso, raro (requiere sintonización).\n\nMientras montas y las llevas puestas, tienes un +1 a las tiradas de iniciativa y la CA de tu montura aumenta en 2.\n\nAdemás, tú y tu montura tenéis ventaja en las salvaciones de Constitución contra el cansancio por viajar más de 8 horas en un día.",
+      "toh-esquires-rowels": "Unas espuelas cinceladas en plata. Objeto maravilloso, raro (requiere sintonización).\n\nMientras montas y las llevas puestas, tienes un +1 a las tiradas de iniciativa y la CA de tu montura aumenta en 2.\n\nAdemás, tú y tu montura tienen ventaja en las salvaciones de Constitución contra el cansancio por viajar más de 8 horas en un día.",
       "toh-medics-sash": "Una banda de tela que se cruza sobre el pecho. Objeto maravilloso, poco común (requiere sintonización).\n\nMientras la llevas, tu capacidad de carga se duplica y tu movimiento no provoca ataques de oportunidad si cargas con una criatura amistosa que tenga 0 puntos de golpe o esté moribunda.\n\n**Primeros auxilios:** tiene 3 cargas y recupera todas cada día al amanecer. Como acción, puedes gastar 1 carga para lanzar *estabilizar* o 2 cargas para lanzar *curar heridas*, usando tu modificador por Carisma como modificador de aptitud mágica (mínimo +1).",
-      "toh-paired-gauntlets-of-striking": "Guantes de cuero reforzados con placas de acero y decorados con dos humanoides que luchan codo con codo. Objeto maravilloso, poco común (requiere sintonización).\n\nMientras tú y otra criatura lleváis cada uno uno de los guanteletes y estáis ambos a 5 pies o menos de la misma criatura, los dos tenéis ventaja en la primera tirada de ataque que hagáis contra ella en cada uno de vuestros turnos.",
+      "toh-paired-gauntlets-of-striking": "Guantes de cuero reforzados con placas de acero y decorados con dos humanoides que luchan codo con codo. Objeto maravilloso, poco común (requiere sintonización).\n\nMientras tú y otra criatura lleven un guantelete cada uno y estén a 5 pies o menos de la misma criatura, los dos tienen ventaja en la primera tirada de ataque que hagan contra ella en cada uno de sus turnos.",
       "toh-potion-of-infinite-possibilities": "Una poción de un morado intenso en la que giran destellos rojos, verdes y azules; huele levemente a ozono. Poción, muy rara.\n\nDurante 1 hora tras beberla, obtienes estos beneficios:\n\n- Vista ciega hasta 60 pies.\n- Cuando sacas un 1 en una prueba de característica, una tirada de salvación o una tirada de ataque, puedes repetir el dado y debes usar el nuevo resultado.\n- Puedes ver el Plano Etéreo; las criaturas y objetos etéreos se ven fantasmales y translúcidos.\n\nAl terminar la duración, quedas aturdido hasta el final de tu siguiente turno mientras tu mente se tambalea por la pérdida de esos efectos.",
       "toh-serpentine-sandals": "Unas sandalias relucientes de piel de serpiente. Objeto maravilloso, raro (requiere sintonización).\n\nMientras las llevas, ignoras el terreno difícil creado por marismas, pantanos u otras aguas poco profundas, como un tejado empapado por la lluvia.\n\nAdemás, tienes ventaja en las pruebas de característica y las salvaciones para escapar de un agarre o de la condición de apresado.",
       "ad-alchemists-tinder": "Una varilla de madera cuadrada de 6 pulgadas recubierta de una sustancia alquímica seca y sellada con una capa de cera.\n\nAl raspar la cera y exponer la sustancia al aire, se inflama al cabo de 1 minuto con un calor intenso y arde durante 5 minutos. El viento y la lluvia no la apagan, e inflige **1d6 de daño de fuego** cada asalto a lo que la toque.\n\nSe usa sobre todo para encender fuego en condiciones difíciles.",
@@ -9954,48 +9954,58 @@
       "explorer_1": {
         "Name": "Poción del explorador (menor)",
         "Short": "Explorador +1d4",
-        "Desc": "Durante 8 horas de marcha, añade +1d4 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+        "Desc": "Durante la marcha sumas 1d4 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar.",
+        "Look": "Verde y turbia, con una hoja en el fondo que siempre apunta al mismo lado. Sabe a hierba recién pisada."
       },
       "explorer_2": {
         "Name": "Poción del explorador",
         "Short": "Explorador +1d6",
-        "Desc": "Durante 8 horas de marcha, añade +1d6 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+        "Desc": "Durante la marcha sumas 1d6 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar.",
+        "Look": "La hoja del fondo gira despacio, como si buscara algo. Quien bebe empieza a fijarse en qué lado de los troncos crece el musgo."
       },
       "explorer_3": {
         "Name": "Poción del explorador (superior)",
         "Short": "Explorador +1d8",
-        "Desc": "Durante 8 horas, añade +1d8 a tus tiradas de exploración y anula la desventaja de marcha (incluye supervivencia en campamento)."
+        "Desc": "Durante la marcha sumas 1d8 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar, y hacerlas mientras caminas no te da desventaja. Si la bebes al acampar, sumas 1d8 a tu actividad de la noche.",
+        "Look": "De un verde tan limpio que parece luz entre las copas. Durante unas horas, la selva deja de ser un muro y pasa a ser una frase que se puede leer."
       },
       "watcher_1": {
         "Name": "Poción del vigía (menor)",
         "Short": "Vigía +2",
-        "Desc": "Durante 8 horas (marcha o guardia nocturna), suma +2 a tu Percepción pasiva."
+        "Desc": "Sumas 2 a tu Percepción pasiva cuando vigilas.",
+        "Look": "Azul pálido y muy fría. Al tragarla, los ruidos de la noche se separan unos de otros."
       },
       "watcher_2": {
         "Name": "Poción del vigía",
         "Short": "Vigía +3",
-        "Desc": "Durante 8 horas, suma +3 a tu Percepción pasiva y anula la penalización de -5 por niebla, noche o ritmo rápido."
+        "Desc": "Sumas 3 a tu Percepción pasiva cuando vigilas, y ni la niebla, ni la noche, ni la calima, ni el paso rápido te restan nada.",
+        "Look": "Azul oscuro, con una chispa que parpadea si alguien se mueve cerca. Los centinelas la llaman «el tercer ojo» y no la comparten."
       },
       "watcher_3": {
         "Name": "Poción del vigía (superior)",
         "Short": "Vigía +5",
-        "Desc": "Durante 8 horas, suma +5 a tu Percepción pasiva y evita que el grupo sea sorprendido en tu turno."
+        "Desc": "Sumas 5 a tu Percepción pasiva cuando vigilas, ni la niebla, ni la noche, ni la calima, ni el paso rápido te restan nada, y nada te sorprende en tu guardia.",
+        "Look": "Negra y llena de estrellas que no son las de esta noche. Quien la bebe oye caer una hoja y sabe de qué árbol."
       },
       "restorative_1": {
         "Name": "Poción reconstituyente (menor)",
         "Short": "Sin cansancio",
-        "Desc": "Elimina el cansancio del día para hacer tu actividad de campamento sin desventaja."
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche.",
+        "Look": "Ámbar claro, con olor a naranja y a cama hecha. No quita el sueño, pero lo convence de esperar un rato."
       },
       "restorative_2": {
         "Name": "Poción reconstituyente",
         "Short": "Sin cansancio +1d4",
-        "Desc": "Elimina el cansancio del día y añade +1d4 a tu actividad de campamento."
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche, y sumas 1d4 a su tirada.",
+        "Look": "Ámbar y espesa como la miel. Las piernas dejan de quejarse a media frase."
       },
       "restorative_3": {
         "Name": "Poción reconstituyente (superior)",
         "Short": "Sin cansancio +1d6",
-        "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de cansancio."
-      }
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche, sumas 1d6 a su tirada y pierdes 1 nivel de cansancio.",
+        "Look": "Un trago de oro tibio que baja hasta los talones. Hay quien asegura que, después de beberla, la mochila pesa menos."
+      },
+      "DrinkRule": "<strong>Beberla:</strong> es una acción. Dura 8 horas: la marcha o la acampada de ese día, según cuándo la tomes."
     },
     "Badge": {
       "Enhance": "Potenciada"
@@ -10022,7 +10032,7 @@
       "ModHint": "Modificador de amenaza en esta tabla: +{n} al d100."
     },
     "Remedy": {
-      "Rule": "Tómalo antes de la salvación de la mañana: +1d4 a la próxima salvación contra {disease}. Sólo uno a la vez por enfermedad. Para dárselo a otro, márcalo como objetivo antes de usarlo (o dáselo desde la clínica de Heridas Graves).",
+      "Rule": "Tómalo antes de la salvación de la mañana: sumas 1d4 a la próxima contra {disease}. Una segunda dosis no suma nada más hasta que hagas esa salvación. También puedes dárselo a otra persona.",
       "NotSick": "{name} no tiene {disease}: el remedio no se gasta.",
       "Already": "{name} ya ha tomado un remedio contra {disease}; hará efecto en la próxima salvación.",
       "Taken": "{name} toma el remedio: +1d4 a su próxima salvación contra {disease}.",

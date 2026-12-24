@@ -65,6 +65,11 @@ assert.ok(LOOT_THEMES.includes("herbalist"));
 assert.ok(MERCHANT_SPECIALTIES.herbalist);
 assert.ok(MERCHANT_SPECIALTIES.chultTrader);
 
+// 2.11.4: con Expedición, sus pociones y remedios (que son los que ella reconoce), una vez cada uno y con su nombre.
+{ const med = cat.filter(e => ["expPotion", "remedy"].includes(e.chultKind));
+  assert.equal(med.length, 50); assert.ok(med.every(e => e.id.startsWith("ec_")), "los de Expedición, no la copia");
+  assert.ok(buildChultItem("ec_rem_malaria")?.flags?.["expedicion-chult"]?.remedy === "malaria"); assert.ok(buildChultItem("hya_rem_malaria"), "los que ya estaban en una tienda guardada se siguen pudiendo hacer"); }
+
 // 2. Generador de Botín con temática Herbolario y Chult
 const herbLoot = await generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
 assert.equal(herbLoot.items.length, 5);

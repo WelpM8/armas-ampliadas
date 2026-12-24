@@ -188,6 +188,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.4": [
+    "<strong>Pociones y remedios de Chult en las tiendas:</strong> con Expedición por Chult se venden los suyos (18 pociones y 32 remedios) y con su nombre. Antes salía una copia incompleta, con claves como «bitterBark», y sus remedios no hacían nada al usarlos.",
+    "<strong>Descripciones repasadas:</strong> de más de 3.700 fichas, se han corregido las pocas que hablaban del programa: pociones de expedición, 21 lotes de equipo, flechas y virotes perforacorazas y aceite de mantenimiento."
+  ],
   "2.11.3": [
     "<strong>Más de Expedición por Chult en las tiendas:</strong> con su versión 1.57.0, la tienda general y el mercader de Chult venden sus 42 objetos de viaje, y la taberna, además, sus platos especiales.",
     "<strong>Botín:</strong> pedir hierbas ya no puede dar un machete o unas botas de viaje. El equipo de Expedición sale con los consumibles."

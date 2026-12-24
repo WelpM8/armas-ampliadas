@@ -56,6 +56,9 @@ export const remedyOf = (item) => {
 };
 
 /** Datos de objeto del remedio de una enfermedad. */
+/** Rareza de un remedio: por lo que cuesta (igual que en Expedición). */
+export const remedyRarity = (r) => r.rarity ?? (r.price >= 20 ? "rare" : r.price >= 10 ? "uncommon" : "common");
+
 export function remedyItemData(disease, qty = 1) {
   const r = REMEDIES[disease];
   if (!r) return null;
@@ -65,7 +68,7 @@ export function remedyItemData(disease, qty = 1) {
     img: r.img,
     system: {
       type: { value: r.type },
-      rarity: "common",
+      rarity: remedyRarity(r),
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
       price: { value: r.price, denomination: "gp" },
@@ -74,12 +77,11 @@ export function remedyItemData(disease, qty = 1) {
         value: expCard({
           pills: [
             { text: L({ es: "Remedio herbal", en: "Herbal remedy" }), kind: "type", icon: "fa-solid fa-mortar-pestle" },
-            rarityPill("common"),
+            rarityPill(remedyRarity(r)),
             { text: L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
-          rule: `<strong>${L({ es: "Aplicación", en: "Use" })}:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
-          source: L({ es: "Herbolario y Alquimia · Enfermedades y remedios de la jungla", en: "Herbalism & Apothecary · Jungle diseases and remedies" })
+          rule: `<strong>${L({ es: "Aplicación", en: "Use" })}:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`
         })
       },
       // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.

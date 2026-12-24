@@ -9,7 +9,7 @@ import { HAMUND_HERBS, HERBS_BY_ID, herbIconFor, herbItemData } from "./data/ham
 import { HERBAL_MEDICINE_ITEMS, HM_BY_ID, hmItemData } from "./data/herbal-medicine.mjs";
 import { MP_INGREDIENTS, MP_ING_BY_ID, MP_RECIPES, MP_REC_BY_ID, mpIngredientItemData, mpPotionItemData } from "./data/medica-plantarum.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
-import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
+import { REMEDIES, remedyItemData, remedyRarity } from "./data/remedies.mjs";
 import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS, adFloraItemData } from "./data/amethyst-dragon-flora.mjs";
 
 const MP_RARITY_COST = { common: 25, uncommon: 75, rare: 200, veryRare: 500, legendary: 1500 };
@@ -97,8 +97,7 @@ export function catalogEntries() {
   }
 
   for (const p of Object.values(EXPEDITION_POTIONS)) {
-    const label = loc(`Potion.${p.key}.name`);
-    const safeName = label && label !== `EXP.Potion.${p.key}.name` ? label : p.key;
+    const name = loc(`Potion.${p.key}.Name`);
     out.push({
       id: `hya_pot_${p.key}`,
       rawId: p.key,
@@ -106,8 +105,8 @@ export function catalogEntries() {
       chultKind: "expPotion",
       book: "herbolarioAlquimia",
       cat: "potions",
-      es: safeName,
-      en: safeName,
+      es: name,
+      en: name,
       rarity: p.rarity || "common",
       cost: Math.max(1, Number(p.price) || 25),
       tags: ["expedition", p.kind],
@@ -116,8 +115,7 @@ export function catalogEntries() {
   }
 
   for (const [disease, r] of Object.entries(REMEDIES)) {
-    const label = loc(`Remedy.${r.key}.name`);
-    const safeName = label && label !== `EXP.Remedy.${r.key}.name` ? label : r.key;
+    const name = loc(`Remedy.${disease}.Name`);
     out.push({
       id: `hya_rem_${disease}`,
       rawId: disease,
@@ -125,9 +123,9 @@ export function catalogEntries() {
       chultKind: "remedy",
       book: "herbolarioAlquimia",
       cat: "potions",
-      es: safeName,
-      en: safeName,
-      rarity: "common",
+      es: name,
+      en: name,
+      rarity: remedyRarity(r),
       cost: Math.max(1, Number(r.price) || 10),
       tags: ["expedition", "remedy"],
       img: r.img || "icons/svg/regen.svg"

@@ -563,7 +563,7 @@ export const PACKS = Object.freeze([
     id: "pack-burglar", folder: "starter", cost: 30, weight: 45, img: I.bag,
     en: "Burglar's Pack (Alternate)", es: "Paquete de ladrón (alternativo)",
     descEn: "Expanded burglar's kit with a backpack, 1,000 ball bearings, barbed caltrops, 10 ft of string, a bell, 5 candles, crowbar, hammer, 10 pitons, hooded lantern, 2 oil flasks, manacles, lock, 5 days of rations, tinderbox, waterskin, and 50 ft of hempen rope. Optional: add thieves' tools (+25 gp).",
-    descEs: "Equipo ampliado de ladrón con mochila, 1.000 bolas metálicas, abrojos dentados del módulo, 10 pies de cordel, campanilla, 5 velas, palanca, martillo, 10 pitones, linterna sorda, 2 frascos de aceite, grilletes, cerradura, 5 días de raciones, yesquero, odre y 50 pies de cuerda de cáñamo. Opción: añade herramientas de ladrón (+25 po).",
+    descEs: "Equipo ampliado de ladrón con mochila, 1.000 bolas metálicas, abrojos dentados, 10 pies de cordel, campanilla, 5 velas, palanca, martillo, 10 pitones, linterna sorda, 2 frascos de aceite, grilletes, cerradura, 5 días de raciones, yesquero, odre y 50 pies de cuerda de cáñamo. Opción: añade herramientas de ladrón (+25 po).",
     items: [
       { std: "backpack" }, { std: "ball-bearings" }, { gear: "barbed-caltrops" }, { std: "string" },
       { std: "bell" }, { std: "candle", qty: 5 }, { std: "crowbar" }, { std: "hammer" }, { std: "piton", qty: 10 },
@@ -631,7 +631,7 @@ export const PACKS = Object.freeze([
     id: "pack-artificer", folder: "class", cost: 50, weight: 35, img: I.cog,
     en: "Artificer's Pack", es: "Paquete de artífice",
     descEn: "Includes a backpack, blanket, hammer, 10 pitons, a moonrod, waterskin, 5 days of rations, woodcarver's tools, thieves' tools, tinker's field repair kit, and 2 curious trinkets. Optional: add alchemist's supplies (+50 gp) or smith's tools (+25 gp).",
-    descEs: "Incluye mochila, manta, martillo, 10 pitones, vara lunar, odre, 5 días de raciones, herramientas de tallista, herramientas de ladrón, kit de reparación de armero del módulo y 2 baratijas curiosas.",
+    descEs: "Incluye mochila, manta, martillo, 10 pitones, vara lunar, odre, 5 días de raciones, herramientas de tallista, herramientas de ladrón, kit de reparación de armero y 2 baratijas curiosas.",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "hammer" }, { std: "piton", qty: 10 },
       { gear: "moonrod" }, { std: "waterskin" }, { std: "rations", qty: 5 },
@@ -698,7 +698,7 @@ export const PACKS = Object.freeze([
     id: "pack-gladiator", folder: "class", cost: 16, weight: 45, img: I.net,
     en: "Gladiator's Pack", es: "Paquete de gladiador",
     descEn: "Includes a backpack, blanket, 10 ft chain, mess kit, 5 torches, tinderbox, gladiator net, trident (from the module catalog), 5 days of rations, and waterskin. Optional: replace the trident with a flail or shortsword (+4 gp).",
-    descEs: "Incluye mochila, manta, cadena de 10 pies, útiles de cocina, 5 antorchas, yesquero, red de gladiador, tridente del catálogo del módulo, 5 días de raciones y odre. Opción: sustituye el tridente por un mayal o espada corta (+4 po).",
+    descEs: "Incluye mochila, manta, cadena de 10 pies, útiles de cocina, 5 antorchas, yesquero, red de gladiador, tridente, 5 días de raciones y odre. Opción: sustituye el tridente por un mayal o espada corta (+4 po).",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "chain" }, { std: "mess-kit" },
       { std: "torch", qty: 5 }, { std: "tinderbox" }, { std: "net" }, { cat: "trident" },
@@ -709,7 +709,7 @@ export const PACKS = Object.freeze([
     id: "pack-halfling", folder: "class", cost: 10, weight: 30, img: I.tankard,
     en: "Halfling's Pack", es: "Paquete de mediano",
     descEn: "Includes a backpack, blanket, mess kit, bottle of wine, pouch, signal whistle, soap, barbed caltrops, 4 pitons, 5 torches, 4 curious trinkets, 10 ft of string, 5 days of rations, and waterskin.",
-    descEs: "Incluye mochila, manta, útiles de cocina, botella de vino, bolsa de cinturón, silbato de señal, jabón, abrojos dentados del módulo, 4 pitones, 5 antorchas, 4 baratijas curiosas, 10 pies de cordel, 5 días de raciones y odre.",
+    descEs: "Incluye mochila, manta, útiles de cocina, botella de vino, bolsa de cinturón, silbato de señal, jabón, abrojos dentados, 4 pitones, 5 antorchas, 4 baratijas curiosas, 10 pies de cordel, 5 días de raciones y odre.",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "mess-kit" }, { std: "wine" },
       { std: "pouch" }, { std: "signal-whistle" }, { std: "soap" }, { gear: "barbed-caltrops" },
@@ -768,7 +768,7 @@ export const PACKS = Object.freeze([
     id: "pack-monk", folder: "class", cost: 20, weight: 30, img: I.pole,
     en: "Monk's Pack", es: "Paquete de monje",
     descEn: "Includes a backpack, blanket, robes, belt pouch, sacred text (parchment), soap, 10 torches, tinderbox, 5 days of rations, waterskin, and a steel-capped staff from the module. Optional: add 25 ft of hempen rope (+5 gp).",
-    descEs: "Incluye mochila, manta, túnica, bolsa de cinturón, texto sagrado, jabón, 10 antorchas, yesquero, 5 días de raciones, odre y un bastón herrado del módulo (arma de monje). Opción: añade 25 pies de cuerda (+5 po).",
+    descEs: "Incluye mochila, manta, túnica, bolsa de cinturón, texto sagrado, jabón, 10 antorchas, yesquero, 5 días de raciones, odre y un bastón herrado (arma de monje). Opción: añade 25 pies de cuerda (+5 po).",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "robes" }, { std: "pouch" },
       { std: "parchment" }, { std: "soap" }, { std: "torch", qty: 10 }, { std: "tinderbox" },
@@ -790,7 +790,7 @@ export const PACKS = Object.freeze([
     id: "pack-pirate", folder: "class", cost: 40, weight: 40, img: I.anchor,
     en: "Pirate's Pack", es: "Paquete de pirata",
     descEn: "Includes a backpack, blanket, scimitar (from the module), bottle of rum, 5 torches, tinderbox, grappling hook, shovel, 5 days of rations, soap, hip flask, dagger, and 50 ft of hempen rope. Optional: add a parrot (+15 gp).",
-    descEs: "Incluye mochila, manta, cimitarra del catálogo del módulo, botella de ron, 5 antorchas, yesquero, garfio de escalada, pala, 5 días de raciones, jabón, petaca, daga y 50 pies de cuerda de cáñamo. Opción: añade un loro (+15 po).",
+    descEs: "Incluye mochila, manta, cimitarra, botella de ron, 5 antorchas, yesquero, garfio de escalada, pala, 5 días de raciones, jabón, petaca, daga y 50 pies de cuerda de cáñamo. Opción: añade un loro (+15 po).",
     items: [
       { std: "backpack" }, { std: "blanket" }, { cat: "scimitar" }, { std: "rum" },
       { std: "torch", qty: 5 }, { std: "tinderbox" }, { std: "grappling-hook-std" }, { std: "shovel" },
@@ -812,7 +812,7 @@ export const PACKS = Object.freeze([
     id: "pack-squire", folder: "class", cost: 28, weight: 65, img: I.shield,
     en: "Squire's Pack", es: "Paquete de escudero",
     descEn: "Includes a tent, backpack, bedroll, fine clothes, traveler's clothes, scroll case, 5 sheets of parchment, 5 torches, tinderbox, whetstone, honing oil (from the module), soap, 10 days of rations, and waterskin.",
-    descEs: "Incluye tienda de campaña, mochila, saco de dormir, ropa elegante, ropa de viajero, estuche de pergaminos, 5 hojas de pergamino, 5 antorchas, yesquero, piedra de afilar, aceite de piedra de afilar del módulo, jabón, 10 días de raciones y odre.",
+    descEs: "Incluye tienda de campaña, mochila, saco de dormir, ropa elegante, ropa de viajero, estuche de pergaminos, 5 hojas de pergamino, 5 antorchas, yesquero, piedra de afilar, aceite de piedra de afilar, jabón, 10 días de raciones y odre.",
     items: [
       { std: "tent" }, { std: "backpack" }, { std: "bedroll" }, { std: "fine-clothes" },
       { std: "traveler-clothes" }, { std: "map-case" }, { std: "parchment", qty: 5 },
@@ -824,7 +824,7 @@ export const PACKS = Object.freeze([
     id: "pack-strongman", folder: "class", cost: 25, weight: 95, img: I.hammer,
     en: "Strongman's Pack", es: "Paquete de forzudo",
     descEn: "Includes a tent, backpack, bedroll, crowbar, hammer, 10 pitons, 5 torches, tinderbox, mess kit, healer's kit, iron bear trap (from the module), 5 days of rations, 2 waterskins, and 50 ft of hempen rope.",
-    descEs: "Incluye tienda de campaña, mochila, saco de dormir, palanca, martillo, 10 pitones, 5 antorchas, yesquero, útiles de cocina, útiles de sanador, cepo de hierro del módulo, 5 días de raciones, 2 odres y 50 pies de cuerda de cáñamo.",
+    descEs: "Incluye tienda de campaña, mochila, saco de dormir, palanca, martillo, 10 pitones, 5 antorchas, yesquero, útiles de cocina, útiles de sanador, cepo de hierro, 5 días de raciones, 2 odres y 50 pies de cuerda de cáñamo.",
     items: [
       { std: "tent" }, { std: "backpack" }, { std: "bedroll" }, { std: "crowbar" },
       { std: "hammer" }, { std: "piton", qty: 10 }, { std: "torch", qty: 5 }, { std: "tinderbox" },
@@ -836,7 +836,7 @@ export const PACKS = Object.freeze([
     id: "pack-trapper", folder: "class", cost: 40, weight: 85, img: I.trap,
     en: "Trapper's Pack", es: "Paquete de trampero",
     descEn: "Includes a tent, backpack, bedroll, mess kit, iron bear trap (from the module), fishing tackle, 5 torches, tinderbox, 5 days of rations, waterskin, hunting bow (module catalog), and 20 arrows. Optional: replace with a longbow (+20 gp).",
-    descEs: "Incluye tienda de campaña, mochila, saco de dormir, útiles de cocina, cepo de hierro del módulo, aparejo de pesca, 5 antorchas, yesquero, 5 días de raciones, odre, arco de caza del módulo y 20 flechas. Opción: sustituye por arco largo (+20 po).",
+    descEs: "Incluye tienda de campaña, mochila, saco de dormir, útiles de cocina, cepo de hierro, aparejo de pesca, 5 antorchas, yesquero, 5 días de raciones, odre, arco de caza y 20 flechas. Opción: sustituye por arco largo (+20 po).",
     items: [
       { std: "tent" }, { std: "backpack" }, { std: "bedroll" }, { std: "mess-kit" },
       { gear: "bear-trap" }, { std: "fishing-tackle" }, { std: "torch", qty: 5 }, { std: "tinderbox" },
@@ -847,7 +847,7 @@ export const PACKS = Object.freeze([
     id: "pack-urchin", folder: "class", cost: 5, weight: 25, img: I.bag,
     en: "Urchin's Pack", es: "Paquete de pilluelo",
     descEn: "Includes a canvas sack, blanket, mess kit, chalk, poor clothes, crowbar, empty jug, dice set, 2 torches, string, tinderbox, signal whistle, soap, barbed caltrops, 2 days of rations, hip flask, dagger, and 3 trinkets. Optional: add a pet rat/cat/dog (+2 gp).",
-    descEs: "Incluye saco de lona, manta, útiles de cocina, tiza, ropa humilde, palanca, jarra vacía, dados, 2 antorchas, cordel, yesquero, silbato de señal, jabón, abrojos dentados del módulo, 2 días de raciones, petaca, daga y 3 baratijas.",
+    descEs: "Incluye saco de lona, manta, útiles de cocina, tiza, ropa humilde, palanca, jarra vacía, dados, 2 antorchas, cordel, yesquero, silbato de señal, jabón, abrojos dentados, 2 días de raciones, petaca, daga y 3 baratijas.",
     items: [
       { std: "sack" }, { std: "blanket" }, { std: "mess-kit" }, { std: "chalk" },
       { std: "poor-clothes" }, { std: "crowbar" }, { std: "empty-jug" }, { std: "dice-set" },
@@ -860,7 +860,7 @@ export const PACKS = Object.freeze([
     id: "pack-vampire-hunter", folder: "class", cost: 110, weight: 35, img: I.skull,
     en: "Vampire Hunter's Pack", es: "Paquete de cazador de vampiros",
     descEn: "Includes a backpack, blanket, 10 candles, tinderbox, crowbar, shovel, 4 torches, 2 flasks of oil, 2 wooden stakes, wooden holy symbol, steel mirror, rogueish crossbow (module catalog), 20 bolts, silver-sheen oil (module), waterskin, and holy water.",
-    descEs: "Incluye mochila, manta, 10 velas, yesquero, palanca, pala, 4 antorchas, 2 frascos de aceite, 2 estacas de madera, símbolo sagrado de madera, espejo de acero, ballesta picaresca del módulo, 20 virotes, aceite de brillo argénteo del módulo, odre y agua bendita.",
+    descEs: "Incluye mochila, manta, 10 velas, yesquero, palanca, pala, 4 antorchas, 2 frascos de aceite, 2 estacas de madera, símbolo sagrado de madera, espejo de acero, ballesta picaresca, 20 virotes, aceite de brillo argénteo, odre y agua bendita.",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "candle", qty: 10 }, { std: "tinderbox" },
       { std: "crowbar" }, { std: "shovel" }, { std: "torch", qty: 4 }, { std: "oil-flask", qty: 2 },
@@ -873,7 +873,7 @@ export const PACKS = Object.freeze([
     id: "pack-wizard", folder: "class", cost: 60, weight: 30, img: I.wand,
     en: "Wizard's Pack", es: "Paquete de mago",
     descEn: "Includes a backpack, blanket, arcane focus, quarterstaff, robes, herbalism kit, ink, ink pen, scroll case, 2 sheets of parchment, mess kit, mirror, moonrod, spellbook, soap, belt pouch, 2 days of rations, waterskin, and ceremonial dagger.",
-    descEs: "Incluye mochila, manta, foco arcano, bastón, túnica, kit de herboristería, tinta, pluma, estuche de pergaminos, 2 hojas de pergamino, útiles de cocina, espejo, vara lunar, libro de conjuros, jabón, bolsa de cinturón, 2 días de raciones, odre y daga ceremonial del módulo.",
+    descEs: "Incluye mochila, manta, foco arcano, bastón, túnica, kit de herboristería, tinta, pluma, estuche de pergaminos, 2 hojas de pergamino, útiles de cocina, espejo, vara lunar, libro de conjuros, jabón, bolsa de cinturón, 2 días de raciones, odre y daga ceremonial.",
     items: [
       { std: "backpack" }, { std: "blanket" }, { std: "arcane-focus" }, { cat: "quarterstaff" },
       { std: "robes" }, { std: "herbalism-kit" }, { std: "ink" }, { std: "ink-pen" },
@@ -888,7 +888,7 @@ export const PACKS = Object.freeze([
     id: "bundle-archer", folder: "bundles", cost: 75, weight: 20, img: I.sword,
     en: "Archer's Bundle", es: "Lote de arquero",
     descEn: "Includes leather armor, longbow, quiver with 20 arrows, longsword, scabbard, and dagger (using module catalog weapons/armor). Optional: swap for shortbow & shortsword (-30 gp).",
-    descEs: "Incluye armadura de cuero, arco largo, carcaj con 20 flechas, espada larga, vaina y daga del catálogo del módulo. Opción: cambia por arco corto y espada corta (-30 po).",
+    descEs: "Incluye armadura de cuero, arco largo, carcaj con 20 flechas, espada larga, vaina y daga. Opción: cambia por arco corto y espada corta (-30 po).",
     items: [
       { cat: "leather" }, { cat: "longbow" }, { std: "quiver" }, { cat: "arrows", qty: 20 },
       { cat: "longsword" }, { std: "scabbard" }, { cat: "dagger" }
@@ -898,7 +898,7 @@ export const PACKS = Object.freeze([
     id: "bundle-swashbuckler", folder: "bundles", cost: 45, weight: 25, img: I.sword,
     en: "Swashbuckler's Bundle", es: "Lote de espadachín",
     descEn: "Includes leather armor, rapier, scabbard, buckler shield (+1 AC from the module), fencing cloak, and 3 daggers.",
-    descEs: "Incluye armadura de cuero, estoque, vaina, rodela del módulo (+1 CA), capa de esgrima y 3 dagas.",
+    descEs: "Incluye armadura de cuero, estoque, vaina, rodela (+1 CA), capa de esgrima y 3 dagas.",
     items: [
       { cat: "leather" }, { cat: "rapier" }, { std: "scabbard" }, { cat: "buckler" },
       { std: "cloak" }, { cat: "dagger", qty: 3 }
@@ -918,7 +918,7 @@ export const PACKS = Object.freeze([
     id: "bundle-shield-master", folder: "bundles", cost: 100, weight: 70, img: I.shield,
     en: "Shield Master's Bundle", es: "Lote de maestro del escudo",
     descEn: "Includes chain mail, leather gauntlets (module), cloak, bashing shield (module), battleaxe, and dagger. Optional: add shortbow + 20 arrows (+25 gp) or swap chain mail for studded leather (-30 gp).",
-    descEs: "Incluye cota de mallas, guanteletes de cuero del módulo, capa, escudo de embestida del módulo, hacha de batalla y daga. Opción: añade arco corto + 20 flechas (+25 po) o cambia por cuero tachonado (-30 po).",
+    descEs: "Incluye cota de mallas, guanteletes de cuero, capa, escudo de embestida, hacha de batalla y daga. Opción: añade arco corto + 20 flechas (+25 po) o cambia por cuero tachonado (-30 po).",
     items: [
       { cat: "chain-mail" }, { cat: "leather-gauntlets" }, { std: "cloak" }, { cat: "bashing-shield" },
       { cat: "battleaxe" }, { cat: "dagger" }
@@ -928,7 +928,7 @@ export const PACKS = Object.freeze([
     id: "bundle-champion", folder: "bundles", cost: 250, weight: 70, img: I.shield,
     en: "Champion's Bundle", es: "Lote de campeón",
     descEn: "Includes plated chainmail (AC 17 heavy armor from the module), steel helm, cloak, greatsword, and 2 handaxes. Optional: swap greatsword for greataxe (-20 gp) or armor for chain mail (-125 gp).",
-    descEs: "Incluye malla con placas (armadura pesada CA 17 del módulo), yelmo de acero, capa, mandoble y 2 hachas de mano. Opción: cambia el mandoble por gran hacha (-20 po) o la armadura por cota de mallas (-125 po).",
+    descEs: "Incluye malla con placas (armadura pesada CA 17), yelmo de acero, capa, mandoble y 2 hachas de mano. Opción: cambia el mandoble por gran hacha (-20 po) o la armadura por cota de mallas (-125 po).",
     items: [
       { cat: "plated-chainmail" }, { std: "helm" }, { std: "cloak" }, { cat: "greatsword" }, { cat: "handaxe", qty: 2 }
     ]
@@ -947,7 +947,7 @@ export const PACKS = Object.freeze([
     id: "bundle-rogue", folder: "bundles", cost: 60, weight: 20, img: I.sword,
     en: "Rogue's Bundle", es: "Lote de pícaro",
     descEn: "Includes leather armor, rapier, shortbow, quiver with 20 arrows, parrying dagger, and dagger. Optional: add thieves' tools (+25 gp) or swap rapier for shortsword (-15 gp).",
-    descEs: "Incluye armadura de cuero, estoque, arco corto, carcaj con 20 flechas, daga de parada del módulo y daga. Opción: añade herramientas de ladrón (+25 po) o cambia el estoque por espada corta (-15 po).",
+    descEs: "Incluye armadura de cuero, estoque, arco corto, carcaj con 20 flechas, daga de parada y daga. Opción: añade herramientas de ladrón (+25 po) o cambia el estoque por espada corta (-15 po).",
     items: [
       { cat: "leather" }, { cat: "rapier" }, { cat: "shortbow" }, { std: "quiver" },
       { cat: "arrows", qty: 20 }, { cat: "parrying-dagger" }, { cat: "dagger" }
@@ -981,7 +981,7 @@ export const PACKS = Object.freeze([
     id: "bundle-lizardfolk", folder: "racial", cost: 30, weight: 50, img: I.shield,
     en: "Lizardfolk's Bundle", es: "Lote de hombre lagarto",
     descEn: "Includes a spiked shield (1d6 piercing from the module), greatclub, javelin, blowgun, 50 needles, backpack, blanket, belt pouch, mess kit, 5 torches, 5 days of rations, waterskin, 25 ft of hempen rope, and 2 trinkets.",
-    descEs: "Incluye escudo con pinchos (1d6 perforante del módulo), gran clava, jabalina, cerbatana, 50 agujas, mochila, manta, bolsa de cinturón, útiles de cocina, 5 antorchas, 5 días de raciones, odre, 25 pies de cuerda y 2 baratijas.",
+    descEs: "Incluye escudo con pinchos (1d6 perforante), gran clava, jabalina, cerbatana, 50 agujas, mochila, manta, bolsa de cinturón, útiles de cocina, 5 antorchas, 5 días de raciones, odre, 25 pies de cuerda y 2 baratijas.",
     items: [
       { cat: "spiked-shield" }, { cat: "greatclub" }, { cat: "javelin" }, { cat: "blowgun" },
       { cat: "blowgun-needles", qty: 50 }, { std: "backpack" }, { std: "blanket" }, { std: "pouch" },
@@ -1004,7 +1004,7 @@ export const PACKS = Object.freeze([
     id: "bundle-bugbear", folder: "racial", cost: 45, weight: 90, img: I.chest,
     en: "Bugbear's Bundle", es: "Lote de osgo",
     descEn: "Includes glade leathers (hide-equivalent armor from the module), shield (steel buckler), morningstar, javelin, backpack, 5 torches, tinderbox, mess kit, iron bear trap (module), 5 days of rations, waterskin, and 50 ft of hempen rope.",
-    descEs: "Incluye cueros de claro del módulo, rodela de acero, lucero del alba, jabalina, mochila, 5 antorchas, yesquero, útiles de cocina, cepo de hierro del módulo, 5 días de raciones, odre y 50 pies de cuerda de cáñamo.",
+    descEs: "Incluye cueros de claro, rodela de acero, lucero del alba, jabalina, mochila, 5 antorchas, yesquero, útiles de cocina, cepo de hierro, 5 días de raciones, odre y 50 pies de cuerda de cáñamo.",
     items: [
       { cat: "glade-leathers" }, { cat: "steel-buckler" }, { cat: "morningstar" }, { cat: "javelin" },
       { std: "backpack" }, { std: "torch", qty: 5 }, { std: "tinderbox" }, { std: "mess-kit" },
@@ -1028,7 +1028,7 @@ export const PACKS = Object.freeze([
     id: "bundle-hobgoblin", folder: "racial", cost: 150, weight: 120, img: I.shield,
     en: "Hobgoblin's Bundle", es: "Lote de hobgoblin",
     descEn: "Includes chain mail, bashing shield (module), longsword, longbow, quiver with 20 arrows, backpack, bedroll, mess kit, tinderbox, 5 torches, 10 iron spikes, 10 days of rations, waterskin, and 50 ft of hempen rope. Optional: replace longsword with greatsword (+30 gp).",
-    descEs: "Incluye cota de mallas, escudo de embestida del módulo, espada larga, arco largo, carcaj con 20 flechas, mochila, saco de dormir, útiles de cocina, yesquero, 5 antorchas, 10 estacas de hierro, 10 días de raciones, odre y 50 pies de cuerda. Opción: cambia por mandoble (+30 po).",
+    descEs: "Incluye cota de mallas, escudo de embestida, espada larga, arco largo, carcaj con 20 flechas, mochila, saco de dormir, útiles de cocina, yesquero, 5 antorchas, 10 estacas de hierro, 10 días de raciones, odre y 50 pies de cuerda. Opción: cambia por mandoble (+30 po).",
     items: [
       { cat: "chain-mail" }, { cat: "bashing-shield" }, { cat: "longsword" }, { cat: "longbow" },
       { std: "quiver" }, { cat: "arrows", qty: 20 }, { std: "backpack" }, { std: "bedroll" },
@@ -1040,7 +1040,7 @@ export const PACKS = Object.freeze([
     id: "bundle-kobold", folder: "racial", cost: 20, weight: 55, img: I.trap,
     en: "Kobold's Bundle", es: "Lote de kóbold",
     descEn: "Includes leather armor, dagger, sling, 20 sling bullets, heavy throwing rock, iron bear trap (module), backpack, blanket, 2 days of rations, 2 torches, tinderbox, cheap wine, mess kit, dice set, waterskin, and 2 trinkets.",
-    descEs: "Incluye armadura de cuero, daga, honda, 20 balas de honda, piedra arrojadiza, cepo de hierro del módulo, mochila, manta, 2 días de raciones, 2 antorchas, yesquero, vino barato, útiles de cocina, dados, odre y 2 baratijas.",
+    descEs: "Incluye armadura de cuero, daga, honda, 20 balas de honda, piedra arrojadiza, cepo de hierro, mochila, manta, 2 días de raciones, 2 antorchas, yesquero, vino barato, útiles de cocina, dados, odre y 2 baratijas.",
     items: [
       { cat: "leather" }, { cat: "dagger" }, { cat: "sling" }, { cat: "sling-bullets", qty: 20 },
       { std: "throwing-rock" }, { gear: "bear-trap" }, { std: "backpack" }, { std: "blanket" },

@@ -61,7 +61,6 @@ export function potionItemData(key, qty = 1) {
   const spec = potionSpec(key);
   if (!spec) return null;
   const name = loc(`Potion.${key}.Name`);
-  const desc = loc(`Potion.${key}.Desc`);
   return {
     name,
     type: "consumable",
@@ -80,9 +79,8 @@ export function potionItemData(key, qty = 1) {
             rarityPill(spec.rarity),
             { text: L(LBL.oneUse), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
-          body: `<p>${desc}</p>`,
-          rule: L({ es: "<strong>Uso en juego:</strong> Bébela como acción (1 uso; se consume al utilizarse). El módulo aplica el efecto automáticamente en la marcha o el campamento.", en: "<strong>In play:</strong> Drink it as an action (1 use; consumed when used). The module applies the effect automatically during the march or at camp." }),
-          source: L({ es: "Herbolario y Alquimia · Pociones de expedición", en: "Herbalism & Apothecary · Expedition potions" })
+          body: `<p>${loc(`Potion.${key}.Look`)}</p><p>${loc(`Potion.${key}.Desc`)}</p>`,
+          rule: loc("Potion.DrinkRule")
         })
       },
       // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.

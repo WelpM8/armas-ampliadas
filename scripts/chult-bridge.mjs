@@ -15,16 +15,19 @@ export function chultApi() {
 
 /** Lo que tiene Expedición y el Herbolario no: su equipo de viaje (machetes, botas, mosquiteras…) y sus platos. */
 export const isTravelGear = (e) => e?.chultKind === "shelterGear" || e?.chultKind === "meal";
+/** Y sus 18 pociones y 32 remedios: con Expedición se venden los suyos, no la copia del Herbolario. */
+const isJourneyMedicine = (e) => e?.chultKind === "expPotion" || e?.chultKind === "remedy";
 function chultGear() {
   const ec = globalThis.game?.modules?.get?.("expedicion-chult");
   const list = ec?.active ? (ec.api ?? globalThis.ExpedicionChult)?.chultCatalog?.() : null;
-  return Array.isArray(list) ? list.filter(isTravelGear) : [];
+  return Array.isArray(list) ? list.filter(e => isTravelGear(e) || isJourneyMedicine(e)) : [];
 }
 
 export function chultCatalog() {
   try {
-    const api = chultApi(), res = api?.catalog?.() ?? api?.chultCatalog?.(), list = Array.isArray(res) ? res : [], have = new Set(list.map(e => e.id));
-    return [...list, ...chultGear().filter(e => !have.has(e.id))];
+    const api = chultApi(), res = api?.catalog?.() ?? api?.chultCatalog?.(), list = Array.isArray(res) ? res : [], mine = chultGear();
+    const kept = mine.some(isJourneyMedicine) ? list.filter(e => !isJourneyMedicine(e)) : list, have = new Set(kept.map(e => e.id));
+    return [...kept, ...mine.filter(e => !have.has(e.id))];
   } catch {
     return [];
   }

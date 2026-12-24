@@ -955,7 +955,7 @@
       "thunder-arrows": "Atop a steel shaft sit concentric metallic rings expanding outward, reminiscent of sound waves.\n\n### Mechanics\n- **Shockwave:** Anyone struck must make a **DC 13** Dexterity saving throw or be **knocked back 10 feet** (no effect on a success).\n- **Area of Effect:** Can be shot next to targets to create an AoE affecting every creature within **5 feet** of where it lands; each adjacent target must make the save.",
       "rope-arrows": "A standard arrow with a **20-foot length of rope** attached to it.\n\n### Mechanics\n- **Grapple or Pull:** Aside from makeshift grappling, while stuck in a living target of **Medium size or smaller**, you can make a **Strength contest** to pull the rope. If you win, the target is knocked **prone** and **pulled forward 10 feet**.",
       "smoke-arrows": "Boasts a small metal canister as an arrowhead that ruptures on contact.\n\n### Mechanics\n- **Smoke Cloud:** On striking a surface, disperses smoke in a **10-foot-radius sphere**. Anyone within the smoke suffers from the **blinded** condition.",
-      "armor-piercing-arrows": "A heavy, dense metal shaft that flies as easily as a traditional arrow, tipped with four razor-sharp prongs designed to exploit armor weakpoints.\n\n### Mechanics\n- **Armor Penetration:** Reduces the target's **AC by 2** for this attack (**+2 to hit** in Foundry), but **decreases total damage by 4**.",
+      "armor-piercing-arrows": "A heavy, dense metal shaft that flies as easily as a traditional arrow, tipped with four razor-sharp prongs designed to exploit armor weakpoints.\n\n### Mechanics\n- **Armor Penetration:** Reduces the target's **AC by 2** for this attack, but **decreases total damage by 4**.",
       "charm-arrows": "A standard arrow with a heart-shaped arrowhead on the end. Cupid would be proud.\n\n### Mechanics\n- **Heartstruck:** A target hit takes normal damage regardless of the save and must succeed on a **Wisdom saving throw** or suffer the effects of *Charm Person* (regards you as a friendly acquaintance until it ends or you/companions harm it; knows it was charmed afterward).",
       "mark-hunter-arrows": "With an arrowhead shaped like a leaf, this arrow ensures its user will always know where to find their quarry.\n\n### Mechanics\n- **Hunter's Mark:** Targets hit suffer the effects of *Hunter's Mark* for **1 hour** (or until either the target or user dies): you deal an extra **1d6 damage** on weapon hits against it and have **advantage** on Wisdom (**Perception** or **Survival**) checks to find it.",
       "suppressing-arrows": "Despite looking like normal arrows at a glance, these feel much lighter and feature slotted arrowheads.\n\n### Mechanics\n- **Sensory Suppression:** Targets hit must make a **DC 15** Wisdom saving throw. On a failure, the target is **blinded** and **deafened** for **2 rounds** (halved to **1 round** on a success).",
@@ -1132,7 +1132,7 @@
       "thunder-bolts": "Atop a steel shaft sit concentric metallic rings expanding outward, reminiscent of sound waves.\n\n### Mechanics\n- **Shockwave:** Anyone struck must make a **DC 13** Dexterity saving throw or be **knocked back 10 feet** (no effect on a success).\n- **Area of Effect:** Can be shot next to targets to create an AoE affecting every creature within **5 feet** of where it lands; each adjacent target must make the save.",
       "rope-bolts": "A standard bolt with a **20-foot length of rope** attached to it.\n\n### Mechanics\n- **Grapple or Pull:** Aside from makeshift grappling, while stuck in a living target of **Medium size or smaller**, you can make a **Strength contest** to pull the rope. If you win, the target is knocked **prone** and **pulled forward 10 feet**.",
       "smoke-bolts": "Boasts a small metal canister as an arrowhead that ruptures on contact.\n\n### Mechanics\n- **Smoke Cloud:** On striking a surface, disperses smoke in a **10-foot-radius sphere**. Anyone within the smoke suffers from the **blinded** condition.",
-      "armor-piercing-bolts": "A heavy, dense metal shaft that flies as easily as a traditional bolt, tipped with four razor-sharp prongs designed to exploit armor weakpoints.\n\n### Mechanics\n- **Armor Penetration:** Reduces the target's **AC by 2** for this attack (**+2 to hit** in Foundry), but **decreases total damage by 4**.",
+      "armor-piercing-bolts": "A heavy, dense metal shaft that flies as easily as a traditional bolt, tipped with four razor-sharp prongs designed to exploit armor weakpoints.\n\n### Mechanics\n- **Armor Penetration:** Reduces the target's **AC by 2** for this attack, but **decreases total damage by 4**.",
       "charm-bolts": "A standard bolt with a heart-shaped arrowhead on the end. Cupid would be proud.\n\n### Mechanics\n- **Heartstruck:** A target hit takes normal damage regardless of the save and must succeed on a **Wisdom saving throw** or suffer the effects of *Charm Person* (regards you as a friendly acquaintance until it ends or you/companions harm it; knows it was charmed afterward).",
       "mark-hunter-bolts": "With an arrowhead shaped like a leaf, this bolt ensures its user will always know where to find their quarry.\n\n### Mechanics\n- **Hunter's Mark:** Targets hit suffer the effects of *Hunter's Mark* for **1 hour** (or until either the target or user dies): you deal an extra **1d6 damage** on weapon hits against it and have **advantage** on Wisdom (**Perception** or **Survival**) checks to find it.",
       "suppressing-bolts": "Despite looking like normal bolts at a glance, these feel much lighter and feature slotted arrowheads.\n\n### Mechanics\n- **Sensory Suppression:** Targets hit must make a **DC 15** Wisdom saving throw. On a failure, the target is **blinded** and **deafened** for **2 rounds** (halved to **1 round** on a success).",
@@ -4049,7 +4049,7 @@
       "fimr-rune-unassailable": "Besiegers hate it: it is the rune of gates that were never opened.",
       "fimr-rune-vampiric": "It drinks slowly and shares what it drinks with its owner, who has slept badly ever since.",
       "ll-bandolier": "A rugged leather chest rig fitted with cartridge loops and twin quick-draw holsters.\n\n### Capacity\n- **Ammunition:** Holds up to **40 shots** worth of firearm ammunition in its pouches.\n- **Holsters:** Includes two holsters—one at the hip for **1 small firearm** and one on the back for **1 long or scatter firearm**.",
-      "ll-gun-oil": "Specialized lubricating and cleaning oil required to perform firearm maintenance.\n\n### Maintenance\n- **Restores Reliability:** Consumed during maintenance (1 hour of light activity with a gunsmith's kit, 1 oil per firearm maintained) to restore a firearm's reliability die to its highest value.\n- **In Foundry:** Can also be used directly from the sheet or Gunsmith Workbench to maintain a firearm.",
+      "ll-gun-oil": "Specialized lubricating and cleaning oil required to perform firearm maintenance.\n\n### Maintenance\n- **Restores Reliability:** Consumed during maintenance (1 hour of light activity with a gunsmith's kit, 1 oil per firearm maintained) to restore a firearm's reliability die to its highest value.",
       "ll-gunsmiths-kit": "This specialized toolkit contains metal files, scourers, cloths, polish, and precision implements to strip, maintain, modify, and repair firearms.\n\n### Kit Uses\n- **Maintenance (1-hour light activity):** With the kit and gun oil, you maintain a number of firearms equal to your Dexterity modifier (minimum 1), expending 1 gun oil per firearm to restore its reliability die to its highest value (the firearm's \"Maintenance\" activity). During that hour you may also attach or detach mods and apply oils.\n- **Repair Broken or Sabotaged Firearm (1 hour):** Make a **Dexterity (gunsmith's kit)** check against the firearm's Repair DC. On a success, a broken-quality firearm becomes poor quality; on a failure, it breaks permanently.\n- **Sabotage (1 minute):** Discreetly disable a firearm or similar weapon (such as a cannon). The tampering isn't obvious unless inspected, and the weapon cannot make ranged weapon attacks until maintained or otherwise fixed.\n- **Related Skill Checks:** Proficiency also aids **Arcana** and **History** (identifying firearms and magical mods), **Investigation** (examining the scene of a gunfight), and **Medicine** (treating gunshot wounds).\n- **Clear a breakdown (an action):** When the weapon misfires and breaks down, the kit gives you advantage on the check to repair it; if you beat the DC by 5 or more, its misfire number also drops by 1. During a short rest, the kit leaves your firearms clean and free of breakdowns.\n\n### Repair DCs\n| Firearm Category | DC |\n| --- | --- |\n| Simple firearm | DC 10 |\n| Martial firearm | DC 15 |\n| Piece of ordnance | DC 20 |",
       "ll-gunners-pack": "Starting equipment bundle for gunners and artillerists, cheaper than buying each item separately.\n\n### Pack Contents\n- 1 backpack and 1 waterskin\n- 1 gunsmith's kit and 2 flasks of gun oil\n- 1 hooded lantern\n- 10 days of rations",
       "ll-duergar-gunner-hat": "This wide-brimmed, tall leather hat sports a creased crown and rolled brim in a distinctive purple-grey hue.\n\n### Benefits (Requires Attunement)\n- **Sunlight Immunity:** If you have the *Sunlight Sensitivity* trait, you are unaffected by it.\n- **Firearm Mastery:** You gain proficiency with **simple firearms** and **martial firearms**.\n- **Keen Scrutiny:** You have **advantage on Wisdom (Insight) checks** made to discern lies and omissions.\n- **Language:** You can speak, read, and write **Undercommon**.\n\n### Quirk\nEach day at dawn while attuned, there is a **50% chance** you sprout a full handlebar moustache (or, if you already have one, it styles itself into a handlebar moustache and grows visibly thicker).",
@@ -9954,48 +9954,58 @@
       "explorer_1": {
         "Name": "Lesser Explorer's Potion",
         "Short": "Explorer +1d4",
-        "Desc": "For 8 hours of travel, add +1d4 to navigation, foraging, hunting, water, cache, or herb rolls."
+        "Desc": "During the march you add 1d4 to your rolls to guide the party, hunt, fish, forage, find water and explore.",
+        "Look": "Green and cloudy, with a leaf at the bottom that always points the same way. Tastes of freshly trodden grass."
       },
       "explorer_2": {
         "Name": "Explorer's Potion",
         "Short": "Explorer +1d6",
-        "Desc": "For 8 hours of travel, add +1d6 to navigation, foraging, hunting, water, cache, or herb rolls."
+        "Desc": "During the march you add 1d6 to your rolls to guide the party, hunt, fish, forage, find water and explore.",
+        "Look": "The leaf at the bottom turns slowly, as if looking for something. Drinkers start noticing which side of the trunks the moss grows on."
       },
       "explorer_3": {
         "Name": "Greater Explorer's Potion",
         "Short": "Explorer +1d8",
-        "Desc": "For 8 hours, add +1d8 to exploration rolls and negate march disadvantage (includes camp survival)."
+        "Desc": "During the march you add 1d8 to your rolls to guide the party, hunt, fish, forage, find water and explore, and doing them on the move doesn't give you disadvantage. If you drink it when making camp, you add 1d8 to your activity that night.",
+        "Look": "A green so clean it looks like light through the canopy. For a few hours the jungle stops being a wall and becomes a sentence you can read."
       },
       "watcher_1": {
         "Name": "Lesser Watcher's Potion",
         "Short": "Watcher +2",
-        "Desc": "For 8 hours (march or night watch), gain +2 to passive Perception."
+        "Desc": "You add 2 to your passive Perception when you keep watch.",
+        "Look": "Pale blue and very cold. As you swallow, the sounds of the night come apart from one another."
       },
       "watcher_2": {
         "Name": "Watcher's Potion",
         "Short": "Watcher +3",
-        "Desc": "For 8 hours, gain +3 to passive Perception and negate the -5 penalty from fog, night, or fast pace."
+        "Desc": "You add 3 to your passive Perception when you keep watch, and fog, night, haze and a fast pace take nothing from you.",
+        "Look": "Dark blue, with a spark that flickers when someone moves nearby. Sentries call it “the third eye” and don't share it."
       },
       "watcher_3": {
         "Name": "Greater Watcher's Potion",
         "Short": "Watcher +5",
-        "Desc": "For 8 hours, gain +5 to passive Perception and prevent the party from being surprised on your watch."
+        "Desc": "You add 5 to your passive Perception when you keep watch, fog, night, haze and a fast pace take nothing from you, and nothing surprises you on your watch.",
+        "Look": "Black and full of stars that aren't tonight's. Drinkers hear a leaf fall and know which tree it came from."
       },
       "restorative_1": {
         "Name": "Lesser Restorative Potion",
         "Short": "No fatigue",
-        "Desc": "Clears daytime fatigue so you can perform your camp activity without disadvantage."
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity.",
+        "Look": "Light amber, smelling of oranges and a freshly made bed. It doesn't take away sleep, but talks it into waiting a while."
       },
       "restorative_2": {
         "Name": "Restorative Potion",
         "Short": "No fatigue +1d4",
-        "Desc": "Clears daytime fatigue and adds +1d4 to your camp activity."
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity, and you add 1d4 to its roll.",
+        "Look": "Amber and thick as honey. Your legs stop complaining halfway through a sentence."
       },
       "restorative_3": {
         "Name": "Greater Restorative Potion",
         "Short": "No fatigue +1d6",
-        "Desc": "Clears daytime fatigue, adds +1d6 at camp, and reduces 1 level of exhaustion."
-      }
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity, you add 1d6 to its roll, and you lose 1 level of exhaustion.",
+        "Look": "A swallow of warm gold that runs down to your heels. Some swear that after drinking it their pack weighs less."
+      },
+      "DrinkRule": "<strong>Drinking it:</strong> takes an action. It lasts 8 hours: that day's march or camp, depending on when you take it."
     },
     "Badge": {
       "Enhance": "Enhanced"
@@ -10022,7 +10032,7 @@
       "ModHint": "Threat modifier on this table: +{n} to d100."
     },
     "Remedy": {
-      "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease. To give it to someone else, target them before using it (or give it from the Grievous Wounds clinic).",
+      "Rule": "Take it before the morning save: you add 1d4 to the next one against {disease}. A second dose adds nothing more until you make that save. You can also give it to someone else.",
       "NotSick": "{name} does not have {disease}: the remedy is not used up.",
       "Already": "{name} has already taken a remedy against {disease}; it works on the next save.",
       "Taken": "{name} takes the remedy: +1d4 to the next save against {disease}.",

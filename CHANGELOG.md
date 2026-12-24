@@ -1,3 +1,9 @@
+## 2.11.4
+
+- `chultCatalog`: con Expedición activa, sus pociones y remedios sustituyen a la copia del Herbolario. Las entradas `hya_pot_*` y `hya_rem_*` guardadas en una tienda se siguen pudiendo construir.
+- Herbolario: nombres de pociones y remedios en el catálogo (buscaba `.name` en vez de `.Name`), rareza de los remedios según su precio y fichas nuevas de las pociones de expedición.
+- Fichas: sin «del módulo» en 21 lotes, sin «en Foundry» en *Flechas* y *Virotes perforacorazas* y *Aceite de mantenimiento*, y sin «vosotros» en tres objetos.
+
 ## 2.11.3
 
 - `isTravelGear`: el equipo y los platos de viaje de Expedición por Chult 1.57.0. La tienda general y el mercader de Chult venden los dos; la taberna, los platos.

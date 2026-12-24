@@ -43,22 +43,22 @@ function kindFor(r) {
 }
 
 /** Un arma con Marca (con la probabilidad del grado) o, si no, de un material especial; nunca un arma corriente. */
-function weaponFind(maxRarity, tier, rng) {
+async function weaponFind(maxRarity, tier, rng) {
   const pool = themed(equipmentPool(maxRarity, "weapon"));
   if (!pool.length) return null;
   const branded = rng() < tier.brandChance;
   let last = null;
   for (let i = 0; i < MAX_WEAPON_TRIES; i++) {
     const c = pickFrom(pool);
-    last = branded
+    last = await (branded
       ? buildLootEntry(c.source, c.entry, { includeBrands: true, brandChance: 1, brandMaxMilestone: tier.brandMilestone, includeMaterials: false, maxRarity, region: THEME })
-      : buildLootEntry(c.source, c.entry, { includeBrands: false, includeMaterials: true, materialChance: 1, maxRarity });
+      : buildLootEntry(c.source, c.entry, { includeBrands: false, includeMaterials: true, materialChance: 1, maxRarity }));
     if (isSpecial(last)) return last;
   }
   return last;
 }
 
-function findOne(kind, maxRarity, tier, rng) {
+async function findOne(kind, maxRarity, tier, rng) {
   if (kind === "weapon") return weaponFind(maxRarity, tier, rng);
   if (kind === "armor") {
     const pool = themed(equipmentPool(maxRarity, "armor"));
@@ -89,13 +89,13 @@ function markFound(entry, { day, terrain, terrainLabel }) {
  * Los hallazgos de un alijo, con la forma del botín del Generador.
  * @param {{ total?: number, meatgrinder?: boolean, level?: number, day?: number|null, terrain?: string|null, terrainLabel?: string, rng?: () => number }} o
  */
-export function rollChultFind({ total = 0, meatgrinder = false, level = 1, day = null, terrain = null, terrainLabel = "", rng = Math.random } = {}) {
+export async function rollChultFind({ total = 0, meatgrinder = false, level = 1, day = null, terrain = null, terrainLabel = "", rng = Math.random } = {}) {
   const tierKey = tierForLevel(level);
   const tier = LOOT_TIERS[tierKey];
   const maxRarity = Number(total) >= 18 ? bump(tier.maxRarity) : tier.maxRarity;
   const items = [];
   for (let i = 0; i < (meatgrinder ? 2 : 1); i++) {
-    const e = findOne(kindFor(rng()), maxRarity, tier, rng) ?? findOne("consumable", maxRarity, tier, rng);
+    const e = await findOne(kindFor(rng()), maxRarity, tier, rng) ?? await findOne("consumable", maxRarity, tier, rng);
     if (e) items.push(markFound(e, { day, terrain, terrainLabel }));
   }
   return {
@@ -123,7 +123,7 @@ export async function onCacheOpened(data = {}) {
   if (!getSetting("chultCaches")) return null;
   const chance = Math.max(0, Math.min(100, Number(getSetting("chultCacheChance")) || 0));
   if (!(Math.random() * 100 < chance)) return null;
-  const loot = rollChultFind({ total: data.total, meatgrinder: data.meatgrinder ?? isMeatgrinder(), level: partyLevel(), day: data.day, terrain: data.terrain, terrainLabel: data.terrainLabel });
+  const loot = await rollChultFind({ total: data.total, meatgrinder: data.meatgrinder ?? isMeatgrinder(), level: partyLevel(), day: data.day, terrain: data.terrain, terrainLabel: data.terrainLabel });
   if (!loot.items.length) return null;
   const recipient = data.recipientId ? game.actors?.get?.(data.recipientId) ?? null : null;
   const subtitle = [data.name, data.terrainLabel, data.day ? loc("Chult.Day", { day: data.day }) : ""].filter(Boolean).join(" · ");

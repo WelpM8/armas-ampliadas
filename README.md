@@ -78,7 +78,7 @@ Foundry está en español, y en inglés si no.
 
 ## API
 
-`ArmasAmpliadas.openForge(actor)`, `openUpdate()`, `openDiagnostics()`, `herbolario.openHerbalism(actorId, { tab })`, `enchant(actor, objeto, propiedad, tipo)`,
+`ArmasAmpliadas.openForge(actor)`, `openStyleFinder(actor, mercader)`, `openRivals(actor)`, `openUpdate()`, `openDiagnostics()`, `herbolario.openHerbalism(actorId, { tab })`, `enchant(actor, objeto, propiedad, tipo)`,
 `applyMaterial(objeto, material)`, `setWet(objeto, true|false)`, `toggleGlow(objeto)`, `syncPacks({ force: true })`,
 `renderHud()`, `reload(objeto)`, `repair(actor, objeto)`.
 

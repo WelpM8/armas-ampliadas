@@ -59,19 +59,19 @@ const { MERCHANT_SPECIALTIES, buyShopItem, buyCartItems, merchantShopItems } = a
 
 const wPool = equipmentPool("legendary", "wondrous");
 assert.ok(wPool.length > 0, "wondrous pool should not be empty");
-assert.ok(wPool.every(x => x.source === "gear" && (x.entry?.book === "nybor" || x.entry?.book === "fimr" || x.entry?.book === "lockedLoaded") && x.entry?.kind === "equipment"));
+assert.ok(wPool.every(x => x.source === "gear" && x.entry?.kind === "equipment" && (["nybor", "fimr", "lockedLoaded"].includes(x.entry.book) || !["common", undefined].includes(x.entry.rarity))));
 
 const allPool = equipmentPool("legendary", "all");
 assert.ok(allPool.some(x => x.source === "gear") && allPool.some(x => x.source === "catalog"));
 
-const loot = generateLoot({ tier: "t4", maxRarity: "legendary", equipmentCount: 3, equipmentScope: "wondrous", materialsCount: 0, consumablesCount: 0, includeCoins: false });
+const loot = await generateLoot({ tier: "t4", maxRarity: "legendary", equipmentCount: 3, equipmentScope: "wondrous", materialsCount: 0, consumablesCount: 0, includeCoins: false });
 assert.equal(loot.items.length, 3);
 for (const item of loot.items) {
   assert.equal(item.source, "gear");
   assert.equal(item.category, "wondrous");
   assert.ok(item.name && !item.name.includes("undefined"));
 }
-rerollLootEntry(loot, loot.items[0].uid, { equipmentScope: "wondrous" });
+await rerollLootEntry(loot, loot.items[0].uid, { equipmentScope: "wondrous" });
 assert.equal(loot.items[0].category, "wondrous");
 assert.equal(loot.items[0].source, "gear");
 
@@ -128,7 +128,7 @@ assert.equal(richActor.system.currency.gp, 500);
 const forgeSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/forge-app.mjs"), "utf8");
 assert.ok(forgeSrc.includes('opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)'));
 
-const spLoot = generateLoot({ tier: "t1", maxRarity: "common", equipmentCount: 5, equipmentScope: "weapon", materialsCount: 0, consumablesCount: 0, includeCoins: false, includeBrands: false, includeMaterials: false });
+const spLoot = await generateLoot({ tier: "t1", maxRarity: "common", equipmentCount: 5, equipmentScope: "weapon", materialsCount: 0, consumablesCount: 0, includeCoins: false, includeBrands: false, includeMaterials: false });
 assert.ok(spLoot.items.every(x => Number.isFinite(x.priceGp) && x.priceGp >= 0));
 
 
@@ -141,11 +141,11 @@ assert.ok(imbued.flags?.["armas-ampliadas"]?.brands?.length >= 1, "imbueWeaponWi
 
 // Escala, temática y búsqueda rápida en Loot
 assert.ok(LOOT_THEMES.includes("gunpowder") && LOOT_THEMES.includes("arcanis"));
-const scaledLoot = generateLoot({ tier: "t1", maxRarity: "uncommon", equipmentCount: 2, materialsCount: 0, consumablesCount: 1, scale: 3, theme: "gunpowder", includeCoins: false, includeBrands: false, includeMaterials: false });
+const scaledLoot = await generateLoot({ tier: "t1", maxRarity: "uncommon", equipmentCount: 2, materialsCount: 0, consumablesCount: 1, scale: 3, theme: "gunpowder", includeCoins: false, includeBrands: false, includeMaterials: false });
 assert.equal(scaledLoot.items.length, 9, "scale=3 triplica los objetos generados");
 const hits = searchLootCatalog("espada", 5);
 assert.ok(hits.length > 0, "searchLootCatalog encuentra objetos en español");
-const added = addSpecificLootEntry(scaledLoot, hits[0].source, hits[0].id);
+const added = await addSpecificLootEntry(scaledLoot, hits[0].source, hits[0].id);
 assert.ok(added && scaledLoot.items.length === 10, "addSpecificLootEntry añade el objeto exacto");
 assert.ok(forgeSrc.includes("static _lastTab") && forgeSrc.includes("shopRarity") && forgeSrc.includes("sellSelected") && forgeSrc.includes("resetShopFilters") && forgeSrc.includes("selectAllSell"));
 const merchSrc = fs.readFileSync(path.join(ROOT, "scripts/apps/merchant-app.mjs"), "utf8");
@@ -157,7 +157,7 @@ globalThis.CONFIG.DND5E.itemProperties ??= {};
 // Nuevas temáticas, especialidades, presets y carpeta gems en materiales
 for (const t of ["tavern", "alchemist", "realms"]) {
   assert.ok(LOOT_THEMES.includes(t), `Missing LOOT_THEME ${t}`);
-  const themed = generateLoot({ tier: "t2", theme: t, equipmentCount: 1, materialsCount: 1, consumablesCount: 2 });
+  const themed = await generateLoot({ tier: "t2", theme: t, equipmentCount: 1, materialsCount: 1, consumablesCount: 2 });
   assert.ok(themed.items.length >= 2, `Theme ${t} should generate items`);
 }
 for (const sp of ["gunsmith", "monsterHunter", "blackMarket"]) {

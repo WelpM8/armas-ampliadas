@@ -4,6 +4,7 @@
  */
 import { chatCard } from "./chat-card.mjs";
 import { MODULE_ID, esc, loc } from "./constants.mjs";
+import { CATALOG } from "./data/catalog.mjs";
 import { RUNESTONES, RUNESTONE_BY_KEY, RUNESTONE_CREATURES, RUNESTONE_ELEMENTS } from "./data/runestones.mjs";
 import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { payGold, purseCp } from "./money.mjs";
@@ -14,6 +15,11 @@ import { syncWeaponBane } from "./bane-bridge.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
 
 const ARMOR_TYPES = new Set(["light", "medium", "heavy", "shield"]);
+/** La sintonización con la que viene una pieza del catálogo. */
+const factoryAttunement = (item) => {
+  const a = CATALOG.find(e => e.id === item?.flags?.[MODULE_ID]?.id)?.attunement;
+  return !a ? "" : a === "optional" ? "optional" : "required";
+};
 
 export function runestoneTargetOf(item) {
   if (!item) return null;
@@ -208,6 +214,7 @@ export async function applyRunestone(actor, item, key, choice = null, { mode = "
     "system.properties": [...props],
     ...(plan.def.book === "fimr" ? {} : { "system.attunement": "required" }),
     [`flags.${MODULE_ID}.runestoneBaseName`]: baseName,
+    [`flags.${MODULE_ID}.runestoneAttune`]: item.system?.attunement ?? "",
     [`flags.${MODULE_ID}.runestone`]: { key, ...(choice ? { choice } : {}) },
     ...rsPartPatch
   };
@@ -253,7 +260,10 @@ export async function removeRunestone(actor, item) {
     || item.flags?.[MODULE_ID]?.nybor?.length
     || hasModAttune
   );
-  if (!hasOtherAttune) update["system.attunement"] = "";
+  // Un arma que ya pedía sintonización la sigue pidiendo (las grabadas antes de 2.8.0 no lo guardaban: se mira su ficha).
+  const own = item.flags?.[MODULE_ID]?.runestoneAttune ?? factoryAttunement(item);
+  if (!hasOtherAttune) update["system.attunement"] = own;
+  unsetPath(update, `flags.${MODULE_ID}.runestoneAttune`);
   const hasRuneAct = Boolean(item.system?.activities?.get?.("aaRuneAct0000000") ?? item.system?.activities?.aaRuneAct0000000);
   if (hasRuneAct) {
     unsetPath(update, "system.activities.aaRuneAct0000000");

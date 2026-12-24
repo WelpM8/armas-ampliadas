@@ -1,3 +1,36 @@
+## 2.8.0
+
+### ¿Qué arma busco? (jugadores)
+- `data/weapon-styles.mjs` (qué se puede pedir, palabras que lo activan y puntuación) y `apps/style-app.mjs` (ventana). Se escribe o se marca lo que se quiere y salen las tres armas que mejor lo cumplen, distintas entre sí, con lo que les falta.
+- Cuenta la Fuerza, la Destreza, el tamaño y la competencia de quien la va a llevar. Límites: precio, competencia, pólvora y, para el DJ, mágicas.
+- Entradas: menú de la cabecera de la ficha, «Buscar por estilo» en la Tienda (solo lo que hay ese día, al carrito) y `ArmasAmpliadas.openStyleFinder(actor, mercader)`.
+
+### Equipar rivales (DJ)
+- `data/rival-kits.mjs` (14 papeles, todo armas corrientes del catálogo), `engine/rivals.mjs` y `apps/rivals-app.mjs`. Corriente, veterano (arma de material especial) o jefe (arma con Marca y leyenda).
+- Las armas corrientes del PNJ se guardan en `flags.rival` y se devuelven; las naturales y las mágicas no se tocan. Conserva la CA de su perfil salvo que se pida lo contrario.
+- Al caer fuera de combate, o al borrar el combate, sale una tarjeta para el DJ. «Recoger lo que llevaban» lo pasa al Generador de botín y a su historial.
+- Entradas: barra de tokens, menú de la ficha del PNJ y `ArmasAmpliadas.openRivals(actor)`.
+
+### Forja
+- Quitar una mejora de grado vuelve al grado y al efecto de fábrica; quitar una piedra rúnica conserva la sintonización que la pieza ya pedía; desencantar conserva «mágica» y el umbral de crítico.
+- La mejora Ballesta de repetición daba un precio imposible (NaN) y al quitarla se llevaba la recarga de fábrica.
+- Al quitar un material se recupera el nombre, y la acción de Vínculo del alma desaparece con él.
+
+### Generador de botín
+- Los materiales se aplican con `applyMaterial` sobre un borrador en memoria (`draft-item.mjs`): mismo precio, efectos y forma de quitarlos que en la Forja. `buildLootEntry`, `generateLoot`, `addLootEntry`, `addSpecificLootEntry`, `rerollLootEntry` y `rollChultFind` son ahora asíncronas.
+- El hito de las Marcas se sortea y respeta la rareza máxima (antes, siempre el más alto). Volver a tirar un objeto da otro de su misma clase.
+- Temáticas Barovia e Infraoscuridad revisadas. Entregar todo a un personaje vacía el botín, para no darlo dos veces.
+
+### Tienda
+- Categoría nueva «Equipo de aventura»: más de cien objetos que no vendía nadie, repartidos por especialidad.
+- Precios de menos de 1 po en plata y cobre, y hasta 10 po con su plata; se redondea hacia arriba. El precio de venta nunca supera al de compra.
+- **Cambio de equilibrio:** más género al día (de 6, 10, 14, 18 y 24 a 9, 14, 20, 28 y 38 objetos, de aldea a metrópolis), con más sitio para armas y armaduras. Se nota al renovar el stock.
+- Las armas de fuego de relojería cuentan como armas de fuego. Se venden cuatro materiales que nadie ofrecía: armadura de madera, melocotonero, acero lavado por las olas y forja maestra.
+
+### Otros
+- La cadena de combate a dos manos lleva la propiedad A dos manos, como decía su texto (`migrateTwoHandedChain`).
+- Diagnóstico: grupo «Buscador y rivales». Pruebas nuevas: `rivals.test.mjs` y `forge-loot-shop.test.mjs`.
+
 ## 2.7.57
 
 ### Pociones de maná

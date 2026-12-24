@@ -16,6 +16,7 @@ import { forgetAttack, setWet } from "./attack.mjs";
 import { luckyReroll } from "./forge-live.mjs";
 import { openForge } from "../apps/forge-app.mjs";
 import { brewAfter } from "./brews.mjs";
+import { rivalLootAction } from "./rivals.mjs";
 import { afterLiveContest, liveAction } from "./live-ammo.mjs";
 import { magicCardAction } from "./magic-items.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
@@ -199,6 +200,7 @@ export async function onCardAction(message, action, data = {}) {
     return done;
   }
   if (action === "aa-lucky") return luckyReroll(message, data, forgetAttack);
+  if (action === "aa-rival-loot") return rivalLootAction(message, data);
   if (action === "aa-brew-after") return brewAfter(message, data);
   if (action === "aa-live-out" || action === "aa-live-land") return liveAction(message, action, data);
   if (action === "aa-magic-act" || action === "aa-magic-save") return magicCardAction(message, action, data);

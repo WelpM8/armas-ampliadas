@@ -50,7 +50,7 @@ export const GH_ADVANCED_M = [
   ["gh-double-spear", "Double spear", "Lanza doble", "500 gp", "1d6 piercing", "4 lb.", "double, momentum (1d10), monk, set, two-handed", null, GH],
   ["gh-elite-rapier", "Elite rapier", "Estoque de élite", "500 gp", "1d8 piercing", "2 lb.", "finesse, swift", "rapier", GH],
   ["gh-fighting-chain", "Fighting chain", "Cadena de combate", "500 gp", "1d4 bludgeoning", "3 lb.", "disarming, double, entangling, finesse, monk, reach, tripping, two-handed", null, GH],
-  ["gh-fighting-chain-2h", "Fighting chain, two-handed", "Cadena de combate a dos manos", "750 gp", "1d6 slashing", "6 lb.", "brutal, disarming, double, entangling, finesse, monk, reach, tripping, special", null, GH],
+  ["gh-fighting-chain-2h", "Fighting chain, two-handed", "Cadena de combate a dos manos", "750 gp", "1d6 slashing", "6 lb.", "brutal, disarming, double, entangling, finesse, monk, reach, tripping, two-handed, special", null, GH],
   ["gh-fighting-chain-hook", "Fighting chain, hook", "Cadena de combate con garfio", "500 gp", "1d4 bludgeoning", "3 lb.", "disarming, double, entangling, finesse, monk, reach, tripping, two-handed, special", null, { ...GH, damageTypes: ["bludgeoning", "piercing"] }],
   ["gh-fighting-chain-sickle", "Fighting chain, sickle", "Cadena de combate con hoz", "500 gp", "1d4 bludgeoning", "3 lb.", "disarming, double, entangling, finesse, monk, reach, tripping, two-handed, special", null, { ...GH, damageTypes: ["bludgeoning", "slashing"] }],
   ["gh-gladiator-net", "Gladiator net", "Red de gladiador", "350 gp", "1d6 bludgeoning", "5 lb.", "entangling, restraining, thrown (range 5/15)", "net", GH],

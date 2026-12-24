@@ -160,8 +160,8 @@ const createActor = async (data) => {
     const out = docs.map(d => makeItem(d, actor)); items.push(...out); return out; };
   actor.createEmbeddedDocuments.bind(actor);
   actor.documentName = "Actor";
-  actor.deleteEmbeddedDocuments = async (_t, ids) => { for (const id of ids) actor.effects.splice(actor.effects.findIndex(e => e.id === id), 1); resist(); return ids; };
-  actor.update = async (patch) => { if (!BREAK.update) for (const [k, v] of Object.entries(patch)) if (k.startsWith("system.attributes.exhaustion")) globalThis.foundry.utils.setProperty(actor, k, v); return actor; };
+  actor.deleteEmbeddedDocuments = async (t, ids) => { if (t === "Item") { for (const id of ids) items.splice(items.findIndex(i => i.id === id), 1); return ids; } for (const id of ids) actor.effects.splice(actor.effects.findIndex(e => e.id === id), 1); resist(); return ids; };
+  actor.update = async (patch) => { if (!BREAK.update) for (const [k, v] of Object.entries(patch)) if (k.startsWith("system.attributes.exhaustion") || data.type === "npc") globalThis.foundry.utils.setProperty(actor, k, v); return actor; };
   actor.delete = async () => { actor.deleted = true; };
   created.push(actor);
   return actor;
@@ -177,12 +177,12 @@ const results = await runDiagnostics({ createActor });
 const failed = results.filter(r => r.status === "fail");
 if (failed.length) console.log(failed);
 assert.equal(failed.length, 0, "sin fallos en un mundo sano");
-for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear", "brewData", "brewCycle", "mana"]) {
+for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear", "brewData", "brewCycle", "mana", "styles", "rivals"]) {
   assert.ok(results.some(r => r.key === key && r.status === "pass"), `prueba «${key}» hecha`);
 }
 assert.match(results.find(r => r.key === "engine").detail, /\d+/, "dice cuántas armas probó");
-assert.equal(created.length, 1);
-assert.ok(created[0].deleted, "borra el personaje temporal");
+assert.equal(created.length, 2);
+assert.ok(created.every(a => a.deleted), "borra los personajes temporales");
 assert.equal(chat.length, 0, "ninguna tarjeta llega al chat");
 assert.equal(globalThis.ChatMessage.create, realCreate, "deja ChatMessage.create como estaba");
 const report = diagnosticsReport(results);

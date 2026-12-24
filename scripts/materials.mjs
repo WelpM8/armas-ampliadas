@@ -290,6 +290,8 @@ export function materialOptions(item) {
   let mats = [];
   if (!item.flags?.[MODULE_ID]?.material) {
     mats = Object.keys(COST).filter(m => {
+      // Una pieza que ya es de ese material de fábrica no se vuelve a hacer de él.
+      if (MATERIAL_PROPS[m] && hasProp(item, MATERIAL_PROPS[m])) return false;
       if (COST[m].special !== undefined) return supportsSpecialMaterial(item, m);
       if (supportsSpecialMaterial(item, m)) return true;
       return k && COST[m][k === "ammo" ? "weapon" : k] !== undefined;
@@ -306,7 +308,8 @@ export function materialOptions(item) {
   return extra;
 }
 
-const nameWith = (item, material, choice = null) => {
+/** El nombre de la pieza con su material: «Espada larga (mitral)». */
+export const materialName = (item, material, choice = null) => {
   const label = loc(`Material.${material}`).toLowerCase();
   const extra = material === "dragonhide" && choice ? ` · ${loc(`Damage.${choice}`).toLowerCase()}` : "";
   return `${item.name} (${label}${extra})`;
@@ -349,7 +352,7 @@ export function materialPlan(actor, item, material, pay = true, choice = null, u
   const ingotValue = ingotItem ? Number(ingotItem.system?.price?.value) || 0 : 0;
   const cost = rawCost === null ? 0 : ingotItem ? Math.max(0, Math.round((rawCost - ingotValue) * 100) / 100) : rawCost;
   const chosen = material === "dragonhide" ? (DRAGONHIDE_TYPES.includes(choice) ? choice : DRAGONHIDE_TYPES[2]) : null;
-  const plan = { cost, ingotItem, ingotName: ingotItem?.name ?? null, choice: chosen, name: nameWith(item, material, chosen), error: null };
+  const plan = { cost, ingotItem, ingotName: ingotItem?.name ?? null, choice: chosen, name: materialName(item, material, chosen), error: null };
   if (rawCost === null) {
     const errKey = (material === "mithral" || material === "darksteel" || material === "dragonhide") ? "Material.Err.armor" : "Material.Err.kind";
     return { ...plan, error: loc(errKey) };
@@ -404,9 +407,9 @@ export async function applyMaterial(item, material, choice = null) {
         name: loc("Prop.aaMasterforged"), img: item.img ?? "icons/equipment/shield/heater-steel-grey.webp",
         transfer: true, disabled: false, statuses: [],
         changes: [
-          { key: "system.traits.dm.amount.bludgeoning", mode: 2, value: String(-dr) },
-          { key: "system.traits.dm.amount.piercing", mode: 2, value: String(-dr) },
-          { key: "system.traits.dm.amount.slashing", mode: 2, value: String(-dr) }
+          aeChange("system.traits.dm.amount.bludgeoning", "add", String(-dr)),
+          aeChange("system.traits.dm.amount.piercing", "add", String(-dr)),
+          aeChange("system.traits.dm.amount.slashing", "add", String(-dr))
         ],
         flags: { [MODULE_ID]: { aaMasterforged: dr } }
       }]);
@@ -428,7 +431,7 @@ export async function applyMaterial(item, material, choice = null) {
     const props = new Set(item.system?.properties ?? []);
     props.add("aaWoodenArmor");
     await item.update({
-      name: nameWith(item, "woodenArmor"),
+      name: materialName(item, "woodenArmor"),
       "system.price.value": Math.round((Number(price.value) || 0) * 0.5 * 100) / 100,
       "system.weight.value": Math.round(curW * 0.5 * 100) / 100,
       "system.armor.value": Math.max(10, curAc - 1),
@@ -658,11 +661,11 @@ export async function removeMaterial(item) {
   unsetPath(update, `flags.${MODULE_ID}.masterwork`);
   unsetPath(update, `flags.${MODULE_ID}.masterforged`);
   unsetPath(update, `flags.${MODULE_ID}.materialOrig`);
-  for (const aid of ["aaDlarunRes00000", "aaFeverRes000000", "aaMournlode00000", "aaZardazik000000", "aaAurorumMend000"]) {
+  for (const aid of ["aaDlarunRes00000", "aaFeverRes000000", "aaMournlode00000", "aaZardazik000000", "aaAurorumMend000", "aaSoulboundRes00"]) {
     if (hasActivity(item, aid)) unsetPath(update, `system.activities.${aid}`);
   }
   if (orig) {
-    if (orig.name && /\s*\[[^\]]*\]\s*$/.test(String(item.name ?? ""))) update.name = orig.name;
+    if (orig.name && (item.name === materialName({ name: orig.name }, m ?? (isMw ? "masterwork" : "masterforged"), f.materialChoice) || /\s*\[[^\]]*\]\s*$/.test(String(item.name ?? "")))) update.name = orig.name;
     if (Number.isFinite(orig.price)) update["system.price.value"] = orig.price;
     if (Number.isFinite(orig.weight) && orig.weight > 0) update["system.weight.value"] = orig.weight;
     if (kindOf(item) === "armor") { update["system.strength"] = orig.strength ?? null; if (m === "darkleaf") update["system.armor.dex"] = orig.armorDex ?? null; if (m === "woodenArmor" && Number.isFinite(orig.armorAc)) update["system.armor.value"] = orig.armorAc; }

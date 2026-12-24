@@ -1090,11 +1090,26 @@ export function manualPages() {
         `${B("Pólvora y recarga")}: el HUD bloquea armas descargadas o mojadas y ofrece recarga, secado o reparación en 1 clic.`
       ]))
     ])
+    + H2("fa-magnifying-glass", "Encontrar arma y armar a los rivales")
+    + GRID([
+      CARD("fa-magnifying-glass", "¿Qué arma busco?", P(`Para los jugadores. En el menú de la cabecera de su ficha o en la ${B("Tienda")} (${B("Buscar por estilo")}): escribe lo que quieres, como «algo a una mano, con alcance y que derribe», o márcalo a la izquierda. Salen las tres armas que mejor lo cumplen, según la Fuerza y la Destreza del personaje, con lo que le falta a cada una.`) + UL([
+        `${B("Límites")}: solo las que sabe usar, solo las que puede pagar y, si la mesa las usa, también las de pólvora.`,
+        `${B("En una tienda")} busca entre lo que hay ese día y lo añade al carrito.`,
+        `${B("El DJ")} puede incluir las mágicas, dársela al personaje o arrastrarla a una ficha.`
+      ])),
+      CARD("fa-people-group", "Equipar rivales", P(`Solo DJ. Selecciona los tokens de los PNJ y pulsa el botón de la barra de tokens, o ábrelo desde el menú de su ficha. ${B("Según quién sea")} deduce el papel por el nombre; si no, elige tú entre 14.`) + UL([
+        `${B("Corriente, veterano o jefe")}: armas normales, un arma principal de material especial, o una con Marca y leyenda propias.`,
+        `${B("CA")}: conserva la de su perfil y la armadura va solo como botín, salvo que marques ${B("Que cambie su CA")}.`,
+        `${B("Lo suyo no se pierde")}: sus armas corrientes se guardan y ${B("Devolverle lo suyo")} las repone. Las naturales y las mágicas no se tocan.`,
+        `${B("Al caer")}: si no hay combate, sale en el momento una tarjeta para el DJ; si lo hay, una sola al terminar con todos los caídos. ${B("Recoger lo que llevaban")} lo pasa al Creador de Botín para repartirlo.`
+      ]))
+    ])
     + H2("fa-coins", "Economía del DJ: Mercaderes y Botín")
     + GRID([
       CARD("fa-store", "Mercaderes y Tienda", UL([
         `${B("Asentamientos")}: Aldea (stock reducido), Villa, Pueblo, Ciudad y Metrópolis controlan rareza máxima y cantidad disponible.`,
         `${B("Especialidades")}: Herrería, Arcanista, Alquimista, Joyero, Taberna, Armero de pólvora, Cazamonstruos, Mercado negro, Herbolario y Boticario, Mercader de Chult y Forja completa (con categoría <em>Hierbas e ingredientes</em> y etiquetas de origen).`,
+        `${B("Equipo de aventura")}: ropa, herramientas, repuestos y objetos de uso. Lo que cuesta menos de 1 po se cobra en plata y cobre, y nadie paga por un objeto más de lo que pide por él.`,
         `${B("Stock y recompra")}: puedes fijar multiplicador de precios, refrescar stock diario, vender equipo del PJ y enviar ofertas al chat.`,
         `${B("Lo que ve el jugador")}: cada fila resume el objeto (dado y tipo de daño o CA, peso…) y, si lleva algo equipado del mismo tipo, una pastilla verde o roja con la diferencia (${B("+2 CA")}, ${B("Daño medio −2,5")}); la CA cuenta su Destreza según el tope de cada armadura. El carrito queda fijo al pie con el total, lo que le queda y ${B("Pagar")}.`
       ])),

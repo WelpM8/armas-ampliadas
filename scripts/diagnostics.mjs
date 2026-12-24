@@ -9,6 +9,9 @@ import { CATALOG } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { WEAPON_OIL_BY_ID } from "./data/weapon-oils.mjs";
 import { buildGear, buildItem } from "./build.mjs";
+import { RIVAL_KITS } from "./data/rival-kits.mjs";
+import { pickStyles, rankWeapons, wantsFromText } from "./data/weapon-styles.mjs";
+import { armRival, disarmRival } from "./engine/rivals.mjs";
 import { BREWS } from "./data/brews.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { manaPick, manaSlots, manaUpdate } from "./data/mana.mjs";
@@ -38,7 +41,7 @@ import { BRAND_MILESTONES } from "./data/brands.mjs";
 import { LL_BRANDS } from "./data/locked-loaded.mjs";
 import { PROP } from "./data/properties.mjs";
 
-export const DIAG_GROUPS = ["env", "data", "props", "forge", "coat", "brews", "intox", "herb"];
+export const DIAG_GROUPS = ["env", "data", "props", "forge", "coat", "brews", "rivals", "intox", "herb"];
 const PACKS = ["armas", "armaduras", "municion", "conjuros", "equipo", "materiales", "paquetes", "tablas", "manual", ITEMS_PACK];
 const TABLE_MODULES = ["midi-qol", "dae", "automated-conditions-5e", "flash-rolls-5e", "bg3-hud-core", "bg3-hud-dnd5e", "elkan5e", "tidy5e-sheet", "item-piles", "expedicion-chult", "heridas-graves"];
 
@@ -471,6 +474,31 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       const caster = { system: { spells: { spell1: { value: 1, max: 4 }, spell3: { value: 0, max: 2 }, spell6: { value: 0, max: 1 } } } };
       const picked = manaPick(manaSlots(caster), 5), update = manaUpdate(caster, picked, 5);
       return update?.["system.spells.spell3.value"] === 1 && update["system.spells.spell1.value"] === 3 && !("system.spells.spell6.value" in update) ? pass() : fail(JSON.stringify(update));
+    });
+
+    /* ---------- Buscador y rivales ---------- */
+    await check("rivals", "styles", () => {
+      const wants = wantsFromText(loc("Style.Placeholder")), best = pickStyles(rankWeapons({ wants }));
+      return wants.length === 3 && best.length === 3 && !best[0].lacks.length ? pass() : fail(loc("Diag.StylesWrong", { n: best.length }));
+    });
+    // Un PNJ temporal con un arma suya: se equipa, conserva el arma guardada y vuelve a quedar como estaba.
+    await check("rivals", "rivals", async () => {
+      const npc = await createActor({ name: `${loc("Diag.ActorName")} · ${loc("Rival.Title")}`, type: "npc", flags: { [MODULE_ID]: { diagnostic: true } } });
+      if (!npc) return fail(loc("Diag.NoActor"));
+      try {
+        const { _id, ...own } = buildItem(CATALOG.find(e => e.id === "club"));
+        const [club] = await npc.createEmbeddedDocuments("Item", [own]), names = () => [...npc.items].map(i => i.name);
+        const bad = [];
+        for (const role of Object.keys(RIVAL_KITS)) {
+          await armRival(npc, role, { useArmor: true });
+          if (names().includes(club.name) && [...npc.items].some(i => i.id === club.id)) bad.push(role);
+          else if (![...npc.items].some(i => i.type === "weapon" && i.flags?.[MODULE_ID]?.rivalGear)) bad.push(role);
+        }
+        await disarmRival(npc);
+        if (bad.length) return fail(bad.map(r => loc(`Rival.Role.${r}`)).join(", "));
+        const left = names();
+        return left.length === 1 && left[0] === club.name && !npc.flags?.[MODULE_ID]?.rival ? pass(loc("Diag.RivalsDetail", { n: Object.keys(RIVAL_KITS).length })) : fail(loc("Diag.RivalsStuck", { items: left.join(", ") }));
+      } finally { await npc.delete?.(); }
     });
 
     /* ---------- Intoxicación ---------- */

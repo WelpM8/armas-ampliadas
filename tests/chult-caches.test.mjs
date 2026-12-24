@@ -125,17 +125,17 @@ const { tierForLevel, partyLevel, rollChultFind, onCacheOpened, giveChultFind, d
 assert.deepEqual([4, 5, 10, 11, 16, 17, 20].map(tierForLevel), ["t1", "t2", "t2", "t3", "t3", "t4", "t4"]);
 assert.equal(partyLevel(), 4, "(3 + 5) / 2");
 
-const f1 = rollChultFind({ total: 10, level: 3 });
+const f1 = await rollChultFind({ total: 10, level: 3 });
 assert.equal(f1.items.length, 1); assert.equal(f1.maxRarity, "uncommon"); assert.equal(f1.theme, "chult");
 assert.deepEqual(f1.coins, { pp: 0, gp: 0, sp: 0, cp: 0 });
-assert.equal(rollChultFind({ total: 10, level: 3, meatgrinder: true }).items.length, 2, "con la picadora, dos");
-assert.equal(rollChultFind({ total: 18, level: 3 }).maxRarity, "rare", "18–20: un escalón más");
-assert.equal(rollChultFind({ total: 20, level: 20 }).maxRarity, "legendary", "tope legendaria");
+assert.equal((await rollChultFind({ total: 10, level: 3, meatgrinder: true })).items.length, 2, "con la picadora, dos");
+assert.equal((await rollChultFind({ total: 18, level: 3 })).maxRarity, "rare", "18–20: un escalón más");
+assert.equal((await rollChultFind({ total: 20, level: 20 })).maxRarity, "legendary", "tope legendaria");
 
 const special = (e) => (e.brands?.length ?? 0) > 0 || !!e.itemData?.flags?.["armas-ampliadas"]?.material || !!e.itemData?.flags?.["armas-ampliadas"]?.masterwork;
 for (const r of [0.1, 0.3]) {           // 0.1: arma con Marca (t1: 20 %); 0.3: arma de material
   for (let i = 0; i < 30; i++) {
-    const [e] = rollChultFind({ total: 12, level: 3, rng: () => r }).items;
+    const [e] = (await rollChultFind({ total: 12, level: 3, rng: () => r })).items;
     assert.equal(e.itemData.type, "weapon", "rng < 0,45 → arma");
     assert.ok(special(e), `arma sin Marca ni material: ${e.name}`);
     if (r === 0.1 && e.brands.length) assert.match(e.lore, CHULT_RE, `lore de Chult: ${e.lore}`);
@@ -143,7 +143,7 @@ for (const r of [0.1, 0.3]) {           // 0.1: arma con Marca (t1: 20 %); 0.3: 
 }
 const isGun = (e) => /lockedLoaded|arcaneArtillery/.test(e.book ?? "") || ["aaLLReload", "aaBlackpowder", "aaMisfire"].some(p => (e.itemData.system?.properties ?? []).includes(p));
 for (let i = 0; i < 200; i++) {
-  const [e] = rollChultFind({ total: 12, level: 12, day: 7, terrain: "jungle", terrainLabel: "Jungla" }).items;
+  const [e] = (await rollChultFind({ total: 12, level: 12, day: 7, terrain: "jungle", terrainLabel: "Jungla" })).items;
   assert.ok(!isGun(e), `pólvora en Chult: ${e.name}`);
   if (e.itemData.type === "equipment" && ["medium", "heavy"].includes(e.itemData.system?.type?.value)) assert.fail(`armadura ${e.itemData.system.type.value}: ${e.name}`);
   assert.equal(e.itemData.flags?.["armas-ampliadas"]?.foundIn?.kind, "chultCache");

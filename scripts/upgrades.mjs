@@ -297,7 +297,7 @@ export function nextUpgradeCost(def, item) {
     const cur = armorTier(item, def.key);
     return def.tierCosts[Math.min(cur, def.tierCosts.length - 1)] ?? def.cost;
   }
-  return def.cost;
+  return typeof def.cost === "function" ? def.cost(item) : def.cost;
 }
 
 export function upgradeOptions(item) {
@@ -659,7 +659,7 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
     props.add("foc");
   }
   const price = item.system?.price ?? { value: 0, denomination: "gp" };
-  const addPerItem = plan.def.perUnit ? plan.def.cost : plan.rawCost;
+  const addPerItem = plan.def.perUnit ? nextUpgradeCost(plan.def, item) : plan.rawCost;
   const denomCp = CP[price.denomination] ?? 100;
   const newPrice = Math.round((Number(price.value || 0) + (addPerItem * 100) / denomCp) * 100) / 100;
 
@@ -871,6 +871,9 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
     vdenBefore: prevHist.vdenBefore ?? (Number(item.system?.damage?.versatile?.denomination) || null),
     prevMagProp: magKey ? (prevHist.prevMagProp ?? { key: magKey, val: propValue(item, magKey) ?? null }) : prevHist.prevMagProp ?? null,
     prevScatter: (prop === "aaTightChoke" || prop === "aaWideChoke") ? (prevHist.prevScatter ?? propValue(item, "aaScatter") ?? null) : prevHist.prevScatter ?? null,
+    // El grado con que venía de fábrica, para volver a él al quitar la mejora.
+    ...(plan.nextLevel ? { baseTier: prevHist.baseTier ?? (prevHist.priceDelta === undefined ? plan.nextLevel - 1 : 0), baseValue: prevHist.baseValue ?? (prevHist.priceDelta === undefined ? propValue(item, prop) : null) } : {}),
+    ...(prop === "aaLLRepeatingCrossbow" ? { hadReload: Boolean(item.system?.activities?.get?.("aaReload00000000")), typeBefore: item.system?.type?.value ?? null, reloadBefore: propValue(item, "aaLLReload") ?? null } : {}),
     addedProps: [...new Set([...(prevHist.addedProps ?? []), ...addedProps])],
     deletedProps: [...new Set([...(prevHist.deletedProps ?? []), ...deletedProps])],
     addedAttune: Boolean(prevHist.addedAttune || (update["system.attunement"] === "required" && !item.system?.attunement))
@@ -977,7 +980,8 @@ export async function removeUpgrade(actor, item, prop) {
   if (prop === "aaPocketHolding" && !await removePocket(item.actor, item)) return item;
   const props = new Set(item.system?.properties ?? []);
   const hist = item.flags?.[MODULE_ID]?.upgradeHistory?.[prop] ?? null;
-  props.delete(prop);
+  const baseTier = Number(hist?.baseTier) || 0;
+  if (!baseTier) props.delete(prop);
   for (const ap of hist?.addedProps ?? []) {
     if (ap === "mgc") continue; // la lleva magicUpdate
     if (ap === "foc" && item.flags?.[MODULE_ID]?.material === "deepCrystal") continue;
@@ -986,13 +990,14 @@ export async function removeUpgrade(actor, item, prop) {
   for (const dp of hist?.deletedProps ?? []) props.add(dp);
   if (prop === "aaDecorated" && item.flags?.[MODULE_ID]?.material !== "deepCrystal") props.delete("foc");
   if (prop === "aaMuffled") props.add("stealthDisadvantage");
-  if (prop === "aaLLRepeatingCrossbow") {
+  if (prop === "aaLLRepeatingCrossbow" && !hist?.hadReload) {
     props.delete("aaLLReload");
     props.delete("aaLLRepeating");
   }
 
   const update = { "system.properties": [...props] };
-  unsetPath(update, `flags.${MODULE_ID}.props.${prop}`);
+  if (baseTier && hist.baseValue !== null && hist.baseValue !== undefined) update[`flags.${MODULE_ID}.props.${prop}`] = hist.baseValue;
+  else unsetPath(update, `flags.${MODULE_ID}.props.${prop}`);
   unsetPath(update, `flags.${MODULE_ID}.upgradeHistory.${prop}`);
   magicUpdate(item, update, { legacyNotMagic: Boolean(hist?.addedProps?.includes("mgc")) });
   // La sintonización que pidió esta mejora se quita si nada más la pide.
@@ -1000,10 +1005,10 @@ export async function removeUpgrade(actor, item, prop) {
   const stillAttune = f0.arcane?.length || f0.nybor?.length || f0.runestone || [...props].some(p => ATTUNE_MODS.has(p));
   if (hist?.addedAttune && !stillAttune) update["system.attunement"] = "";
   if (prop === "aaLLRepeatingCrossbow") {
-    if (item.system?.type?.value === "martialR" && /light|ligera/.test(`${item.name ?? ""} ${item.system?.type?.baseItem ?? ""}`.toLowerCase())) {
+    if (hist?.typeBefore ? hist.typeBefore === "simpleR" : item.system?.type?.value === "martialR" && /light|ligera/.test(`${item.name ?? ""} ${item.system?.type?.baseItem ?? ""}`.toLowerCase())) {
       update["system.type.value"] = "simpleR";
     }
-    if (item.system?.activities?.get?.("aaReload00000000")) unsetPath(update, "system.activities.aaReload00000000");
+    if (!hist?.hadReload && item.system?.activities?.get?.("aaReload00000000")) unsetPath(update, "system.activities.aaReload00000000");
   }
   const flagMap = {
     aaVengeful: "vengefulCreature", aaElementalEdge: "elementalEdgeType", aaResistant: "resistantType",
@@ -1011,6 +1016,10 @@ export async function removeUpgrade(actor, item, prop) {
     aaDetecting: "detectingCreature", aaWondrous: "wondrousCreature", aaModPrismaticFocuser: "prismaticType", aaLLRepeatingCrossbow: "props.aaLLReload"
   };
   if (flagMap[prop]) unsetPath(update, `flags.${MODULE_ID}.${flagMap[prop]}`);
+  if (prop === "aaLLRepeatingCrossbow" && hist?.reloadBefore) {
+    for (const k of Object.keys(update)) if (/props\.(-=)?aaLLReload$/.test(k)) delete update[k];
+    update[`flags.${MODULE_ID}.props.aaLLReload`] = hist.reloadBefore;
+  }
 
   if (hist) {
     if (hist.priceDelta) update["system.price.value"] = Math.max(0, Math.round(((Number(item.system?.price?.value) || 0) - hist.priceDelta) * 100) / 100);
@@ -1071,6 +1080,11 @@ export async function removeUpgrade(actor, item, prop) {
     || ((prop === "aaPathSwift" || prop === "aaMartialImp") && e.flags?.[MODULE_ID]?.upgradeKey === "aaPathSwiftInit")
   ).map(e => e.id);
   if (effIds.length && item.deleteEmbeddedDocuments) await item.deleteEmbeddedDocuments("ActiveEffect", effIds);
+  // Una propiedad de fábrica que se había subido de grado recupera su efecto.
+  if (baseTier && item.createEmbeddedDocuments) {
+    const own = armorPropParts(prop, { seed: f0.id ?? item.id, img: item.img, tier: baseTier }, buildTools).effects.filter(e => !item.effects?.some?.(x => (x.id ?? x._id) === e._id));
+    if (own.length) await item.createEmbeddedDocuments("ActiveEffect", own, { keepId: true });
+  }
   await syncWeaponBane(item).catch(() => {});
   return item;
 }

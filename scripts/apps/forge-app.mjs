@@ -29,7 +29,7 @@ import { actorLevel, applyBrand, brandable, brandsOf, eligibleBrands, inscribeLo
 import {
   RARITY_ORDER, buyCartItems, buyShopItem, compareTraits, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
   getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
-  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellAllLootItems, sellableItems, shopSummary, shopTraits
+  logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellRate, sellAllLootItems, sellableItems, shopSummary, shopTraits
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 import { isCoatingActive, isOilActive } from "../engine/coatings.mjs";
@@ -138,6 +138,7 @@ export class ForgeApp extends ApplicationV2 {
         await openMerchantForAll(this.merchant);
         ui.notifications?.info?.(loc("Merchant.OpenedForAll", { name: this.merchant.name }));
       },
+      openStyle: async function () { const { openStyleFinder } = await import("./style-app.mjs"); openStyleFinder(this.actor, this.merchant); },
       addToCart: function (_ev, target) { this.addItemToCart(target?.dataset?.id); },
       cartInc: function (_ev, target) {
         const id = target?.dataset?.id;
@@ -473,7 +474,7 @@ export class ForgeApp extends ApplicationV2 {
     // Suministros, stock del día y venta de equipo
     const shopMode = s.shopMode === "sell" ? "sell" : "buy";
     const shopAllCatalog = Boolean(game.user?.isGM && s.shopAllCatalog);
-    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "herbs", "ammo", "materials"].includes(s.shopCat) ? s.shopCat : "all";
+    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "herbs", "ammo", "materials", "gear"].includes(s.shopCat) ? s.shopCat : "all";
     const shopRarity = ["all", ...RARITY_ORDER].includes(s.shopRarity) ? s.shopRarity : "all";
     const shopAmmoType = ["all", "arrow", "crossbowBolt", "other"].includes(s.shopAmmoType) ? s.shopAmmoType : "all";
     const sellCat = ["all", "loot", "weapon", "armor", "consumable"].includes(s.sellCat) ? s.sellCat : "all";
@@ -949,7 +950,8 @@ export class ForgeApp extends ApplicationV2 {
           ["herbs", opt("herbs", loc("Merchant.ShopCat.herbs"), st.shopCat)],
           ["ammo", opt("ammo", loc("Merchant.ShopCat.ammo"), st.shopCat)],
           ["materials", opt("materials", loc("Merchant.ShopCat.materials"), st.shopCat)],
-          ["wondrous", opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)]
+          ["wondrous", opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)],
+          ["gear", opt("gear", loc("Merchant.ShopCat.gear"), st.shopCat)]
         ];
         const catOpts = [
           opt("all", loc("Merchant.ShopCat.all"), st.shopCat),
@@ -1047,8 +1049,8 @@ export class ForgeApp extends ApplicationV2 {
         } else rows = visibleShopItems.map(rowHTML).join("");
 
         const cartArr = [...this.cart.values()];
-        const cartTotal = cartArr.reduce((s, c) => s + c.cost * c.qty, 0);
-        const rem = playerGp - cartTotal;
+        const cartTotal = Math.round(cartArr.reduce((s, c) => s + c.cost * c.qty, 0) * 100) / 100;
+        const rem = Math.round((purseCp(a) - cartTotal * 100)) / 100;
         const budgetCls = st.shopPay && rem < 0 ? " is-short" : " is-ok";
         const money = (n) => `${n.toLocaleString(game.i18n.lang)} ${loc("Coin.gp")}`;
         const cartQty = cartArr.reduce((s, c) => s + c.qty, 0);
@@ -1081,13 +1083,13 @@ export class ForgeApp extends ApplicationV2 {
           + `<select name="shopSort" aria-label="${esc(loc("Merchant.Sort.name"))}">${sortOpts}</select>`
           + (st.shopCat === "ammo" ? `<select name="shopAmmoType" aria-label="${esc(loc("Merchant.ShopAmmoType"))}">${ammoFilterOpts}</select>` : "")
           + `</div>`
-          + `<div class="aa-wb-chips aa-shop-toggles">${affToggle}${gmAllToggle}${payToggle}${hintIcon(st.shopAllCatalog ? loc("Merchant.ShopHint") : loc("Merchant.DailyHint"))}</div>`
+          + `<div class="aa-wb-chips aa-shop-toggles"><button type="button" class="aa-wb-chip" data-action="openStyle"><i class="fa-solid fa-magnifying-glass" inert></i> ${esc(loc("Style.Open"))}</button>${affToggle}${gmAllToggle}${payToggle}${hintIcon(st.shopAllCatalog ? loc("Merchant.ShopHint") : loc("Merchant.DailyHint"))}</div>`
           + `</div>`
           + (st.shopItems.length
             ? `<div class="aa-wb-list aa-shop-list">${rows}${st.shopItems.length > visibleShopItems.length ? `<div class="aa-wb-more"><span class="aa-muted">${esc(loc("Merchant.ShowingCount", { shown: visibleShopItems.length, total: st.shopItems.length }))}</span><button type="button" class="wb-btn" data-action="showMoreShop"><i class="fa-solid fa-angles-down" inert></i> ${esc(loc("Merchant.ShowMore", { n: Math.min(60, st.shopItems.length - visibleShopItems.length) }))}</button></div>` : ""}</div>`
             : `<div class="aa-wb-empty"><i class="fa-solid fa-store-slash" inert></i><p>${esc(loc("Merchant.ShopEmpty"))}</p>${(st.shopCat !== "all" || st.shopRarity !== "all" || st.shopSearch || st.shopAffordable) ? `<button type="button" class="wb-btn aa-filter-chip" data-action="resetShopFilters"><i class="fa-solid fa-rotate-left" inert></i> ${esc(loc("Merchant.ResetFilters"))}</button>` : ""}</div>`);
       } else {
-        const sellPct = Math.round((st.m?.sellMult ?? 0.5) * 100);
+        const sellPct = Math.round(sellRate(st.m) * 100);
         const sRows = st.sellItems.map(x => `<div class="aa-wb-row aa-shop-row is-sell${this.sellSelected.has(x.id) ? " is-selected" : ""}">
           <input type="checkbox" class="aa-sell-check" data-action="toggleSellSelect" data-id="${esc(x.id)}"${this.sellSelected.has(x.id) ? " checked" : ""} aria-label="${esc(x.name)}">
           <span class="aa-wb-icon"><img src="${esc(x.img)}" alt="" width="32" height="32"></span>
@@ -1539,7 +1541,7 @@ export class ForgeApp extends ApplicationV2 {
     try {
       const st = this.state();
       const items = [...this.cart.values()];
-      const totalCost = items.reduce((s, c) => s + c.cost * c.qty, 0);
+      const totalCost = Math.round(items.reduce((s, c) => s + c.cost * c.qty, 0) * 100) / 100;
       const created = await buyCartItems(this.actor, st.m, items, st.shopPay, !st.shopAllCatalog);
       this.cart.clear();
       if (st.m?.id) this.merchant = getMerchantById(st.m.id) ?? st.m;

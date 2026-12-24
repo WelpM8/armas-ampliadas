@@ -8,19 +8,19 @@ import { MODULE_ID, esc, loc } from "./constants.mjs";
 import { buildGear, buildItem } from "./build.mjs";
 import { BRAND_BY_KEY, BRAND_ELEMENTS, BRAND_MILESTONES } from "./data/brands.mjs";
 import { CATALOG } from "./data/catalog.mjs";
+import { isFirearm } from "./data/weapon-styles.mjs";
 import { generateWeaponLore } from "./data/fr-lore.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { brandEligible, buildBrandPartsPatch, buildDescriptionWithBrandsAndLore, rollBrandForMilestone } from "./brands.mjs";
-import { RARITY_ORDER, inspectShopEntry } from "./merchants.mjs";
+import { RARITY_ORDER, inspectShopEntry, isWondrous } from "./merchants.mjs";
 import { addGold } from "./money.mjs";
 import { asGM } from "./socket.mjs";
 import { actorFromUuid } from "./engine/onhit.mjs";
-import { materialOptions } from "./materials.mjs";
-import { FB_BODY_MATERIALS } from "./data/faz-bindlestick.mjs";
+import { draftData, draftItem } from "./draft-item.mjs";
+import { DRAGONHIDE_TYPES, applyMaterial, materialName, materialOptions, materialPlan } from "./materials.mjs";
 import { aeChange } from "./engine/util.mjs";
 import { buildChultItem, chultCatalog } from "./chult-bridge.mjs";
 import { getSetting, isMeatgrinder } from "./settings.mjs";
-import { WHEN, rollWhen } from "./roll-modes.mjs";
 
 export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "herbalist", "healing", "blacksmith", "barovia", "realms", "chult"]);
 
@@ -42,11 +42,15 @@ const pick = (arr) => arr?.length ? arr[Math.floor(Math.random() * arr.length)] 
 /** Pólvora: armas de fuego, su munición y las bombas (en Chult no se encuentran). */
 const FIREARM_AMMO = ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball", "grenadeRound", "bellowsCanister"];
 const allowChultFirearms = () => { try { return getSetting("chultFirearms") === true; } catch { return false; } };
-const isGunpowder = (e) => e.group === "firearm" || e.book === "lockedLoaded" || e.book === "gunpowderCodex" || e.book === "fazBindlestick" || e.book === "arcaneArtillery" || e.folder === "bombs"
+const isGunpowder = (e) => (e.kind === "weapon" && isFirearm(e)) || e.book === "lockedLoaded" || e.book === "gunpowderCodex" || e.book === "fazBindlestick" || e.book === "arcaneArtillery" || e.folder === "bombs"
   || ["aaLLReload", "aaBlackpowder", "aaMisfire"].some(p => e.props?.has?.(p) || (Array.isArray(e.props) && e.props.includes(p)))
   || FIREARM_AMMO.includes(e.ammoType) || FIREARM_AMMO.includes(e.ammo);
 /** Materiales que se encuentran en la selva: maderas, escamas de dinosaurio, ámbar, obsidiana y el agua de río encantada. */
 const CHULT_MATERIAL = /wood|timber|lumber|dragonhide|amber|obsidian|riverine/i;
+
+/** Armas de drows, duergars y mineros. */
+const UNDERDARK_ARMS = /^(dagger|shortsword|rapier|scimitar|whip|hand-crossbow|repeating-hand-crossbow|net|light-hammer|warhammer|war-pick|toh-light-pick|javelin|dwarven-|toh-dwarven-axe|hidden-|parrying-dagger|wristbow|spiked-chain|blowgun|sling$)/;
+const NOT_BAROVIA = new Set(["oriental", "goblinArsenal", "exotic", "asinine", "clockwork", "tomeOfHeroes"]);
 
 /** ¿Encaja esta entrada del catálogo con la temática del botín? */
 export function lootThemeMatches(entry, theme) {
@@ -77,8 +81,11 @@ export function lootThemeMatches(entry, theme) {
     return ["poisons", "weaponOils", "potions"].includes(entry.folder) || entry.book === "monsterHunterOils";
   }
   const txt = `${entry.en ?? ""} ${entry.es ?? ""} ${entry.id ?? ""}`;
+  // Barovia: acero europeo, plata y lo que se usa contra los muertos; nada de Oriente, goblins ni cargadores.
+  if (theme === "barovia") return entry.book === "grimHollow" || ["undead", "monsterHunter"].some(t => lootThemeMatches(entry, t)) || !NOT_BAROVIA.has(entry.book) && !isGunpowder(entry);
   if (theme === "gunpowder") return entry.book === "lockedLoaded" || entry.book === "gunpowderCodex" || entry.book === "fazBindlestick" || entry.book === "arcaneArtillery" || entry.folder === "bombs" || entry.folder === "weaponOils" || entry.group === "firearm" || entry.props?.has?.("aaBlackpowder") || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(entry.ammoType);
   if (theme === "arcanis") return entry.book === "nybor" || entry.book === "fimr" || entry.folder === "runestones" || entry.book === "enchantedAmmo" || (entry.book === "materialsRealms" && entry.folder === "materials") || ["chardalyn", "jargoon", "jasmal", "malacon", "rogue-stone", "amaratha", "euclase", "astral-driftmetal-ingot", "byeshk-ingot", "hizagkuur-ingot", "aurorum-ingot"].includes(entry.id) || ["rare", "veryRare", "legendary"].includes(entry.rarity);
+  if (theme === "underdark" && !entry.rarity && entry.kind === "weapon" && UNDERDARK_ARMS.test(entry.id ?? "")) return true;
   if (theme === "underdark") return ["aaShadowsilk", "aaDarksteel", "aaDeepCrystal", "aaDarkwood", "aaUrdukar", "aaShadowstuff", "aaDuskwood"].includes(entry.material) || entry.folder === "poisons" || (entry.book === "alcoholDrugs" && entry.addiction) || ["byeshk-ingot", "arandur-ingot", "hizagkuur-ingot", "rogue-stone", "rainbow-obsidian", "shadowlight-oil"].includes(entry.id) || /drow|shadow|sombra|veneno|poison|oscuro|dark|underdark/i.test(txt);
   if (theme === "undead") return entry.book === "monsterHunterOils" || ["boneshard-paste", "celestial-essence", "gravedust", "hsskala", "lichbane", "liquid-mortality", "sunlight-oil", "embalming-fire", "ghostwall-shellac", "epidote", "samarskite", "purple-mournlode-ingot", "thinaun-ingot"].includes(entry.id) || /silver|plata|sun|sol|radiant|radiante|holy|sagrado|undead|muerto|blood|sangre|necro/i.test(txt);
   if (theme === "monsterHunter") return entry.book === "monsterHunterOils" || entry.book === "monsterHunter" || entry.folder === "traps" || entry.folder === "bombs" || (entry.book === "materialsRealms" && (entry.folder === "poisons" || entry.folder === "gear")) || ["silver-stake-gas-bombs", "dragonsbane-amber", "variscite", "stone-salve", "scentbreaker", "dwarfbane", "belladonna"].includes(entry.id) || /silver|plata|coldIron|hierro fr[ií]o|hunter|cazador|slay|matar/i.test(txt);
@@ -148,7 +155,12 @@ export function imbueWeaponWithBrands(itemData, maxMilestone = 5, { region = nul
 
   if (!brands.length) return itemData;
 
-  const props = new Set(itemData.system?.properties ?? []);
+  const props = new Set(itemData.system?.properties ?? []), was = itemData.system?.range ?? {};
+  // Lo que guarda la Forja al poner la primera marca, para poder quitarlas todas.
+  const undo = {
+    brandsOrig: { hadThr: props.has("thr"), hadRet: props.has("ret"), hadRch: props.has("rch"), range: { value: was.value ?? null, long: was.long ?? null, units: was.units ?? null, reach: was.reach ?? null } },
+    mgcBase: props.has("mgc")
+  };
   props.add("mgc");
   if (brands.some(b => b.key === "thrown")) props.add("thr");
   if (brands.some(b => b.key === "returning")) props.add("ret");
@@ -175,7 +187,7 @@ export function imbueWeaponWithBrands(itemData, maxMilestone = 5, { region = nul
   const lore = generateWeaponLore(itemData, brands, lang, Math.random, { region });
   itemData.flags ??= {};
   itemData.flags[MODULE_ID] ??= {};
-  itemData.flags[MODULE_ID].brands = brands;
+  Object.assign(itemData.flags[MODULE_ID], { mgcBase: undo.mgcBase, ...itemData.flags[MODULE_ID], brandsOrig: undo.brandsOrig, brands });
   itemData.flags[MODULE_ID].lore = lore;
   itemData.system.description ??= {};
   itemData.system.description.value = buildDescriptionWithBrandsAndLore(itemData.system.description.value ?? "", brands, lore);
@@ -194,9 +206,8 @@ export function imbueWeaponWithBrands(itemData, maxMilestone = 5, { region = nul
   }
 
   const maxLvl = brands[brands.length - 1].level;
-  const rarityByLvl = { 1: "uncommon", 5: "rare", 11: "veryRare", 17: "legendary" };
-  if (rarityIdx(rarityByLvl[maxLvl]) > rarityIdx(itemData.system.rarity)) {
-    itemData.system.rarity = rarityByLvl[maxLvl];
+  if (rarityIdx(MILESTONE_RARITY[maxLvl]) > rarityIdx(itemData.system.rarity)) {
+    itemData.system.rarity = MILESTONE_RARITY[maxLvl];
   }
 
   return itemData;
@@ -207,13 +218,13 @@ export function equipmentPool(maxRarity = "rare", scope = "all") {
   const mapGear = (g) => ({ source: "gear", entry: g });
   const mapCat = (e) => ({ source: "catalog", entry: e });
   if (scope === "wondrous") {
-    return GEAR.filter(g => (g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.kind === "equipment" && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
+    return GEAR.filter(g => isWondrous(g) && g.rarity && rarityIdx(g.rarity) <= maxR).map(mapGear);
   }
   const kinds = scope === "weapon" ? ["weapon"] : scope === "armor" ? ["armor", "shield"] : ["weapon", "armor", "shield"];
   // El arma improvisada es lo que se coge del entorno: nunca sale como botín.
   const catItems = CATALOG.filter(e => kinds.includes(e.kind) && e.id !== "improvised-weapon" && rarityIdx(e.rarity) <= maxR).map(mapCat);
   if (scope !== "all") return catItems;
-  const wondrous = GEAR.filter(g => (((g.book === "nybor" || g.book === "fimr" || g.book === "lockedLoaded") && g.rarity) || g.book === "fazBindlestick") && g.kind === "equipment" && rarityIdx(g.rarity) <= maxR).map(mapGear);
+  const wondrous = GEAR.filter(g => isWondrous(g) && (g.rarity || g.book === "fazBindlestick") && rarityIdx(g.rarity) <= maxR).map(mapGear);
   return [...catItems, ...wondrous];
 }
 
@@ -240,163 +251,70 @@ export function drugsAlcoholPool(maxRarity = "rare") {
 export function consumablesPool(maxRarity = "rare") {
   const maxR = rarityIdx(maxRarity);
   const gearCons = GEAR
-    .filter(g => (g.book === "monsterHunterOils" || g.book === "alcoholDrugs" || g.folder === "bombs" || g.folder === "traps" || g.folder === "potions" || g.folder === "poisons" || g.folder === "weaponOils" || (g.book === "fimr" && g.kind === "consumable") || (g.book === "lockedLoaded" && g.kind === "consumable") || (g.book === "materialsRealms" && g.kind === "consumable")) && rarityIdx(g.rarity) <= maxR)
+    .filter(g => (g.book === "monsterHunterOils" || g.book === "alcoholDrugs" || g.folder === "bombs" || g.folder === "traps" || g.folder === "potions" || g.folder === "poisons" || g.folder === "weaponOils" || (g.book === "fimr" && g.kind === "consumable") || (g.book === "lockedLoaded" && g.kind === "consumable") || (g.book === "materialsRealms" && g.kind === "consumable") || (g.kind === "consumable" && g.rarity)) && rarityIdx(g.rarity) <= maxR)
     .map(g => ({ source: "gear", entry: g }));
   return [...gearCons, ...ammoPool(maxRarity), ...herbsPool(maxRarity)];
 }
 
 
+/** Rareza de los materiales sin lingote en el catálogo; los demás llevan la de su lingote. */
 const MATERIAL_RARITY = {
-  silver: "common", coldIron: "uncommon", masterwork: "uncommon", darkwood: "uncommon", shadowsilk: "uncommon",
-  tamahagane: "rare", ironwood: "rare", mithral: "rare",
-  deepCrystal: "veryRare", darksteel: "veryRare", dragonhide: "veryRare", adamantine: "veryRare", azurite: "legendary",
-  fervidite: "rare", glassSteel: "veryRare", sarishanSteel: "rare", temperedSarishan: "veryRare",
+  masterwork: "uncommon", masterforged: "rare", tamahagane: "rare", bloodMetal: "veryRare", githsilver: "legendary",
   bloodGlass: "common", bronzewood: "common", crysteel: "common",
-  blueIce: "uncommon", bluewood: "uncommon", calomel: "uncommon", densewood: "uncommon", dlarun: "uncommon",
-  duskwood: "uncommon", feverIron: "uncommon", firebrass: "uncommon", kheferu: "uncommon", orichalcum: "uncommon",
-  pearlsteel: "uncommon", serren: "uncommon", soarwood: "uncommon", solarianTruesteel: "uncommon", urdukar: "uncommon",
-  abyssalBloodiron: "rare", arandur: "rare", aurorum: "rare", baatorianGreenSteel: "rare", blendedQuartz: "rare",
-  byeshk: "rare", chitin: "rare", darkleaf: "rare", deepCoral: "rare", dendritic: "rare", elukianClay: "rare",
-  entropium: "rare", flametouchedIron: "rare", frystalline: "rare", fyrite: "rare", gehennanMorghuth: "rare",
-  greenStarmetal: "rare", livewood: "rare", pandemicSilver: "rare", rimefireIce: "rare", riverine: "rare",
-  shadowstuff: "rare", stygianIce: "rare", susalianChainweave: "rare", targath: "rare", ysgardianHeartwire: "rare", zardazik: "rare",
-  arambarium: "veryRare", astralDriftmetal: "veryRare", bloodMetal: "veryRare", purpleMournlode: "veryRare",
-  githsilver: "legendary", hizagkuur: "legendary", thinaun: "legendary"
+  blueIce: "uncommon", bluewood: "uncommon", densewood: "uncommon", duskwood: "uncommon", kheferu: "uncommon", pearlsteel: "uncommon", serren: "uncommon", soarwood: "uncommon", urdukar: "uncommon",
+  fb_cedar: "common", fb_pine: "common", fb_cherry: "common", fb_mahogany: "uncommon", fb_walnut: "uncommon", fb_oak: "uncommon", fb_hickory: "uncommon", fb_iron: "uncommon", fb_steel: "uncommon",
+  fb_mithral: "rare", fb_adamantine: "rare", fb_mechanusCopper: "veryRare"
 };
-const MATERIAL_PROP = {
-  adamantine: "ada", silver: "sil", coldIron: "aaColdIron", darksteel: "aaDarksteel", darkwood: "aaDarkwood",
-  deepCrystal: "aaDeepCrystal", dragonhide: "aaDragonhide", ironwood: "aaIronwood", shadowsilk: "aaShadowsilk",
-  tamahagane: "aaTamahagane", azurite: "aaAzurite",
-  fervidite: "aaFervidite", glassSteel: "aaGlassSteel", sarishanSteel: "aaSarishanSteel", temperedSarishan: "aaTemperedSarishan",
-  abyssalBloodiron: "aaAbyssalBloodiron", arambarium: "aaArambarium", arandur: "aaArandur", astralDriftmetal: "aaAstralDriftmetal",
-  aurorum: "aaAurorum", baatorianGreenSteel: "aaBaatorianSteel", blendedQuartz: "aaBlendedQuartz", bloodGlass: "aaBloodGlass",
-  bloodMetal: "aaBloodMetal", blueIce: "aaBlueIce", bluewood: "aaBluewood", bronzewood: "aaBronzewood", byeshk: "aaByeshk",
-  calomel: "aaCalomel", chitin: "aaChitin", crysteel: "aaCrysteel", darkleaf: "aaDarkleaf", deepCoral: "aaDeepCoral",
-  dendritic: "aaDendritic", densewood: "aaDensewood", dlarun: "aaDlarun", duskwood: "aaDuskwood", elukianClay: "aaElukianClay",
-  entropium: "aaEntropium", feverIron: "aaFeverIron", firebrass: "aaFirebrass", flametouchedIron: "aaFlametouched",
-  frystalline: "aaFrystalline", fyrite: "aaFyrite", gehennanMorghuth: "aaGehennanMorghuth", githsilver: "aaGithsilver",
-  greenStarmetal: "aaGreenStarmetal", hizagkuur: "aaHizagkuur", kheferu: "aaKheferu", livewood: "aaLivewood",
-  orichalcum: "aaOrichalcum", pandemicSilver: "aaPandemicSilver", pearlsteel: "aaPearlsteel", purpleMournlode: "aaPurpleMournlode",
-  rimefireIce: "aaRimefireIce", riverine: "aaRiverine", serren: "aaSerren", shadowstuff: "aaShadowstuff", soarwood: "aaSoarwood",
-  solarianTruesteel: "aaSolarianTruesteel", stygianIce: "aaStygianIce", susalianChainweave: "aaSusalian", targath: "aaTargath",
-  thinaun: "aaThinaun", urdukar: "aaUrdukar", ysgardianHeartwire: "aaYsgardian", zardazik: "aaZardazik"
-};
+export const materialRarity = (m) => GEAR.find(g => g.forMaterial === m)?.rarity ?? MATERIAL_RARITY[m] ?? "rare";
+/** Rebajar una armadura a madera tratada no es un hallazgo. */
+const NOT_LOOT = new Set(["woodenArmor"]);
 
-function imbueRandomMaterial(itemData, maxRarity) {
-  const fake = { ...itemData, system: { ...itemData.system, properties: new Set(itemData.system?.properties ?? []) } };
-  const maxR = rarityIdx(maxRarity);
-  const fbRarity = { fb_cedar: "common", fb_pine: "common", fb_cherry: "common", fb_mahogany: "uncommon", fb_walnut: "uncommon", fb_oak: "uncommon", fb_hickory: "uncommon", fb_iron: "uncommon", fb_steel: "uncommon", fb_mithral: "rare", fb_adamantine: "rare", fb_mechanusCopper: "veryRare" };
-  const elig = materialOptions(fake).filter(m => rarityIdx(fbRarity[m] || MATERIAL_RARITY[m] || "rare") <= maxR);
-  if (!elig.length) return itemData;
-  const mat = pick(elig);
-  if (mat.startsWith("fb_")) {
-    const fk = mat.slice(3);
-    const fbm = FB_BODY_MATERIALS[fk];
-    if (!fbm) return itemData;
-    const isGun = itemData.flags?.[MODULE_ID]?.book === "fazBindlestick" || (itemData.system?.properties ?? []).some(p => ["aaBlackpowder", "aaLLReload", "aaLLReliability"].includes(p));
-    const curW = Number(itemData.system?.weight?.value ?? 0) || 0;
-    if (isGun) {
-      const prevW = itemData.flags?.[MODULE_ID]?.fbBody ? (FB_BODY_MATERIALS[itemData.flags[MODULE_ID].fbBody]?.weight ?? 0) : 0;
-      const newW = Math.max(1, curW - prevW + fbm.weight);
-      const maxW = fbm.weightClass === Infinity ? Infinity : fbm.weightClass * 10;
-      if (newW > maxW) return itemData;
-      itemData.system.weight = { ...(itemData.system.weight ?? {}), value: newW };
-      itemData.system.price = { ...(itemData.system.price ?? { denomination: "gp" }), value: Math.max(1, (Number(itemData.system?.price?.value) || 0) + fbm.cost) };
-    } else if (fbm.bow) {
-      const newW = fbm.bow.weightMult ? Math.max(0.5, Math.round(curW * fbm.bow.weightMult * 10) / 10) : Math.max(1, curW + (fbm.bow.weightDelta || 0));
-      itemData.system.weight = { ...(itemData.system.weight ?? {}), value: newW };
-      if (fbm.bow.rangeDelta && itemData.system?.range?.value) {
-        itemData.system.range.value += fbm.bow.rangeDelta;
-        if (itemData.system.range.long) itemData.system.range.long += fbm.bow.rangeDelta * 2;
-      }
-      if (fbm.bow.siege) itemData.system.properties = [...new Set([...(itemData.system.properties ?? []), "siege"])];
-      itemData.system.price = { ...(itemData.system.price ?? { denomination: "gp" }), value: Math.max(1, (Number(itemData.system?.price?.value) || 0) + fbm.cost) };
-    }
-    itemData.flags ??= {};
-    itemData.flags[MODULE_ID] ??= {};
-    itemData.flags[MODULE_ID].fbBody = fk;
-    itemData.name = `${itemData.name} (${loc(`Material.${mat}`)})`;
-    if (rarityIdx(fbRarity[mat]) > rarityIdx(itemData.system?.rarity)) itemData.system.rarity = fbRarity[mat];
-    return itemData;
-  }
-  const props = new Set(itemData.system?.properties ?? []);
-  if (MATERIAL_PROP[mat]) props.add(MATERIAL_PROP[mat]);
-  if (mat === "mithral" || mat === "fervidite") {
-    props.delete("stealthDisadvantage");
-    if (mat === "mithral" && itemData.system?.weight?.value) itemData.system.weight.value = Math.max(0.5, Math.round(itemData.system.weight.value * 50) / 100);
-    if (itemData.type === "equipment" && itemData.system) itemData.system.strength = null;
-  }
-  if (mat === "glassSteel" || mat === "deepCrystal" || mat === "flametouchedIron") props.add("foc");
-  if (mat === "githsilver" || mat === "thinaun") props.add("mgc");
-  const scaleLootW = (pct) => { if (itemData.system?.weight?.value) itemData.system.weight.value = Math.max(0.25, Math.round(itemData.system.weight.value * pct) / 100); };
-  if (["bloodGlass", "bronzewood"].includes(mat)) scaleLootW(90);
-  if (["chitin", "entropium", "duskwood"].includes(mat)) scaleLootW(75);
-  if (["bluewood", "soarwood", "darkwood"].includes(mat)) scaleLootW(50);
-  if (mat === "densewood") scaleLootW(150);
-  if (["blueIce", "chitin", "entropium", "firebrass"].includes(mat)) props.delete("stealthDisadvantage");
-  if (mat === "elukianClay") props.add("stealthDisadvantage");
-  if (["entropium", "firebrass"].includes(mat) && itemData.type === "equipment" && itemData.system) itemData.system.strength = null;
-  if (mat === "blueIce" && Number(itemData.system?.strength) > 0) itemData.system.strength = Math.max(0, Number(itemData.system.strength) - 2) || null;
-  if (mat === "darkleaf" && itemData.type === "equipment" && itemData.system) {
-    itemData.system.armor ??= {};
-    itemData.system.armor.dex = (itemData.system.armor.dex ?? (itemData.system.type?.value === "medium" ? 2 : 0)) + 1;
-  }
-  const MOTR_AC_LOOT = new Set(["darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "fyrite", "hizagkuur", "livewood", "susalianChainweave"]);
-  const motrLootChanges = [];
-  if (MOTR_AC_LOOT.has(mat) || (mat === "duskwood" && itemData.type === "equipment")) motrLootChanges.push(aeChange("system.attributes.ac.bonus", "add", "+1"));
-  if (mat === "arambarium") for (const d of ["acid", "cold", "fire"]) motrLootChanges.push(aeChange("system.traits.dr.value", "add", d));
-  if (mat === "fyrite") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "cold"));
-  if (mat === "livewood") motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire"));
-  if (mat === "riverine") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "fire")); motrLootChanges.push(aeChange("system.traits.dr.value", "add", "force")); }
-  if (mat === "targath") { motrLootChanges.push(aeChange("system.traits.dr.value", "add", "poison")); motrLootChanges.push(rollWhen("save:all", "adv", WHEN.poison)); }
-  if (mat === "shadowstuff") motrLootChanges.push(rollWhen("skill:ste", "adv", WHEN.dark));
-  if (mat === "calomel") motrLootChanges.push(rollWhen("skill:ste", "dis", WHEN.bright));
-  if (mat === "flametouchedIron" || mat === "purpleMournlode") {
-    motrLootChanges.push(aeChange("system.rolls.attack.msak.bonus", "add", "+1"));
-    motrLootChanges.push(aeChange("system.rolls.attack.rsak.bonus", "add", "+1"));
-  }
-  if (mat === "elukianClay") motrLootChanges.push(aeChange("flags.midi-qol.DR.all", "add", "1"));
-  if (motrLootChanges.length) {
-    itemData.effects ??= [];
-    itemData.effects.push({
-      name: loc(`Material.${mat}`), img: itemData.img || "icons/commodities/metal/ingot-stamped-bronze.webp",
-      transfer: true, disabled: false, changes: motrLootChanges, flags: { [MODULE_ID]: { motrEffect: mat } }
-    });
-  }
-  itemData.system.properties = [...props];
-  itemData.flags ??= {};
-  itemData.flags[MODULE_ID] ??= {};
-  if (mat === "masterwork") itemData.flags[MODULE_ID].masterwork = true;
-  else itemData.flags[MODULE_ID].material = mat;
-  itemData.name = `${itemData.name} (${loc(`Material.${mat}`)})`;
-  if (rarityIdx(MATERIAL_RARITY[mat]) > rarityIdx(itemData.system?.rarity)) {
-    itemData.system.rarity = MATERIAL_RARITY[mat];
-  }
-  return itemData;
+/** Hace la pieza de un material al azar, con las mismas reglas que la Forja (peso, precio, efectos y cómo deshacerlo). */
+export async function imbueRandomMaterial(itemData, maxRarity) {
+  const draft = draftItem(itemData), maxR = rarityIdx(maxRarity);
+  const options = materialOptions(draft).filter(m => !NOT_LOOT.has(m) && rarityIdx(materialRarity(m)) <= maxR && !materialPlan(null, draft, m, false, null, false).error);
+  const material = pick(options);
+  if (!material) return itemData;
+  const choice = material === "dragonhide" ? pick(DRAGONHIDE_TYPES) : null;
+  const name = materialName(draft, material, choice);
+  await applyMaterial(draft, material, choice);
+  draft.name = name;
+  if (rarityIdx(materialRarity(material)) > rarityIdx(draft.system.rarity)) draft.system.rarity = materialRarity(material);
+  return draftData(draft);
+}
+
+const MILESTONE_RARITY = { 1: "uncommon", 5: "rare", 11: "veryRare", 17: "legendary" };
+/** Hasta dónde llega un arma con Marcas: el hito máximo la mitad de las veces y, si no, uno menor. Nunca por encima de la rareza pedida. */
+export function rollMilestone(max, maxRarity = "legendary", rng = Math.random) {
+  const list = BRAND_MILESTONES.filter(m => m <= Number(max) && rarityIdx(MILESTONE_RARITY[m]) <= Math.max(1, rarityIdx(maxRarity)));
+  let i = Math.max(0, list.length - 1);
+  while (i > 0 && rng() < 0.5) i--;
+  return list[i] ?? 1;
 }
 
 /**
  * Una entrada de botín a partir del catálogo. `opts`: includeMaterials / materialChance (0.25), includeBrands /
- * brandChance / brandMaxMilestone, maxRarity y `region` (lore de las Marcas; p. ej. "chult").
+ * brandChance / brandMaxMilestone (`varyMilestone`: puede quedarse en uno menor), maxRarity y `region` (lore de las Marcas; p. ej. "chult").
  */
-export function buildLootEntry(source, entry, opts = {}) {
+export async function buildLootEntry(source, entry, opts = {}) {
   const raw = source === "chult"
     ? buildChultItem(entry.id, 1, { meatgrinder: isMeatgrinder("loot") })
     : (source === "catalog" ? buildItem(entry) : buildGear(entry));
   if (!raw) return null;
-  const itemData = sanitizeItemData(raw);
+  let itemData = sanitizeItemData(raw);
 
   if (source === "catalog" && entry.kind === "ammo") {
     itemData.system.quantity = Math.max(1, rollDice(1, 5, 1) * (entry.book === "enchantedAmmo" ? 1 : 2));
   }
 
   if ((itemData.type === "weapon" || itemData.type === "equipment") && opts.includeMaterials && Math.random() < Number(opts.materialChance ?? 0.25)) {
-    imbueRandomMaterial(itemData, opts.maxRarity ?? "rare");
+    itemData = await imbueRandomMaterial(itemData, opts.maxRarity ?? "rare");
   }
   if (itemData.type === "weapon" && opts.includeBrands) {
     const chance = Number(opts.brandChance ?? 0.35);
     if (Math.random() < chance) {
-      imbueWeaponWithBrands(itemData, opts.brandMaxMilestone ?? 5, { region: opts.region ?? null });
+      const top = opts.brandMaxMilestone ?? 5;
+      imbueWeaponWithBrands(itemData, opts.varyMilestone ? rollMilestone(top, opts.maxRarity) : top, { region: opts.region ?? null });
     }
   }
 
@@ -419,13 +337,14 @@ export function buildLootEntry(source, entry, opts = {}) {
   return {
     uid: foundry?.utils?.randomID?.() ?? `l${Math.random().toString(36).slice(2, 10)}`,
     source,
+    id: entry.id,
     book: entry.book ?? itemData.flags?.[MODULE_ID]?.book ?? "expanded",
     category: source === "chult" ? (entry?.chultKind === "shelterGear" ? "equipment" : "herbs")
       : entry.book === "alcoholDrugs" ? "drugs"
       : entry.kind === "ammo" ? "ammo"
       : entry.kind === "weapon" ? "weapon"
       : (entry.kind === "armor" || entry.kind === "shield") ? "armor"
-      : ((((entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded") && entry.rarity) || entry.book === "fazBindlestick") && entry.kind === "equipment") ? "wondrous"
+      : (source === "gear" && isWondrous(entry) && (entry.rarity || entry.book === "fazBindlestick")) ? "wondrous"
       : (entry.folder === "materials" || entry.folder === "runestones") ? "material"
       : "consumable",
     name: itemData.name,
@@ -441,6 +360,22 @@ export function buildLootEntry(source, entry, opts = {}) {
   };
 }
 
+/** Un objeto que alguien lleva encima, con la forma del botín del Generador (sin equipar y sin las marcas de su dueño). */
+export function lootEntryFromItem(item) {
+  const itemData = sanitizeItemData(item.toObject());
+  const f = itemData.flags?.[MODULE_ID] ?? {}, sys = itemData.system ?? {};
+  delete f.rivalGear;
+  if ("equipped" in sys) sys.equipped = false;
+  if ("attuned" in sys) sys.attuned = false;
+  if ("proficient" in sys) sys.proficient = null;
+  return {
+    uid: foundry?.utils?.randomID?.() ?? `l${Math.random().toString(36).slice(2, 10)}`, source: CATALOG.some(e => e.id === f.id) ? "catalog" : "gear", id: f.id ?? null, book: f.book ?? "expanded",
+    category: itemData.type === "weapon" ? "weapon" : ["light", "medium", "heavy", "shield"].includes(sys.type?.value) ? "armor" : sys.type?.value === "ammo" ? "ammo" : itemData.type === "equipment" ? "wondrous" : itemData.type === "loot" ? "material" : "consumable",
+    name: itemData.name, img: itemData.img, rarity: sys.rarity || "common", quantity: Number(sys.quantity) || 1,
+    priceGp: Math.round((Number(sys.price?.value) || 0) * (DENOM_GP[sys.price?.denomination] ?? 1) * 100) / 100, brands: f.brands ?? [], lore: f.lore ?? "", itemData
+  };
+}
+
 export function rollCoins(tierKey = "t2", mult = 1) {
   const t = LOOT_TIERS[tierKey] ?? LOOT_TIERS.t2;
   const m = Math.max(0.25, Number(mult) || 1);
@@ -452,7 +387,10 @@ export function rollCoins(tierKey = "t2", mult = 1) {
   };
 }
 
-export function generateLoot(opts = {}) {
+/** La temática de Chult pone la leyenda de las Marcas en Chult (y las armas de fuego llegan estropeadas). */
+const regionOf = (theme) => (theme === "chult" ? "chult" : null);
+
+export async function generateLoot(opts = {}) {
   const tierKey = LOOT_TIERS[opts.tier] ? opts.tier : "t2";
   const tier = LOOT_TIERS[tierKey];
   const maxRarity = RARITY_ORDER.includes(opts.maxRarity) ? opts.maxRarity : tier.maxRarity;
@@ -481,34 +419,34 @@ export function generateLoot(opts = {}) {
 
   for (let i = 0; i < eqCount && eqPool.length; i++) {
     const c = pickThemedUnique(eqPool, theme, usedKeys);
-    const built = buildLootEntry(c.source, c.entry, { includeBrands, includeMaterials, maxRarity, brandChance, brandMaxMilestone });
+    const built = await buildLootEntry(c.source, c.entry, { includeBrands, includeMaterials, maxRarity, brandChance, brandMaxMilestone, varyMilestone: true, region: regionOf(theme) });
     if (built) items.push(built);
   }
   for (let i = 0; i < matCount && matPool.length; i++) {
-    const built = buildLootEntry("gear", pickThemedUnique(matPool, theme, usedKeys));
+    const built = await buildLootEntry("gear", pickThemedUnique(matPool, theme, usedKeys));
     if (built) items.push(built);
   }
   const ammoP = ammoCount ? ammoPool(maxRarity) : [];
   for (let i = 0; i < ammoCount && ammoP.length; i++) {
     const c = pickThemedUnique(ammoP, theme, usedKeys);
-    const built = buildLootEntry(c.source, c.entry);
+    const built = await buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   const herbsP = herbsCount ? herbsPool(maxRarity) : [];
   for (let i = 0; i < herbsCount && herbsP.length; i++) {
     const c = pickThemedUnique(herbsP, theme, usedKeys);
-    const built = buildLootEntry(c.source, c.entry);
+    const built = await buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   const drugsP = drugsCount ? drugsAlcoholPool(maxRarity) : [];
   for (let i = 0; i < drugsCount && drugsP.length; i++) {
     const c = pickThemedUnique(drugsP, theme, usedKeys);
-    const built = buildLootEntry(c.source, c.entry);
+    const built = await buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
   for (let i = 0; i < conCount && conPool.length; i++) {
     const c = pickThemedUnique(conPool, theme, usedKeys);
-    const built = buildLootEntry(c.source, c.entry);
+    const built = await buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
 
@@ -525,41 +463,41 @@ export function generateLoot(opts = {}) {
 }
 
 
-export function addLootEntry(loot, category = "equipment", opts = {}) {
+export async function addLootEntry(loot, category = "equipment", opts = {}) {
   if (!loot) return loot;
   loot.items ??= [];
   const maxRarity = opts.maxRarity ?? loot.maxRarity ?? "rare";
   const theme = opts.theme ?? loot.theme ?? "any";
   if (category === "material") {
     const pool = materialsPool(maxRarity);
-    if (pool.length) loot.items.push(buildLootEntry("gear", pickThemed(pool, theme)));
+    if (pool.length) loot.items.push(await buildLootEntry("gear", pickThemed(pool, theme)));
   } else if (category === "ammo") {
     const pool = CATALOG.filter(c => c.kind === "ammo" && rarityIdx(c.rarity) <= rarityIdx(maxRarity));
-    if (pool.length) loot.items.push(buildLootEntry("catalog", pickThemed(pool, theme)));
+    if (pool.length) loot.items.push(await buildLootEntry("catalog", pickThemed(pool, theme)));
   } else if (category === "herbs") {
     const pool = chultCatalog().filter(e => e.cat === "herbs" && rarityIdx(e.rarity) <= rarityIdx(maxRarity)).map(e => ({ source: "chult", entry: e }));
-    if (pool.length) { const c = pickThemed(pool, theme); const built = buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
+    if (pool.length) { const c = pickThemed(pool, theme); const built = await buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
     else {
       const fallback = consumablesPool(maxRarity);
-      if (fallback.length) { const c = pickThemed(fallback, theme); const built = buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
+      if (fallback.length) { const c = pickThemed(fallback, theme); const built = await buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
     }
   } else if (category === "drugs") {
     const pool = drugsAlcoholPool(maxRarity);
-    if (pool.length) { const c = pickThemed(pool, theme); const built = buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
+    if (pool.length) { const c = pickThemed(pool, theme); const built = await buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
   } else if (category === "consumable") {
     const pool = consumablesPool(maxRarity);
-    if (pool.length) { const c = pickThemed(pool, theme); const built = buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
+    if (pool.length) { const c = pickThemed(pool, theme); const built = await buildLootEntry(c.source, c.entry); if (built) loot.items.push(built); }
   } else if (category === "brandedWeapon") {
     const pool = equipmentPool(maxRarity, "weapon");
     if (pool.length) {
       const c = pickThemed(pool, theme);
-      loot.items.push(buildLootEntry(c.source, c.entry, { ...opts, maxRarity, includeBrands: true, brandChance: 1 }));
+      loot.items.push(await buildLootEntry(c.source, c.entry, { ...opts, maxRarity, includeBrands: true, brandChance: 1, varyMilestone: true, region: regionOf(theme) }));
     }
   } else {
     const pool = equipmentPool(maxRarity, opts.equipmentScope ?? "all");
     if (pool.length) {
       const c = pickThemed(pool, theme);
-      loot.items.push(buildLootEntry(c.source, c.entry, { ...opts, maxRarity }));
+      loot.items.push(await buildLootEntry(c.source, c.entry, { ...opts, maxRarity, varyMilestone: true, region: regionOf(theme) }));
     }
   }
   return loot;
@@ -591,13 +529,13 @@ export function searchLootCatalog(query, limit = 10) {
   return out;
 }
 
-export function addSpecificLootEntry(loot, source, id, opts = {}) {
+export async function addSpecificLootEntry(loot, source, id, opts = {}) {
   if (!loot || !id) return null;
   loot.items ??= [];
   const entry = source === "chult" ? chultCatalog().find(c => c.id === id)
     : source === "catalog" ? CATALOG.find(c => c.id === id) : GEAR.find(g => g.id === id);
   if (!entry) return null;
-  const built = buildLootEntry(source, entry, { ...opts, includeBrands: false, includeMaterials: false });
+  const built = await buildLootEntry(source, entry, { ...opts, includeBrands: false, includeMaterials: false });
   loot.items.push(built);
   return built;
 }
@@ -610,30 +548,23 @@ export function lootTotalValueGp(loot) {
   return Math.round(gp);
 }
 
-export function rerollLootEntry(loot, uid, opts = {}) {
+export async function rerollLootEntry(loot, uid, opts = {}) {
   if (!loot?.items) return loot;
   const idx = loot.items.findIndex(x => x.uid === uid);
   if (idx < 0) return loot;
   const old = loot.items[idx];
   let next = null;
   const theme = opts.theme ?? loot.theme ?? "any";
-  if (old.category === "weapon" || old.category === "armor" || old.category === "wondrous") {
-    const scope = old.category === "wondrous" ? "wondrous" : (opts.equipmentScope ?? "all");
-    const pool = equipmentPool(loot.maxRarity, scope);
-    if (pool.length) {
-      const c = pickThemed(pool, theme);
-      next = buildLootEntry(c.source, c.entry, opts);
-    }
-  } else if (old.category === "material") {
-    const pool = materialsPool(loot.maxRarity);
-    if (pool.length) next = buildLootEntry("gear", pickThemed(pool, theme));
-  } else if (old.category === "herbs") {
-    const pool = chultCatalog().filter(e => e.cat === "herbs" && rarityIdx(e.rarity) <= rarityIdx(loot.maxRarity)).map(e => ({ source: "chult", entry: e }));
-    if (pool.length) { const c = pickThemed(pool, theme); next = buildLootEntry(c.source, c.entry); }
-  } else {
-    const pool = consumablesPool(loot.maxRarity);
-    if (pool.length) { const c = pickThemed(pool, theme); next = buildLootEntry(c.source, c.entry); }
-  }
+  // Lo que salga es de la misma clase: un arma por otra arma, munición por munición.
+  const max = loot.maxRarity;
+  const pool = ["weapon", "armor", "wondrous"].includes(old.category) ? equipmentPool(max, old.category)
+    : old.category === "material" ? materialsPool(max).map(g => ({ source: "gear", entry: g }))
+    : old.category === "ammo" ? ammoPool(max)
+    : old.category === "drugs" ? drugsAlcoholPool(max)
+    : old.category === "herbs" ? herbsPool(max).filter(x => x.entry.cat === "herbs")
+    : consumablesPool(max).filter(x => x.entry.kind !== "ammo" && x.entry.book !== "alcoholDrugs" && x.entry.cat !== "herbs");
+  const c = pickThemed(pool.filter(x => x.entry.id !== old.id), theme) ?? pick(pool);
+  if (c) next = await buildLootEntry(c.source, c.entry, { ...opts, maxRarity: max, varyMilestone: true, region: regionOf(theme) });
   if (next) loot.items[idx] = next;
   return loot;
 }

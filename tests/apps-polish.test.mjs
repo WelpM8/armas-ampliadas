@@ -106,7 +106,7 @@ assert.ok(rarityPill("rare").includes(ES["AA.Rarity.rare"]));
   assert.match(empty, /<div class="aa-loot-roll-bar">[\s\S]*data-action="rollLoot"/, "Generar, al final de la configuración");
   assert.ok(empty.indexOf('data-action="rollLoot"') > empty.indexOf('class="aa-loot-more"'), "después de «Más opciones»");
   app.cfg = { ...app.cfg, equipmentCount: 1, materialsCount: 1, consumablesCount: 1 };
-  app.doGenerate(false);
+  await app.doGenerate(false);
   app.loot.items = app.loot.items.slice(0, 3);
   let html = await app._renderHTML();
   assert.doesNotMatch(html, /data-action="filterCat"/, "con 3 objetos no hacen falta filtros");

@@ -28,7 +28,7 @@ assert.equal(loot.lootThemeMatches({ kind: "weapon", folder: "weapons", es: "Esp
 assert.equal(loot.lootThemeMatches({ folder: "materials", id: "mithral-ingot" }, "blacksmith"), true);
 
 // Verify noDuplicates avoids repeats when pool is big enough
-const minerals = loot.generateLoot({
+const minerals = await loot.generateLoot({
   tier: "t2", maxRarity: "veryRare", theme: "realms",
   equipmentCount: 0, materialsCount: 6, ammoCount: 0, herbsCount: 0, drugsCount: 0, consumablesCount: 0,
   includeCoins: false, noDuplicates: true
@@ -38,7 +38,7 @@ const names = minerals.items.map(x => x.itemData?.name ?? x.name);
 assert.equal(new Set(names).size, 6, `expected 6 unique minerals, got: ${names.join(", ")}`);
 
 // Verify blacksmith preset config rolls items
-const smith = loot.generateLoot({
+const smith = await loot.generateLoot({
   tier: "t2", maxRarity: "rare", theme: "blacksmith",
   equipmentCount: 2, equipmentScope: "weapon", materialsCount: 4, ammoCount: 1,
   herbsCount: 0, drugsCount: 0, consumablesCount: 1, noDuplicates: true

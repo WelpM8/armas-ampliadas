@@ -24,7 +24,7 @@ import { offerLucky } from "./forge-live.mjs";
 import { wearOnHit } from "./armor-wear.mjs";
 import { isMagicAct, magicNotes, magicAdvantage, magicAttackBonus, magicTriggers, wearsMetal } from "./magic-items.mjs";
 
-const isGoblin = (actor) => {
+export const isGoblin = (actor) => {
   if (!actor) return false;
   const d = actor.system?.details ?? {};
   const txt = [

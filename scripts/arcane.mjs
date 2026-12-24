@@ -233,7 +233,8 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
     hadRet: hasProp(item, "ret"), hadFoc: hasProp(item, "foc"), reach: item.system?.range?.reach ?? null,
     attunement: item.system?.attunement ?? "", magicalBonus: item.system?.magicalBonus ?? null, armorMagicalBonus: item.system?.armor?.magicalBonus ?? null
   };
-  props.delete("mgc");
+  // Si ya era mágica de antes, que `magicUpdate` lo vea: así no la pierde al desencantarla.
+  if (!hasProp(item, "mgc")) props.delete("mgc");
   const updateData = {
     "system.properties": [...props],
     [`flags.${MODULE_ID}.arcaneOrig`]: arcaneOrig,
@@ -249,6 +250,8 @@ export async function applyArcane(actor, item, key, tierIndex = 0, choice = null
   if (built.needsAttune && !item.system?.attunement) updateData["system.attunement"] = "required";
   if (built.propsAdd.has("mgc")) magicUpdate(item, updateData, { add: true });
   if (isWeapon(item) && nextList.some(e => e.key === "improvedCritical")) {
+    // Con qué crítico atacaba antes, para devolvérselo al desencantarla.
+    arcaneOrig.crit ??= Object.fromEntries([...(item.system?.activities ?? [])].filter(a => a?.type === "attack" && a.id).map(a => [a.id, a.attack?.critical?.threshold ?? null]));
     for (const act of item.system?.activities ?? []) {
       if (act?.type === "attack" && act.id) {
         const curThr = Number(act.attack?.critical?.threshold);
@@ -316,6 +319,9 @@ export async function disenchant(actor, item, { pay = true } = {}) {
   unsetPath(updateData, `flags.${MODULE_ID}.arcaneOrig`);
   if (isWeapon(item) || isAmmo(item)) updateData["system.magicalBonus"] = bonusValue(orig?.magicalBonus);
   if (isShield(item)) updateData["system.armor.magicalBonus"] = bonusValue(orig?.armorMagicalBonus);
+  if (isWeapon(item) && arcaneListOf(item).some(e => e.key === "improvedCritical")) for (const act of item.system?.activities ?? []) {
+    if (act?.type === "attack" && act.id && Number(act.attack?.critical?.threshold) === 19) updateData[`system.activities.${act.id}.attack.critical.threshold`] = orig?.crit?.[act.id] ?? null;
+  }
   if (isMelee(item) && prevReach > 0) updateData["system.range.reach"] = orig ? orig.reach : Math.max(5, (Number(item.system?.range?.reach) || 5) - prevReach);
   // La sintonización vuelve a como estaba si nada más la pide (Nybor, piedra rúnica, módulos de arma de fuego).
   const otherAttune = item.flags?.[MODULE_ID]?.nybor?.length || item.flags?.[MODULE_ID]?.runestone || [...props].some(p => /^aaMod(ArcaneReceiver[1-3]|HexBreakerRifling|OilTank|SeekerScope|SpellSink|DevilScope|PrismaticFocuser|VolcanicRifling)$/.test(p));

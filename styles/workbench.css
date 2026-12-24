@@ -851,3 +851,40 @@
 .aa-wb .aa-trait.is-bad { border-color: color-mix(in srgb, var(--wb-bad) 45%, transparent); color: var(--wb-bad); }
 .aa-wb .aa-trait-cmps { font-size: 12.5px; }
 .aa-wb .aa-trait-cmp { margin: 2px 0 0; }
+
+/* ───────── ¿Qué arma busco? ───────── */
+.aa-style-app .aa-wb-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+.aa-wb-app .aa-wb .aa-wb-toolbar .aa-style-say.aa-wb-search { flex: none; }
+.aa-wb-app .aa-wb .aa-style-say > input { height: 38px; font-size: 15px; }
+.aa-style-list { display: flex; flex-direction: column; }
+.aa-style-note { margin: 0; padding: 10px 16px; color: var(--wb-muted); border-bottom: 1px solid var(--wb-line); }
+.aa-style-card { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--wb-line); }
+.aa-style-card[draggable="true"] { cursor: grab; }
+.aa-style-card.is-best { background: color-mix(in srgb, var(--wb-accent) 7%, transparent); }
+.aa-style-card > img { width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--wb-line-strong); border-radius: 4px; background: rgb(0 0 0 / 25%); }
+.aa-style-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.aa-style-info h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; border: 0; font-family: var(--wb-title-font); font-size: 16px; }
+.aa-style-best { padding: 1px 8px; border-radius: 999px; font: 600 11px var(--wb-body-font); color: var(--wb-btn-ink); background: var(--wb-accent); }
+.aa-style-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0; color: var(--wb-muted); }
+.aa-style-line > strong { color: var(--wb-ink); }
+.aa-style-match { display: flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; }
+.aa-style-hit { color: var(--wb-good); }
+.aa-style-miss { color: var(--wb-bad); font-weight: 400; }
+.aa-style-desc { padding-top: 8px; border-top: 1px dashed var(--wb-line-strong); }
+.aa-style-acts { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+
+/* ───────── Equipar rivales ───────── */
+.aa-rival-form { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--wb-line); }
+.aa-rival-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 6px; }
+.aa-wb-app .aa-wb button.aa-rival-role { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 22px 1fr; gap: 0 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--wb-line); border-radius: 5px; cursor: pointer; }
+.aa-wb-app .aa-wb button.aa-rival-role[data-role="auto"] { grid-column: span 2; }
+.aa-wb-app .aa-wb button.aa-rival-role > i { grid-row: span 2; text-align: center; color: var(--wb-accent); font-size: 15px; }
+.aa-wb-app .aa-wb button.aa-rival-role > small { color: var(--wb-muted); font-size: 11.5px; line-height: 1.25; }
+.aa-wb-app .aa-wb button.aa-rival-role:hover { border-color: var(--wb-accent); }
+.aa-wb-app .aa-wb button.aa-rival-role:focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 2px; }
+.aa-wb-app .aa-wb button.aa-rival-role.is-on { border-color: var(--wb-accent); background: color-mix(in srgb, var(--wb-accent) 14%, transparent); }
+.aa-rival-line { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.aa-rival-line > h4 { margin: 0; border: 0; font: 700 13.5px var(--wb-title-font); }
+.aa-rival-line > p { grid-column: 2; margin: 0; color: var(--wb-muted); font-size: 12.5px; }
+.aa-rival-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
+@container (max-width: 640px) { .aa-style-card { grid-template-columns: 56px minmax(0, 1fr); } .aa-style-acts { grid-column: 1 / -1; flex-direction: row; } }

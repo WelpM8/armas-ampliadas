@@ -180,6 +180,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.8.0": [
+    "<strong>¿Qué arma busco?</strong> Los jugadores escriben lo que quieren («algo a una mano, con alcance y que derribe») o lo marcan, y salen las tres armas que mejor lo cumplen, con lo que le falta a cada una, su precio y la comparación con la que llevan. Está en la cabecera de la ficha y en la <em>Tienda</em>, donde busca entre lo que hay ese día y lo mete en el carrito.",
+    "<strong>Equipar rivales:</strong> seleccionad los tokens de los PNJ y pulsad el botón nuevo de la barra de tokens (o abridlo desde su ficha). Guardia, pirata, cazador, guerrero chultano, goblin batiri, yuan-ti… 14 papeles, en versión corriente, veterana o de jefe. Sus armas de antes se guardan y se devuelven con un clic. Al caer, o al acabar el combate, una tarjeta solo para el DJ pasa lo que llevaban al <em>Generador de botín</em>.",
+    "<strong>Forja:</strong> quitar una mejora de grado, una runa o un encantamiento deja la pieza como vino de fábrica: antes se llevaba también la propiedad, la sintonización o el crítico que ya tenía. La <em>Ballesta de repetición</em> vuelve a tener precio.",
+    "<strong>Generador de botín:</strong> los materiales se aplican ahora como en la <em>Forja</em>, con su precio y sus efectos, y se pueden quitar. Las armas con Marca ya no salen siempre con la Marca al máximo, y volver a tirar un objeto da otro del mismo tipo.",
+    "<strong>Tienda:</strong> estantería nueva, <em>Equipo de aventura</em>, con más de cien objetos que no vendía nadie. Lo que vale menos de 1 po se cobra en plata y cobre (una cerveza costaba una moneda de oro). Ningún mercader paga por un objeto más de lo que pide por él. Al renovar el stock, los mercaderes traen más género y sobre todo armas y armaduras: una herrería de ciudad tenía tres armas al día."
+  ],
   "2.7.57": [
     "<strong>Pociones de maná:</strong> al beberlas tiran solas y una ventana os deja marcar qué espacios de conjuro vuelven, con la cuenta de los niveles que quedan. Si no serviría de nada (sin espacios gastados, o ya habéis tomado una desde el último descanso largo), avisa y no se gasta.",
     "<strong>Munición viva:</strong> el cañón tiene por fin su botón, <em>Cargar con una criatura</em>. Pregunta si quiere; si no, sale la tirada enfrentada, y en su turno otra para que intente salir. Al disparar, una tarjeta le aplica el daño y la prueba del aterrizaje.",
@@ -1964,6 +1971,25 @@ export async function migrateArcanisActs() {
   return n;
 }
 
+/** 2.8.0: la cadena de combate a dos manos lo decía en su texto, pero no en sus propiedades. */
+export async function migrateTwoHandedChain() {
+  let n = 0;
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID];
+    if (f?.id !== "gh-fighting-chain-2h" || f.improvised) return;
+    const props = [...(item.system?.properties ?? [])];
+    if (props.includes("two")) return;
+    const update = { "system.properties": [...props, "two"] };
+    const cur = String(item.system.description?.value ?? ""), next = preserveCustomBlocks(buildItem(CATALOG_BY_ID.get(f.id)).system.description.value, cur);
+    if (next !== cur && ourText(cur, next)) update["system.description.value"] = next;
+    await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -1981,6 +2007,7 @@ export async function runMigrations() {
     + await once("2.7.55", migrateRecovered, "textos y acciones recuperados")
     + await once("2.7.56", migrateArcanis, "Arcanis, pociones y textos")
     + await once("2.7.57", migrateArcanisActs, "botones de Arcanis y textos")
+    + await once("2.8.0", migrateTwoHandedChain, "cadena a dos manos")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

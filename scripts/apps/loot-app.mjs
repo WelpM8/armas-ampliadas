@@ -102,9 +102,9 @@ export class LootCreatorApp extends ApplicationV2 {
       filterBook: function (_ev, target) { this.bookFilter = target?.dataset?.book || "all"; this.render(); },
       resetLootFilters: function () { this.catFilter = "all"; this.rarityFilter = "all"; this.bookFilter = "all"; this.render(); },
       rollLoot: function () { this.doGenerate(); },
-      rerollCoins: function () {
-        if (!this.loot) this.doGenerate(false);
-        this.loot.coins = rollCoins(this.cfg.tier, this.cfg.coinMult);
+      rerollCoins: async function () {
+        if (!this.loot) await this.doGenerate(false);
+        this.loot.coins = rollCoins(this.cfg.tier, (Number(this.cfg.coinMult) || 1) * (Number(this.cfg.scale) || 1));
         this.render();
       },
       splitCoins: async function () {
@@ -279,16 +279,16 @@ export class LootCreatorApp extends ApplicationV2 {
         } catch (err) { ui.notifications?.error?.(err.message); }
         this.render();
       },
-      addExtra: function (_ev, target) {
-        if (!this.loot) this.doGenerate(false);
-        addLootEntry(this.loot, target?.dataset?.cat ?? "equipment", this.cfg);
+      addExtra: async function (_ev, target) {
+        if (!this.loot) await this.doGenerate(false);
+        await addLootEntry(this.loot, target?.dataset?.cat ?? "equipment", this.cfg);
         this.render();
       },
-      addSpecific: function (_ev, target) {
-        if (!this.loot) this.doGenerate(false);
+      addSpecific: async function (_ev, target) {
+        if (!this.loot) await this.doGenerate(false);
         const src = target?.dataset?.source;
         const id = target?.dataset?.id;
-        if (src && id) addSpecificLootEntry(this.loot, src, id, this.cfg);
+        if (src && id) await addSpecificLootEntry(this.loot, src, id, this.cfg);
         this.render();
       },
       inspectItem: function (_ev, target) {
@@ -317,10 +317,10 @@ export class LootCreatorApp extends ApplicationV2 {
         if (entry.itemData?.system) entry.itemData.system.quantity = entry.quantity;
         this.render();
       },
-      rerollItem: function (_ev, target) {
+      rerollItem: async function (_ev, target) {
         const uid = target?.dataset?.uid;
         if (!this.loot || !uid) return;
-        rerollLootEntry(this.loot, uid, this.cfg);
+        await rerollLootEntry(this.loot, uid, this.cfg);
         this.render();
       },
       removeItem: function (_ev, target) {
@@ -332,19 +332,23 @@ export class LootCreatorApp extends ApplicationV2 {
       },
       sendChat: async function () {
         try {
-          if (!this.loot) this.doGenerate(false);
+          if (!this.loot) await this.doGenerate(false);
           await sendLootToChat(this.loot);
           ui.notifications?.info?.(loc("Loot.SentChat"));
         } catch (err) { ui.notifications?.error?.(err.message); }
       },
       awardActor: async function () {
         try {
-          if (!this.loot) this.doGenerate(false);
+          if (!this.loot) await this.doGenerate(false);
           const chars = (game.actors?.contents ?? [...(game.actors ?? [])]).filter(a => a.type === "character");
           const selActor = this.cfg.targetActorId ? game.actors?.get?.(this.cfg.targetActorId) : null;
           const actor = selActor ?? globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? chars[0] ?? game.user?.character ?? null;
           const res = await awardLootToActor(actor, this.loot);
           ui.notifications?.info?.(loc("Loot.Awarded", { name: res.actor.name, count: res.count }));
+          // Entregado: se vacía para no darlo dos veces (queda en el historial).
+          this.loot.items = []; this.loot.coins = { pp: 0, gp: 0, sp: 0, cp: 0 };
+          this.assign = {}; this.inspectUid = null;
+          this.render();
         } catch (err) { ui.notifications?.error?.(err.message); }
       }
     }
@@ -386,22 +390,28 @@ export class LootCreatorApp extends ApplicationV2 {
     this.cfg = { ...this.cfg, ...savedLootConfig() };
   }
 
+  /** Lo apunta en el historial, para poder recuperarlo si se cierra la ventana sin repartirlo. */
+  _remember(label) {
+    if (!this.loot?.items?.length) return;
+    const hist = readLootHistory();
+    hist.unshift({ id: this.loot.id || `${Date.now()}`, ts: Date.now(), label, count: this.loot.items.length, totalGp: lootTotalValueGp(this.loot), loot: JSON.parse(JSON.stringify(this.loot)) });
+    void writeLootHistory(hist);
+  }
+
   _saveCfg() {
     const keep = Object.fromEntries(REMEMBERED.map(k => [k, this.cfg[k]]));
     try { Promise.resolve(game.settings.set(MODULE_ID, "lootConfig", keep)).catch(() => {}); } catch { /* sin ajuste registrado */ }
   }
 
-  doGenerate(render = true) {
+  async doGenerate(render = true) {
     this.assign = {};
     this.catFilter = "all";
     this.rarityFilter = "all";
     this.bookFilter = "all";
-    this.loot = generateLoot(this.cfg);
+    this.loot = await generateLoot(this.cfg);
     if (this.loot?.items?.length) {
-      const hist = readLootHistory();
       const label = this.loot.sourceName || (this.activePreset?.startsWith("custom:") ? (readCustomPresets().find(p => `custom:${p.id}` === this.activePreset)?.name ?? loc("Loot.Title")) : (this.activePreset && LOOT_PRESETS[this.activePreset] ? loc(`Loot.Preset.${this.activePreset}`) : loc(`Loot.Theme.${this.loot.theme}`)));
-      hist.unshift({ id: this.loot.id || `${Date.now()}`, ts: Date.now(), label, count: this.loot.items.length, totalGp: lootTotalValueGp(this.loot), loot: JSON.parse(JSON.stringify(this.loot)) });
-      void writeLootHistory(hist);
+      this._remember(label);
     }
     if (render) this.render();
   }
@@ -645,6 +655,7 @@ export function openLootWith(loot, { sourceName = "", theme = "any" } = {}) {
   app.assign = {};
   app.inspectUid = null;
   app.catFilter = "all"; app.rarityFilter = "all"; app.bookFilter = "all";
+  app._remember(sourceName || loc("Loot.Title"));
   app.cfg = { ...app.cfg, sourceName, theme, ...(loot?.tier ? { tier: loot.tier } : {}), ...(loot?.maxRarity ? { maxRarity: loot.maxRarity } : {}) };
   return app.render({ force: true });
 }

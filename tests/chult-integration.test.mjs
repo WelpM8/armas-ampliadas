@@ -62,18 +62,18 @@ assert.ok(MERCHANT_SPECIALTIES.herbalist);
 assert.ok(MERCHANT_SPECIALTIES.chultTrader);
 
 // 2. Generador de Botín con temática Herbolario y Chult
-const herbLoot = generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
+const herbLoot = await generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
 assert.equal(herbLoot.items.length, 5);
 assert.ok(herbLoot.items.every(x => ["consumable", "loot"].includes(x.itemData?.type)));
 // 2.7.37: el equipo de expedición no sale con temática de herbolario, y en la de Chult cuenta como equipo, no como hierba.
 for (let i = 0; i < 60; i++) {
-  const herbs = generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
+  const herbs = await generateLoot({ theme: "herbalist", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
   assert.ok(herbs.items.every(x => x.itemData?.type !== "equipment"), "herbolario sin machetes ni botas");
-  const chult = generateLoot({ theme: "chult", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
+  const chult = await generateLoot({ theme: "chult", tier: "t2", equipmentCount: 0, materialsCount: 0, consumablesCount: 5 });
   assert.ok(chult.items.filter(x => x.itemData?.type === "equipment").every(x => x.category !== "herbs"), "el equipo no va en hierbas");
 }
 
-addLootEntry(herbLoot, "herbs", { theme: "chult", maxRarity: "rare" });
+await addLootEntry(herbLoot, "herbs", { theme: "chult", maxRarity: "rare" });
 assert.equal(herbLoot.items.length, 6);
 assert.equal(herbLoot.items[5].source, "chult");
 assert.equal(herbLoot.items[5].category, "herbs");
@@ -81,7 +81,7 @@ assert.equal(herbLoot.items[5].category, "herbs");
 // Búsqueda directa e inserción específica
 const hits = searchLootCatalog("Carolina Reaper", 5);
 assert.ok(hits.some(h => h.source === "chult" && h.id.startsWith("ec_mp_ing_")));
-const added = addSpecificLootEntry(herbLoot, "chult", hits.find(h => h.source === "chult").id);
+const added = await addSpecificLootEntry(herbLoot, "chult", hits.find(h => h.source === "chult").id);
 assert.ok(added);
 assert.equal(added.source, "chult");
 
@@ -118,7 +118,7 @@ assert.ok(bought && bought.type === "consumable");
 chultActive = false;
 assert.equal(chultCatalog().length, 0);
 assert.equal(buildChultItem(sampleEntry.id), null);
-const fallbackLoot = generateLoot({ theme: "herbalist", equipmentCount: 0, materialsCount: 0, consumablesCount: 2 });
+const fallbackLoot = await generateLoot({ theme: "herbalist", equipmentCount: 0, materialsCount: 0, consumablesCount: 2 });
 assert.equal(fallbackLoot.items.length, 2);
 
 // 2.4.9: los textos EXP.* compartidos con Expedición tienen que ser idénticos: con los dos módulos activos, el último en

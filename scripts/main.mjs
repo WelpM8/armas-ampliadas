@@ -35,6 +35,9 @@ import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
 import { registerImprovised } from "./improvised.mjs";
 import { applyFirearmQuality } from "./upgrades.mjs";
 import { registerAsinine } from "./engine/asinine.mjs";
+import { registerRivals } from "./engine/rivals.mjs";
+import { openRivals, registerRivalsApp } from "./apps/rivals-app.mjs";
+import { openStyleFinder, registerStyleFinder } from "./apps/style-app.mjs";
 import { registerLiveAmmo } from "./engine/live-ammo.mjs";
 import { registerCommissions } from "./commissions.mjs";
 import { registerChultCaches } from "./chult-caches.mjs";
@@ -80,6 +83,8 @@ Hooks.once("init", () => {
   registerBrews();
   registerGunsmith();
   registerGunsmithApp();
+  registerStyleFinder();
+  registerRivalsApp();
   registerImprovised();
   registerHerbolarioInit();
 });
@@ -95,6 +100,7 @@ Hooks.once("ready", () => {
   registerGuard();
   registerAsinine();
   registerLiveAmmo();
+  registerRivals();
   registerSpells();
   registerOils();
   registerHerbCoatings();
@@ -104,7 +110,7 @@ Hooks.once("ready", () => {
   registerBaneBridge();
   registerFlashGuard();
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
-  globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
+  globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
   const mod = game.modules?.get(MODULE_ID);
   if (mod) mod.api = globalThis.ArmasAmpliadas;
   registerHud();

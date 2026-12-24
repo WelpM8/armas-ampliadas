@@ -9,6 +9,7 @@ import { buildGear, buildItem } from "./build.mjs";
 import { damageTypeLabel, propIcon, propName, propTooltip, propValueText } from "./badges.mjs";
 import { applyTacticalRebalance } from "./data/rebalance.mjs";
 import { CATALOG } from "./data/catalog.mjs";
+import { isFirearm } from "./data/weapon-styles.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { PROP } from "./data/properties.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
@@ -35,8 +36,8 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 0,
     allowArcaneMajor: false,
     maxRuneRarity: "common",
-    materials: ["silver", "coldIron", "bronzewood", "bloodGlass", "crysteel", "fb_cedar", "fb_pine", "fb_cherry"],
-    stockSize: 6
+    materials: ["woodenArmor", "silver", "coldIron", "bronzewood", "bloodGlass", "crysteel", "fb_cedar", "fb_pine", "fb_cherry"],
+    stockSize: 9
   },
   village: {
     key: "village",
@@ -48,8 +49,8 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 1,
     allowArcaneMajor: false,
     maxRuneRarity: "uncommon",
-    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel"],
-    stockSize: 10
+    materials: ["woodenArmor", "silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel"],
+    stockSize: 14
   },
   town: {
     key: "town",
@@ -61,8 +62,8 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 2,
     allowArcaneMajor: false,
     maxRuneRarity: "rare",
-    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel"],
-    stockSize: 14
+    materials: ["woodenArmor", "peachwood", "waveWashedSteel", "silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel"],
+    stockSize: 20
   },
   city: {
     key: "city",
@@ -74,8 +75,8 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 3,
     allowArcaneMajor: true,
     maxRuneRarity: "veryRare",
-    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel", "fb_mithral", "fb_adamantine"],
-    stockSize: 18
+    materials: ["woodenArmor", "peachwood", "waveWashedSteel", "masterforged", "silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel", "fb_mithral", "fb_adamantine"],
+    stockSize: 28
   },
   metropolis: {
     key: "metropolis",
@@ -87,8 +88,8 @@ export const SETTLEMENT_TIERS = {
     maxArcaneRank: 3,
     allowArcaneMajor: true,
     maxRuneRarity: "legendary",
-    materials: ["silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "temperedSarishan", "azurite", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "githsilver", "hizagkuur", "thinaun", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel", "fb_mithral", "fb_adamantine", "fb_mechanusCopper"],
-    stockSize: 24
+    materials: ["woodenArmor", "peachwood", "waveWashedSteel", "masterforged", "silver", "coldIron", "masterwork", "darkwood", "shadowsilk", "tamahagane", "ironwood", "mithral", "sarishanSteel", "deepCrystal", "darksteel", "dragonhide", "adamantine", "fervidite", "glassSteel", "temperedSarishan", "azurite", "bronzewood", "bloodGlass", "crysteel", "blueIce", "bluewood", "calomel", "densewood", "dlarun", "duskwood", "feverIron", "firebrass", "kheferu", "orichalcum", "pearlsteel", "serren", "soarwood", "solarianTruesteel", "urdukar", "abyssalBloodiron", "arandur", "aurorum", "baatorianGreenSteel", "blendedQuartz", "byeshk", "chitin", "darkleaf", "deepCoral", "dendritic", "elukianClay", "entropium", "flametouchedIron", "frystalline", "fyrite", "gehennanMorghuth", "greenStarmetal", "livewood", "pandemicSilver", "rimefireIce", "riverine", "shadowstuff", "stygianIce", "susalianChainweave", "targath", "ysgardianHeartwire", "zardazik", "arambarium", "astralDriftmetal", "bloodMetal", "purpleMournlode", "githsilver", "hizagkuur", "thinaun", "fb_cedar", "fb_pine", "fb_cherry", "fb_mahogany", "fb_walnut", "fb_oak", "fb_hickory", "fb_iron", "fb_steel", "fb_mithral", "fb_adamantine", "fb_mechanusCopper"],
+    stockSize: 38
   }
 };
 
@@ -181,6 +182,10 @@ function pickRandom(arr, n) {
   return out;
 }
 
+/** Cuánto sitio ocupa cada estantería: en una herrería hay sobre todo armas y armaduras, no una de cada cosa. */
+const SHELF_WEIGHT = Object.freeze({ weapons: 3, armor: 2 });
+const shelfWeight = (cat) => SHELF_WEIGHT[cat] ?? 1;
+
 export function rollDailyStock(merchant) {
   const m = normalizeMerchant(merchant);
   const catalog = merchantShopItems(m, "all");
@@ -188,12 +193,11 @@ export function rollDailyStock(merchant) {
   if (!catalog.length) return { dailyStock: [], stockUpdatedAt: Date.now() };
   const byCat = {};
   for (const item of catalog) (byCat[item.cat] ??= []).push(item);
-  const cats = Object.keys(byCat);
-  const perCat = Math.max(1, Math.floor(size / Math.max(1, cats.length)));
+  const cats = Object.keys(byCat).sort((a, b) => shelfWeight(b) - shelfWeight(a)), total = cats.reduce((n, c) => n + shelfWeight(c), 0);
   const picked = [];
   const used = new Set();
   for (const c of cats) {
-    for (const item of pickRandom(byCat[c], perCat)) {
+    for (const item of pickRandom(byCat[c], Math.max(1, Math.floor(size * shelfWeight(c) / total)))) {
       if (!used.has(item.id)) { used.add(item.id); picked.push(item); }
     }
   }
@@ -262,8 +266,12 @@ export function merchantPrice(cost, merchant) {
   const n = Number(cost) || 0;
   if (!merchant || n <= 0) return n;
   const mg = isMeatgrinder("merchants") ? 1.25 : 1;
-  return Math.max(1, Math.round(n * (Number(merchant.priceMult) || 1) * mg));
+  return roundPrice(n * (Number(merchant.priceMult) || 1) * mg);
 }
+/** Desde 10 po, sin decimales; hasta 10, con su plata; por debajo de 1, también con cobre (una cerveza cuesta 4 pc, no una moneda de oro). Siempre hacia arriba: si no, revender lo recién comprado podría dar algo de dinero. */
+const up = (n, step) => Math.ceil(n / step - 1e-6) * step;
+const roundPrice = (gp) => (gp >= 10 ? up(gp, 1) : Math.max(0.01, cents(up(gp, gp >= 1 ? 0.1 : 0.01))));
+const cents = (gp) => Math.round(gp * 100) / 100;
 
 export function filterUpgradeOptions(opts, item, merchant, currentTierFn) {
   if (!merchant) return opts;
@@ -329,9 +337,29 @@ function entryCostGp(cost) {
   if (typeof cost === "number") return cost;
   if (cost && typeof cost === "object") {
     const gp = (Number(cost.value) || 0) * (DENOM_GP[cost.denomination] ?? 1);
-    return gp > 0 ? Math.max(1, Math.round(gp)) : 0;
+    return gp > 0 ? roundPrice(gp) : 0;
   }
   return 0;
+}
+
+const WONDROUS_BOOKS = new Set(["nybor", "fimr", "lockedLoaded", "fazBindlestick"]);
+/** Objeto maravilloso: los de los libros de magia y, de los demás, los que no son corrientes. */
+export const isWondrous = (g) => g?.kind === "equipment" && (WONDROUS_BOOKS.has(g.book) || rarityIdx(g.rarity) > 0);
+/** Equipo de aventura: ropa, herramientas, repuestos y objetos de uso que no van en ninguna otra estantería. */
+const isGearShelf = (g) => ["equipment", "consumable", "tool", "loot"].includes(g.kind) && (!g.folder || !["materials", "runestones", "weaponOils", "bombs", "traps", "potions", "poisons"].includes(g.folder))
+  && !isWondrous(g) && g.book !== "monsterHunterOils" && !(g.book === "materialsRealms" && g.kind === "consumable") && !(g.kind === "loot" && (g.forUpgrade || g.forEnchant || g.forMaterial));
+const POWDER_GEAR = /gun|powder|pistol|firearm|cartridge|bullet|bandolier|musket/i;
+const GEAR_SELLERS = new Set(["all", "smith", "arcanist", "gunsmith", "weaponsDealer", "monsterHunter", "blackMarket", "chultTrader"]);
+/** Qué parte del equipo de aventura vende cada especialidad. */
+function sellsGear(sp, g) {
+  if (!GEAR_SELLERS.has(sp)) return false;
+  const powder = POWDER_GEAR.test(`${g.id} ${g.en}`) || ["lockedLoaded", "gunpowderCodex", "fazBindlestick"].includes(g.book);
+  if (sp === "gunsmith") return powder;
+  if (sp === "chultTrader") return !powder;
+  if (sp === "arcanist") return rarityIdx(g.rarity) > 0 || g.book === "fimr";
+  if (sp === "smith") return g.kind === "tool" || /blade|spike|plate|whetstone|repair|wire|rope/i.test(g.id);
+  if (sp === "weaponsDealer") return !powder && /bandolier|quiver|sheath|scabbard|blade|strap|belt/i.test(g.id);
+  return true;
 }
 
 const DEFAULT_IMG = {
@@ -343,7 +371,8 @@ const DEFAULT_IMG = {
   ammo: "icons/weapons/ammunition/arrow-broadhead.webp",
   materials: "icons/commodities/metal/ingot-stamped-steel.webp",
   herbs: "icons/svg/oak.svg",
-  wondrous: "icons/equipment/neck/pendant-gem-white.webp"
+  wondrous: "icons/equipment/neck/pendant-gem-white.webp",
+  gear: "icons/containers/bags/pack-leather-brown.webp"
 };
 
 export function merchantShopItems(merchant, category = "all") {
@@ -353,7 +382,7 @@ export function merchantShopItems(merchant, category = "all") {
   const items = [];
   const imgOf = (id, cat, baseId = null) => ITEM_ICONS[id] ?? (baseId && ITEM_ICONS[baseId]) ?? DEFAULT_IMG[cat];
   const sp = merchant.specialty;
-  const isFirearmWeapon = (c) => c.book === "lockedLoaded" || c.book === "gunpowderCodex" || c.book === "fazBindlestick" || c.book === "arcaneArtillery" || c.props?.has?.("aaLLReload") || c.props?.has?.("aaBlackpowder") || c.props?.has?.("aaMisfire") || c.group === "firearm";
+  const isFirearmWeapon = (c) => isFirearm(c) || c.book === "lockedLoaded" || c.book === "gunpowderCodex" || c.book === "fazBindlestick" || c.book === "arcaneArtillery" || c.props?.has?.("aaLLReload") || c.props?.has?.("aaBlackpowder") || c.props?.has?.("aaMisfire") || c.group === "firearm";
   if ((category === "all" || category === "weapons") && ["all", "smith", "arcanist", "gunsmith", "monsterHunter", "blackMarket", "weaponsDealer", "chultTrader"].includes(sp)) {
     for (const c of CATALOG) {
       if (c.kind !== "weapon") continue;
@@ -452,13 +481,21 @@ export function merchantShopItems(merchant, category = "all") {
   }
   if ((category === "all" || category === "wondrous") && ["all", "arcanist", "jeweler", "monsterHunter", "blackMarket", "gunsmith"].includes(sp)) {
     for (const g of GEAR) {
-      if (!["nybor", "fimr", "lockedLoaded", "fazBindlestick"].includes(g.book) || g.kind !== "equipment") continue;
+      if (!isWondrous(g)) continue;
       if (sp === "gunsmith" && g.book !== "lockedLoaded" && g.book !== "fazBindlestick") continue;
       if (sp === "jeweler" && (g.book === "lockedLoaded" || g.book === "fazBindlestick")) continue;
       if (rarityIdx(g.rarity) > maxR) continue;
       const gp = entryCostGp(g.cost);
       if (gp <= 0) continue;
       items.push({ id: g.id, source: "gear", cat: "wondrous", en: g.en, es: g.es, img: imgOf(g.id, "wondrous"), rarity: g.rarity || (g.book === "fazBindlestick" ? "common" : "uncommon"), cost: merchantPrice(gp, merchant), entry: g });
+    }
+  }
+  if ((category === "all" || category === "gear") && GEAR_SELLERS.has(sp)) {
+    for (const g of GEAR) {
+      if (!isGearShelf(g) || !sellsGear(sp, g) || rarityIdx(g.rarity) > maxR) continue;
+      const gp = entryCostGp(g.cost);
+      if (gp <= 0) continue;
+      items.push({ id: g.id, source: "gear", cat: "gear", en: g.en, es: g.es, img: imgOf(g.id, "gear"), rarity: g.rarity || "common", cost: merchantPrice(gp, merchant), entry: g });
     }
   }
   const isEs = (game.i18n?.lang ?? "es").startsWith("es");
@@ -516,7 +553,7 @@ export function inspectShopEntry(shopEntry) {
   if (sys.uses?.max) stats.push(loc("Merchant.InspCharges", { n: sys.uses.max }));
   if (sys.range?.value) {
     const long = sys.range.long ? `/${sys.range.long}` : "";
-    stats.push(`${sys.range.value}${long} ${sys.range.units || "ft"}`);
+    stats.push(`${sys.range.value}${long} ${(sys.range.units || "ft") === "ft" ? loc("Hud.UnitFt") : sys.range.units}`);
   }
   if (sys.mastery) {
     const mLabel = CONFIG?.DND5E?.weaponMasteries?.[sys.mastery]?.label ?? sys.mastery;
@@ -685,7 +722,7 @@ export async function buyShopItem(actor, merchant, shopEntry, qty = 1, pay = tru
   const built = buildRawShopItem(shopEntry);
   if (!built) throw new Error(loc("Merchant.ItemNotFound"));
   const amount = Math.max(1, Math.floor(Number(qty) || 1));
-  const totalCost = shopEntry.cost * amount;
+  const totalCost = cents(shopEntry.cost * amount);
   const trackStock = Boolean(useStock && merchant?.id && merchant?.dailyStock?.length && shopEntry.stock !== undefined);
   if (trackStock && amount > shopEntry.stock) {
     throw new Error(loc("Merchant.OutOfStock", { stock: shopEntry.stock }));
@@ -716,7 +753,7 @@ export async function buyCartItems(actor, merchant, cartEntries, pay = true, use
   if (!actor) throw new Error(loc("Forge.NoActor"));
   const valid = (cartEntries || []).filter(c => c?.entry && c.qty > 0);
   if (!valid.length) throw new Error(loc("Merchant.CartEmpty"));
-  const totalCost = valid.reduce((s, c) => s + c.cost * c.qty, 0);
+  const totalCost = cents(valid.reduce((s, c) => s + c.cost * c.qty, 0));
   const tracked = (useStock && merchant?.id && merchant?.dailyStock?.length)
     ? valid.filter(c => c.stock !== undefined)
     : [];
@@ -749,11 +786,17 @@ export async function buyCartItems(actor, merchant, cartEntries, pay = true, use
   return actor.createEmbeddedDocuments("Item", docs);
 }
 
+/** Lo que paga por cada moneda de valor. Nunca más de lo que él cobra, o comprar y revender daría dinero. */
+export const sellRate = (merchant) => Math.min(merchant?.sellMult ?? 0.5, merchant ? Number(merchant.priceMult) || 1 : 1);
+
+/** Lo que vale una unidad. Con diezmilésimas: una bala de honda suelta no llega a un cobre, y redondearla daría dinero. */
+const unitSale = (baseGp, mult) => (mult <= 0 ? 0 : Math.floor(baseGp * mult * 10000 + 1e-6) / 10000);
+
 const SELLABLE_TYPES = new Set(["weapon", "equipment", "consumable", "tool", "loot"]);
 
 export function sellableItems(actor, merchant = null) {
   if (!actor?.items) return [];
-  const mult = merchant?.sellMult ?? 0.5;
+  const mult = sellRate(merchant);
   const out = [];
   for (const item of actor.items) {
     if (!SELLABLE_TYPES.has(item.type)) continue;
@@ -761,7 +804,7 @@ export function sellableItems(actor, merchant = null) {
     const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
     if (baseGp <= 0) continue;
     const qty = Math.max(1, Math.floor(Number(item.system?.quantity) || 1));
-    const unitGp = mult <= 0 ? 0 : Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+    const unitGp = unitSale(baseGp, mult);
     out.push({
       id: item.id,
       name: item.name,
@@ -786,8 +829,8 @@ export async function sellActorItem(actor, item, qty = 1, merchant = null) {
   const price = item.system?.price;
   const baseGp = (Number(price?.value) || 0) * (DENOM_GP[price?.denomination] ?? 1);
   if (baseGp <= 0) throw new Error(loc("Merchant.NoSellValue"));
-  const mult = merchant?.sellMult ?? 0.5;
-  const unitGp = mult <= 0 ? 0 : Math.max(0.01, Math.round(baseGp * mult * 100) / 100);
+  const mult = sellRate(merchant);
+  const unitGp = unitSale(baseGp, mult);
   const totalGp = Math.round(unitGp * amount * 100) / 100;
   if (amount >= curQty) await item.delete();
   else await item.update({ "system.quantity": curQty - amount });

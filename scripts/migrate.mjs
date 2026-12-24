@@ -169,6 +169,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.47": [
+    "<strong>Ataques sin dados de daño, arreglado:</strong> si una iniciativa pedida con Flash Rolls se quedaba a medias, Flash Rolls borraba las tarjetas de ataque de ese personaje. Ahora se quita sola la marca que dejaba."
+  ],
   "2.7.46": [
     "Las adicciones ya no salen en la clínica con una fecha imposible («día 864000»)."
   ],

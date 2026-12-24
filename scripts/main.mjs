@@ -20,6 +20,7 @@ import { registerHerbCoatings } from "./engine/herb-coatings.mjs";
 import { registerPoisons } from "./engine/poisons.mjs";
 import { registerManual } from "./manual.mjs";
 import { registerIntoxication, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName } from "./engine/intoxication.mjs";
+import { registerFlashGuard } from "./flash-guard.mjs";
 import { registerBaneBridge, syncWeaponBane } from "./bane-bridge.mjs";
 import { registerHud, renderHud } from "./apps/hud.mjs";
 import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, llUseHexBreaker } from "./engine/guns.mjs";
@@ -91,6 +92,7 @@ Hooks.once("ready", () => {
   registerIntoxication();
   registerManual();
   registerBaneBridge();
+  registerFlashGuard();
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
   globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
   const mod = game.modules?.get(MODULE_ID);

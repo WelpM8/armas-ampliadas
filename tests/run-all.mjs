@@ -7,6 +7,7 @@ const DIR = path.dirname(fileURLToPath(import.meta.url));
 const SUITES = [
   "static.test.mjs",
   "module-load.test.mjs",
+  "flash-guard.test.mjs",
   "manual-facts.test.mjs",
   "nybor-properties.test.mjs",
   "forge-hud.test.mjs",

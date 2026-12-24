@@ -1,3 +1,16 @@
+## 2.11.5
+
+- `isShot`: los ataques cuerpo a cuerpo de un arma de fuego (bayoneta, sable, culata, *Toque vampírico*) no pasan por las reglas de disparo: ni gastan carga, ni fallan, ni llevan el −2 de *Cañón sucio* o *Mira torcida*, y se pueden hacer con el arma encasquillada o descargada.
+- `repairPlan` / `repairText`: una sola cuenta (herramientas, aceite y CD) para la tirada, la tarjeta, el panel y el banco. El banco enseñaba 10/15/20 en todas; esa CD es solo la de las saboteadas y las de calidad rota.
+- `misfireShown`: el número que se enseña es el que se usa, con la Picadora de carne y, en el panel, la munición elegida.
+- Panel: casilla de ataque en rojo y apagada si no dispara (`firearm.jammed`), en ámbar si está sucia o con averías leves; «Limpiar» cuando no hay nada que reparar; estado *Inservible*; las armas de fuego sin cargador también tienen su apartado en la ficha.
+- El sabotaje ya no suma al número del botón del banco: no se nota sin examinarla.
+- Banco: clase del arma sin CD, efecto de cada avería, y la lista de fabricación sin «gp» ni «CD» escritos a mano.
+- Banco: con varias averías, las etiquetas pasan a otra línea en vez de cortarse, y la clase del arma va debajo del nombre.
+- `foulFirearms(actor)` en la API: la arenilla del viaje (Expedición por Chult 1.58.0) sube 1 el número de fallo de las que lleva equipadas.
+- Panel: estado *Desgastada n/5* del desgaste del clima, y el ataque lo descuenta.
+- Manual: las armas de Asinine se reparan con tirada, como todas.
+
 ## 2.11.4
 
 - `chultCatalog`: con Expedición activa, sus pociones y remedios sustituyen a la copia del Herbolario. Las entradas `hya_pot_*` y `hya_rem_*` guardadas en una tienda se siguen pudiendo construir.

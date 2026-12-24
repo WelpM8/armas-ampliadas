@@ -2761,7 +2761,10 @@
       "MisfireUpTip": "On a {n} or lower on the d20, it misfires and breaks something. Clean, it misfires on {base}: use Repair or take a rest to clean it.",
       "QuickLoad": "Quick loader",
       "FbElement": "Element: {type}",
-      "FbEthereal": "Fire into the Ethereal Plane"
+      "FbEthereal": "Fire into the Ethereal Plane",
+      "JammedNote": "It can't fire until you repair it.",
+      "WeatherWear": "Worn {n}/5",
+      "WeatherWearTip": "−{n} to attack and damage rolls with it. “Gear maintenance” in camp repairs it."
     },
     "Folder": {
       "armas": {
@@ -6839,7 +6842,7 @@
       "DexLimit": "up to {n} firearms or mod changes",
       "OilsHave": "{n} gun oil",
       "SecFirearms": "Firearms and maintenance",
-      "MaintainHint": "Maintenance: 1 hour (light activity). Choose up to {n} firearms (your Dexterity modifier, minimum 1); each uses 1 gun oil and has its reliability die restored to its highest value. It also clears sabotage and jams.",
+      "MaintainHint": "Maintenance: 1 hour (light activity). Choose up to {n} firearms (your Dexterity modifier, minimum 1). Each uses 1 gun oil, has its reliability die restored to its highest value and ends up as good as new: no breakdowns, no sabotage and its factory misfire number.",
       "MaintainPick": "Maintain {name}",
       "MaintainBtn": "Maintain ({n}/{max})",
       "NoOil": "You have no gun oil.",
@@ -6847,12 +6850,12 @@
       "NoReliability": "no reliability die",
       "LimitReached": "You can only maintain {n} firearms at once (your Dexterity modifier).",
       "Class": {
-        "simple": "Simple firearm · repair DC 10",
-        "martial": "Martial firearm · repair DC 15",
-        "ordnance": "Piece of ordnance · repair DC 20"
+        "simple": "Simple firearm",
+        "martial": "Martial firearm",
+        "ordnance": "Piece of ordnance"
       },
       "RepairBtn": "Repair (DC {dc})",
-      "RepairTip": "Dexterity check with the gunsmith's kit. Broken quality: on a success it becomes poor quality; on a failure it breaks permanently.",
+      "RepairTip": "Dexterity check with the gunsmith's kit: DC 10 for simple firearms, 15 for martial ones and 20 for ordnance. If its quality is broken, on a success it becomes poor quality; on a failure it breaks permanently.",
       "RepairFlavor": "Repair {name} with a gunsmith's kit (DC {dc})",
       "Repaired": "{name} repaired ({total} vs DC {dc}).",
       "RepairedPoor": "{name} repaired: it is now poor quality ({total} vs DC {dc}).",
@@ -7059,7 +7062,9 @@
           "Name": "Bayonet (2H)",
           "Desc": "Lets you make melee attacks: 1d8 piercing."
         }
-      }
+      },
+      "CleanBtn": "Clean (DC {dc})",
+      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × DC {dc}"
     },
     "Mat": {
       "Err": {
@@ -8175,6 +8180,18 @@
         "kit": "Repair: an action and a check with your gunsmith's kit, with advantage (DC {dc}).",
         "tools": "Repair: an action and a tool check (DC {dc}). A gunsmith's kit would give you advantage.",
         "none": "Repair: an action and a check by brute force, with disadvantage (DC {dc}). Tools would remove the disadvantage, and a gunsmith's kit would give you advantage."
+      },
+      "Clean": {
+        "kit": "Clean: an action and a check with your gunsmith's kit, with advantage (DC {dc}); lowers its misfire number by 2.",
+        "tools": "Clean: an action and a tool check (DC {dc}); lowers its misfire number by 1. Resting cleans it too.",
+        "none": "Clean: an action and a check by hand, with disadvantage (DC {dc}); lowers its misfire number by 1. Resting cleans it too."
+      },
+      "CleanBtn": "Clean",
+      "OilWill": "Uses 1 gunsmith's oil (already counted in the DC) and, on a success, leaves it as good as new.",
+      "Effect": {
+        "jams": "It can't fire until you repair it.",
+        "sights": "It fires with −2 to attack rolls.",
+        "barrel": "It fires with −2 to damage."
       }
     },
     "Maker": {

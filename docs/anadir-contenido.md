@@ -71,6 +71,7 @@ Es arma de fuego si lleva munición de fuego (`ammo: "firearmBullet"`, `metalSho
 | **3** | Automáticas, cañones, varios tiros a la vez e inventos | Su id en `THREE` |
 | Nunca | Solo si es su gracia y el usuario lo quiere | `NEVER_MISFIRES` |
 
+- **Bayonetas, culatas y sables:** su golpe es una actividad de ataque con `melee: true`. Así ni gasta bala ni falla (`isShot`).
 - **Qué pasa solo:** con ese número o menos en el d20 el tiro falla, se tira 1d12 en la tabla de averías, y el número sube 1 (hasta 5) hasta limpiarla. Reparar: CD 10 + fallo. Lo que diga el libro sobre atascos se descarta.
 - Hecha de cualquier manera: súmale puntos a la tirada de avería en `ROUGH`.
 - **«Loading/Carga» no se usa** en armas de fuego: Capacidad 1 y Recargar.

@@ -12,7 +12,7 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { addSide, distance, note, sideSources, targetsOf, unsetPath } from "./util.mjs";
-import { hasFault, isBroken, mend, misfire, misfireMode, misfireOf, repair } from "./misfire.mjs";
+import { hasFault, isBroken, isShot, mend, misfire, misfireMode, misfireOf, repair } from "./misfire.mjs";
 
 export { isBroken, misfireOf, repair };
 
@@ -300,14 +300,15 @@ const weaponOf = (process) => { const i = process?.subject?.item ?? process?.con
 export function onGunPreAttack(process) {
   const item = weaponOf(process);
   if (!item) return;
-  if (isBroken(item)) { ui.notifications?.warn?.(loc("Guns.Broken", { name: item.name })); return false; }
   if (item.flags?.[MODULE_ID]?.llRuined) { ui.notifications?.warn?.(loc("Gunsmith.Ruined", { name: item.name })); return false; }
+  if (!isShot(process?.subject)) return;
+  if (isBroken(item)) { ui.notifications?.warn?.(loc("Guns.Broken", { name: item.name })); return false; }
   if ((item.flags?.[MODULE_ID]?.id === "gc-smoking-gun" || item.flags?.[MODULE_ID]?.gcAct === "smoking") && Number(item.system?.uses?.spent) >= 1) {
     ui.notifications?.warn?.(loc("Guns.GcSmokingSpent", { name: item.name }));
     return false;
   }
   // Saboteada con un kit de armero: no hace ataques a distancia hasta que se mantenga o se repare.
-  if (item.flags?.[MODULE_ID]?.llSabotaged && (process?.subject?.attack?.type?.value ?? "ranged") === "ranged") {
+  if (item.flags?.[MODULE_ID]?.llSabotaged) {
     ui.notifications?.warn?.(loc("Gunsmith.SabotagedAttack", { name: item.name }));
     return false;
   }
@@ -326,7 +327,7 @@ const burstShots = (item, ctx) => hasProp(item, "aaLLBurst") ? Math.max(1, targe
 /** Al montar la tirada: el fallo como umbral de pifia, y cuántos disparos quedan. */
 export function onGunBuildAttack(process, config) {
   const item = weaponOf(process);
-  if (!item || !config?.options) return;
+  if (!item || !config?.options || !isShot(process?.subject ?? process?.config?.subject)) return;
   const ammo = process?.ammunition ?? config?.ammunition ?? null;
   const mf = misfireOf(item, process?.subject?.actor ?? process?.config?.subject?.actor ?? item.actor, ammo);
   if (mf) { config.options.criticalFailure = mf; note(config, "aaReasons", loc("Guns.MisfireRange", { n: mf })); }
@@ -353,7 +354,7 @@ sideSources.push(onGunBuildAttack);
 export async function onGunRolled(rolls, data = {}) {
   const subject = data?.subject ?? data?.config?.subject ?? null;
   const item = subject?.item ?? data?.item ?? null;
-  if (item?.type !== "weapon") return;
+  if (item?.type !== "weapon" || !isShot(subject)) return;
   const rolledMode = rolls?.[0]?.options?.attackMode ?? subject?.attackMode ?? data?.attackMode;
   const doubleShot = rolledMode === "aaDoubleDecked" ? 2 : 1;
   if (item.flags?.[MODULE_ID]?.gcCowboyAdv && typeof item.setFlag === "function") {

@@ -60,7 +60,9 @@ export function repairDC(item) {
   const base = isOrdnance(item) ? 20 : (String(item?.system?.type?.value ?? "").startsWith("simple") ? 10 : 15);
   return base + (isMeatgrinder("guns") ? 2 : 0);
 }
-export const repairClass = (item) => isOrdnance(item) ? "ordnance" : repairDC(item) === 10 ? "simple" : "martial";
+export const repairClass = (item) => isOrdnance(item) ? "ordnance" : String(item?.system?.type?.value ?? "").startsWith("simple") ? "simple" : "martial";
+/** ¿Es la reparación larga (saboteada o de calidad rota) o la de una acción (averiada o sucia)? */
+export const isBenchRepair = (item) => isSabotaged(item) || llQualityOf(item) === "broken";
 
 export const gunsmithFirearms = (actor) => itemsOf(actor).filter(i => isFirearmWeapon(i));
 export const needsRepair = (item) => !isRuined(item) && (isSabotaged(item) || llQualityOf(item) === "broken" || needsCare(item));
@@ -120,7 +122,7 @@ export async function repairFirearm(actor, item) {
   if (isRuined(item)) { ui.notifications?.warn?.(loc("Gunsmith.Ruined", { name: item.name })); return { error: "ruined" }; }
   if (!needsRepair(item)) return { error: "notNeeded" };
   // Solo averiada o sucia: es la reparación de una acción, la misma que desde el arma.
-  if (!isSabotaged(item) && llQualityOf(item) !== "broken") return { success: await repair(actor, item) };
+  if (!isBenchRepair(item)) return { success: await repair(actor, item) };
   const dc = repairDC(item);
   const total = await gunsmithCheck(actor, kit, dc, item);
   if (total === null) return { error: "cancelled" };

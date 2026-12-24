@@ -188,6 +188,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.5": [
+    "<strong>Bayonetas y culatas:</strong> golpear con un arma de fuego ya no cuenta como disparo. No gasta bala, no puede averiarla y se puede hacer aunque esté encasquillada.",
+    "<strong>Panel:</strong> un arma averiada sale en rojo y apagada, con el motivo; una sucia o con la mira torcida, en ámbar. «Reparar» dice la CD y con qué herramientas la harías, y pasa a llamarse «Limpiar» cuando el arma solo está sucia.",
+    "<strong>Banco de armero:</strong> el botón enseña la CD que de verdad se tira. Antes ponía 10, 15 o 20 también para las averías. Cada avería explica qué le hace al arma.",
+    "<strong>Número de fallo a la vista:</strong> cuenta también la Picadora de carne y, en el panel, la munición volátil elegida. Y un arma saboteada ya no se delata en el panel: hay que examinarla en el banco.",
+    "<strong>Desgaste de Expedición por Chult:</strong> el arma dañada por el clima lo dice en el panel («Desgastada 2/5») y su bono de ataque ya lo descuenta."
+  ],
   "2.11.4": [
     "<strong>Pociones y remedios de Chult en las tiendas:</strong> con Expedición por Chult se venden los suyos (18 pociones y 32 remedios) y con su nombre. Antes salía una copia incompleta, con claves como «bitterBark», y sus remedios no hacían nada al usarlos.",
     "<strong>Descripciones repasadas:</strong> de más de 3.700 fichas, se han corregido las pocas que hablaban del programa: pociones de expedición, 21 lotes de equipo, flechas y virotes perforacorazas y aceite de mantenimiento."

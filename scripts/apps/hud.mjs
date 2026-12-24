@@ -21,7 +21,7 @@ import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
 import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, quickLoad, readyLoader } from "../engine/guns.mjs";
-import { faultsOf, hasFault, misfireInfo, needsCare, repairDCOf, repairTools } from "../engine/misfire.mjs";
+import { faultEffect, faultsOf, hasFault, misfireInfo, misfireShown, needsCare, repairPlan, repairText } from "../engine/misfire.mjs";
 import { FAULT } from "../data/misfires.mjs";
 import { FB_ATTACHMENTS } from "../data/faz-bindlestick.mjs";
 import { toggleGlow } from "../engine/cards.mjs";
@@ -30,7 +30,7 @@ import { targetsOf, unsetPath } from "../engine/util.mjs";
 import { getMerchants } from "../merchants.mjs";
 import { openForge, openForgeManual } from "./forge-app.mjs";
 import { openGunsmith } from "./gunsmith-app.mjs";
-import { FB_ELEMENTS, gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
+import { FB_ELEMENTS, gunsmithFirearms, gunsmithKitOf, isRuined } from "../engine/gunsmith.mjs";
 import { openLoot } from "./loot-app.mjs";
 import { coatingHudInfo, coatingOf, coatingTimeText, herbCoatingRemoval } from "../engine/herb-coatings.mjs";
 import { coatingMagicUpdate } from "../engine/coatings.mjs";
@@ -143,7 +143,7 @@ function attackSummaryOf(actor, item, activity) {
   const actBonus = Number.isFinite(rawActBonus) ? rawActBonus : 0;
   const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;
   const runeBonus = rsKey === "fimr:precision" ? 1 : 0;
-  const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) - (hasFault(item, "sights") ? 2 : 0);
+  const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) - (hasFault(item, "sights") ? 2 : 0) - weatherWearOf(actor, item);
   const itemsList = actor.items?.contents ?? [...(actor.items ?? [])];
   const hasArchery = isRanged && itemsList.some(i => i.type === "feat" && /archery|arquer[ií]a/i.test(i.name ?? ""));
   const styleBonus = hasArchery ? 2 : 0;
@@ -230,14 +230,15 @@ function actionsOf(item, mainId, actor = item.actor ?? item.parent) {
       const gunOilQty = id === "aaMaintain000000"
         ? (actor?.items?.contents ?? [...(actor?.items ?? [])]).filter(i => i.flags?.[MODULE_ID]?.id === "ll-gun-oil").reduce((s, i) => s + (Number(i.system?.quantity) || 0), 0)
         : null;
+      const isRepair = id === "aaRepair00000000";
       const tip = id === "aaMaintain000000" && llMaxRel(item)
         ? loc("Hud.MaintainTip", { r: llRelOf(item), max: llMaxRel(item), oils: gunOilQty ?? 0 })
-        : "";
+        : isRepair ? repairText(actor, item) : "";
       const maxU = Number(a.uses?.max);
       const remU = Number.isFinite(maxU) && maxU > 0 ? Math.max(0, maxU - (Number(a.uses?.spent) || 0)) : null;
       return {
         activity: id,
-        label: locked ? loc("Hud.UnlockArmor") : withoutCost(a.name || loc("Hud.Use"), cost),
+        label: locked ? loc("Hud.UnlockArmor") : isRepair && !repairPlan(actor, item).stuck ? loc("Misfire.CleanBtn") : withoutCost(a.name || loc("Hud.Use"), cost),
         icon: locked ? "fa-solid fa-lock-open" : actionIcon(a),
         cost,
         costType: a.activation?.type || "",
@@ -316,6 +317,12 @@ export function itemChargesOf(item) {
   return { rem: Math.max(0, Math.min(max, rem)), max };
 }
 
+/** Desgaste del clima (Expedición por Chult) en esta arma: de 0 a 5, lo que resta al ataque y al daño con ella. */
+function weatherWearOf(actor, item) {
+  const wear = [...(actor?.effects ?? [])].find(e => !e.disabled && e.flags?.["expedicion-chult"]?.weatherWear)?.flags["expedicion-chult"].weatherWear;
+  return wear?.itemType === "weapon" && wear.itemId === item?.id ? Number(wear.level) || 1 : 0;
+}
+
 export function statesOf(actor, item) {
   const out = [], f = item.flags?.[MODULE_ID] ?? {};
   for (const a of activitiesOf(item)) {
@@ -338,12 +345,15 @@ export function statesOf(actor, item) {
   if (hasProp(item, "hvy") && getSetting("smallHeavy") && SMALL.includes(actor.system?.traits?.size) && !f.small)
     out.push({ key: "small", icon: PROP_ICONS.hvy, label: loc("Hud.SmallHeavy"), css: "bad" });
   if (capacityOf(item)) { const n = loadedOf(item), max = capacityOf(item); out.push({ key: "loaded", icon: PROP_ICONS.aaCapacity, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" }); }
-  const repairTip = () => loc(`Misfire.Repair.${repairTools(actor)}`, { dc: repairDCOf(item, actor) });
-  for (const k of faultsOf(item)) out.push({ key: `fault-${k}`, icon: FAULT[k].icon, label: loc(`Misfire.Fault.${k}.Short`), css: FAULT[k].jams ? "bad" : "warn", tip: `${loc(`Misfire.Fault.${k}.Name`)}. ${repairTip()}` });
+  const wear = weatherWearOf(actor, item);
+  if (wear) out.push({ key: "weatherWear", icon: "fa-solid fa-cloud-showers-heavy", label: loc("Hud.WeatherWear", { n: wear }), css: wear >= 4 ? "bad" : "warn", tip: loc("Hud.WeatherWearTip", { n: wear }) });
+  if (isRuined(item)) out.push({ key: "ruined", icon: "fa-solid fa-skull", label: loc("Gunsmith.ChipRuined"), css: "bad", tip: loc("Gunsmith.Ruined", { name: item.name }) });
+  const repairTip = () => repairText(actor, item);
+  for (const k of faultsOf(item)) out.push({ key: `fault-${k}`, icon: FAULT[k].icon, label: loc(`Misfire.Fault.${k}.Short`), css: FAULT[k].jams ? "bad" : "warn", tip: `${faultEffect(k)} ${repairTip()}` });
   if (isBroken(item) && !faultsOf(item).some(k => FAULT[k].jams)) out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad", tip: repairTip() });
-  const mis = misfireInfo(item, actor);
-  if (mis.total) out.push({ key: "misfire", icon: PROP_ICONS.aaMisfire, label: loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", { n: mis.total, base: mis.base }), css: mis.total >= 4 ? "bad" : mis.foul ? "warn" : "",
-    tip: loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", { n: mis.total, base: mis.base }) });
+  const mis = misfireShown(item, actor, loadedAmmo(actor, item));
+  if (mis.n) out.push({ key: "misfire", icon: PROP_ICONS.aaMisfire, label: loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", mis), css: mis.n >= 4 ? "bad" : mis.foul ? "warn" : "",
+    tip: loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", mis) });
   for (const k of Array.isArray(f.fbAttachments) ? f.fbAttachments : []) if (FB_ATTACHMENTS[k]) out.push({ key: `fb-${k}`, icon: "fa-solid fa-puzzle-piece", label: loc(`Gunsmith.Att.${k}.Name`), css: "", tip: loc(`Gunsmith.Att.${k}.Desc`) });
   if (llMaxReload(item)) {
     const n = llReloadOf(item), max = llMaxReload(item);
@@ -866,6 +876,9 @@ export async function toggleEquipItem(actor, item) {
   return true;
 }
 
+/** La munición elegida para el próximo disparo (la volátil sube el número de fallo). */
+const loadedAmmo = (actor, item) => { const id = compatAmmoOf(actor, item, modesOf(item)[0]?.activity).find(a => a.selected)?.id; return id ? actor.items?.get?.(id) ?? null : null; };
+
 function compatAmmoOf(actor, item, attackId) {
   const ammoType = item.system?.ammunition?.type;
   if (!ammoType || item.type !== "weapon") return [];
@@ -1087,7 +1100,7 @@ export function upgradesOf(actor, item) {
 function firearmInfoOf(actor, item) {
   const isLL = isLLFirearm(item);
   const galCap = capacityOf(item);
-  if (!isLL && !galCap) return null;
+  if (!isLL && !galCap && !misfireInfo(item, actor).total) return null;
   const reloadMax = isLL ? llMaxReload(item) : galCap;
   const reloadCur = isLL ? llReloadOf(item) : loadedOf(item);
   const relMax = isLL ? llMaxRel(item) : 0;
@@ -1120,6 +1133,7 @@ function firearmInfoOf(actor, item) {
   } : null;
   return {
     isLL,
+    jammed: isBroken(item) || isRuined(item) || quality === "broken" || isLLMalfunctioned(item),
     reload: reloadMax ? { n: reloadCur, max: reloadMax, css: reloadCur > 0 ? "good" : "bad" } : null,
     rel: relMax ? { n: relCur, max: relMax, css: relCur <= 1 ? "bad" : relCur === 2 ? (relExempt ? "good" : "warn") : "good" } : null,
     relRule,
@@ -1187,10 +1201,10 @@ export function hudModel(actor) {
     oils: inventoryCoatingsOf(actor),
     // Hierbas sin identificar: cuántas clases y los intentos que quedan hasta el próximo descanso.
     herbs: (() => { const n = unidentifiedHerbs(actor).length; return n ? { n, left: herbIdentifyBudget(actor) } : null; })(),
-    // Banco de armero: sólo con kit de armero. El número: armas de fuego que piden atención (rotas, saboteadas o con
-    // la fiabilidad en 2 o menos).
+    // Banco de armero: sólo con kit de armero. El número: armas de fuego que piden atención (averiadas, sucias, rotas o con
+    // la fiabilidad en 2 o menos). El sabotaje no cuenta: no se nota sin examinarla en el banco.
     gunsmith: gunsmithKitOf(actor) ? {
-      attention: gunsmithFirearms(actor).filter(i => !isRuined(i) && (needsRepair(i) || (llMaxRel(i) && llRelOf(i) <= 2))).length
+      attention: gunsmithFirearms(actor).filter(i => !isRuined(i) && (needsCare(i) || llQualityOf(i) === "broken" || (llMaxRel(i) && llRelOf(i) <= 2))).length
     } : null,
     hands: handsTracked(actor) ? (() => {
       const h = handsLoad(actor);
@@ -1244,8 +1258,9 @@ const btn = (action, data, icon, label, extra = "") => `<button type="button" da
   + `${extra}><i class="${esc(icon)}" inert></i><span>${esc(label)}</span></button>`;
 
 function weaponHTML(w, hands = null) {
-  const modes = w.modes.map(m => needsFreeHand(m, w, hands)
-    ? btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ` class="aa-hud-mode is-blocked" data-tooltip="${esc(loc("Hud.NeedFreeHand"))}"`)
+  const stuck = w.firearm?.jammed ? loc("Hud.JammedNote") : "";
+  const modes = w.modes.map(m => stuck || needsFreeHand(m, w, hands)
+    ? btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ` class="aa-hud-mode is-blocked" data-tooltip="${esc(stuck || loc("Hud.NeedFreeHand"))}"`)
     : btn("attack", { item: w.id, activity: m.activity, mode: m.mode }, m.icon, m.label, ' class="aa-hud-mode"')).join("");
   const actions = w.actions.map(a => {
     const usesPill = a.usesText ? `<em class="aa-hud-uses-pill${a.spent ? " is-spent" : ""}">${esc(a.usesText)}</em>` : "";
@@ -1473,8 +1488,8 @@ export function weaponCells(w, hands = null) {
   const cells = [];
   const fw = w.firearm;
   const ammoState = w.states.find(s => s.key === "loaded" || s.key === "ammoCount");
-  const fwBad = Boolean(fw && (fw.malfunctioned || fw.reload?.n === 0));
-  const fwWarn = Boolean(fw && (fw.maintainUrgent || fw.reloadUrgent || fw.rel?.css === "warn"));
+  const fwBad = Boolean(fw && (fw.jammed || fw.reload?.n === 0));
+  const fwWarn = Boolean(fw && (w.states.some(s => s.css === "warn" && (s.key === "misfire" || s.key.startsWith("fault-"))) || fw.maintainUrgent || fw.reloadUrgent || fw.rel?.css === "warn"));
   const buffed = w.states.some(s => s.css === "good");
   // Recubrimientos temporales (aceite o hierba): la casilla brilla mientras duren; el icono dice qué lleva el arma.
   const herbCoated = w.states.some(s => s.key === "herbCoat");
@@ -1486,7 +1501,8 @@ export function weaponCells(w, hands = null) {
   const lines = weaponTipLines(w);
   const reserve = Boolean(hands?.reserve?.some(r => r.id === w.id));
   for (const mode of w.modes) {
-    const blocked = needsFreeHand(mode, w, hands);
+    const noHand = needsFreeHand(mode, w, hands), blocked = noHand || Boolean(fw?.jammed);
+    const why = noHand ? loc("Hud.NeedFreeHand") : fw?.jammed ? loc("Hud.JammedNote") : reserve ? loc("Hud.ReserveNote") : "";
     const count = fw?.reload ? `${fw.reload.n}/${fw.reload.max}` : ammoState ? ammoState.label.replace(/^[^0-9×]*/, "") : charges ? `${charges.rem}/${charges.max}` : "";
     cells.push(deckCell({
       action: "attack", data: { item: w.id, activity: mode.activity, mode: mode.mode }, img: w.img,
@@ -1494,8 +1510,8 @@ export function weaponCells(w, hands = null) {
       bl: w.modes.length > 1 ? mode.icon : "", br: upgIcon,
       tone: fwBad ? "bad" : fwWarn ? "warn" : buffed ? "good" : "", spent: blocked,
       name: w.modes.length > 1 ? mode.label : w.name, cls: `r-${w.rarity || "common"}${reserve ? " is-reserve" : ""}${coat || herbCoated || oiled ? " is-coated" : ""}`, coat,
-      tip: weaponCardHTML(w, { mode, note: blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "" }),
-      label: tipOf(`${w.name}: ${mode.label}`, blocked ? loc("Hud.NeedFreeHand") : reserve ? loc("Hud.ReserveNote") : "", [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
+      tip: weaponCardHTML(w, { mode, note: why }),
+      label: tipOf(`${w.name}: ${mode.label}`, why, [w.attackSummary?.bonusText, w.damage].filter(Boolean).join(" "), lines, loc("Hud.Bg3RightClick"))
     }));
   }  // Mejoras y Marcas (y calidad, fabricante, aceites y cargas de las armas de fuego): su casilla, con el número y la lista.
   const actCharges = w.states.filter(s => s.key.startsWith("charges-"));
@@ -2398,7 +2414,7 @@ export function weaponDetailsHTML(actor, item) {
     ].join("");
     const chips = [];
     if (fw.quality) chips.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
-    for (const s of statesOf(actor, item).filter(x => x.key === "misfire" || x.key === "broken" || x.key.startsWith("fault-"))) chips.push(`<span class="aa-hud-firearm-stat ${s.css}" data-tooltip="${esc(s.tip ?? "")}"><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</span>`);
+    for (const s of statesOf(actor, item).filter(x => x.key === "misfire" || x.key === "broken" || x.key === "ruined" || x.key.startsWith("fault-"))) chips.push(`<span class="aa-hud-firearm-stat ${s.css}" data-tooltip="${esc(s.tip ?? "")}"><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</span>`);
     if (fw.malfunctioned) chips.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
     if (fw.brand) chips.push(`<span class="aa-hud-firearm-stat" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
     if (fw.loudFt !== null) chips.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);

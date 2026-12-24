@@ -30,7 +30,7 @@ import { registerArmorWear } from "./engine/armor-wear.mjs";
 import { registerForgeLive } from "./engine/forge-live.mjs";
 import { registerBrews } from "./engine/brews.mjs";
 import { registerArtillery } from "./engine/artillery.mjs";
-import { registerMisfire } from "./engine/misfire.mjs";
+import { foulFirearms, registerMisfire } from "./engine/misfire.mjs";
 import { registerGunsmith } from "./engine/gunsmith.mjs";
 import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
 import { registerImprovised } from "./improvised.mjs";
@@ -112,7 +112,7 @@ Hooks.once("ready", () => {
   registerBaneBridge();
   registerFlashGuard();
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
-  globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
+  globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, foulFirearms, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
   const mod = game.modules?.get(MODULE_ID);
   if (mod) mod.api = globalThis.ArmasAmpliadas;
   registerHud();

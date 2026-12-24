@@ -107,6 +107,30 @@ assert.equal(FAULTS.length, 12); for (const l of [es, en]) for (const x of FAULT
   const { repairFirearm, needsRepair } = await imp("engine/gunsmith.mjs"); await jam(); a.next = 20; assert(needsRepair(gun)); assert.equal((await repairFirearm(a, gun)).success, true, "en el banco, la misma reparación"); assert(!F.isBroken(gun));
 }
 
+{ // la bayoneta y la culata no son un disparo
+  const a = hero("aa-pistolblade", "aa-revolver"), [blade, gun] = a.items, stab = { item: blade, actor: a, type: "attack", attack: { type: { value: "melee" } } }, fire = { ...stab, attack: { type: { value: "ranged" } } };
+  const left = () => JSON.stringify([f(blade).loaded, f(blade).llReload, F.needsCare(blade)]), was = left(), cfg = { parts: [], options: {} };
+  G.onGunBuildAttack({ subject: stab }, cfg); assert.equal(cfg.options.criticalFailure, undefined, "no falla"); await G.onGunRolled([{ d20: { total: 1 }, isFumble: true }], { subject: stab }); assert.equal(left(), was, "ni gasta bala ni se avería");
+  f(blade).broken = true; f(blade).faults = ["jam"]; assert.notEqual(G.onGunPreAttack({ subject: stab }), false, "encasquillada, aún pincha"); assert.equal(G.onGunPreAttack({ subject: fire }), false, "pero no dispara");
+  // lo que enseñan el panel y el banco es lo que se tira
+  rules.meatgrinder = "on"; f(gun).foul = 1; const seen = F.misfireShown(gun, a); assert.equal(seen.n, F.misfireOf(gun, a)); assert.deepEqual(seen, { n: 4, base: 3, foul: 1 }, "la Picadora de carne también se ve");
+  a.items.push(live(buildGear(GEAR.find(g => g.id === "gunsmith-oil")), a)); f(gun).broken = true; f(gun).faults = ["jam"]; const plan = F.repairPlan(a, gun); a.next = 1; await F.repair(a, gun); assert.equal(a.asked.at(-1).target, plan.dc); delete rules.meatgrinder;
+}
+
+{ // el panel y el banco: en rojo si no dispara, la CD de verdad y «Limpiar» si solo está sucia
+  const { hudModel, weaponCells, hudHTML } = await imp("apps/hud.mjs"), { gunsmithHTML } = await imp("apps/gunsmith-app.mjs"), { sabotageFirearm } = await imp("engine/gunsmith.mjs");
+  const a = hero("aa-revolver", "ll-gunsmiths-kit"), [gun] = a.items; a.id = "a"; a.img = "x"; a.flags = {}; a.getFlag = () => undefined; gun.system.equipped = true; gun.parent = a; gun.system.activities = new Map(Object.entries(gun.system.activities)); a.system.abilities = { str: { mod: 1 }, dex: { mod: 3 } }; a.system.attributes = { prof: 2, ac: { value: 14 } };
+  const cells = () => weaponCells(hudModel(a).weapons.find(w => w.id === gun.id)), attack = () => cells().find(c => /data-aa-hud="attack"/.test(c)), care = () => cells().find(c => /aaRepair00000000/.test(c)), bench = () => gunsmithHTML(a, { selected: new Set(), maintaining: false, changes: 0 });
+  assert.doesNotMatch(attack(), /is-bad|No dispara/); assert.equal(care(), undefined, "a punto, no pide nada");
+  f(gun).foul = 1; assert.match(care(), /Limpiar/); assert.match(care(), /CD 13/); assert.match(bench(), /Limpiar \(CD 13\)/); assert.equal(hudModel(a).gunsmith.attention, 1);
+  f(gun).broken = true; f(gun).faults = ["burst"]; assert.match(attack(), /No dispara hasta que la repares/); assert.match(care(), /Reparar/); assert.match(care(), /CD 18/); assert.match(bench(), /Reparar \(CD 18\)/, "la misma que se tira"); assert.match(hudHTML(hudModel(a)), /is-blocked/);
+  a.next = 1; await F.repair(a, gun); assert.equal(a.asked.at(-1).target, 18); await gun.update(F.mend(gun));
+  await sabotageFirearm(a, gun); assert.match(bench(), /Reparar \(CD 15\)/, "saboteada: la larga"); assert.equal(hudModel(a).gunsmith.attention, 0, "el sabotaje no se nota desde el panel"); delete f(gun).llSabotaged;
+  assert.deepEqual(await F.foulFirearms(a), [gun.name], "la arenilla del viaje"); assert.equal(F.foulOf(gun), 1); await gun.update(F.mend(gun)); f(gun).llOils = [{ baseKey: "waterproofing" }]; assert.deepEqual(await F.foulFirearms(a), [], "con aceite impermeabilizante, no"); delete f(gun).llOils;
+  const bonus = () => Number(hudModel(a).weapons.find(w => w.id === gun.id).attackSummary.bonusText.replace("−", "-")), before = bonus(); a.effects = [{ flags: { "expedicion-chult": { weatherWear: { level: 2, itemType: "weapon", itemId: gun.id } } } }]; assert.equal(bonus(), before - 2, "desgaste del clima"); assert.match(attack(), /Desgastada 2\/5/); a.effects = [];
+  f(gun).llRuined = true; assert.match(attack(), /No dispara|Inservible/); delete f(gun).llRuined;
+}
+
 /* ---------- limpiar ---------- */
 {
   const dirty = async (g) => g.update({ [`flags.${M}.broken`]: true, [`flags.${M}.faults`]: ["jam"], [`flags.${M}.foul`]: 3 }), a = hero("aa-revolver", "aa-musket"), [gun, found] = a.items;

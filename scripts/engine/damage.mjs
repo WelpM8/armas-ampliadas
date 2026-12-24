@@ -21,7 +21,7 @@ import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { coatingDamage, coatingSaveCard, markCoatingHit } from "./herb-coatings.mjs";
 import { consumePoisonHit, poisonSaveCard } from "./poisons.mjs";
 import { llBrandOf } from "./guns.mjs";
-import { hasFault } from "./misfire.mjs";
+import { hasFault, isShot } from "./misfire.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
 import { DEFIANT } from "../forge-fx.mjs";
@@ -620,7 +620,7 @@ export function onPreDamage(config) {
 
   // Locked & Loaded: propiedades, marcas de fabricante, mods y aceites de arma de fuego
   const llArBonus = hasProp(item, "aaModArcaneReceiver3") ? 3 : hasProp(item, "aaModArcaneReceiver2") ? 2 : hasProp(item, "aaModArcaneReceiver1") ? 1 : 0;
-  if (base && hasFault(item, "barrel")) { base.parts.push("-2"); notes(base, loc("Misfire.BarrelReason")); }
+  if (base && hasFault(item, "barrel") && isShot(config.subject)) { base.parts.push("-2"); notes(base, loc("Misfire.BarrelReason")); }
   if (llArBonus && base) {
     base.parts.push(String(llArBonus));
     notes(base, `${loc(`Prop.aaModArcaneReceiver${llArBonus}`)} (+${llArBonus})`);

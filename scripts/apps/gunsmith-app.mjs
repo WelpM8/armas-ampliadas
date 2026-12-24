@@ -10,14 +10,14 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { wbPlaque, wbIndex, wbHeading, wbFoot, wbReplace } from "./workbench.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
-import { faultsOf, misfireInfo } from "../engine/misfire.mjs";
+import { faultEffect, faultsOf, misfireShown, repairPlan, repairText } from "../engine/misfire.mjs";
 import { FAULT } from "../data/misfires.mjs";
 import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf } from "../engine/guns.mjs";
 import { byId } from "../data/catalog.mjs";
 import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MECHANISMS, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import {
   ALL_CRAFT_FIREARMS, FB_ELEMENTS, FB_ELEMENT_FLAG, GC_CRAFT_FIREARMS, craftFazModularFirearm, installFazAttachment, MOD_SLOTS, attachMod, attachableMods, cartridgeCountOf, craftCodexAmmo, craftCodexFirearm,
-  detachMod, gunpowderDosesOf, gunsmithFirearms, gunsmithKitOf, isRuined, isSabotaged, maintainFirearms,
+  detachMod, gunpowderDosesOf, gunsmithFirearms, gunsmithKitOf, isBenchRepair, isRuined, isSabotaged, maintainFirearms,
   maintainLimit, modChangeLimit, modSlotsOf, needsRepair, repairDC, repairClass, repairFirearm, sabotageFirearm
 } from "../engine/gunsmith.mjs";
 
@@ -38,10 +38,10 @@ function statusChips(item) {
   if (q !== "average") chips.push(`<span class="aa-gs-chip${q === "broken" ? " is-bad" : q === "premium" ? " is-good" : ""}">${esc(loc(`LLQuality.${q}`))}</span>`);
   if (isRuined(item)) chips.push(`<span class="aa-gs-chip is-bad"><i class="fa-solid fa-skull" inert></i> ${esc(loc("Gunsmith.ChipRuined"))}</span>`);
   if (isSabotaged(item)) chips.push(`<span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Gunsmith.SabotagedTip"))}"><i class="fa-solid fa-screwdriver-wrench" inert></i> ${esc(loc("Gunsmith.ChipSabotaged"))}</span>`);
-  for (const k of faultsOf(item)) chips.push(`<span class="aa-gs-chip ${FAULT[k].jams ? "is-bad" : "is-warn"}">${esc(loc(`Misfire.Fault.${k}.Short`))}</span>`);
+  for (const k of faultsOf(item)) chips.push(`<span class="aa-gs-chip ${FAULT[k].jams ? "is-bad" : "is-warn"}" data-tooltip="${esc(faultEffect(k))}"><i class="${FAULT[k].icon}" inert></i> ${esc(loc(`Misfire.Fault.${k}.Short`))}</span>`);
   if (item.flags?.[MODULE_ID]?.broken && !faultsOf(item).some(k => FAULT[k].jams)) chips.push(`<span class="aa-gs-chip is-bad">${esc(loc("Gunsmith.ChipBroken"))}</span>`);
-  const mis = misfireInfo(item, item.actor ?? item.parent);
-  if (mis.total) chips.push(`<span class="aa-gs-chip${mis.foul ? " is-warn" : ""}" data-tooltip="${esc(loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", { n: mis.total, base: mis.base }))}">${esc(loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", { n: mis.total, base: mis.base }))}</span>`);
+  const mis = misfireShown(item, item.actor ?? item.parent);
+  if (mis.n) chips.push(`<span class="aa-gs-chip${mis.foul ? " is-warn" : ""}" data-tooltip="${esc(loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", mis))}">${esc(loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", mis))}</span>`);
   if (isLLMalfunctioned(item)) chips.push(`<span class="aa-gs-chip is-warn">${esc(loc("Gunsmith.ChipJammed"))}</span>`);
   const mods = Object.values(modSlotsOf(item)).filter(Boolean).length;
   if (mods) chips.push(`<span class="aa-gs-chip"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.ChipMods", { n: mods }))}</span>`);
@@ -80,8 +80,10 @@ export function gunsmithHTML(actor, st) {
   // 1. Armas y mantenimiento.
   const rows = guns.map(it => {
     const sel = st.selected.has(it.id);
+    // La CD que enseña es la que se tira: 10/15/20 si está saboteada o rota; 10 + fallo si solo está averiada o sucia.
+    const bench = isBenchRepair(it), plan = bench ? null : repairPlan(actor, it), clean = plan && !plan.stuck;
     const repair = needsRepair(it)
-      ? `<button type="button" class="wb-btn" data-action="repair" data-item="${esc(it.id)}" data-tooltip="${esc(loc("Gunsmith.RepairTip"))}"><i class="fa-solid fa-hammer" inert></i> ${esc(loc("Gunsmith.RepairBtn", { dc: repairDC(it) }))}</button>`
+      ? `<button type="button" class="wb-btn" data-action="repair" data-item="${esc(it.id)}" data-tooltip="${esc(bench ? loc("Gunsmith.RepairTip") : repairText(actor, it))}"><i class="fa-solid ${clean ? "fa-broom" : "fa-hammer"}" inert></i> ${esc(loc(clean ? "Gunsmith.CleanBtn" : "Gunsmith.RepairBtn", { dc: plan?.dc ?? repairDC(it) }))}</button>`
       : "";
     const canMaintain = !isRuined(it);
     const max = llMaxRel(it);
@@ -162,7 +164,7 @@ export function gunsmithHTML(actor, st) {
     const e = byId(f.id);
     const label = game.i18n?.lang === "en" ? (e?.en ?? f.id) : (e?.es ?? e?.en ?? f.id);
     const advMark = failMap[f.id] ? ` (${loc("Gunsmith.CraftAdvShort")})` : "";
-    return `<option value="${esc(f.id)}"${st.craftGunId === f.id ? " selected" : ""}>${esc(label)} · ${f.costGp} gp · ${f.days}d · ${f.checks}×CD ${f.dc}${esc(advMark)}</option>`;
+    return `<option value="${esc(f.id)}"${st.craftGunId === f.id ? " selected" : ""}>${esc(loc("Gunsmith.CraftGunOpt", { name: label, gp: f.costGp, coin: loc("Coin.gp"), days: f.days, checks: f.checks, dc: f.dc }))}${esc(advMark)}</option>`;
   }).join("");
   const sec4 = `<section class="aa-wb-panel aa-gs-sec" data-gs-tab="craft"${tab === "craft" ? "" : " hidden"}>${wbHeading("fa-solid fa-industry", loc("Gunsmith.SecCrafting"))}`
     + `<div class="aa-gs-modbar">`

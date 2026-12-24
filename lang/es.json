@@ -2761,7 +2761,10 @@
       "MisfireUpTip": "Con {n} o menos en el d20 falla y se avería. De fábrica falla con {base}: límpiala con «Reparar» o descansando.",
       "QuickLoad": "Cargador rápido",
       "FbElement": "Elemento: {type}",
-      "FbEthereal": "Disparar al plano etéreo"
+      "FbEthereal": "Disparar al plano etéreo",
+      "JammedNote": "No dispara hasta que la repares.",
+      "WeatherWear": "Desgastada {n}/5",
+      "WeatherWearTip": "−{n} al ataque y al daño con ella. Se arregla con «Mantenimiento de equipo» en el campamento."
     },
     "Folder": {
       "armas": {
@@ -6839,7 +6842,7 @@
       "DexLimit": "hasta {n} armas o cambios de mods",
       "OilsHave": "{n} aceites de arma",
       "SecFirearms": "Armas de fuego y mantenimiento",
-      "MaintainHint": "Mantenimiento: 1 hora (actividad ligera). Elige hasta {n} armas (tu modificador de Destreza, mínimo 1); cada una gasta 1 aceite de arma y recupera su dado de fiabilidad al máximo. También quita el sabotaje y el encasquillado.",
+      "MaintainHint": "Mantenimiento: 1 hora (actividad ligera). Elige hasta {n} armas (tu modificador de Destreza, mínimo 1). Cada una gasta 1 aceite de arma, recupera su dado de fiabilidad al máximo y queda como nueva: sin averías, sin sabotaje y con su número de fallo de fábrica.",
       "MaintainPick": "Mantener {name}",
       "MaintainBtn": "Mantener ({n}/{max})",
       "NoOil": "No tienes aceite de arma.",
@@ -6847,12 +6850,12 @@
       "NoReliability": "sin dado de fiabilidad",
       "LimitReached": "Sólo puedes mantener {n} armas a la vez (tu modificador de Destreza).",
       "Class": {
-        "simple": "Arma de fuego simple · reparar CD 10",
-        "martial": "Arma de fuego marcial · reparar CD 15",
-        "ordnance": "Pieza de artillería · reparar CD 20"
+        "simple": "Arma de fuego simple",
+        "martial": "Arma de fuego marcial",
+        "ordnance": "Pieza de artillería"
       },
       "RepairBtn": "Reparar (CD {dc})",
-      "RepairTip": "Prueba de Destreza con el kit de armero. Calidad rota: con éxito queda pobre; si fallas, se rompe para siempre.",
+      "RepairTip": "Prueba de Destreza con el kit de armero: CD 10 las simples, 15 las marciales y 20 la artillería. Si es de calidad rota, con éxito queda pobre y, si fallas, se rompe para siempre.",
       "RepairFlavor": "Reparar {name} con el kit de armero (CD {dc})",
       "Repaired": "{name} reparada ({total} contra CD {dc}).",
       "RepairedPoor": "{name} reparada: ahora es de calidad pobre ({total} contra CD {dc}).",
@@ -7059,7 +7062,9 @@
           "Name": "Bayoneta (2 manos)",
           "Desc": "Permite atacar cuerpo a cuerpo: 1d8 perforante."
         }
-      }
+      },
+      "CleanBtn": "Limpiar (CD {dc})",
+      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × CD {dc}"
     },
     "Mat": {
       "Err": {
@@ -8175,6 +8180,18 @@
         "kit": "Repararla: una acción y una prueba con tu kit de armero, con ventaja (CD {dc}).",
         "tools": "Repararla: una acción y una prueba de herramientas (CD {dc}). Con un kit de armero tendrías ventaja.",
         "none": "Repararla: una acción y una prueba a golpes, con desventaja (CD {dc}). Con herramientas sería normal, y con un kit de armero, con ventaja."
+      },
+      "Clean": {
+        "kit": "Limpiarla: una acción y una prueba con tu kit de armero, con ventaja (CD {dc}); baja 2 su número de fallo.",
+        "tools": "Limpiarla: una acción y una prueba de herramientas (CD {dc}); baja 1 su número de fallo. También se limpia descansando.",
+        "none": "Limpiarla: una acción y una prueba a mano, con desventaja (CD {dc}); baja 1 su número de fallo. También se limpia descansando."
+      },
+      "CleanBtn": "Limpiar",
+      "OilWill": "Gasta 1 aceite de armero (ya contado en la CD) y, si lo consigues, queda como nueva.",
+      "Effect": {
+        "jams": "No dispara hasta que la repares.",
+        "sights": "Dispara con −2 al ataque.",
+        "barrel": "Dispara con −2 al daño."
       }
     },
     "Maker": {

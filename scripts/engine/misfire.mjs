@@ -58,6 +58,15 @@ export function misfireOf(item, actor = item?.actor, ammo = null) {
   return total ? total + (Number(ammo?.flags?.[MODULE_ID]?.gcAmmo?.misfire) || 0) + (isMeatgrinder("guns") ? 1 : 0) : 0;
 }
 
+/** Lo que enseñan el panel y el banco: el número con el que falla ahora mismo, el de fábrica en estas condiciones y lo sucia que está. */
+export function misfireShown(item, actor = item?.actor, ammo = null) {
+  const { base, foul, total } = misfireInfo(item, actor), n = misfireOf(item, actor, ammo);
+  return { n, base: base + n - total, foul: total > base ? foul : 0 };
+}
+
+/** ¿Es un disparo? El golpe con la bayoneta o la culata no gasta bala, no falla y se puede dar con el arma encasquillada. */
+export const isShot = (activity) => activity?.attack?.type?.value !== "melee";
+
 /** CD para repararla. */
 export const repairDCOf = (item, actor = item?.actor) => 10 + misfireInfo(item, actor).total + (hasFault(item, "burst") ? 5 : 0) + (isMeatgrinder("guns") ? 2 : 0);
 /** ¿Hay algo que arreglar o limpiar? */
@@ -68,6 +77,19 @@ export function repairTools(actor) {
   if (gunsmithKitOf(actor)) return "kit";
   return itemsOf(actor).some(i => F(i).id === "firearm-repair-kit" || (i.type === "tool" && (["tinker", "smith"].includes(i.system?.type?.baseItem) || /tinker|smith|hojalatero|herrero|manitas/i.test(i.name ?? "")))) ? "tools" : "none";
 }
+
+/** Cómo se repara ahora mismo: { tools, stuck, oil, dc }. `stuck`: tiene averías (si no, solo está sucia); `oil`: el aceite que gastará. */
+export function repairPlan(actor, item) {
+  const stuck = isBroken(item) || faultsOf(item).length > 0, oil = stuck ? carries(actor, "gunsmith-oil") : null;
+  return { tools: repairTools(actor), stuck, oil, dc: repairDCOf(item, actor) - (oil ? 5 : 0) };
+}
+/** Lo mismo, en una frase. */
+export function repairText(actor, item) {
+  const { tools, stuck, oil, dc } = repairPlan(actor, item);
+  return `${loc(`Misfire.${stuck ? "Repair" : "Clean"}.${tools}`, { dc })}${oil ? ` ${loc("Misfire.OilWill")}` : ""}`;
+}
+/** Qué le hace una avería al arma: no dispara, −2 al ataque o −2 al daño. */
+export const faultEffect = (key) => loc(`Misfire.Effect.${FAULT[key]?.jams ? "jams" : key}`);
 
 /** Pone el arma al día en un objeto de cambios: sin averías y, si se pide, con el número de fallo de fábrica. */
 export function mend(item, update = {}, { foul = 0 } = {}) {
@@ -143,13 +165,13 @@ export async function misfire(actor, item, natural, { target = targetsOf()[0] ??
     } else lines.push(loc("Misfire.StrayLost"));
   }
   await item.update(update);
-  const now = misfireInfo(item, actor), dc = repairDCOf(item, actor);
+  const now = misfireInfo(item, actor);
   if (fault.save) {
     const saveDC = 10 + before.total;
     buttons.push({ action: "aa-fault-save", icon: "fa-solid fa-shield-heart", label: loc("Misfire.SaveBtn", { ability: loc(`Ability.${fault.save.ability}`), dc: saveDC }), data: { item: item.uuid, actor: actor?.uuid ?? "", fault: fault.key, dc: saveDC } });
   }
   if (fault.jams || fault.stays) {
-    lines.push(loc(`Misfire.Repair.${repairTools(actor)}`, { dc }));
+    lines.push(repairText(actor, item));
     buttons.push({ action: "aa-repair", icon: "fa-solid fa-screwdriver-wrench", label: loc("Guns.RepairButton"), data: { item: item.uuid } });
   }
   const rose = now.total > before.total ? loc("Misfire.Rose", { from: before.total, to: now.total }) : loc("Misfire.AtCap", { n: now.total });
@@ -170,8 +192,7 @@ async function spend(item) { if (qty(item) > 1) await item.update({ "system.quan
 /** Una acción y una prueba. Arregla todas las averías; si solo estaba sucia, baja el número de fallo. */
 export async function repair(actor, item) {
   if (!needsCare(item)) { ui.notifications?.info?.(loc("Misfire.NothingToFix", { name: item.name })); return false; }
-  const tools = repairTools(actor), stuck = isBroken(item) || faultsOf(item).length > 0, oil = stuck ? carries(actor, "gunsmith-oil") : null;
-  const dc = repairDCOf(item, actor) - (oil ? 5 : 0);
+  const { tools, stuck, oil, dc } = repairPlan(actor, item);
   // La mejor de las dos competencias; el kit de armero da ventaja con cualquiera.
   const trained = (t) => Number(actor?.system?.tools?.[t]?.effectValue ?? actor?.system?.tools?.[t]?.value) || 0;
   const tool = tools === "kit" && trained("gunsmith") >= trained("tinker") ? "gunsmith" : "tinker";
@@ -210,6 +231,18 @@ export async function cleanOnRest(actor, result = {}) {
   }
   if (done.length) ui.notifications?.info?.(loc(long || kit ? "Misfire.RestAll" : cleaner ? "Misfire.RestClean" : "Misfire.RestSome", { actor: actor.name, guns: done.join(", ") }));
   return done.length;
+}
+
+/** Se le mete arenilla o barro: +1 al número de fallo de las armas de fuego que lleva en la mano o al cinto. La que lleva aceite impermeabilizante se libra. Devuelve sus nombres. */
+export async function foulFirearms(actor) {
+  const done = [];
+  for (const item of itemsOf(actor)) {
+    const { total } = misfireInfo(item, actor);
+    if (!total || total >= MISFIRE_CAP || !item.system?.equipped || F(item).llOils?.some?.(o => o?.baseKey === "waterproofing")) continue;
+    await item.update({ [path("foul")]: foulOf(item) + 1 });
+    done.push(item.name);
+  }
+  return done;
 }
 
 /* ---------------- botones de la tarjeta ---------------- */

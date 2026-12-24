@@ -11,7 +11,7 @@ const any = (...keys) => (w) => keys.some(k => w.props.has(k));
 const FIREARM_AMMO = new Set(["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball", "grenadeRound"]);
 /** Las de *Clockwork Armory* llevan pólvora pero ninguna propiedad que lo diga. */
 const CLOCKWORK_GUNS = new Set(["cane-gun", "palm-pistol", "burst-rifle", "sawed-off-shotgun"]);
-export const isFirearm = (w) => w.group === "firearm" || CLOCKWORK_GUNS.has(w.id) || any("aaBlackpowder", "aaLLReload", "aaMisfire", "aaGunpowder")(w) || FIREARM_AMMO.has(w.ammo) || FIREARM_AMMO.has(w.ammoType);
+export const isFirearm = (w) => w.group === "firearm" || CLOCKWORK_GUNS.has(w.id) || any("aaBlackpowder", "aaLLReload", "aaMisfire", "aaGunpowder")(w) || /^fimr-(flintlock|althares-gift)/.test(w.id) || FIREARM_AMMO.has(w.ammo) || FIREARM_AMMO.has(w.ammoType);
 export const isRangedWeapon = (w) => /R$/.test(w.category ?? "");
 const dealt = (type) => (w) => (w.damage?.types ?? []).includes(type) || w.props.has("aaVariable") || w.props.has("aaKitted");
 

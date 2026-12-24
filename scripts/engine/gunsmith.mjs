@@ -446,14 +446,12 @@ export async function craftFazModularFirearm(actor, spec = {}, { pay = true } = 
   const isEs = (game?.i18n?.lang ?? "es").startsWith("es");
   const C = FB_CLASSES[clsKey], M = FB_MECHANISMS[mechKey];
   const customName = spec.name || `${isEs ? C.es : C.en} (${isEs ? M.es : M.en})`;
-  const ammoMap = { pistolCartridge: "firearmBullet", rifleCartridge: "rifleRound", shotgunShell: "shotgunShell", handCannonball: "cannonball", ammoBelt: "firearmBullet" };
   const itemData = buildItem({
     id, en: customName, es: customName,
     kind: "weapon", category: isMartial ? "martialR" : "simpleR",
     cost: { value: built.cost, denomination: "gp" }, weight: built.weight,
     damage: { number: Number(built.damage.match(/^(\d+)d/)?.[1] || 1), die: Number(built.damage.match(/d(\d+)/)?.[1] || 10), types: ["piercing"] },
     range: { value: built.range[0], long: built.range[1], units: "ft" },
-    ammo: ammoMap[C.ammo] ?? "firearmBullet",
     props: new Set(built.props),
     values: built.values,
     book: "fazBindlestick", group: "firearm",

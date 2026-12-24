@@ -788,10 +788,6 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
       damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 4, bonus: "@mod", types: ["piercing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" } }] }
     });
   }
-  // Cerrojo recto: accionar el cerrojo pasa a ser acción adicional.
-  if (prop === "aaStraightPull" && item.system?.activities?.get?.("aaCycleAction000")) {
-    update["system.activities.aaCycleAction000.activation.type"] = "bonus";
-  }
   if (prop === "aaBayonetted" && !item.system?.activities?.get?.("aaBayonet0000000")) {
     update["system.activities.aaBayonet0000000"] = bayonetActivity(item);
   }

@@ -4,6 +4,8 @@
  * - Las armas avanzadas de Grim Hollow con precios inflados (200–1000 po) bajan a rangos razonables.
  * - Las armas pesadas/caras que se sentían por debajo de Greatsword/Longbow reciben cariño real.
  */
+import { FIREARM_PATCHES } from "./firearms.mjs";
+
 export const isTacticalRebalanceEnabled = () => true;
 
 /**
@@ -47,12 +49,6 @@ export const REBALANCE_PATCHES = Object.freeze({
   "gh-polearm":             { costGp: 110 },
   "gh-punching-dagger":     { costGp: 50 },
   "gh-sabre":               { costGp: 95 },
-  "gh-blackpowder-pistol":  { costGp: 120 },
-  "gh-blackpowder-rifle":   { costGp: 220 },
-  "gh-blunderbuss":         { costGp: 250 },
-  "gh-hand-blunderbuss":    { costGp: 160 },
-  "gh-dragon-pistol":       { costGp: 180 },
-  "gh-dragon-rifle":        { costGp: 260 },
   "gh-flame-bellows":       { costGp: 280 },
   "gh-repeater-crossbow":   { costGp: 200 },
   "gh-repeater-crossbow-hand":  { costGp: 150 },
@@ -191,8 +187,6 @@ export const REBALANCE_PATCHES = Object.freeze({
   "qinglong-ji":           { addProps: ["aaDisarm"] },
   "woldo":                 { addProps: ["aaMount"] },
   "daikyu":                { addProps: ["aaMount"] },
-  "aa-lever-action-rifle": { addProps: ["aaCloseQuarters"] },
-  "burst-rifle":           { costGp: 1200 },
 
   // Goblin Arsenal: el ajuste goblin solo era una pega para los demás; a cambio, algo bueno para quien pueda usarla
   "fangblade":             { addProps: ["aaBleeding"] },
@@ -226,9 +220,6 @@ export const REBALANCE_PATCHES = Object.freeze({
   "toh-hand-trebuchet":    { addProps: ["aaDemolish"] },
   // Afianzada sin dado no hacía nada: un paso más, como la ballesta ligera.
   "toh-clockwork-crossbow":       { values: { aaSteady: "1d10" } },
-  "toh-dwarven-revolving-musket": { values: { aaSteady: "1d10" } },
-  "flintlock-musket":      { addProps: ["aaTrueFlight"] },
-  "cavalry-pistol":        { addProps: ["aaMount"] },
 
   // Quinta pasada (2.7.52): daño. Las enormes, a la altura de su tamaño; las de dos manos con 1d4, un dado más
   "ultragreatsword":       { addProps: ["aaDemolish", "aaTripping"] },
@@ -236,18 +227,13 @@ export const REBALANCE_PATCHES = Object.freeze({
   "sode-garami":           { damage: { number: 1, die: 6 } },
   "fimr-man-catcher":      { damage: { number: 1, die: 6 }, addProps: ["aaEntangling", "aaRestraining"] },
   "fishermans-fork":       { damage: { number: 1, die: 8 } },
-  "goblin-firestick":      { damage: { number: 1, die: 8 } },
   "double-headed-spear":   { costGp: 45 },
   "double-bladed-scimitar": { costGp: 60 },
 
   // Pólvora: precios de otra época (la misma arma costaba dos o tres veces más que su versión de Grim Hollow)
-  "blackpowder-pistol":    { costGp: 150, addProps: ["aaPointBlank"] },
-  "blunderbuss":           { costGp: 300, addProps: ["aaHeavyStriking"] },
   "flame-bellows":         { costGp: 300, addProps: ["aaDemolish"] },
-  "matchlock-musket":      { costGp: 150, addProps: ["aaArmorPiercing"] },
-  "wheel-lock-musket":     { costGp: 200, addProps: ["aaPenetrate"] },
-  "cane-gun":              { costGp: 220 },
-  "fimr-flintlock-pistol": { costGp: 180, addProps: ["aaPointBlank"] },
+  // Armas de fuego: todas juntas en firearms.mjs
+  ...FIREARM_PATCHES
 });
 
 /**

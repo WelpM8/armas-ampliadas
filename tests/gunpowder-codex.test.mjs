@@ -139,7 +139,7 @@ assert.equal(resConc.qty, 3, "Fabrica floor(15/5) = 3 cartuchos concusivos");
 const failSmith = mkActor([kit], 10);
 const resFail = await craftCodexFirearm(failSmith, "gc-arquebus");
 assert.equal(resFail.ok, false);
-assert.equal(resFail.lostGp, 12.5, "Pierde 1/4 del coste al fallar fabricación de arma");
+assert.equal(resFail.lostGp, 8, "Pierde 1/4 del coste al fallar fabricación de arma");
 assert.equal(failSmith.flags["armas-ampliadas"].gcCraftFail["gc-arquebus"], true, "Marca ventaja para el siguiente intento");
 
 const html = gunsmithHTML(smith, { selected: new Set(), maintaining: false, changes: 0, modItemId: null });

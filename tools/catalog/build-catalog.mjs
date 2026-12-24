@@ -65,7 +65,7 @@ function propValue(e, k) {
   if (!v) return "";
   if (k === "aaScatter") return `${SHAPE[v.shape]} ${v.size} pies`;
   if (k === "aaVersatileDamage") return TYPE_ES(v);
-  if (k === "aaMeleeUse") return "gran clava";
+  if (k === "aaMeleeUse") return { club: "clava", greatclub: "gran clava", handaxe: "hacha de mano", "brass-knuckles": "nudilleras" }[v] ?? "gran clava";
   return String(v).replace(/(\d+)ft (cube|line|cone)/, (_, n, s) => `${SHAPE[s]} ${n} pies`).replace(/ (fire|thunder)$/, (_, t) => ` ${TYPE_ES(t)}`);
 }
 const noOwnRule = (e) => RULE[e.id] === null;

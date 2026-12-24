@@ -494,7 +494,7 @@ export class LootCreatorApp extends ApplicationV2 {
       };
       const bookOf = (x) => {
         const b = x.book ?? x.itemData?.flags?.[MODULE_ID]?.book ?? "expanded";
-        return ["materialsRealms", "alcoholDrugs", "lockedLoaded", "gunpowderCodex", "fazBindlestick", "grimHollow", "tomeOfHeroes", "amethystDragon", "fimr", "nybor", "hamund", "herbalMedicine", "medicaPlantarum", "expedicionChult"].includes(b) ? b : "other";
+        return ["materialsRealms", "alcoholDrugs", "lockedLoaded", "gunpowderCodex", "fazBindlestick", "gond", "grimHollow", "tomeOfHeroes", "amethystDragon", "fimr", "nybor", "hamund", "herbalMedicine", "medicaPlantarum", "expedicionChult"].includes(b) ? b : "other";
       };
       const visibleItems = this.loot.items.filter(x =>
         (this.catFilter === "all" || catOf(x) === this.catFilter)
@@ -506,7 +506,7 @@ export class LootCreatorApp extends ApplicationV2 {
         ? `<div class="aa-loot-toolbar">${[["all", "Loot.FilterAll"], ["equipment", "Loot.FilterEquip"], ["material", "Loot.FilterMat"], ["consumable", "Loot.FilterCons"], ["herbs", "Loot.FilterHerbs"], ["drugs", "Loot.FilterDrugs"], ["ammo", "Loot.FilterAmmo"]].map(([k, lk]) => `<button type="button" class="aa-wb-chip aa-filter-chip${this.catFilter === k ? " is-on" : ""}" data-action="filterCat" data-cat="${k}" aria-pressed="${this.catFilter === k}">${esc(loc(lk))}</button>`).join("")}`
           + `<span class="aa-toolbar-sep" aria-hidden="true"></span>`
           + `<select name="lootRarity" aria-label="${esc(loc("Loot.RarityLabel"))}">${[["all", loc("Loot.RarityAll")], ...RARITY_ORDER.map(r => [r, loc(`Rarity.${r}`)])].map(([r, lbl]) => opt(r, lbl, this.rarityFilter)).join("")}</select>`
-          + `<select name="lootBook" aria-label="${esc(loc("Loot.Book.all"))}">${[["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["gunpowderCodex", "Loot.Book.gunpowderCodex"], ["fazBindlestick", "Loot.Book.fazBindlestick"], ["grimHollow", "Loot.Book.grimHollow"], ["tomeOfHeroes", "Loot.Book.tomeOfHeroes"], ["amethystDragon", "Loot.Book.amethystDragon"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["hamund", "Loot.Book.hamund"], ["herbalMedicine", "Loot.Book.herbalMedicine"], ["medicaPlantarum", "Loot.Book.medicaPlantarum"], ["expedicionChult", "Loot.Book.expedicionChult"], ["other", "Loot.Book.other"]].map(([bk, lk]) => opt(bk, loc(lk), this.bookFilter)).join("")}</select>`
+          + `<select name="lootBook" aria-label="${esc(loc("Loot.Book.all"))}">${[["all", "Loot.Book.all"], ["materialsRealms", "Loot.Book.materialsRealms"], ["alcoholDrugs", "Loot.Book.alcoholDrugs"], ["lockedLoaded", "Loot.Book.lockedLoaded"], ["gunpowderCodex", "Loot.Book.gunpowderCodex"], ["fazBindlestick", "Loot.Book.fazBindlestick"], ["gond", "Loot.Book.gond"], ["grimHollow", "Loot.Book.grimHollow"], ["tomeOfHeroes", "Loot.Book.tomeOfHeroes"], ["amethystDragon", "Loot.Book.amethystDragon"], ["fimr", "Loot.Book.fimr"], ["nybor", "Loot.Book.nybor"], ["hamund", "Loot.Book.hamund"], ["herbalMedicine", "Loot.Book.herbalMedicine"], ["medicaPlantarum", "Loot.Book.medicaPlantarum"], ["expedicionChult", "Loot.Book.expedicionChult"], ["other", "Loot.Book.other"]].map(([bk, lk]) => opt(bk, loc(lk), this.bookFilter)).join("")}</select>`
           + `</div>`
         : "";
       const party = partyMembers();

@@ -167,25 +167,25 @@ export const GC_SPECIAL = [
   "gc-wellspring-cannon", "gc-winters-breath"
 ];
 
-/** Tabla de fabricación de armas de fuego (p. 11 del Gunpowder Codex). */
+/** Tabla de fabricación de armas de fuego (p. 11 del Gunpowder Codex); el material, en la misma proporción del precio que en el libro. */
 export const GC_CRAFT_FIREARMS = Object.freeze([
-  { id: "gc-arquebus", costGp: 50, complexity: "basic", days: 2, checks: 1, dc: 15 },
-  { id: "gc-flintlock-pistol", costGp: 37, complexity: "basic", days: 2, checks: 1, dc: 15 },
-  { id: "gc-musket", costGp: 187, complexity: "basic", days: 2, checks: 1, dc: 15 },
-  { id: "gc-pocket-pistol", costGp: 31, complexity: "basic", days: 2, checks: 1, dc: 15 },
-  { id: "gc-scattergun", costGp: 125, complexity: "basic", days: 2, checks: 2, dc: 20 },
-  { id: "gc-double-hunting-rifle", costGp: 1750, complexity: "moderate", days: 5, checks: 2, dc: 20 },
-  { id: "gc-gatling-gun", costGp: 5625, complexity: "intricate", days: 20, checks: 4, dc: 30 },
-  { id: "gc-harmonica-gun", costGp: 2000, complexity: "complex", days: 10, checks: 3, dc: 25 },
-  { id: "gc-howdah-pistol", costGp: 1333, complexity: "complex", days: 10, checks: 3, dc: 25 },
-  { id: "gc-hunting-rifle", costGp: 1500, complexity: "moderate", days: 5, checks: 2, dc: 20 },
-  { id: "gc-lever-action-rifle", costGp: 5250, complexity: "intricate", days: 20, checks: 4, dc: 30 },
-  { id: "gc-pepperbox", costGp: 500, complexity: "moderate", days: 5, checks: 2, dc: 20 },
-  { id: "gc-pistol", costGp: 300, complexity: "moderate", days: 5, checks: 2, dc: 20 },
-  { id: "gc-revolver", costGp: 2250, complexity: "intricate", days: 20, checks: 4, dc: 30 },
-  { id: "gc-shotgun", costGp: 625, complexity: "moderate", days: 5, checks: 2, dc: 20 },
-  { id: "gc-sniper-rifle", costGp: 3333, complexity: "complex", days: 10, checks: 3, dc: 25 },
-  { id: "gc-sniper-rifle-revolver", costGp: 4500, complexity: "intricate", days: 20, checks: 4, dc: 30 }
+  { id: "gc-arquebus", costGp: 32, complexity: "basic", days: 2, checks: 1, dc: 15 },
+  { id: "gc-flintlock-pistol", costGp: 21, complexity: "basic", days: 2, checks: 1, dc: 15 },
+  { id: "gc-musket", costGp: 75, complexity: "basic", days: 2, checks: 1, dc: 15 },
+  { id: "gc-pocket-pistol", costGp: 25, complexity: "basic", days: 2, checks: 1, dc: 15 },
+  { id: "gc-scattergun", costGp: 50, complexity: "basic", days: 2, checks: 2, dc: 20 },
+  { id: "gc-double-hunting-rifle", costGp: 750, complexity: "moderate", days: 5, checks: 2, dc: 20 },
+  { id: "gc-gatling-gun", costGp: 3750, complexity: "intricate", days: 20, checks: 4, dc: 30 },
+  { id: "gc-harmonica-gun", costGp: 867, complexity: "complex", days: 10, checks: 3, dc: 25 },
+  { id: "gc-howdah-pistol", costGp: 600, complexity: "complex", days: 10, checks: 3, dc: 25 },
+  { id: "gc-hunting-rifle", costGp: 450, complexity: "moderate", days: 5, checks: 2, dc: 20 },
+  { id: "gc-lever-action-rifle", costGp: 1425, complexity: "intricate", days: 20, checks: 4, dc: 30 },
+  { id: "gc-pepperbox", costGp: 240, complexity: "moderate", days: 5, checks: 2, dc: 20 },
+  { id: "gc-pistol", costGp: 150, complexity: "moderate", days: 5, checks: 2, dc: 20 },
+  { id: "gc-revolver", costGp: 1125, complexity: "intricate", days: 20, checks: 4, dc: 30 },
+  { id: "gc-shotgun", costGp: 350, complexity: "moderate", days: 5, checks: 2, dc: 20 },
+  { id: "gc-sniper-rifle", costGp: 1467, complexity: "complex", days: 10, checks: 3, dc: 25 },
+  { id: "gc-sniper-rifle-revolver", costGp: 2250, complexity: "intricate", days: 20, checks: 4, dc: 30 }
 ]);
 
 const W = (s) => `icons/weapons/${s}.webp`;

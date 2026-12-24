@@ -687,7 +687,7 @@
       "aaWideChoke": "Convierte la línea de Dispersión de la escopeta en un cono de Dispersión.",
       "aaMagCapacity": "Aumenta la capacidad de recarga en +6 (armas a dos manos) o +8 (resto) por rango (máx. 3).",
       "aaLightFrame": "Aligera el arma (−2 lb, mín. 1 lb) y elimina la propiedad Pesada conservando sus beneficios de francotirador (máx. 2 disparos/asalto).",
-      "aaStraightPull": "Accionar el cerrojo pasa a costar una acción adicional.",
+      "aaStraightPull": "Accionar el cerrojo deja de costar una acción adicional: disparas tantas veces como ataques tengas.",
       "aaBurstMech": "Añade la propiedad Ráfaga (Burst Fire) al arma de repetición.",
       "aaAutoMech": "Añade la propiedad Automática (Automatic) al arma de repetición.",
       "aaAmbush": "Arma ocultable ideal para ataques sorpresa y emboscadas.",
@@ -704,7 +704,7 @@
       "aaLLBulky": "Los ataques a distancia con esta arma usan Fuerza en lugar de Destreza.",
       "aaLLBurst": "Permite atacar a cualquier número de criaturas en el área indicada gastando 1 munición extra por objetivo adicional; el daño total tirado se reparte a partes iguales.",
       "aaLLExplosive": "Al impactar, el objetivo y cada criatura, objeto o estructura a 5 pies sufren el daño adicional indicado.",
-      "aaLLReliability": "Empieza al máximo (d6) y baja 1 al recargar. Con 2 o menos falla más allá del alcance normal y sufre desventaja; con 1 no se puede recargar hasta recibir mantenimiento.",
+      "aaLLReliability": "Empieza al máximo (d6) y baja 1 cada seis balas que recargas (con cargadores de seis o más, en cada recarga). Con 2 o menos falla más allá del alcance normal y sufre desventaja; con 1 no se puede recargar hasta recibir mantenimiento.",
       "aaLLReload": "Dispone de un cargador máximo (N). Cada disparo gasta 1; al llegar a 0 debe recargarse como acción o sustituyendo un ataque.",
       "aaLLRepeating": "Tras realizar un ataque a distancia con esta arma en la acción de Atacar, puedes hacer un ataque adicional con tu acción adicional.",
       "aaLLScatter": "Al impactar dentro del alcance normal, inflige mitad de daño a otra criatura visible a 5 pies sin cobertura (o al objetivo si es 2+ tamaños mayor).",
@@ -1103,7 +1103,7 @@
       "spell-sink-ammo": "Esta munición sobrenatural tiene un aspecto retorcido y nudoso.\n\nObtienes un +1 a las tiradas de ataque y de daño con ella. Una criatura impactada con un ataque a distancia debe superar una salvación de Sabiduría CD 18 o se convierte en un sumidero de conjuros durante 1 minuto.\n\nMientras dure, genera una esfera invisible de 10 pies de radio centrada en sí misma que funciona como un *campo antimagia*, desligado de la energía mágica que impregna el multiverso. Dentro de la esfera no pueden lanzarse conjuros, las criaturas invocadas desaparecen e incluso los objetos mágicos se vuelven mundanos. La esfera dobla las esquinas y se mueve con la criatura afectada.",
       "true-seeing-ammo": "Está hecha por completo de cristal.\n\nAl dispararla, te permite observar durante 1 hora un área de 120 pies de radio centrada en la munición, como con el conjuro *escudriñar*. Durante ese tiempo puedes usar este rasgo como acción adicional en tu turno, y tienes visión verdadera dentro del área.\n\nEl efecto sigue centrado en la posición actual de la munición aunque se mueva o quede clavada en un objetivo. Una criatura que sepa que está ahí puede usar una acción para atacarla o destruirla de otro modo (5 puntos de golpe), lo que pone fin al efecto.",
       "wyllows-whirlwind": "Está tallada en el duramen de un árbol subterráneo e inscrita con símbolos druídicos.\n\nAl dispararla, un torbellino aullante desciende hasta el suelo en el punto de impacto: un cilindro de 10 pies de radio y 30 de alto que dura 2d4 asaltos y succiona los objetos Medianos o menores que no estén sujetos a nada ni los lleve nadie puestos o en la mano.\n\nUna criatura debe hacer una salvación de Destreza CD 17 la primera vez en un turno que entra en el torbellino o que este entra en su espacio, incluido cuando aparece. Sufre **10d6 de daño contundente** si falla, o la mitad si tiene éxito. Además, una criatura Grande o menor que falle debe superar una salvación de Fuerza CD 17 o queda apresada en el torbellino hasta que termine el efecto.\n\nCuando una criatura empieza su turno apresada por el torbellino, asciende 5 pies dentro de él, salvo que ya esté en lo más alto. Al terminar el efecto, la criatura apresada cae, salvo que tenga algún medio para mantenerse en el aire.\n\nUna criatura apresada puede usar una acción para hacer una prueba de Fuerza o de Destreza CD 17. Si tiene éxito, deja de estar apresada y sale despedida 3d6 × 10 pies en una dirección aleatoria.",
-      "goblin-firestick": "Dos tubos de cobre atados con alambre a una pata de mesa, con una mecha donde debería haber un seguro. Cada una es única, porque su inventor casi nunca llega a construir la segunda.\n\nEscopeta improvisada goblin (1d4 perforante + 1d4 fuego). Con 1 natural en el ataque, explota infligiendo 1d4 de fuego al portador.",
+      "goblin-firestick": "Dos tubos de cobre atados con alambre a una pata de mesa, con una mecha donde debería haber un seguro. Cada una es única, porque su inventor casi nunca llega a construir la segunda.\n\nEscopeta improvisada goblin (2d8 perforante). Con 1 natural en el ataque, explota infligiendo 1d4 de fuego al portador.",
       "ratcatchers-net": "Una red remendada con tripa y alambre, lastrada con cascabeles, cuentas y algún diente. Empezó cazando ratas grandes y acabó cazando a quien venía a matar a los goblins.\n\nRed goblin lastrada. Una criatura Grande o menor a la que impactes queda **apresada** hasta que se libere; no afecta a criaturas sin forma ni a las Enormes o mayores.\n\n- **Soltarse:** con una acción, prueba de Fuerza CD 10 (ella u otra criatura a su alcance), o 5 de daño cortante a la red (CA 10), que la destruye.\n- Cuando usas una acción, acción adicional o reacción para atacar con ella, solo puedes hacer un ataque.",
       "sticky-bomb": "Un tarro de barro tapado con cera y relleno de resina, cola de pescado y algo que nadie quiere identificar.\n\nBomba goblin que revienta en una masa pegajosa. El objetivo debe superar una salvación de Destreza CD 12 o queda **apresado**.\n\n- **Soltarse:** en su turno puede usar su acción para una prueba de Fuerza (Atletismo) CD 12; si falla, puede repetirla en su siguiente turno. Un aliado a su alcance puede usar su acción para hacer la misma prueba.\n- **Un solo uso:** se gasta al lanzarla. No hace daño.",
       "gobblerang": "Bumerán dentado goblin: vuelve a tu mano tras un ataque a distancia si no hay obstáculos. Que vuelva no significa que vuelva despacio.",
@@ -1370,7 +1370,14 @@
       "arbalest-punch-bolts": "Virotes macizos de acero templado con punta piramidal pesada, pensados para arbalestas y ballestas de alta tensión.\n\n### Mecánica\n- **Rompecorazas:** Obtienes **+1 al ataque**, infliges **+1d4 de daño perforante adicional** y disfrutas de la propiedad **Perforadora** (ventaja contra **CA 20+**).",
       "arbalest-siege-bolts": "Virotes gruesos de núcleo de hierro diseñados para reventar escudos, portones y carromatos desde una arbalesta.\n\n### Mecánica\n- **Asedio:** Inflige **+1d6 de daño perforante adicional** y causa **doble daño** contra objetos, puertas y estructuras.",
       "arbalest-impact-bolts": "Virotes con cabeza roma reforzada y núcleo contrapesado que descargan una onda de choque brutal al impactar.\n\n### Mecánica\n- **Impacto cinético:** Inflige **+1d6 de daño de fuerza adicional**. Si el objetivo es **Grande o menor**, debe superar una salvación de Fuerza **CD 14** o quedar **derribado** y ser empujado **10 pies**.",
-      "arbalest-whistler-bolts": "Virotes tallados con acanaladuras de latón que silban violentamente al cruzar el campo de batalla y estabilizan su trayectoria.\n\n### Mecánica\n- **Silbido de asalto:** Inflige **+1d4 de daño de trueno adicional** e **ignora cobertura media**."
+      "arbalest-whistler-bolts": "Virotes tallados con acanaladuras de latón que silban violentamente al cruzar el campo de batalla y estabilizan su trayectoria.\n\n### Mecánica\n- **Silbido de asalto:** Inflige **+1d4 de daño de trueno adicional** e **ignora cobertura media**.",
+      "gond-old-reliable": "Garl Glittergold, dios de los gnomos, perdió una apuesta contra Gond y tuvo que fabricar algo que no fallara nunca. Hizo este revólver, y la broma es que cumplió. Las cachas son de nogal gastado, el tambor lleva siete gemas engastadas y seis recámaras, y nadie ha sabido explicar para qué sirve la séptima.\n\n### Propiedades\n- **Nunca se encasquilla:** no pierde fiabilidad ni falla, por mucha lluvia, barro o descuido que le eches.\n- **La séptima bala:** una vez al día, con una acción adicional, el tambor da una vuelta de más y la gema suelta brilla: tienes ventaja en los ataques hasta acabar el turno, y el primer impacto con él suma 2d8 de daño radiante.",
+      "gond-last-word": "Escopeta de hierro negro con el engranaje dentado de Gond grabado en la recámara. Los sacerdotes de Lantan la sacan cuando un debate ha durado demasiado. No dispara postas: dispara el golpe de una fragua entera.\n\n### Propiedades\n- **Yunque de trueno:** su daño es de trueno, y cada impacto estalla con 1d8 de trueno más sobre el objetivo y todo lo que tenga a 5 pies.\n- **Martillazo:** una vez al día, con una acción, golpeas el suelo con la culata. Cada criatura en un cono de 30 pies hace una salvación de Constitución CD 15: si falla, sufre 6d8 de daño de trueno y queda derribada; si la supera, la mitad y sigue en pie.",
+      "gond-mezro-requiem": "Lo fundió un artillero de Mezro con la plata de los candelabros de su templo, la noche en que los muertos cruzaron la muralla. En el cañón están grabados los nombres de los que no volvieron a levantarse. Quedan muchos huecos.\n\n### Propiedades\n- **Plata bendita:** cuenta como arma plateada e inflige 1d8 de daño radiante adicional a los muertos vivientes, o 2d8 si es un crítico.\n- **Que descansen:** tienes ventaja en las salvaciones para no quedar asustados por muertos vivientes mientras lo llevas.",
+      "gond-lady-patience": "Rifle de madera de ébano, largo como un remo, que perteneció a una cazadora de Kir Sabal. Dicen que en cuarenta años lo disparó once veces y cobró once piezas. Se encasquilla de pura indignación si se dispara con prisa.\n\n### Propiedades\n- **Aliento contenido:** una vez al día, con una acción adicional, contienes la respiración: tienes ventaja en los ataques hasta acabar el turno, y el primer impacto con él suma 2d10 de daño perforante.\n- **Sin una palabra:** el disparo no se oye a más de 5 pies, e ignora la desventaja por alcance largo.",
+      "gond-nyanzaru-twins": "Media pareja de pistolas de dos cañones, con cachas de marfil de mamut y un guepardo repujado en cada una. La dueña de las originales las ganó en una carrera de dinosaurios y las perdió en otra. Se compran sueltas, pero echan de menos a la hermana.\n\n### Propiedades\n- **Pareja:** llevando dos, ganas +1 a la CA y luchas con dos armas como si tuvieras la dote.\n- **Impaciente:** tras fallar un disparo, el siguiente contra el mismo objetivo tiene ventaja.",
+      "gond-dendars-tongue": "Pistola de cuatro cañones finos trenzados como serpientes, con escamas de bronce que se erizan al empuñarla. Los yuan-ti de Omu la llaman por el nombre de la Serpiente Nocturna y la cargan con lo que ella sueña. Nunca suena igual dos veces.\n\n### Propiedades\n- **Colmillo:** cada impacto inflige 1d6 de daño de veneno adicional.\n- **Pesadilla:** una vez al día, tras impactar, puedes obligar al objetivo a hacer una salvación de Sabiduría CD 15. Si falla, queda asustado de ti durante 1 minuto; repite la salvación al final de cada uno de sus turnos.",
+      "gond-flame-peak": "Trabuco enano con la recámara tallada en una sola piedra de los Picos Llameantes, que lleva tres siglos sin enfriarse. No necesita chispa ni pólvora buena: basta con apretar el gatillo y no estar delante. En invierno, la tripulación discute por dormir a su lado.\n\n### Propiedades\n- **Lava viva:** su daño es de fuego. Quien lo empuña tiene resistencia al fuego.\n- **Erupción:** una vez al día, con una acción, vacías la recámara en una línea de 60 pies. Cada criatura hace una salvación de Destreza CD 16 y sufre 8d6 de daño de fuego, o la mitad si la supera."
     },
     "Build": {
       "Spikes": "Pinchos: con una acción adicional puedes hacer un ataque cuerpo a cuerpo con los pinchos ({damage} perforante) a un objetivo a 5 pies; y al empezar cada uno de tus turnos, puedes hacer ese daño a una criatura que tengas agarrada. Usas tu Fuerza para el ataque y el daño.",
@@ -1510,8 +1517,6 @@
         "aurorumMend": "Recomponer piezas",
         "aim": "Apuntar",
         "cycleBolt": "Accionar el cerrojo",
-        "cycleLever": "Accionar la palanca",
-        "cyclePump": "Accionar la corredera",
         "gcReloadWhen": "Requiere 1 mano libre (acción o acción adicional)",
         "gcCowboy": "Disparo ventajoso (1 carga)",
         "gcReapVamp": "Toque vampírico (CD 18)",
@@ -1642,7 +1647,8 @@
       "ForgeNote": "En la Forja",
       "ForgeSpend": "Se gasta al aplicarla y ahorra su coste en oro.",
       "ForgeIngot": "Se gasta al trabajar el objeto, y su valor se descuenta del coste.",
-      "AttunementOptional": "Sintonización opcional"
+      "AttunementOptional": "Sintonización opcional",
+      "SourceGond": "Talleres de Gond, creación propia de Armas Ampliadas ({name})"
     },
     "Scatter": {
       "line": "línea",
@@ -1811,7 +1817,7 @@
       "AimBonus": "+1 al bonificador de apuntar (Culata/Empuñadura).",
       "VerticalGrip": "Empuñadura vertical: ventaja contra desarmes.",
       "Bipod": "Bípode: permite apoyar como acción adicional.",
-      "StraightPull": "Cerrojo recto: accionar cerrojo como acción adicional.",
+      "StraightPull": "Cerrojo recto: no hay que accionarlo entre disparos.",
       "LightFrame": "Armazón ligero: sin Pesada (máx. 2 disparos/asalto).",
       "BrandPotency": "Potencia de daño (×{n} dado adicional)",
       "BrandMentalWound": "Herida mental (+1d4 psíquico, desventaja en concentración)",
@@ -5392,7 +5398,8 @@
         "expedicionChult": "Expedición Chult",
         "grimHollow": "Grim Hollow",
         "tomeOfHeroes": "Tome of Heroes",
-        "amethystDragon": "Amethyst Dragon"
+        "amethystDragon": "Amethyst Dragon",
+        "gond": "Talleres de Gond"
       },
       "DistributeTitle": "Reparto del botín",
       "DistributeCount": "{n} objetos repartidos",
@@ -6190,7 +6197,7 @@
       "fb-flintlock-rifle": "Rifle de chispa con armazón de cedro, cañón normal y culata estándar. Fiabilidad 6 / Fallo 1; no funciona bajo el agua. Un trozo de sílex decente dura cincuenta disparos; uno malo, los dos que importan no.",
       "fb-flintlock-spear-rifle": "Rifle de chispa con **cañón pica** (`100/240` ft) y **bayoneta de 2 manos** (`1d8` perforante con **alcance 10 pies**). Fiabilidad 6 / Fallo 1. Los piqueros que temían quedarse sin oficio la aceptaron encantados.",
       "fb-flintlock-blunderbuss": "Trabuco de chispa con armazón de pino y culata estándar. Dispara postas de dispersión (*Scatter*), Fiabilidad 6 / Fallo 1. Es el arma del posadero: una advertencia colgada sobre el mostrador.",
-      "fb-flintlock-fire-rifle": "Un rifle largo de cedro con la recámara sustituida por un ascua encerrada en runas. La culata está siempre tibia y el disparo no deja bala que recoger, solo el borde negro de un agujero.\n\nRifle de chispa equipado con una **Recámara elemental** arcana que convierte todo su daño en **fuego** (`2d6`). Fiabilidad 6 / Fallo 1.",
+      "fb-flintlock-fire-rifle": "Un rifle largo de cedro con la recámara sustituida por un ascua encerrada en runas. La culata está siempre tibia y el disparo no deja bala que recoger, solo el borde negro de un agujero.\n\nRifle de chispa equipado con una **Recámara elemental** arcana que convierte todo su daño en **fuego** (`2d8`). Fiabilidad 6 / Fallo 1.",
       "fb-dwarven-blunderbuss": "Trabuco pesado forjado en **acero** con culata estándar. **FUE 13:** requiere Fuerza 13 y usa Fuerza en ataque y daño. Dispara postas de dispersión (*Scatter*) con Fiabilidad 8 / Fallo 1. Los enanos no redujeron el retroceso, solo lo consideraron problema de otros.",
       "fb-revolver": "Revólver ligero de tambor para 6 cartuchos con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance). Recarga rápida (`PB - 1`) y Fiabilidad 8 / Fallo 1. El tambor gira con un clic suave que acaba siendo una costumbre nerviosa.",
       "fb-derringer": "Pistola de bolsillo basculante de 2 cañones con armazón de cedro, cañón recortado (`15/40` ft) y sin culata. Fácil de ocultar y Fiabilidad 8 / Fallo 1. Los tahúres la llaman «el quinto as».",
@@ -6248,7 +6255,7 @@
       "gc-pocket-pistol": "Pistola diminuta fácil de ocultar bajo una capa o en la manga; letal en reyertas de taberna y emboscadas. Suele tener cachas de nácar y muy mala reputación.",
       "gc-scattergun": "Escopeta corta de boca ensanchada que barre un cono cercano con perdigones de plomo. El cocinero del barco guarda una sobre los barriles de ron.",
       "gc-double-hunting-rifle": "Rifle de doble cañón yuxtapuesto, preferido por cazadores de bestias grandes por permitir dos disparos rápidos antes de recargar. El segundo cañón es para cuando la bestia no ha entendido el primero.",
-      "gc-gatling-gun": "Ametralladora mecánica multicañón accionada por manivela, capaz de desatar una lluvia continua de plomo contra formaciones cerradas. Hacen falta un tirador, un cargador y un lugar donde nadie os apunte a vosotros.",
+      "gc-gatling-gun": "Ametralladora mecánica multicañón accionada por manivela, capaz de desatar una lluvia continua de plomo contra formaciones cerradas. Hacen falta un tirador, un cargador y un lugar donde nadie te apunte a ti.",
       "gc-harmonica-gun": "Arma de recámara deslizante lateral que aloja varios cartuchos en un bloque plano para disparar sin pausa. Los músicos de saloon bromean con ella; los que la llevan, no.",
       "gc-howdah-pistol": "Pistola de gran calibre pensada para defenderse desde la cesta de un elefante o frenar la carga de depredadores enormes. Si hace falta usarla, el tigre ya está en la cesta.",
       "gc-hunting-rifle": "Rifle rayado de precisión equilibrado para batidas largas y tiros certeros sobre presas esquivas. La culata guarda una muesca por cada pieza que mereció recordarse.",
@@ -6313,7 +6320,31 @@
       "toh-dwarven-revolving-musket": "Mosquete enano equipado con un cilindro mecánico de varias recámaras para defender túneles y puentes sin pausa. Los defensores de los puentes profundos lo pasan de turno en turno sin dejar que se enfríe.",
       "toh-musket": "Mosquete estándar de pólvora negra, fiable en campo abierto y capaz de infligir heridas graves a larga distancia. Un tambor marca el paso, otro la carga, y el tercero ya no se oye.",
       "toh-alchemical-bolts": "Virotes de ballesta con la punta en forma de bulbo, huecos para cargarlos con un líquido alquímico.\n\nComo acción, puedes llenar uno con cualquier líquido alquímico, como fuego de alquimista o agua bendita.\n\nCuando impactas a una criatura con él, inflige su daño normal y después se rompe, derramando el líquido sobre el objetivo, que queda expuesto a la sustancia.",
-      "toh-paper-cartridges": "Un tubito de papel recubierto de cera de abeja que contiene la pólvora y una bala de metal.\n\nEs la munición principal de las armas con la propiedad de pólvora. Un cuerno de pólvora lleno da para preparar 30 cartuchos, y una cartuchera ignífuga guarda 30 a salvo de chispas."
+      "toh-paper-cartridges": "Un tubito de papel recubierto de cera de abeja que contiene la pólvora y una bala de metal.\n\nEs la munición principal de las armas con la propiedad de pólvora. Un cuerno de pólvora lleno da para preparar 30 cartuchos, y una cartuchera ignífuga guarda 30 a salvo de chispas.",
+      "gond-double-action-revolver": "Revólver de doble acción: basta con apretar el gatillo para girar el tambor, levantar el percutor y disparar. Pega menos que los grandes, pero tira más deprisa que ninguno. Lo llevan los guardaespaldas, que rara vez tienen tiempo de apuntar.",
+      "gond-navy-revolver": "Revólver de cañón fino y bien equilibrado, hecho para acertar desde una cubierta que se mueve. Los oficiales de marina lo llevan con el tambor grabado, y ganan apuestas con él en todos los puertos.",
+      "gond-snub-revolver": "Un revólver al que le han quitado el cañón y todo lo que se enganche en un bolsillo. Desaparece bajo un chaleco y se dispara a un palmo. Quien lo ve salir ya no tiene tiempo de ver otra cosa.",
+      "gond-long-revolver": "Revólver con un cañón de medio brazo y muescas para afinar la puntería. Desenfundarlo cuesta un poco más; a cambio, alcanza donde otros solo hacen ruido. Es el arma de quien cobra por cada bala que acierta.",
+      "gond-giantslayer-revolver": "El revólver más grande que cabe en una mano, si la mano es grande. Lo encargó una compañía de cazadores de gigantes de las Colinas Trielta, y su retroceso ha roto más muñecas que los gigantes. Atraviesa pieles que doblan espadas.",
+      "gond-grapeshot-revolver": "Nueve recámaras alrededor de un segundo cañón grueso, cargado con postas. Se apunta a uno y se enteran todos los que están a su lado. Es popular entre quienes cruzan solos callejones llenos.",
+      "gond-knuckle-revolver": "Un tambor diminuto, sin cañón que merezca el nombre, montado sobre un puño de hierro. Cuando se acaban las balas, la pelea sigue sin cambiar de arma. Cabe en una bota y no gusta a nadie en los registros.",
+      "gond-saber-revolver": "Una hoja de sable corrida bajo el cañón, con el gatillo en la guarda. Exige práctica con las dos cosas, y quien la tiene no se queda nunca sin respuesta. Los capitanes corsarios se lo dejan en herencia a quien demuestra merecerlo.",
+      "gond-dueling-pistol": "Pistola de un tiro, ligera de gatillo y sin un adorno que distraiga. Se vende en estuche, sola o por parejas, y los padrinos la pesan antes de cada lance. Solo tiene un disparo porque solo hace falta uno.",
+      "gond-axe-pistol": "Pistola corta con un filo de hacha bajo el cañón: un disparo al saltar la borda y hachazos después. Abre cabezas, puertas y cofres, por ese orden.",
+      "gond-lever-pistol": "Diez balas pequeñas en un tubo bajo el cañón y una palanca que las sube una a una. Ninguna impresiona mucho; las diez seguidas, sí. Su inventor quebró dos veces antes de que alguien le hiciera caso.",
+      "gond-harpoon-pistol": "Una pistola sellada con brea que dispara un arpón corto atado a un cordel. Funciona igual de bien bajo el agua que en cubierta, y lo que engancha vuelve contigo. La usan los buscadores de pecios de la Bahía de Chult, que siempre bajan con cuchillo por si acaso.",
+      "gond-gauntlet-gun": "Un cañón corto remachado al dorso de un guantelete, que se dispara al cerrar el puño. No se puede dejar caer ni quitárselo a nadie. El segundo uso más frecuente es dar la mano a quien no conviene.",
+      "gond-tooth-spitter": "Un tubo de hierro con mango de hueso que escupe clavos, postas y, cuando faltan, las muelas de la víctima anterior. Los batiri lo adornan con plumas para que asuste antes de disparar. A veces también asusta después.",
+      "gond-hand-gonne": "La abuela de todas las armas de fuego: un cañoncito de bronce atado a un palo, que se prende con una mecha y se sostiene con fe. Es barata, tosca y hace un agujero enorme. Una vez disparada, sirve de garrote.",
+      "gond-jezail": "Fusil larguísimo de culata curva, forrado de nácar y latón, que se dispara apoyado en una horquilla. Los tiradores de Calimshan esperan con él horas enteras sobre una duna. La caravana no llega a oír el disparo que la detiene.",
+      "gond-expedition-carbine": "Carabina de palanca corta y manejable, con los cartuchos encerados y la recámara sellada: ni la lluvia ni un vado la dejan muda. Se diseñó para el Puño Llameante de Fuerte Beluarian, donde llueve todos los días y casi todo muerde.",
+      "gond-sawed-carbine": "Una carabina a la que han serrado el cañón y la culata para llevarla en una pistolera de muslo. Se maneja con una mano y pesa como dos pistolas. Los cazarrecompensas la prefieren para el que ya está en el suelo.",
+      "gond-swivel-rifle": "Dos cañones uno encima del otro que giran sobre un eje: se dispara el primero, media vuelta y sale el segundo. También se pueden soltar los dos a la vez, que es lo que hace casi todo el mundo cuando se asusta.",
+      "gond-storm-shotgun": "Escopeta de corredera de cañón corto, con bayoneta y una chapa agujereada para no quemarse las manos. Se hizo para limpiar túneles y cubiertas. Quien la oye cargar suele acordarse de que tenía prisa.",
+      "gond-air-rifle": "En lugar de pólvora lleva una bola de cobre llena de aire a presión y veinte balas en un tubo. No hace humo ni fogonazo, y apenas suena. Los gnomos de Lantan lo venden a los exploradores y niegan venderlo a nadie más.",
+      "gond-clockwork-spitter": "Se le da cuerda como a un reloj y escupe balines hasta que se para. Cada uno pica poco; el problema es que no vienen solos. El manual ocupa cuarenta páginas y la última dice que no se le dé cuerda de más.",
+      "gond-dinosaur-rifle": "Rifle de dos cañones del calibre de un pulgar, para parar en seco a algo del tamaño de una casa. En Puerto Nyanzaru lo alquilan a los nobles que quieren un cráneo de tiranosaurio. También alquilan a quien lo dispare por ellos.",
+      "gond-wall-gun": "Un mosquete tan largo que se apoya en una almena, un hombro ajeno o una roca. Se pensó para tumbar caballos desde la muralla y derribar puertas desde el camino. Cargarlo es trabajo de dos; dispararlo, de uno muy fuerte."
     },
     "AmmoType": {
       "arrow": "Flecha",
@@ -7708,7 +7739,12 @@
         "openPortal": "Abrir la puerta",
         "growBridge": "Extender el puente",
         "festiveRest": "Descanso festivo",
-        "unfoldArmor": "Desplegar la armadura"
+        "unfoldArmor": "Desplegar la armadura",
+        "seventhBullet": "La séptima bala",
+        "heldBreath": "Aliento contenido",
+        "hammerBlow": "Martillazo",
+        "nightmare": "Pesadilla",
+        "eruption": "Erupción"
       },
       "Gone": "Ese objeto ya no está: se gastó o cambió de manos."
     },
@@ -7920,6 +7956,12 @@
       "LootOf": "Lo que llevaban: {names}",
       "AlreadyLooted": "Ya se ha recogido lo que llevaban.",
       "ArmNone": "Equipar"
+    },
+    "MeleeUse": {
+      "club": "clava",
+      "greatclub": "gran clava",
+      "handaxe": "hacha de mano",
+      "brass-knuckles": "nudilleras"
     }
   },
   "EXP": {

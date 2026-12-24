@@ -73,7 +73,7 @@ export const UPGRADE_GROUPS = [
     ["aaTightChoke", "Escopetas y trabucos", "El cono de Dispersión pasa a ser una línea de 15 pies de ancho. No se combina con Choke abierto."],
     ["aaWideChoke", "Escopetas y trabucos", "La línea de Dispersión pasa a ser un cono. No se combina con Choke cerrado."],
     ["aaMagCapacity", "Armas de fuego", "Caben 6 disparos más si el arma es a dos manos, u 8 más si no. Se puede poner hasta tres veces."],
-    ["aaStraightPull", "Rifles de cerrojo", "Accionar el cerrojo cuesta una acción adicional en vez de una acción."],
+    ["aaStraightPull", "Rifles de cerrojo", "No hay que accionar el cerrojo entre disparos (sin ella cuesta una acción adicional)."],
     ["aaRecoilComp", "Armas de fuego", "Con Fuego en ráfaga y Automática no sufres desventaja, ni en los disparos después del primero ni contra un solo objetivo."],
     ["aaBurstMech", "Armas de fuego", "Gana la propiedad Fuego en ráfaga."],
     ["aaAutoMech", "Armas de fuego", "Gana la propiedad Automática."],

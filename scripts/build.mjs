@@ -20,6 +20,8 @@ import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 import { BREWS } from "./data/brews.mjs";
 import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
+import { FB_MARTIAL_R, FB_SIMPLE_R, fazAmmoOf } from "./data/faz-bindlestick.mjs";
+import { GOND_WEAPONS } from "./data/firearms.mjs";
 import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
 import { fxChanges, magicEntry, magicParts } from "./magic-parts.mjs";
 import { englishName, itemName } from "./names.mjs";
@@ -316,7 +318,9 @@ AMMO_FOR.arrow.push("guarded-shortbow", "scoped-longbow", "heavy-draw-bow", "hun
 AMMO_FOR.crossbowBolt.push("bayonetted-light-crossbow", "mounted-heavy-crossbow", "two-shot-hand-crossbow", "arbalest", "windlass-crossbow", "double-crossbow", "crank-crossbow");
 AMMO_FOR.blowgunNeedle.push("dart-blowpipe", "dart-caster", "fimr-addertongue");
 AMMO_FOR.firearmBullet.push("cane-gun", "palm-pistol", "burst-rifle", "matchlock-musket", "wheel-lock-musket", "flintlock-musket", "duckfoot-pistol", "cavalry-pistol");
-AMMO_FOR.shotgunShell.push("sawed-off-shotgun");
+AMMO_FOR.shotgunShell.push("sawed-off-shotgun", "gond-grapeshot-revolver", "gond-storm-shotgun", "gond-last-word", "gond-flame-peak");
+AMMO_FOR.firearmBullet.push(...GOND_WEAPONS.map(w => w.id).filter(id => !AMMO_FOR.shotgunShell.includes(id) && id !== "gond-harpoon-pistol"));
+AMMO_FOR.harpoonRound.push("gond-harpoon-pistol");
 AMMO_FOR.firearmBullet.push(...LL_FIREARMS_SIMPLE_R.map(w => w[0]), ...LL_FIREARMS_MARTIAL_R.map(w => w[0]));
 AMMO_FOR.crossbowBolt.push("knightly-crossbow", "rogueish-crossbow", "assassins-crossbow", "clockwork-crossbow", "volatic-crossbow", "ghasts-kiss", "lifestealer-crossbow", "venomfang", "quickshot-crossbow", "enforcers-crossbow", "dragonbane-crossbow", "netcaster-crossbow", "handheld-ballista");
 AMMO_FOR.arrow.push("stormcaller-longbow", "phantom-string-longbow", "tricksters-shortbow", "the-imitator", "whisperwind-bow", "snipers-longbow", "volleyshot-shortbow", "bladed-longbow", "boomerang-bow", "excessively-curved-bow");
@@ -337,8 +341,18 @@ AMMO_FOR.arrow.push("daikyu", "hankyu", "gh-composite-longbow", "gh-composite-sh
 AMMO_FOR.crossbowBolt.push("gh-arbalest", "gh-repeater-crossbow", "gh-repeater-crossbow-hand", "gh-repeater-crossbow-heavy", "toh-clockwork-crossbow");
 AMMO_FOR.slingBullet.push("pellet-bow", "gh-repeater-slinger");
 AMMO_FOR.blowgunNeedle.push("gh-repeater-needler");
+AMMO_FOR.firearmBullet.push("gh-blackpowder-pistol", "gh-blackpowder-rifle", "toh-pistol", "toh-blunderbuss", "toh-dwarven-arquebus", "toh-dwarven-revolving-musket", "toh-musket");
+AMMO_FOR.shotgunShell.push("gh-blunderbuss", "gh-hand-blunderbuss", "gh-dragon-pistol", "gh-dragon-rifle");
+AMMO_FOR.bellowsCanister.push("gh-flame-bellows");
+for (const w of [...FB_SIMPLE_R, ...FB_MARTIAL_R]) AMMO_FOR[fazAmmoOf(w.at(-1).fbMeta)].push(w[0]);
 export const ammoTypeOf = (id) => Object.entries(AMMO_FOR).find(([, ids]) => ids.includes(id))?.[0] ?? null;
 const IMG = (id, fallbackId = null) => ITEM_ICONS[id] ?? (fallbackId && ITEM_ICONS[fallbackId]) ?? "icons/weapons/swords/sword-guard.webp";
+
+/** El daño de un arma de fuego usada como la que dice su propiedad (una culata, como una gran clava). Sin decirlo, 1d8. */
+function meleeUsePart(id) {
+  const as = CATALOG.find(e => e.id === id && e.kind === "weapon")?.damage;
+  return damagePart({ number: as?.number ?? 1, denomination: as?.die ?? 8, types: as?.types ?? ["bludgeoning"], bonus: "@mod" });
+}
 
 function buildWeapon(source) {
   const magicDef = MAGIC_WEAPON_FX[source.id];
@@ -386,13 +400,10 @@ function buildWeapon(source) {
   const isGunEntry = !props.has("thr") && (props.has("aaLLReload") || props.has("aaLLReliability") || entry.book === "lockedLoaded" || props.has("aaBlackpowder") || (props.has("aaMisfire") && props.has("amm")) || ["firearmBullet", "metalShot", "rifleRound", "shotgunShell", "cannonball"].includes(ammoTypeOf(entry.id)));
   if (props.has("aaLLReload") || isGunEntry) acts.aaReload00000000 = activity("aaReload00000000", "utility", { name: loc("Build.Act.reload"), activation: entry.book === "gunpowderCodex" ? "bonus" : "action", extra: { activation: { condition: loc(entry.book === "gunpowderCodex" ? "Build.Act.gcReloadWhen" : "Build.Act.llReloadWhen") } } });
   if (props.has("aaLLReliability") || isGunEntry) acts.aaMaintain000000 = activity("aaMaintain000000", "utility", { name: loc("Build.Act.maintain"), activation: "special" });
-  // Arcane Artillery: Apuntar (acción adicional) en las armas de fuego; accionar cerrojo (acción) o palanca/corredera
-  // (acción adicional) tras cada disparo.
+  // Arcane Artillery: Apuntar (acción adicional) en las armas de fuego, y accionar el cerrojo (acción adicional) tras cada disparo. La palanca
+  // y la corredera se accionan solas, con el propio ataque: si no, un rifle de palanca disparaba menos que una ballesta.
   if (isGunEntry && !melee) acts.aaAim00000000000 = activity("aaAim00000000000", "utility", { name: loc("Build.Act.aim"), activation: "bonus" });
-  if (isGunEntry && /bolt-action|anti-material|lever-action|pump-action/.test(entry.id)) {
-    acts.aaCycleAction000 = activity("aaCycleAction000", "utility", { name: loc(/lever-action/.test(entry.id) ? "Build.Act.cycleLever" : /pump-action/.test(entry.id) ? "Build.Act.cyclePump" : "Build.Act.cycleBolt"),
-      activation: /lever-action|pump-action/.test(entry.id) ? "bonus" : "action" });
-  }
+  if (isGunEntry && /bolt-action|anti-material/.test(entry.id)) acts.aaCycleAction000 = activity("aaCycleAction000", "utility", { name: loc("Build.Act.cycleBolt"), activation: "bonus" });
   Object.assign(acts, galoreActivities(entry, props, melee), armouryActivities(entry, props, melee), asinineActivities(entry, props));
   if (entry.id === "improvised-weapon") acts.aaImprovise00000 = activity("aaImprovise00000", "utility", { name: loc("Improvised.ChangeAct"), activation: "special" });
   if (props.has("aaFlexible")) {
@@ -469,7 +480,7 @@ function buildWeapon(source) {
   if (props.has("aaSecretCompartment")) acts.aaSecretComp0000 = activity("aaSecretComp0000", "utility", { name: loc("Build.Act.secretCompartment"), activation: "bonus", target: { affects: { type: "self" } } });
   if (props.has("aaScatter")) acts.aaScatter0000000 = scatterActivity(entry, props);
   if (props.has("aaBasketHilt")) acts.aaBasketHilt0000 = attackActivity("aaBasketHilt0000", { name: loc("Build.Act.basketHilt"), activation: "action", melee: true, includeBase: false, parts: [damagePart({ number: 1, denomination: 4, types: ["bludgeoning"], bonus: "@abilities.str.mod" })] });
-  if (props.has("aaMeleeUse")) acts.aaMeleeUse000000 = attackActivity("aaMeleeUse000000", { name: loc("Build.Act.meleeUse"), activation: "action", melee: true, includeBase: false, parts: [damagePart({ number: 1, denomination: 8, types: ["bludgeoning"], bonus: "@mod" })] });
+  if (props.has("aaMeleeUse")) acts.aaMeleeUse000000 = attackActivity("aaMeleeUse000000", { name: loc("Build.Act.meleeUse"), activation: "action", melee: true, includeBase: false, parts: [meleeUsePart(entry.values?.aaMeleeUse)] });
   if (entry.id === "bowblade" || entry.id === "bladed-longbow") acts.aaBowblade000000 = attackActivity("aaBowblade000000", { name: loc("Build.Act.bowblade"), melee: true, includeBase: false,
     parts: [damagePart({ number: 1, denomination: 6, types: ["slashing"], bonus: "@mod" })] });
   if (entry.archersAct === "stormcaller") acts.aaStormcaller000 = activity("aaStormcaller000", "save", { name: loc("Build.Act.stormcaller"), activation: "special",
@@ -589,7 +600,7 @@ function buildWeapon(source) {
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const uses = magic ? magic.uses : entry.uses;
   const versatile = dice(entry.values.ver);
-  const ammo = props.has("amm") ? ammoTypeOf(entry.id) : null;
+  const ammo = props.has("amm") ? ammoTypeOf(entry.id) ?? (entry.fbMeta ? fazAmmoOf(entry.fbMeta) : null) : null;
   return {
     _id: stableId(entry.id), name: itemName(entry), type: "weapon", img: IMG(entry.id),
     system: {
@@ -1241,7 +1252,7 @@ const gearActivity = (entry, id, spec, primary) => {
 };
 
 /** Texto de «De <libro> (<nombre>)» de cada libro de origen. */
-const SOURCE_KEYS = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinine", armoury: "Build.SourceArmoury", armoryGear: "Build.SourceArmoryGear", clockwork: "Build.SourceClockwork", exotic: "Build.SourceExotic", fightersManual: "Build.SourceFightersManual", tounzen: "Build.SourceTounzen", merchant: "Build.SourceMerchant", monsterHunter: "Build.SourceMonsterHunter", wristsFists: "Build.SourceWristsFists", armorer: "Build.SourceArmorer", oriental: "Build.SourceOriental", archersArmory: "Build.SourceArchersArmory", enchantedAmmo: "Build.SourceEnchantedAmmo", legendaryLocker: "Build.SourceLegendaryLocker", goblinArsenal: "Build.SourceGoblin", arcaneArtillery: "Build.SourceArtillery", nybor: "Build.SourceNybor", fimr: "Build.SourceFimr", lockedLoaded: "Build.SourceLockedLoaded", gunpowderCodex: "Build.SourceGunpowderCodex", fazBindlestick: "Build.SourceFazBindlestick", grimHollow: "Build.SourceGrimHollow", tomeOfHeroes: "Build.SourceTomeOfHeroes", amethystDragon: "Build.SourceAmethystDragon" };
+const SOURCE_KEYS = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinine", armoury: "Build.SourceArmoury", armoryGear: "Build.SourceArmoryGear", clockwork: "Build.SourceClockwork", exotic: "Build.SourceExotic", fightersManual: "Build.SourceFightersManual", tounzen: "Build.SourceTounzen", merchant: "Build.SourceMerchant", monsterHunter: "Build.SourceMonsterHunter", wristsFists: "Build.SourceWristsFists", armorer: "Build.SourceArmorer", oriental: "Build.SourceOriental", archersArmory: "Build.SourceArchersArmory", enchantedAmmo: "Build.SourceEnchantedAmmo", legendaryLocker: "Build.SourceLegendaryLocker", goblinArsenal: "Build.SourceGoblin", arcaneArtillery: "Build.SourceArtillery", nybor: "Build.SourceNybor", fimr: "Build.SourceFimr", lockedLoaded: "Build.SourceLockedLoaded", gunpowderCodex: "Build.SourceGunpowderCodex", gond: "Build.SourceGond", fazBindlestick: "Build.SourceFazBindlestick", grimHollow: "Build.SourceGrimHollow", tomeOfHeroes: "Build.SourceTomeOfHeroes", amethystDragon: "Build.SourceAmethystDragon" };
 /** Igual para materiales, piezas y kits (loot): algunos libros sólo aportan de estos. */
 const LOOT_SOURCE_KEYS = { ...SOURCE_KEYS, martialUpgrades: "Build.SourceMartialUpgrades", ghesh: "Build.SourceGhesh",
   materialsRealms: "Build.SourceMaterialsRealms", alcoholDrugs: "Build.SourceAlcoholDrugs" };

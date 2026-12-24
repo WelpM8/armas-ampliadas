@@ -20,6 +20,7 @@ import { formatRichBody, propText } from "./build.mjs";
 import { ENCHANT_COST } from "./enchant.mjs";
 import { UPGRADE_DEFS } from "./upgrades.mjs";
 import { MAGIC_RARITIES, isMagicItem, magicItemText, magicRarity } from "./magic-items.mjs";
+import { isFirearm } from "./data/weapon-styles.mjs";
 import { propOrigin } from "./prop-origin.mjs";
 import { ARCANE_ENCHANTS, DISENCHANT_COST } from "./data/arcane.mjs";
 import { RUNESTONES } from "./data/runestones.mjs";
@@ -160,7 +161,7 @@ export function manualPages() {
         <div class="aa-manual-toc-item"><strong>Combate e Interfaz</strong>${UL([tocLink("hud", "Panel de armas (HUD)"), tocLink("props", "Propiedades"), tocLink("modes", "Modos de ataque"), tocLink("spells", "Conjuros revisados")])}</div>
         <div class="aa-manual-toc-item"><strong>Forja y Sistemas</strong>${UL([tocLink("forja", "La Forja y Precios"), tocLink("armorer", "Piedras rúnicas"), tocLink("brands", "Marcas de Arma"), tocLink("nybor", "Nybor"), tocLink("oils", "Aceites de arma")])}</div>
         <div class="aa-manual-toc-item"><strong>Catálogo Base</strong>${UL([tocLink("weaponsSimp", "Armas: Simples"), tocLink("weaponsMart", "Armas: Marciales"), tocLink("weaponsAdv", "Armas: Avanzadas"), tocLink("weaponsExot", "Exóticas y Especiales"), tocLink("armor", "Armaduras y escudos"), tocLink("ammo", "Munición y pólvora"), tocLink("magic", "Objetos mágicos (recompensas)"), tocLink("gearIndex", "Equipo y materiales por libro")])}</div>
-        <div class="aa-manual-toc-item"><strong>Libros</strong>${UL([tocLink("galore", "Galore"), tocLink("asinine", "Asinine"), tocLink("armoury", "Expanded Armoury"), tocLink("oriental", "Oriental Campaigns"), tocLink("archers", "The Archer's Armory"), tocLink("enchantedAmmo", "Munición encantada 101"), tocLink("fazBindlestick", "Faz Bindlestick"), tocLink("grimHollow", "Grim Hollow"), tocLink("tomeOfHeroes", "Tome of Heroes")])}</div>
+        <div class="aa-manual-toc-item"><strong>Libros</strong>${UL([tocLink("galore", "Galore"), tocLink("asinine", "Asinine"), tocLink("armoury", "Expanded Armoury"), tocLink("oriental", "Oriental Campaigns"), tocLink("archers", "The Archer's Armory"), tocLink("enchantedAmmo", "Munición encantada 101"), tocLink("firearms", "Armas de fuego y Talleres de Gond"), tocLink("fazBindlestick", "Faz Bindlestick"), tocLink("grimHollow", "Grim Hollow"), tocLink("tomeOfHeroes", "Tome of Heroes")])}</div>
         <div class="aa-manual-toc-item"><strong>Herbolario y taberna</strong>${UL([`@UUID[.aaManHerbolario1]{Herbolario, Flora y Chult}`, tocLink("alcoholDrugs", "Alcohol & Drugs"), `@UUID[.aaManAlcohol0001]{Alcoholes, Toxicidad y Drogas}`])}</div>
         <div class="aa-manual-toc-item"><strong>Suplementos y DJ</strong>${UL([tocLink("lockedLoaded", "Locked & Loaded"), tocLink("fimr", "Forged in Magic (Arcanis)"), tocLink("ghesh", "Ghesh y Azurita"), tocLink("materialsRealms", "Materials of the Realms"), tocLink("goblinArtillery", "Goblin y Arcane Artillery"), tocLink("packsTables", "Paquetes y Tablas"), tocLink("combatGuide", "Combate, Economía e Integraciones"), tocLink("tools", "Herramientas y API")])}</div>
       </div>`
@@ -738,12 +739,12 @@ export function manualPages() {
   page("goblinArtillery", "Arsenal Goblin y Arcane Artillery",
     CALLOUT("fa-gun", P(`Dos suplementos dedicados a la pólvora y al caos: ${B("20 armas goblin")} de ${B("Goblin Arsenal")} y ${B("30 armas de fuego, 6 municiones, 18 conjuros balísticos y 23 accesorios")} de ${B("Arcane Artillery: Grit N' Glory Edition")}.`))
     + GRID([
-      CARD("fa-skull-crossbones", "Arsenal Goblin", P(`Armas diseñadas específicamente para manos goblin (${B("Ajuste goblin")}: cualquier criatura no goblin ataca con desventaja), incluyendo la ${B("Escopeta chatarra goblin")} ([[/damage 1d4 piercing]] + [[/damage 1d4 fire]], explota al sacar 1 natural), la ${B("Red cazarratas")} (apresa) y la ${B("Bomba pegajosa")} (salvación de Destreza CD 12 o apresado; se suelta con Atletismo CD 12).`)),
+      CARD("fa-skull-crossbones", "Arsenal Goblin", P(`Armas diseñadas específicamente para manos goblin (${B("Ajuste goblin")}: cualquier criatura no goblin ataca con desventaja), incluyendo la ${B("Escopeta chatarra goblin")} ([[/damage 2d8 piercing]], explota al sacar 1 natural), la ${B("Red cazarratas")} (apresa) y la ${B("Bomba pegajosa")} (salvación de Destreza CD 12 o apresado; se suelta con Atletismo CD 12).`)),
       CARD("fa-bullseye", "Reglas de Arcane Artillery", UL([
         `${B("Apuntar")} (acción adicional): +1 al siguiente disparo, +2 si apuntas otra vez; se pierde al moverte, al hacer otra acción o al disparar. No con dos armas ligeras.`,
         `${B("Ráfaga")}: en línea, hasta 3 tiradas (las siguientes con desventaja), o a un objetivo con desventaja y ⌈1d6/2⌉ tiradas de daño; dos ataques por ronda. ${B("Automática")}: salva de hasta 6, o a un objetivo con 1d6 tiradas de daño y el modificador dos veces; un ataque por ronda.`,
         `${B("Multidisparo")}: −1 acumulado por disparo tras el primero. ${B("Destrozadora")}: −1 CA a la armadura hasta que se repare (se rompe a −3/−5/−8). ${B("Culatazo")}: salvación de CON o derribado.`,
-        `${B("Cerrojo, palanca y corredera")}: accionar el mecanismo tras cada disparo (cerrojo: acción; palanca, corredera o Cerrojo recto: acción adicional). ${B("Carga lenta")}: una bala por recarga.`
+        `${B("Cerrojo")}: accionarlo tras cada disparo cuesta la acción adicional, salvo con Cerrojo recto. La palanca y la corredera se accionan solas. ${B("Carga lenta")}: una bala por recarga.`
       ])),
       CARD("fa-crosshairs", "Accesorios de Arcane Artillery (La Forja)", UL([
         `${B("Miras y rieles")}: Riel de accesorios (100 po; los accesorios lo necesitan), Mira de punto luminoso (+1 al apuntar y ventaja en alcance normal, 450 po), Mira telescópica (+1 al apuntar y hay que apuntar, 500 po), Mira de largo alcance (+2 al apuntar, Pesada, 700 po), Culata (+1 al apuntar, 250 po) y Empuñadura de pistola (+1 al apuntar, 250 po).`,
@@ -773,6 +774,24 @@ export function manualPages() {
       cost(w.cost ?? {}),
       esc(propText(w)) || "—"
     ]))
+  );
+
+  const guns = CATALOG.filter(e => e.kind === "weapon" && isFirearm(e) && !isMagicItem(e)).map(applyTacticalRebalance);
+  const gunShots = (w) => Number(w.values?.aaLLReload ?? w.values?.aaCapacity ?? w.values?.aaReload ?? w.values?.aaLongLoad ?? w.values?.aaMagazine) || (w.props.has("aaRepeater") ? 6 : 1);
+  const gunRow = (w) => [`${B(w.es)}<br><small>${esc(w.en)}</small>`, dmgEnrich(w.damage), String(gunShots(w)), w.range?.value ? `${w.range.value}/${w.range.long ?? w.range.value} pies` : "—", cost(w.cost ?? {}), esc(propText(w)) || "—"];
+  const GUN_HEAD = ["Arma", "Daño", "Tiros", "Alcance", "Coste", "Propiedades"], byPrice = (a, b) => (a.cost?.value ?? 0) - (b.cost?.value ?? 0);
+  page("firearms", "Armas de fuego: guía y Talleres de Gond",
+    CALLOUT("fa-gun", P(`Una regla para las de todos los libros: pegan más que un arco o una ballesta, y a cambio cuestan dinero, hacen ruido, se mojan y hay que recargarlas y cuidarlas. El precio sube con lo que hace cada una, no con el libro del que sale.`)
+      + UL([
+        `${B("De un tiro")}: recargar cuesta una acción o uno de tus ataques, así que ese disparo pega como dos (pistola 2d6 a 2d10; mosquete 2d10 a 3d10).`,
+        `${B("De tambor, palanca o cargador")}: disparas con todos tus ataques. A una mano, 2d6 o 2d8; a dos, lo mismo con más alcance. La palanca y la corredera se accionan solas.`,
+        `${B("De cerrojo")}: accionarlo gasta la acción adicional. Un disparo por turno, de 3d8 a 4d10.`,
+        `${B("Perdigones")}: poco alcance y salpican a quien esté al lado.`,
+        `${B("Fiabilidad")}: baja un punto cada seis balas recargadas, o en cada recarga si el cargador es de seis o más. Con 2 o menos hay desventaja; una hora con kit de armero y aceite la devuelve al máximo.`
+      ]))
+    + H2("fa-bullseye", "¿Qué revólver?") + T(GUN_HEAD, guns.filter(w => /revolver/.test(w.id) && !/rifle|musket|sniper/.test(w.id)).sort(byPrice).map(gunRow))
+    + H2("fa-hammer", "Talleres de Gond (creación propia)") + P("Gond es el dios de los inventos y de la pólvora de los Reinos; en los talleres de sus sacerdotes, en Lantan, y en los de los gnomos que lo veneran nacen estas piezas. Las que tienen nombre propio están en <em>Objetos mágicos</em>.")
+    + T(GUN_HEAD, guns.filter(w => w.book === "gond").map(gunRow))
   );
 
   page("fazBindlestick", "Faz Bindlestick's Guide to Firearms",

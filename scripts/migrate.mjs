@@ -9,14 +9,20 @@ import { unsetPath } from "./engine/util.mjs";
 import { forgeActivity } from "./upgrades.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
-import { STICKY, TRIP_DC, buildItem, buildGear, stableId } from "./build.mjs";
-import { REBALANCE_PATCHES } from "./data/rebalance.mjs";
+import { STICKY, TRIP_DC, ammoTypeOf, buildItem, buildGear, stableId } from "./build.mjs";
+import { REBALANCE_PATCHES, applyTacticalRebalance } from "./data/rebalance.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
 import { BREWS } from "./data/brews.mjs";
 import { FIMR_WAS } from "./data/fimr-fixes.mjs";
 import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
+import { FIREARM_PATCHES } from "./data/firearms.mjs";
+import { FIREARMS_WERE } from "./data/firearms-were.mjs";
+import { FB_CLASSES, fazAmmoOf } from "./data/faz-bindlestick.mjs";
+import { GUN_ICONS } from "./data/gun-icons.mjs";
+import { isFirearm } from "./data/weapon-styles.mjs";
+import { cycleKind } from "./engine/artillery.mjs";
 import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
 import { runestoneChanges } from "./runestones.mjs";
 import { DEFIANT, FORGE_FX_ACTS, REPEAT_SHOT, forgeEffect, pocketData } from "./forge-fx.mjs";
@@ -180,9 +186,16 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.9.0": [
+    "<strong>Armas de fuego, rebalanceadas una a una:</strong> casi todas pegaban como un arco y costaban como un caballo. Un mosquete hace ahora 2d12 (antes 1d12), un revólver 2d6 o 2d8 (antes 1d10) y un rifle de cerrojo 3d8 (antes 2d8). El precio sube con lo que hace cada una. Las que ya están en el mundo se actualizan solas si siguen como venían.",
+    "<strong>Ningún revólver repetido:</strong> los de antes tienen cada uno lo suyo y hay ocho nuevos: de doble acción, de marina, corto, de cañón largo, matagigantes, de metralla, de nudillera y con sable.",
+    "<strong>Talleres de Gond:</strong> 24 armas nuevas, de la <em>Culebrina de mano</em> por 45 po al <em>Rifle matadinosaurios</em>, y siete mágicas con nombre, como <em>El Viejo Confiable de Garl</em>, que nunca se encasquilla. Su guía está en el manual, en <em>Armas de fuego</em>.",
+    "<strong>Recargar y cuidar:</strong> la fiabilidad baja cada seis balas, no en cada recarga: un mosquete quedaba inservible a los cinco tiros. La palanca y la corredera ya no piden acción adicional, y el cerrojo pide una adicional en vez de la acción.",
+    "<strong>Iconos propios:</strong> 59 dibujos nuevos. Antes, casi todas las armas de fuego compartían dos."
+  ],
   "2.8.0": [
     "<strong>¿Qué arma busco?</strong> Los jugadores escriben lo que quieren («algo a una mano, con alcance y que derribe») o lo marcan, y salen las tres armas que mejor lo cumplen, con lo que le falta a cada una, su precio y la comparación con la que llevan. Está en la cabecera de la ficha y en la <em>Tienda</em>, donde busca entre lo que hay ese día y lo mete en el carrito.",
-    "<strong>Equipar rivales:</strong> seleccionad los tokens de los PNJ y pulsad el botón nuevo de la barra de tokens (o abridlo desde su ficha). Guardia, pirata, cazador, guerrero chultano, goblin batiri, yuan-ti… 14 papeles, en versión corriente, veterana o de jefe. Sus armas de antes se guardan y se devuelven con un clic. Al caer, o al acabar el combate, una tarjeta solo para el DJ pasa lo que llevaban al <em>Generador de botín</em>.",
+    "<strong>Equipar rivales:</strong> selecciona los tokens de los PNJ y pulsa el botón nuevo de la barra de tokens (o ábrelo desde su ficha). Guardia, pirata, cazador, guerrero chultano, goblin batiri, yuan-ti… 14 papeles, en versión corriente, veterana o de jefe. Sus armas de antes se guardan y se devuelven con un clic. Al caer, o al acabar el combate, una tarjeta solo para el DJ pasa lo que llevaban al <em>Generador de botín</em>.",
     "<strong>Forja:</strong> quitar una mejora de grado, una runa o un encantamiento deja la pieza como vino de fábrica: antes se llevaba también la propiedad, la sintonización o el crítico que ya tenía. La <em>Ballesta de repetición</em> vuelve a tener precio.",
     "<strong>Generador de botín:</strong> los materiales se aplican ahora como en la <em>Forja</em>, con su precio y sus efectos, y se pueden quitar. Las armas con Marca ya no salen siempre con la Marca al máximo, y volver a tirar un objeto da otro del mismo tipo.",
     "<strong>Tienda:</strong> estantería nueva, <em>Equipo de aventura</em>, con más de cien objetos que no vendía nadie. Lo que vale menos de 1 po se cobra en plata y cobre (una cerveza costaba una moneda de oro). Ningún mercader paga por un objeto más de lo que pide por él. Al renovar el stock, los mercaderes traen más género y sobre todo armas y armaduras: una herrería de ciudad tenía tres armas al día."
@@ -1990,6 +2003,52 @@ export async function migrateTwoHandedChain() {
   return n;
 }
 
+const FB_DICE_WERE = Object.freeze({ pistol: "1d10", rifle: "2d6", blunderbuss: "2d8", handCannon: "2d12", crankGun: "1d10" });
+/** Iconos prestados que llevaban las armas de fuego raras. */
+const SHARED_GUN_ICONS = new Set(["weapons/polearms/spear-simple-barbed", "commodities/tech/plating-metal-armor-piston-tech-red", "commodities/metal/barstock-broken-steel", "magic/fire/explosion-fireball-medium-orange"].map(p => `icons/${p}.webp`));
+/**
+ * 2.9.0: rebalanceo de las armas de fuego en lo que ya hay en el mundo: dados, precio, fallo y propiedades nuevas, si siguen como
+ * venían. El cerrojo pasa a acción adicional; la palanca y la corredera dejan de accionarse aparte.
+ */
+export async function migrateFirearms() {
+  let n = await migrateWeaponProps(new Set(Object.keys(FIREARM_PATCHES)));
+  const fix = async (item) => {
+    const f = item?.type === "weapon" ? item.flags?.[MODULE_ID] : null, entry = f && !f.improvised ? CATALOG_BY_ID.get(f.id) : null;
+    const sys = item.system ?? {}, base = sys.damage?.base ?? {}, update = {};
+    if (item?.type === "consumable" && item.flags?.[MODULE_ID]?.id === "gh-bellows-canister" && sys.type?.subtype === "firearmBullet") { await item.update({ "system.type.subtype": "bellowsCanister" }); n++; return; }
+    // Montadas por piezas en la armería: su clase da el dado, la munición y el icono.
+    const custom = String(f?.id ?? "").startsWith("fb-custom-") ? f.fbMeta : null;
+    if (custom) {
+      const [number, die] = FB_CLASSES[custom.cls].dmg.split("d").map(Number);
+      if (`${base.number}d${base.denomination}` === FB_DICE_WERE[custom.cls]) Object.assign(update, { "system.damage.base.number": number, "system.damage.base.denomination": die });
+      if (GUN_ICONS[f.id] && item.img === "icons/weapons/swords/sword-guard.webp") update.img = GUN_ICONS[f.id];
+      if (!sys.ammunition?.type) update["system.ammunition.type"] = fazAmmoOf(custom);
+      if (Object.keys(update).length) { await item.update(update); n++; }
+      return;
+    }
+    if (!entry || !isFirearm(entry)) return;
+    const now = applyTacticalRebalance(entry), was = FIREARMS_WERE[f.id] ?? {};
+    if (!sys.ammunition?.type && ammoTypeOf(f.id)) update["system.ammunition.type"] = ammoTypeOf(f.id);
+    if (was.dice && `${base.number}d${base.denomination}` === was.dice) Object.assign(update, { "system.damage.base.number": now.damage.number, "system.damage.base.denomination": now.damage.die });
+    // Todas compartían dos iconos: se cambia el que venía de serie, no el que haya puesto alguien.
+    if (GUN_ICONS[f.id] && (/^icons\/weapons\/guns\//.test(item.img) || SHARED_GUN_ICONS.has(item.img))) update.img = GUN_ICONS[f.id];
+    if (was.gp !== undefined && Number(sys.price?.value) === was.gp && (sys.price?.denomination ?? "gp") === "gp") update["system.price.value"] = now.cost.value ?? now.cost;
+    for (const k of ["aaMisfire", "aaSteady"]) if (was[k] !== undefined && String(f.props?.[k]) === was[k]) update[`flags.${MODULE_ID}.props.${k}`] = now.values[k];
+    const cycle = actIn(item, "aaCycleAction000");
+    if (cycle && !cycleKind(item)) unsetPath(update, "system.activities.aaCycleAction000");
+    else if (cycle?.activation?.type === "action") update["system.activities.aaCycleAction000.activation.type"] = "bonus";
+    if (f.unchambered && !cycleKind(item)) unsetPath(update, `flags.${MODULE_ID}.unchambered`);
+    const cur = String(sys.description?.value ?? ""), next = preserveCustomBlocks(buildItem(entry).system.description.value, cur);
+    if (cur.includes("aa-item-desc") && next !== cur) update["system.description.value"] = next;
+    if (!Object.keys(update).length) return;
+    await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -2008,6 +2067,7 @@ export async function runMigrations() {
     + await once("2.7.56", migrateArcanis, "Arcanis, pociones y textos")
     + await once("2.7.57", migrateArcanisActs, "botones de Arcanis y textos")
     + await once("2.8.0", migrateTwoHandedChain, "cadena a dos manos")
+    + await once("2.9.0", migrateFirearms, "armas de fuego")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

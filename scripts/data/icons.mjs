@@ -1,7 +1,7 @@
 import { WEAPON_OILS } from "./weapon-oils.mjs";
 /**
- * Icono de cada objeto, elegido entre los iconos del núcleo de Foundry (los mismos que usa dnd5e). El núcleo no trae
- * más armas de fuego que el trabuco y la pistola, así que los fusiles comparten el del trabuco.
+ * Icono de cada objeto, elegido entre los iconos del núcleo de Foundry (los mismos que usa dnd5e). Las armas de
+ * fuego, de las que el núcleo solo trae un trabuco y una pistola, llevan los del módulo (`gun-icons.mjs`).
  */
 import { ORIENTAL_ICONS } from "./oriental.mjs";
 import { ARCHERS_ICONS } from "./archers.mjs";
@@ -14,6 +14,7 @@ import { FIMR_GEAR, fimrGearIcon } from "./fimr-gear.mjs";
 import { FIMR_SPELLS } from "./fimr-spells.mjs";
 import { LL_ICONS } from "./locked-loaded.mjs";
 import { AD_ICONS } from "./alcohol-drugs.mjs";
+import { GUN_ICONS } from "./gun-icons.mjs";
 import { GC_ICONS } from "./gunpowder-codex.mjs";
 import { FB_ICONS } from "./faz-bindlestick.mjs";
 import { GH_ICONS } from "./grim-hollow.mjs";
@@ -661,7 +662,9 @@ export const ITEM_ICONS = Object.freeze({
   ...GH_ICONS,
   ...TOH_ICONS,
   ...AMETHYST_ICONS,
-  ...AMETHYST_GEAR_ICONS
+  ...AMETHYST_GEAR_ICONS,
+  // Las de fuego, con su propio dibujo
+  ...GUN_ICONS
 });
 
 /**

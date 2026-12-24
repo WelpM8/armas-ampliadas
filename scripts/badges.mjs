@@ -46,6 +46,7 @@ export function propValueText(key, value) {
   if (key === "aaCamouflaged") return loc(`Terrain.${value}`);
   if (key === "aaBolstered" && Number.isFinite(Number(value))) return `+${Number(value)}`;
   if (key === "aaLightened" && Number.isFinite(Number(value))) return `-${Number(value)}`;
+  if (key === "aaMeleeUse") return game.i18n?.has?.(`AA.MeleeUse.${value}`) ? loc(`MeleeUse.${value}`) : String(value);
   if (key === "aaElemental" || key === "aaExotic" || key === "aaVersatileDamage") return damageTypeLabel(value);
   return String(value);
 }

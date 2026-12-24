@@ -126,7 +126,7 @@ await resolveContest(chat.at(-1).id, "acr"); assert(inside(), "15 contra 12: sig
 fire("updateCombat", game.combat, { round: 2 }); await settle(); goblin.skill = 18; await resolveContest(chat.at(-1).id, "acr");
 assert.equal(inside(), null); assert.deepEqual([goblin.status.grappled, goblin.status.prone, llReloadOf(cannon)], [false, true, 0], "se suelta y cae derribado"); assert.match(chat.at(-1).content, /se suelta/);
 goblin.skill = 3; goblin.status = {}; await press("forced"); await resolveContest(chat.at(-1).id, "ath"); card = await shoot();
-assert.match(card.content, /2d12 de daño/, "a la fuerza sufre el daño del arma"); await onCardAction(card, "aa-live-land", data(card.content));
+assert.match(card.content, /3d12 de daño/, "a la fuerza sufre el daño del arma"); await onCardAction(card, "aa-live-land", data(card.content));
 assert.deepEqual([goblin.status.grappled, goblin.status.prone], [false, true]);
 await press("willing"); card = chat.at(-1); await onCardAction(card, "aa-live-out", { item: cannon.uuid }); assert.equal(inside(), null);
 assert.equal(await live.onLiveFired([{ total: 9 }], { subject: { item: cannon, actor: gunner } }), null, "vacío, un disparo normal");

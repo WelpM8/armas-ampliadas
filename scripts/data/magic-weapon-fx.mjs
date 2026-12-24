@@ -249,6 +249,13 @@ export const MAGIC_WEAPON_FX = Object.freeze({
   "toh-ninefold-swarmdagger": { uses: 6, acts: [{ k: "phantomDagger", type: "attack", on: "bonus", cost: 1, range: 30, atk: { melee: false }, dmg: [1, 4, "force"] }] },
   "toh-axe-of-many-strikes": { acts: [{ k: "storeStrike", type: "utility", on: "special" }, { k: "axeBurst", type: "damage", on: "special", roll: "", dmg: [2, 6, "force"] }] },
   "toh-momentblade": { acts: [{ k: "timeSkip", type: "utility", on: "special", range: 5, fx: { mark: true, until: ["turnEndSource"], rounds: 1, target: true } }], offer: [{ on: "20", act: "timeSkip" }] },
+  /* ---------- Talleres de Gond ---------- */
+  "gond-old-reliable": { acts: [{ k: "seventhBullet", type: "utility", on: "bonus", day: 1, fx: { mark: true, adv: ["attack:all"], until: ["turnEnd"], rounds: 1 } }], hit: [{ dice: "2d8", type: "radiant", while: "seventhBullet", spend: true }] },
+  "gond-lady-patience": { acts: [{ k: "heldBreath", type: "utility", on: "bonus", day: 1, fx: { mark: true, adv: ["attack:all"], until: ["turnEnd"], rounds: 1 } }], hit: [{ dice: "2d10", type: "piercing", while: "heldBreath", spend: true }] },
+  "gond-last-word": { acts: [{ k: "hammerBlow", type: "save", on: "action", day: 1, area: ["cone", 30], save: ["con", 15], dmg: [6, 8, "thunder"], onSave: "half", fx: { statuses: ["prone"], target: true } }] },
+  "gond-mezro-requiem": { hit: [{ dice: "1d8", type: "radiant", vs: ["undead"] }], passive: [["when", "save:all", "adv", `(${FEAR}) && (${UNDEAD})`]] },
+  "gond-dendars-tongue": { dmg: [[1, 6, "poison"]], acts: [{ k: "nightmare", type: "save", on: "special", day: 1, range: 90, save: ["wis", 15], fx: { statuses: ["frightened"], secs: 60, target: true } }], offer: [{ on: "hit", act: "nightmare" }] },
+  "gond-flame-peak": { passive: [["dr", "fire"]], acts: [{ k: "eruption", type: "save", on: "action", day: 1, area: ["line", 60, 5], save: ["dex", 16], dmg: [8, 6, "fire"], onSave: "half" }] },
   "toh-javelin-of-teleportation": { acts: [{ k: "banishStep", type: "save", on: "special", day: 1, range: 30, save: ["wis", 13] }], offer: [{ on: "hit", act: "banishStep" }] }
 });
 

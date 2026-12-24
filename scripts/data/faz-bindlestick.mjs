@@ -12,12 +12,16 @@ const FB_MARTIAL = { book: "fazBindlestick", group: "firearm", fbTier: "martial"
 
 /** 5 clases de arma de fuego. */
 export const FB_CLASSES = Object.freeze({
-  pistol:      { id: "pistol",      en: "Pistol",      es: "Pistola",          dmg: "1d10", weightMod: 0.5, rangeMod: 1,    ammo: "pistolCartridge",  props: [] },
-  rifle:       { id: "rifle",       en: "Rifle",       es: "Rifle",            dmg: "2d6",  weightMod: 1,   rangeMod: 1,    ammo: "rifleCartridge",   props: ["two"] },
-  blunderbuss: { id: "blunderbuss", en: "Blunderbuss", es: "Trabuco",          dmg: "2d8",  weightMod: 3,   rangeMod: 0.75, ammo: "shotgunShell",     props: ["two"] },
-  handCannon:  { id: "handCannon",  en: "Hand-Cannon", es: "Cañón de mano",    dmg: "2d12", weightMod: 6,   rangeMod: 1,    ammo: "handCannonball",   props: ["hvy", "two"], onlyMech: "matchlock", noLongRange: true },
-  crankGun:    { id: "crankGun",    en: "Crank Gun",   es: "Ametralladora de manivela", dmg: "1d10", weightMod: 10, rangeMod: 1, ammo: "ammoBelt",      props: ["hvy", "two", "spc"], onlyMech: "cylinderAction", shotsPerAttack: 6 }
+  pistol:      { id: "pistol",      en: "Pistol",      es: "Pistola",          dmg: "2d6",  weightMod: 0.5, rangeMod: 1,    ammo: "pistolCartridge",  props: [] },
+  rifle:       { id: "rifle",       en: "Rifle",       es: "Rifle",            dmg: "2d8",  weightMod: 1,   rangeMod: 1,    ammo: "rifleCartridge",   props: ["two"] },
+  blunderbuss: { id: "blunderbuss", en: "Blunderbuss", es: "Trabuco",          dmg: "2d10", weightMod: 3,   rangeMod: 0.75, ammo: "shotgunShell",     props: ["two"] },
+  handCannon:  { id: "handCannon",  en: "Hand-Cannon", es: "Cañón de mano",    dmg: "3d10", weightMod: 6,   rangeMod: 1,    ammo: "handCannonball",   props: ["hvy", "two"], onlyMech: "matchlock", noLongRange: true },
+  crankGun:    { id: "crankGun",    en: "Crank Gun",   es: "Ametralladora de manivela", dmg: "2d6",  weightMod: 10, rangeMod: 1, ammo: "ammoBelt",      props: ["hvy", "two", "spc"], onlyMech: "cylinderAction", shotsPerAttack: 6 }
 });
+
+/** Munición de cada clase. Las de mecha y de chispa largas se cargan por la boca, con balas de mosquete. */
+const FB_AMMO_OF = Object.freeze({ pistol: "firearmBullet", rifle: "rifleRound", blunderbuss: "shotgunShell", handCannon: "cannonball", crankGun: "firearmBullet" });
+export const fazAmmoOf = (meta) => (meta?.cls === "rifle" && ["matchlock", "flintlock"].includes(meta.mech) ? "firearmBullet" : FB_AMMO_OF[meta?.cls] ?? "firearmBullet");
 
 /** 6 mecanismos de disparo. */
 export const FB_MECHANISMS = Object.freeze({

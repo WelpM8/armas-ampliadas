@@ -15,6 +15,7 @@ import { AA_FIREARMS_R, AA_FIREARM_AMMO, AA_ARTILLERY_SPECIAL } from "./arcane-a
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R, LL_AMMO, LL_SPECIAL } from "./locked-loaded.mjs";
 import { GC_SIMPLE_M, GC_MARTIAL_R, GC_ADVANCED_R, GC_AMMO, GC_ENCHANTED_WEAPONS, GC_SPECIAL } from "./gunpowder-codex.mjs";
 import { FB_SIMPLE_R, FB_MARTIAL_R, FB_AMMO, FB_SPECIAL } from "./faz-bindlestick.mjs";
+import { GOND_WEAPONS } from "./firearms.mjs";
 import { GH_ADVANCED_M, GH_ADVANCED_R, GH_AMMO, GH_SPECIAL } from "./grim-hollow.mjs";
 import { TOH_SIMPLE_M, TOH_SIMPLE_R, TOH_MARTIAL_M, TOH_MARTIAL_R, TOH_ARMOR, TOH_AMMO, TOH_MAGIC_WEAPONS, TOH_SPECIAL } from "./tome-of-heroes.mjs";
 import { AD_ARMOR } from "./amethyst-dragon.mjs";
@@ -838,6 +839,7 @@ const BASE_CATALOG = [
   ,...GC_SIMPLE_M.map(weaponEntry("simpleM")), ...GC_MARTIAL_R.map(weaponEntry("martialR")), ...GC_ADVANCED_R.map(weaponEntry("advancedR")), ...GC_AMMO.map(ammoEntry),
   ...FB_SIMPLE_R.map(weaponEntry("simpleR")), ...FB_MARTIAL_R.map(weaponEntry("martialR")), ...FB_AMMO.map(ammoEntry),
   ...GH_ADVANCED_M.map(weaponEntry("advancedM")), ...GH_ADVANCED_R.map(weaponEntry("advancedR")), ...GH_AMMO.map(ammoEntry),
+  ...GOND_WEAPONS.map(w => ({ ...w, props: new Set(w.props), cost: { value: w.cost, denomination: "gp" } })),
   ...GC_ENCHANTED_WEAPONS.map(w => ({ values: {}, ...w, props: new Set(w.props ?? []), cost: typeof w.cost === "number" ? { value: w.cost, denomination: "gp" } : w.cost })),
   ...TOH_SIMPLE_M.map(weaponEntry("simpleM")), ...TOH_SIMPLE_R.map(weaponEntry("simpleR")),
   ...TOH_MARTIAL_M.map(weaponEntry("martialM")), ...TOH_MARTIAL_R.map(weaponEntry("martialR")),
@@ -871,6 +873,7 @@ export const SPECIAL = Object.freeze(["bowblade", "harpoon", "net", "quadflail",
   ...AA_ARTILLERY_SPECIAL,
   ...LL_SPECIAL,
   ...GC_SPECIAL,
+  ...GOND_WEAPONS.filter(w => w.rarity).map(w => w.id),
   ...FB_SPECIAL,
   ...GH_SPECIAL,
   ...TOH_SPECIAL]);

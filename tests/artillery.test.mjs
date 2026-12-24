@@ -243,9 +243,9 @@ assert.equal(PROP.aaRail.how, "info", "riel: requisito de accesorios");
 // corredera: acción adicional; con Cerrojo recto, acción adicional). Riel: los accesorios lo piden.
 {
   const bolt = buildItem(byId("aa-bolt-action-rifle")).system.activities.aaCycleAction000;
-  assert.equal(bolt?.activation?.type, "action", "cerrojo: acción");
-  assert.equal(buildItem(byId("aa-lever-action-rifle")).system.activities.aaCycleAction000?.activation?.type, "bonus");
-  assert.equal(buildItem(byId("aa-pump-action-shotgun")).system.activities.aaCycleAction000?.activation?.type, "bonus");
+  assert.equal(bolt?.activation?.type, "bonus", "cerrojo: acción adicional");
+  assert.ok(!buildItem(byId("aa-lever-action-rifle")).system.activities.aaCycleAction000, "la palanca se acciona sola");
+  assert.ok(!buildItem(byId("aa-pump-action-shotgun")).system.activities.aaCycleAction000, "la corredera también");
   assert.ok(!buildItem(byId("aa-musket")).system.activities.aaCycleAction000, "el mosquete no tiene cerrojo");
   const a = mkActor("Cazadora"), t = mkActor("Blanco");
   const r = gun(a, [], { id: "aa-bolt-action-rifle" });
@@ -262,7 +262,9 @@ assert.equal(PROP.aaRail.how, "info", "riel: requisito de accesorios");
   foreign.name = "Bolt-Action Rifle (homebrew)";
   await art.onArtilleryAttackRolled([roll(15)], proc(foreign, a, [t]));
   assert.notEqual(art.onArtilleryPreAttack(proc(foreign, a, [t])), false, "sin la acción, no se bloquea");
-  // Cerrojo recto: la mejora lo pasa a acción adicional.
+  // Cerrojo recto: no hay que accionarlo.
+  r.system.properties.add("aaStraightPull"); await r.setFlag("armas-ampliadas", "unchambered", false);
+  await art.onArtilleryAttackRolled([roll(15)], proc(r, a, [t])); assert.notEqual(art.onArtilleryPreAttack(proc(r, a, [t])), false, "cerrojo recto: dispara sin accionarlo");
   const { applyUpgrade } = await importScript("upgrades.mjs");
   assert.equal(typeof applyUpgrade, "function");
   const { upgradePlan } = await importScript("upgrades.mjs");

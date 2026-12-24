@@ -1,3 +1,28 @@
+## 2.9.0
+
+### Armas de fuego
+- `data/firearms.mjs`: todas las de los trece libros, en una sola tabla y con un criterio (arriba del archivo). De un tiro, 2d6 a 3d10; de tambor, palanca o cargador, 2d6 o 2d8; de cerrojo, 3d8 a 4d10. Precio según lo que hacen: `aa-revolver` 1800 → 900 po, `gc-revolver` 3000 → 1500 po, `chain-revolver` 150 → 1200 po, `sawed-off-shotgun` 70 → 550 po.
+- El fallo de *Arcane Artillery* baja (el revólver fallaba con un 5 o menos; ahora, con un 2 o menos).
+- Las casi iguales se distinguen con propiedades que ya existían: Brutal, Letal, Veloz, A quemarropa, Vuelo certero, Montura, Oculta, Uso cuerpo a cuerpo… No se quita ninguna.
+- El dado de las clases de Faz Bindlestick sube también en las que se montan en la armería (`FB_CLASSES`).
+- El material para fabricar las de Gunpowder Codex guarda la proporción del precio.
+
+### Talleres de Gond (`book: "gond"`, creación propia)
+- 24 armas: ocho revólveres, seis pistolas y diez largas. Siete mágicas: *El Viejo Confiable de Garl*, *La Última Palabra de Gond*, *Réquiem de Mezro*, *Doña Paciencia*, *Gemela de Puerto Nyanzaru*, *Lengua de Dendar* y *Corazón de los Picos Llameantes*.
+
+### Reglas
+- **Fiabilidad:** baja 1 cada seis balas recargadas (`flags.llRounds`); con cargadores de seis o más, en cada recarga, como antes.
+- **Palanca y corredera:** se accionan con el propio ataque. **Cerrojo:** acción adicional (antes, acción); con Cerrojo recto, gratis.
+- **Uso cuerpo a cuerpo:** hace el daño del arma que indica (antes, siempre 1d8).
+- 27 armas de fuego de Faz Bindlestick, Grim Hollow y Tome of Heroes no decían qué munición usan, y las de *Tome of Heroes* no se recargaban nunca. Las que se montan por piezas en la armería llevaban el icono de una espada.
+- El *Mosquete giratorio enano* cargaba una sola bala: su cargador es de ocho.
+- **Cuerda silenciosa** en un arma de fuego: el disparo se oye a 5 pies.
+
+### Otros
+- 59 iconos propios (`tools/icons/guns.py`, `assets/guns/`, `data/gun-icons.mjs`).
+- Página del manual «Armas de fuego: guía y Talleres de Gond». Filtro del botín por Talleres de Gond.
+- Migración `migrateFirearms`: dados, precio, fallo, propiedades, iconos y textos de lo que siga como venía (`data/firearms-were.mjs`).
+
 ## 2.8.0
 
 ### ¿Qué arma busco? (jugadores)

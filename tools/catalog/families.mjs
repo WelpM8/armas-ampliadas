@@ -42,9 +42,9 @@ const BY_ID = {
   arrojadizas: "dart throwing-knife throwing-star card house-card joker-card boomerang throwing-spike throwing-ring sneaks-shiv kunai heavy-javelin pilum heavy-throwing-axe boarding-spear shuriken hira-shuriken chakcha sleeve-darts returning-chakram rope-harpoon gobblerang big-rock",
   lanzadores: "sling slingshot staff-sling goblins-gambit blowgun fukiya dart-blowpipe atlatl dart-gun dart-caster spring-loaded-javelin-thrower toh-hand-trebuchet gh-repeater-needler gh-repeater-slinger pop-gun stunner",
   redes: "net grappling-hook hookshot extraction-claw bolas toh-bolas toh-wormsilk-net net-launcher ratcatchers-net sticky-bomb",
-  fusiles: "gc-sniper-rifle-revolver harpoon-rifle matchlock-musket wheel-lock-musket flintlock-musket arquebus gc-arquebus aa-arquebus toh-dwarven-arquebus musketoon carbine rifled-musket ll-tempest gc-gatling-gun- cane-gun ll-cyclone-",
+  fusiles: "gond-hand-gonne gond-jezail gond-clockwork-spitter gond-wall-gun gc-sniper-rifle-revolver harpoon-rifle matchlock-musket wheel-lock-musket flintlock-musket arquebus gc-arquebus aa-arquebus toh-dwarven-arquebus musketoon carbine rifled-musket ll-tempest gc-gatling-gun- cane-gun ll-cyclone-",
   escopetas: "blunderbuss gh-blunderbuss gh-hand-blunderbuss aa-dragoon ll-scattergun ll-blockbuster ll-shotbolt ll-war-drummer gc-scattergun goblin-firestick ll-scatter-pistol gh-dragon-rifle- toh-blunderbuss",
-  pistolas: "aa-pepperbox gc-pepperbox aa-hand-cannon ll-hand-cannon ll-hammershot ll-signal-gun ll-arclight-gun fb-derringer aa-pistolblade gc-harmonica-gun chain-revolver gh-dragon-pistol",
+  pistolas: "gond-gauntlet-gun gond-tooth-spitter aa-pepperbox gc-pepperbox aa-hand-cannon ll-hand-cannon ll-hammershot ll-signal-gun ll-arclight-gun fb-derringer aa-pistolblade gc-harmonica-gun chain-revolver gh-dragon-pistol",
   pesadas: "cannon hand-ballista- blackpowder-grenade flame-bellows frost-bellows storm-bellows gh-flame-bellows flame-thrower grenade-launcher dwarven-drakegun aa-shoulder-cannon ll-demolisher ll-jet-blaster ll-dragon-maw ll-thunder-cannon ll-cyclone fb-handcannon fb-ship-cannon gc-gatling-gun gh-dragon-rifle",
   ballestas: "hand-ballista wristbow chu-ko-nu cackling-cracklebow ll-recurve-bolter arbalest gh-arbalest"
 };

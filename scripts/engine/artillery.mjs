@@ -67,12 +67,10 @@ const perRound = (item) => hasProp(item, "aaAutomatic") ? 1 : (hasProp(item, "aa
 const salvoSize = (mode) => mode === "aaBurstSpray" ? 3 : mode === "aaAutoSpray" ? 6 : 0;
 const barrels = (item) => Math.max(2, Number(propValue(item, "aaLongLoad")) || Number(propValue(item, "aaReload")) || 2);
 
-/** Cerrojo (acción), palanca y corredera (acción adicional): por el id del catálogo o el nombre. */
+/** Hay que accionar el cerrojo (acción adicional) entre disparos, salvo con Cerrojo recto. Palanca y corredera, nunca. */
 export function cycleKind(item) {
-  const s = `${item?.flags?.[MODULE_ID]?.id ?? ""} ${item?.name ?? ""}`;
-  if (/bolt-action|anti-material|cerrojo|antimaterial/i.test(s)) return "action";
-  if (/lever-action|pump-action|palanca|corredera/i.test(s)) return "bonus";
-  return null;
+  if (hasProp(item, "aaStraightPull")) return null;
+  return /bolt-action|anti-material|cerrojo|antimaterial/i.test(`${item?.flags?.[MODULE_ID]?.id ?? ""} ${item?.name ?? ""}`) ? "bonus" : null;
 }
 
 /* ---------------- antes de usar una actividad ---------------- */
@@ -125,7 +123,7 @@ export function onArtilleryPreAttack(process) {
   const item = itemOf(process);
   if (!item || !isArtilleryGun(item)) return undefined;
   const actor = actorOf(process, item);
-  if (item.flags?.[MODULE_ID]?.unchambered) { ui.notifications?.warn?.(loc("Artillery.NeedCycle", { name: item.name })); return false; }
+  if (item.flags?.[MODULE_ID]?.unchambered && cycleKind(item)) { ui.notifications?.warn?.(loc("Artillery.NeedCycle", { name: item.name })); return false; }
   if ((hasProp(item, "aaTelescopicSight") || hasProp(item, "aaLongshotSight")) && !aimOf(actor, item)) {
     ui.notifications?.warn?.(loc("Artillery.NeedAim", { name: item.name })); return false;
   }
@@ -200,7 +198,7 @@ export async function onArtilleryAttackRolled(rolls, data = {}) {
     s.turn = nowKey();
     await setFlag(actor, "shots", s);
   }
-  // Cerrojo, palanca, corredera: hay que accionarlo otra vez.
+  // Cerrojo: hay que accionarlo otra vez.
   // (sólo si el arma trae la acción de accionarlo; si no, no habría forma de volver a disparar).
   const hasCycle = item.system?.activities?.has?.(CYCLE) ?? Boolean(item.system?.activities?.[CYCLE]);
   if (cycleKind(item) && hasCycle) await item.setFlag?.(MODULE_ID, "unchambered", true);

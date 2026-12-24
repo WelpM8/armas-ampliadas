@@ -28,6 +28,7 @@ export const llLoudDistance = (item) => {
   if (!item) return 0;
   const oils = Array.isArray(item.flags?.[MODULE_ID]?.llOils) ? item.flags[MODULE_ID].llOils : [];
   if (oils.some(o => o.baseKey === "silence")) return 0;
+  if (hasProp(item, "aaWhisperString")) return 5;
   if (hasProp(item, "aaModSuppressor")) return 30;
   const b = item.system?.damage?.base;
   const maxDmg = (Number(b?.number) || 1) * (Number(b?.denomination) || 4);
@@ -60,6 +61,7 @@ export const llMaxReload = (item) => {
   else if (hasProp(item, "aaCapacity")) base = Number(propValue(item, "aaCapacity")) || 1;
   else if (hasProp(item, "aaReload")) base = Number(propValue(item, "aaReload")) || 1;
   else if (hasProp(item, "aaLongLoad")) base = Number(propValue(item, "aaLongLoad")) || 1;
+  else if (hasProp(item, "aaMagazine")) base = Number(propValue(item, "aaMagazine")) || 1;
   else if (hasProp(item, "aaRepeater")) base = 6;
   else base = 1;
   if (!base) return 0;
@@ -103,6 +105,8 @@ export function hasFreeHandForReload(actor, item) {
   return otherHands === 0;
 }
 
+/** Balas recargadas por cada punto de fiabilidad. */
+export const RELIABLE_ROUNDS = 6;
 export async function llReloadWeapon(item) {
   if (item?.actor && !hasFreeHandForReload(item.actor, item)) { ui.notifications?.warn?.(loc("Guns.ReloadNoFreeHand", { name: item.name })); return 0; }
   const max = llMaxReload(item);
@@ -113,13 +117,18 @@ export async function llReloadWeapon(item) {
     ui.notifications?.warn?.(loc("Guns.LLRelBlocked", { name: item.name }));
     return 0;
   }
+  // La fiabilidad se gasta con las balas, no con las veces: si no, un mosquete quedaba inservible a los cinco tiros. Con seis o
+  // más por cargador, una por recarga (como en su libro); con menos, una cada seis balas (`llRounds` lleva la cuenta).
   // Carga lenta: una bala por uso de «Recargar» (N acciones para llenarla); la fiabilidad se gasta al completarla.
   const slow = hasProp(item, "aaLongLoad");
   const cur = llReloadOf(item);
   const next = slow ? Math.min(max, cur + 1) : max;
   const upd = { [`flags.${MODULE_ID}.llReload`]: next };
   if (slow) ui.notifications?.info?.(loc("Guns.LLSlowLoad", { name: item.name, n: next, max }));
-  if (maxRel && !hasProp(item, "aaModMasterworkBuild") && (!slow || (next >= max && cur < max))) {
+  const rounds = (Number(item?.flags?.[MODULE_ID]?.llRounds) || 0) + Math.max(0, next - cur);
+  const worn = max >= RELIABLE_ROUNDS ? !slow || (next >= max && cur < max) : rounds >= RELIABLE_ROUNDS;
+  if (maxRel && max < RELIABLE_ROUNDS) upd[`flags.${MODULE_ID}.llRounds`] = rounds % RELIABLE_ROUNDS;
+  if (maxRel && !hasProp(item, "aaModMasterworkBuild") && worn) {
     const nextRel = Math.max(1, curRel - 1);
     upd[`flags.${MODULE_ID}.llRel`] = nextRel;
     if (nextRel <= 1 && item.flags?.[MODULE_ID]?.llOils?.length) {

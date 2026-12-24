@@ -100,7 +100,7 @@ export const GH_AMMO = [
   ["gh-bullet-ranging", "Ranging sling bullet", "Bala de honda de largo alcance (GH)", "5 cp", "0.05 lb.", "slingBullet", 1, null, GH],
   ["gh-bullet-whistling", "Whistling sling bullet", "Bala de honda silbadora (GH)", "5 cp", "0.05 lb.", "slingBullet", 1, null, GH],
   // Munición de pólvora negra / equipo
-  ["gh-bellows-canister", "Bellows canister (20 shots)", "Depósito de fuelle (20 disparos)", "5 gp", "4 lb.", "firearmBullet", 20, null, GH],
+  ["gh-bellows-canister", "Bellows canister (20 shots)", "Depósito de fuelle (20 disparos)", "5 gp", "4 lb.", "bellowsCanister", 20, null, GH],
   ["gh-dragon-shot", "Dragon shot (20)", "Postas de dragón (20)", "5 gp", "2 lb.", "shotgunShell", 20, null, GH],
   ["gh-magazine", "Magazine (empty)", "Cargador vacío (GH)", "5 gp", "1 lb.", "firearmBullet", 1, null, GH],
   ["gh-paper-cartridge", "Paper cartridge bullets (GH) (20)", "Cartuchos de papel (GH) (20)", "3 gp", "2 lb.", "firearmBullet", 20, null, GH],
@@ -206,7 +206,7 @@ export const GH_ICONS = Object.freeze({
   "gh-composite-shortbow": W("bows/shortbow-brown"),
   "gh-dragon-pistol": W("guns/gun-pistol-wood"),
   "gh-dragon-rifle": W("guns/gun-blunderbuss-gold"),
-  "gh-flame-bellows": W("guns/gun-blunderbuss-gold"),
+  "gh-flame-bellows": "icons/magic/fire/beam-jet-stream-embers.webp",
   "gh-repeater-crossbow": W("crossbows/crossbow-slotted"),
   "gh-repeater-crossbow-hand": W("crossbows/crossbow-hand-brown"),
   "gh-repeater-crossbow-heavy": W("crossbows/crossbow-heavy-black"),

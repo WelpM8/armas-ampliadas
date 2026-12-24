@@ -5,12 +5,18 @@
 import { MODULE_ID, VERSION } from "./constants.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
+import { unsetPath } from "./engine/util.mjs";
+import { forgeActivity } from "./upgrades.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { TRIP_DC, buildItem, buildGear } from "./build.mjs";
 import { REBALANCE_PATCHES } from "./data/rebalance.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
+import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
+import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
+import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
+import { DEFIANT, FORGE_FX_ACTS, REPEAT_SHOT, forgeEffect, pocketData } from "./forge-fx.mjs";
 
 const OLD_ITEM_ICONS = new Set([
   "icons/weapons/swords/sword-guard-brown.webp", "icons/weapons/swords/greatsword-guard.webp",
@@ -171,6 +177,15 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.53": [
+    "<strong>Las armas mágicas hacen lo que dice su texto.</strong> Las que pegan más a muertos vivientes, infernales, celestiales, troles o al lanzarlas lo suman solas contra el objetivo marcado. Con un 20, al impactar o al dejar a alguien a 0, sale una tarjeta con el botón de lo que toca (el veneno de <em>Muerteverde</em>, el destello de <em>Fuego nocturno</em>…). Sus conjuros y cargas están entre las acciones.",
+    "<strong>Más de 180 objetos maravillosos</strong> (anillos, capas, bastones, varitas, brazales, cuernos…): resistencias, ventajas y bonificadores al equiparlos, y sus conjuros y cargas para usarlos con un clic.",
+    "<strong>Munición mágica:</strong> <em>Escalofriante</em> impide curarse, <em>Guiadora</em> da ventaja al siguiente ataque, <em>Rompeconjuros</em> estorba la concentración, dos <em>Perseguidoras</em> dan ventaja, <em>Flecha de fase</em> ignora la cobertura…",
+    "<strong>Mejoras de la forja que no hacían nada:</strong> <em>Sagrada</em> da ventaja contra conjuros a ti y a tus aliados a 15 pies, <em>Desafiante</em> convierte un crítico en golpe normal, <em>Repetidora</em> ofrece el segundo virote tras un crítico, <em>Bolsillo de contención</em> crea un contenedor de verdad e <em>Irrompible</em> evita que el arma de fuego se rompa. <em>Frenadora</em>, <em>De salto</em> y <em>Disfrazada</em> tienen su acción o su aviso.",
+    "<strong>Salvaciones que no ponían el estado:</strong> las granadas cáscara de destello y de polvo ciegan, la <em>Red (AD)</em> apresa, las <em>Flechas de hechizo</em> hechizan, <em>Soporífera</em> duerme y <em>Gancho aturdidor</em> aturde.",
+    "<strong>Daño corregido</strong> en trece armas de <em>Forged in Magic</em> que no coincidían con su texto: <em>Ira</em> 2d8 de fuego, <em>Inquebrantable</em> 2d8 de relámpago y 2d8 de trueno, <em>Madre de las Sombras</em> 1d10, <em>Fuego nocturno</em> hace daño radiante…",
+    "Los que ya tengan tus personajes se actualizan solos, sin tocar las cargas gastadas ni lo que hayas cambiado a mano."
+  ],
   "2.7.52": [
     "<strong>Armas Difíciles de manejar (Ultramandoble, Espada sierra, Akanabo…):</strong> solo dejan atacar una vez por turno, y desde el nivel 5 hacían menos daño que un mandoble. Ahora, si tienes Ataque adicional, ese golpe suma un dado del arma y tu modificador por cada ataque al que renuncias. Se calcula solo y sale explicado en la tarjeta.",
     "<strong>Ultramandoble:</strong> además es Demoledor (doble daño a puertas y muros) y puede derribar de un golpe (Zancadilla).",
@@ -1571,6 +1586,85 @@ export async function migrateWeaponDice() {
   return n + m;
 }
 
+/** Daño extra que traían mal algunas armas de Forged in Magic antes de la 2.7.53 (no coincidía con su texto). */
+const DAMAGE_52 = Object.freeze({
+  "fimr-culdari": "2d6 necrotic", "fimr-devil-kings-lash": "2d6 fire", "fimr-firecrux-flamberge": "1d6 fire", "fimr-screaming-sword": "1d6 psychic", "fimr-shadow-mother": "2d6 necrotic",
+  "fimr-sword-soldier-saints": "1d8 radiant", "fimr-wrath": "2d6 fire", "fimr-thunderbow": "1d6 thunder", "fimr-nightfire": "1d6 necrotic"
+});
+const MAGIC_52 = Object.freeze({ "fimr-whip-hussuma": 2, "fimr-mercy": 3 });
+/** Objetos cuya salvación no ponía el estado que promete. */
+const LINKED_53 = new Set(["eggshell-flash", "eggshell-dust", "ad-net", "antimagic-bomb", "charm-arrows", "charm-bolts"]);
+const plainParts = (parts) => (parts ?? []).map(p => `${p.number}d${p.denomination} ${[...(p.types ?? [])].join("/")}`).join(" + ");
+const actIn = (item, key) => item.system?.activities?.get?.(key) ?? item.system?.activities?.[key] ?? null;
+const listActs = (item) => { const a = item.system?.activities; return a?.contents ?? (a instanceof Map ? [...a.values()] : Object.values(a ?? {})); };
+
+/**
+ * 2.7.53: las armas, la munición y los objetos mágicos con nombre propio traen sus acciones y efectos, y las mejoras de la forja
+ * que no hacían nada, las suyas. Se añade lo que falte a lo que ya hay en el mundo; se corrige el daño que venía mal solo si
+ * nadie lo cambió, y no se tocan las cargas gastadas.
+ */
+export async function migrateMagicItems() {
+  let n = 0;
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID] ?? {}, id = f.id;
+    const entry = CATALOG_BY_ID.get(id) ?? GEAR.find(g => g.id === id);
+    const def = MAGIC_WEAPON_FX[id] ?? MAGIC_AMMO_FX[f.baseId ?? id] ?? MAGIC_GEAR_FX[id];
+    const update = {}, effects = [];
+    const missing = (list) => { for (const e of list) if (!item.effects?.some?.(x => (x.id ?? x._id) === e._id) && !effects.some(x => x._id === e._id)) effects.push(e); };
+    if (item.system?.attunement === true || item.system?.attunement === "true") update["system.attunement"] = "required";
+    if (entry && (def || LINKED_53.has(id))) {
+      const built = ["weapon", "ammo"].includes(entry.kind) ? buildItem(entry) : buildGear(entry);
+      for (const [key, act] of Object.entries(built.system.activities)) {
+        const cur = actIn(item, key);
+        if (!cur) update[`system.activities.${key}`] = foundry.utils.deepClone(act);
+        else if (act.effects?.length && !cur.effects?.length) update[`system.activities.${key}.effects`] = foundry.utils.deepClone(act.effects);
+      }
+      missing(built.effects);
+      if (def) {
+        const max = String(built.system.uses?.max ?? ""), cur = String(item.system?.uses?.max ?? "");
+        if (max !== cur && (entry.uses ? cur === String(entry.uses.max) || !cur : !cur || (entry.kind === "consumable" && cur === "1"))) {
+          update["system.uses.max"] = max; update["system.uses.recovery"] = foundry.utils.deepClone(built.system.uses.recovery ?? []);
+          if (built.system.uses.spent) update["system.uses.spent"] = built.system.uses.spent;
+        } else if (def.recharge && max) {
+          // Solo la recarga de fábrica («todas al alba»): una puesta a mano se respeta.
+          const now = [...(item.system?.uses?.recovery ?? [])], want = built.system.uses.recovery ?? [];
+          if (now.length + want.length && now.every(r => (r.type ?? "recoverAll") === "recoverAll") && JSON.stringify(now) !== JSON.stringify(want)) update["system.uses.recovery"] = foundry.utils.deepClone(want);
+        }
+        if (entry.kind === "consumable" && item.system?.uses?.autoDestroy !== built.system.uses.autoDestroy) update["system.uses.autoDestroy"] = built.system.uses.autoDestroy;
+        if (built.system.proficient !== null && built.system.proficient !== undefined && item.system?.proficient == null) update["system.proficient"] = built.system.proficient;
+        const props = new Set(item.system?.properties ?? []), add = (def.props ?? []).filter(p => !props.has(p)), drop = (def.drop ?? []).filter(p => props.has(p));
+        if (add.length || drop.length) update["system.properties"] = [...props, ...add].filter(p => !drop.includes(p));
+      }
+      if (entry.kind === "weapon") {
+        // Los ataques aparte («Vs. infernal») sobran: ahora lo suma el propio ataque.
+        if (def && !entry.baneActs) for (const a of listActs(item)) if (/^aaBane0/.test(a.id ?? a._id ?? "")) unsetPath(update, `system.activities.${a.id ?? a._id}`);
+        const now = actIn(item, "aaAttack00000000")?.damage?.parts, want = built.system.activities.aaAttack00000000?.damage?.parts;
+        if (def?.dmg && now && plainParts(now) === (DAMAGE_52[id] ?? "") && plainParts(want) !== plainParts(now)) update["system.activities.aaAttack00000000.damage.parts"] = foundry.utils.deepClone(want);
+        if (id in MAGIC_52 && Number(item.system?.magicalBonus) === MAGIC_52[id]) update["system.magicalBonus"] = def.magic === null ? "" : String(def.magic);
+        if (def?.types && [...(item.system?.damage?.base?.types ?? [])].join() === entry.damage.types.join()) update["system.damage.base.types"] = [...def.types];
+        if (def?.reach && item.system?.range?.value !== def.reach.value) { update["system.range.value"] = def.reach.value; update["system.range.long"] = def.reach.long; }
+      }
+    }
+    // Mejoras de la forja ya puestas.
+    const has = (p) => item.system?.properties?.has?.(p) ?? [...(item.system?.properties ?? [])].includes(p);
+    for (const [p, key] of Object.entries({ ...FORGE_FX_ACTS, aaDefiant: DEFIANT, aaRepeatingMod: REPEAT_SHOT })) {
+      if (!has(p)) continue;
+      const fx = forgeEffect(item, p), cur = actIn(item, key);
+      if (!cur) { const act = forgeActivity(p, item); if (act) update[`system.activities.${key}`] = { ...act, ...(fx ? { effects: [{ _id: fx._id }] } : {}) }; }
+      else if (fx && !cur.effects?.length) update[`system.activities.${key}.effects`] = [{ _id: fx._id }];
+      if (fx) missing([fx]);
+    }
+    if (has("aaPocketHolding") && item.actor?.createEmbeddedDocuments && !all(item.actor.items).some(i => i.flags?.[MODULE_ID]?.pocketOf === item.id)) await item.actor.createEmbeddedDocuments("Item", [pocketData(item)]);
+    if (!Object.keys(update).length && !effects.length) return;
+    if (Object.keys(update).length) await item.update(update);
+    if (effects.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(effects), { keepId: true });
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 const ATTACK_ONLY_AMMO = Object.freeze({
   "hasted-ammo": 2,
   "vampiric-ammo": 1,
@@ -1617,6 +1711,7 @@ export async function runMigrations() {
     + await once("2.7.50", migrateArmorProps, "armaduras")
     + await once("2.7.51", migrateWeaponProps, "armas")
     + await once("2.7.52", migrateWeaponDice, "daño de armas")
+    + await once("2.7.53", migrateMagicItems, "objetos mágicos")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

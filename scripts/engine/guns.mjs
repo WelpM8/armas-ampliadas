@@ -289,6 +289,8 @@ async function misfireCard(actor, item, natural) {
 }
 
 async function breakGun(actor, item, natural) {
+  // Irrompible: las runas de la forja evitan la rotura; el disparo falla igual.
+  if (hasProp(item, "aaUnbreakableWpn")) return ChatMessage.create({ content: chatCard({ img: item.img, title: loc("Prop.aaUnbreakableWpn"), subtitle: item.name, body: `<p>${esc(loc("Guns.Unbreakable", { name: item.name }))}</p>` }), speaker: { alias: actor?.name ?? item.name } });
   await item.setFlag(MODULE_ID, "broken", true);
   await misfireCard(actor, item, natural);
 }

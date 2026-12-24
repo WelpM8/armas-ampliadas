@@ -9,6 +9,8 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { aeChange, aeTypeOf, isMagicArmor } from "./util.mjs";
 import { hasProp, propValue } from "../registry.mjs";
 import { WHEN, rollMode, rollWhen } from "../roll-modes.mjs";
+import { fxChanges } from "../magic-parts.mjs";
+import { bareItems } from "./magic-items.mjs";
 
 const ARMOR_CATS = new Set(["light", "medium", "heavy"]);
 const isTower = (i) => i.type === "equipment" && i.system?.type?.value === "shield"
@@ -261,6 +263,9 @@ export async function syncGuard(actor) {
     if (effProf > effDex) chitinBonus = effProf - effDex;
   }
   await syncMagicArmor(actor);
+  // Brazales, túnicas y anillos que solo protegen sin armadura (o sin armadura ni escudo).
+  const bare = bareItems(actor);
+  await syncEffect(actor, "magicBare", bare.length, { name: bare.map(b => b.item.name).join(", "), img: bare[0]?.item.img ?? "", description: loc("MagicItem.Note.bare") }, bare.flatMap(b => fxChanges(b.changes)));
   await syncEffect(actor, "motrChitin", chitinBonus, {
     name: loc("Engine.ChitinAC"), img: "icons/equipment/chest/breastplate-chitin-purple.webp", description: loc("PropDesc.aaChitin")
   });

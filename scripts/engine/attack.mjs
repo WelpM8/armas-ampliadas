@@ -18,6 +18,9 @@ import { isOilActive, llOilsOf } from "./oils.mjs";
 import { coatingNote } from "./herb-coatings.mjs";
 import { llBrandOf, llRelOf } from "./guns.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
+import { REPEAT_SHOT } from "../forge-fx.mjs";
+import { chatCard } from "../chat-card.mjs";
+import { magicNotes, magicAdvantage, magicAttackBonus, magicTriggers, wearsMetal } from "./magic-items.mjs";
 
 const isGoblin = (actor) => {
   if (!actor) return false;
@@ -190,6 +193,10 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   const ranged = ["ranged", "thrown", "thrown-offhand"].includes(mode) || item.system?.attackType === "ranged";
   if (ranged && hasProp(item, "aaWatertravel")) note(config, "aaNotes", loc("Engine.Watertravel"));
   targetDefences(process, config, { item, actor, tgt, tActor, ranged });
+  // Objetos mágicos con nombre propio: bonificador contra ciertas criaturas, cobertura que ignoran, juegos de proyectiles.
+  for (const b of magicAttackBonus({ item, ammo, actor, target: tActor, mode })) { config.parts.push(String(b.n)); note(config, "aaReasons", b.why); }
+  const mark = magicAdvantage({ item, ammo, target: tActor });
+  if (mark) { addSide(config, "adv", mark); note(config, "aaReasons", loc("Engine.Adv", { why: mark })); }
   if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const adv = (why) => { addSide(config, "adv", why); note(config, "aaReasons", loc("Engine.Adv", { why })); };
   const dis = (why) => { addSide(config, "dis", why); note(config, "aaReasons", loc("Engine.Dis", { why })); };
@@ -562,7 +569,7 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
     config.options.criticalSuccess = Math.min(cur, 19);
     note(config, "aaReasons", loc("Engine.HemmorhagingAmmo"));
   }
-  if (ammoId === "shock-ammo" && tActor && armorOf(tActor) === "armor") adv(loc("Engine.ShockAmmo"));
+  if (ammoId === "shock-ammo" && tActor && wearsMetal(tActor)) adv(loc("Engine.ShockAmmo"));
   if (ammoId === "dragontooth-ammo" && matchesCreatureType(tActor, "dragon")) {
     config.parts.push("1");
     note(config, "aaReasons", loc("Engine.DragontoothDragon"));
@@ -820,6 +827,18 @@ export async function onAttackRolled(rolls, data = {}) {
   const ammo = typeof ammoIdRolled === "object" ? ammoIdRolled : (ammoIdRolled ? actor?.items?.get?.(ammoIdRolled) : null);
   const props = onHitProps(item, ammo);
   if (hit && props.length) await applyOnHit(tActor, props, actor);
+  if (hit && subject?.type === "attack") {
+    const natural = Number(roll.dice?.[0]?.total ?? roll.d20?.total);
+    const ctx = { item, ammo, actor, target: tActor, mode: rolledMode };
+    if (natural === 20) await magicTriggers("20", ctx);
+    if (roll.isCritical) await magicTriggers("crit", ctx);
+  }
+  // Repetidora: tras un crítico sale otro virote. El segundo disparo no encadena más.
+  if (hit && roll.isCritical && hasProp(item, "aaRepeatingMod") && subject?.id !== REPEAT_SHOT && actor?.isOwner) ChatMessage.create?.({
+    speaker: { alias: actor.name },
+    content: chatCard({ img: item.img, title: loc("Prop.aaRepeatingMod"), subtitle: item.name, body: `<p>${loc("Engine.RepeatShot", { target: tActor.name })}</p>`,
+      buttons: [{ action: "aa-magic-act", icon: "fa-solid fa-crosshairs", label: loc("Build.Act.aaRepeatingMod"), data: { item: item.uuid, act: REPEAT_SHOT, target: tActor.uuid } }] })
+  });
 }
 
 /** Marca (o seca) un arma de pólvora mojada. */
@@ -866,11 +885,32 @@ const originNameOf = (obj) => {
   return o.name ?? "";
 };
 
+const HOLY_FT = 15;
+const holyWeapon = (a) => a?.statuses?.has?.("unconscious") ? null : [...(a?.items ?? [])].find(i => i.type === "weapon" && i.system?.equipped && hasProp(i, "aaHolyAura")) ?? null;
+/** El arma sagrada que protege a esta criatura: la suya o la de un aliado a 15 pies. Devuelve su nombre. */
+export function holyAura(actor) {
+  const own = holyWeapon(actor);
+  if (own) return own.name;
+  const me = tokenOf(actor);
+  if (!me) return null;
+  const side = (t) => (t.document ?? t).disposition;
+  const ally = (globalThis.canvas?.tokens?.placeables ?? []).find(t => t !== me && t.actor && side(t) === side(me) && holyWeapon(t.actor) && distance(me, t) <= HOLY_FT);
+  return ally ? holyWeapon(ally.actor).name : null;
+}
+/** ¿La salvación es contra un conjuro o un efecto mágico? Lo dice el origen: un conjuro o un objeto con la propiedad mágica. */
+function isMagicalSave(process, config) {
+  const o = process?.origin ?? process?.item ?? config?.origin ?? process?.workflow?.item ?? null;
+  const src = typeof o === "string" ? globalThis.fromUuidSync?.(o) : o;
+  const item = src?.item ?? src;
+  return item?.type === "spell" || !!item?.system?.properties?.has?.("mgc");
+}
+
 function onPreSave(config) {
   const actor = config?.subject ?? config?.actor ?? null;
   if (!actor) return;
   const keys = equippedNyborKeys(actor);
   const ab = config?.ability ?? config?.abilityId ?? "";
+  if (isMagicalSave(config) && holyAura(actor)) config.advantage = true;
   if (keys.has("cursedSluggish") && ab === "dex") config.disadvantage = true;
   if (keys.has("dragonscale")) {
     const srcText = `${originNameOf(config)} ${config?.item?.name ?? ""} ${config?.flavor ?? ""}`.toLowerCase();
@@ -900,6 +940,12 @@ function onBuildSave(process, config, index = 0) {
     }
     note(config, "aaNotes", loc("Engine.NyborDragonscale"));
   }
+  // Arma sagrada desenvainada: quien la empuña y sus aliados a 15 pies salvan con ventaja contra conjuros y efectos mágicos.
+  const holy = holyAura(actor);
+  if (holy) {
+    if (isMagicalSave(process, config)) { (config.options ??= {}).advantage = true; note(config, "aaReasons", loc("Engine.Adv", { why: holy })); }
+    else note(config, "aaNotes", loc("Engine.HolyAura", { name: holy }));
+  }
   if (ab === "con") {
     const eq = actor.items?.filter?.(i => i.system?.equipped) ?? [];
     if (eq.some(i => hasProp(i, "aaBreathable"))) note(config, "aaNotes", loc("Engine.Breathable"));
@@ -909,8 +955,9 @@ function onBuildSave(process, config, index = 0) {
 }
 
 const isRageFeature = (i) => i.type === "feat" && (i.system?.identifier === "rage" || /^(rage|furia)$/i.test(String(i.name ?? "").trim()));
-/** Lo que las armaduras mágicas dan solo en ciertas pruebas: en combate, si tienes Furia… El resto se avisa en la tirada. */
+/** Lo que los objetos mágicos dan solo en ciertas pruebas: en combate, si tienes Furia… El resto se avisa en la tirada. */
 function magicArmorSkill(actor, sk, config, eq) {
+  for (const text of magicNotes(eq, sk)) note(config, "aaNotes", text);
   for (const it of eq) {
     const key = wornMagic(it) ? MAGIC_ARMOR_FX[it.flags?.[MODULE_ID]?.id]?.notes?.[sk] : null;
     if (!key) continue;
@@ -933,6 +980,8 @@ function onBuildSkill(process, config, index = 0) {
     config.options.advantage = true;
     note(config, "aaNotes", loc("Engine.NyborRangerSkill"));
   }
+  if (sk === "ath" && eq.some(i => hasProp(i, "aaVaulting"))) note(config, "aaNotes", loc("Engine.Vaulting"));
+  if ((sk === "dec" || sk === "prf") && eq.some(i => hasProp(i, "aaCostumed"))) note(config, "aaNotes", loc("Engine.Costumed"));
   if (sk === "ste" && keys.has("shadowtop")) note(config, "aaNotes", loc("Engine.NyborShadowtop"));
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingHarness"))) note(config, "aaNotes", loc("Engine.ClimbingHarness"));
   if (sk === "ath" && eq.some(i => hasProp(i, "aaClimbingSpikes"))) note(config, "aaNotes", loc("Engine.ClimbingSpikes"));

@@ -19,6 +19,7 @@ import { applyHerbCoating, expireHerbCoatings } from "./engine/herb-coatings.mjs
 import { POISON_BY_ID, coatWeaponWithPoison, isCoatablePoison } from "./engine/poisons.mjs";
 import { adjustIntoxication, getIntoxicationState, recoverIntoxication } from "./engine/intoxication.mjs";
 import { touched } from "./engine/util.mjs";
+import { SRD_FORMS, SRD_SPELLS } from "./data/srd-refs.mjs";
 import { statesOf, toolsOf, upgradesOf } from "./apps/hud.mjs";
 import { TERRAINS, applyFirearmBrand, applyFirearmQuality, applyUpgrade, removeFirearmBrand, removeUpgrade, upgradeOptions, upgradePlan } from "./upgrades.mjs";
 import { applyMaterial, materialOptions, materialPlan, removeMaterial } from "./materials.mjs";
@@ -230,6 +231,20 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       if (!game.packs?.get) return skip();
       const missing = PACKS.filter(p => !game.packs.get(`${MODULE_ID}.${p}`));
       return missing.length ? fail(missing.join(", ")) : pass(loc("Diag.Count", { n: PACKS.length }));
+    });
+    // Los objetos mágicos lanzan conjuros e invocan criaturas de los compendios del sistema: que estén donde se espera.
+    await check("data", "srd", async () => {
+      const want = { spells: [], spells24: [], monsters: Object.entries(SRD_FORMS) };
+      for (const [k, [id, , pack = "spells"]] of Object.entries(SRD_SPELLS)) want[pack].push([k, id]);
+      const missing = [];
+      for (const [name, list] of Object.entries(want)) {
+        const pack = game.packs?.get?.(`dnd5e.${name}`);
+        if (!pack) { if (list.length) missing.push(`dnd5e.${name}`); continue; }
+        const ids = new Set([...(await pack.getIndex?.() ?? [])].map(e => e._id));
+        missing.push(...list.filter(([, id]) => !ids.has(id)).map(([k]) => k));
+      }
+      if (!game.packs?.get?.("dnd5e.spells")) return skip(loc("Diag.NoPack"));
+      return missing.length ? fail(missing.join(", ")) : pass(loc("Diag.Count", { n: Object.values(want).flat().length }));
     });
     await check("data", "lang", () => {
       if (!game.i18n?.has) return skip();

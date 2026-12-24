@@ -41,7 +41,7 @@ export const AMETHYST_GEAR = Object.freeze([
   {"id":"ad-mirror-wall","en":"Mirror, Wall Glass","es":"Espejo de pared","cost":100,"weight":35,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-mirror-dressing","en":"Mirror, Dressing Glass","es":"Espejo de tocador","cost":30,"weight":100,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-money-belt","en":"Money Belt","es":"Cinturón oculto para monedas","cost":2,"weight":0,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},
-  {"id":"ad-net","en":"Net (AD)","es":"Red (AD)","cost":1,"weight":3,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon","use":{"type":"save","ability":"dex","dc":12,"range":15}},
+  {"id":"ad-net","en":"Net (AD)","es":"Red (AD)","cost":1,"weight":3,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon","use":{"type":"save","ability":"dex","dc":12,"range":15,"restrain":true}},
   {"id":"ad-potion-bandoleer","en":"Potion Bandoleer (12)","es":"Bandolera de pociones (12)","cost":10,"weight":1,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-potion-belt","en":"Potion Belt (8, AD)","es":"Cinturón de pociones (8, AD)","cost":8,"weight":1,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},
   {"id":"ad-potion-pouch","en":"Potion Pouch (3)","es":"Bolsa de pociones (3)","cost":3,"weight":1,"kind":"equipment","subtype":"trinket","folder":"gear","rarity":"common","book":"amethystDragon"},

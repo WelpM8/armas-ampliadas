@@ -1,3 +1,25 @@
+## 2.7.53
+
+### Objetos mágicos con nombre propio
+- `scripts/magic-parts.mjs` (antes `magic-armor.mjs`) construye las actividades y los efectos de cuatro tablas con el mismo formato: `data/magic-armor-fx.mjs`, `magic-weapon-fx.mjs`, `magic-gear-fx.mjs` y `magic-ammo-fx.mjs`. Conjuros y criaturas del SRD en `data/srd-refs.mjs`; los conjuros de *Forged in Magic* salen del compendio del módulo.
+- `engine/magic-items.mjs`: daño y ataque contra ciertas criaturas (`hit`, `bonus`), dados de crítico (`crit`), tarjetas con la acción del objeto (`offer`), efectos que se ponen al impactar (`riders`), cargas que se ganan golpeando (`gain`), golpes sin armas (`fists`) y protección sin armadura (`bare`, `unarmored`).
+- Los objetos que se quedan en texto están apuntados, con su motivo, en `WEAPON_TEXT_ONLY` y `GEAR_TEXT_ONLY`; `tests/magic-effects.test.mjs` no deja que haya otros.
+- Los fetiches con cargas o que se recargan ya no se destruyen al primer uso.
+
+### Datos corregidos (no coincidían con su texto)
+- Daño extra: Ira 2d6 → 2d8 fuego; Madre de las Sombras 2d6 → 1d10 necrótico; Inquebrantable, Martillo de la claridad, Aullaalmas, Látigo de la hussuma y Brazalete de cola esmeralda no lo tenían; Espada aullante, Santos Soldados y Arco atronador no lo llevan; Flamígera Firecrux solo con la hoja encendida (2d6); Látigo del Rey Demonio solo con sangre infernal; Fuego nocturno cambia el tipo a radiante.
+- Látigo de la hussuma +2 → +1; Misericordia: +2 solo contra muertos vivientes. Muerte silenciosa: alcance normal 320. Clavas del doble: arrojadizas 20/40. Forjador de cadenas: vestida, no arrojadiza.
+- Los ataques aparte «Vs. infernal», «Vs. trol»… desaparecen: lo suma el propio ataque.
+- Sintonización de las armas de *Tome of Heroes*, *Locked & Loaded* y arcanas: se guardaba como `true` y dnd5e no la reconocía.
+- Textos: *Vara del segador* y *Honda buscadora* estaban cortadas; la ficha inglesa del *Tabardo del guerrero renuente* llevaba pegado otro capítulo del libro. *Culdari* dice sus valores.
+
+### Forja
+- `scripts/forge-fx.mjs`: Sagrada, Desafiante, Repetidora, Bolsillo de contención, Irrompible, Frenadora, De salto y Disfrazada hacen algo. Soporífera, Gancho aturdidor, Paralizante e Invulnerable ponen su efecto.
+
+### Estados que no se ponían
+- Granadas cáscara de destello y de polvo (la clave estaba mal escrita: `blinded` en vez de `blind`), Red (AD), Bomba antimagia (constructos), Flechas y Virotes de hechizo.
+- *Abrasametales* y *Descarga* miran si la armadura es de metal, no solo si hay armadura.
+
 ## 2.7.52
 
 ### Daño de las armas (balanceo intencional)

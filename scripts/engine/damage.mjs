@@ -22,6 +22,8 @@ import { consumePoisonHit, poisonSaveCard } from "./poisons.mjs";
 import { llBrandOf } from "./guns.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
+import { DEFIANT } from "../forge-fx.mjs";
+import { isMagicAct, magicCrit, magicDamage, magicTriggers, wearsMetal } from "./magic-items.mjs";
 import { SHATTER_MODE, breakImprovised, canShatter, markShatter, maximizeParts, rolledShatter, shatterLabel, shatterUsed } from "../improvised-fighting.mjs";
 
 const TWF_FEAT = /two-weapon fighting|lucha con dos armas/i;
@@ -349,6 +351,8 @@ export function onPreDamage(config) {
   if (item.type !== "weapon") return;
   const ammo = config.ammunition && typeof config.ammunition === "object" ? config.ammunition : null;
   const subject = subjectOf(config);
+  // La acción propia de un arma mágica (su onda, su veneno) no es un golpe: no lleva nada del arma.
+  if (isMagicAct(item, subject)) return;
   const rawMode = config.attackMode ?? config.options?.attackMode ?? subject?.attackMode ?? null;
   const mode = resolveAttackMode(item, subject, rawMode);
   const atkActor = actorOf(config);
@@ -359,8 +363,10 @@ export function onPreDamage(config) {
   // Aceite de brillo argénteo: el arma cuenta como plateada mientras dure.
   const hasSilverSheen = [...(atkActor?.effects ?? [])].find(e => !e.disabled && e.flags?.[MODULE_ID]?.buff === "silver-sheen-oil");
   const hasEqUnarmedMod = eqItems.some(eq => hasProp(eq, "aaFingerblades") || hasProp(eq, "aaSparkBracers"));
-  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod && !hasSilverSheen) return;
   const tActor = damageTargets(config)[0]?.actor ?? null;
+  const magic = magicDamage({ item, ammo, actor: atkActor, target: tActor, mode });
+  const hasMagic = magic.flat.length || magic.dice.length || magic.notes.length || magic.fistType || magic.magic;
+  if (!touched(item) && !touched(ammo) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqNyb && !hasEqBalanced && !hasEqUnarmedMod && !hasSilverSheen && !hasMagic) return;
   const base = config.subject?.damage?.includeBase !== false ? baseRoll(config) : null;
   const _aaBefore = base && Array.isArray(base.parts) ? baseState(base) : null;
   try {
@@ -904,7 +910,7 @@ export function onPreDamage(config) {
     } else if (eaExtra.smiteVs) {
       extra(matchesCreatureType(tActor, eaExtra.smiteVs) ? "3d8" : eaExtra.formula, eaExtra.type);
     } else if (eaExtra.vs === "metal") {
-      if (tActor && (armorOf(tActor) === "armor" || matchesCreatureType(tActor, "construct"))) extra(eaExtra.formula, eaExtra.type);
+      if (tActor && wearsMetal(tActor)) extra(eaExtra.formula, eaExtra.type);
     } else if (Array.isArray(eaExtra.vs)) {
       if (tActor && matchesCreatureType(tActor, eaExtra.vs)) {
         extra(eaExtra.formula, eaExtra.type);
@@ -1017,6 +1023,15 @@ export function onPreDamage(config) {
     }
     if (aBrands.some(b => b.key === "cripple") && ref) notes(ref, loc("Engine.BrandCripple"));
     if (aBrands.some(b => b.key === "bloodReader") && ref) notes(ref, loc("Engine.BrandBloodReader"));
+  }
+  // Objetos mágicos con nombre propio: lo que suman el arma, su munición y los guantes (data/magic-*-fx.mjs).
+  if (base) for (const f of magic.flat) { base.parts.push(String(f.n)); notes(base, f.why); }
+  for (const d of magic.dice) { extra(d.formula, d.type ?? typeOf(item, ref)); if (ref) notes(ref, d.why); }
+  if (ref) for (const n of magic.notes) notes(ref, n);
+  if (base && magic.fistType) { base.options ??= {}; base.options.type = magic.fistType; base.options.types = [magic.fistType]; }
+  if (base && magic.magic) {
+    const props = ((base.options ??= {}).properties ??= []);
+    if (props instanceof Set) props.add("mgc"); else if (!props.includes("mgc")) props.push("mgc");
   }
   // Forged in Magic: Reforged — armas únicas
   if (itemId === "fimr-beltines-kiss" && !isBaneHandled(item, "item:fimr-beltines-kiss")) {
@@ -1153,13 +1168,24 @@ export function onPreDamage(config) {
 }
 
 const HARDENED = "aaHardened000000";
-const hardenedAct = (item) => item?.system?.activities?.get?.(HARDENED) ?? item?.system?.activities?.[HARDENED] ?? null;
-/** ¿Le queda a esta pieza endurecida su uso del descanso largo? */
-const hardenedReady = (item) => { const u = hardenedAct(item)?.uses; return !!u && (Number(u.spent) || 0) < (Number(u.max) || 0); };
-/** Gasta el uso de la pieza endurecida que acaba de parar un crítico. Lo hace el cliente del DJ. */
-async function spendHardened({ uuid }) {
+const actOf = (item, id) => item?.system?.activities?.get?.(id) ?? item?.system?.activities?.[id] ?? null;
+/** ¿Le queda a esta pieza su uso para parar un crítico? */
+const spareUse = (item, id) => { const u = actOf(item, id)?.uses; return !!u && (Number(u.spent) || 0) < (Number(u.max) || 0); };
+/** Lo que puede parar un crítico una vez: el escudo desafiante (reacción; vuelve en un descanso corto) antes que lo endurecido. */
+function critStopper(victim) {
+  const worn = [...(victim?.items ?? [])].filter(i => i.system?.equipped);
+  const free = !["incapacitated", "stunned", "paralyzed", "unconscious", "petrified"].some(s => victim?.statuses?.has?.(s)) && !globalThis.MidiQOL?.hasUsedReaction?.(victim);
+  const shield = free ? worn.find(i => hasProp(i, "aaDefiant") && spareUse(i, DEFIANT)) : null;
+  if (shield) return { item: shield, id: DEFIANT, note: "Engine.DefiantShield" };
+  const plates = worn.find(i => hasProp(i, "aaHardened") && spareUse(i, HARDENED));
+  return plates ? { item: plates, id: HARDENED, note: "Engine.HardenedPlates" } : null;
+}
+/** Gasta el uso de la pieza que acaba de parar un crítico (y la reacción, si es el escudo). Lo hace el cliente del DJ. */
+async function spendHardened({ uuid, id = HARDENED }) {
   const item = await fromUuid(uuid);
-  if (hardenedReady(item)) await item.update({ [`system.activities.${HARDENED}.uses.spent`]: (Number(hardenedAct(item).uses.spent) || 0) + 1 });
+  if (!spareUse(item, id)) return;
+  await item.update({ [`system.activities.${id}.uses.spent`]: (Number(actOf(item, id).uses.spent) || 0) + 1 });
+  if (id === DEFIANT && item.actor) await globalThis.MidiQOL?.setReactionUsed?.(item.actor);
 }
 
 /** La armadura de adamantina del objetivo (o la que lo imita) convierte el crítico en un golpe normal. Vale contra cualquier arma. */
@@ -1168,13 +1194,13 @@ function cancelCrit(process, config) {
   const victim = damageTargets(process)[0]?.actor;
   const armor = victim?.system?.attributes?.ac?.equippedArmor;
   const hardened = (Array.isArray(armor?.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : []).some(e => e.key === "hardenedArmor");
-  // Endurecida (armadura o escudo): una vez por descanso largo. Se gasta al tirar el daño, no al abrir la ventana.
-  const spare = [...(victim?.items ?? [])].find(i => i.system?.equipped && hasProp(i, "aaHardened") && hardenedReady(i));
+  // Endurecida y Desafiante: un uso. Se gasta al tirar el daño, no al abrir la ventana.
+  const spare = critStopper(victim);
   const why = armor?.system?.properties?.has?.("ada") || hardened ? (hardened ? "Engine.HardenedArmor" : "Engine.Adamantine")
     : armor && enchantsOf(armor).some(e => e.key === "adamantine") ? "Engine.NyborAdamantine" : null;
   if (!why && !spare) return false;
   config.options.isCritical = false;
-  if (!why) { config.options.aaHardened = spare.uuid; notes(config, loc("Engine.HardenedPlates", { item: spare.name })); return true; }
+  if (!why) { config.options.aaHardened = { uuid: spare.item.uuid, id: spare.id }; notes(config, loc(spare.note, { item: spare.item.name })); return true; }
   notes(config, loc(why));
   return true;
 }
@@ -1206,6 +1232,7 @@ export function onBuildDamage(process, config, index = 0) {
   if (item.type !== "weapon") return;
   const gcWId = item.flags?.[MODULE_ID]?.baseId ?? item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
   const subject = subjectOf(process);
+  if (isMagicAct(item, subject)) return;
   const rawMode = config.attackMode ?? config.options.attackMode ?? process.attackMode ?? process.config?.attackMode ?? process.formData?.attackMode ?? subject?.attackMode ?? null;
   const mode = resolveAttackMode(item, subject, rawMode);
   const atkActorEarly = actorOf(process);
@@ -1391,6 +1418,7 @@ export function onBuildDamage(process, config, index = 0) {
   const armor = tActor?.system?.attributes?.ac?.equippedArmor;
   if (cancelCrit(process, config)) return;
   // Aquí y no antes de la ventana: el crítico también se elige en ella, y la adamantina lo quita.
+  magicCrit({ item, ammo: ammoEarly, actor: actorOf(process), target: tActor, mode }).forEach((part, i) => addOnCrit(config, `magic${i}`, part));
   if (gcWId === "gc-fiercebane-rifle") addOnCrit(config, "fiercebane", "1d10[radiant]");
   if (hasProp(item, "aaThundering")) addOnCrit(config, "thundering", "1d8[thunder]");
   const nybVicious = (Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : []).find(e => e.key === "vicious");
@@ -1599,7 +1627,7 @@ export function woundClosingHitDie(config) {
 
 export function onDamageRolled(rolls, data = {}) {
   const saved = rolls?.find?.(r => r?.options?.aaHardened)?.options.aaHardened;
-  if (saved) asGM("spendHardened", { uuid: saved }).catch(err => console.warn(`${MODULE_ID} | endurecida`, err));
+  if (saved) asGM("spendHardened", saved).catch(err => console.warn(`${MODULE_ID} | endurecida`, err));
   const cmItem = data?.subject?.item ?? data?.item;
   const cmActor = data?.subject?.actor ?? cmItem?.actor;
   const isStrRanged = cmItem?.type === "weapon" && (Number(cmItem?.flags?.[MODULE_ID]?.fbStrReq) > 0 || hasProp(cmItem, "aaCumbersome") || hasProp(cmItem, "aaLLBulky"));
@@ -1616,6 +1644,7 @@ export function onDamageRolled(rolls, data = {}) {
   }
   const item = data?.subject?.item ?? data?.item ?? null;
   if (item?.type !== "weapon" || (!game?.user?.isGM && !item?.isOwner)) return;
+  if (isMagicAct(item, data?.subject)) return;
   // Lucha improvisada: el objeto destrozado se rompe (sólo quien lo tiró, para no romperlo dos veces).
   if (item.uuid && rolledShatter(item, rolls)) {
     lastAttackMode.delete(item.uuid);
@@ -1656,9 +1685,15 @@ export function onDamageRolled(rolls, data = {}) {
       flags: { [MODULE_ID]: { kind: "mhOilSave", target: tActor?.uuid ?? null } }
     });
   }
-  if (!tActor) return;
   const atkActor = item.actor ?? item.parent;
   const totalDmg = (rolls ?? []).reduce((s, r) => s + (Number(r?.total) || 0), 0);
+  if ((data?.subject?.type ?? "attack") === "attack") {
+    const ctx = { item, ammo, actor: atkActor, target: tActor, mode: lastAttackMode.get(item.uuid)?.mode, dmg: totalDmg };
+    const hp = Number(tActor?.system?.attributes?.hp?.value), kills = hp > 0 && hp <= totalDmg;
+    magicTriggers("hit", ctx).then(() => kills ? magicTriggers("kill", ctx) : null)
+      .catch(err => console.warn(`${MODULE_ID} | objeto mágico`, err));
+  }
+  if (!tActor) return;
   // Dispersión (L&L): si el ataque impactó dentro del alcance normal, la mitad del daño a otra criatura a 5 pies.
   const sc = scatterHits.get(item.uuid);
   if (sc && Date.now() - sc.ts < 120000) {

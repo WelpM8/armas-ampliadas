@@ -22,23 +22,7 @@ const BPS = [["dr", "bludgeoning"], ["dr", "piercing"], ["dr", "slashing"], ["ra
 const AC = (n) => ["raw", "system.attributes.ac.bonus", "add", `+${n}`];
 const FOOTING = [["when", "check:str", "adv", SHOVE], ["when", "save:str", "adv", SHOVE], ["when", "save:dex", "adv", SHOVE]];
 
-/** Conjuros del SRD (compendios de dnd5e): las reglas de 2014 primero; dos que el SRD 5.1 no trae, de las de 2024. */
-export const SRD_SPELLS = Object.freeze({
-  aid: ["Opwh2PdX4runSBlm", 2], alterSelf: ["8RTDOt80u8aBv9qx", 2], augury: ["4v2H3hHb3Ph9XLNd", 2], bless: ["8dzaICjGy6mTUaUr", 1],
-  blink: ["GSvLWcdCZLQkilXT", 3], chromaticOrb: ["phbsplChromaticO", 1, "spells24"], disguiseSelf: ["A3q2gTNqG6fvNGrv", 1],
-  dispelMagic: ["15Fa6q1nH27XfbR8", 3], divineFavor: ["8MICCMeOXT3aJUy9", 1], dragonsBreath: ["phbsplDragonsBre", 2, "spells24"],
-  enhanceAbility: ["9eOZDBImVKxbeOyZ", 2], faerieFire: ["nqBDWkVOfcGZt4YU", 1], falseLife: ["7e3QXF10hLNDEdr6", 1], fly: ["yfbK8gZqESlaoY5t", 3],
-  fogCloud: ["IBJmWjzbQGu7M4UX", 1], guardianOfFaith: ["TgHsuhNasPbhu8MO", 4], invisibility: ["1N8dDMMgZ1h1YJ3B", 2], jump: ["ZrTc23tToJ0JpH2h", 1],
-  lesserRestoration: ["F0GsG0SJzsIOacwV", 2], longstrider: ["B0pnIcc52O6G8hi8", 1], majorImage: ["nslx2nT3p4lNkmdp", 3], message: ["icZokbgV1jIMpNCv", 0],
-  minorIllusion: ["oIzA2MEHwxhtQneU", 0], mirrorImage: ["X4c8xCkmF8U9HUMz", 2], mislead: ["MBMaQLwoy05qzMJ3", 5], mistyStep: ["wqfAVANuQonNBgnL", 2],
-  passWithoutTrace: ["pRMvmknwLf2tdMTj", 2], prayerOfHealing: ["MOEmz9N0j0QPkKEE", 2], seeInvisibility: ["DQzlB5Y3k791W5bH", 2],
-  seeming: ["mbFw57uyfLkyiw5k", 5], shatter: ["wJKpSvSTbSkTjqyb", 2], speakWithAnimals: ["aL1F8fvYLtNzUbKu", 1], thunderwave: ["WTbOQBsarsL1LuXJ", 1],
-  wallOfStone: ["NmoRmM1mhuM3pqnY", 5], waterWalk: ["YBda6nLKjxdT1LbS", 3], windWall: ["ew6GA8dJy2spQmFW", 3]
-});
-/** Criaturas del SRD en las que transforman algunas piezas. */
-export const SRD_FORMS = Object.freeze({
-  cockatrice: "EpYl7qifM5pq6W6B", gorgon: "nZthq6WHLhcdu3te", giantShark: "MWlwLlKXh8jUUxOL", bulette: "1ES45ODWg3pCrkzv"
-});
+export { SRD_FORMS, SRD_SPELLS } from "./srd-refs.mjs";
 
 export const MAGIC_ARMOR_FX = Object.freeze({
   /* ---------- Nybor: ligeras ---------- */

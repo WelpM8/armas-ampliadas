@@ -14,6 +14,7 @@ import { payGold, purseCp } from "./money.mjs";
 import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { MAGIC_UPGRADES, magicUpdate } from "./magic-sources.mjs";
+import { DEFIANT, REPEAT_SHOT, forgeEffect, pocketData, removePocket } from "./forge-fx.mjs";
 
 export const VENGEFUL_CREATURES = Object.freeze(["beast", "dragon", "fey", "giant", "monstrosity", "plant", "undead"]);
 export const DETECT_CREATURES = Object.freeze(["aberration", "celestial", "dragon", "elemental", "fey", "fiend", "giant", "undead"]);
@@ -530,6 +531,44 @@ function gheshAct(id, type, prop, { activation = "action", range = { override: f
   return act;
 }
 
+/** Acción que añade cada mejora. */
+const FORGE_ACTS = {
+  aaAttracting: () => gheshAct("aaAttracting0000", "save", "aaAttracting", { activation: "special", range: { override: true, value: "30", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
+  aaBracing: () => gheshAct("aaBracing0000000", "utility", "aaBracing", { activation: "reaction" }),
+  aaDisguised: () => gheshAct("aaDisguised00000", "utility", "aaDisguised", { uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaScalding: () => gheshAct("aaScalding000000", "damage", "aaScalding", { activation: "special", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, damage: { critical: { allow: false, bonus: "" }, parts: [{ number: 1, denomination: 4, bonus: "", types: ["fire"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
+  aaGlamoured: () => gheshAct("aaGlamoured00000", "utility", "aaGlamoured"),
+  aaDuplicit: () => gheshAct("aaDuplicit000000", "utility", "aaDuplicit", { range: { override: true, value: "30", units: "ft" } }),
+  aaEtherealness: () => gheshAct("aaEthereal000000", "utility", "aaEtherealness", { uses: { max: "1", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaInvulnerable: () => gheshAct("aaInvulnAct00000", "utility", "aaInvulnerable", { uses: { max: "1", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaIlluminating: () => gheshAct("aaIlluminat00000", "utility", "aaIlluminating"),
+  aaBeastSinger: () => gheshAct("aaBeastSing00000", "save", "aaBeastSinger", { activation: "special", range: { override: true, value: "15", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
+  aaStaggering: () => gheshAct("aaStaggering0000", "save", "aaStaggering", { activation: "action", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaTranquilizer: () => gheshAct("aaTranquil000000", "save", "aaTranquilizer", { activation: "action", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaUppercut: () => gheshAct("aaUppercut000000", "save", "aaUppercut", { activation: "action", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
+  aaWideStrike: () => gheshAct("aaWideStrike0000", "attack", "aaWideStrike", { activation: "action", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "2" } }, damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 6, bonus: "@mod", types: ["slashing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
+  aaGrappling: () => gheshAct("aaGrappling00000", "save", "aaGrappling", { activation: "special", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["str"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "5", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
+  aaWondrous: () => gheshAct("aaWondrous000000", "utility", "aaWondrous", { range: { override: true, value: "30", units: "ft" }, uses: { max: "1", spent: 0, recovery: [] } }),
+  aaDancing: () => gheshAct("aaDancing0000000", "utility", "aaDancing", { activation: "bonus", range: { override: true, value: "30", units: "ft" } }),
+  aaSwitching: () => gheshAct("aaSwitching00000", "save", "aaSwitching", { activation: "special", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
+  aaPathArcane: () => gheshAct("aaPathArcane0000", "utility", "aaPathArcane", { activation: "bonus" }),
+  aaPathBrutal: () => gheshAct("aaPathBrutal0000", "utility", "aaPathBrutal", { activation: "reaction" }),
+  aaPathSwift: () => gheshAct("aaPathSwift00000", "utility", "aaPathSwift", { activation: "reaction" }),
+  aaUnderslungFlamer: () => gheshAct("aaUnderFlamer000", "save", "aaUnderslungFlamer", { activation: "action", range: { override: true, units: "self" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "cone", size: "15", width: "", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "half", parts: [{ number: 6, denomination: 6, bonus: "", types: ["fire"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] }, uses: { max: "1", spent: 0, recovery: [{ period: "lr", type: "recoverAll" }] } }),
+  aaUnderslungShotgun: () => gheshAct("aaUnderShotgun00", "save", "aaUnderslungShotgun", { activation: "action", range: { override: true, units: "self" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "line", size: "15", width: "5", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "half", parts: [{ number: 1, denomination: 8, bonus: "", types: ["bludgeoning"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
+  aaBurstMech: (item) => gheshAct("aaBurstFire00000", "save", "aaBurstFire", { activation: "action", name: loc("Build.Act.burstFire"), range: { override: false, units: "" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "cube", size: "10", width: "", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @prof + @abilities.dex.mod" } }, damage: { onSave: "none", parts: [{ number: Number(item.system?.damage?.base?.number) || 1, denomination: Number(item.system?.damage?.base?.denomination) || 8, bonus: "", types: ([...(item.system?.damage?.base?.types ?? [])].length ? [...item.system.damage.base.types] : ["piercing"]), custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
+  aaDeflect: () => gheshAct("aaDeflect0000000", "utility", "aaDeflect", { activation: "reaction", name: loc("Build.Act.deflect"), roll: { name: loc("Build.Act.deflect"), formula: "1d4 + @prof" } }),
+  aaDoubleEnded: () => gheshAct("aaDoubleEnded000", "attack", "aaDoubleEnded", { activation: "bonus", name: loc("Build.Act.doubleEnded"), range: { override: true, value: "5", units: "ft" }, attack: { ability: "", bonus: "", critical: { threshold: null }, flat: false, type: { value: "melee", classification: "weapon" } }, damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
+  aaLucky: () => gheshAct("aaLucky000000000", "utility", "aaLucky", { activation: "special", name: loc("Build.Act.lucky"), roll: { name: loc("Build.Act.lucky"), formula: "1d20" }, uses: { max: "1", spent: 0, recovery: [{ period: "sr", type: "recoverAll" }] } }),
+  aaHalting: () => gheshAct("aaHalting0000000", "utility", "aaHalting", { activation: "reaction" }),
+  aaDefiant: () => gheshAct(DEFIANT, "utility", "aaDefiant", { activation: "reaction", uses: { max: "1", spent: 0, recovery: [{ period: "sr", type: "recoverAll" }] } }),
+  aaRepeatingMod: () => ({ ...gheshAct(REPEAT_SHOT, "attack", "aaRepeatingMod", { activation: "special", target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, damage: { critical: { bonus: "" }, includeBase: true, parts: [] } }),
+    attack: { ability: "", bonus: "", critical: { threshold: null }, flat: false, type: { value: "ranged", classification: "weapon" } } }),
+  aaBloodied: () => gheshAct("aaBloodied000000", "heal", "aaBloodied", { activation: "special", name: loc("Build.Act.bloodied"), target: { prompt: false, override: true, affects: { type: "self", count: "1" } }, healing: { number: 2, denomination: 6, bonus: "", types: ["healing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } } })
+};
+/** La acción de una mejora, recién hecha; null si no añade ninguna. */
+export const forgeActivity = (prop, item) => FORGE_ACTS[prop]?.(item) ?? null;
+
 function bashingActivity() {
   return {
     _id: "aaBashing0000000", type: "attack", name: loc("Build.Act.bashing"), sort: 20,
@@ -703,38 +742,10 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
   if (prop === "aaBlazing" && !item.system?.activities?.get?.("aaBlazing0000000")) {
     update["system.activities.aaBlazing0000000"] = blazingActivity();
   }
-  const gActs = {
-    aaAttracting: () => gheshAct("aaAttracting0000", "save", "aaAttracting", { activation: "special", range: { override: true, value: "30", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
-    aaBracing: () => gheshAct("aaBracing0000000", "utility", "aaBracing", { activation: "reaction" }),
-    aaDisguised: () => gheshAct("aaDisguised00000", "utility", "aaDisguised", { uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaScalding: () => gheshAct("aaScalding000000", "damage", "aaScalding", { activation: "special", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, damage: { critical: { allow: false, bonus: "" }, parts: [{ number: 1, denomination: 4, bonus: "", types: ["fire"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
-    aaGlamoured: () => gheshAct("aaGlamoured00000", "utility", "aaGlamoured"),
-    aaDuplicit: () => gheshAct("aaDuplicit000000", "utility", "aaDuplicit", { range: { override: true, value: "30", units: "ft" } }),
-    aaEtherealness: () => gheshAct("aaEthereal000000", "utility", "aaEtherealness", { uses: { max: "1", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaInvulnerable: () => gheshAct("aaInvulnAct00000", "utility", "aaInvulnerable", { uses: { max: "1", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaIlluminating: () => gheshAct("aaIlluminat00000", "utility", "aaIlluminating"),
-    aaBeastSinger: () => gheshAct("aaBeastSing00000", "save", "aaBeastSinger", { activation: "special", range: { override: true, value: "15", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
-    aaStaggering: () => gheshAct("aaStaggering0000", "save", "aaStaggering", { activation: "action", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaTranquilizer: () => gheshAct("aaTranquil000000", "save", "aaTranquilizer", { activation: "action", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "3", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaUppercut: () => gheshAct("aaUppercut000000", "save", "aaUppercut", { activation: "action", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["con"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
-    aaWideStrike: () => gheshAct("aaWideStrike0000", "attack", "aaWideStrike", { activation: "action", range: { override: true, value: "5", units: "ft" }, target: { prompt: true, override: false, affects: { type: "creature", count: "2" } }, damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 6, bonus: "@mod", types: ["slashing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
-    aaGrappling: () => gheshAct("aaGrappling00000", "save", "aaGrappling", { activation: "special", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["str"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] }, uses: { max: "5", spent: 0, recovery: [{ period: "day", type: "recoverAll" }] } }),
-    aaWondrous: () => gheshAct("aaWondrous000000", "utility", "aaWondrous", { range: { override: true, value: "30", units: "ft" }, uses: { max: "1", spent: 0, recovery: [] } }),
-    aaDancing: () => gheshAct("aaDancing0000000", "utility", "aaDancing", { activation: "bonus", range: { override: true, value: "30", units: "ft" } }),
-    aaSwitching: () => gheshAct("aaSwitching00000", "save", "aaSwitching", { activation: "special", range: { override: false, units: "" }, target: { prompt: true, override: false, affects: { type: "creature", count: "1" } }, save: { ability: ["wis"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "none", parts: [] } }),
-    aaPathArcane: () => gheshAct("aaPathArcane0000", "utility", "aaPathArcane", { activation: "bonus" }),
-    aaPathBrutal: () => gheshAct("aaPathBrutal0000", "utility", "aaPathBrutal", { activation: "reaction" }),
-    aaPathSwift: () => gheshAct("aaPathSwift00000", "utility", "aaPathSwift", { activation: "reaction" }),
-    aaUnderslungFlamer: () => gheshAct("aaUnderFlamer000", "save", "aaUnderslungFlamer", { activation: "action", range: { override: true, units: "self" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "cone", size: "15", width: "", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "half", parts: [{ number: 6, denomination: 6, bonus: "", types: ["fire"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] }, uses: { max: "1", spent: 0, recovery: [{ period: "lr", type: "recoverAll" }] } }),
-    aaUnderslungShotgun: () => gheshAct("aaUnderShotgun00", "save", "aaUnderslungShotgun", { activation: "action", range: { override: true, units: "self" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "line", size: "15", width: "5", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "10 + @prof" } }, damage: { onSave: "half", parts: [{ number: 1, denomination: 8, bonus: "", types: ["bludgeoning"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
-    aaBurstMech: () => gheshAct("aaBurstFire00000", "save", "aaBurstFire", { activation: "action", name: loc("Build.Act.burstFire"), range: { override: false, units: "" }, target: { prompt: true, override: false, template: { count: "1", contiguous: false, type: "cube", size: "10", width: "", height: "", units: "ft" }, affects: { type: "creature", count: "" } }, save: { ability: ["dex"], dc: { calculation: "", formula: "8 + @prof + @abilities.dex.mod" } }, damage: { onSave: "none", parts: [{ number: Number(item.system?.damage?.base?.number) || 1, denomination: Number(item.system?.damage?.base?.denomination) || 8, bonus: "", types: ([...(item.system?.damage?.base?.types ?? [])].length ? [...item.system.damage.base.types] : ["piercing"]), custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
-    aaDeflect: () => gheshAct("aaDeflect0000000", "utility", "aaDeflect", { activation: "reaction", name: loc("Build.Act.deflect"), roll: { name: loc("Build.Act.deflect"), formula: "1d4 + @prof" } }),
-    aaDoubleEnded: () => gheshAct("aaDoubleEnded000", "attack", "aaDoubleEnded", { activation: "bonus", name: loc("Build.Act.doubleEnded"), range: { override: true, value: "5", units: "ft" }, attack: { ability: "", bonus: "", critical: { threshold: null }, flat: false, type: { value: "melee", classification: "weapon" } }, damage: { critical: { bonus: "" }, includeBase: false, parts: [{ number: 1, denomination: 4, bonus: "@mod", types: ["bludgeoning"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } }] } }),
-    aaLucky: () => gheshAct("aaLucky000000000", "utility", "aaLucky", { activation: "special", name: loc("Build.Act.lucky"), roll: { name: loc("Build.Act.lucky"), formula: "1d20" }, uses: { max: "1", spent: 0, recovery: [{ period: "sr", type: "recoverAll" }] } }),
-    aaBloodied: () => gheshAct("aaBloodied000000", "heal", "aaBloodied", { activation: "special", name: loc("Build.Act.bloodied"), target: { prompt: false, override: true, affects: { type: "self", count: "1" } }, healing: { number: 2, denomination: 6, bonus: "", types: ["healing"], custom: { enabled: false, formula: "" }, scaling: { mode: "", number: 1, formula: "" } } })
-  };
-  if (gActs[prop]) {
-    const built = gActs[prop]();
+  const built = forgeActivity(prop, item);
+  if (built) {
+    const fx = forgeEffect(item, prop);
+    if (fx) built.effects = [{ _id: fx._id }];
     if (!item.system?.activities?.get?.(built._id)) update[`system.activities.${built._id}`] = built;
   }
   if (prop === "aaTwinNock" && isWeap) {
@@ -866,6 +877,9 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
   };
   await item.update(update);
 
+  const linked = forgeEffect(item, prop);
+  if (linked && item.createEmbeddedDocuments && !item.effects?.some?.(e => (e.id ?? e._id) === linked._id)) await item.createEmbeddedDocuments("ActiveEffect", [linked], { keepId: true });
+  if (prop === "aaPocketHolding" && item.actor?.createEmbeddedDocuments) await item.actor.createEmbeddedDocuments("Item", [pocketData(item)]);
   if (serial?.effects.length && item.createEmbeddedDocuments) await item.createEmbeddedDocuments("ActiveEffect", serial.effects, { keepId: true });
   // Active Effects automáticos para mejoras pasivas de armadura (Ghesh)
   const aeKey = {
@@ -929,6 +943,7 @@ export async function applyUpgrade(actor, item, prop, option = null, { pay = tru
 
 const UPGRADE_KEYS = new Set(UPGRADE_DEFS.map(d => d.key));
 const UPGRADE_ACTIVITY_IDS = {
+  aaHalting: "aaHalting0000000", aaDefiant: DEFIANT, aaRepeatingMod: REPEAT_SHOT,
   ...ARMOR_PROP_ACTIVITY_IDS,
   aaBashing: "aaBashing0000000", aaTripper: "aaTripper0000000", aaVenomous: "aaVenomous000000", aaBlazing: "aaBlazing0000000",
   aaAttracting: "aaAttracting0000", aaBracing: "aaBracing0000000", aaDisguised: "aaDisguised00000", aaScalding: "aaScalding000000",
@@ -959,6 +974,7 @@ export function appliedUpgrades(item) {
 /** Retira una mejora de forja concreta del objeto, limpiando sus flags, actividades y efectos. */
 export async function removeUpgrade(actor, item, prop) {
   if (!item || !prop) return item;
+  if (prop === "aaPocketHolding" && !await removePocket(item.actor, item)) return item;
   const props = new Set(item.system?.properties ?? []);
   const hist = item.flags?.[MODULE_ID]?.upgradeHistory?.[prop] ?? null;
   props.delete(prop);

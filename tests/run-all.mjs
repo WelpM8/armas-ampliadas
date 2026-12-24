@@ -58,6 +58,7 @@ const SUITES = [
   "descriptions.test.mjs",
   "magic-items.test.mjs",
   "magic-armor.test.mjs",
+  "magic-effects.test.mjs",
   "armor-choice.test.mjs",
   "weapon-choice.test.mjs",
   "gunsmith.test.mjs",

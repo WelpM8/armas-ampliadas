@@ -143,7 +143,7 @@ export const GEAR = Object.freeze([
   { id: "fine-powder-flask", en: "Fine-measure powder flask", es: "Frasco de pólvora de precisión", cost: 8, weight: 1, kind: "equipment", folder: "gear", book: "merchant" },
   // Monster Hunter's Armory
   { id: "antimagic-bomb", en: "Antimagic bomb", es: "Bomba antimagia", cost: 200, weight: 1, kind: "consumable", folder: "bombs", book: "monsterHunter",
-    use: { type: "save", ability: "cha", dc: 10, area: ["radius", 5], range: 60 } },
+    use: { type: "save", ability: "cha", dc: 10, area: ["radius", 5], range: 60, unconscious: true, seconds: 12 } },
   { id: "stun-bomb", en: "Stun bomb", es: "Bomba aturdidora", cost: 50, weight: 1, kind: "consumable", folder: "bombs", book: "monsterHunter",
     use: { type: "save", ability: "con", dc: 10, range: 60, affects: "creature", stun: true } },
   { id: "flame-bomb", en: "Flame bomb", es: "Bomba ígnea", cost: 50, weight: 1, kind: "consumable", folder: "bombs", book: "monsterHunter",

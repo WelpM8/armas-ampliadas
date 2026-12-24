@@ -16,7 +16,11 @@ import { ITEM_ICONS } from "./data/icons.mjs";
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R } from "./data/locked-loaded.mjs";
 import { aeChange } from "./engine/util.mjs";
 import { armorPropParts } from "./armor-props.mjs";
-import { magicArmorParts } from "./magic-armor.mjs";
+import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
+import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
+import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
+import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
+import { magicEntry, magicParts } from "./magic-parts.mjs";
 import { englishName, itemName } from "./names.mjs";
 import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
 
@@ -325,7 +329,9 @@ AMMO_FOR.firearmBullet.push(
 export const ammoTypeOf = (id) => Object.entries(AMMO_FOR).find(([, ids]) => ids.includes(id))?.[0] ?? null;
 const IMG = (id, fallbackId = null) => ITEM_ICONS[id] ?? (fallbackId && ITEM_ICONS[fallbackId]) ?? "icons/weapons/swords/sword-guard.webp";
 
-function buildWeapon(entry) {
+function buildWeapon(source) {
+  const magicDef = MAGIC_WEAPON_FX[source.id];
+  const entry = weaponEntry(magicEntry(source, magicDef), magicDef);
   const melee = entry.category.endsWith("M");
   const props = new Set(entry.props);
   if (entry.id === "whipblade") props.add("ret");
@@ -560,6 +566,9 @@ function buildWeapon(entry) {
       description: loc("Special.net"), flags: { [MODULE_ID]: { net: true } } });
     acts.aaAttack00000000.effects = [{ _id: eid }];
   }
+  const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
+  if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
+  const uses = magic ? magic.uses : entry.uses;
   const versatile = dice(entry.values.ver);
   const ammo = props.has("amm") ? ammoTypeOf(entry.id) : null;
   return {
@@ -570,7 +579,7 @@ function buildWeapon(entry) {
       attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true,
       range: entry.range ? { value: entry.range.value, long: entry.range.long, units: "ft", reach: null }
         : { value: null, long: null, units: "ft", reach: props.has("rch") ? 10 : null },
-      uses: entry.uses ? { ...entry.uses, spent: 0 } : { max: "", recovery: [], spent: 0 },
+      uses: uses ? { max: uses.max, recovery: uses.recovery ?? [], spent: magicDef?.empty ? Number(uses.max) : 0 } : { max: "", recovery: [], spent: 0 },
       damage: {
         base: dmg ? damagePart({ number: dmg.number, denomination: dmg.die, bonus: dmg.bonus ? String(dmg.bonus) : "", types: dmg.types }) : damagePart({ number: null, denomination: 0, types: [] }),
         versatile: versatile ? damagePart({ ...versatile, types: [] }) : damagePart({ number: null, denomination: 0, types: [] })
@@ -585,6 +594,19 @@ function buildWeapon(entry) {
     effects,
     flags: baseFlags(entry)
   };
+}
+
+/** Lo que la tabla de armas mágicas cambia en la propia arma: daño que hace siempre, tipos que puede elegir y propiedades. */
+function weaponEntry(entry, def) {
+  if (!def) return entry;
+  const out = { ...entry };
+  if (def.dmg) { out.bonusDamage = null; out.extraParts = def.dmg.map(([number, denomination, type]) => ({ number, denomination, types: [type].flat() })); }
+  if (def.types) out.damage = { ...out.damage, types: def.types };
+  if (def.props) out.props = new Set([...out.props, ...def.props]);
+  if (def.drop) out.props = new Set([...out.props].filter(p => !def.drop.includes(p)));
+  if (def.reach) out.range = def.reach;
+  if ("magic" in def) out.magicalBonus = def.magic;
+  return out;
 }
 
 /** Actividades de las propiedades de Galore (y de sus armas especiales). */
@@ -892,7 +914,7 @@ function buildArmor(entry) {
     const parts = armorPropParts(p, { seed: entry.id, img: IMG(entry.id), tier: Number(entry.values?.[p]) || 1 }, tools);
     Object.assign(acts, parts.activities); effects.push(...parts.effects);
   }
-  const magic = magicArmorParts(entry, IMG(entry.id), itemName(entry), tools);
+  const magic = magicParts(entry, MAGIC_ARMOR_FX[entry.id], IMG(entry.id), itemName(entry), tools, { ns: "MagicArmor", key: "magicArmor" });
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const uses = magic ? magic.uses : entry.uses;
   const props = [...entry.props];
@@ -945,6 +967,8 @@ function ammoEffects(entry) {
     transfer: false, disabled: false, statuses: ["blinded", "deafened"], changes: [], duration: { rounds: 2 }, description: loc("Special.suppressing-arrows") }];
   if (id === "cowardice-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.cowardiceArrow"), img: "icons/magic/control/fear-fright-white.webp",
     transfer: false, disabled: false, statuses: ["frightened"], changes: [], duration: { rounds: 2 }, description: loc("Special.cowardice-arrows") }];
+  if (id === "charm-arrows") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.charmArrow"), img: "icons/magic/life/heart-pink.webp",
+    transfer: false, disabled: false, statuses: ["charmed"], changes: [], duration: { seconds: 3600 }, description: loc("Special.charm-arrows") }];
   if (id === "arbalest-impact-bolts") return [{ _id: stableId(`${entry.id}-eff`), name: loc("Build.Act.arbalestImpact"), img: "icons/weapons/ammunition/bolt-head-yellow.webp",
     transfer: false, disabled: false, statuses: ["prone"], changes: [], duration: { rounds: 1 }, description: loc("Special.arbalest-impact-bolts") }];
   if (entry.act?.status) return [{ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id, entry.baseId),
@@ -1000,7 +1024,7 @@ function ammoActivities(entry, effects = []) {
   };
   if (id === "charm-arrows") return {
     aaCharm000000000: activity("aaCharm000000000", "save", { name: loc("Build.Act.charmArrow"), activation: "special",
-      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [] } } })
+      extra: { save: { ability: ["wis"], dc: { calculation: "", formula: "13" } }, damage: { onSave: "none", parts: [] }, ...(effects.length ? { effects: effects.map(e => ({ _id: e._id })) } : {}) } })
   };
   if (id === "suppressing-arrows") return {
     aaSuppress000000: activity("aaSuppress000000", "save", { name: loc("Build.Act.suppressArrow"), activation: "special",
@@ -1057,6 +1081,9 @@ function ammoActivities(entry, effects = []) {
 
 function buildAmmo(entry) {
   const effects = ammoEffects(entry);
+  const acts = ammoActivities(entry, effects);
+  const magic = magicParts(entry, MAGIC_AMMO_FX[entry.baseId ?? entry.id], IMG(entry.id, entry.baseId), itemName(entry), buildTools);
+  if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const qty = entry.quantity || 1;
   return {
     _id: stableId(entry.id), name: itemName(entry), type: "consumable", img: IMG(entry.id, entry.baseId),
@@ -1078,7 +1105,7 @@ function buildAmmo(entry) {
         replace: Boolean(entry.replaceDamage)
       },
       type: { value: "ammo", subtype: entry.ammoType },
-      properties: [...(entry.props ?? [])], magicalBonus: entry.magicalBonus ?? null, activities: ammoActivities(entry, effects)
+      properties: [...(entry.props ?? [])], magicalBonus: entry.magicalBonus ?? null, activities: acts
     },
     effects,
     flags: baseFlags(entry, entry.attackOnlyBonus ? { attackOnlyBonus: entry.attackOnlyBonus } : {})
@@ -1190,7 +1217,9 @@ const LOOT_SOURCE_KEYS = { ...SOURCE_KEYS, martialUpgrades: "Build.SourceMartial
   materialsRealms: "Build.SourceMaterialsRealms", alcoholDrugs: "Build.SourceAlcoholDrugs" };
 
 /** Un objeto de aventura de Galore como datos de dnd5e. */
-export function buildGear(entry) {
+export function buildGear(source) {
+  const magicDef = MAGIC_GEAR_FX[source.id];
+  const entry = magicEntry(source, magicDef);
   if (entry.kind === "loot") {
     const srcKey = LOOT_SOURCE_KEYS[entry.book] ?? (entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury");
     const lootDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
@@ -1287,7 +1316,7 @@ export function buildGear(entry) {
   const gearDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
   const buffSpec = GEAR_BUFFS[entry.id] ?? null;
   const effects = stSpec ? [{ _id: stableId(`${entry.id}-${stSpec.key}`), name: loc(stSpec.label), img: stSpec.img, transfer: false, disabled: false,
-    statuses: [stSpec.status], changes: [], duration: { seconds: stSpec.seconds }, description: (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { [stSpec.key]: true } } }] : [];
+    statuses: [stSpec.status], changes: [], duration: { seconds: useSpec.seconds ?? stSpec.seconds }, description: (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { [stSpec.key]: true } } }] : [];
   if (entry.id === "nyb-archfeys-amulet") {
     effects.push({ _id: stableId(`${entry.id}-eff`), name: itemName(entry), img: IMG(entry.id), transfer: true, disabled: false, statuses: [],
       changes: [aeChange("system.bonuses.abilities.save", "add", "1")], description: loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { nyborGear: entry.id } } });
@@ -1319,6 +1348,9 @@ export function buildGear(entry) {
       statuses: [], changes: buffSpec.changes, duration: { seconds: buffSpec.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } });
     if (acts.aaGearUse0000000) acts.aaGearUse0000000.effects = [...(acts.aaGearUse0000000.effects ?? []), { _id: buffId }];
   }
+  const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
+  if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
+  const uses = magic ? magic.uses : entry.uses;
   const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "gunpowderCodex" ? "Build.SourceGunpowderCodex" : entry.book === "fazBindlestick" ? "Build.SourceFazBindlestick" : entry.book === "grimHollow" ? "Build.SourceGrimHollow" : entry.book === "tomeOfHeroes" ? "Build.SourceTomeOfHeroes" : entry.book === "amethystDragon" ? "Build.SourceAmethystDragon" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
   const priceNote = (entry.book === "armoryGear" || entry.book === "merchant" || entry.book === "monsterHunter" || entry.book === "mrhexx" || entry.book === "clockwork" || entry.book === "packs" || entry.book === "armorer" || entry.book === "oriental" || entry.book === "ghesh" || entry.book === "monsterHunterOils" || entry.book === "martialUpgrades" || entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded" || entry.book === "gunpowderCodex" || entry.book === "fazBindlestick" || entry.book === "grimHollow" || entry.book === "tomeOfHeroes" || entry.book === "amethystDragon" || entry.book === "materialsRealms" || entry.book === "alcoholDrugs") ? "" : `<p><em>${esc(loc("Gear.Price"))}</em></p>`;
   const isGearMagic = Boolean(entry.attunement || entry.cursed || (entry.rarity && entry.rarity !== "common") || entry.folder === "artifacts" || entry.folder === "rings" || entry.folder === "rods" || entry.folder === "fetishes");
@@ -1327,11 +1359,11 @@ export function buildGear(entry) {
   const common = { description: { value: description, chat: "" }, identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" },
     price: { value: entry.cost, denomination: "gp" }, attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true, activities: acts };
   const system = entry.kind === "consumable"
-    ? { ...common, type: { value: entry.subtype ?? "trinket", subtype: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [], autoDestroy: entry.uses.autoDestroy ?? true } : { max: "1", spent: 0, recovery: [], autoDestroy: true }, properties: [], damage: { base: damagePart({ number: null, denomination: 0, types: [] }), replace: false } }
+    ? { ...common, type: { value: entry.subtype ?? "trinket", subtype: "" }, uses: uses ? { max: uses.max, spent: 0, recovery: uses.recovery ?? [], autoDestroy: uses.autoDestroy ?? true } : magic ? { max: "", spent: 0, recovery: [], autoDestroy: false } : { max: "1", spent: 0, recovery: [], autoDestroy: true }, properties: [], damage: { base: damagePart({ number: null, denomination: 0, types: [] }), replace: false } }
     : entry.kind === "tool"
       // Con `baseItem` (una herramienta registrada en dnd5e, como el kit de armero) la competencia sale de la ficha.
       ? { ...common, type: { value: entry.subtype ?? "art", baseItem: entry.baseItem ?? "" }, ability: entry.ability ?? "int", proficient: entry.baseItem ? null : 0, bonus: "", chat: "" }
-      : { ...common, type: { value: "trinket", baseItem: "" }, uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] }, armor: { value: null, dex: null, magicalBonus: null }, strength: null, proficient: null, properties: entry.props ?? [] };
+      : { ...common, type: { value: "trinket", baseItem: "" }, uses: uses ? { max: uses.max, spent: 0, recovery: uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] }, armor: { value: null, dex: null, magicalBonus: null }, strength: null, proficient: magic?.proficient ?? null, properties: [...new Set([...(entry.props ?? []), ...(magicDef?.props ?? [])])] };
   return { _id: stableId(entry.id), name: itemName(entry), type: entry.kind, img: IMG(entry.id), system, effects,
     flags: { [MODULE_ID]: { id: entry.id, source: entry.en, book: entry.book ?? "galore", ...(entry.book ? {} : { proposedPrice: true }) } } };
 }

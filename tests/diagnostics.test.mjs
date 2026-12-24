@@ -57,6 +57,11 @@ const { HAMUND_HERBS } = await import("../scripts/herbolario/data/hamund-herbs.m
 const { herbalCompendiumId } = await import("../scripts/herbolario/items-pack.mjs");
 const packIds = ["armas", "armaduras", "municion", "conjuros", "equipo", "materiales", "paquetes", "tablas", "manual", "herbolario"];
 globalThis.game.packs = new Map(packIds.map(p => [`armas-ampliadas.${p}`, { getIndex: async () => (p === "herbolario" ? HAMUND_HERBS.map(h => ({ _id: herbalCompendiumId("herb", h.id) })) : []) }]));
+const { SRD_FORMS, SRD_SPELLS } = await import("../scripts/data/srd-refs.mjs");
+const srdPack = (ids) => ({ getIndex: async () => ids.map(_id => ({ _id })) });
+const srdSpells = (pack) => Object.values(SRD_SPELLS).filter(([, , p = "spells"]) => p === pack).map(([id]) => id);
+for (const pack of ["spells", "spells24"]) globalThis.game.packs.set(`dnd5e.${pack}`, srdPack(srdSpells(pack)));
+globalThis.game.packs.set("dnd5e.monsters", srdPack(Object.values(SRD_FORMS)));
 globalThis.ArmasAmpliadas = { recoverIntoxication: () => {}, setWet: () => {} };
 globalThis.HerbolarioAlquimia = { openHerbalism: () => {}, hamund: { rollBiomeHerb: () => {} } };
 
@@ -163,7 +168,7 @@ const results = await runDiagnostics({ createActor });
 const failed = results.filter(r => r.status === "fail");
 if (failed.length) console.log(failed);
 assert.equal(failed.length, 0, "sin fallos en un mundo sano");
-for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "registered", "engine", "oil", "herb", "magic", "poison", "cycle"]) {
+for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle"]) {
   assert.ok(results.some(r => r.key === key && r.status === "pass"), `prueba «${key}» hecha`);
 }
 assert.match(results.find(r => r.key === "engine").detail, /\d+/, "dice cuántas armas probó");
@@ -178,10 +183,12 @@ assert.match(report, new RegExp(ES["AA.Diag.Group.coat"]));
 // Detecta fallos de verdad: una propiedad sin registrar y el Herbolario antiguo activo.
 delete globalThis.CONFIG.DND5E.itemProperties.aaAgile;
 globalThis.game.modules.set("herbolario-y-alquimia", { id: "herbolario-y-alquimia", active: true });
+globalThis.game.packs.set("dnd5e.spells", srdPack(srdSpells("spells").slice(1)));
 const bad = await runDiagnostics({ createActor });
 assert.equal(bad.find(r => r.key === "registered").status, "fail");
 assert.match(bad.find(r => r.key === "registered").detail, /aaAgile/);
 assert.equal(bad.find(r => r.key === "conflict").status, "fail");
+assert.equal(bad.find(r => r.key === "srd").status, "fail", "avisa del conjuro que ya no está en dnd5e");
 // Si algo revienta a mitad, el personaje temporal se borra igual.
 const boom = async (data) => { const a = await createActor(data); a.createEmbeddedDocuments = async () => { throw new Error("boom"); }; return a; };
 const broken = await runDiagnostics({ createActor: boom });

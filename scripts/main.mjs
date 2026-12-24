@@ -11,6 +11,7 @@ import { registerFirearms } from "./firearms.mjs";
 import { registerAttack } from "./engine/attack.mjs";
 import { registerDamage } from "./engine/damage.mjs";
 import { registerOnHit } from "./engine/onhit.mjs";
+import { registerMagicItems } from "./engine/magic-items.mjs";
 import { registerTohDamage } from "./engine/damage.mjs";
 import { registerCards } from "./engine/cards.mjs";
 import { registerGuard } from "./engine/ac.mjs";
@@ -81,6 +82,7 @@ Hooks.once("i18nInit", labelAttackModes);
 Hooks.once("ready", () => {
   initSocket();
   registerOnHit();
+  registerMagicItems();
   registerTohDamage();
   registerCards();
   registerGuard();

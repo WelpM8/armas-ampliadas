@@ -11,7 +11,7 @@ const { AMETHYST_FLORA_HERBS } = await import(pathToFileURL(path.join(ROOT, "scr
 const { HERBAL_MEDICINE_ITEMS, HM_BY_ID } = await import(pathToFileURL(path.join(ROOT, "scripts/herbolario/data/herbal-medicine.mjs")).href);
 const ACC = /[áéíóúñ¿¡]/;
 const ALL = [...HAMUND_HERBS, ...AMETHYST_FLORA_HERBS];
-assert.equal(ALL.length, 293);
+assert.ok(ALL.length >= 293, "no se pierde ninguna");
 setLang("en");
 for (const h of ALL) {
   const s = T.herbSummary(h);

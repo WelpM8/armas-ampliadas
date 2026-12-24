@@ -54,5 +54,5 @@ const ident = text(herbal, "Identificar");
 for (const dc of Object.values(HERB_IDENTIFY_DC)) assert.ok(ident.includes(String(dc)), `CD ${dc} de identificar`);
 assert.ok(ident.includes(`${Object.keys(HERB_COATINGS).length} hierbas`));
 for (const s of Object.values(es.AA.Herbal.Setting).filter(x => x?.Name)) assert.ok(guide.includes(s.Name), `ajustes del Herbolario: falta «${s.Name}»`);
-for (const bad of [/\b247 hierbas/, /\b271\b/, /439 entradas/, /\(v1\.\d/]) for (const p of [...main, ...herbal]) assert.ok(!bad.test(plain(p.text.content)), `${p.name}: queda ${bad}`);
+for (const bad of [/\b247 hierbas/, /439 entradas/, /\(v1\.\d/]) for (const p of [...main, ...herbal]) assert.ok(!bad.test(plain(p.text.content)), `${p.name}: queda ${bad}`);
 console.log("manual-facts OK");

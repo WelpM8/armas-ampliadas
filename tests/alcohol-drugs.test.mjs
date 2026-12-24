@@ -76,9 +76,10 @@ const { MERCHANT_SPECIALTIES, merchantShopItems, normalizeMerchant } = await imp
 // 1. Data integrity
 assert.equal(INTOXICATION_LEVELS.length, 10, "10 intoxication levels expected");
 assert.equal(Object.keys(ADDICTION_RISKS).length, 6, "6 addiction risk tiers expected");
-assert.equal(AD_ALCOHOL.length, 59, "59 alcohols (50 standard + 9 magical) expected");
-assert.equal(AD_DRUGS.length, 25, "25 drugs expected");
-assert.equal(AD_GEAR.length, 84, "84 total Alcohol & Drugs items expected");
+// Se pueden añadir (docs/anadir-contenido.md); perder alguna, no.
+assert.ok(AD_ALCOHOL.length >= 59, "59 alcohols (50 standard + 9 magical) or more");
+assert.ok(AD_DRUGS.length >= 25, "25 drugs or more");
+assert.equal(AD_GEAR.length, AD_ALCOHOL.length + AD_DRUGS.length, "all of them on sale");
 
 const gearIds = new Set(GEAR.map(g => g.id));
 const adIds = new Set();
@@ -163,8 +164,8 @@ assert.ok(lvl8Changes.some(c => c.key === "system.attributes.prof" && c.value ==
 assert.ok(lvl8Changes.some(c => c.key === "system.abilities.cha.save.roll.mode" && c.value === "-1"));
 assert.equal(isFeyOrElf({ system: { details: { type: { value: "fey" } } } }), true);
 
-assert.equal(computeIntoxicationGain(AD_ALCOHOL[0], true), 0);
-assert.equal(computeIntoxicationGain(AD_ALCOHOL[0], false), 1);
+assert.equal(computeIntoxicationGain(AD_ALCOHOL.find(a => a.dc < 17), true), 0);
+assert.equal(computeIntoxicationGain(AD_ALCOHOL.find(a => a.dc < 17), false), 1);
 assert.equal(computeIntoxicationGain(AD_DRUGS.find(d => d.id === "tobacco"), false), 0.17);
 assert.equal(addictionRiskSpec("vicious").dc, 20);
 

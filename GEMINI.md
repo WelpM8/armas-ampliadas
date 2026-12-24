@@ -20,6 +20,8 @@ Este proyecto se trabaja también con Claude. Para que los dos asistentes no se 
 
 @./CLAUDE.md
 
+@./docs/anadir-contenido.md
+
 @./docs/glosario-srd.md
 
 @./docs/traduccion.md

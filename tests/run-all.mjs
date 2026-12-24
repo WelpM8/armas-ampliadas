@@ -32,7 +32,7 @@ const SUITES = [
   "ad-herbalism-en.test.mjs",
   "herbal-medicine-en.test.mjs",
   "medica-plantarum-en.test.mjs",
-  "herb-text.test.mjs",
+  "herb-text.test.mjs", "content-rules.test.mjs",
   "herbal-docs-en.test.mjs",
   "herbal-refresh.test.mjs",
   "hamund-app-en.test.mjs",

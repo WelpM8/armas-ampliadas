@@ -4,12 +4,13 @@ Guía de proyecto para asistentes y revisiones en GitHub. Lee este archivo antes
 
 ## 0. Antes de empezar (lo que más se olvida)
 
+- **¿Vas a añadir armas, hierbas, drogas, venenos o un libro entero? Empieza por [`docs/anadir-contenido.md`](docs/anadir-contenido.md).** Lo nuevo se adapta a los sistemas de la mesa (fallo y averías, toxicidad, intoxicación, adicción, vías de veneno, propiedades que ya existen) aunque su libro traiga otros. Compruébalo con `npm run check:content -- <prefijo>`.
 - **El usuario escribe en español; responde en español.** Juega *Tomb of Annihilation* con reglas de 2014.
 - **Ecosistema de tres módulos propios**, que se tocan entre sí: este, *Expedición por Chult* (repo `expedici-n-chult`, id `expedicion-chult`) y *Heridas Graves* (`heridas-graves`). Cada uno tiene su `CLAUDE.md`; léelo antes de tocarlo.
 - **Cuando el usuario sube un zip de una versión suya:** impórtala sobre el repo (sin borrar `.git`, `.github`, `docs/superpowers`, `tools/reference` ni `packs/*/LOCK`), haz **un commit solo con su versión** y después, aparte, tus arreglos con su propia subida de versión. Revisa el diff entero, no solo lo que dice el CHANGELOG. No mezcles tu trabajo sin commitear con `git stash` durante la importación: guárdalo en una carpeta aparte.
 - **Commits, push y zips:**
   - Repos privados en GitHub (`WelpM8/armas-ampliadas`, `WelpM8/expedici-n-chult`, `WelpM8/heridas-graves`). **Pregunta siempre antes de subir**, con la pregunta en un párrafo propio al final.
-  - Este repo trabaja en la rama `hud-profesional` y se sube con `git push origin HEAD:main` (antes: `git fetch origin main` y comprobar `git merge-base --is-ancestor origin/main HEAD`; después, verificar con `git ls-remote`). No hay releases ni tags (el push de tags da 403).
+  - Se sube con `git push origin HEAD:main` desde la rama en la que estés (antes: `git fetch origin main` y comprobar `git merge-base --is-ancestor origin/main HEAD`; después, verificar con `git ls-remote`). No hay releases ni tags (el push de tags da 403).
   - Zip para el usuario: `git archive --format=zip --prefix=armas-ampliadas/ -o armas-ampliadas-vX.Y.Z.zip HEAD`, y pasa las pruebas **desde el zip descomprimido** antes de entregarlo.
 - **Sin red:** no se pueden instalar paquetes; trabaja con lo instalado.
 - **Una sola fuente por texto:** las ventanas no tienen textos propios de los objetos; muestran la ficha que genera la función que crea el objeto (Tienda: `inspectShop`; Herbolario: `inspectHerb`). No crees resúmenes ni copias de descripciones para listas o tooltips, y no vuelvas a traducir lo que ya tiene inglés: se revisa. Estado en `docs/traduccion.md` §6: todo traducido; los manuales se quedan en español por decisión del usuario (no traducirlos salvo que lo pida).
@@ -136,7 +137,7 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 
 ### Con *Expedición por Chult* (`expedicion-chult`)
 - **Claves `EXP.*` compartidas:** deben ser **100 % idénticas** en `lang/es.json` y `lang/en.json` entre ambos módulos (con los dos activos, el último en cargar pisa al otro). La prueba `tests/chult-integration.test.mjs` de **este** módulo lo valida; busca Expedición en `../../expedici-n-chult/` o en `AA_EXPEDICION_PATH`, y si no la encuentra se salta (SKIP), así que pásale la ruta.
-- **Un solo Herbolario:** exponer `globalThis.HerbolarioAlquimia.openHerbalism` y `globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb`. *Expedición por Chult* v1.39+ delega aquí cuando su ajuste `sharedHerbalism` está activo.
+- **Un solo Herbolario:** exponer `globalThis.HerbolarioAlquimia.openHerbalism` y `globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb`. *Expedición por Chult* no tiene hierbas propias desde la 1.56.0: las busca y las pide aquí. Sus 18 pociones y 32 remedios sí son suyos, y con ella activa `chultCatalog()` vende esos y no la copia del Herbolario (2.11.4).
 - **Lluvia y pólvora negra:** mantener `globalThis.ArmasAmpliadas.setWet()`. En `scripts/engine/cards.mjs`, `onExpeditionState()` solo debe listar armas de pólvora **secas** (`!i.getFlag?.(MODULE_ID, "wet")`), porque Chult ya las moja al amanecer.
 - **Puente de catálogo (`scripts/chult-bridge.mjs`):** las entradas legadas `ec_*` se enrutan a `ExpedicionChult.buildCatalogItem()`; no duplicar IDs entre `ec_*`, `hya_*` y `hya_adflora_*`.
 - **CSS aislado:** no reintroducir un bloque `:root` global en `styles/herbolario.css` para no colisionar con variables `--exp-*`.

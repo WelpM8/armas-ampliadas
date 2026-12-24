@@ -6,6 +6,7 @@
   "description": "Armas y Armaduras Ampliadas para Foundry VTT (dnd5e)",
   "scripts": {
     "test": "node tests/run-all.mjs",
-    "build:packs": "node tools/build-packs.mjs"
+    "build:packs": "node tools/build-packs.mjs",
+    "check:content": "node tools/check-content.mjs"
   }
 }

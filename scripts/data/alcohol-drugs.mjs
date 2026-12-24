@@ -91,7 +91,7 @@ const MUG_ALCOHOL = [
   id, en, es,
   kind: "consumable", subtype: "potion", folder: "potions",
   book: "alcoholDrugs", rarity, cost, weight: 1,
-  dc, saveAbility: "con", intoxLevel: 1, alcoholStyle: style,
+  dc, saveAbility: "con", intoxLevel: dc >= 17 ? 2 : 1, alcoholStyle: style, // grado Extremo: el doble
   enDesc, esDesc
 }));
 

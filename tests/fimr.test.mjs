@@ -262,17 +262,13 @@ const humming = buildItem(byId(CATALOG, "fimr-humming-shot"));
 assert.equal(humming.system?.damage?.base?.number, 2, "Humming Shot tiene 2d6 de daño base");
 assert.ok(humming.system?.damage?.base?.types?.includes("thunder"), "Humming Shot inflige daño de trueno");
 
-// 15. Motor FiMR: Beltine's Kiss (+2d6 radiante vs undead) y críticos de Hoja de Natüs / Rompetierras
+// 15. Motor FiMR: Beltine's Kiss (+2d6 radiante vs undead)
 const undead = makeActor({ name: "Esqueleto", system: { details: { type: { value: "undead" } } } });
 const beltine = makeItem({ name: "Beso de Beltine", type: "weapon", actor: lvl10, system: { type: { value: "simpleM" }, properties: new Set(["mgc"]), damage: { base: { number: 1, denomination: 6, types: ["bludgeoning"] } } }, flags: { [MODULE_ID]: { id: "fimr-beltines-kiss" } } });
 globalThis.game.user.targets = new Set([{ actor: undead }]);
 const bkConfig = { subject: { item: beltine, actor: lvl10, damage: { includeBase: true } }, rolls: [{ base: true, parts: ["1d6", "@mod"], data: {}, options: { type: "bludgeoning", types: ["bludgeoning"], properties: ["mgc"] } }] };
 onPreDamage(bkConfig);
 assert.ok(bkConfig.rolls.some(r => r.parts.includes("2d6") && r.options?.types?.includes("radiant")), "Beltine's Kiss añade 2d6 radiante contra no muertos");
-const natus = makeItem({ name: "Hoja de Natüs", type: "weapon", actor: lvl10, system: { type: { value: "martialM" }, properties: new Set(["mgc"]), damage: { base: { number: 1, denomination: 6, types: ["piercing"] } } }, flags: { [MODULE_ID]: { id: "fimr-blade-of-natus" } } });
-const natCritCfg = { parts: ["1d6", "@mod"], options: { isCritical: true } };
-onBuildDamage({ subject: { item: natus, actor: lvl10 } }, natCritCfg, 0);
-assert.ok((natCritCfg.options.aaNotes ?? []).some(n => /CD 16|DC 16/i.test(n)), "Blade of Natüs añade nota de crítico CD 16");
 globalThis.game.user.targets = new Set();
 
 

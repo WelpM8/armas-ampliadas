@@ -28,6 +28,7 @@ h2 { font: 700 16pt/1.2 var(--d); color: var(--ink); margin: 7mm 0 2.4mm; break-
 h3 { font: 700 11.6pt/1.2 var(--d); color: var(--c); margin: 5mm 0 1.4mm; break-after: avoid; }
 h2 i, h3 i { font-weight: 500; font-size: .74em; color: var(--soft); margin-left: 1mm; }
 .side + .side { break-before: page; }
+.exoticas .side + .side { break-before: auto; } .exoticas .side + .side > h2 { margin-top: 9mm; }
 .side > h2 { margin-top: 0; }
 .gi { max-width: 155mm; }
 

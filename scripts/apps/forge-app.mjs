@@ -598,10 +598,10 @@ export class ForgeApp extends ApplicationV2 {
       aaKeenBalance: [["Atk", "+1"]], aaModMasterworkBuild: [["Atk", "+1"]],
       aaHeavyStriking: [["Dmg", "+1"]], aaHeated: [["Dmg", "+1dW🔥"]], aaFrozen: [["Dmg", "+1d4❄️"]],
       aaSlaying: [["Dmg", "+2d6"]], aaVengeful: [["Dmg", "+1d6"]],
-      "fimr:accuracy": [["Atk", "+1"]], "fimr:power": [["Dmg", "+1"]], "fimr:defense": [["AC", "+1"]],
-      "fimr:fire": [["Dmg", "+1d6🔥"]], "fimr:cold": [["Dmg", "+1d6❄️"]], "fimr:lightning": [["Dmg", "+1d6⚡"]],
-      "fimr:acid": [["Dmg", "+1d6🧪"]], "fimr:thunder": [["Dmg", "+1d6🔊"]], "fimr:sanctified": [["Dmg", "+1d6✨"]],
-      "fimr:hatred": [["Dmg", "+1d6"]], fervidite: [["Dmg", "+1d4🔥"]]
+      "fimr:precision": [["Atk", "+1"]], "fimr:might": [["Dmg", "+1"]], "fimr:defense": [["AC", "+1"]],
+      "fimr:fire": [["Dmg", "+1d6🔥"]], "fimr:frost": [["Dmg", "+1d6❄️"]], "fimr:lightning": [["Dmg", "+1d6⚡"]],
+      "fimr:necrotic": [["Dmg", "+1d6💀"]], "fimr:thunder": [["Dmg", "+1d6🔊"]], "fimr:sanctified": [["Dmg", "+1d6✨"]],
+      "fimr:hatred": [["Dmg", "+1d6"]]
     };
     if (kindKey && statMap[kindKey]) {
       for (const [sKind, delta] of statMap[kindKey]) {

@@ -12,10 +12,13 @@ import { GEAR } from "./data/gear.mjs";
 import { STICKY, TRIP_DC, buildItem, buildGear, stableId } from "./build.mjs";
 import { REBALANCE_PATCHES } from "./data/rebalance.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
+import { BREWS } from "./data/brews.mjs";
+import { FIMR_WAS } from "./data/fimr-fixes.mjs";
 import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
 import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
+import { runestoneChanges } from "./runestones.mjs";
 import { DEFIANT, FORGE_FX_ACTS, REPEAT_SHOT, forgeEffect, pocketData } from "./forge-fx.mjs";
 
 const OLD_ITEM_ICONS = new Set([
@@ -177,6 +180,16 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.56": [
+    "<strong>Arcanis, comparado con el libro entero:</strong> 142 objetos de <em>Forged in Magic</em> tenían mal la rareza, la sintonización o el precio, y diez de <em>Tome of Heroes</em> no decían que piden sintonización: revisa las que ya lleváis puestas. También se corrigen textos cortados o mezclados y vuelve la historia de <em>Culdari</em>, <em>Rompetierras</em>, <em>Hoja de Natüs</em>, <em>Beso de Beltine</em> y otras armas.",
+    "<strong>Pociones que ahora hacen algo:</strong> <em>Elixir de furia</em>, <em>Furia roja</em>, <em>Pujanza</em>, <em>Aceite de desvío</em>, <em>Nervios de acero</em>, <em>Alerta sobrenatural</em>, <em>Tigre sagrado</em>, <em>Ungüento voei</em>, <em>Pinturas de guerra</em>… ponen su efecto. Si dejan cansancio al acabar, sale una tarjeta para aplicarlo.",
+    "<strong>Elixir de salud, Poción de vitalidad y Sales aromáticas</strong> quitan de verdad las condiciones que dicen.",
+    "<strong>Botellas, bombas y cristales</strong> que se lanzan tiran su ataque y su daño. <strong>Fetiches y polvos</strong> de Arcanis tienen botón y se deshacen al gastarse.",
+    "<strong>Nuevas acciones:</strong> <em>Flautas del juglar loco</em>, <em>Collar y llave de sumisión</em>, <em>Horquillas de peinado prensil</em>, <em>Amuleto de los fieles</em>, <em>Guantes del diplomático</em>, <em>Honda buscadora</em> y otros.",
+    "<strong>Runas de Arcanis:</strong> <em>Aguante</em> y <em>Serenidad</em> dan la ventaja que prometen (daban un +2). Cada runa, kit y lingote explica en su ficha qué hace en la Forja.",
+    "<strong>Fichas con más vida:</strong> más de 600 armas y armaduras corrientes cuentan quién las usa y para qué, en español y en inglés, y desaparecen las notas internas del módulo.",
+    "<strong>Lo ya repartido</strong> se pone al día solo al entrar el DJ. Los textos que hayas retocado a mano se respetan; para renovarlos también, usa <em>Actualizar objetos</em> en la ventana de actualización."
+  ],
   "2.7.55": [
     "<strong>Con rebordes baja la CA de verdad:</strong> al impactar a quien lleva armadura intermedia o pesada, su CA baja 1 (sin acumularse). <strong>Irrompible (armadura)</strong> protege de esto y de <em>Destrozadora</em>.",
     "<strong>Armaduras que se reparan:</strong> una armadura dañada gana la acción <em>Reparar armadura</em> (1 hora, herramientas de herrero o de peletero, CD 10 + los puntos perdidos). Si la usa el DJ, queda reparada sin tirada.",
@@ -1772,6 +1785,112 @@ export async function migrateAttackOnlyAmmo() {
   return updated;
 }
 
+/* ---------- 2.7.56: el libro de Arcanis, las pociones y los textos ---------- */
+
+/** Objetos que ganan acciones o cargas (o cambian las que tenían). */
+const MAGIC_56 = new Set([
+  "fimr-seeking-sling", "fimr-blade-of-natus", "fimr-brooch-golden-boughs", "fimr-amulet-faithful", "fimr-gloves-diplomat", "fimr-pipes-madcap-minstrel", "fimr-orb-vision-greater",
+  "fimr-collar-key-submission", "fimr-hairpins-coiffure", "fimr-ring-illusionary-life", "fimr-saddle-mount-mastery", "fimr-war-paints-skohir", "oil-slipperiness", "oil-etherealness",
+  "toh-bottle-cold", "toh-sapper-tar", "toh-slughide-cylinder", "toh-slughide-sphere", "toh-trip-sphere", "ad-smokestick", "ad-arrows-barbed", "ad-bolts-barbed", "ad-arrows-glass", "ad-bolts-glass", "ad-bullets-glass", "ad-saaf-nreth",
+  ...["hyena", "monkey", "owl", "panther", "rhino", "wolf", "horse", "tiger", "ankheg", "blink-dog", "bulette", "giant-spider", "mimic", "winter-wolf"].map(k => `fimr-fetish-${k}`),
+  ...["ephemeral-allies", "mirages", "shrinking-enlargement", "warding"].map(k => `fimr-dust-${k}`)
+]);
+/** Su botón de usar cambia de tipo (tira ataque, cura) o deja su sitio a las acciones nuevas. */
+const USE_56 = new Set(["toh-bottle-acid", "toh-bottle-fire", "toh-bomb-handheld", "ad-jolt-crystal", "ad-witchs-frost", "fimr-oil-puissance"]);
+const NO_USE_56 = new Set(["fimr-war-paints-skohir", "toh-bottle-cold", "oil-slipperiness", "oil-etherealness"]);
+/** Efectos de fábrica que ya no tocan. */
+const DROP_56 = { "fimr-brooch-golden-boughs": "fimr-brooch-golden-boughs:passive", "fimr-fetish-winter-wolf": "fimr-fetish-winter-wolf-passive" };
+/** De Tome of Heroes, los que piden sintonización y no lo decían en su ficha. */
+const ATTUNE_56 = new Set([
+  "toh-fletchers-retort-gloves", "toh-soulbound-wraps", "toh-victory-banner", "toh-knight-sergeants-surcoat", "toh-beads-of-contemplation",
+  "toh-cloak-of-tentacles", "toh-esquires-rowels", "toh-medics-sash", "toh-paired-gauntlets-of-striking", "toh-serpentine-sandals"
+]);
+/** Textos corregidos: los demás solo cambian si nadie los ha tocado. */
+const TEXT_56 = new Set(`
+  ad-glassware ad-net bolas claw-bracer fimr-addertongue fimr-amulet-faithful fimr-amulet-tatlakli fimr-armbands-blade-turning fimr-beltines-kiss
+  fimr-blade-of-natus fimr-bracers-thunderer fimr-brazen-heads fimr-bridle-horsemanship fimr-bridle-horsemanship-lesser fimr-brooch-golden-boughs
+  fimr-cape-feline-form fimr-collar-key-submission fimr-cradok-durass fimr-crown-darkness fimr-crown-of-shadows fimr-culdari fimr-dagger-thousand-cuts
+  fimr-deck-crazemu fimr-despair fimr-devilskin-knot fimr-doomherald fimr-earthbreaker fimr-eelskin-cloak fimr-emerald-scale-tail-bracer
+  fimr-fangs-night fimr-fetish-winter-wolf fimr-fetish-wolf fimr-fins-yarris fimr-flagon-conviviality fimr-fleshripper fimr-glory
+  fimr-gloves-arcane-manipulation fimr-gloves-diplomat fimr-hairpins-coiffure fimr-hearts-fang fimr-horn-war fimr-kirtle-keepsakes
+  fimr-lance-errant-knight fimr-mask-voei-witchdoctor fimr-mercy fimr-moon-cauldron fimr-necromantic-shroud fimr-orb-moon-tribe fimr-orb-vision-lesser
+  fimr-ordainer-circlet fimr-potion-bloodmastery-greater fimr-potion-bloodmastery-lesser fimr-ring-lucidity-greater fimr-ring-lucidity-lesser
+  fimr-roofwalkers-hauberk fimr-rope-compelling fimr-scabbard-blessed fimr-seeking-sling fimr-sentinel-necklace fimr-serpent-boots
+  fimr-serpent-boots-lesser fimr-sickle-sword-myrantian fimr-sword-of-wonder-1 fimr-sword-of-wonder-2 fimr-tabard-tenacity fimr-tapestry-portals
+  fimr-titan-bone-altar fimr-tourney-armor fimr-whip-hussuma nekode peachwood-plank ring-blade solarshot steel-plates stickysparkler
+  stickysparkler-bolt toh-cestus-1 toh-cw-assassin-snake toh-cw-gardener toh-cw-kestrel toh-cw-lantern toh-cw-tutor toh-cw-warhorse toh-cw-watch-owl
+  toh-deepstone-cestus toh-gardeners-tools toh-giantstrike-cestus`.trim().split(/\s+/));
+const PIECES_56 = /^(kit|rune|fimr-rune)-|-ingot$/;
+/** Notas de versiones anteriores que ya no salen en las fichas. */
+const NOTES_56 = /m[óo]dulo\b|\bPDF\b|\bmodule\b|Galore|Ajústalas|Adjust as you like/i;
+
+/** ¿El texto de una ficha es el nuestro sin retoques? Todas sus frases siguen en el texto nuevo (que solo añade). */
+export function ourText(cur, next) {
+  const plain = (html) => String(html).replace(/<(blockquote|div)\s+class="aa-(lore|brands-block)"[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const now = plain(next);
+  return plain(cur).split(/(?<=[.!?])\s+/).every(s => now.includes(s.replace(/[.!?]$/, "")) || NOTES_56.test(s));
+}
+
+/**
+ * 2.7.56: rareza, sintonización y precio de Forged in Magic según el libro; pociones y objetos de un solo uso con su efecto;
+ * textos corregidos y ampliados. Lo que el DJ haya cambiado a mano se queda como está.
+ */
+export async function migrateArcanis() {
+  let n = await migrateMagicItems(MAGIC_56);
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID], id = f?.id;
+    const entry = CATALOG_BY_ID.get(id) ?? GEAR_BY_ID.get(id);
+    if (!entry || f.improvised) return;
+    const built = CATALOG_BY_ID.has(id) ? buildItem(entry) : buildGear(entry), update = {}, sys = item.system ?? {};
+    const was = FIMR_WAS[id];
+    if (was) {
+      if ((sys.rarity ?? "") === was[0]) update["system.rarity"] = built.system.rarity;
+      if ((sys.attunement ?? "") === was[1] && "attunement" in built.system) update["system.attunement"] = built.system.attunement;
+      if (Number(sys.price?.value) === was[2]) update["system.price.value"] = built.system.price.value;
+      for (const [k, v] of Object.entries(update)) if (v === k.split(".").reduce((o, x) => o?.[x], item)) delete update[k];
+    }
+    if (ATTUNE_56.has(id) && !sys.attunement) update["system.attunement"] = "required";
+    const cur = String(sys.description?.value ?? ""), next = preserveCustomBlocks(built.system.description.value, cur);
+    if (next !== cur && (TEXT_56.has(id) || PIECES_56.test(id) || ourText(cur, next))) update["system.description.value"] = next;
+    const useKey = "aaGearUse0000000", use = actIn(item, useKey), want = built.system.activities?.[useKey], brew = BREWS[id], effects = [], drop = [];
+    let swap = null;
+    if (use && want && USE_56.has(id) && use.type !== want.type) swap = want;
+    else if (use && NO_USE_56.has(id)) unsetPath(update, `system.activities.${useKey}`);
+    else if (!use && want && brew) update[`system.activities.${useKey}`] = foundry.utils.deepClone(want);
+    else if (use && want && brew) {
+      if (want.effects?.length && !use.effects?.length) update[`system.activities.${useKey}.effects`] = foundry.utils.deepClone(want.effects);
+      if (want.roll?.formula && !use.roll?.formula) update[`system.activities.${useKey}.roll`] = foundry.utils.deepClone(want.roll);
+    }
+    const extra = built.system.activities?.aaGearExtra00000;
+    if (extra && ["toh-bottle-fire", "fimr-elixir-valinor-heart"].includes(id) && !actIn(item, "aaGearExtra00000")) update["system.activities.aaGearExtra00000"] = foundry.utils.deepClone(extra);
+    if (id === "fimr-oil-deflection" && String(sys.uses?.max ?? "1") === "1") { update["system.uses.max"] = "3"; update["system.uses.autoDestroy"] = true; }
+    if (id === "ad-net" && String(use?.save?.dc?.formula) === "12") update[`system.activities.${useKey}.save.dc`] = foundry.utils.deepClone(want.save.dc);
+    const has = (e) => item.effects?.some?.(x => (x.id ?? x._id) === e._id);
+    if (brew) effects.push(...built.effects.filter(e => !has(e)));
+    const old = DROP_56[id] ? stableId(DROP_56[id]) : null;
+    if (old && !built.effects.some(e => e._id === old) && has({ _id: old })) drop.push(old);
+    // Las dos runas de Arcanis que daban un +2 donde su texto dice ventaja.
+    for (const e of all(item.effects)) {
+      const key = e.flags?.[MODULE_ID]?.runestoneKey, ch = [...(e.changes ?? e.system?.changes ?? [])];
+      if (["fimr:endurance", "fimr:serenity"].includes(key) && ch.length === 1 && /\.bonuses\.save$/.test(ch[0].key)) { await e.update?.({ changes: runestoneChanges(key) }); n++; }
+    }
+    if (!Object.keys(update).length && !effects.length && !drop.length && !swap) return;
+    if (effects.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(effects), { keepId: true });
+    if (drop.length) await item.deleteEmbeddedDocuments("ActiveEffect", drop);
+    if (swap) {
+      // Una acción no cambia de tipo: se borra y se pone la nueva.
+      const gone = {}; unsetPath(gone, `system.activities.${useKey}`);
+      await item.update(gone);
+      update[`system.activities.${useKey}`] = foundry.utils.deepClone(swap);
+    }
+    if (Object.keys(update).length) await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -1787,6 +1906,7 @@ export async function runMigrations() {
     + await once("2.7.52", migrateWeaponDice, "daño de armas")
     + await once("2.7.54", migrateMagicItems, "objetos mágicos")
     + await once("2.7.55", migrateRecovered, "textos y acciones recuperados")
+    + await once("2.7.56", migrateArcanis, "Arcanis, pociones y textos")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

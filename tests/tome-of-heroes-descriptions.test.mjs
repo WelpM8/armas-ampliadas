@@ -45,6 +45,6 @@ assert.equal(use("toh-poison-shadowmaker").dc, 19);
 assert.equal(use("toh-poison-shadowmaker").damage, undefined, "hacedor de sombras no hace daño directo");
 assert.equal(use("toh-poison-sweet-vengeance").dc, 17);
 assert.equal(use("toh-poison-upas-sap").damage, undefined, "savia de upas no hace daño directo");
-assert.equal(use("toh-bomb-handheld").type, "utility", "la bomba de mano es un ataque, sin salvación");
+assert.equal(use("toh-bomb-handheld").type, "attack", "la bomba de mano es un ataque, sin salvación");
 assert.deepEqual([G["toh-mantlet-heavy-large"].weight, G["toh-mantlet-heavy-personal"].weight, G["toh-veh-sand-skimmer"].weight, G["toh-slughide-cylinder"].weight], [100, 50, 50, 1.5]);
 console.log("tome-of-heroes-descriptions: OK");

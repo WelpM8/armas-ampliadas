@@ -126,6 +126,19 @@ function applyModeDice(item, rollConfig, mode) {
   }
 }
 const notes = (roll, text) => { roll.options ??= {}; (roll.options.aaNotes ??= []).push(text); };
+/** Añade una propiedad del daño («mgc», «sil»…) a la tirada. */
+const addDamageProp = (roll, prop) => {
+  const props = ((roll.options ??= {}).properties ??= []);
+  if (props instanceof Set) props.add(prop); else if (!props.includes(prop)) props.push(prop);
+};
+/** Cambia el dado de los golpes sin armas por otro mejor; si quien golpea ya tiene uno mayor (un monje), no toca nada. */
+export function betterFist(parts, die) {
+  const dieOf = (p) => /^\s*(\d+)(?:d(\d+))?\s*$/.exec(String(p));
+  const avg = (p) => { const m = dieOf(p); return m ? m[2] ? m[1] * (Number(m[2]) + 1) / 2 : Number(m[1]) : 0; };
+  const i = parts.findIndex(p => dieOf(p));
+  if (i < 0) return parts.some(p => /d\d|@scale/.test(String(p))) ? parts : [die, ...parts];
+  return avg(parts[i]) >= avg(die) ? parts : parts.map((p, n) => n === i ? die : p);
+}
 const baseRoll = (c) => c.rolls?.find(r => r.base) ?? c.rolls?.[0] ?? null;
 const weaponDie = (item) => {
   const b = item?.system?.damage?.base;
@@ -648,6 +661,10 @@ export function onPreDamage(config) {
     notes(base, `${loc("Prop.aaModPrismaticFocuser")}: ${loc(`Damage.${prismaticType}`)}`);
   }
   for (const lo of llOilsOf(item)) {
+    if (base && (lo.baseKey === "arcane" || lo.baseKey === "silversteam")) {
+      addDamageProp(base, lo.baseKey === "arcane" ? "mgc" : "sil");
+      notes(base, lo.name);
+    }
     if (lo.bonus && base) {
       base.parts.push(String(lo.bonus));
       notes(base, `${lo.name} (+${lo.bonus})`);
@@ -1026,6 +1043,7 @@ export function onPreDamage(config) {
   if (base) for (const f of magic.flat) { base.parts.push(String(f.n)); notes(base, f.why); }
   for (const d of magic.dice) { extra(d.formula, d.type ?? typeOf(item, ref)); if (ref) notes(ref, d.why); }
   if (ref) for (const n of magic.notes) notes(ref, n);
+  if (base && magic.fistDie) base.parts = betterFist(base.parts, magic.fistDie);
   if (base && magic.fistType) { base.options ??= {}; base.options.type = magic.fistType; base.options.types = [magic.fistType]; }
   if (base && magic.magic) {
     const props = ((base.options ??= {}).properties ??= []);
@@ -1439,8 +1457,6 @@ export function onBuildDamage(process, config, index = 0) {
     const tier = Number(armor?.flags?.[MODULE_ID]?.props?.aaProofed) || 1;
     notes(config, loc("Engine.Proofed", { tier }));
   }
-  const critItemId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
-  if (critItemId === "fimr-blade-of-natus") notes(config, loc("Engine.BladeOfNatusCrit"));
   const kind = armorOf(tActor);
   let n = 0;
   const ghCritAmmo = typeof process?.ammunition === "object" ? process.ammunition : (process?.ammunition ? actorOf(process)?.items?.get?.(process.ammunition) : null);

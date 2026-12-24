@@ -8,6 +8,7 @@ import { RUNESTONES, RUNESTONE_BY_KEY, RUNESTONE_CREATURES, RUNESTONE_ELEMENTS }
 import { aeChange, buildActivityPartPatch, unsetPath } from "./engine/util.mjs";
 import { payGold, purseCp } from "./money.mjs";
 import { hasProp } from "./registry.mjs";
+import { WHEN, rollWhen } from "./roll-modes.mjs";
 import { consumeOne } from "./upgrades.mjs";
 import { syncWeaponBane } from "./bane-bridge.mjs";
 import { magicUpdate } from "./magic-sources.mjs";
@@ -83,6 +84,9 @@ export function runestonePlan(actor, item, key, choice = null, mode = "craft", p
   return plan;
 }
 
+/** Los cambios que pone una runa que no depende de quien la lleva. */
+export const runestoneChanges = (key) => buildRunestoneEffects({ key }, null)[0]?.changes ?? [];
+
 function buildRunestoneEffects(def, actor) {
   const mk = (changes) => [{
     name: loc(`Rune.Name.${def.key}`),
@@ -99,8 +103,8 @@ function buildRunestoneEffects(def, actor) {
     return mk([aeChange("system.attributes.movement.fly", "upgrade", String(Math.max(60, walk * 2)))]);
   }
   if (def.key === "fimr:defense") return mk([aeChange("system.attributes.ac.bonus", "add", "1")]);
-  if (def.key === "fimr:endurance") return mk([aeChange("system.abilities.con.bonuses.save", "add", "2")]);
-  if (def.key === "fimr:serenity") return mk([aeChange("system.abilities.wis.bonuses.save", "add", "2")]);
+  if (def.key === "fimr:endurance") return mk([rollWhen("save:con", "adv", `${WHEN.poison} || riderStatuses?.exhaustion`)]);
+  if (def.key === "fimr:serenity") return mk([rollWhen("save:all", "adv", `riderStatuses?.charmed || ${WHEN.frightened}`)]);
   if (def.key === "fimr:stone") return mk([
     aeChange("system.traits.dm.amount.bludgeoning", "add", "2"),
     aeChange("system.traits.dm.amount.piercing", "add", "2"),

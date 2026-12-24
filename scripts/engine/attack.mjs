@@ -848,7 +848,7 @@ export async function onAttackRolled(rolls, data = {}) {
 /** Marca (o seca) un arma de pólvora mojada. */
 export function setWet(item, wet = true, { force = false } = {}) {
   if (wet && !force) {
-    if (llBrandOf(item) === "hunterKiller" || llOilsOf(item).some(o => o.baseKey === "waterproofing")) return false;
+    if (llBrandOf(item) === "hunterKiller" || llOilsOf(item).some(o => ["waterproofing", "supremeProofing"].includes(o.baseKey))) return false;
     const hasCase = (item?.actor?.items ?? []).some(i => i.flags?.[MODULE_ID]?.id === "waterproof-case" && Number(i.system?.quantity ?? 1) > 0);
     if (hasCase) return false;
   }

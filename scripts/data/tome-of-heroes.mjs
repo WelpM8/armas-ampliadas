@@ -182,7 +182,7 @@ export const TOH_GEAR = Object.freeze([
   { id: "toh-bomb-fireorb", en: "Fireorb", es: "Orbe ígneo", cost: 100, weight: 0.5, kind: "consumable", subtype: "trinket", folder: "bombs", ...TOH,
     use: { type: "save", ability: "dex", dc: 12, area: ["radius", 5], range: 20, damage: [[1, 6, "fire"]] } },
   { id: "toh-bomb-handheld", en: "Handheld Bomb", es: "Bomba de mano (ToH)", cost: 60, weight: 1, kind: "consumable", subtype: "trinket", folder: "bombs", ...TOH,
-    use: { type: "utility", range: 20, damage: [[1, 6, "fire"]] } },
+    use: { type: "attack", range: 20, damage: [[1, 6, "fire"]] } },
   { id: "toh-bomb-mining", en: "Mining Bomb", es: "Bomba de minería", cost: 150, weight: 10, kind: "consumable", subtype: "trinket", folder: "bombs", ...TOH,
     use: { type: "save", ability: "dex", dc: 12, area: ["radius", 10], range: 5, damage: [[2, 6, "fire"]] } },
 
@@ -196,11 +196,10 @@ export const TOH_GEAR = Object.freeze([
 
   // Botellas elementales (p. 197)
   { id: "toh-bottle-acid", en: "Acid Bottle (ToH)", es: "Botella de ácido (ToH)", cost: 25, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH,
-    use: { type: "utility", range: 20, damage: [[2, 6, "acid"]] } },
-  { id: "toh-bottle-cold", en: "Cold Bottle", es: "Botella de frío", cost: 50, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH,
-    use: { type: "utility", range: 20, damage: [[1, 4, "cold"]] } },
+    use: { type: "attack", range: 20, damage: [[2, 6, "acid"]] } },
+  { id: "toh-bottle-cold", en: "Cold Bottle", es: "Botella de frío", cost: 50, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH },
   { id: "toh-bottle-fire", en: "Fire Bottle", es: "Botella de fuego", cost: 50, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH,
-    use: { type: "utility", range: 20, damage: [[1, 4, "fire"]] } },
+    extra: { type: "damage", activation: "turnStart", range: 5, damage: [[1, 4, "fire"]] }, use: { type: "attack", range: 20, damage: [[1, 4, "fire"]] } },
   { id: "toh-bottle-lightning", en: "Lightning Bottle", es: "Botella de relámpago", cost: 100, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH,
     use: { type: "save", ability: "con", dc: 10, range: 20, damage: [[1, 6, "lightning"]] } },
   { id: "toh-bottle-poison", en: "Poison Bottle", es: "Botella de veneno", cost: 100, weight: 1, kind: "consumable", subtype: "potion", folder: "bombs", ...TOH,
@@ -288,25 +287,26 @@ export const TOH_GEAR = Object.freeze([
   { id: "toh-veh-war-wagon", en: "War Wagon", es: "Carromato de guerra", cost: 250, weight: 800, kind: "equipment", folder: "gear", ...TOH },
 
   // Objetos mágicos del Cap. 7 (pp. 309–316)
-  { id: "toh-fletchers-retort-gloves", en: "Fletcher's Retort Gloves", es: "Guantes de réplica del arquero", cost: 3000, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
-  { id: "toh-soulbound-wraps", en: "Soulbound Wraps", es: "Vendas ligadas al alma", cost: 2500, weight: 0.5, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
+  { id: "toh-fletchers-retort-gloves", en: "Fletcher's Retort Gloves", es: "Guantes de réplica del arquero", cost: 3000, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", attunement: "required", ...TOH },
+  { id: "toh-soulbound-wraps", en: "Soulbound Wraps", es: "Vendas ligadas al alma", cost: 2500, weight: 0.5, kind: "equipment", folder: "gear", rarity: "rare", attunement: "required", ...TOH },
   { id: "toh-stasis-stone", en: "Stasis Stone", es: "Piedra de estasis", cost: 8000, weight: 1, kind: "equipment", folder: "gear", rarity: "veryRare", ...TOH },
-  { id: "toh-victory-banner", en: "Victory Banner", es: "Estandarte de victoria", cost: 10000, weight: 6, kind: "equipment", folder: "gear", rarity: "veryRare", ...TOH },
+  { id: "toh-victory-banner", en: "Victory Banner", es: "Estandarte de victoria", cost: 10000, weight: 6, kind: "equipment", folder: "gear", rarity: "veryRare", attunement: "required", ...TOH },
   { id: "toh-campaign-field-tent", en: "Campaign Field Tent", es: "Tienda de campaña mágica", cost: 2500, weight: 20, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
   { id: "toh-heartglow-lantern", en: "Heartglow Lantern", es: "Linterna de fulgor del corazón", cost: 500, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
   { id: "toh-potion-belt", en: "Potion Belt", es: "Cinturón de pociones", cost: 200, weight: 1, kind: "equipment", folder: "gear", rarity: "common", ...TOH },
   { id: "toh-pouch-of-runestones", en: "Pouch of Runestones", es: "Bolsa de piedras rúnicas", cost: 2500, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
   { id: "toh-argent-mantle", en: "Argent Mantle", es: "Manto argénteo", cost: 3000, weight: 3, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
-  { id: "toh-knight-sergeants-surcoat", en: "Knight-Sergeant's Surcoat", es: "Sobrevesta de sargento caballero", cost: 500, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
-  { id: "toh-beads-of-contemplation", en: "Beads of Contemplation", es: "Cuentas de contemplación", cost: 400, weight: 0.5, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
+  { id: "toh-knight-sergeants-surcoat", en: "Knight-Sergeant's Surcoat", es: "Sobrevesta de sargento caballero", cost: 500, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", attunement: "required", ...TOH },
+  { id: "toh-beads-of-contemplation", en: "Beads of Contemplation", es: "Cuentas de contemplación", cost: 400, weight: 0.5, kind: "equipment", folder: "gear", rarity: "uncommon", attunement: "required", ...TOH },
   { id: "toh-bloodspeed-elixir", en: "Bloodspeed Elixir", es: "Elixir de velocidad sanguínea", cost: 2000, weight: 0.25, kind: "consumable", subtype: "potion", folder: "potions", rarity: "rare", ...TOH },
   { id: "toh-chain-cilice", en: "Chain Cilice", es: "Cilicio de cadena", cost: 500, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
-  { id: "toh-cloak-of-tentacles", en: "Cloak of Tentacles", es: "Capa de tentáculos", cost: 3500, weight: 3, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
-  { id: "toh-esquires-rowels", en: "Esquire's Rowels", es: "Espuelas del escudero", cost: 2500, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", ...TOH },
-  { id: "toh-medics-sash", en: "Medic's Sash", es: "Banda del médico", cost: 500, weight: 0.5, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
-  { id: "toh-paired-gauntlets-of-striking", en: "Paired Gauntlets of Striking", es: "Guanteletes gemelos de golpeo", cost: 600, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", ...TOH },
-  { id: "toh-potion-of-infinite-possibilities", en: "Potion of Infinite Possibilities", es: "Poción de infinitas posibilidades", cost: 10000, weight: 0.25, kind: "consumable", subtype: "potion", folder: "potions", rarity: "veryRare", ...TOH },
-  { id: "toh-serpentine-sandals", en: "Serpentine Sandals", es: "Sandalias serpentinas", cost: 3000, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", ...TOH }
+  { id: "toh-cloak-of-tentacles", en: "Cloak of Tentacles", es: "Capa de tentáculos", cost: 3500, weight: 3, kind: "equipment", folder: "gear", rarity: "rare", attunement: "required", ...TOH },
+  { id: "toh-esquires-rowels", en: "Esquire's Rowels", es: "Espuelas del escudero", cost: 2500, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", attunement: "required", ...TOH },
+  { id: "toh-medics-sash", en: "Medic's Sash", es: "Banda del médico", cost: 500, weight: 0.5, kind: "equipment", folder: "gear", rarity: "uncommon", attunement: "required", ...TOH },
+  { id: "toh-paired-gauntlets-of-striking", en: "Paired Gauntlets of Striking", es: "Guanteletes gemelos de golpeo", cost: 600, weight: 2, kind: "equipment", folder: "gear", rarity: "uncommon", attunement: "required", ...TOH },
+  { id: "toh-potion-of-infinite-possibilities", en: "Potion of Infinite Possibilities", es: "Poción de infinitas posibilidades", cost: 10000, weight: 0.25, kind: "consumable", subtype: "potion", folder: "potions", rarity: "veryRare", ...TOH,
+    use: { type: "utility", range: "self", affects: "self" } },
+  { id: "toh-serpentine-sandals", en: "Serpentine Sandals", es: "Sandalias serpentinas", cost: 3000, weight: 1, kind: "equipment", folder: "gear", rarity: "rare", attunement: "required", ...TOH }
 ]);
 
 // ── Iconos (todos rutas válidas del núcleo de Foundry) ───────────────────────

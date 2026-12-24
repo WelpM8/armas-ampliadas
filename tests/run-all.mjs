@@ -53,7 +53,7 @@ const SUITES = [
   "chult-herb-bonus.test.mjs",
   "props-auto.test.mjs",
   "artillery.test.mjs",
-  "forge-live.test.mjs",
+  "forge-live.test.mjs", "brews.test.mjs",
   "upgrade-provenance.test.mjs",
   "sheet-props.test.mjs",
   "descriptions.test.mjs",

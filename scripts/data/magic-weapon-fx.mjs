@@ -11,6 +11,7 @@
  *   `hpMax`: solo si le quedan esos PG o menos (con `after`, contando el golpe).
  * - `riders`: [{ k, on, vs, alive, fx, save, cancel }]: efecto que se pone solo al impactar (o tras fallar la salvación de la tarjeta).
  *   Con `onSelf` lo recibe quien ataca. Un valor «{2d10}» se tira al ponerlo y «{dmg}» es el daño del golpe.
+ * - `coverIf`: sin cobertura para la criatura que lleve esa marca (la honda buscadora).
  * - `gain`: gana una carga la primera vez que impacta en cada turno.
  * - `say`: aviso en la tirada de daño (MagicItem.Note).
  */
@@ -29,8 +30,10 @@ const CELERITY = { raw: [["system.attributes.movement.walk", "multiply", "2"], [
 export const MAGIC_WEAPON_FX = Object.freeze({
   /* ---------- Forged in Magic: marciales ---------- */
   "fimr-battle-harness-manticore": { uses: 6, recharge: "1d4", types: ["bludgeoning", "piercing"], acts: [{ k: "tailSpike", type: "attack", on: "action", cost: 1, range: 60, atk: { melee: false }, dmg: [1, 10, "piercing", "@mod + 1"] }] },
+  "fimr-seeking-sling": { coverIf: "whisperName", acts: [{ k: "whisperName", type: "utility", on: "bonus", range: 120, fx: { mark: true, target: true } }] },
   "fimr-blade-of-natus": {
-    acts: [{ k: "corrodeSoul", type: "save", on: "special", range: 5, save: ["con", 16], dmg: [2, 10, "necrotic"] }, { k: "reapLife", type: "heal", on: "special", temp: "20" }],
+    acts: [{ k: "corrodeSoul", type: "save", on: "special", range: 5, save: ["con", 16], dmg: [2, 10, "necrotic"] }, { k: "reapLife", type: "heal", on: "special", temp: "20" },
+      { k: "deathServant", type: "summon", on: "special", range: 5, creatures: [["zombie"]] }, { k: "bladeCurse", type: "damage", on: "turnStart", dmg: [3, 10, "necrotic"] }],
     offer: [{ on: "20", act: "corrodeSoul" }, { on: "kill", act: "reapLife" }]
   },
   "fimr-canceri-champion-blade": { acts: [{ k: "bloodPrize", type: "heal", on: "special", temp: "1d10" }], offer: [{ on: "kill", act: "bloodPrize" }] },
@@ -251,5 +254,5 @@ export const MAGIC_WEAPON_FX = Object.freeze({
 
 /** Armas mágicas cuyo texto no se puede (o no conviene) automatizar: luces de aviso, normas de la mesa o rasgos de clase. */
 export const WEAPON_TEXT_ONLY = Object.freeze({
-  "fimr-sea-rover": "table", "fimr-seeking-sling": "table", "nyb-watchers-trident": "table", "toh-cestus-1": "bonus", "toh-deepstone-cestus": "class", "toh-giantstrike-cestus": "class"
+  "fimr-sea-rover": "table", "nyb-watchers-trident": "table", "toh-cestus-1": "bonus", "toh-deepstone-cestus": "class", "toh-giantstrike-cestus": "class"
 });

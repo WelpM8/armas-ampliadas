@@ -139,7 +139,7 @@ function attackSummaryOf(actor, item, activity) {
   const rawActBonus = Number(act?.attack?.bonus);
   const actBonus = Number.isFinite(rawActBonus) ? rawActBonus : 0;
   const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;
-  const runeBonus = rsKey === "fimr:accuracy" ? 1 : 0;
+  const runeBonus = rsKey === "fimr:precision" ? 1 : 0;
   const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) + (hasProp(item, "aaModMasterworkBuild") ? 1 : 0);
   const itemsList = actor.items?.contents ?? [...(actor.items ?? [])];
   const hasArchery = isRanged && itemsList.some(i => i.type === "feat" && /archery|arquer[ií]a/i.test(i.name ?? ""));

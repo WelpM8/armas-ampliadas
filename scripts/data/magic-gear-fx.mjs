@@ -133,9 +133,20 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "fimr-bracers-thunderer": { passive: [["dr", "thunder"], ["dr", "lightning"]], acts: [{ k: "chargeBracers", type: "utility", on: "reaction", fx: { mark: true, secs: 60 } }, { k: "thunderWaveCone", type: "save", on: "action", day: 1, area: ["cone", 25], save: ["con", 16], dmg: [5, 10, "thunder"], onSave: "half" }] },
   "fimr-slave-bracelets-larissa": { bare: [raw("system.attributes.ac.calcs", "add", "mage")], passive: S("ins", "per") },
   "fimr-armbands-blade-turning": { uses: 3, recharge: "1d3", acts: [{ k: "turnBlade", type: "utility", on: "reaction", cost: 1, fx: { list: [["dr", "slashing"]], until: ["turnEnd"], rounds: 2 } }] },
+  "fimr-saddle-mount-mastery": { notes: { ani: "mount" }, acts: [{ k: "tameMount", type: "save", on: "special", range: 5, save: ["wis", 15] }] },
+  "fimr-bridle-horsemanship-lesser": { notes: { ani: "mount" } },
   "fimr-bridle-horsemanship": { notes: { ani: "mount" } },
   "fimr-pin-neroths-blessing": { passive: [["di", "poison"], ["ci", "poisoned"], ["dr", "necrotic"], ...BPS, raw("system.traits.dr.bypasses", "add", "sil")] },
-  "fimr-brooch-golden-boughs": { passive: [["when", "save:con", "adv", POISON]] },
+  "fimr-brooch-golden-boughs": { uses: 3, recharge: "1d3", cast: [["bane", 1, { dc: 16 }]], notes: { prc: "forestSenses" } },
+  "fimr-collar-key-submission": { cast: [["command", 0], ["suggestion", 0], ["dominatePerson", "day", { dc: 18 }]], acts: [{ k: "lockCollar", type: "save", on: "special", range: 5, save: ["wis", 17] }] },
+  "fimr-hairpins-coiffure": {
+    acts: [{ k: "livingHair", type: "utility", on: "action", rest: 1, fx: { mark: true, secs: 300 } }, { k: "hairStrike", type: "attack", on: "action", range: 10, atk: { ability: "dex" }, dmg: [1, 6, "bludgeoning", "@mod"] },
+      { k: "hairpinStab", type: "attack", on: "action", range: 5, atk: { ability: "dex" }, dmg: [1, 4, "piercing", "@mod"] }]
+  },
+  "fimr-ring-illusionary-life": { acts: [{ k: "seeThrough", type: "save", on: "special", range: 5, save: ["wis", 16] }, { k: "livingToll", type: "damage", on: "turnStart", dmg: [2, 8, "necrotic"] }] },
+  "fimr-amulet-faithful": { props: FOCUS, acts: [{ k: "faithBlessing", type: "heal", on: "special", temp: "1d10" }] },
+  "fimr-gloves-diplomat": { acts: [{ k: "diplomatShake", type: "save", on: "special", range: 5, save: ["wis", 14], fx: { dis: ["skill:ins", "skill:dec", "skill:per"], secs: 3600, target: true } }] },
+  "fimr-pipes-madcap-minstrel": { uses: 10, recharge: "1d6 + 4", cast: [["enthrall", 2], ["confusion", 4], ["massSuggestion", 6]] },
   "fimr-centurions-pin": { passive: [["ci", "charmed"], ["ci", "frightened"]], cast: [["message", 0]] },
   "fimr-legionnaires-pin": { passive: [["when", "save:all", "adv", `${CHARM} || ${FEAR}`]] },
   "fimr-pin-sarishs-might": { acts: [{ k: "infernalWard", type: "save", on: "special", range: 60, save: ["wis", 14], fx: { mark: true, secs: 60, target: true } }] },
@@ -263,7 +274,7 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "fimr-orb-moon-tribe": { cast: [["light", 0]], acts: [{ k: "wolfForm", type: "transform", on: "action", day: 1, forms: ["werewolf"] }] },
   "fimr-orb-nikenes": { props: FOCUS, passive: [["adv", "concentration"]], acts: [{ k: "storeFocus", type: "utility", on: "bonus", day: 1, fx: { mark: true, rounds: 5 } }] },
   "fimr-orb-opalescence": { uses: 3, recharge: "1d3", props: FOCUS, cast: [["prismaticSpray", 1, { dc: 16 }], ["prismaticWall", 1, { dc: 18 }]] },
-  "fimr-orb-vision-greater": { uses: 3, recharge: "1d3", cast: [["seeInvisibility", 1]] },
+  "fimr-orb-vision-greater": { uses: 3, recharge: "1d3", cast: [["seeInvisibility", 1], ["arcaneEye", 1], ["trueSeeing", 2]] },
   "fimr-orb-vision-lesser": { uses: 3, recharge: "1d3", cast: [["seeInvisibility", 1], ["arcaneEye", 1]] },
   "fimr-orb-lore": { uses: 3, recharge: "1d3", props: FOCUS, cast: [["comprehendLanguages", 1], ["identify", 1, { on: "action" }], ["legendLore", 2, { on: "action" }]] },
   "fimr-orb-seer": { props: FOCUS, acts: [{ k: "seerFlash", type: "check", on: "minute", check: ["ins", 15] }, { k: "seerDetail", type: "check", on: "special", check: ["inv", 15] }] },
@@ -366,7 +377,52 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "toh-stasis-stone": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "stasis", type: "save", on: "action", cost: 1, range: 30, area: ["sphere", 10], save: ["con", 15], fx: { statuses: ["petrified"], until: ["turnEnd"], rounds: 1, target: true } }] },
   "toh-serpentine-sandals": { passive: [["when", "skill:ath", "adv", GRAPPLE], ["when", "skill:acr", "adv", GRAPPLE]], notes: { ath: "escapeHold", acr: "escapeHold" } },
   "toh-knight-sergeants-surcoat": { notes: { ani: "horses", per: "rank" } },
-  "toh-campaign-field-tent": { acts: [{ k: "unfoldFieldTent", type: "save", on: "action", area: ["cube", 15], save: ["dex", 15], dmg: [5, 10, "bludgeoning"], onSave: "half" }] }
+  "toh-campaign-field-tent": { acts: [{ k: "unfoldFieldTent", type: "save", on: "action", area: ["cube", 15], save: ["dex", 15], dmg: [5, 10, "bludgeoning"], onSave: "half" }] },
+  /* ---------- Fetiches, polvos y otros objetos de un solo uso ---------- */
+  ...Object.fromEntries([["hyena", "itm"], ["monkey", "acr"], ["owl", "inv"], ["panther", "ste"], ["rhino", "ath"], ["wolf", "prc"]].map(([k, sk]) => [`fimr-fetish-${k}`, {
+    uses: 1, recharge: "none", destroy: true, acts: [{ k: "callSpirit", type: "utility", on: "bonus", cost: 1, fx: { adv: [`skill:${sk}`], secs: 60 } }]
+  }])),
+  "fimr-fetish-horse": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "callSpirit", type: "utility", on: "bonus", cost: 1, fx: { raw: [["system.attributes.movement.walk", "add", "30"]], secs: 60 } }] },
+  "fimr-fetish-tiger": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "tigerPounce", type: "utility", on: "bonus", cost: 1 }] },
+  "fimr-fetish-ankheg": { uses: 1, acts: [{ k: "ankhegSense", type: "utility", on: "action", cost: 1, fx: { raw: [["system.attributes.senses.tremorsense", "upgrade", "60"]], secs: 60 } }] },
+  "fimr-fetish-blink-dog": { uses: 1, acts: [{ k: "blinkStrike", type: "utility", on: "action", cost: 1 }] },
+  "fimr-fetish-bulette": { uses: 0, notes: { ath: "longLeap" } },
+  "fimr-fetish-giant-spider": { uses: 1, cast: [["spiderClimb", 1, { self: true }]] },
+  "fimr-fetish-mimic": { uses: 1, acts: [{ k: "mimicGrip", type: "utility", on: "reaction", cost: 1 }] },
+  "fimr-fetish-winter-wolf": { uses: 0, passive: [["dr", "cold"], ["adv", "skill:itm"], ["dis", "skill:per"]], notes: { prc: "wolfSenses" } },
+  "fimr-dust-ephemeral-allies": { uses: 3, recharge: "none", destroy: true, cast: [["conjureAnimals", 1]] },
+  "fimr-dust-mirages": { uses: 5, recharge: "none", destroy: true, cast: [["mirageArcane", 1]] },
+  "fimr-dust-shrinking-enlargement": { uses: 5, recharge: "none", destroy: true, cast: [["enlargeReduce", 1, { dc: 13 }]] },
+  "fimr-dust-warding": { uses: 1, recharge: "none", destroy: true, cast: [["antipathySympathy", 1, { dc: 23, on: "hour" }]] },
+  "fimr-war-paints-skohir": {
+    uses: 1, recharge: "none", destroy: true,
+    acts: [["warPaintRed", { adv: ["save:str", "save:dex"] }], ["warPaintBlue", { adv: ["save:int", "save:wis"] }], ["warPaintViolet", { raw: [["system.rolls.damage.mwak.bonus", "add", "+1d4"], ["system.rolls.damage.rwak.bonus", "add", "+1d4"]] }],
+      ["warPaintBlack", { raw: [["system.skills.ste.bonuses.check", "add", "+10"]] }]]
+      .map(([k, fx]) => ({ k, type: "utility", on: "hour", cost: 1, fx: { ...fx, raw: [["system.attributes.ac.calcs", "add", "mage"], ["system.attributes.ac.bonus", "add", "+1"], ...(fx.raw ?? [])], secs: 3600 } }))
+  },
+  "oil-slipperiness": { uses: 1, recharge: "none", destroy: true, cast: [["freedomOfMovement", 1], ["grease", 1]] },
+  "oil-etherealness": { uses: 1, recharge: "none", destroy: true, cast: [["etherealness", 1]] },
+  "toh-bottle-cold": {
+    uses: 1, recharge: "none", destroy: true,
+    acts: [{ k: "throwAtTarget", type: "attack", on: "action", cost: 1, range: 20, atk: { melee: false }, dmg: [1, 4, "cold"], fx: { raw: [["system.attributes.movement.walk", "multiply", "0.5"]], secs: 60, target: true } }, { k: "shakeOff", type: "save", on: "turnEnd", save: ["con", 10], range: 5 }]
+  },
+  "toh-sapper-tar": {
+    uses: 1, recharge: "none", destroy: true,
+    acts: [{ k: "softenStone", type: "utility", on: "action", cost: 1 }, { k: "throwAtTarget", type: "attack", on: "action", cost: 1, range: 20, atk: { melee: false }, fx: { raw: [["system.attributes.ac.bonus", "add", "-2"]], secs: 60, target: true } }, { k: "shakeOff", type: "save", on: "turnEnd", save: ["con", 12], range: 5 }]
+  },
+  "toh-slughide-cylinder": {
+    uses: 1, recharge: "none",
+    acts: [{ k: "slugSpray", type: "save", on: "action", cost: 1, area: ["line", 30, 5], save: ["dex", 13], dmg: [2, 6, "acid"], onSave: "half" }, { k: "acidBurn", type: "damage", on: "turnStart", range: 5, dmg: [1, 4, "acid"] }, { k: "shakeOff", type: "save", on: "turnEnd", save: ["con", 13], range: 5 }]
+  },
+  "toh-slughide-sphere": {
+    uses: 1, recharge: "none", destroy: true,
+    acts: [{ k: "throwAtTarget", type: "attack", on: "action", cost: 1, range: 20, atk: { melee: false }, dmg: [1, 6, "acid"] }, { k: "acidBurn", type: "damage", on: "turnStart", range: 5, dmg: [1, 4, "acid"] }, { k: "shakeOff", type: "save", on: "turnEnd", save: ["con", 13], range: 5 }]
+  },
+  "toh-trip-sphere": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "tripBlast", type: "save", on: "action", cost: 1, range: 30, area: ["radius", 5], save: ["dex", 10], fx: { statuses: ["prone"], target: true } }] },
+  "ad-smokestick": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "smokeCloud", type: "utility", on: "action", cost: 1, range: 20, area: ["radius", 10] }] },
+  ...Object.fromEntries(["ad-arrows-barbed", "ad-bolts-barbed"].map(id => [id, { uses: 0, acts: [{ k: "barbedTear", type: "damage", on: "special", range: 5, dmg: [null, null, "slashing", "1"] }] }])),
+  ...Object.fromEntries(["ad-arrows-glass", "ad-bolts-glass", "ad-bullets-glass"].map(id => [id, { uses: 0, acts: [{ k: "glassShards", type: "damage", on: "turnStart", range: 5, dmg: [1, 4, "piercing"] }] }])),
+  "ad-saaf-nreth": { uses: 0, acts: [{ k: "tearOut", type: "damage", on: "special", range: 60, dmg: [1, 4, "piercing"] }, { k: "reelIn", type: "check", on: "action", check: ["ath", 10, "str"] }] }
 });
 
 /**
@@ -374,7 +430,7 @@ export const MAGIC_GEAR_FX = Object.freeze({
  * de clase), «choice» (el DJ elige el tipo) y «incomplete» (al texto del libro que tenemos le falta el final).
  */
 export const GEAR_TEXT_ONLY = Object.freeze({
-  "fimr-collar-resistance": "choice", "fimr-artisans": "choice", "fimr-pipes-madcap-minstrel": "incomplete", "fimr-amulet-faithful": "incomplete", "fimr-gloves-diplomat": "incomplete",
+  "fimr-collar-resistance": "choice", "fimr-artisans": "choice",
   "nyb-valor-bards-bracers": "class", "nyb-life-clerics-bracelet": "class", "nyb-torms-gauntlet": "class", "nyb-chieftains-headdress": "class",
   "toh-fletchers-retort-gloves": "class", "toh-soulbound-wraps": "class"
 });

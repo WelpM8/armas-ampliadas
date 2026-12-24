@@ -1,3 +1,28 @@
+## 2.7.56
+
+### Forged in Magic, comparado con el libro completo
+- Rareza, sintonización y precio de 142 objetos según el libro. `data/fimr-fixes.mjs` guarda lo que decían antes, para corregir en el mundo solo lo que siga igual.
+- Catorce objetos de Arcanis tienen una parte que solo funciona sintonizando: sintonización opcional. Diez de *Tome of Heroes* la piden según su texto y no la llevaban en los datos.
+- Textos completos (descripción, historia y aptitudes) de *Culdari*, *Rompetierras*, *Espada hoz*, *Hoja de Natüs*, *Beso de Beltine*, *Látigo de la hussuma*, *Daga de los mil cortes*, *Honda buscadora*, *Broche de las ramas doradas*, *Collar y llave de sumisión* y *Horquillas de peinado prensil*. Fuera 44 pies de foto y cabeceras metidos en las fichas inglesas.
+- Los objetos con versión menor y mayor cuentan solo lo suyo (*Anillo de lucidez*, *Brida de equitación*, *Botas de serpiente*, *Maestría sanguínea*, *Orbe de visión*, *Espada de las maravillas*).
+- Acciones: *Amuleto de los fieles*, *Guantes del diplomático*, *Flautas del juglar loco*, *Collar y llave de sumisión*, *Horquillas*, *Anillo de vida ilusoria*, *Orbe de visión mayor*, *Hoja de Natüs* (sirviente y maldición), *Honda buscadora* (`coverIf`), *Broche* (tenía una ventaja inventada).
+- Runas: las 25 fichas llevaban las tablas del libro (tres rarezas), que no son las del módulo; cinco llevaban el texto de otra. Ahora enseñan la regla que se aplica. *Aguante* y *Serenidad*: ventaja con condición en vez de +2.
+
+### Pociones y objetos de un solo uso
+- `data/brews.mjs` + `engine/brews.mjs` (nuevos): efecto con duración, garras (`betterFist`), condiciones que se curan y resaca con botón (al borrarse o apagarse el efecto).
+- `gearActivity` admite `type: "attack"` y curación de puntos de golpe temporales (`temp`).
+- Fetiches de animales y de monstruos, polvos, pinturas de guerra, aceites de deslizamiento y etereidad, brea de zapador, disolventes, esfera de tropiezo y munición de vidrio o dentada: en `magic-gear-fx.mjs`.
+- `ad-net`: CD 8 + competencia + Destreza de quien la lanza (era 12 fija).
+- Aceites de *Locked & Loaded*: *Vapor argénteo* y *Arcano* marcan el daño como plateado o mágico; *Sellado supremo* protege del agua.
+
+### Textos
+- Unas 625 armas, armaduras y escudos corrientes ganan una segunda o tercera frase; las que solo tenían la regla, una descripción (es/en).
+- Fuera de las fichas: «Ajuste del módulo», «Estadísticas propuestas», el aviso de precio y otras notas internas. Los ajustes siguen listados en el manual.
+- `forgeNote` (en `build.mjs`): kits, runas y lingotes toman su regla de la mejora, el encantamiento o el material; su ficha solo guarda la descripción.
+- `MaterialDesc` de fervidita, acero vítreo, aceros de Sarish y azurita describían otras reglas.
+- Forja: la vista previa de las runas de Arcanis usaba claves que no existían y anunciaba +1d4 de fuego para la fervidita.
+- Migración `migrateArcanis`; `ourText` evita pisar los textos retocados a mano.
+
 ## 2.7.55
 
 ### Forja

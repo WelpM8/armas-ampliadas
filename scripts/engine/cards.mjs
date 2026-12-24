@@ -15,6 +15,7 @@ import { itemFromUuid, repair } from "./guns.mjs";
 import { forgetAttack, setWet } from "./attack.mjs";
 import { luckyReroll } from "./forge-live.mjs";
 import { openForge } from "../apps/forge-app.mjs";
+import { brewAfter } from "./brews.mjs";
 import { magicCardAction } from "./magic-items.mjs";
 import { claimLootFromMessage, claimLootImpl } from "../loot.mjs";
 import { cancelCommission, deliverCommission } from "../commissions.mjs";
@@ -193,6 +194,7 @@ export async function onCardAction(message, action, data = {}) {
     return done;
   }
   if (action === "aa-lucky") return luckyReroll(message, data, forgetAttack);
+  if (action === "aa-brew-after") return brewAfter(message, data);
   if (action === "aa-magic-act" || action === "aa-magic-save") return magicCardAction(message, action, data);
   if (action === "aa-open-merchant") return openForge(null, data.merchantId);
   if (action === "aa-claim-loot") return claimLootFromMessage(message.id, globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? null);

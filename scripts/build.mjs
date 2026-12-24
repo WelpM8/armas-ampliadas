@@ -18,9 +18,10 @@ import { aeChange } from "./engine/util.mjs";
 import { armorPropParts } from "./armor-props.mjs";
 import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
+import { BREWS } from "./data/brews.mjs";
 import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
 import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
-import { magicEntry, magicParts } from "./magic-parts.mjs";
+import { fxChanges, magicEntry, magicParts } from "./magic-parts.mjs";
 import { englishName, itemName } from "./names.mjs";
 import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
 
@@ -118,7 +119,7 @@ function itemMetaBar(entry, magic) {
     pills.push(`<span class="aa-meta-pill aa-rarity-pill aa-r-${esc(entry.rarity)}">${esc(rLabel !== rKey ? rLabel : entry.rarity)}</span>`);
   }
   if (entry.attunement) {
-    const att = entry.attunement === "required" ? loc("Build.Attunement") : `${loc("Build.Attunement")} (${entry.attunement})`;
+    const att = entry.attunement === "required" ? loc("Build.Attunement") : entry.attunement === "optional" ? loc("Build.AttunementOptional") : `${loc("Build.Attunement")} (${entry.attunement})`;
     pills.push(`<span class="aa-meta-pill aa-meta-attune"><i class="fa-solid fa-sparkles"></i> ${esc(att)}</span>`);
   }
   if (entry.uses?.max) {
@@ -254,7 +255,6 @@ function describe(entry) {
   const parts = [];
   const meta = itemMetaBar(entry, magic);
   if (meta) parts.push(meta);
-  if (entry.proposed) parts.push(`<div class="aa-item-rule"><em>${esc(loc("Build.Proposed"))}</em></div>`);
   if (SPECIAL.includes(refId)) parts.push(formatRichBody(loc(`Special.${refId}`)));
   else {
     const dk = `ItemDesc.${refId}`;
@@ -280,7 +280,6 @@ function describe(entry) {
   if (entry.spikes) parts.push(`<div class="aa-item-rule">${esc(loc(entry.kind === "shield" ? "Build.ShieldBash" : "Build.Spikes", { damage: `${entry.spikes.number}d${entry.spikes.die}` }))}</div>`);
   if (entry.category?.startsWith("advanced")) parts.push(`<div class="aa-item-rule">${esc(loc("Build.Advanced"))}</div>`);
   if (entry.category?.startsWith("exotic")) parts.push(`<div class="aa-item-rule">${esc(loc("Build.Exotic"))}</div>`);
-  if (entry.adjust) parts.push(`<p><em>${esc(loc(`Adjust.${refId}`))}</em></p>`);
   const source = SOURCE_KEYS[entry.book] ?? "Build.Source";
   parts.push(`<p class="aa-source">${esc(loc(source, { name: entry.original ?? englishName(entry.en) }))}</p>`);
   return `<div class="aa-item-desc${magic ? " aa-item-magic" : ""}">${parts.join("")}</div>`;
@@ -1220,8 +1219,12 @@ const gearActivity = (entry, id, spec, primary) => {
   const extra = {};
   if (spec.type === "save") Object.assign(extra, { save: { ability: [spec.ability], dc: spec.dc === "dex" ? { calculation: "dex", formula: "" } : spec.dc === "grenadier" ? { calculation: "", formula: "8 + @prof + max(@abilities.int.mod, @abilities.wis.mod)" } : { calculation: "", formula: String(spec.dc) } },
     damage: { onSave: parts.length ? "half" : "none", parts } });
+  if (spec.type === "attack") Object.assign(extra, { attack: { ability: "", bonus: "", critical: { threshold: null }, flat: false, type: { value: "ranged", classification: "weapon" } },
+    damage: { critical: { bonus: "" }, includeBase: false, parts } });
+  const brew = primary ? BREWS[entry.id] : null;
+  if (brew?.roll) extra.roll = { formula: brew.roll, name: itemName(entry), prompt: false, visible: true };
   if (spec.type === "damage") Object.assign(extra, { damage: { critical: { allow: false, bonus: "" }, parts } });
-  if (spec.type === "heal") Object.assign(extra, { healing: damagePart({ number: spec.heal[0], denomination: spec.heal[1], bonus: spec.heal[2] ?? "", types: ["healing"] }) });
+  if (spec.type === "heal") Object.assign(extra, { healing: spec.temp ? { ...damagePart({ number: null, denomination: null, types: ["temphp"] }), custom: { enabled: true, formula: String(spec.temp) } } : damagePart({ number: spec.heal[0], denomination: spec.heal[1], bonus: spec.heal[2] ?? "", types: ["healing"] }) });
   const act = activity(id, spec.type, { name: game.i18n?.has?.(`AA.Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) ? loc(`Gear.Act.${entry.id}.${primary ? "use" : "extra"}`) : loc(primary ? "Build.Act.use" : "Build.Act.extra"), activation: spec.activation ?? "action", range, target, extra });
   if (primary && entry.kind === "consumable") act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
   const stKey = spec.fear ? "fear" : spec.blind ? "blind" : spec.restrain ? "restrain" : spec.stun ? "stun" : spec.poison ? "poison" : spec.paralyze ? "paralyze" : spec.unconscious ? "unconscious" : spec.incapacitated ? "incapacitated" : spec.invisible ? "invisible" : spec.deaf ? "deaf" : null;
@@ -1235,6 +1238,24 @@ const SOURCE_KEYS = { galore: "Build.SourceGalore", asinine: "Build.SourceAsinin
 const LOOT_SOURCE_KEYS = { ...SOURCE_KEYS, martialUpgrades: "Build.SourceMartialUpgrades", ghesh: "Build.SourceGhesh",
   materialsRealms: "Build.SourceMaterialsRealms", alcoholDrugs: "Build.SourceAlcoholDrugs" };
 
+/**
+ * Lo que hace una pieza al gastarla en la Forja: nombre y regla salen de la propia mejora, encantamiento, runa o material
+ * (así el texto de la pieza no los repite ni se queda atrás). Los textos con apartados propios ya lo explican.
+ */
+function forgeNote(entry, text) {
+  if (/(^|\n)### /.test(text)) return "";
+  const prop = entry.forUpgrade ?? entry.forEnchant;
+  const [name, rule, spend] = prop ? [`Prop.${prop}`, `PropDesc.${prop}`, "Build.ForgeSpend"]
+    : entry.forRunestone ? ["", `Rune.Desc.${entry.forRunestone}`, "Build.ForgeSpend"]
+      : entry.forMaterial ? [`Material.${entry.forMaterial}`, `MaterialDesc.${entry.forMaterial}`, "Build.ForgeIngot"] : [];
+  if (!rule) return "";
+  const label = name ? loc(name).replace(/ \(E\)$/, "") : "";
+  const lead = `${label}:`, full = loc(rule);
+  const body = full.toLowerCase().startsWith(lead.toLowerCase()) ? full.slice(lead.length).trim() : full;
+  const said = body.charAt(0).toUpperCase() + body.slice(1);
+  return `<div class="aa-item-rule"><strong>${esc(loc("Build.ForgeNote"))}: ${label ? `${esc(label)}.` : ""}</strong> ${formatInlineMd(said)} <em>${esc(loc(spend))}</em></div>`;
+}
+
 /** Un objeto de aventura de Galore como datos de dnd5e. */
 export function buildGear(source) {
   const magicDef = MAGIC_GEAR_FX[source.id];
@@ -1242,7 +1263,7 @@ export function buildGear(source) {
   if (entry.kind === "loot") {
     const srcKey = LOOT_SOURCE_KEYS[entry.book] ?? (entry.forMaterial ? "Build.SourceExpanded" : "Build.SourceArmoury");
     const lootDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
-    const description = `<div class="aa-item-desc">${itemMetaBar(entry, false)}${formatRichBody(lootDesc)}<p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p></div>`;
+    const description = `<div class="aa-item-desc">${itemMetaBar(entry, false)}${formatRichBody(lootDesc)}${forgeNote(entry, lootDesc)}<p class="aa-source">${esc(loc(srcKey, { name: englishName(entry.en) }))}</p></div>`;
     const system = {
       description: { value: description, chat: "" }, identifier: entry.id, quantity: 1,
       weight: { value: entry.weight, units: "lb" }, price: { value: entry.cost, denomination: "gp" },
@@ -1333,7 +1354,8 @@ export function buildGear(source) {
     "white-magnolia": { seconds: 7200, changes: [...rollMode("check:cha", "adv"), ...rollMode("save:cha", "adv")] }
   };
   const gearDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
-  const buffSpec = GEAR_BUFFS[entry.id] ?? null;
+  const brew = BREWS[entry.id];
+  const buffSpec = GEAR_BUFFS[entry.id] ?? (brew?.secs ? { seconds: brew.secs, changes: fxChanges(brew.list), statuses: brew.status ? [brew.status] : [] } : null);
   const effects = stSpec ? [{ _id: stableId(`${entry.id}-${stSpec.key}`), name: loc(stSpec.label), img: stSpec.img, transfer: false, disabled: false,
     statuses: [stSpec.status], changes: [], duration: { seconds: useSpec.seconds ?? stSpec.seconds }, description: (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`), flags: { [MODULE_ID]: { [stSpec.key]: true } } }] : [];
   if (entry.id === "nyb-archfeys-amulet") {
@@ -1364,16 +1386,15 @@ export function buildGear(source) {
   if (buffSpec) {
     const buffId = stableId(`${entry.id}-buff`);
     effects.push({ _id: buffId, name: itemName(entry), img: IMG(entry.id), transfer: false, disabled: false,
-      statuses: [], changes: buffSpec.changes, duration: { seconds: buffSpec.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } });
+      statuses: buffSpec.statuses ?? [], changes: buffSpec.changes, duration: { seconds: buffSpec.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } });
     if (acts.aaGearUse0000000) acts.aaGearUse0000000.effects = [...(acts.aaGearUse0000000.effects ?? []), { _id: buffId }];
   }
   const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const uses = magic ? magic.uses : entry.uses;
   const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "gunpowderCodex" ? "Build.SourceGunpowderCodex" : entry.book === "fazBindlestick" ? "Build.SourceFazBindlestick" : entry.book === "grimHollow" ? "Build.SourceGrimHollow" : entry.book === "tomeOfHeroes" ? "Build.SourceTomeOfHeroes" : entry.book === "amethystDragon" ? "Build.SourceAmethystDragon" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
-  const priceNote = (entry.book === "armoryGear" || entry.book === "merchant" || entry.book === "monsterHunter" || entry.book === "mrhexx" || entry.book === "clockwork" || entry.book === "packs" || entry.book === "armorer" || entry.book === "oriental" || entry.book === "ghesh" || entry.book === "monsterHunterOils" || entry.book === "martialUpgrades" || entry.book === "nybor" || entry.book === "fimr" || entry.book === "lockedLoaded" || entry.book === "gunpowderCodex" || entry.book === "fazBindlestick" || entry.book === "grimHollow" || entry.book === "tomeOfHeroes" || entry.book === "amethystDragon" || entry.book === "materialsRealms" || entry.book === "alcoholDrugs") ? "" : `<p><em>${esc(loc("Gear.Price"))}</em></p>`;
   const isGearMagic = Boolean(entry.attunement || entry.cursed || (entry.rarity && entry.rarity !== "common") || entry.folder === "artifacts" || entry.folder === "rings" || entry.folder === "rods" || entry.folder === "fetishes");
-  const description = `<div class="aa-item-desc${isGearMagic ? " aa-item-magic" : ""}">${itemMetaBar(entry, isGearMagic)}${formatRichBody(gearDesc)}${priceNote}`
+  const description = `<div class="aa-item-desc${isGearMagic ? " aa-item-magic" : ""}">${itemMetaBar(entry, isGearMagic)}${formatRichBody(gearDesc)}`
     + `<p class="aa-source">${esc(loc(gSrc, { name: englishName(entry.en) }))}</p></div>`;
   const common = { description: { value: description, chat: "" }, identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" },
     price: { value: entry.cost, denomination: "gp" }, attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true, activities: acts };

@@ -28,6 +28,7 @@ import { registerGuns, reload, repair, llFixMalfunction, llHummingbirdReload, ll
 import { registerFireModes } from "./engine/firemodes.mjs";
 import { registerArmorWear } from "./engine/armor-wear.mjs";
 import { registerForgeLive } from "./engine/forge-live.mjs";
+import { registerBrews } from "./engine/brews.mjs";
 import { registerArtillery } from "./engine/artillery.mjs";
 import { registerGunsmith } from "./engine/gunsmith.mjs";
 import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
@@ -75,6 +76,7 @@ Hooks.once("init", () => {
   registerArtillery();
   registerArmorWear();
   registerForgeLive();
+  registerBrews();
   registerGunsmith();
   registerGunsmithApp();
   registerImprovised();

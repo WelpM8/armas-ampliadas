@@ -6,6 +6,7 @@
 import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { stableId } from "../build.mjs";
 import { chatCard, closeCard } from "../chat-card.mjs";
+import { BREWS } from "../data/brews.mjs";
 import { MAGIC_AMMO_FX } from "../data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "../data/magic-armor-fx.mjs";
 import { MAGIC_GEAR_FX } from "../data/magic-gear-fx.mjs";
@@ -90,7 +91,7 @@ export function magicAttackBonus({ item, ammo, actor, target, mode }) {
   for (const src of sourcesOf(item, ammo)) {
     const def = magicDefOf(src);
     for (const b of def.bonus ?? []) if (applies(b, { target, actor, mode })) out.push({ n: b.n, why: `${src.name} (+${b.n})` });
-    if (def.ignoreCover && target) {
+    if (target && (def.ignoreCover || (def.coverIf && marked(target, def.coverIf)))) {
       const n = target.statuses?.has?.("coverThreeQuarters") ? 5 : target.statuses?.has?.("coverHalf") ? 2 : 0;
       if (n) out.push({ n, why: loc("MagicItem.Note.ignoreCover", { item: src.name }) });
     }
@@ -132,6 +133,9 @@ export function magicDamage({ item, ammo, actor, target, mode, random = globalTh
     if (fists.type) out.fistType = fists.type;
     if (fists.magic) out.magic = true;
   }
+  // Las garras de una poción cambian el golpe entero: su dado y su tipo.
+  const claws = isUnarmed(item) ? list(actor?.effects).filter(e => !e.disabled).map(e => [e, BREWS[flags(e).buff]?.claws]).find(([, c]) => c) : null;
+  if (claws) { [out.fistDie, out.fistType] = claws[1]; out.notes.push(claws[0].name); }
   return out;
 }
 /** Dados de un crítico, sin doblarse. */

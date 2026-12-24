@@ -1,3 +1,12 @@
+## 2.7.52
+
+### Daño de las armas (balanceo intencional)
+- *Difícil de manejar* (9 armas): con Ataque adicional, el único golpe del turno suma un dado del arma y el modificador por cada ataque al que se renuncia (`heldBackAttacks`, `engine/damage.mjs`). Solo en la acción de Atacar del propio turno, ni en ataques de oportunidad ni con Fuerza 24. A nivel 5 el Ultramandoble hacía 17,5 de media por turno contra 22 del Mandoble; ahora hace 26.
+- *Ultramandoble*: + Demoledora y Zancadilla. *Mandoble colosal*: 2d10 e Impulso (3d10).
+- Un dado más: Kau sin ke, Kyōgetsu-shōge, Sodegarami, Pértiga atrapahombres (1d4 → 1d6) y Tridente de pescador (1d6 → 1d8). Escopeta chatarra goblin 1d4 → 1d8.
+- Precios: Lanza de dos puntas 100 → 45, Cimitarra de doble hoja 100 → 60.
+- `migrateWeaponDice`: sube el dado de las que ya estaban en el mundo solo si nadie lo había cambiado.
+
 ## 2.7.51
 
 ### Armas no mágicas: cada una con su motivo (balanceo intencional)

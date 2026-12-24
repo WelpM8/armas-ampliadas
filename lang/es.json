@@ -480,7 +480,7 @@
       "aaRepeater": "Cuando usas la acción de Ataque con un arma de repetición, puedes usar una acción adicional para volver a atacar con la misma arma, aunque tenga la propiedad de carga.",
       "aaScatter": "Cuando usas la acción de Ataque e impactas a una criatura con un arma de dispersión, el área de dispersión se mide desde la casilla (o el punto de impacto) del objetivo. Las demás criaturas en el área hacen una salvación de Destreza contra tu CD de dispersión (8 + tu bonificador de competencia + el modificador que usas para el daño de esta arma); si fallan, sufren 2d6 de daño del mismo tipo que el arma.",
       "aaSwift": "Cuando fallas un ataque con un arma veloz, tienes ventaja en la siguiente tirada de ataque que hagas con esa arma contra el mismo objetivo.",
-      "aaUnwieldy": "Por ser enorme, tener una forma rara o cualquier otro problema de manejo, blandir o disparar esta arma es todo un compromiso: no puedes atacar con ella más de una vez por turno, por muchos ataques que puedas hacer, salvo que tu Fuerza sea 24 o más.",
+      "aaUnwieldy": "Por ser enorme, tener una forma rara o cualquier otro problema de manejo, blandir o disparar esta arma es todo un compromiso: no puedes atacar con ella más de una vez por turno, por muchos ataques que puedas hacer, salvo que tu Fuerza sea 24 o más. Si tienes Ataque adicional y haces la acción de Atacar con ella en tu turno, ese único golpe lleva la fuerza de los que no das: suma un dado de daño del arma y tu modificador por cada ataque al que renuncias.",
       "aaVariable": "Un arma variable tiene muchas partes y puedes usar cualquiera para hacer daño: cada vez que atacas con ella eliges si el daño es contundente, perforante o cortante.",
       "aaArmorPiercing": "Tienes ventaja en las tiradas de ataque con un arma o munición perforadora contra una criatura con CA 20 o más.",
       "aaBlessed": "Cuando un arma o munición bendita impacta a una criatura, el objetivo no puede usar reacciones hasta el final de su siguiente turno.",
@@ -2125,7 +2125,8 @@
       "CumbersomeArmor": "Aparatosa: desventaja si la prueba es para trepar o nadar.",
       "HeavyArmorMod": "Lastre pesado: ventaja si es para evitar que te derriben o te muevan.",
       "Hidden": "Oculta: llevas escondida {names}; para encontrarla al registrarte hace falta Investigación CD 20.",
-      "Watertravel": "Subacuática: bajo el agua dispara al doble de su alcance."
+      "Watertravel": "Subacuática: bajo el agua dispara al doble de su alcance.",
+      "HeldBack": "Difícil de manejar: renuncias a {n} ataque(s) de la acción de Atacar y el golpe suma otros tantos dados del arma y tu modificador."
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",

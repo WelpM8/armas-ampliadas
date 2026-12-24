@@ -77,7 +77,6 @@ export const REBALANCE_PATCHES = Object.freeze({
   "ikwa":                 { addProps: ["aaArmorPiercing"] },
   "silver-katzbalger":    { addProps: ["aaParry", "aaDisarming"] },
   "fimr-khopesh":         { addProps: ["aaHook", "aaDisarming"] },
-  "fimr-man-catcher":     { addProps: ["aaEntangling", "aaRestraining"] },
   "fimr-spiked-chain":    { addProps: ["aaTripping", "aaLacerate"] },
 
   // --- Segunda pasada de balance: 20 armas marciales/exóticas sin props tácticas ---
@@ -188,7 +187,7 @@ export const REBALANCE_PATCHES = Object.freeze({
   "uchi-ne":               { addProps: ["aaReturning"] },
   "double-jiang":          { costGp: 45, addProps: ["aaParry"] },
   "sun-moon-spear-swords": { addProps: ["aaHook"] },
-  "kau-sin-ke":            { addProps: ["aaTripping"] },
+  "kau-sin-ke":            { damage: { number: 1, die: 6 }, addProps: ["aaTripping"] },
   "qinglong-ji":           { addProps: ["aaDisarm"] },
   "woldo":                 { addProps: ["aaMount"] },
   "daikyu":                { addProps: ["aaMount"] },
@@ -222,12 +221,22 @@ export const REBALANCE_PATCHES = Object.freeze({
   "heavy-scimitar":        { addProps: ["aaBrutal"] },
   "claymore":              { addProps: ["aaMomentum"], values: { aaMomentum: "3d6" } },
   "kanabo":                { addProps: ["aaBludgeon"] },
-  "full-blade":            { addProps: ["aaBrutal"] },
+  "full-blade":            { damage: { number: 2, die: 10 }, addProps: ["aaBrutal", "aaMomentum"], values: { aaMomentum: "3d10" } },
   "iron-claw":             { addProps: ["aaHook"] },
   "tetsu-to":              { addProps: ["aaBludgeon"] },
   "toh-hand-trebuchet":    { addProps: ["aaDemolish"] },
   "flintlock-musket":      { addProps: ["aaTrueFlight"] },
   "cavalry-pistol":        { addProps: ["aaMount"] },
+
+  // Quinta pasada (2.7.52): daño. Las enormes, a la altura de su tamaño; las de dos manos con 1d4, un dado más
+  "ultragreatsword":       { addProps: ["aaDemolish", "aaTripping"] },
+  "kyogetsu-shogi":        { damage: { number: 1, die: 6 } },
+  "sode-garami":           { damage: { number: 1, die: 6 } },
+  "fimr-man-catcher":      { damage: { number: 1, die: 6 }, addProps: ["aaEntangling", "aaRestraining"] },
+  "fishermans-fork":       { damage: { number: 1, die: 8 } },
+  "goblin-firestick":      { damage: { number: 1, die: 8 } },
+  "double-headed-spear":   { costGp: 45 },
+  "double-bladed-scimitar": { costGp: 60 },
 
   // Pólvora: precios de otra época (la misma arma costaba dos o tres veces más que su versión de Grim Hollow)
   "blackpowder-pistol":    { costGp: 150, addProps: ["aaPointBlank"] },

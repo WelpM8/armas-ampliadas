@@ -592,10 +592,10 @@ function armorAC(it, dexMod = 0) {
   return base + Math.min(dexMod, Number.isFinite(cap) ? cap : dexMod);
 }
 /** Propiedades que son una pega, y las que dan una cosa a cambio de otra. Las demás del módulo son ventajas. */
-const TRAIT_BAD = new Set(["aaNoisy", "aaCumbersomeArmor", "aaWoodenArmor", "aaUnwieldy", "aaBulky", "aaCumbersome", "aaMisfire", "aaGoblinFit", "aaLongLoad", "aaStrength", "aaLLBulky", "aaKnockback"]);
+const TRAIT_BAD = new Set(["aaNoisy", "aaCumbersomeArmor", "aaWoodenArmor", "aaBulky", "aaCumbersome", "aaMisfire", "aaGoblinFit", "aaLongLoad", "aaStrength", "aaLLBulky", "aaKnockback"]);
 const TRAIT_MIXED = new Set(["aaPlated", "aaChainLinked", "aaLeathered", "aaBolstered", "aaLightened", "aaRooted", "aaCamouflaged", "aaSpikedArmor", "aaHeavyArmorMod",
   "aaBurnished", "aaTowerShield", "aaLockable", "aaInsulated", "aaColdWeather",
-  "aaBlackpowder", "aaCapacity", "aaReload", "aaLLReload", "aaLLReliability", "aaMagazine", "aaStrongDraw", "aaCompositeDraw", "aaAiming", "aaGripped", "aaStrengthened"]);
+  "aaUnwieldy", "aaBlackpowder", "aaCapacity", "aaReload", "aaLLReload", "aaLLReliability", "aaMagazine", "aaStrongDraw", "aaCompositeDraw", "aaAiming", "aaGripped", "aaStrengthened"]);
 /** Propiedades de dnd5e que se enseñan en un arma, y cuáles son pega. El resto (Munición, Especial) ya se ve en otra parte. */
 const SYS_TRAITS = { fin: "plain", lgt: "plain", ver: "plain", rch: "plain", thr: "plain", hvy: "plain", two: "plain", lod: "bad" };
 /** Se enseñan sin color, pero al comparar cuentan como algo que se deja de cargar. */

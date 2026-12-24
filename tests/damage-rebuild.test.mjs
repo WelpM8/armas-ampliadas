@@ -86,6 +86,8 @@ for (const lo of [{ baseKey: "elemental", dmg: "1d6", dmgType: "cold" }, { baseK
 // Lo que da otro objeto equipado, con un arma sin nada nuestro.
 const ring = { name: "Anillo", type: "equipment", system: { equipped: true, properties: new Set() }, flags: { [MODULE_ID]: { nybor: [{ key: "barbarian" }, { key: "ranger" }] } } };
 run("encantamiento de otro objeto equipado", { equipped: [ring] });
+const feat = { name: "Extra Attack", type: "feat", system: { identifier: "extra-attack", equipped: true, properties: new Set() }, flags: {} };
+for (const extra of [[], ["aaMomentum"], ["aaBrutal"]]) run(`Difícil de manejar con Ataque adicional ${extra}`, { props: ["aaUnwieldy", ...extra], equipped: [feat] }, ["oneHanded", "twoHanded", "aaMomentum"]);
 assert.ok(cases > 7000, `casos: ${cases}`);
 
 const one = (opts, { crit = false, tn = "nadie", parts = ["1d8", "@mod"], critical = {} } = {}) => {

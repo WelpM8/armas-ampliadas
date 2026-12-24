@@ -480,7 +480,7 @@
       "aaRepeater": "When you take the Attack action with a repeating weapon, you can use a bonus action to attack again with the same weapon, even if it has the Loading property.",
       "aaScatter": "When you take the Attack action and hit a creature with a scattering weapon, measure its scatter area from the target's square (or point of impact). Other creatures in the area make a Dexterity save against your Scatter DC (8 + proficiency bonus + the damage ability modifier); on a failure they take 2d6 damage of the weapon's type.",
       "aaSwift": "When you miss an attack with a swift weapon, you gain advantage on the next attack roll you make with that weapon against the same target.",
-      "aaUnwieldy": "Swinging or firing this oversized or awkward weapon is a huge commitment: you can't attack with it more than once per turn, however many attacks you have, unless your Strength score is 24 or higher.",
+      "aaUnwieldy": "Swinging or firing this oversized or awkward weapon is a huge commitment: you can't attack with it more than once per turn, however many attacks you have, unless your Strength score is 24 or higher. If you have Extra Attack and take the Attack action with it on your turn, that single blow carries the force of the ones you don't make: add one weapon damage die and your modifier for each attack you give up.",
       "aaVariable": "A variable weapon is multifaceted: each time you attack with it, you choose bludgeoning, piercing or slashing damage.",
       "aaArmorPiercing": "You have advantage on attack rolls with an armor piercing weapon or ammunition against a creature with AC 20 or higher.",
       "aaBlessed": "When a blessed weapon or ammunition hits a creature, the target can't take reactions until the end of its next turn.",
@@ -2125,7 +2125,8 @@
       "CumbersomeArmor": "Cumbersome: disadvantage if the check is made to climb or swim.",
       "HeavyArmorMod": "Heavy-Weighted: advantage if it is to avoid being knocked prone or moved.",
       "Hidden": "Hidden: you carry {names} concealed; finding it while searching you takes a DC 20 Investigation check.",
-      "Watertravel": "Watertravel: underwater, it shoots twice its range."
+      "Watertravel": "Watertravel: underwater, it shoots twice its range.",
+      "HeldBack": "Unwieldy: you give up {n} attack(s) of your Attack action, and the blow adds that many weapon dice and your modifier each time."
     },
     "OnHit": {
       "aaBlessed": "No reactions (Blessed)",

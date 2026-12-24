@@ -60,6 +60,7 @@ Cuando se revisen descripciones o tablas contra PDFs originales (*Amethyst Drago
    - **PDF original:** `3 po` (`common`).
    - **Motivo:** a 3 po se volvían compra obligatoria para cualquier personaje; se subió a 50 po / poco común de forma deliberada en `v2.4.13`.
 2. **Rebalanceo táctico permanente de armas, armaduras y munición (`scripts/data/rebalance.mjs`):**
+   - ***Difícil de manejar* (desde `2.7.52`):** su regla incluye sumar un dado y el modificador por cada ataque adicional al que se renuncia. Es a propósito: sin eso quedan por debajo de un mandoble desde el nivel 5.
    - **Armas (desde `2.7.51`):** ninguna arma no mágica sin propiedad ni superada en todo por otra igual o más barata (`tests/weapon-choice.test.mjs`). Una propiedad nueva en un parche necesita su valor si lleva dados.
    - **Armaduras y escudos (desde `2.7.50`):** cada pieza no mágica, clásicas incluidas, tiene al menos una propiedad de la forja y ninguna es superada en todo por otra más barata (`tests/armor-choice.test.mjs`). Usa propiedades que ya existan antes de crear una nueva; si una propiedad de serie necesita efecto o acción, va en `scripts/armor-props.mjs`. La tienda clasifica los rasgos en `itemTraits` (`merchants.mjs`).
    - `REBALANCE_PATCHES`, `ARMOR_REBALANCE_PATCHES` y `AMMO_REBALANCE_PATCHES` (41): precios coherentes en *Grim Hollow*, mejoras de daño/impulso en armas pesadas o caras y propiedades tácticas `aa*` para armas simples, marciales y exóticas (`catalog.mjs`, `grim-hollow.mjs`, `archers.mjs`, `gunpowder-codex.mjs`, etc.).

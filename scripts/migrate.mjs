@@ -171,6 +171,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.52": [
+    "<strong>Armas Difíciles de manejar (Ultramandoble, Espada sierra, Akanabo…):</strong> solo dejan atacar una vez por turno, y desde el nivel 5 hacían menos daño que un mandoble. Ahora, si tienes Ataque adicional, ese golpe suma un dado del arma y tu modificador por cada ataque al que renuncias. Se calcula solo y sale explicado en la tarjeta.",
+    "<strong>Ultramandoble:</strong> además es Demoledor (doble daño a puertas y muros) y puede derribar de un golpe (Zancadilla).",
+    "<strong>Mandoble colosal</strong> (1500 po, Fuerza 20): 2d10 en vez de 2d8, y con Impulso, 3d10.",
+    "<strong>Armas a dos manos que pegaban como una daga:</strong> suben un dado el Kau sin ke, el Kyōgetsu-shōge, el Sodegarami, la Pértiga atrapahombres y el Tridente de pescador; la Escopeta chatarra goblin pasa de 1d4 a 1d8."
+  ],
   "2.7.51": [
     "<strong>Cada arma tiene su motivo.</strong> Más de 80 armas normales ganan propiedades de las que ya había: el <em>Arco largo</em> y la <em>Jabalina</em> ignoran la desventaja a largo alcance, el <em>Arco corto</em> y la <em>Ballesta de mano</em> disparan sin desventaja con un enemigo encima, la <em>Guadaña</em> derriba, la <em>Sartén</em> desvía golpes… Ninguna arma sobra ya por culpa de otra más barata.",
     "<strong>La tienda lo enseña también en las armas:</strong> sus ventajas y sus pegas bajo cada una, y al abrirla, lo que ganas y lo que pierdes frente a la que llevas.",
@@ -1510,7 +1516,7 @@ export async function migrateArmorProps() {
  * 2.7.51: las armas normales del módulo que ganaron propiedades en la cuarta pasada del rebalanceo. Solo se añaden esas, con su
  * acción y su efecto; lo que el jugador quitó en la forja no vuelve. De paso, Zancadilla deja de usar la CD de conjuros.
  */
-export async function migrateWeaponProps() {
+export async function migrateWeaponProps(only = null) {
   let n = 0;
   const fix = async (item) => {
     if (item?.type !== "weapon") return;
@@ -1519,7 +1525,7 @@ export async function migrateWeaponProps() {
     if (trip?.save?.dc?.calculation === "spellcasting") update["system.activities.aaTripping000000.save.dc"] = { calculation: "", formula: TRIP_DC };
     const id = item.flags?.[MODULE_ID]?.id, patch = id ? REBALANCE_PATCHES[id] : null, entry = patch?.addProps ? CATALOG_BY_ID.get(id) : null;
     let effects = [];
-    if (entry && !item.flags[MODULE_ID].improvised) {
+    if (entry && !item.flags[MODULE_ID].improvised && (!only || only.has(id))) {
       const built = buildItem(entry), props = new Set(item.system?.properties ?? []);
       const removed = new Set(Object.values(item.flags[MODULE_ID].upgradeHistory ?? {}).flatMap(h => h?.deletedProps ?? []));
       const add = patch.addProps.filter(p => !props.has(p) && !removed.has(p));
@@ -1543,6 +1549,26 @@ export async function migrateWeaponProps() {
   for (const item of all(game.items)) await fix(item);
   for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
   return n;
+}
+
+/** 2.7.52: dado de antes de las armas que suben de daño. Solo se cambia si sigue siendo ese (la forja pudo mejorarlo). */
+const DICE_52 = Object.freeze({
+  "full-blade": [2, 8], "kau-sin-ke": [1, 4], "kyogetsu-shogi": [1, 4], "sode-garami": [1, 4], "fimr-man-catcher": [1, 4], "fishermans-fork": [1, 6], "goblin-firestick": [1, 4]
+});
+export async function migrateWeaponDice() {
+  const n = await migrateWeaponProps(new Set(["ultragreatsword", "full-blade"]));
+  let m = 0;
+  const fix = async (item) => {
+    const id = item?.type === "weapon" ? item.flags?.[MODULE_ID]?.id : null, old = DICE_52[id];
+    const base = item?.system?.damage?.base;
+    if (!old || Number(base?.number) !== old[0] || Number(base?.denomination) !== old[1]) return;
+    const { number, die } = REBALANCE_PATCHES[id].damage;
+    await item.update({ "system.damage.base.number": number, "system.damage.base.denomination": die });
+    m++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n + m;
 }
 
 const ATTACK_ONLY_AMMO = Object.freeze({
@@ -1590,6 +1616,7 @@ export async function runMigrations() {
     + await once("2.7.49", migrateMagicArmor, "armaduras mágicas")
     + await once("2.7.50", migrateArmorProps, "armaduras")
     + await once("2.7.51", migrateWeaponProps, "armas")
+    + await once("2.7.52", migrateWeaponDice, "daño de armas")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

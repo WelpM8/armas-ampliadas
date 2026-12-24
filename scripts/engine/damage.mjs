@@ -157,6 +157,27 @@ const addsOffhandMod = (item, mode, subject, actor) => {
   const split = subject?.id === "aaSplitOffhand00";
   return (hasProp(item, "aaNimble") && (String(mode).endsWith("offhand") || split)) || (split && hasTWF(actor));
 };
+const EXTRA_ATTACK = /^(extra attack|(ataque|atacar)s? (adicional|extra)|thirsting blade|hoja sedienta)/i;
+/** Ataques que da Ataque adicional por encima del primero: 1 con el rasgo, 2 y 3 para un guerrero de nivel 11 y 20. */
+export function extraAttacks(actor) {
+  const items = [...(actor?.items ?? [])];
+  const fighter = Number(items.find(i => i.type === "class" && i.system?.identifier === "fighter")?.system?.levels) || 0;
+  if (fighter >= 11) return fighter >= 20 ? 3 : 2;
+  return items.some(i => i.type === "feat" && (/^extra-attack/.test(i.system?.identifier ?? "") || EXTRA_ATTACK.test(String(i.name ?? "").trim()))) ? 1 : 0;
+}
+/**
+ * Difícil de manejar: solo deja un ataque por turno, así que ese golpe lleva la fuerza de los que no se hacen: un dado del
+ * arma y el modificador más por cada uno. Solo en la acción de Atacar del propio turno y con Fuerza menor que 24 (con 24
+ * o más ya se puede atacar todas las veces).
+ */
+export function heldBackAttacks(item, mode, subject, actor) {
+  if (!hasProp(item, "aaUnwieldy") || !actor || (Number(actor.system?.abilities?.str?.value) || 0) >= 24) return 0;
+  if ((subject?.activation?.type ?? "action") !== "action" || mode === "aaOpportunity" || /offhand/i.test(String(mode ?? ""))) return 0;
+  const turn = game?.combat?.started ? game.combat.combatant?.actor : null;
+  if (turn && (turn.uuid ?? turn.id) !== (actor.uuid ?? actor.id)) return 0;
+  return extraAttacks(actor);
+}
+
 /** Cuántos dados del arma de más le tocan a la tirada base (Montado, Rompecargas, Ejecutora, machete, ballesta). */
 function extraWeaponDice(item, mode, subject, tActor) {
   let n = 0;
@@ -166,7 +187,7 @@ function extraWeaponDice(item, mode, subject, tActor) {
   const id = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
   if (id === "machete" && matchesCreatureType(tActor, "plant")) n++;
   if (id === "assassins-crossbow" && statusesOf(tActor).has("surprised")) n++;
-  return n;
+  return n + heldBackAttacks(item, mode, subject, subject?.actor ?? item.actor);
 }
 
 /** El flujo de Midi-QOL de esta tirada, si lo hay. */
@@ -396,6 +417,12 @@ export function onPreDamage(config) {
     if (addsOffhandMod(item, mode, subject, actorOf(config))) {
       if (!hasModTerm(base.parts)) base.parts.push(modTerm(actorOf(config), base, subject, item));
       if (nimble) notes(base, loc("Engine.Nimble"));
+    }
+    const held = die ? heldBackAttacks(item, mode, subject, atkActor) : 0;
+    if (held) {
+      for (let k = 0; k < held; k++) base.parts.push(die);
+      if (hasModTerm(base.parts)) base.parts.push(`${held} * @mod`);
+      notes(base, loc("Engine.HeldBack", { n: held }));
     }
     // Montado y Ejecutora: un dado más.
     if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
@@ -1242,6 +1269,8 @@ export function onBuildDamage(process, config, index = 0) {
       const want = die ? extraWeaponDice(item, mode, subject, tActor) : 0;
       const have = config.parts.slice(1).filter(p => p === die).length;
       for (let k = have; k < want; k++) config.parts.push(die);
+      const held = die ? heldBackAttacks(item, mode, subject, atkActor) : 0;
+      if (held && hasModTerm(config.parts) && !hasAtoms(atomsOf(config.parts), [`${held} * @mod`])) { config.parts.push(`${held} * @mod`); note(loc("Engine.HeldBack", { n: held })); }
       if (have < want && hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) note(loc("Engine.Execute"));
       if (hasProp(item, "aaMasterwork")) {
         config.parts = config.parts.map(p => DICE.test(String(p)) ? `${p}r1` : p);

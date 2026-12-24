@@ -84,6 +84,40 @@ for (const id of ["longbow", "javelin", "shortbow", "hand-crossbow"]) assert(!ro
 const { attackSides } = await imp("engine/attack.mjs");
 assert(attackSides, "el motor de ventajas existe");
 
+/* ---------- Difícil de manejar: el golpe lleva la fuerza de los que no se dan ---------- */
+const { extraAttacks, onPreDamage } = await imp("engine/damage.mjs");
+const fighter = (levels, str = 18) => {
+  const items = [{ type: "class", system: { identifier: "fighter", levels } }];
+  if (levels >= 5) items.push({ type: "feat", name: "Extra Attack", system: {} });
+  return { id: "f", uuid: "Actor.f", items, statuses: new Set(), effects: [], flags: {}, getFlag: () => undefined, system: { abilities: { str: { value: str, mod: 4 }, dex: { value: 10, mod: 0 } } } };
+};
+assert.deepEqual([1, 5, 10, 11, 20].map(l => extraAttacks(fighter(l))), [0, 1, 1, 2, 3]);
+assert.equal(extraAttacks({ items: [{ type: "feat", name: "Ataque adicional", system: {} }] }), 1);
+assert.equal(extraAttacks({ items: [{ type: "feat", name: "Multiattack", system: {} }] }), 0);
+const swing = (actor, { mode = "twoHanded", activation = "action" } = {}) => {
+  const it = make("ultragreatsword"); it.actor = it.parent = actor;
+  game.user.targets = new Set();
+  const c = { subject: { id: "a", item: it, actor, activation: { type: activation }, damage: { includeBase: true }, ability: "str" }, attackMode: mode, rolls: [{ base: true, parts: ["3d8", "@mod"], data: { mod: 4 }, options: { properties: [] } }] };
+  onPreDamage(c); return c.rolls[0].parts;
+};
+assert.deepEqual(swing(fighter(4)), ["3d8", "@mod"], "sin Ataque adicional, igual que siempre");
+assert.deepEqual(swing(fighter(5)), ["3d8", "@mod", "1d8", "1 * @mod"]);
+assert.deepEqual(swing(fighter(11)), ["3d8", "@mod", "1d8", "1d8", "2 * @mod"]);
+assert.deepEqual(swing(fighter(5), { mode: "aaMomentum" }), ["4d8", "@mod", "1d8", "1 * @mod"], "con Impulso también");
+assert.deepEqual(swing(fighter(5), { mode: "aaOpportunity" }), ["3d8", "@mod"], "un ataque de oportunidad no renuncia a nada");
+assert.deepEqual(swing(fighter(5), { activation: "bonus" }), ["3d8", "@mod"]);
+assert.deepEqual(swing(fighter(5, 24)), ["3d8", "@mod"], "con Fuerza 24 ya ataca todas las veces");
+game.combat = { started: true, combatant: { actor: { uuid: "Actor.otro" } } };
+assert.deepEqual(swing(fighter(5)), ["3d8", "@mod"], "fuera de su turno, no");
+game.combat = null;
+// Ningún arma Difícil de manejar se queda por detrás de un mandoble (2d6) cuando llegan los ataques adicionales.
+for (const e of plain.filter(e => e.props.has("aaUnwieldy") && e.props.has("two"))) for (const [mod, extra] of [[4, 1], [5, 2]]) {
+  const mine = avg(e) + mod + extra * ((e.damage.die + 1) / 2 + mod);
+  assert(mine >= (1 + extra) * (7 + mod) - 4, `${e.id}: ${mine} contra ${(1 + extra) * (7 + mod)} del mandoble`);
+}
+// Un arma marcial a dos manos hace al menos 1d6, salvo el garrote (que va escondido).
+for (const e of plain.filter(e => /^(martial|advanced)M$/.test(e.category) && e.props.has("two") && e.damage && !e.props.has("aaDouble") && e.id !== "garrote")) assert(avg(e) >= 3.5, `${e.id}: ${avg(e)}`);
+
 /* ---------- desarmar ---------- */
 const { contestCard } = await imp("engine/cards.mjs");
 const glove = { name: "Guante con cuchillas", type: "weapon", system: { equipped: true, properties: new Set(["aaGlove"]) } };
@@ -128,6 +162,14 @@ const { migrateWeaponProps } = await imp("migrate.mjs");
   assert.equal(whip.system.activities.aaTripping000000.effects[0]._id, whip.effects.find(e => e.statuses.includes("prone"))._id);
   assert(!taken.system.properties.has("aaTripping"));
   assert.equal(await migrateWeaponProps(), 0, "la segunda vez no hace nada");
+  const { migrateWeaponDice } = await imp("migrate.mjs");
+  const big = old("full-blade", ["hvy", "two", "aaStrength"]), forged = old("full-blade", ["two"]), ultra = old("ultragreatsword", ["aaBrutal"]);
+  big.system.damage = { base: { number: 2, denomination: 8 } }; forged.system.damage = { base: { number: 2, denomination: 12 } }; ultra.system.damage = { base: { number: 3, denomination: 8 } };
+  game.items = [big, forged, ultra];
+  await migrateWeaponDice();
+  assert(big.log.some(u => u["system.damage.base.denomination"] === 10));
+  assert(!forged.log.some(u => "system.damage.base.denomination" in u), "un dado mejorado en la forja no se toca");
+  assert(ultra.system.properties.has("aaDemolish") && ultra.system.properties.has("aaTripping"));
   assert([bow, dart, whip].every(i => i.log.every(u => !("system.price" in u))));
 }
 console.log("weapon-choice: OK");

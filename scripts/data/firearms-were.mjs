@@ -144,3 +144,25 @@ export const FIREARMS_WERE = Object.freeze({
   "gc-winters-breath": { dice: "2d8" },
   "gc-wellspring-cannon": { dice: "2d10", gp: [2500] }
 });
+
+/** Números de fallo que han tenido hasta la 2.9.1 (los de su libro y los del rebalanceo): solo se cambia uno de estos. */
+const WERE = {
+  "3": "arquebus dwarven-drakegun four-barrelled-pistol carbine rifled-musket musketoon flintlock-pistol hydra-pistol grenade-launcher hydra-shotgun cannon gc-arquebus gc-pocket-pistol gc-gatling-gun gond-tooth-spitter gond-hand-gonne gond-clockwork-spitter gond-wall-gun",
+  "8": "harmonica-pistol gyro-pistol",
+  "10": "chain-revolver",
+  "2": "harpoon-rifle percussion-revolver turret-rifle flame-thrower aa-flintlock-pistol aa-musket aa-carbine gc-flintlock-pistol gc-musket gc-scattergun gc-double-hunting-rifle gc-harmonica-gun gc-howdah-pistol gc-hunting-rifle gc-lever-action-rifle gc-pepperbox gc-shotgun gc-sniper-rifle gc-sniper-rifle-revolver fb-handcannon fb-ship-cannon fb-crank-gun gond-giantslayer-revolver gond-grapeshot-revolver gond-knuckle-revolver gond-saber-revolver gond-axe-pistol gond-lever-pistol gond-gauntlet-gun gond-sawed-carbine gond-swivel-rifle gond-storm-shotgun gond-dinosaur-rifle gc-fiercebane-rifle gc-travellers-rifle gc-wellspring-cannon gc-winters-breath",
+  "5": "nock-rifle",
+  "1": "crank-rifle matchlock-musket wheel-lock-musket flintlock-musket duckfoot-pistol cavalry-pistol goblin-firestick gc-pistol gc-revolver fb-matchlock-pistol fb-matchlock-rifle fb-matchlock-blunderbuss fb-flintlock-pistol fb-flintlock-rifle fb-flintlock-spear-rifle fb-flintlock-blunderbuss fb-flintlock-fire-rifle fb-dwarven-blunderbuss fb-revolver fb-derringer fb-double-shotgun fb-sawed-off-shotgun fb-bolt-rifle fb-bolt-sniper fb-lever-rifle fb-lever-shotgun gond-double-action-revolver gond-navy-revolver gond-snub-revolver gond-long-revolver gond-dueling-pistol gond-harpoon-pistol gond-jezail gond-expedition-carbine gond-air-rifle gond-mezro-requiem gond-lady-patience gond-nyanzaru-twins gond-dendars-tongue gond-flame-peak gc-cowboys-sidearm gc-fancy-firearm gc-reapers-hand gc-seers-pistol gc-smoking-gun gc-songfire",
+  "4 3": "aa-dragoon aa-blunderbuss aa-shotgun aa-automatic-pistol aa-pistolblade",
+  "5 4": "aa-arquebus aa-drum-fed-shotgun",
+  "3 2": "aa-break-action-pistol aa-break-action-rifle aa-repeater-pistol",
+  "5 3": "aa-double-barrel-shotgun aa-lever-action-shotgun aa-pump-action-shotgun aa-heavy-bolt-action-rifle aa-burst-rifle aa-rifleblade",
+  "4 2": "aa-lever-action-rifle aa-bolt-action-rifle aa-pepperbox aa-repeating-rifle",
+  "2 1": "aa-repeating-carbine",
+  "5 2": "aa-revolver",
+  "6 3": "aa-hand-cannon",
+  "6 4": "aa-automatic-rifle aa-anti-material-rifle",
+  "7 5": "aa-shoulder-cannon",
+  "10 7": "aa-nock-gun"
+};
+export const MISFIRE_WERE = Object.freeze(Object.fromEntries(Object.entries(WERE).flatMap(([values, ids]) => ids.split(" ").map(id => [id, values.split(" ")]))));

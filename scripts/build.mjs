@@ -279,6 +279,7 @@ function describe(entry) {
       parts.push(`<p>${esc(loc("Build.ShieldAutoDesc", { ac: entry.ac }))}</p>`);
     }
   }
+  if (entry.maker) parts.push(`<p class="aa-maker"><i class="fa-solid fa-industry" inert></i> <strong>${esc(loc(`Maker.${entry.maker}.Name`))}.</strong> ${esc(loc(`Maker.${entry.maker}.Story`))}</p>`);
   const keys = [...entry.props].filter(k => PROP[k] || k === "hvy");
   if (entry.props.size) parts.push(`<p class="aa-props-summary"><strong>${esc(loc("Build.Props"))}:</strong> ${esc(propText(entry))}</p>`);
   if (keys.length) parts.push(`<dl class="aa-props">${keys.map(k => `<dt>${propIcon(k)} ${esc(propLabel(k, entry))}</dt><dd>${esc(loc(`PropDesc.${k}`))}</dd>`).join("")}</dl>`);

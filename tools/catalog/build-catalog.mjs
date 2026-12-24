@@ -24,6 +24,7 @@ globalThis.CONFIG ??= { DND5E: { itemProperties: {}, weaponIds: {}, weaponTypeMa
 globalThis.Hooks ??= { on() {}, once() {}, callAll() {} };
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, "scripts", rel)).href);
 const { CATALOG } = await imp("data/catalog.mjs"), { applyTacticalRebalance } = await imp("data/rebalance.mjs"), { isMagicItem } = await imp("magic-items.mjs");
+const { FAULTS } = await imp("data/misfires.mjs"), { MAKERS } = await imp("data/firearm-makers.mjs");
 const { UPGRADE_DEFS } = await imp("upgrades.mjs"), { ammoTypeOf } = await imp("build.mjs");
 
 /* ---------------- textos ---------------- */
@@ -34,7 +35,7 @@ const page = (id) => PAGES[id] ?? "";
 const clean = (n) => n.replace(/ \(E\)$/, "");
 const propEs = (k) => clean(ES.Prop?.[k] ?? ES.SysProp?.[k] ?? k), propEn = (k) => enName(clean(EN.Prop?.[k] ?? EN.SysProp?.[k] ?? k));
 /** «Crossbow, light» → «Light crossbow»; «Goblin's Grin Dagger» → «Goblin's grin dagger», respetando nombres propios. */
-const PROPER = /^(\(.*|Emei|Nock|Gatling|Howdah|Derringer|Ulfberht|Altherian\)?|Arcanis\)?|Myrmex\)?|Sphairai\)?|Tralian|Bagua|Monk's|Japanese|Lang|Ya|Bang\)?)$/;
+const PROPER = /^(\(.*|Bindlestick|Emei|Nock|Gatling|Howdah|Derringer|Ulfberht|Altherian\)?|Arcanis\)?|Myrmex\)?|Sphairai\)?|Tralian|Bagua|Monk's|Japanese|Lang|Ya|Bang\)?)$/;
 function enName(n) {
   const m = /^(Crossbow|Gauntlet|Repeater crossbow|Blunderbuss|Musket(?=, rifled)), ([\w -]+?)( \(\w+\))?$/.exec(n);
   const s = m ? `${cap(m[2])} ${m[1].toLowerCase()}${m[3] ?? ""}` : n;
@@ -118,9 +119,9 @@ function weaponChapter([id, es, en, key, intro]) {
 const AMMO_ROWS = [["arrows", "Arcos"], ["crossbow-bolts", "Ballestas"], ["sling-bullets", "Hondas y tirachinas"], ["pellet-bolts", "Arco de bodoques"], ["blowgun-needles", "Cerbatanas"],
   ["paper-cartridges", "Pistolas y fusiles de pólvora"], ["metal-shot", "Arcabuces, mosquetes y pistolas de chispa"], ["rifle-cartridges", "Fusiles Nock, de manivela y de torreta"], ["shotgun-shells", "Escopetas"],
   ["launcher-grenade", "Lanzagranadas y pistola giro"], ["cannonballs", "Cañón"], ["harpoons", "Fusil arponero"], ["bellows-canisters", "Fuelles y lanzallamas"],
-  ["aa-round-bullet", "Modelos AA de ánima lisa"], ["aa-rifled-bullet", "Modelos AA de ánima rayada"], ["aa-scatter-shell", "Escopetas AA"], ["aa-mini-bullet", "Automáticas AA"],
-  ["gc-musketball", "Modelos GC de chispa y mecha"], ["gc-cartridge", "Modelos GC de cartucho"], ["gc-buckshot", "Escopetas GC"],
-  ["fb-musketball", "Modelos FB de mecha y chispa"], ["fb-pistol-cartridge", "Revólver y derringer FB"], ["fb-rifle-cartridge", "Rifles FB de cerrojo y palanca"], ["fb-shotgun-shell", "Escopetas FB"], ["fb-hand-cannonball", "Cañones FB"]];
+  ["aa-round-bullet", "Pistolas, mosquetes y pimenteros de ánima lisa"], ["aa-rifled-bullet", "Rifles y carabinas de ánima rayada"], ["aa-scatter-shell", "Escopetas y trabucos"], ["aa-mini-bullet", "Pistolas y rifles automáticos"],
+  ["gc-musketball", "Armas de avancarga"], ["gc-cartridge", "Revólveres y rifles de caza"], ["gc-buckshot", "Escopetas y trabucos de perdigones"],
+  ["fb-musketball", "Bindlestick de mecha y chispa"], ["fb-pistol-cartridge", "Revólver y derringer Bindlestick"], ["fb-rifle-cartridge", "Rifles Bindlestick"], ["fb-shotgun-shell", "Escopetas Bindlestick"], ["fb-hand-cannonball", "Cañones Bindlestick"]];
 const ammoRows = AMMO_ROWS.map(([id, who]) => { const e = CATALOG.find(x => x.id === id); if (!e) throw new Error(`Falta la munición ${id}`); return applyTacticalRebalance({ ...e, who }); });
 const ammoSection = `<section class="fam ammo"><h2 id="municion">Munición corriente <i>Basic ammunition</i></h2><p>Lo que gasta cada arma. El número entre paréntesis es cuántas piezas trae el paquete.</p><div class="two">`
   + [ammoRows.slice(0, 13), ammoRows.slice(13)].map(l => `<table class="mini"><thead><tr><th>Munición</th><th>Para</th><th class="c">Precio</th></tr></thead><tbody>${l.map(e => `<tr><td class="n"><b>${esc(e.es)}</b><i>${esc(enName(e.en))}</i></td><td>${esc(e.who)}</td><td class="c">${money(e.cost)}</td></tr>`).join("")}</tbody></table>`).join("") + "</div></section>";
@@ -182,7 +183,7 @@ const guide = `<section class="chapter guia">${head("guia", "Cómo leer el catá
 <h2>Una ficha <i>An entry</i></h2>
 <ul class="keys"><li><b>Nombre</b> en español y, debajo, en inglés.</li><li><b>Precio</b> del arma sola, sin munición ni mejoras.</li><li><b>Daño</b> de un golpe, antes de sumar tu modificador. «A elegir» significa contundente, perforante o cortante, lo que quieras en cada ataque.</li><li><b>Alcance</b> normal y largo, en pies, para las de distancia. Entre uno y otro atacas con desventaja.</li><li><b>Propiedades.</b> Entre paréntesis, su valor en esa arma. Pulsa en una para leer qué hace.</li><li><b>Especial.</b> Una regla que solo tiene esa arma.</li></ul></div>
 <div><h2>El dinero <i>Coins</i></h2><table class="mini"><tbody><tr><td><b>po</b></td><td>pieza de oro</td><td><i>gold piece</i></td><td>1 po = 10 pp</td></tr><tr><td><b>pp</b></td><td>pieza de plata</td><td><i>silver piece</i></td><td>1 pp = 10 pc</td></tr><tr><td><b>pc</b></td><td>pieza de cobre</td><td><i>copper piece</i></td><td></td></tr></tbody></table>
-<h2>Nombres repetidos <i>Same name</i></h2><p>Las siglas que siguen a algunos nombres (${siglas.join(", ")}) separan modelos distintos que se llaman igual. Una pistola de chispa (GC) y una (AA) no cuestan ni disparan lo mismo: di las siglas al comprar.</p></div></div>
+<h2>Nombres repetidos <i>Same name</i></h2><p>Las siglas que siguen a algunos nombres (${siglas.join(", ")}) separan modelos distintos que se llaman igual: dilas al comprar. En las armas de fuego lo que los separa es <a href="#fabricantes">quién las fabrica</a>. Una pistola de chispa Vellamo y una de Cormyr no cuestan ni disparan lo mismo.</p></div></div>
 <div class="demo">${table([sample], false).replace(/ id="w-[^"]*"/, "")}</div>
 <h2>Qué arma puedes usar <i>Proficiency</i></h2>
 <p>Puedes comprar cualquiera, pero solo sumas tu bonificador por competencia con las que sabes manejar.</p>
@@ -192,8 +193,24 @@ const guide = `<section class="chapter guia">${head("guia", "Cómo leer el catá
 <div class="is-u"><h3>Mejora</h3><p>La encargas después a un artesano, con su propio precio y su tiempo: una mira, un contrapeso, un filo nuevo… Están en la página <a href="#mejoras">${page("mejoras") || "—"}</a>.</p></div></div>
 <p>Hay cosas que pueden ser las dos. El bracamarte ya trae Brutal, así que en él es una propiedad y va en su precio. A una espada larga se la puede poner un herrero por 50 po: en ella es una mejora.</p></section>`;
 
+/* ---------------- armas de fuego: quién las hace y qué pasa cuando fallan ---------------- */
+const fabs = MAKERS.map(m => [m, WEAPONS.filter(e => e.maker === m).length]).filter(x => x[1]).sort((a, b) => ES.Maker[a[0]].Name.localeCompare(ES.Maker[b[0]].Name, "es"));
+const FAULT_ES = {
+  spark: "El disparo se queda en humo. Nada más.", jam: "No dispara hasta que la repares.", feed: "Pierdes la mitad de lo que quedaba cargado, y no dispara hasta que la repares.",
+  sights: "−2 al ataque hasta que la repares.", barrel: "−2 al daño hasta que la repares.", slip: "El arma cae a tus pies.", kick: "Salvación de Fuerza o acabas derribado.",
+  bang: "Salvación de Constitución o quedas ensordecido 1 minuto. Se oye desde muy lejos.", flash: "Salvación de Constitución o quedas cegado hasta el final de tu siguiente turno. No dispara hasta que la repares.",
+  burn: "Sufres 1d6 de daño de fuego. No dispara hasta que la repares.", stray: "La bala le da a quien esté más cerca del objetivo, a 10 pies o menos: la mitad de los dados de daño.",
+  burst: "Salvación de Destreza: sufres los dados de daño del arma, o la mitad si la superas. No dispara hasta que la repares, con +5 a la CD." };
+const guns = `<section class="chapter fabricantes">${head("fabricantes", "Armas de fuego", "Firearms: makers and misfires", "")}
+<h2>Quién las fabrica <i>Makers</i></h2><p>El fabricante dice de dónde sale el arma y cómo está hecha. No cambia sus reglas: para eso están las mejoras.</p>
+<table class="mini"><tbody>${fabs.map(([m, n]) => `<tr><td class="n"><b>${esc(ES.Maker[m].Name)}</b><i>${esc(EN.Maker[m].Name)}</i></td><td>${esc(ES.Maker[m].Story)}</td><td class="c">${n} ${n === 1 ? "modelo" : "modelos"}</td></tr>`).join("")}</tbody></table>
+<h2 id="averias">Cuando falla <i>Misfires</i></h2><p>Si el d20 del ataque sale igual o menor que el número de <a href="#p-aaMisfire">Fallo</a> del arma, el disparo no da y se avería. Tira 1d12 y suma lo que ya haya subido ese número:</p>
+<table class="mini"><thead><tr><th class="c">1d12</th><th>Avería</th><th>Qué pasa</th></tr></thead><tbody>${FAULTS.map((f, i) => `<tr><td class="c">${i + 1}${i === FAULTS.length - 1 ? "+" : ""}</td><td class="n"><b>${esc(ES.Misfire.Fault[f.key].Name)}</b><i>${esc(EN.Misfire.Fault[f.key].Name)}</i></td><td>${esc(FAULT_ES[f.key])}</td></tr>`).join("")}</tbody></table>
+<ul><li><b>Se va resintiendo.</b> Cada fallo sube el número en 1, hasta 5.</li><li><b>Repararla</b> cuesta una acción y una prueba de herramientas: CD 10 + el número. Con un kit de armero tienes ventaja, y sin herramientas, desventaja.</li><li><b>Limpiarla.</b> Un descanso largo la deja como nueva. Uno corto baja el número en 1, o del todo con un kit de limpieza (4 po) o de armero.</li><li><b>Las salvaciones</b> son contra CD 10 + el número de fallo.</li></ul></section>`;
+
 /* ---------------- índices ---------------- */
 const cats = CATS.map(weaponChapter);
+toc.push({ id: "fabricantes", title: "Armas de fuego", tab: "Fuego", kids: [{ id: "fabricantes", title: "Quién las fabrica", n: fabs.length }, { id: "averias", title: "Cuando falla", n: FAULTS.length }] });
 toc.push({ id: "propiedades", title: "Propiedades", tab: "Propiedades", kids: defs.map(([id, es, , , l]) => ({ id: `prop-${id}`, title: es, n: l.length })) });
 toc.push({ id: "mejoras", title: "Mejoras", tab: "Mejoras", kids: [{ id: "up-obra", title: "Obra maestra" }, ...UPGRADE_GROUPS.map(([id, es, , , , l]) => ({ id: `up-${id}`, title: es, n: l.length })), { id: "up-sendas", title: "Templado y sendas marciales" }] });
 const tocLine = (k, cls = "") => `<a class="${cls}" href="#${k.id}"><span>${esc(k.title)}</span><em></em><b>${page(k.id)}</b></a>`;
@@ -216,7 +233,7 @@ const pair = (id, es, en) => norm(es) === norm(en) ? [{ id, name: es }] : [{ id,
 const indexes = `<section class="chapter indices">${head("ix-armas", "Todas las armas por nombre", "Weapon index", "Por orden alfabético, en los dos idiomas. Los nombres en inglés van en cursiva.")}${indexOf(WEAPONS.flatMap(e => pair(`w-${e.id}`, e.es, enName(e.en))))}</section>
 <section class="chapter indices">${head("ix-reglas", "Propiedades y mejoras por nombre", "Property & upgrade index", "")}<div class="ix-two"><div><h2>Propiedades <i>Properties</i></h2>${indexOf(defs.flatMap(d => d[4]).flatMap(([k]) => pair(`p-${k}`, propEs(k), propEn(k))))}</div><div><h2>Mejoras <i>Upgrades</i></h2>${indexOf([...usedDef].filter(([k]) => !k.includes(":r")).flatMap(([k, d]) => pair(`u-${k.replace(":", "-")}`, ...upName(d.key))))}</div></div></section>`;
 
-const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Catálogo de armas</title><style>${readFileSync(path.join(HERE, "catalog.css"), "utf8")}</style></head><body><div class="cover-slot"></div>${tocHtml}${guide}${cats.join("")}${propsChapter}${upgradesChapter}<section class="chapter guia">${ammoSection}</section>${indexes}</body></html>`;
+const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Catálogo de armas</title><style>${readFileSync(path.join(HERE, "catalog.css"), "utf8")}</style></head><body><div class="cover-slot"></div>${tocHtml}${guide}${cats.join("")}${guns}${propsChapter}${upgradesChapter}<section class="chapter guia">${ammoSection}</section>${indexes}</body></html>`;
 writeFileSync(OUT, html);
 writeFileSync(OUT.replace(/\.html$/, ".meta.json"), JSON.stringify({ weapons: WEAPONS.length, props: usedProps.size, upgrades: usedDef.size + 4,
   outline: [["Índice", "indice", []], ["Cómo leer el catálogo", "guia", []],

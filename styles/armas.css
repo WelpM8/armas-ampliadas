@@ -3,6 +3,9 @@
 .aa-chat-card .aa-fa-icon { display: grid; place-items: center; inline-size: 24px; block-size: 24px; border: 1px solid var(--dnd5e-color-gold, #9f9275); border-radius: 4px; color: var(--dnd5e-color-gold, #9f9275); font-size: 12px; }
 .aa-chat-card .card-description ul { margin: 4px 0 8px 1rem; padding: 0; }
 .aa-chat-card .card-buttons button i { margin-inline-end: 4px; }
+.aa-fault-head { margin: 0; font-size: 1.1em; }
+.aa-fault-head small { opacity: 0.75; }
+.aa-item-desc .aa-maker { font-style: italic; }
 .aa-chat-card .aa-done { padding: 2px 4px; font-style: italic; }
 .aa-muted { color: var(--color-text-secondary, #6b6b6b); font-size: 0.92em; }
 .aa-result.aa-good { color: var(--dnd5e-color-success, #2f6b3a); }

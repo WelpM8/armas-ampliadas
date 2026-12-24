@@ -69,7 +69,7 @@
       },
       "meatgrinderGuns": {
         "Name": "Picadora de carne: Armas de fuego",
-        "Hint": "Si Picadora de carne está activa, aplica +1 al umbral de encasquillamiento y +2 a las CDs de reparación de armas de fuego."
+        "Hint": "Si Picadora de carne está activa, el número de fallo de las armas de fuego sube en 1 y la CD para repararlas en 2."
       },
       "meatgrinderMerchants": {
         "Name": "Picadora de carne: Mercaderes",
@@ -78,6 +78,13 @@
       "chultFirearms": {
         "Name": "Armas de fuego en el botín de Chult",
         "Hint": "Si está activo, el botín con temática de Chult puede incluir armas de fuego y munición de pólvora (Grim Hollow, Locked & Loaded, Faz Bindlestick, etc.). Las armas halladas en la selva aparecen automáticamente rotas/mojadas (necesitan mantenimiento o reparación antes de disparar)."
+      },
+      "misfireRules": {
+        "Name": "Fallo de las armas de fuego",
+        "Hint": "Todas las armas de fuego, también las mágicas, tienen un número de fallo. Con la tabla de averías, cada fallo tira 1d12 para ver qué le pasa al arma; si solo se encasquillan, siempre hay que desatascarlas. En ambos casos el número sube con cada fallo y baja al limpiarlas.",
+        "wild": "Tabla de averías (1d12)",
+        "simple": "Solo se encasquillan",
+        "off": "Sin fallos"
       }
     },
     "Errors": {
@@ -495,7 +502,7 @@
       "hvy": "Las criaturas Pequeñas o Diminutas tienen desventaja en las tiradas de ataque con armas pesadas. Pueden encargar versiones a su medida, con todos los dados de daño un tamaño menores (3d4/2d6/1d12 → 1d10 → 2d4/1d8 → 1d6 → 1d4 → 1d1), sin esa desventaja.",
       "aaMonk": "El monje es competente con esta arma y la puede usar con su rasgo Artes marciales: usa Fuerza o Destreza, a su elección, y si su dado de Artes marciales es mayor que el del arma, hace ese daño.",
       "aaCapacity": "El número entre paréntesis es cuántos disparos caben cargados. Cuando se gastan, hay que recargar el arma antes de volver a disparar.",
-      "aaMisfire": "Si el resultado natural del d20 del ataque es igual o menor que el número entre paréntesis, el arma falla: el ataque no impacta, la munición se gasta y el arma queda rota hasta que la repares con una acción y una prueba con herramientas de hojalatero (CD 10 + el fallo).",
+      "aaMisfire": "Si el d20 del ataque sale igual o menor que el número entre paréntesis, el disparo falla y el arma se avería: tira 1d12 en la tabla de averías. Cada fallo sube ese número en 1, hasta 5. Repararla es una acción y una prueba de herramientas (CD 10 + el número): con ventaja si llevas un kit de armero y con desventaja si no llevas herramientas. Un descanso largo la deja como nueva; uno corto baja el número en 1.",
       "aaReload": "Recargar sustituye a tu siguiente ataque con el arma y la llena hasta su capacidad. Si lo prefieres, puedes recargarla con una acción.",
       "aaStrength": "Necesitas al menos la Fuerza entre paréntesis para manejar bien esta arma; si no, tienes desventaja en las tiradas de ataque con ella.",
       "aaPolearm": "La dote Maestro de armas de asta también vale con esta arma: cuando atacas con ella con la acción de Ataque, puedes usar una acción adicional para golpear con el otro extremo (1d4 de daño contundente).",
@@ -801,7 +808,7 @@
       "aaStrongDraw": "Requiere Fuerza 13 o superior; de lo contrario, atacas con desventaja. Añade tu modificador de Destreza + 1 + la mitad de tu modificador de Fuerza (redondeando hacia abajo) al daño.",
       "aaTripping": "Al impactar a un objetivo de como mucho un tamaño mayor, puedes usar tu acción adicional para forzar una salvación de Fuerza (CD 8 + bon. competencia + mod. Fue/Des) o derribarlo (Tumbado).",
       "aaDoubleHeaded": "Permite luchar con dos armas usando solo esta arma, aunque no sea ligera; la cabeza opuesta inflige el daño indicado entre paréntesis.",
-      "aaGunpowder": "Al obtener el resultado máximo en un dado de daño, tira un dado adicional y súmalo al total (puede encadenarse), hasta un máximo de repeticiones por ataque igual a tu bonificador por competencia. Reglas opcionales (ToH): encasquillamiento con 1 natural (CD 10 Int con herramientas de armero o manitas) y munición húmeda.",
+      "aaGunpowder": "Al obtener el resultado máximo en un dado de daño, tira un dado adicional y súmalo al total (puede encadenarse), hasta un máximo de repeticiones por ataque igual a tu bonificador por competencia.",
       "aaPeachwood": "Inflige 1d4 de daño contundente normalmente; contra no muertos actúa como un arma mágica e inflige su daño habitual.",
       "aaSoulboundSteel": "Como reacción (1/descanso largo en total entre todos los objetos ligados al alma), obtienes ventaja en una tirada de salvación de Inteligencia, Sabiduría o Carisma.",
       "aaWaveWashedSteel": "Al acertar un golpe crítico contra un objetivo con armadura o armadura natural, reduce su CA en 1 de forma acumulativa (mínimo 10) hasta que sea reparada o complete un descanso largo.",
@@ -852,7 +859,7 @@
       "fan-axe": "Pesada hacha de asta de doble cabeza cuyas mitades pueden desacoplarse en dos hachas de mano. Lo que empieza como un golpe a dos manos puede terminar como dos golpes de una.\n\n- **Especial (Dividir):** Como acción adicional, puedes dividir el asta en dos armas de hacha a una mano con la propiedad Ligera que infligen 1d6 de daño cortante al impactar; pueden volver a unirse como acción adicional.",
       "spiked-chain": "Larga y pesada cadena de hierro erizada de púas afiladas y lastrada en ambos extremos. Se enreda en tobillos, astas y cuellos, y casi nadie quiere entrenar con quien la practica.\n\n- **Especial (Dividir):** Si tienes la dote Luchador con Dos Armas o el estilo Combate con Dos Armas, puedes empuñar la cadena con púas como dos armas ligeras a una mano que infligen 1d6 de daño perforante cada una, perdiendo la propiedad Alcance mientras se usa así.",
       "shikomizue": "Espada recta de un solo filo oculta dentro de un bastón o vara de madera sencilla. Ciegos, monjes y ancianos han sido subestimados por última vez gracias a ella.\n\n- **Oculta:** Tienes ventaja en las pruebas de Destreza (Juego de manos) para ocultar esta arma.\n- **Especial:** Su vaina también puede usarse como arma; cuando sostienes el shikomizue y su vaina en cada mano, ambos se tratan como armas ligeras y la vaina inflige 1d6 de daño contundente al impactar.",
-      "dwarven-drakegun": "Ornamentada arma de pólvora enana de grueso calibre que vomita una ráfaga mixta de ácido y fuego (Arma de fuego avanzada; 2d6 de ácido más 2d6 de fuego, cono de 15 pies o línea de 60 pies, Capacidad 1, Fallo de tiro 3, Recarga, A dos manos, 15 lb, 2.600 po). Los enanos la sacan en procesión el día de los antepasados, y nadie se pone en primera fila.\n\n- **Reglas de armas de fuego:** Fallo de tiro 3 (una tirada natural de 3 o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 10 + fallo base). Recargar sustituye un ataque o requiere una acción. El estruendo se oye a 1/4 de milla (1.320 pies).",
+      "dwarven-drakegun": "Ornamentada arma de pólvora enana de grueso calibre que vomita una ráfaga mixta de ácido y fuego (Arma de fuego avanzada; 2d6 de ácido más 2d6 de fuego, cono de 15 pies o línea de 60 pies, Capacidad 1, Recarga, A dos manos, 15 lb, 2.600 po). Los enanos la sacan en procesión el día de los antepasados, y nadie se pone en primera fila.",
       "plated-chainmail": "Armadura pesada formada por anillas metálicas entrelazadas y placas de metal sobre una capa acolchada para evitar rozaduras y amortiguar golpes; incluye guanteletes y grebas (Armadura pesada; CA 16 + mod. Des [máx. 1], Fue 13, desventaja en Sigilo, 60 lb, 135 po).",
       "spiked-shield": "Escudo defensivo —desde tarja hasta pavés— equipado con una o más púas afiladas (Escudo; +2 a la CA, 7 lb, 35 po).\n\n- **Especial:** Cuando realizas la acción de Atacar y atacas con un arma cuerpo a cuerpo ligera en una mano, puedes usar una acción adicional para atacar con este escudo en la otra mano como si fuera un arma ligera en combate con dos armas, infligiendo 1d4 de daño perforante al impactar (sin sumar modificador de característica salvo que sea negativo).",
       "steel-buckler": "Escudo metálico pequeño, del tamaño de un plato, que se porta en una mano (Escudo; +1 a la CA, 3 lb, 20 po).\n\n- **Especial (Bloqueo):** Mientras empuñas este escudo puedes usar dos manos para atacar con armas con la propiedad Versátil. Además, puedes usar tu reacción para sumar tu bonificador de competencia a tu CA contra un ataque cuerpo a cuerpo que fuera a impactarte (debes ver al atacante y empuñar el broquel).",
@@ -1276,7 +1283,7 @@
       "true-seeing-bolts": "Permite observar un área de 120 pies de radio centrada en la munición durante 1 hora (como escudriñar) con visión verdadera usando tu acción adicional (CA/5 PG para destruirla).",
       "wyllows-whirlwind-bolt": "Cilindro de torbellino de 10 pies de radio y 30 de alto durante 2d4 asaltos. Destreza CD 17 o 10d6 contundente (mitad si supera) y Fuerza CD 17 o apresado y elevado 5 pies/turno (Fuerza/Destreza CD 17 para escapar, lanzado 3d6×10 pies).",
       "gc-bayonet": "Cuchilla o pincho acoplado al cañón de un arma de fuego. En un arma a una mano usa 1d6 perforante; en un arma a dos manos puede usarse como arma versátil (1d8). Suelta sin acoplar usa las estadísticas de una daga.",
-      "gc-cowboys-sidearm": "Fiabilidad mejorada (Fallo reducido en 1, mín. 1). Tiene 3 cargas (recupera 1 al amanecer): gasta 1 carga al atacar para tener ventaja en la siguiente tirada de ataque con esta arma.",
+      "gc-cowboys-sidearm": "Un tambor engrasado con mimo: casi nunca falla. Tiene 3 cargas (recupera 1 al amanecer): gasta 1 carga al atacar para tener ventaja en la siguiente tirada de ataque con esta arma.",
       "gc-fancy-firearm": "Oro, nácar y una caza de ciervos grabada en el cañón. La encargó un duque que nunca aprendió a disparar, y aun así ganó todas las discusiones en las que la dejó sobre la mesa.\n\nArma mágica +1. Mientras la llevas encima ganas +2 a Carisma y tienes ventaja en pruebas de Carisma durante 1 minuto contra quien la vea por primera vez.",
       "gc-fiercebane-rifle": "Arma mágica +1 contra un tipo de criatura elegido: una vez por turno inflige +2d6 de daño radiante al objetivo elegido, brilla si hay uno a 60 pies y suma +1d10 de daño radiante en cada crítico.",
       "gc-reapers-hand": "Revólver artefacto consciente +3 (INT 16, SAB 11, CAR 16). Inflige +2d10 psíquico a criaturas buenas, suma 1d10 a la Iniciativa, crea 1 cartucho de adamantina al inicio de tu turno si no está lleno y permite lanzar *toque vampírico*, *desintegrar* o *dedo de la muerte* (CD 18, 1/día cada uno). Si no mata en 24 h, salvación de CAR CD 16 o 2d12 psíquico / dominación.",
@@ -1286,10 +1293,10 @@
       "gc-travellers-rifle": "Un rifle largo con una mira de latón gastada por muchos ojos. Quien mira por ella no ve el blanco: ve el sitio donde podría estar dentro de un instante.\n\nRifle de francotirador mágico +1 con 3 cargas (recupera 1d3 al amanecer). Gasta 1 carga mirando por la mira para lanzar *puerta dimensional* al punto observado.",
       "gc-wellspring-cannon": "Arma mágica capaz de almacenar 1 conjuro dirigido de hasta nivel 3 (tiempo de acción o acción adicional). Al impactar y dañar a una criatura, libera el conjuro sobre ella como acción gratuita.",
       "gc-winters-breath": "Una escopeta de madera blanqueada, con carámbanos que nunca gotean colgando bajo el cañón. El vaho de quien la empuña se ve incluso en pleno verano.\n\nEscopeta mágica +1 que inflige +1d6 de daño de frío adicional en cada impacto.",
-      "fb-crank-gun": "Ametralladora pesada de seis cañones giratorios con mecanismo de tambor, armazón de nogal americano y cinta de 60 proyectiles. **FUE 18:** requiere Fuerza 18 (desventaja si no la alcanzas) y usa Fuerza para ataque y daño; montar un **Trípode de manivela** elimina la penalización de peso. **Ráfaga:** realiza hasta 6 disparos por ataque consumiendo 6 proyectiles de la cinta (Fiabilidad 6 / Fallo 2).",
-      "fb-handcannon": "Cañón de mano portátil con llave de mecha, armazón de caoba y bayoneta pesada (`1d8` perforante). **FUE 13:** requiere Fuerza 13 y usa Fuerza en ataque y daño. Solo dispara con llave de mecha (inutilizable bajo lluvia intensa o bajo el agua) y carece de alcance largo (`60/60` ft, Fiabilidad 6 / Fallo 2).",
-      "fb-ship-cannon": "Pieza naval reconvertida en cañón portátil con armazón de hierro y **ánima estriada** que duplica su alcance a `140/140` ft. **FUE 16:** requiere Fuerza 16 y usa Fuerza en ataque y daño. Dispara balas de cañón de mano mediante llave de mecha (Fiabilidad 6 / Fallo 2).",
-      "fb-bolt-sniper": "Rifle de precisión de cerrojo con armazón de pino, cañón largo, **ánima estriada**, **culata ancha** (`+1` ataque a largo alcance, `-2` a quemarropa) y **mira telescópica** (`+100` ft alcance, `+2` ataque a largo alcance). Alcance total `240/500` ft, capacidad 5, Fiabilidad 8 / Fallo 1.",
+      "fb-crank-gun": "Ametralladora pesada de seis cañones giratorios con mecanismo de tambor, armazón de nogal americano y cinta de 60 proyectiles. **FUE 18:** requiere Fuerza 18 (desventaja si no la alcanzas) y usa Fuerza para ataque y daño; montar un **Trípode de manivela** elimina la penalización de peso. **Ráfaga:** realiza hasta 6 disparos por ataque consumiendo 6 proyectiles de la cinta (Fiabilidad 6).",
+      "fb-handcannon": "Cañón de mano portátil con llave de mecha, armazón de caoba y bayoneta pesada (`1d8` perforante). **FUE 13:** requiere Fuerza 13 y usa Fuerza en ataque y daño. Solo dispara con llave de mecha (inutilizable bajo lluvia intensa o bajo el agua) y carece de alcance largo (`60/60` ft, Fiabilidad 6).",
+      "fb-ship-cannon": "Pieza naval reconvertida en cañón portátil con armazón de hierro y **ánima estriada** que duplica su alcance a `140/140` ft. **FUE 16:** requiere Fuerza 16 y usa Fuerza en ataque y daño. Dispara balas de cañón de mano mediante llave de mecha (Fiabilidad 6).",
+      "fb-bolt-sniper": "Rifle de precisión de cerrojo con armazón de pino, cañón largo, **ánima estriada**, **culata ancha** (`+1` ataque a largo alcance, `-2` a quemarropa) y **mira telescópica** (`+100` ft alcance, `+2` ataque a largo alcance). Alcance total `240/500` ft, capacidad 5, Fiabilidad 8.",
       "gh-fighting-chain-2h": "Media docena de hojas remachadas entre los eslabones convierten una cadena de ancla en algo que gira y no perdona.\n\nVersión con hojas y más pesada de la cadena de combate; inflige 1d6 cortante con Brutal y se empuña a dos manos.",
       "gh-fighting-chain-hook": "Eslabones de hierro negro, un contrapeso en una punta y un garfio de carnicero en la otra.\n\nCadena de combate con garfio en un extremo; permite alternar entre daño contundente y perforante.",
       "gh-fighting-chain-sickle": "Eslabones de hierro negro, un contrapeso en una punta y una hoz de segar en la otra.\n\nCadena de combate con hoz en un extremo; permite alternar entre daño contundente y cortante.",
@@ -1794,7 +1801,6 @@
       "OilSwarm": "Aceite de enjambre: ignora resistencia a cortante/perforante de enjambres",
       "OilWhipping": "Aceite látigo: puede usarse a 15 pies (sólo efecto del aceite)",
       "GoblinFitDis": "Ajuste goblin (portador no goblin)",
-      "GoblinFirestickFumble": "¡{name} explota al encasquillarse! El portador sufre 1d4 de daño de fuego.",
       "CloseQuarters": "Combate cercano (sin desventaja a 5 pies)",
       "GlowingDot": "Mira luminosa (+1 ataque)",
       "TelescopicSight": "Mira telescópica: alcance largo mejorado.",
@@ -2142,7 +2148,12 @@
       "RepeatShot": "Crítico: la ballesta puede disparar otro virote contra {target}.",
       "HolyAura": "{name}: ventaja si es contra un conjuro o un efecto mágico",
       "Vaulting": "De salto: tu salto de longitud es el doble si te impulsas con el arma",
-      "Costumed": "Disfrazada: ventaja si es para pasar por ese humanoide a simple vista"
+      "Costumed": "Disfrazada: ventaja si es para pasar por ese humanoide a simple vista",
+      "FazFlashHider": "Apagallamas: el fogonazo no se ve",
+      "FazSuppressor": "Silenciador: no se oye a más de {n} pies",
+      "FazEtherealSight": "Mira etérea: ves a las criaturas del plano etéreo",
+      "FazEtherealOn": "Enlazador etéreo activo: la bala viaja por el plano etéreo",
+      "FazEntangler": "Enlazador etéreo: daño doble contra incorpóreos"
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",
@@ -2739,11 +2750,14 @@
       "CoatHits": "le quedan {n} golpe(s)",
       "CoatRestShort": "desc.",
       "ItemCharges": "Cargas {rem}/{max}",
-      "BrokenTipAsinine": "Arma de fuego rota (se repara con herramientas sin prueba).",
-      "BrokenTipOil": "Arma de fuego rota: llevas Aceite de armero (reparación automática gastando 1 dosis).",
-      "BrokenTipDC": "Arma de fuego rota: reparar con Herramientas de hojalatero (CD {dc}).",
-      "BrokenTipNoTools": "Arma de fuego rota: requiere Herramientas de hojalatero (CD {dc}) o Aceite de armero.",
-      "HerbsTip": "Identificar hierbas: {n} sin identificar. Intentos hasta el próximo descanso: {left}."
+      "HerbsTip": "Identificar hierbas: {n} sin identificar. Intentos hasta el próximo descanso: {left}.",
+      "Misfire": "Fallo {n}",
+      "MisfireUp": "Fallo {n} (de {base})",
+      "MisfireTip": "Con {n} o menos en el d20 del ataque, falla y se avería.",
+      "MisfireUpTip": "Con {n} o menos en el d20 falla y se avería. De fábrica falla con {base}: límpiala con «Reparar» o descansando.",
+      "QuickLoad": "Cargador rápido",
+      "FbElement": "Elemento: {type}",
+      "FbEthereal": "Disparar al plano etéreo"
     },
     "Folder": {
       "armas": {
@@ -2870,17 +2884,14 @@
       "Broken": "{name} está encasquillada: repárala antes de volver a disparar.",
       "Empty": "{name} está descargada: recarga antes de volver a disparar.",
       "NoCanister": "No te quedan bombonas de fuelle para {name}.",
-      "MisfireRange": "Fallo ({n}): con {n} o menos en el d20 se encasquilla",
+      "MisfireRange": "Fallo ({n}): con {n} o menos en el d20 falla y se avería",
       "Loaded": "Quedan {n} de {max} disparos cargados.",
       "MisfireTitle": "¡Fallo!",
-      "MisfireBody": "{name} se encasquilla con un {n} natural: el disparo no sale y la munición se pierde. Repárala con una acción y una prueba de herramientas de hojalatero (CD {dc}).",
       "RepairButton": "Reparar",
       "RepairFlavor": "Reparar {name} (CD {dc})",
       "Repaired": "{name} vuelve a funcionar.",
       "NotRepaired": "{name} sigue encasquillada.",
       "NotYours": "No es tu arma.",
-      "MisfireBodyTools": "{name} se encasquilla con un {n} natural: el disparo no sale y la munición se pierde. Arréglala con una acción y herramientas de hojalatero o de herrero (sin prueba).",
-      "RepairedOil": "{name} reparada con Aceite de armero (sin tirada).",
       "LLLoaded": "Cargador: {n}/{max} disparos restantes",
       "LLRelNote": "Fiabilidad: {n}/{max}",
       "LLRelBlocked": "{name} tiene fiabilidad 1 y no puede recargarse sin mantenimiento.",
@@ -2900,8 +2911,8 @@
       "LLMalfunctionTrigger": "¡{name} se ha encasquillado al sacar un 1 natural!",
       "MalfunctionFixed": "{name} ha sido desencasquillada y vuelve a funcionar.",
       "HummingbirdReloaded": "{name} recargada gratis (Hummingbird). Requiere mantenimiento antes de volver a usarse.",
-      "LLQualityPremium": "Calidad superior: un 1 natural no falla automáticamente.",
-      "LLQualityPoor": "Calidad pobre: se encasquilla con un 1 natural.",
+      "LLQualityPremium": "Calidad superior: falla menos y sus averías son más leves.",
+      "LLQualityPoor": "Calidad pobre: falla con 1 número más.",
       "HexBreakerUsed": "{name}: disipación rompeconjuros usada (requiere mantenimiento para recargar).",
       "SpellSinkRefill": "{name} (Sumidero arcano): +{add} munición cargada ({cur}/{max}).",
       "ReloadNoFreeHand": "{name}: necesitas una mano libre para recargar (guarda primero el escudo o el arma de la otra mano).",
@@ -2911,7 +2922,9 @@
       "GcSongfireReady": "{name}: modificador de Carisma añadido a tu próximo ataque y daño.",
       "GcSongfireNote": "Cantofuego: +CAR al ataque y daño",
       "OutlawCritReload": "{name}: Forajido recarga automáticamente {n} proyectiles tras el impacto crítico.",
-      "Unbreakable": "{name} falla el disparo, pero las runas evitan que se rompa."
+      "Unbreakable": "{name} falla el disparo, pero las runas evitan la avería.",
+      "NoLoader": "No llevas un cargador rápido lleno que le sirva a {name}.",
+      "QuickLoaded": "{name} recargada de golpe con {loader}: es tu interacción con un objeto."
     },
     "Gear": {
       "Fear": "Asustado (silbato de la muerte)",
@@ -3372,7 +3385,7 @@
       "bear-trap": "Se coloca en un espacio de 5 pies. La primera criatura que lo pise debe superar una salvación de Destreza CD 13 o sufrir 1d8 de daño perforante y quedar apresada (velocidad 0; acción con prueba de Fuerza CD 13 para liberarse).",
       "barbed-caltrops": "Esparces abrojos dentados en un área de 5 pies. Quien entre debe superar una salvación de Destreza CD 15 o detener su movimiento, sufrir 1d4 de daño perforante y perder 10 pies de velocidad hasta recuperar 1 punto de golpe.",
       "powder-horn": "Cuerno sellado contra la humedad con pólvora negra suficiente para 20 disparos de arma de fuego o para improvisar cargas explosivas. Suele llevar tallado el nombre de su dueño y el de los sitios donde lo llenó.",
-      "gunsmith-oil": "Aceite fino de mantenimiento exclusivo para armas de fuego. Como acción, limpia y lubrica un arma de fuego encasquillada o rota para repararla sin tirada de herramientas.",
+      "gunsmith-oil": "Aceite fino que afloja lo que se ha trabado. Se gasta solo al reparar un arma de fuego averiada: la CD baja en 5 y, si lo consigues, queda limpia del todo y su número de fallo vuelve al original.",
       "armor-blades": "Cuchillas acopladas a la armadura (+10 lb.). Cada vez que tengas éxito en una prueba de presa o seas apresado por un enemigo, esa criatura sufre 3 puntos de daño cortante.",
       "flexible-metal-wire": "Alambre metálico flexible de 10 pies (5 puntos de golpe). Puede romperse con una prueba de Fuerza CD 20. Sirve para colgar cuadros, tender trampas y arreglar casi cualquier cosa hasta el próximo pueblo.",
       "bounty-hunters-pack": "Incluye un cofre, 2 estuches para mapas y pergaminos, ariete portátil, martillo, 10 pies de cadena, 50 pies de cuerda de cáñamo, linterna sorda, cerradura, grilletes, 5 frascos de aceite, 10 pitones, 10 clavos de hierro, 10 hojas de pergamino, 1 frasco de tinta, 5 plumas, 5 días de raciones y un odre.",
@@ -3380,8 +3393,8 @@
       "ninjas-pack": "Incluye mochila, bolsa de 1.000 bolas de metal, bolsa de 20 abrojos, 10 pies de alambre metálico flexible, 2 disfraces, gancho de escalada, estuche de pergaminos, frasco de tinta, pluma, 10 hojas de papel, 5 velas, 10 pitones, 5 días de raciones, yesquero y un odre.",
       "outdoorsmans-pack": "Incluye mochila, saco de dormir, 2 mudas de ropa común, polea y aparejo, cubo, 50 pies de cuerda de cáñamo, 5 velas, equipo de pesca, 2 trampas de caza, jarra, lámpara, 5 frascos de aceite, kit de cocina, 10 pitones, olla de hierro, pala, tienda para dos, yesquero, piedra de afilar, cuchillo pequeño, 5 días de raciones y un odre.",
       "bandolier-charges": "Bandolera de cuero para el hombro equipada con cartuchos de papel medidos de pólvora negra y tubos de munición para recargar con rapidez en pleno combate (2 lb, 5 po). Facilita acceso de recarga rápida para armas de fuego.",
-      "gun-cleaning-kit": "Estuche compacto con baquetas, cepillos de alambre, paños aceitados, agujas de limpieza y disolvente para retirar los residuos de pólvora de cañones y llaves (1 lb, 4 po). Evita las penalizaciones por suciedad (-1 al ataque y +1 a fallo de tiro tras 5 disparos).",
-      "fine-powder-flask": "Frasco calibrado de latón y asta con boquilla de precisión que dosifica la carga exacta de pólvora fina (1 lb, 8 po). Reduce en 1 el valor de fallo de tiro (misfire) de un arma de fuego.",
+      "gun-cleaning-kit": "Baquetas, cepillos de alambre, paños aceitados, agujas y disolvente en un estuche que cabe en la mano. Si lo llevas, un descanso corto basta para devolver el número de fallo de tus armas de fuego al original.",
+      "fine-powder-flask": "Frasco de latón y asta con una boquilla que da siempre la carga justa. Mientras lo llevas, el número de fallo de tus armas de fuego baja en 1 (mínimo 1).",
       "waterproof-case": "Estuche sellado e impermeable de cuero encerado y latón que protege la pólvora negra y las armas de fuego de la humedad (1 lb, 5 po). Mientras lo lleves en el inventario, la lluvia no moja tus armas de fuego (salvo inmersión o efectos forzados).",
       "Stun": "Aturdido (Bomba aturdidora)",
       "Poison": "Envenenado (Bomba venenosa)",
@@ -3442,7 +3455,7 @@
       "silver-sheen-oil": "Como acción, recubres un arma cuerpo a cuerpo o hasta 10 piezas de munición con plata alquímica líquida durante 1 hora: sus ataques superan resistencias como armas plateadas.",
       "whetstone-oil": "Como acción, lubricas y afilas el filo o punta de un arma cortante o perforante durante 1 hora: obtiene +1 a las tiradas de daño (no acumulable con otros aceites).",
       "gunpowder-charge-pouch": "Bolsa de cuero encerado con cargas medidas de pólvora negra y munición de plomo para mantener la pólvora seca durante la marcha (1 lb, 10 po).",
-      "firearm-repair-kit": "Kit de precisión con muelles, pasadores, aceite y herramientas de manitas para dar mantenimiento a armas avanzadas (1 hora semanal evita roturas), desatascar mecanismos o reparar armas dañadas durante un descanso corto.",
+      "firearm-repair-kit": "Muelles, pasadores, aceite y herramientas pequeñas para sacar de apuros a un arma averiada. Cuenta como herramientas al reparar armas de fuego: sin él, o sin otras, la prueba se hace con desventaja.",
       "moonrod": "Vara lunar de plata de 1 pie. Al golpearla como acción, emite luz tenue en un radio de 20 pies durante 10 minutos. Los mercenarios la llaman «la luna del pobre».",
       "winter-clothing": "Ropa de invierno reforzada (botas, gorro, guantes y pieles) diseñada para soportar climas gélidos. Quien cruza las montañas sin ella suele acabar de mojón para el siguiente.",
       "horse-kit": "Equipo completo de monta: caballo de silla, bocado, brida, silla de montar, manta, alforjas, cepillo, herramientas de herrador, 2 días de forraje, cuerda de 25 pies, esponja, rasqueta y cubo.",
@@ -4033,7 +4046,7 @@
       "fimr-rune-vampiric": "Bebe despacio y comparte lo bebido con su dueño, que duerme peor desde que la tiene.",
       "ll-bandolier": "Un correaje resistente de cuero provisto de cananas para cartuchos y dos fundas de desenfundado rápido.\n\n### Capacidad\n- **Munición:** Aloja hasta **40 disparos** de munición para armas de fuego en sus bolsillos.\n- **Fundas:** Incluye dos fundas: una en la cadera para **1 arma pequeña** y otra en la espalda para **1 arma larga o de dispersión**.",
       "ll-gun-oil": "Aceite lubricante y limpiador especializado indispensable para mantener armas de fuego en buen estado.\n\n### Mantenimiento\n- **Restaura la fiabilidad:** Se consume durante el mantenimiento (1 hora de actividad ligera con un kit de armero de fuego, 1 aceite por arma) para devolver el dado de fiabilidad al máximo.\n- **En Foundry:** También puede aplicarse directamente desde la ficha o desde el Banco de armero.",
-      "ll-gunsmiths-kit": "Este estuche de herramientas especializadas incluye limas metálicas, rascadores, paños, pulimento y útiles de precisión para desmontar, limpiar, modificar y reparar armas de fuego.\n\n### Usos del kit\n- **Mantenimiento (1 hora, actividad ligera):** Con el kit y aceite de arma, mantienes un número de armas de fuego igual a tu modificador de Destreza (mínimo 1), gastando 1 aceite por arma para restaurar su dado de fiabilidad al valor máximo (actividad «Mantenimiento» del arma). Durante esa misma hora puedes acoplar o quitar mods y aplicar aceites.\n- **Reparar arma rota o saboteada (1 hora):** Realiza una prueba de **Destreza (kit de armero)** según la categoría del arma. Un arma de calidad rota que supere la prueba pasa a ser de calidad pobre; si falla, queda destruida permanentemente.\n- **Sabotear (1 minuto):** Inutilizas un arma de fuego o pieza similar (como un cañón) de forma discreta; el sabotaje no es evidente sin inspeccionarla y el arma no puede realizar ataques a distancia hasta ser mantenida o reparada.\n- **Otras pruebas de competencia:** Tu competencia con el kit también aporta conocimiento práctico en **Arcanos** e **Historia** (identificar armas de fuego y mods mágicos), **Investigación** (analizar la escena de un tiroteo) y **Medicina** (tratar heridas de bala).\n\n### CD de reparación\n| Categoría de arma | CD |\n| --- | --- |\n| Arma de fuego simple | CD 10 |\n| Arma de fuego marcial | CD 15 |\n| Pieza de artillería | CD 20 |",
+      "ll-gunsmiths-kit": "Este estuche de herramientas especializadas incluye limas metálicas, rascadores, paños, pulimento y útiles de precisión para desmontar, limpiar, modificar y reparar armas de fuego.\n\n### Usos del kit\n- **Mantenimiento (1 hora, actividad ligera):** Con el kit y aceite de arma, mantienes un número de armas de fuego igual a tu modificador de Destreza (mínimo 1), gastando 1 aceite por arma para restaurar su dado de fiabilidad al valor máximo (actividad «Mantenimiento» del arma). Durante esa misma hora puedes acoplar o quitar mods y aplicar aceites.\n- **Reparar arma rota o saboteada (1 hora):** Realiza una prueba de **Destreza (kit de armero)** según la categoría del arma. Un arma de calidad rota que supere la prueba pasa a ser de calidad pobre; si falla, queda destruida permanentemente.\n- **Sabotear (1 minuto):** Inutilizas un arma de fuego o pieza similar (como un cañón) de forma discreta; el sabotaje no es evidente sin inspeccionarla y el arma no puede realizar ataques a distancia hasta ser mantenida o reparada.\n- **Otras pruebas de competencia:** Tu competencia con el kit también aporta conocimiento práctico en **Arcanos** e **Historia** (identificar armas de fuego y mods mágicos), **Investigación** (analizar la escena de un tiroteo) y **Medicina** (tratar heridas de bala).\n- **Desencasquillar (una acción):** Si el arma falla y se avería, con el kit tienes ventaja en la prueba para repararla; si superas la CD por 5 o más, de paso baja su número de fallo en 1. En un descanso corto, el kit deja tus armas de fuego sin averías ni suciedad.\n\n### CD de reparación\n| Categoría de arma | CD |\n| --- | --- |\n| Arma de fuego simple | CD 10 |\n| Arma de fuego marcial | CD 15 |\n| Pieza de artillería | CD 20 |",
       "ll-gunners-pack": "Paquete de equipo inicial para tiradores y artilleros, más económico que adquirir sus componentes por separado.\n\n### Contenido del paquete\n- 1 mochila y 1 cantimplora\n- 1 kit de armero y 2 frascos de aceite de arma\n- 1 farol con capucha\n- Raciones para 10 días",
       "ll-duergar-gunner-hat": "Un sombrero alto de cuero de ala ancha, copa marcada y borde vuelto en un característico tono gris violáceo.\n\n### Beneficios (Requiere sintonización)\n- **Sin sensibilidad solar:** Si posees el rasgo *Sensibilidad a la luz solar*, no te afecta.\n- **Competencia balística:** Obtienes competencia con **armas de fuego simples** y **marciales**.\n- **Escrutinio agudo:** Tienes **ventaja en las pruebas de Sabiduría (Perspicacia)** para detectar mentiras u omisiones.\n- **Idioma:** Puedes hablar, leer y escribir **Infracomún**.\n\n### Peculiaridad\nCada día al amanecer mientras estés sintonizado, hay un **50% de probabilidad** de que te crezca un frondoso bigote de manillar (o de que el que ya tengas se rice y espese visiblemente).",
       "ll-efficient-bandolier": "Una bandolera encantada forrada con bolsillos extradimensionales cuyo peso nunca supera las **2 libras**, sin importar lo que contenga.\n\n### Capacidad extradimensional\n- **Munición:** Almacena hasta **60 disparos** de munición para armas de fuego.\n- **Arsenal:** Guarda **un arma de fuego de cada tipo** (pesada, larga, de dispersión y pequeña) en su espacio extradimensional.\n- **Desenfundar:** Puedes extraer cualquier objeto contenido como si lo sacaras de una bandolera o funda normal.",
@@ -5414,7 +5427,7 @@
       "RerollBtn": "Generar otro botín",
       "FilterHerbs": "Hierbas",
       "AddHerbs": "Hierba / Ingr.",
-      "ChultFirearmNeedsRepair": "Hallada en Chult: necesita mantenimiento y reparación antes de disparar (pólvora mojada / mecanismos deteriorados por la selva).",
+      "ChultFirearmNeedsRepair": "Hallada en Chult: la selva la ha dejado hecha una pena. Hay que secarla y repararla antes de disparar (una acción y una prueba de herramientas).",
       "AmmoCount": "Munición (flechas, virotes, balas)",
       "HerbsCount": "Hierbas y botica",
       "DrugsCount": "Drogas y alcohol",
@@ -5842,7 +5855,7 @@
       "hand-ballista": "Balista portátil sin afuste capaz de disparar pesados virotes de asedio, piedras o arpones desde la cadera o apoyada al hombro, generando un fuerte retroceso al disparar. Hace falta un guerrero enorme para llevarla y otro, más prudente, para no ponerse detrás.",
       "hydra-pistol": "Pistola compacta de tres o más cañones agrupados que pueden dispararse en salva concentrada o en direcciones distintas, compatible con munición especial. Nunca se sabe qué cabeza va a morder, y a veces muerden todas.",
       "harmonica-pistol": "Pistola con recámara abierta horizontal por la que se desliza un cargador en barra. Cada disparo avanza el bloque como si se tocara una armónica, aunque la alineación imperfecta la hace propensa a encasquillarse.",
-      "chain-revolver": "Revólver de hierro alimentado por una cinta externa de eslabones que supera con creces el tambor clásico de seis balas. Ofrece una cadencia brutal a costa de un altísimo riesgo de atasco.",
+      "chain-revolver": "Revólver de hierro alimentado por una cinta externa de eslabones que supera con creces el tambor clásico de seis balas. Ofrece una cadencia brutal a costa de un altísimo riesgo de atasco.\n\nEstá hecha para llegar a mañana, no a pasado: suma 1 a la tirada de avería.",
       "grenade-launcher": "Arma de fuego pesada con un gran tambor giratorio capaz de lanzar proyectiles explosivos de gran calibre a larga distancia. Cuando suena el tambor al girar, los que lo conocen ya están corriendo.",
       "harpoon-rifle": "Fusil reforzado que dispara jabalinas, arpones o astas ligeras. Su sistema de propulsión sellado le permite disparar bajo el agua con el doble de alcance. Los balleneros lo juran indispensable; los tiburones, si hablaran, también.",
       "hydra-shotgun": "Trabuco pesado de tres o más cañones agrupados, preparado para descargar andanadas devastadoras a corta distancia y admitir munición especial. Se dispara una vez, se recarga con calma y se comprueba si queda alguien.",
@@ -5912,11 +5925,11 @@
       "returning-chakram": "Anillo arrojadizo de filo afilado y equilibrio aerodinámico cuya trayectoria curva regresa hacia la mano del lanzador. Lo difícil no es lanzarlo, sino estar en el sitio correcto cuando vuelve.",
       "rope-harpoon": "Arpón de hierro con púas unido a una cuerda resistente, lanzado para empalar objetivos y arrastrarlos por cubierta o el campo de batalla. En cubierta se aprende pronto a no pisar la cuerda.",
       "dart-caster": "Proyector compacto de dardos accionado por resorte, capaz de disparar dardos estándar, dardos aguja, dardos marcadores o cápsulas alquímicas. Cada casa de asesinos guarda en secreto lo que mete en las cápsulas.",
-      "matchlock-musket": "Arma larga temprana de pólvora negra encendida mediante una mecha lenta ardiente (requiere cuerda de mecha lenta). De noche, una fila de brasas en la oscuridad dice cuántos te esperan.\n- **Reglas de armas de fuego (Fallo de tiro 1 / Suciedad):** Comienza con Fallo de tiro 1 (+1 sin competencia). Tras disparar 5 veces sin limpiar, sufre -1 al ataque y +1 a fallo de tiro hasta limpiarse. Con una tirada <= valor de fallo, el ataque falla y el arma debe repararse con una acción (Herramientas de manitas CD 8 + fallo de tiro; si falla, se rompe y cuesta 1/4 de su valor repararla fuera de combate).",
-      "wheel-lock-musket": "Mosquete finamente manufacturado que usa una rueda de acero accionada por resorte y pirita, eliminando la necesidad de mecha encendida. Cuesta lo que un caballo de guerra, y los relojeros la reparan mejor que los herreros.\n- **Reglas de armas de fuego (Fallo de tiro 1 / Suciedad):** Comienza con Fallo de tiro 1 (+1 sin competencia). Tras disparar 5 veces sin limpiar, sufre -1 al ataque y +1 a fallo de tiro hasta limpiarse. Con una tirada <= valor de fallo, el ataque falla y debe repararse con una acción (Herramientas de manitas CD 8 + fallo de tiro; si falla, se rompe).",
-      "flintlock-musket": "Mosquete avanzado de llave de chispa y cañón largo con alcance superior e ignición fiable. Es el arma de los ejércitos que han aprendido a marchar al compás.\n- **Reglas de armas de fuego (Fallo de tiro 1 / Suciedad):** Comienza con Fallo de tiro 1 (+1 sin competencia). Tras disparar 5 veces sin limpiar, sufre -1 al ataque y +1 a fallo de tiro hasta limpiarse. Con una tirada <= valor de fallo, el ataque falla y debe repararse con una acción (Herramientas de manitas CD 8 + fallo de tiro; si falla, se rompe).",
-      "duckfoot-pistol": "Pistola de múltiples cañones divergentes diseñada para desatar una descarga devastadora a corta distancia contra grupos o partidas de abordaje. La llevan capitanes con tripulaciones descontentas y una sola puerta a la espalda.\n- **Reglas de armas de fuego (Fallo de tiro 1 / Suciedad):** Comienza con Fallo de tiro 1 (+1 sin competencia). Tras disparar 5 veces sin limpiar, sufre -1 al ataque y +1 a fallo de tiro hasta limpiarse. Con una tirada <= valor de fallo, el ataque falla y debe repararse con una acción (Herramientas de manitas CD 8 + fallo de tiro; si falla, se rompe).",
-      "cavalry-pistol": "Pistola de chispa pesada de cañón largo equilibrada para disparar a caballo a media distancia. Se guardan por parejas en la silla y se disparan casi tocando al contrario.\n- **Reglas de armas de fuego (Fallo de tiro 1 / Suciedad):** Comienza con Fallo de tiro 1 (+1 sin competencia). Tras disparar 5 veces sin limpiar, sufre -1 al ataque y +1 a fallo de tiro hasta limpiarse. Con una tirada <= valor de fallo, el ataque falla y debe repararse con una acción (Herramientas de manitas CD 8 + fallo de tiro; si falla, se rompe).",
+      "matchlock-musket": "Arma larga temprana de pólvora negra encendida mediante una mecha lenta ardiente (requiere cuerda de mecha lenta). De noche, una fila de brasas en la oscuridad dice cuántos te esperan.",
+      "wheel-lock-musket": "Mosquete finamente manufacturado que usa una rueda de acero accionada por resorte y pirita, eliminando la necesidad de mecha encendida. Cuesta lo que un caballo de guerra, y los relojeros la reparan mejor que los herreros.",
+      "flintlock-musket": "Mosquete avanzado de llave de chispa y cañón largo con alcance superior e ignición fiable. Es el arma de los ejércitos que han aprendido a marchar al compás.",
+      "duckfoot-pistol": "Pistola de múltiples cañones divergentes diseñada para desatar una descarga devastadora a corta distancia contra grupos o partidas de abordaje. La llevan capitanes con tripulaciones descontentas y una sola puerta a la espalda.",
+      "cavalry-pistol": "Pistola de chispa pesada de cañón largo equilibrada para disparar a caballo a media distancia. Se guardan por parejas en la silla y se disparan casi tocando al contrario.",
       "whistling-bolts": "Virotes de ballesta perforados que producen un silbido agudo en vuelo para dar señales audibles (Paquete de 10, 1 po). Inflige -1 de daño.",
       "signal-bolts": "Virotes de ballesta provistos de un compuesto fumígeno que deja una estela visible en vuelo (Paquete de 5, 1 po).",
       "flight-bolts": "Virotes ligeros y aerodinámicos emplumados para disparos a mayor distancia (Paquete de 20, 2 po). Inflige -1 de daño, pero aumenta el alcance largo en un 50%.",
@@ -5941,10 +5954,10 @@
       "claymore": "Imponente espadón escocés a dos manos con amplia guarda cruzada y barrido devastador. En las tierras altas se hereda con el apellido, y pesa casi lo mismo.\n\n- **Especial (Fuerza 15):** Requiere una puntuación de Fuerza de 15 o superior para usarse eficazmente; de lo contrario, tus ataques tienen desventaja.",
       "kanabo": "Masivo garrote de guerra tachonado de hierro blandido con fuerza aplastante a dos manos. «Darle un kanabō a un ogro» es una forma de decir que alguien ya era invencible antes.\n\n- **Especial (Fuerza 17):** Requiere una puntuación de Fuerza de 17 o superior para usarse eficazmente; de lo contrario, tus ataques tienen desventaja.",
       "masakari-axe": "Hacha de guerra de cabeza ancha y lomo pesado blandida con inercia implacable. Los leñadores de montaña la usan para derribar cedros y, a veces, osos.\n\n- **Especial (Doble):** Cuando impactas con un ataque usando esta arma, puedes hacer otro ataque como acción adicional, pero ese ataque adicional inflige 1d8 de daño en lugar de 1d12.",
-      "arquebus": "Pesada arma de fuego de mecha y cañón largo apoyada a dos manos para disparos perforantes devastadores. Hace falta mecha seca, pulso firme y un compañero que cubra mientras recargas.\n\n- **Reglas de armas de fuego:** Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción. El estruendo se oye a 1/4 de milla (1.320 pies).",
-      "four-barrelled-pistol": "Pistola de chispa pesada equipada con cuatro cañones giratorios para efectuar cuatro disparos antes de recargar. Es la favorita de quien no se fía de su puntería ni de sus amigos.\n\n- **Reglas de armas de fuego:** Capacidad 4; Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción.",
-      "carbine": "Mosquete acortado de múltiples disparos diseñado para caballería y hostigadores. Se dispara al galope y se recarga cuando los demás aún están tosiendo humo.\n\n- **Reglas de armas de fuego:** Capacidad 3; Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción.",
-      "rifled-musket": "Mosquete de ánima rayada con recámara de dos disparos y alcance efectivo superior. Las estrías del cañón cuestan una fortuna y valen cada moneda a cien pasos.\n\n- **Reglas de armas de fuego:** Capacidad 2; Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción.",
+      "arquebus": "Pesada arma de fuego de mecha y cañón largo apoyada a dos manos para disparos perforantes devastadores. Hace falta mecha seca, pulso firme y un compañero que cubra mientras recargas.",
+      "four-barrelled-pistol": "Pistola de chispa pesada equipada con cuatro cañones giratorios para efectuar cuatro disparos antes de recargar. Es la favorita de quien no se fía de su puntería ni de sus amigos.",
+      "carbine": "Mosquete acortado de múltiples disparos diseñado para caballería y hostigadores. Se dispara al galope y se recarga cuando los demás aún están tosiendo humo.",
+      "rifled-musket": "Mosquete de ánima rayada con recámara de dos disparos y alcance efectivo superior. Las estrías del cañón cuestan una fortuna y valen cada moneda a cien pasos.",
       "knuckle-duster": "Pesado puño de hierro ceñido sobre los dedos para golpes ocultos en pelea; cuenta como arma de monje. En los muelles se compra sin preguntas y se vende sin recibo.\n\n- **Oculta:** Tienes ventaja en las pruebas de Destreza (Juego de manos) para ocultar esta arma.",
       "reapers-scythe": "Temible guadaña curva de mango largo blandida en amplios arcos segadores. Los supersticiosos se santiguan al verla; los demás, simplemente se apartan.",
       "sidesword": "Ágil espada renacentista de estocada y corte con guarda protectora de anillo para el dedo. Marca el paso de la espada de guerra al estoque: aún corta, pero ya piensa.",
@@ -5955,8 +5968,8 @@
       "double-bladed-axe": "Masiva hacha de batalla de doble filo equilibrada para golpes giratorios continuos. No tiene lado malo, salvo el que mira hacia ti.\n\n- **Especial (Doble):** Cuando realizas un ataque con esta arma, puedes hacer otro ataque con ella como acción adicional.",
       "horn-bow": "Arco compuesto laminado reforzado con asta y tendón para gran potencia de tensado. Los arqueros a caballo lo encordan con el calor del cuerpo para que no se parta.",
       "warbow": "Imponente arco largo de gran potencia capaz de disparar flechas a distancias extremas. Deforma los hombros de quien lo practica desde niño, y así se reconoce a sus maestros.\n\n- **Especial (Firmeza):** Puedes usar una acción adicional para afianzarte; mientras estés afianzado, tus ataques con este arco infligen 2d6 de daño perforante. Dejas de estar afianzado si te mueves.",
-      "musketoon": "Arma de fuego de cañón corto y boca acampanada diseñada para descargas devastadoras a quemarropa. Los cocheros lo guardan bajo el pescante para los tramos de camino con mala fama.\n\n- **Reglas de armas de fuego:** Capacidad 1; Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción.",
-      "flintlock-pistol": "Fiable pistola de chispa de un solo disparo portada en funda al cinto. Oficiales, piratas y salteadores discrepan en todo menos en esto.\n\n- **Reglas de armas de fuego:** Capacidad 1; Fallo de tiro 3 (un 3 natural o menos falla, gasta munición y rompe el arma hasta repararla con una acción y Herramientas de manitas CD 13). Recargar sustituye un ataque o requiere una acción.",
+      "musketoon": "Arma de fuego de cañón corto y boca acampanada diseñada para descargas devastadoras a quemarropa. Los cocheros lo guardan bajo el pescante para los tramos de camino con mala fama.",
+      "flintlock-pistol": "Fiable pistola de chispa de un solo disparo portada en funda al cinto. Oficiales, piratas y salteadores discrepan en todo menos en esto.",
       "shuriken": "Hojas arrojadizas planas en forma de estrella lanzadas desde la palma en ráfagas rápidas; cuentan como arma de monje. Rara vez decide un combate, pero compra el segundo que hace falta para desaparecer.\n\n- **Especial (Descarga 3):** Puedes desenfundar y lanzar hasta 3 shuriken como parte de un ataque al usar la acción de Atacar; por cada uno adicional al primero, sumas un dado de daño adicional.",
       "machete": "Hoja ancha, plana y de punta pesada, equilibrada para abrirse paso entre lianas, maleza densa y criaturas vegetales con tajos amplios.",
       "grappling-hook": "Garfio de hierro con púas curvas atado a una cuerda resistente. Se lanza para aferrar salientes, jarcias o enemigos a distancia y atraerlos hacia el portador. No hay ladrón, marinero ni explorador de ruinas que salga de casa sin uno.",
@@ -6190,22 +6203,22 @@
       "gc-buckshot": "Cartucho cargado con perdigones de plomo que se dispersan en cono. En una puerta estrecha hace el trabajo de cinco tiradores.",
       "gc-concussive-cartridge": "Un cartucho con la punta hueca y un cristal que zumba dentro. El estampido llega antes que el dolor, y las ventanas de la calle no suelen sobrevivir.\n\nCartucho alquímico volátil: añade +2d6 de daño de trueno al impactar, pero aumenta el Fallo del arma en +2 para ese disparo.",
       "gc-explosive-cartridge": "Un cartucho lacrado en rojo, con más pólvora de la que recomienda cualquier armero sensato. Estalla dentro del blanco, o eso se espera.\n\nCartucho alquímico volátil: añade +2d6 de daño de fuego al impactar, pero aumenta el Fallo del arma en +2 para ese disparo.",
-      "fb-matchlock-pistol": "Pistola ligera de mecha con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance, sin desventaja a quemarropa). Fiabilidad 6 / Fallo 1; no dispara bajo lluvia intensa ni bajo el agua.",
-      "fb-matchlock-rifle": "Rifle clásico de mecha con armazón de cedro, cañón normal y culata estándar. Fiabilidad 6 / Fallo 1; no dispara bajo lluvia intensa ni bajo el agua. Es humilde, humea y huele a cuerda quemada, pero cualquier carpintero puede repararlo.",
-      "fb-matchlock-blunderbuss": "Trabuco de mecha con armazón de pino y culata estándar que dispara postas en cono (*Scatter*). Fiabilidad 6 / Fallo 1; no dispara bajo lluvia intensa ni bajo el agua. Un sorbo de pólvora, un puñado de lo que haya y buena suerte.",
-      "fb-flintlock-pistol": "Pistola ligera de chispa con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance). Fiabilidad 6 / Fallo 1; no funciona bajo el agua. La chispa sustituyó a la mecha, y con ella los asaltantes ganaron la noche.",
-      "fb-flintlock-rifle": "Rifle de chispa con armazón de cedro, cañón normal y culata estándar. Fiabilidad 6 / Fallo 1; no funciona bajo el agua. Un trozo de sílex decente dura cincuenta disparos; uno malo, los dos que importan no.",
-      "fb-flintlock-spear-rifle": "Rifle de chispa con **cañón pica** (`100/240` ft) y **bayoneta de 2 manos** (`1d8` perforante con **alcance 10 pies**). Fiabilidad 6 / Fallo 1. Los piqueros que temían quedarse sin oficio la aceptaron encantados.",
-      "fb-flintlock-blunderbuss": "Trabuco de chispa con armazón de pino y culata estándar. Dispara postas de dispersión (*Scatter*), Fiabilidad 6 / Fallo 1. Es el arma del posadero: una advertencia colgada sobre el mostrador.",
-      "fb-flintlock-fire-rifle": "Un rifle largo de cedro con la recámara sustituida por un ascua encerrada en runas. La culata está siempre tibia y el disparo no deja bala que recoger, solo el borde negro de un agujero.\n\nRifle de chispa equipado con una **Recámara elemental** arcana que convierte todo su daño en **fuego** (`2d8`). Fiabilidad 6 / Fallo 1.",
-      "fb-dwarven-blunderbuss": "Trabuco pesado forjado en **acero** con culata estándar. **FUE 13:** requiere Fuerza 13 y usa Fuerza en ataque y daño. Dispara postas de dispersión (*Scatter*) con Fiabilidad 8 / Fallo 1. Los enanos no redujeron el retroceso, solo lo consideraron problema de otros.",
-      "fb-revolver": "Revólver ligero de tambor para 6 cartuchos con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance). Recarga rápida (`PB - 1`) y Fiabilidad 8 / Fallo 1. El tambor gira con un clic suave que acaba siendo una costumbre nerviosa.",
-      "fb-derringer": "Pistola de bolsillo basculante de 2 cañones con armazón de cedro, cañón recortado (`15/40` ft) y sin culata. Fácil de ocultar y Fiabilidad 8 / Fallo 1. Los tahúres la llaman «el quinto as».",
-      "fb-double-shotgun": "Escopeta basculante de dos cañones con armazón de pino, cañón corto y culata corta (`+1` a alcance normal, `-2` a largo alcance). Dispara postas (*Scatter*), Fiabilidad 8 / Fallo 1.",
-      "fb-sawed-off-shotgun": "Escopeta basculante recortada y sin culata (`25/45` ft, `-3` a largo alcance) pensada para combate cercano con postas (*Scatter*). Fiabilidad 6 / Fallo 1. Es ilegal en tres ciudades y popular en las tres.",
-      "fb-bolt-rifle": "Rifle marcial de cerrojo con cargador de 5 cartuchos, armazón de cedro y culata estándar. Fiabilidad 8 / Fallo 1. El cerrojo pide un gesto seco que las manos aprenden y ya no olvidan.",
-      "fb-lever-rifle": "Rifle de palanca con depósito tubular de 6 cartuchos, armazón de cedro y culata estándar. Cadencia sostenida sin propiedad *Recarga*, Fiabilidad 8 / Fallo 1. Entre disparo y disparo apenas cabe una mala palabra.",
-      "fb-lever-shotgun": "Escopeta de palanca con capacidad para 6 cartuchos, armazón de pino y culata estándar. Dispara postas (*Scatter*), Fiabilidad 8 / Fallo 1. Hace el trabajo de tres hombres en una puerta, siempre que la puerta sea pequeña.",
+      "fb-matchlock-pistol": "Pistola ligera de mecha con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance, sin desventaja a quemarropa). Fiabilidad 6; no dispara bajo lluvia intensa ni bajo el agua.",
+      "fb-matchlock-rifle": "Rifle clásico de mecha con armazón de cedro, cañón normal y culata estándar. Fiabilidad 6; no dispara bajo lluvia intensa ni bajo el agua. Es humilde, humea y huele a cuerda quemada, pero cualquier carpintero puede repararlo.",
+      "fb-matchlock-blunderbuss": "Trabuco de mecha con armazón de pino y culata estándar que dispara postas en cono (*Scatter*). Fiabilidad 6; no dispara bajo lluvia intensa ni bajo el agua. Un sorbo de pólvora, un puñado de lo que haya y buena suerte.",
+      "fb-flintlock-pistol": "Pistola ligera de chispa con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance). Fiabilidad 6; no funciona bajo el agua. La chispa sustituyó a la mecha, y con ella los asaltantes ganaron la noche.",
+      "fb-flintlock-rifle": "Rifle de chispa con armazón de cedro, cañón normal y culata estándar. Fiabilidad 6; no funciona bajo el agua. Un trozo de sílex decente dura cincuenta disparos; uno malo, los dos que importan no.",
+      "fb-flintlock-spear-rifle": "Rifle de chispa con **cañón pica** (`100/240` ft) y **bayoneta de 2 manos** (`1d8` perforante con **alcance 10 pies**). Fiabilidad 6. Los piqueros que temían quedarse sin oficio la aceptaron encantados.",
+      "fb-flintlock-blunderbuss": "Trabuco de chispa con armazón de pino y culata estándar. Dispara postas de dispersión (*Scatter*), Fiabilidad 6. Es el arma del posadero: una advertencia colgada sobre el mostrador.",
+      "fb-flintlock-fire-rifle": "Un rifle largo de cedro con la recámara sustituida por un ascua encerrada en runas. La culata está siempre tibia y el disparo no deja bala que recoger, solo el borde negro de un agujero.\n\nRifle de chispa equipado con una **Recámara elemental** arcana que convierte todo su daño en **fuego** (`2d8`). Fiabilidad 6.",
+      "fb-dwarven-blunderbuss": "Trabuco pesado forjado en **acero** con culata estándar. **FUE 13:** requiere Fuerza 13 y usa Fuerza en ataque y daño. Dispara postas de dispersión (*Scatter*) con Fiabilidad 8. Los enanos no redujeron el retroceso, solo lo consideraron problema de otros.",
+      "fb-revolver": "Revólver ligero de tambor para 6 cartuchos con armazón de cedro, cañón corto y sin culata (`-3` a largo alcance). Recarga rápida (`PB - 1`) y Fiabilidad 8. El tambor gira con un clic suave que acaba siendo una costumbre nerviosa.",
+      "fb-derringer": "Pistola de bolsillo basculante de 2 cañones con armazón de cedro, cañón recortado (`15/40` ft) y sin culata. Fácil de ocultar y Fiabilidad 8. Los tahúres la llaman «el quinto as».",
+      "fb-double-shotgun": "Escopeta basculante de dos cañones con armazón de pino, cañón corto y culata corta (`+1` a alcance normal, `-2` a largo alcance). Dispara postas (*Scatter*), Fiabilidad 8.",
+      "fb-sawed-off-shotgun": "Escopeta basculante recortada y sin culata (`25/45` ft, `-3` a largo alcance) pensada para combate cercano con postas (*Scatter*). Fiabilidad 6. Es ilegal en tres ciudades y popular en las tres.",
+      "fb-bolt-rifle": "Rifle marcial de cerrojo con cargador de 5 cartuchos, armazón de cedro y culata estándar. Fiabilidad 8. El cerrojo pide un gesto seco que las manos aprenden y ya no olvidan.",
+      "fb-lever-rifle": "Rifle de palanca con depósito tubular de 6 cartuchos, armazón de cedro y culata estándar. Cadencia sostenida sin propiedad *Recarga*, Fiabilidad 8. Entre disparo y disparo apenas cabe una mala palabra.",
+      "fb-lever-shotgun": "Escopeta de palanca con capacidad para 6 cartuchos, armazón de pino y culata estándar. Dispara postas (*Scatter*), Fiabilidad 8. Hace el trabajo de tres hombres en una puerta, siempre que la puerta sea pequeña.",
       "fb-musketball": "Bolas de plomo estándar para pistolas, rifles y trabucos de llave de mecha o chispa (bolsa de 20). Suenan en la bolsa como canicas pesadas.",
       "fb-blunderbuss-shot": "Cargas de perdigones y postas para trabucos de llave de mecha o chispa (bolsa de 20). Lo que no acierta la primera posta lo acierta la séptima.",
       "fb-pistol-cartridge": "Cartuchos metálicos modernos para revólveres y pistolas de retrocarga (caja de 12). Doce oportunidades, contadas y bien alineadas.",
@@ -6225,7 +6238,7 @@
       "fb-feat-cover-fighter": "+1 a DES o CON (máx. 20). La cobertura aumenta tu CA en +1 adicional. En cobertura media o tres cuartos añades +1 o +2 respectivamente a tus ataques a distancia contra enemigos al otro lado de la cobertura.",
       "fb-feat-frontliner": "+1 a FUE, DES o CON (máx. 20). Estar a 5 pies de un enemigo no impone desventaja en tus ataques a distancia. Cuando impactas con un ataque a distancia, puedes usar tu acción adicional para hacer un ataque cuerpo a cuerpo.",
       "fb-feat-gunslinger": "Sumas tu bonificador de competencia a la iniciativa (de nuevo si ya lo hacías). Desenfundas como parte de tus ataques, tienes ventaja para detectar armas ocultas y puedes usar tu reacción para disparar a quien aún no haya actuado en combate.",
-      "fb-feat-jury-rigger": "+1 a FUE o INT (máx. 20). El dado de fallo sube a d6 y puedes gastar tu acción adicional para repetirlo. Puedes cambiar accesorios en 1 minuto con Herramientas de hojalatero y piezas principales en la mitad de tiempo (mín. descanso corto).",
+      "fb-feat-jury-rigger": "+1 a FUE o INT (máx. 20). Puedes usar tu acción adicional, en vez de tu acción, para reparar un arma de fuego averiada. Puedes cambiar accesorios en 1 minuto con Herramientas de hojalatero y piezas principales en la mitad de tiempo (mín. descanso corto).",
       "fb-feat-mud-lover": "+1 a DES o CON (máx. 20). Cuando eres objetivo de un ataque a distancia puedes usar tu reacción para tirarte cuerpo a tierra. Estar tumbado no impone desventaja a tus ataques a distancia y tu velocidad tumbado aumenta en +10 pies",
       "fb-feat-outlaw": "Al reducir a un enemigo a 0 PG puedes recargar como acción adicional ese turno. En impacto crítico recargas hasta 2 proyectiles gratis. Como acción puedes vaciar el tambor de un arma de 1 mano (con desventaja); las armas de palanca ligeras cuentan como de 1 mano.",
       "fb-feat-pistolero": "Cuando atacas con un arma a distancia de 1 mano puedes usar tu acción adicional para atacar con otra arma a distancia en la otra mano sumando tu modificador al daño. Desenfundas o guardas dos armas de 1 mano a la vez y las recargas juntas.",
@@ -6334,8 +6347,8 @@
       "gond-lever-pistol": "Diez balas pequeñas en un tubo bajo el cañón y una palanca que las sube una a una. Ninguna impresiona mucho; las diez seguidas, sí. Su inventor quebró dos veces antes de que alguien le hiciera caso.",
       "gond-harpoon-pistol": "Una pistola sellada con brea que dispara un arpón corto atado a un cordel. Funciona igual de bien bajo el agua que en cubierta, y lo que engancha vuelve contigo. La usan los buscadores de pecios de la Bahía de Chult, que siempre bajan con cuchillo por si acaso.",
       "gond-gauntlet-gun": "Un cañón corto remachado al dorso de un guantelete, que se dispara al cerrar el puño. No se puede dejar caer ni quitárselo a nadie. El segundo uso más frecuente es dar la mano a quien no conviene.",
-      "gond-tooth-spitter": "Un tubo de hierro con mango de hueso que escupe clavos, postas y, cuando faltan, las muelas de la víctima anterior. Los batiri lo adornan con plumas para que asuste antes de disparar. A veces también asusta después.",
-      "gond-hand-gonne": "La abuela de todas las armas de fuego: un cañoncito de bronce atado a un palo, que se prende con una mecha y se sostiene con fe. Es barata, tosca y hace un agujero enorme. Una vez disparada, sirve de garrote.",
+      "gond-tooth-spitter": "Un tubo de hierro con mango de hueso que escupe clavos, postas y, cuando faltan, las muelas de la víctima anterior. Los batiri lo adornan con plumas para que asuste antes de disparar. A veces también asusta después.\n\nEstá hecha para llegar a mañana, no a pasado: suma 2 a la tirada de avería.",
+      "gond-hand-gonne": "La abuela de todas las armas de fuego: un cañoncito de bronce atado a un palo, que se prende con una mecha y se sostiene con fe. Es barata, tosca y hace un agujero enorme. Una vez disparada, sirve de garrote.\n\nEstá hecha para llegar a mañana, no a pasado: suma 2 a la tirada de avería.",
       "gond-jezail": "Fusil larguísimo de culata curva, forrado de nácar y latón, que se dispara apoyado en una horquilla. Los tiradores de Calimshan esperan con él horas enteras sobre una duna. La caravana no llega a oír el disparo que la detiene.",
       "gond-expedition-carbine": "Carabina de palanca corta y manejable, con los cartuchos encerados y la recámara sellada: ni la lluvia ni un vado la dejan muda. Se diseñó para el Puño Llameante de Fuerte Beluarian, donde llueve todos los días y casi todo muerde.",
       "gond-sawed-carbine": "Una carabina a la que han serrado el cañón y la culata para llevarla en una pistolera de muslo. Se maneja con una mano y pesa como dos pistolas. Los cazarrecompensas la prefieren para el que ya está en el suelo.",
@@ -6344,7 +6357,8 @@
       "gond-air-rifle": "En lugar de pólvora lleva una bola de cobre llena de aire a presión y veinte balas en un tubo. No hace humo ni fogonazo, y apenas suena. Los gnomos de Lantan lo venden a los exploradores y niegan venderlo a nadie más.",
       "gond-clockwork-spitter": "Se le da cuerda como a un reloj y escupe balines hasta que se para. Cada uno pica poco; el problema es que no vienen solos. El manual ocupa cuarenta páginas y la última dice que no se le dé cuerda de más.",
       "gond-dinosaur-rifle": "Rifle de dos cañones del calibre de un pulgar, para parar en seco a algo del tamaño de una casa. En Puerto Nyanzaru lo alquilan a los nobles que quieren un cráneo de tiranosaurio. También alquilan a quien lo dispare por ellos.",
-      "gond-wall-gun": "Un mosquete tan largo que se apoya en una almena, un hombro ajeno o una roca. Se pensó para tumbar caballos desde la muralla y derribar puertas desde el camino. Cargarlo es trabajo de dos; dispararlo, de uno muy fuerte."
+      "gond-wall-gun": "Un mosquete tan largo que se apoya en una almena, un hombro ajeno o una roca. Se pensó para tumbar caballos desde la muralla y derribar puertas desde el camino. Cargarlo es trabajo de dos; dispararlo, de uno muy fuerte.",
+      "goblin-firestick": "Dos tubos de cobre atados con alambre a una pata de mesa, con una mecha donde debería haber un seguro. Cada una es única, porque su inventor casi nunca llega a construir la segunda.\n\nCuando falla, falla a lo grande: suma 3 a la tirada de avería."
     },
     "AmmoType": {
       "arrow": "Flecha",
@@ -6655,9 +6669,9 @@
       "Done": "Calidad de {name} fijada en {quality}.",
       "Desc": {
         "broken": "No puede dispararse hasta repararla con Herramientas de Armero (CD 10 simple / CD 15 marcial).",
-        "poor": "Se encasquilla al sacar un 1 natural y requiere una acción para desencasquillar.",
+        "poor": "Su número de fallo sube en 1.",
         "average": "Funcionamiento estándar sin ventajas ni penalizaciones.",
-        "premium": "No falla automáticamente cuando sacas un 1 natural en la tirada de ataque."
+        "premium": "Su número de fallo baja en 1 (mínimo 1) y, cuando falla, resta 2 a la tirada de avería."
       }
     },
     "Ability": {
@@ -6935,7 +6949,7 @@
       "FbInstallAtt": "Accesorio Faz Bindlestick",
       "FbInstallBtn": "Instalar accesorio FB",
       "MeatgrinderBadge": "Picadora de carne",
-      "MeatgrinderTip": "Picadora de carne activa en armas de fuego: +1 al umbral de encasquillamiento y +2 a las CDs de reparación.",
+      "MeatgrinderTip": "Picadora de carne activa en armas de fuego: +1 al número de fallo y +2 a la CD de reparación.",
       "ProfShort": "Competente",
       "NotProfShort": "Sin competencia",
       "CraftAmmoHead": "Munición y explosivos",
@@ -6954,7 +6968,94 @@
       "FbBody": "Cuerpo",
       "FbBarrel": "Cañón",
       "FbStock": "Culata",
-      "FbAtt": "Accesorio"
+      "FbAtt": "Accesorio",
+      "FbAttSlot": "Ese sitio ya lo ocupa {name}.",
+      "Att": {
+        "fbRifling": {
+          "Name": "Ánima estriada",
+          "Desc": "Dobla el alcance del cañón."
+        },
+        "fbSlipperiness": {
+          "Name": "Cañón resbaladizo",
+          "Desc": "El arma no falla ni se avería nunca."
+        },
+        "fbStraightbolt": {
+          "Name": "Cerrojo recto",
+          "Desc": "Solo de cerrojo: no hay que gastar la acción adicional para accionarlo entre disparos."
+        },
+        "fbSwingOut": {
+          "Name": "Tambor basculante",
+          "Desc": "Solo de tambor: admite cargadores rápidos, que recargan con la interacción con un objeto."
+        },
+        "fbElementalReceiver": {
+          "Name": "Recámara elemental",
+          "Desc": "Todo el daño del arma pasa a ser de fuego, frío, relámpago, veneno o ácido, a elegir al montarla."
+        },
+        "fbPipSight": {
+          "Name": "Mira de punto",
+          "Desc": "+10 pies de alcance normal."
+        },
+        "fbRingSight": {
+          "Name": "Mira de anillo",
+          "Desc": "+25 pies de alcance normal y +10 de largo."
+        },
+        "fbGlassSight": {
+          "Name": "Mira óptica",
+          "Desc": "+30 pies de alcance."
+        },
+        "fbTubeSight": {
+          "Name": "Mira tubular",
+          "Desc": "+30 pies de alcance y +1 al ataque a alcance largo."
+        },
+        "fbScope": {
+          "Name": "Mira telescópica",
+          "Desc": "+100 pies de alcance y +2 al ataque a alcance largo."
+        },
+        "fbEtherealSight": {
+          "Name": "Mira etérea",
+          "Desc": "Por ella se ve a las criaturas del plano etéreo, aunque las pruebas para localizarlas tienen desventaja."
+        },
+        "fbBarrelExtender": {
+          "Name": "Extensor de cañón",
+          "Desc": "Suma una décima parte del alcance del cañón."
+        },
+        "fbFlashHider": {
+          "Name": "Apagallamas",
+          "Desc": "−10 pies de alcance, pero el fogonazo del disparo no se ve."
+        },
+        "fbSuppressor": {
+          "Name": "Silenciador",
+          "Desc": "−20 pies de alcance, pero más allá del alcance normal del arma no se oye el disparo."
+        },
+        "fbElementalEnhancer": {
+          "Name": "Potenciador elemental",
+          "Desc": "+1d6 de daño de fuego, frío, relámpago, veneno o ácido, a elegir al montarlo."
+        },
+        "fbAdjElemEnhancer": {
+          "Name": "Potenciador elemental ajustable",
+          "Desc": "+1d6 de daño de fuego, frío, relámpago, veneno o ácido. Cambias de elemento con una acción adicional, desde el panel."
+        },
+        "fbEtherealEntangler": {
+          "Name": "Enlazador etéreo",
+          "Desc": "Las criaturas incorpóreas o etéreas son vulnerables a su daño. Con una acción adicional, sus balas pasan al plano etéreo o vuelven a este."
+        },
+        "fbGunLegs": {
+          "Name": "Bípode de apoyo",
+          "Desc": "+50 pies de alcance largo mientras estés derribado o tras media cobertura."
+        },
+        "fbSling": {
+          "Name": "Correa táctica",
+          "Desc": "Sacas o guardas el arma sin gastar nada, y un fallo no te la arranca de las manos."
+        },
+        "fbBayonet1h": {
+          "Name": "Bayoneta (1 mano)",
+          "Desc": "Permite atacar cuerpo a cuerpo: 1d4 perforante."
+        },
+        "fbBayonet2h": {
+          "Name": "Bayoneta (2 manos)",
+          "Desc": "Permite atacar cuerpo a cuerpo: 1d8 perforante."
+        }
+      }
     },
     "Mat": {
       "Err": {
@@ -7199,7 +7300,8 @@
         "brewCycle": "Beber, acabarse y curarse",
         "mana": "Espacios de conjuro de las pociones de maná",
         "styles": "Buscar un arma por estilo",
-        "rivals": "Equipar a un PNJ y devolverle lo suyo"
+        "rivals": "Equipar a un PNJ y devolverle lo suyo",
+        "misfires": "Fallos y averías de las armas de fuego"
       },
       "NoChange": "aplicarlo no cambió nada",
       "NotRestored": "al quitarlo no queda como estaba: {diff}",
@@ -7218,7 +7320,8 @@
       "ManaNoSlots": "la ficha no tiene los espacios de conjuro donde se esperan",
       "StylesWrong": "el buscador no encuentra lo que debería ({n} armas)",
       "RivalsDetail": "{n} papeles, armados y deshechos",
-      "RivalsStuck": "no quedó como estaba: {items}"
+      "RivalsStuck": "no quedó como estaba: {items}",
+      "MisfiresOk": "{n} averías: se aplican, se notan y se reparan"
     },
     "MagicArmor": {
       "Act": {
@@ -7962,6 +8065,159 @@
       "greatclub": "gran clava",
       "handaxe": "hacha de mano",
       "brass-knuckles": "nudilleras"
+    },
+    "Misfire": {
+      "Fault": {
+        "spark": {
+          "Name": "Chispa floja",
+          "Text": "El disparo se queda en un chasquido y un hilo de humo. Esta vez ha sido solo el susto."
+        },
+        "jam": {
+          "Name": "Encasquillada",
+          "Text": "El mecanismo se traba con la bala dentro. El arma no dispara hasta que la repares.",
+          "Short": "Encasquillada"
+        },
+        "feed": {
+          "Name": "Se atasca la carga",
+          "Text": "Hay que vaciarla a tirones, y media carga acaba en el suelo. El arma no dispara hasta que la repares.",
+          "Short": "Carga atascada"
+        },
+        "sights": {
+          "Name": "Mira torcida",
+          "Text": "El golpe del cerrojo ha movido la mira. El arma sigue disparando, pero con −2 al ataque hasta que la repares.",
+          "Short": "Mira torcida"
+        },
+        "barrel": {
+          "Name": "Cañón sucio",
+          "Text": "La pólvora se ha hecho costra en el cañón. El arma sigue disparando, pero con −2 al daño hasta que la repares.",
+          "Short": "Cañón sucio"
+        },
+        "slip": {
+          "Name": "Se te escapa de las manos",
+          "Text": "El culatazo te la arranca de las manos: el arma cae a tus pies. Recógela con tu interacción con un objeto.",
+          "Held": "El culatazo tira de {name}, pero va bien sujeta y no se te cae."
+        },
+        "kick": {
+          "Name": "Retroceso salvaje",
+          "Text": "Esta vez cocea como una mula. Supera una salvación de Fuerza o acabas derribado."
+        },
+        "bang": {
+          "Name": "Estampido",
+          "Text": "Toda la pólvora prende de golpe junto a tu oreja, y se ha oído en media selva. Supera una salvación de Constitución o quedas ensordecido 1 minuto."
+        },
+        "flash": {
+          "Name": "Fogonazo",
+          "Text": "La llamarada sale hacia atrás. Supera una salvación de Constitución o quedas cegado hasta el final de tu siguiente turno. El arma no dispara hasta que la repares.",
+          "Short": "Fogonazo"
+        },
+        "burn": {
+          "Name": "Quemadura",
+          "Text": "La recámara escupe fuego sobre la mano que la sujeta. El arma no dispara hasta que la repares.",
+          "Short": "Recámara reventada"
+        },
+        "stray": {
+          "Name": "Bala perdida",
+          "Text": "La bala sale, pero no hacia donde apuntabas: se va a por quien esté más cerca del objetivo."
+        },
+        "burst": {
+          "Name": "¡Revienta!",
+          "Text": "El cañón se abre como una flor. Haz una salvación de Destreza: sufres los dados de daño del arma como daño de fuego, o la mitad si la superas. El arma no dispara hasta que la repares, y cuesta más (+5 a la CD).",
+          "Short": "Reventada"
+        }
+      },
+      "Subtitle": "{name} · {n} en el dado",
+      "Rolled": "avería {formula} = {n}",
+      "LostRounds": "Pierdes {n} de las balas que quedaban cargadas.",
+      "NoRounds": "Por suerte ya no quedaba nada cargado.",
+      "LostRel": "Pierde además 1 punto de fiabilidad.",
+      "Burned": "{actor} sufre {n} de daño de fuego.",
+      "StrayHit": "Le da a {target}: {n} de daño {type}.",
+      "StrayLost": "No hay nadie a 10 pies del objetivo, así que se pierde en la distancia.",
+      "ApplyBtn": "Aplicar {n} a {target}",
+      "SaveBtn": "Salvación de {ability} (CD {dc})",
+      "Rose": "Queda resentida: su número de fallo sube de {from} a {to}.",
+      "AtCap": "Su número de fallo ya está en {n}: de ahí no pasa.",
+      "SightsReason": "Mira torcida: −2",
+      "BarrelReason": "Cañón sucio: −2",
+      "NothingToFix": "{name} está en perfecto estado.",
+      "Cleaned": "{name} queda más limpia.",
+      "StillDirty": "{name} sigue igual de sucia.",
+      "NowAt": "Falla con {n} o menos.",
+      "RepairWorse": "{name} sigue sin funcionar bien, y con el apaño ha quedado peor.",
+      "OilUsed": "aceite de armero: la CD baja en 5",
+      "BareHands": "sin herramientas: desventaja",
+      "RestAll": "{actor} pone a punto sus armas de fuego: {guns}.",
+      "RestClean": "{actor} limpia a fondo sus armas de fuego: {guns}.",
+      "RestSome": "{actor} limpia un poco sus armas de fuego (1 menos al número de fallo): {guns}.",
+      "HitDone": "{target} sufre {n} de daño.",
+      "SaveOk": "{actor} supera la salvación ({total} contra CD {dc}).",
+      "SaveBad": "{actor} falla la salvación ({total} contra CD {dc}): {status}.",
+      "BurstHalf": "{actor} se aparta a tiempo ({total} contra CD {dc}) y sufre {n} de daño de fuego.",
+      "BurstFull": "{actor} se lleva el estallido de lleno ({total} contra CD {dc}): {n} de daño de fuego.",
+      "Status": {
+        "prone": "derribado",
+        "blinded": "cegado",
+        "deafened": "ensordecido"
+      },
+      "Repair": {
+        "kit": "Repararla: una acción y una prueba con tu kit de armero, con ventaja (CD {dc}).",
+        "tools": "Repararla: una acción y una prueba de herramientas (CD {dc}). Con un kit de armero tendrías ventaja.",
+        "none": "Repararla: una acción y una prueba a golpes, con desventaja (CD {dc}). Con herramientas sería normal, y con un kit de armero, con ventaja."
+      }
+    },
+    "Maker": {
+      "vellamo": {
+        "Name": "Vellamo e Hijas",
+        "Story": "Una armería de Puerta de Baldur con cuatro generaciones de clientes que pagan tarde. Líneas finas, cachas de nogal y un puntito de vanidad."
+      },
+      "cormyr": {
+        "Name": "Real Arsenal de Cormyr",
+        "Story": "Armas de ordenanza de los Dragones Púrpura: todas iguales, todas numeradas y todas con el sello del dragón donde no pueda limarse."
+      },
+      "ironbeard": {
+        "Name": "Forja Barbaférrea",
+        "Story": "Enanos que forjan cañones como quien forja yunques. Pesan más de la cuenta y sobreviven a sus dueños."
+      },
+      "quickcog": {
+        "Name": "Hermanos Tuercapronta",
+        "Story": "Tres gnomos, dos patentes y un pleito sobre quién inventó qué. Todo lo suyo tiene una pieza de más, y suele ser la buena."
+      },
+      "embersea": {
+        "Name": "Astilleros Brasamar",
+        "Story": "Pólvora de Puerto Nyanzaru, hecha para cubiertas mojadas y manos con sal. El latón se pone verde; el disparo sale igual."
+      },
+      "wolfhill": {
+        "Name": "Casa Montelobo",
+        "Story": "Rifles de caza de las Tierras de los Valles. Los prueban al amanecer y contra el viento, y no venden los que fallan."
+      },
+      "carbonell": {
+        "Name": "Viuda Carbonell",
+        "Story": "Una señora muy educada de Athkatla que hace armas para que no se vean. De qué murió el marido es la pregunta que nadie le hace."
+      },
+      "thay": {
+        "Name": "Talleres Rojos de Thay",
+        "Story": "Se montan en cadena, de noche, por obreros que no cobran ni respiran. Son baratas de hacer y nadie devuelve una."
+      },
+      "altheria": {
+        "Name": "Arsenales de Altheria",
+        "Story": "La vieja escuela: allí aseguran que la pólvora la inventaron ellos, y tienen un templo para demostrarlo."
+      },
+      "gond": {
+        "Name": "Talleres de Gond",
+        "Story": "Los sacerdotes del dios de los inventos firman cada pieza con una rueda dentada. Si algo no existía, aquí lo están probando."
+      },
+      "bindlestick": {
+        "Name": "Taller de Faz Bindlestick",
+        "Story": "Todas las piezas encajan con todas las demás, y Faz te explicará por qué aunque no se lo preguntes."
+      },
+      "waterdeep": {
+        "Name": "Gremio de Armeros de Aguas Profundas",
+        "Story": "Con licencia, tasas pagadas y número de registro. Es el arma que un guardia te deja llevar si sonríes."
+      },
+      "nailbiter": {
+        "Name": "Muerdeclavos",
+        "Story": "No es una empresa: es un goblin. Cobra por adelantado, porque los clientes contentos no siempre vuelven."
+      }
     }
   },
   "EXP": {

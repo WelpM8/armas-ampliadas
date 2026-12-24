@@ -29,7 +29,8 @@ export const FB_CRAFT_FIREARMS = Object.freeze([...FB_SIMPLE_R, ...FB_MARTIAL_R]
 export const ALL_CRAFT_FIREARMS = Object.freeze([...GC_CRAFT_FIREARMS, ...FB_CRAFT_FIREARMS]);
 
 export { GC_CRAFT_FIREARMS };
-import { gunsmithKitOf, isBroken, isFirearmWeapon, llMaintainWeapon, llQualityOf } from "./guns.mjs";
+import { gunsmithKitOf, isFirearmWeapon, llMaintainWeapon, llQualityOf } from "./guns.mjs";
+import { mend, needsCare, repair } from "./misfire.mjs";
 import { asGM, register } from "../socket.mjs";
 import { unsetPath } from "./util.mjs";
 
@@ -40,6 +41,9 @@ const MOD_SLOT_OF = Object.fromEntries(LL_PROPERTIES.filter(p => p.modSlot).map(
 export const modSlotOfKey = (key) => MOD_SLOT_OF[key] ?? null;
 
 const dexMod = (actor) => Number(actor?.system?.abilities?.dex?.mod) || 0;
+/** Accesorios que preguntan de qué elemento son, y dónde se apunta. */
+export const FB_ELEMENTS = Object.freeze(["fire", "cold", "lightning", "poison", "acid"]);
+export const FB_ELEMENT_FLAG = Object.freeze({ fbElementalReceiver: "fbRecvType", fbElementalEnhancer: "fbElemType", fbAdjElemEnhancer: "fbElemType" });
 const itemsOf = (actor) => actor?.items?.contents ?? [...(actor?.items ?? [])];
 const F = (item) => item?.flags?.[MODULE_ID] ?? {};
 
@@ -59,7 +63,7 @@ export function repairDC(item) {
 export const repairClass = (item) => isOrdnance(item) ? "ordnance" : repairDC(item) === 10 ? "simple" : "martial";
 
 export const gunsmithFirearms = (actor) => itemsOf(actor).filter(i => isFirearmWeapon(i));
-export const needsRepair = (item) => !isRuined(item) && (isSabotaged(item) || llQualityOf(item) === "broken" || isBroken(item));
+export const needsRepair = (item) => !isRuined(item) && (isSabotaged(item) || llQualityOf(item) === "broken" || needsCare(item));
 
 function warnNoKit() { ui.notifications?.warn?.(loc("Gunsmith.NoKit")); }
 
@@ -115,6 +119,8 @@ export async function repairFirearm(actor, item) {
   if (!kit) { warnNoKit(); return { error: "noKit" }; }
   if (isRuined(item)) { ui.notifications?.warn?.(loc("Gunsmith.Ruined", { name: item.name })); return { error: "ruined" }; }
   if (!needsRepair(item)) return { error: "notNeeded" };
+  // Solo averiada o sucia: es la reparación de una acción, la misma que desde el arma.
+  if (!isSabotaged(item) && llQualityOf(item) !== "broken") return { success: await repair(actor, item) };
   const dc = repairDC(item);
   const total = await gunsmithCheck(actor, kit, dc, item);
   if (total === null) return { error: "cancelled" };
@@ -124,7 +130,7 @@ export async function repairFirearm(actor, item) {
   if (success) {
     unsetPath(update, `flags.${MODULE_ID}.llSabotaged`);
     if (brokenQuality) update[`flags.${MODULE_ID}.llQuality`] = "poor";
-    if (isBroken(item)) update[`flags.${MODULE_ID}.broken`] = false;
+    mend(item, update);
   } else if (brokenQuality) {
     update[`flags.${MODULE_ID}.llRuined`] = true;
   }
@@ -463,7 +469,7 @@ export async function craftFazModularFirearm(actor, spec = {}, { pay = true } = 
 }
 
 /** Instala un accesorio de Faz Bindlestick en un arma de fuego. */
-export async function installFazAttachment(actor, item, attKey, { pay = true } = {}) {
+export async function installFazAttachment(actor, item, attKey, { pay = true, element = null } = {}) {
   const att = FB_ATTACHMENTS[attKey];
   if (!item || !att) return { ok: false, error: loc("Gunsmith.ErrInvalid") };
   const flags = item.flags?.[MODULE_ID] ?? {};
@@ -472,6 +478,10 @@ export async function installFazAttachment(actor, item, attKey, { pay = true } =
   }
   const cur = Array.isArray(flags.fbAttachments) ? [...flags.fbAttachments] : [];
   if (cur.includes(attKey)) return { ok: false, error: loc("Gunsmith.FbAttAlready") };
+  // Uno de cada clase: mira, bocacha, bajo-cañón… (de los modificadores, uno por pieza: ánima y mecanismo).
+  const part = (k) => FB_ATTACHMENTS[k]?.slot === "modifier" ? (/Rifling|Slipperiness/.test(k) ? "barrelMod" : "mechMod") : FB_ATTACHMENTS[k]?.slot;
+  const taken = cur.find(k => part(k) === part(attKey));
+  if (taken) return { ok: false, error: loc("Gunsmith.FbAttSlot", { name: loc(`Gunsmith.Att.${taken}.Name`) }) };
   const barrelSpec = FB_BARRELS[flags.fbMeta?.barrel ?? "normal"] ?? FB_BARRELS.normal;
   const cost = att.costMultBarrel ? barrelSpec.cost * att.costMultBarrel : (att.cost || 0);
   if (pay && purseCp(actor) < cost * 100) return { ok: false, error: loc("Enchant.Err.gold", { cost }) };
@@ -492,6 +502,7 @@ export async function installFazAttachment(actor, item, attKey, { pay = true } =
     upd["system.range.value"] = Math.max(5, rN);
     upd["system.range.long"] = Math.max(rN, rL);
   }
+  if (FB_ELEMENT_FLAG[attKey]) upd[`flags.${MODULE_ID}.${FB_ELEMENT_FLAG[attKey]}`] = FB_ELEMENTS.includes(element) ? element : "fire";
   if (att.noJam) {
     upd[`flags.${MODULE_ID}.props.aaLLReliability`] = "10";
     upd[`flags.${MODULE_ID}.props.aaMisfire`] = "0";

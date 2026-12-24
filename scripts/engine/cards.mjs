@@ -12,6 +12,7 @@ import { chatCard, closeCard } from "../chat-card.mjs";
 import { coatingEffectText } from "./herb-coatings.mjs";
 import { onFireModeAction } from "./firemodes.mjs";
 import { itemFromUuid, repair } from "./guns.mjs";
+import { faultAction } from "./misfire.mjs";
 import { forgetAttack, setWet } from "./attack.mjs";
 import { luckyReroll } from "./forge-live.mjs";
 import { openForge } from "../apps/forge-app.mjs";
@@ -224,6 +225,7 @@ export async function onCardAction(message, action, data = {}) {
     return passed;
   }
   if (action === "aa-rain-wet") return wetAll(message.id);
+  if (action === "aa-fault-save" || action === "aa-fault-hit") return faultAction(message, action, data);
   if (action === "aa-repair") {
     const item = itemFromUuid(data.item);
     if (!item?.isOwner) throw new Error(loc("Guns.NotYours"));

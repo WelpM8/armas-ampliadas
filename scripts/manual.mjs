@@ -1,4 +1,4 @@
-import { FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_FEATS, FB_MECHANISMS, FB_STOCKS } from "./data/faz-bindlestick.mjs";
+import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_FEATS, FB_MECHANISMS, FB_STOCKS } from "./data/faz-bindlestick.mjs";
 import { LL_BRANDS, LL_MOD_ITEMS, LL_OILS, LL_PROPERTIES } from "./data/locked-loaded.mjs";
 /**
  * Manual del módulo (compendio «Manual»): se genera desde el catálogo y las propiedades, así siempre dice lo mismo que
@@ -11,6 +11,8 @@ import { CHULT_ZONE_TO_BIOME } from "./herbolario/zones.mjs";
 import { AD_HERB_ITEMS } from "./herbolario/data/amethyst-dragon-herbalism.mjs";
 import { CATALOG as BASE_CATALOG, SPECIAL } from "./data/catalog.mjs";
 import { applyTacticalRebalance } from "./data/rebalance.mjs";
+import { FAULTS } from "./data/misfires.mjs";
+import { MAKERS } from "./data/firearm-makers.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { SPELLS } from "./data/spells.mjs";
@@ -105,7 +107,7 @@ function armorTable(category) {
 }
 
 /** Los ajustes que explica la página «Herramientas» (una prueba comprueba que no falta ninguno). */
-const SETTINGS_SHOWN = ["showHud", "hudMode", "bg3BarSize", "handsRule", "smallHeavy", "exoticProficiency", "firearmsCommon", "firearmRules", "chultCaches", "chultCacheChance", "chultFirearms", "meatgrinder", "meatgrinderDrugs", "meatgrinderGuns", "meatgrinderMerchants"];
+const SETTINGS_SHOWN = ["showHud", "hudMode", "bg3BarSize", "handsRule", "smallHeavy", "exoticProficiency", "firearmsCommon", "misfireRules", "firearmRules", "chultCaches", "chultCacheChance", "chultFirearms", "meatgrinder", "meatgrinderDrugs", "meatgrinderGuns", "meatgrinderMerchants"];
 const GEAR_BOOK_NAMES = { mrhexx: "What They Don't Tell You About Magic Items", armorer: "The Complete Armorer's Handbook", gunpowderCodex: "The Gunpowder Codex", fazBindlestick: "Faz Bindlestick's Guide to Firearms", tomeOfHeroes: "Tome of Heroes", amethystDragon: "The Amethyst Dragon's Hoard of Everything" };
 
 export function manualPages() {
@@ -476,7 +478,7 @@ export function manualPages() {
       "Al final del combate puedes recuperar la mitad de la munición gastada buscando un minuto. Las balas y granadas de pólvora se destruyen al usarse.",
       `${B("Pólvora")}: el estampido se oye a 300 pies (aviso en la tirada). Mojada (lluvia fuerte, sumergida o empapada) no dispara hasta un descanso corto en seco: el módulo la bloquea y la seca sola al descansar. Con ${B("Expedición por Chult")}, cuando llueve fuerte o hay tormenta el DJ recibe la lista de armas de pólvora del grupo con un botón para mojarlas (si iban a cubierto, no lo pulses).`,
       `${B("Dispersión")}: al impactar, actividad «Dispersión» con su plantilla (línea, cono o cuadrado) desde el objetivo: [[/save dex]] contra 8 + competencia + el modificador del daño, [[/damage 2d6]] del tipo del arma.`,
-      `${B("Armas de fuego de Galore")} (arcabuz, carabina, mosquete estriado, pistolas de chispa, mosquetón, cañón dracónico) y ballestas de repetición (Chu-ko-nu, ballesta de mano de repetición): ${B("Capacidad")} — disparos cargados; el panel enseña «Cargada 2/3» y vacía no dispara hasta «Recargar» (actividad del arma, en la ficha o en el panel; sustituye a un ataque o una acción). ${B("Fallo")} — con ese número o menos en el d20 la tirada es una pifia: no impacta, se pierde la munición y el arma queda ${B("Encasquillada")}; sale una tarjeta con «Reparar», que tira [[/tool tinker]] (CD 10 + el fallo), también desde la ficha o el panel. Usan ${B("Balas de metal")} (el cañón dracónico, bombonas de fuelle; al dispararlo tira el d20 del fallo). También son de pólvora: se mojan.`,
+      `${B("Armas de fuego de Galore")} (arcabuz, carabina, mosquete estriado, pistolas de chispa, mosquetón, cañón dracónico) y ballestas de repetición (Chu-ko-nu, ballesta de mano de repetición): ${B("Capacidad")} — disparos cargados; el panel enseña «Cargada 2/3» y vacía no dispara hasta «Recargar» (actividad del arma, en la ficha o en el panel; sustituye a un ataque o una acción). ${B("Fallo")} — con ese número o menos en el d20 falla y se avería, como todas las armas de fuego (página ${B("Armas de fuego")}). Usan ${B("Balas de metal")} (el cañón dracónico, bombonas de fuelle; al dispararlo tira el d20 del fallo). También son de pólvora: se mojan.`,
       `${B("Virote de draconita")}: al impactar un objeto, su actividad cura [[/heal 2d4]] a los aliados a 30 pies del objetivo.`,
       `${B("Armas de fuego de Asinine")} (pistolas hidra y armónica, revólveres, lanzagranadas, fusiles, escopeta hidra, lanzallamas, cañón): igual, pero «Reparar» las arregla sin prueba. Usan cartuchos de pólvora, de fusil o de escopeta, granadas de lanzador, balas de cañón, arpones o bombonas de fuelle (el lanzallamas). Las que tienen «Munición especial» admiten la ${B("munición especial")} (página «Asinine»); los fusiles no.`,
       `${B("Regla opcional: armas de fuego comunes")} (ajuste): cuestan 1/100 de su precio (al crearlas desde el compendio) y hacen un dado de daño más en vez de sumar el modificador. Con la dote ${B("Artillero")} (Gunner) eres competente con las armas avanzadas a distancia y, al atacar con un arma a una mano, puedes usar una acción adicional para disparar una pistola de pólvora.`
@@ -542,7 +544,7 @@ export function manualPages() {
       `${B("Escudo")} (n): +n a la CA con el arma equipada, con un efecto del módulo (no si llevas un escudo de verdad; con varias, cuenta la mayor).`,
       `${B("Explosiva")}, ${B("Gancho")}, ${B("Elevar")} y ${B("Retorno")}: actividades del arma — [[/save dex]] con plantilla de 5 pies y [[/damage 1d8 fire]]; prueba de [[/check acr]] o [[/check ath]] contra 8 + competencia + Fuerza; [[/save str]] que deja &Reference[grappled]; y el daño del arma otra vez al volver.`,
       `${B("Chatarra")}: modo de ataque ${B("Con chatarra")} con los dados del paréntesis. ${B("Retroceso")}: aviso en la tirada con los pies que te desplazas.`,
-      `${B("Armas de fuego")} (${asinine.filter(e => e.props.has("aaMisfire")).map(e => esc(e.es)).join(", ")}): como las de Galore (Capacidad, Recarga, Fallo, Encasquillada), pero el libro las arregla con ${B("una acción y [[/tool tinker]] o [[/tool smith]], sin prueba")}: «Reparar» lo hace directamente.`,
+      `${B("Armas de fuego")} (${asinine.filter(e => e.props.has("aaMisfire")).map(e => esc(e.es)).join(", ")}): como las de Galore: Capacidad, Recarga, Fallo y averías.`,
       `${B("Munición viva")}: actividad «Cargar con una criatura» con el objetivo marcado (Mediano o más pequeño, a 5 pies). Pregunta si quiere; si no, sale la tarjeta enfrentada y, en su turno, otra para que intente salir. El siguiente disparo no gasta bala y saca la tarjeta del aterrizaje: daño y [[/check ath]] o [[/check acr]] CD 10.`,
       `${B("Subacuática")}: va en la descripción (el DJ decide).`
     ])
@@ -789,6 +791,19 @@ export function manualPages() {
         `${B("Perdigones")}: poco alcance y salpican a quien esté al lado.`,
         `${B("Fiabilidad")}: baja un punto cada seis balas recargadas, o en cada recarga si el cargador es de seis o más. Con 2 o menos hay desventaja; una hora con kit de armero y aceite la devuelve al máximo.`
       ]))
+    + H2("fa-explosion", "Fallos y averías")
+    + P(`Todas las armas de fuego fallan alguna vez, también las mágicas. Si el d20 del ataque sale igual o menor que su ${B("número de fallo")}, el disparo no da, el arma tira en esta tabla ${B("1d12 + lo que ya haya subido el número")} y el número sube en 1, hasta 5. La tarjeta del chat aplica la avería y trae los botones que hagan falta.`)
+    + T(["1d12", "Avería", "Qué pasa"], FAULTS.map((x, i) => [i === FAULTS.length - 1 ? `${i + 1}+` : String(i + 1), B(loc(`Misfire.Fault.${x.key}.Name`)), esc(loc(`Misfire.Fault.${x.key}.Text`))]))
+    + UL([
+      `${B("Número de fallo")}: 1 los revólveres y rifles modernos, 2 las de avancarga, mecha y chispa, y 3 las automáticas, los cañones y los inventos. Sube 1 si es de calidad pobre; baja 1 (mínimo 1) si es superior o llevas el ${B("Frasco de pólvora de precisión")}.`,
+      `${B("Reparar")}: una acción y una prueba, CD 10 + el número de fallo (+5 si ha reventado), desde el arma, el panel, la tarjeta o el banco de armero. Con ${B("Kit de armero de fuego")} tienes ventaja, y si superas la CD por 5 o más, el número baja en 1. Con herramientas de hojalatero, de herrero o el kit de reparación, tirada normal; a golpes, desventaja. Fallar por 5 o más sube el número en 1.`,
+      `${B("Aceite de armero")}: se gasta solo al reparar, baja la CD en 5 y deja el arma limpia del todo.`,
+      `${B("Limpiarla")}: el descanso largo la deja como nueva. El corto baja el número en 1, o del todo con el ${B("Kit de limpieza")}; con el kit de armero, además, quita las averías. También puedes gastar una acción en «Reparar» un arma sucia para bajar el número en 1 (2 con kit de armero). El mantenimiento de una hora lo arregla todo.`,
+      `${B("Las que no fallan")}: <em>El Viejo Confiable de Garl</em>, las de cobre de Mechanus y las que lleven el cañón resbaladizo. En una <em>Irrompible</em> el disparo falla, pero no se avería.`,
+      `${B("Ajuste")} «${esc(loc("Settings.misfireRules.Name"))}»: tabla de averías, solo encasquillarse o sin fallos.`
+    ])
+    + H2("fa-industry", "Fabricantes") + P("Dos armas del mismo tipo son modelos distintos de casas distintas. El fabricante es solo nombre e historia; las marcas de Locked & Loaded, que sí dan beneficios, se ponen aparte en la Forja.")
+    + T(["Fabricante", "Historia", "Armas"], MAKERS.map(m => [B(loc(`Maker.${m}.Name`)), esc(loc(`Maker.${m}.Story`)), esc(guns.filter(w => w.maker === m).map(w => w.es).sort((a, b) => a.localeCompare(b, "es")).join(", "))]))
     + H2("fa-bullseye", "¿Qué revólver?") + T(GUN_HEAD, guns.filter(w => /revolver/.test(w.id) && !/rifle|musket|sniper/.test(w.id)).sort(byPrice).map(gunRow))
     + H2("fa-hammer", "Talleres de Gond (creación propia)") + P("Gond es el dios de los inventos y de la pólvora de los Reinos; en los talleres de sus sacerdotes, en Lantan, y en los de los gnomos que lo veneran nacen estas piezas. Las que tienen nombre propio están en <em>Objetos mágicos</em>.")
     + T(GUN_HEAD, guns.filter(w => w.book === "gond").map(gunRow))
@@ -825,6 +840,9 @@ export function manualPages() {
         }
         return [B(esc(b.es)), kind, `${b.weight} lb / ${lim}`, `${b.cost.toLocaleString("es")} po`, gunFx, bowFx];
       }))
+    + `<h3>Accesorios</h3>` + P("Se montan en la pestaña <em>Modular</em> del banco de armero, también en armas de otros libros: uno por sitio.")
+    + T(["Accesorio", "Precio", "Qué hace"], Object.entries(FB_ATTACHMENTS).map(([k, a]) => [B(loc(`Gunsmith.Att.${k}.Name`)), a.costMultBarrel ? "×3 el cañón" : `${(a.cost ?? 0).toLocaleString("es-ES")} po`, esc(loc(`Gunsmith.Att.${k}.Desc`))]))
+    + P(`${B("Cargador rápido")} (tambor o basculante) y ${B("Peine cargador")} (cerrojo o palanca): si llevas uno lleno, el panel ofrece recargar con la interacción con un objeto. Se rellenan al descansar.`)
     + `<h3>Cañones, culatas y dotes</h3>`
     + `<p><strong>Cañones:</strong> ${Object.values(FB_BARRELS).map(b => `${esc(b.es)} (${b.range[0]}/${b.range[1]} ft)`).join(" · ")}</p>`
     + `<p><strong>Culatas:</strong> ${Object.values(FB_STOCKS).map(s => esc(s.es)).join(" · ")}</p>`
@@ -1021,7 +1039,7 @@ export function manualPages() {
     ])
     + GRID([
       CARD("fa-award", "Calidad y Distancia Audible", UL([
-        `${B("Calidad")}: ${B("Rota")} (¼ valor, inutilizable), ${B("Pobre")} (½ valor, se encasquilla con 1 natural), ${B("Estándar")} (×1) y ${B("Superior")} (×2, el 1 natural no falla automáticamente).`,
+        `${B("Calidad")}: ${B("Rota")} (¼ valor, inutilizable), ${B("Pobre")} (½ valor, +1 al número de fallo), ${B("Estándar")} (×1) y ${B("Superior")} (×2, −1 al número de fallo y −2 a la tirada de avería).`,
         `${B("Ruido (Loud)")}: se oye a ${B("daño máximo × 100 pies")} (p. ej. 2d6 → 1.200 pies). El ${B("Supresor")} lo reduce a ${B("30 pies")} y el ${B("Aceite de silencio")} a ${B("0 pies")}.`
       ])),
       CARD("fa-toolbox", "Kit de armero de fuego (25 po, 6 lb)", UL([

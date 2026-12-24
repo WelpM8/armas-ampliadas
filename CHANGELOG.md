@@ -1,3 +1,25 @@
+## 2.10.0
+
+### Fallos y averías (`data/misfires.mjs`, `engine/misfire.mjs`)
+- Todas las armas de fuego llevan **Fallo**, también las mágicas y en cualquier modo de reglas: 1, 2 o 3. Antes, con las reglas unificadas, ninguna fallaba. Solo *El Viejo Confiable de Garl* no falla nunca, además del cobre de Mechanus y el cañón resbaladizo.
+- Al fallar se tira 1d12 + lo que haya subido el número: doce averías, seis de ellas con salvación, daño o estado que resuelve la tarjeta. Cada fallo suma 1 al número (`flags.foul`), hasta 5.
+- Reparar es una acción y una prueba para todas (las de *Asinine* se arreglaban sin tirar). Kit de armero: ventaja, y limpia si se supera por 5. Sin herramientas: desventaja. Fallar por 5 la deja peor.
+- El aceite de armero ya no repara sin tirada: baja la CD en 5 y limpia el arma. Kit de limpieza, frasco de precisión y kit de reparación hacen algo y su texto lo dice.
+- Los descansos limpian. El mantenimiento también quita averías. Calidad pobre: +1 al número (antes, encasquillarse con un 1); superior: −1 y averías más leves.
+- La *Escopeta chatarra goblin* deja su 1d4 propio: suma 3 a la tirada de avería. El revólver de cadena, el escupemuelas y la culebrina también suman.
+- Ajuste «Fallo de las armas de fuego»: tabla de averías, solo encasquillarse o sin fallos. Comprobación nueva en el diagnóstico.
+- El cañón dracónico no gastaba el tiro con las reglas unificadas.
+
+### Fabricantes (`data/firearm-makers.mjs`)
+- Trece casas, solo nombre e historia. 58 armas que repetían nombre estrenan el suyo en los dos idiomas; ninguna desaparece. La migración renombra las del mundo que conservaban el de serie.
+
+### Marcas, mods y piezas
+- Las once marcas de Locked & Loaded hacen lo que dicen.
+- Mods: la *Mira táctica avanzada* quita la desventaja por alcance largo y la *Mira buscadora* ignora la cobertura (solo salían como aviso). El *Armazón maestro* enseñaba un +1 al ataque que no tiene.
+- Accesorios de Faz Bindlestick: funcionan *Cerrojo recto*, *Tambor basculante*, *Silenciador*, *Recámara elemental*, *Enlazador etéreo* y el cambio de elemento del *Potenciador ajustable*; uno por sitio, como en su libro, y con su texto en el banco de armero.
+- *Cargador rápido* y *Peine cargador*: recargan con la interacción con un objeto desde el panel.
+- Sin culata y *Tirador de primera línea*: quitan de verdad la desventaja a quemarropa.
+
 ## 2.9.1
 
 - «Carga» (un disparo por acción) desaparece de 45 armas de fuego: en las de varios tiros anulaba el cargador; en las de un tiro sobraba, porque ya se recargan. Las que solo tenían esa regla ganan Capacidad 1 y Recargar.

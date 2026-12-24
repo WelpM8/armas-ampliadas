@@ -30,6 +30,7 @@ import { registerArmorWear } from "./engine/armor-wear.mjs";
 import { registerForgeLive } from "./engine/forge-live.mjs";
 import { registerBrews } from "./engine/brews.mjs";
 import { registerArtillery } from "./engine/artillery.mjs";
+import { registerMisfire } from "./engine/misfire.mjs";
 import { registerGunsmith } from "./engine/gunsmith.mjs";
 import { registerGunsmithApp } from "./apps/gunsmith-app.mjs";
 import { registerImprovised } from "./improvised.mjs";
@@ -76,6 +77,7 @@ Hooks.once("init", () => {
   registerLootMenu();
   registerBadges();
   registerGuns();
+  registerMisfire();
   registerFireModes();
   registerArtillery();
   registerArmorWear();

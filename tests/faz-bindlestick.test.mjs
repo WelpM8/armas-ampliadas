@@ -60,7 +60,7 @@ assert.equal(rev.reliability, 8);
 assert.equal(rev.misfire, 1);
 assert.equal(rev.ability, "dex");
 assert.equal(cg.reliability, 6);
-assert.equal(cg.misfire, 2);
+assert.equal(cg.misfire, 3);
 assert.equal(cg.ability, "str");
 
 const copperPistol = buildFazFirearm({ cls: "pistol", mech: "flintlock", body: "mechanusCopper", barrel: "short", stock: "noStock" });

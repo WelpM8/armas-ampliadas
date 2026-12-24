@@ -31,3 +31,9 @@ export function cardButton({ action, label, icon = "", data = {} }) {
 
 /** Quita los botones de una tarjeta ya hecha y pone en su lugar una línea de cierre. */
 export const closeCard = (html, text) => html.replace(/<div class="card-buttons aa-card-buttons">[\s\S]*?<\/div>/, `<p class="supplement aa-done">${esc(text)}</p>`);
+
+/** Quita un solo botón de la tarjeta y escribe el resultado antes de los que queden. */
+export function closeButton(html, action, text) {
+  const out = html.replace(new RegExp(`<button type="button" data-aa-action="${action}"[^>]*>[\\s\\S]*?</button>`), "");
+  return out.replace(/<div class="card-buttons aa-card-buttons">([\s\S]*?)<\/div>/, (_, rest) => `<p class="supplement aa-done">${esc(text)}</p>${rest ? `<div class="card-buttons aa-card-buttons">${rest}</div>` : ""}`);
+}

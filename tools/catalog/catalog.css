@@ -7,6 +7,7 @@
 @font-face { font-family: "Source S"; font-weight: 400; font-style: italic; src: url("fonts/SourceI-400.ttf"); }
 :root { --ink: #1b2422; --soft: #55625e; --line: #cfd6d1; --wash: #f1f4f0; --c: #1b2422; --d: "Bitter S", Georgia, serif; --t: "Source S", "Source Sans 3", sans-serif; }
 .simples { --c: #2c6a4d; --w: #eaf2ec; } .marciales { --c: #28527a; --w: #e9eff6; } .avanzadas { --c: #8c2f27; --w: #f7ebe9; } .exoticas { --c: #653f7d; --w: #f1ebf5; }
+.fabricantes { --c: #6b3f1f; --w: #f5ede6; } .fabricantes .mini { margin-bottom: 3mm; } .fabricantes #averias { break-before: page; }
 .propiedades { --c: #8a5e0c; --w: #f7f0e0; } .mejoras { --c: #2f4146; --w: #e9eeef; } .guia, .toc, .indices, .otros { --c: #1b2422; --w: #f1f4f0; }
 @page { size: A4; margin: 15mm 21mm 17mm 15mm; }
 @page :first { margin: 0; }

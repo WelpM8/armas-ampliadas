@@ -69,7 +69,7 @@
       },
       "meatgrinderGuns": {
         "Name": "Meatgrinder: Firearms",
-        "Hint": "When Meatgrinder Mode is active, applies +1 to firearm misfire thresholds and +2 to firearm repair DCs."
+        "Hint": "When Meatgrinder Mode is active, firearm misfire numbers rise by 1 and repair DCs by 2."
       },
       "meatgrinderMerchants": {
         "Name": "Meatgrinder: Merchants",
@@ -78,6 +78,13 @@
       "chultFirearms": {
         "Name": "Firearms in Chult loot",
         "Hint": "When enabled, Chult-themed loot can include firearms and gunpowder ammo (Grim Hollow, Locked & Loaded, Faz Bindlestick, etc.). Firearms found in the jungle arrive automatically broken/wet (needing maintenance or repair before firing)."
+      },
+      "misfireRules": {
+        "Name": "Firearm misfires",
+        "Hint": "Every firearm, magic ones included, has a misfire number. With the breakdown table, each misfire rolls 1d12 to see what happens to the weapon; with jams only, it always needs clearing. Either way the number rises with each misfire and drops when the weapon is cleaned.",
+        "wild": "Breakdown table (1d12)",
+        "simple": "Jams only",
+        "off": "No misfires"
       }
     },
     "Errors": {
@@ -495,7 +502,7 @@
       "hvy": "Small or Tiny creatures have disadvantage on attack rolls with heavy weapons. They may craft versions suited to them, with all damage dice one size smaller (3d4/2d6/1d12 → 1d10 → 2d4/1d8 → 1d6 → 1d4 → 1d1), without that disadvantage.",
       "aaMonk": "Monks are proficient with this weapon and can use it with their Martial Arts feature: they use Strength or Dexterity, their choice, and deal their Martial Arts die instead of the weapon's when it is higher.",
       "aaCapacity": "The number in parentheses is how many shots the weapon holds when loaded. Once they are spent, the weapon must be reloaded before it fires again.",
-      "aaMisfire": "If the natural d20 of the attack is equal to or lower than the number in parentheses, the weapon misfires: the attack misses, the ammunition is spent and the weapon is broken until you repair it with an action and a tinker's tools check (DC 10 + misfire).",
+      "aaMisfire": "If the attack's d20 is equal to or lower than the number in parentheses, the shot misses and the weapon breaks down: roll 1d12 on the breakdown table. Each misfire raises that number by 1, up to 5. Repairing it takes an action and a tool check (DC 10 + the number): with advantage if you carry a gunsmith's kit, and with disadvantage if you have no tools. A long rest makes it good as new; a short rest lowers the number by 1.",
       "aaReload": "Reloading replaces your next attack with the weapon and fills it up to its capacity. If you prefer, you can reload it with an action instead.",
       "aaStrength": "You need at least the Strength score in parentheses to wield this weapon well; otherwise you have disadvantage on attack rolls with it.",
       "aaPolearm": "The Polearm Master feat also applies to this weapon: when you attack with it using the Attack action, you can use a bonus action to strike with the opposite end (1d4 bludgeoning damage).",
@@ -801,7 +808,7 @@
       "aaStrongDraw": "Requires STR 13+ or attacks are made with disadvantage. Adds your DEX modifier + 1 + floor(STR modifier / 2) to damage.",
       "aaTripping": "When you hit a target at most one size larger, you can use a bonus action to force a STR saving throw (DC 8 + PB + STR/DEX mod) or knock it Prone.",
       "aaDoubleHeaded": "Allows two-weapon fighting using only this weapon even if it lacks Light; the opposite head deals the damage in parentheses.",
-      "aaGunpowder": "Rolling the maximum value on a damage die triggers a burst reroll added to the total (chains), up to your proficiency bonus rerolls per attack. Optional rules (ToH): misfire on nat 1 (DC 10 Int check with gunsmith's/tinker's tools) and wet ammunition.",
+      "aaGunpowder": "Rolling the maximum value on a damage die triggers a burst reroll added to the total (chains), up to your proficiency bonus rerolls per attack.",
       "aaPeachwood": "Deals 1d4 bludgeoning damage normally; against undead, it functions as a magic weapon dealing its normal damage.",
       "aaSoulboundSteel": "As a reaction (1/long rest across all soulbound items), gain advantage on one Int, Wis, or Cha saving throw.",
       "aaWaveWashedSteel": "On a critical hit against a target wearing armor or natural armor, reduces its AC by 1 cumulatively (min 10) until repaired or a long rest.",
@@ -852,7 +859,7 @@
       "fan-axe": "A heavy double-ended poleaxe whose two axe-headed halves can uncouple into twin handaxes. What begins as a two-handed blow can end as two one-handed ones.\n\n- **Special (Split):** As a bonus action, you can split the staff into two one-handed axe weapons that have the Light property and deal 1d6 slashing damage on a hit; the staff can be reconnected again as a bonus action.",
       "spiked-chain": "A long, heavy iron chain studded with wicked spikes along its length and weighted at each end. It wraps around ankles, hafts and necks, and hardly anyone wants to spar with a student of it.\n\n- **Special (Split):** If you have the Dual Wielder feat or the Two-Weapon Fighting style, you can wield a spiked chain as two one-handed, light weapons that each deal 1d6 piercing damage. The spiked chain loses the Reach property when wielded in this way.",
       "shikomizue": "A straight, single-edged sword concealed inside a plain wooden walking cane or staff. Blind men, monks and elders have been underestimated for the last time thanks to it.\n\n- **Hidden:** You have advantage on Dexterity (Sleight of Hand) checks to conceal this weapon.\n- **Special:** The scabbard of this sword may also be used as a weapon; when you are holding the shikomizue and its scabbard in each hand, they are treated as light weapons, and on a hit the scabbard deals 1d6 bludgeoning damage.",
-      "dwarven-drakegun": "An ornate, heavy-bore dwarven blackpowder cannon-arm that belches a gout of mixed acid and fire (Advanced firearm; 2d6 acid plus 2d6 fire, 15 ft cone or 60 ft line, Capacity 1, Misfire 3, Reload, Two-Handed, 15 lb, 2,600 gp). Dwarves carry it in procession on ancestors' day, and nobody stands in the front row.\n\n- **Firearm Rules:** Misfire 3 (a natural roll of 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and a Tinker's Tools check, DC 10 + base misfire score). Reloading replaces an attack or uses an action. Loud noise audible within 1/4 mile (1,320 ft).",
+      "dwarven-drakegun": "An ornate, heavy-bore dwarven blackpowder cannon-arm that belches a gout of mixed acid and fire (Advanced firearm; 2d6 acid plus 2d6 fire, 15 ft cone or 60 ft line, Capacity 1, Reload, Two-Handed, 15 lb, 2,600 gp). Dwarves carry it in procession on ancestors' day, and nobody stands in the front row.",
       "plated-chainmail": "Heavy armour made of interlocking metal rings and shaped plates of metal over a layer of quilted fabric to prevent chafing and cushion blows; includes gauntlets and greaves (Heavy armor; AC 16 + Dex modifier [max 1], Str 13, Stealth disadvantage, 60 lb, 135 gp).",
       "spiked-shield": "A defensive shield—from targe to pavise—fitted with one or more sharp spikes (Shield; +2 AC, 7 lb, 35 gp).\n\n- **Special:** When you take the Attack action and attack with a light melee weapon held in one hand, you can use a bonus action to attack with this shield in your other hand as if it were a light melee weapon and you were two-weapon fighting, dealing 1d4 piercing damage on a hit (do not add your ability modifier unless negative).",
       "steel-buckler": "A small, plate-sized metal shield carried in one hand (Shield; +1 AC, 3 lb, 20 gp).\n\n- **Special (Block):** While wielding this shield, you can use two hands to attack with weapons that have the Versatile property. Additionally, you can use your reaction to add your proficiency bonus to your AC against one melee attack that would hit you (you must see the attacker and be wielding the buckler).",
@@ -1276,7 +1283,7 @@
       "true-seeing-bolts": "Allows viewing a 120-foot radius centered on the ammunition for 1 hour (as scrying) with truesight as a bonus action (5 HP to destroy).",
       "wyllows-whirlwind-bolt": "10-ft-radius, 30-ft-high whirlwind for 2d4 rounds. DC 17 Dexterity save or 10d6 bludgeoning (half on success) and DC 17 Strength save or restrained and lifted 5 ft/turn (DC 17 check to escape, hurled 3d6×10 ft).",
       "gc-bayonet": "Blade or spike fitted to a firearm muzzle. Deals 1d6 piercing on a one-handed firearm, or versatile (1d8) on a two-handed firearm. Unattached, uses dagger stats.",
-      "gc-cowboys-sidearm": "Improved reliability (Misfire reduced by 1, min 1). Holds 3 charges (regains 1 at dawn): spend 1 charge on an attack to gain advantage on your next attack roll with it.",
+      "gc-cowboys-sidearm": "A lovingly oiled cylinder: it hardly ever misfires. Holds 3 charges (regains 1 at dawn): spend 1 charge on an attack to gain advantage on your next attack roll with it.",
       "gc-fancy-firearm": "Gold, mother-of-pearl and a stag hunt engraved along the barrel. It was commissioned by a duke who never learned to shoot, and who still won every argument in which he laid it on the table.\n\n+1 magic firearm. While carrying it, gain +2 Charisma and advantage on Charisma checks for 1 minute against anyone seeing it for the first time.",
       "gc-fiercebane-rifle": "+1 magic firearm attuned to one creature type: once per turn deals +2d6 radiant damage to that type, glows within 60 ft of one, and deals +1d10 radiant on any critical hit.",
       "gc-reapers-hand": "Sentient +3 artifact revolver (INT 16, WIS 11, CHA 16). Deals +2d10 psychic to good creatures, adds +1d10 to Initiative, creates 1 adamantine cartridge at start of turn when not full, and casts *vampiric touch*, *disintegrate*, or *finger of death* (DC 18, 1/day each). Must kill every 24h or DC 16 CHA save / 2d12 psychic + dominated.",
@@ -1286,10 +1293,10 @@
       "gc-travellers-rifle": "A long rifle with a brass scope worn by many eyes. Whoever looks through it doesn't see a target: they see the place they could be standing in a moment.\n\n+1 magic sniper rifle with 3 charges (regains 1d3 at dawn). Spend 1 charge looking through its scope to cast *dimension door* to the viewed spot.",
       "gc-wellspring-cannon": "Magic firearm that stores 1 targeted spell up to 3rd level (action or bonus action cast). On hit and damage, casts the stored spell on the target as a free action.",
       "gc-winters-breath": "A shotgun of bleached wood with icicles that never drip hanging under the barrel. Its wielder's breath shows even at the height of summer.\n\n+1 magic shotgun dealing +1d6 cold damage on every hit.",
-      "fb-crank-gun": "Heavy six-barrel rotary firearm with a cylinder-action mechanism, hickory body, and a 60-round ammunition belt. **STR 18:** requires Strength 18 (disadvantage if unmet) and uses Strength for attack and damage; mounting a **Crank Gun Stand** negates the weight penalty. **Crank Fire:** fires 6 shots per attack consuming 6 belt rounds (Reliability 6 / Misfire 2).",
-      "fb-handcannon": "Portable hand-cannon with a matchlock mechanism, mahogany body, and heavy bayonet (`1d8` piercing). **STR 13:** requires Strength 13 and uses Strength for attack and damage. Matchlock-only (cannot fire underwater or in heavy rain) with no long range (`60/60` ft, Reliability 6 / Misfire 2).",
-      "fb-ship-cannon": "Repurposed naval cannon with an iron body and **rifling** that doubles its range to `140/140` ft. **STR 16:** requires Strength 16 and uses Strength for attack and damage. Fires hand-cannonballs via matchlock (Reliability 6 / Misfire 2).",
-      "fb-bolt-sniper": "Precision bolt-action rifle with a pine body, long barrel, **rifling**, **wide stock** (`+1` attack at long range, `-2` at close range), and **scope** (`+100` ft range, `+2` attack at long range). Total range `240/500` ft, 5-round capacity, Reliability 8 / Misfire 1.",
+      "fb-crank-gun": "Heavy six-barrel rotary firearm with a cylinder-action mechanism, hickory body, and a 60-round ammunition belt. **STR 18:** requires Strength 18 (disadvantage if unmet) and uses Strength for attack and damage; mounting a **Crank Gun Stand** negates the weight penalty. **Crank Fire:** fires 6 shots per attack consuming 6 belt rounds (Reliability 6).",
+      "fb-handcannon": "Portable hand-cannon with a matchlock mechanism, mahogany body, and heavy bayonet (`1d8` piercing). **STR 13:** requires Strength 13 and uses Strength for attack and damage. Matchlock-only (cannot fire underwater or in heavy rain) with no long range (`60/60` ft, Reliability 6).",
+      "fb-ship-cannon": "Repurposed naval cannon with an iron body and **rifling** that doubles its range to `140/140` ft. **STR 16:** requires Strength 16 and uses Strength for attack and damage. Fires hand-cannonballs via matchlock (Reliability 6).",
+      "fb-bolt-sniper": "Precision bolt-action rifle with a pine body, long barrel, **rifling**, **wide stock** (`+1` attack at long range, `-2` at close range), and **scope** (`+100` ft range, `+2` attack at long range). Total range `240/500` ft, 5-round capacity, Reliability 8.",
       "gh-fighting-chain-2h": "Half a dozen blades riveted between the links turn an anchor chain into something that spins and does not forgive.\n\nHeavier bladed variant of the fighting chain; deals 1d6 slashing with Brutal and is wielded two-handed.",
       "gh-fighting-chain-hook": "Black iron links, with a weight at one end and a butcher's hook at the other.\n\nFighting chain fitted with a hook; switch freely between bludgeoning and piercing damage.",
       "gh-fighting-chain-sickle": "Black iron links, with a weight at one end and a reaping sickle at the other.\n\nFighting chain fitted with a sickle; switch freely between bludgeoning and slashing damage.",
@@ -1794,7 +1801,6 @@
       "OilSwarm": "Swarm Oil: ignores Swarm slashing/piercing resistance",
       "OilWhipping": "Whipping Oil: special attack at 15 ft. (oil effect only)",
       "GoblinFitDis": "Goblin Fit (non-goblin wielder)",
-      "GoblinFirestickFumble": "{name} explodes on misfire! Wielder takes 1d4 fire damage.",
       "CloseQuarters": "Close Quarters (no 5-ft disadvantage)",
       "GlowingDot": "Glowing Dot Sight (+1 attack)",
       "TelescopicSight": "Telescopic Sight: extended effective range.",
@@ -2142,7 +2148,12 @@
       "RepeatShot": "Critical hit: the crossbow can fire another bolt at {target}.",
       "HolyAura": "{name}: advantage if it's against a spell or magical effect",
       "Vaulting": "Vaulting: your long jump doubles when you push off with the weapon",
-      "Costumed": "Costumed: advantage when passing as that humanoid by sight"
+      "Costumed": "Costumed: advantage when passing as that humanoid by sight",
+      "FazFlashHider": "Flash Hider: no visible muzzle flash",
+      "FazSuppressor": "Suppressor: can't be heard beyond {n} ft.",
+      "FazEtherealSight": "Ethereal Sight: you can see creatures on the Ethereal Plane",
+      "FazEtherealOn": "Ethereal Entangler active: the bullet travels through the Ethereal Plane",
+      "FazEntangler": "Ethereal Entangler: double damage against incorporeal creatures"
     },
     "OnHit": {
       "aaBlessed": "No reactions (Blessed)",
@@ -2739,11 +2750,14 @@
       "CoatHits": "{n} hit(s) left",
       "CoatRestShort": "rest",
       "ItemCharges": "Charges {rem}/{max}",
-      "BrokenTipAsinine": "Broken firearm (repairs with tools without a check).",
-      "BrokenTipOil": "Broken firearm: carrying Gunsmith's oil (auto-repair by spending 1 dose).",
-      "BrokenTipDC": "Broken firearm: repair with Tinker's Tools (DC {dc}).",
-      "BrokenTipNoTools": "Broken firearm: requires Tinker's Tools (DC {dc}) or Gunsmith's oil.",
-      "HerbsTip": "Identify herbs: {n} unidentified. Attempts until the next rest: {left}."
+      "HerbsTip": "Identify herbs: {n} unidentified. Attempts until the next rest: {left}.",
+      "Misfire": "Misfire {n}",
+      "MisfireUp": "Misfire {n} (from {base})",
+      "MisfireTip": "On a {n} or lower on the attack d20, it misfires and breaks something.",
+      "MisfireUpTip": "On a {n} or lower on the d20, it misfires and breaks something. Clean, it misfires on {base}: use Repair or take a rest to clean it.",
+      "QuickLoad": "Quick loader",
+      "FbElement": "Element: {type}",
+      "FbEthereal": "Fire into the Ethereal Plane"
     },
     "Folder": {
       "armas": {
@@ -2870,17 +2884,14 @@
       "Broken": "{name} is jammed: repair it before firing again.",
       "Empty": "{name} is empty: reload before firing again.",
       "NoCanister": "You have no bellows canisters left for {name}.",
-      "MisfireRange": "Misfire ({n}): a d20 of {n} or less jams it",
+      "MisfireRange": "Misfire ({n}): a d20 of {n} or lower misses and breaks something",
       "Loaded": "{n} of {max} shots left loaded.",
       "MisfireTitle": "Misfire!",
-      "MisfireBody": "{name} jams on a natural {n}: the shot doesn't fire and the ammunition is lost. Repair it with an action and a tinker's tools check (DC {dc}).",
       "RepairButton": "Repair",
       "RepairFlavor": "Repair {name} (DC {dc})",
       "Repaired": "{name} works again.",
       "NotRepaired": "{name} is still jammed.",
       "NotYours": "It isn't your weapon.",
-      "MisfireBodyTools": "{name} jams on a natural {n}: the shot doesn't go off and the ammunition is lost. Fix it with an action and tinker's or smith's tools (no check).",
-      "RepairedOil": "{name} repaired using Gunsmith's oil (no check required).",
       "LLLoaded": "Magazine: {n}/{max} shots remaining",
       "LLRelNote": "Reliability: {n}/{max}",
       "LLRelBlocked": "{name} has reliability 1 and cannot be reloaded without maintenance.",
@@ -2900,8 +2911,8 @@
       "LLMalfunctionTrigger": "{name} malfunctioned on a natural 1!",
       "MalfunctionFixed": "{name} has been cleared and is ready to fire.",
       "HummingbirdReloaded": "{name} reloaded for free (Hummingbird). Must be maintained before doing so again.",
-      "LLQualityPremium": "Premium quality: a natural 1 does not automatically miss.",
-      "LLQualityPoor": "Poor quality: malfunctions on a natural 1.",
+      "LLQualityPremium": "Premium quality: it misfires less and its breakdowns are milder.",
+      "LLQualityPoor": "Poor quality: its misfire number is 1 higher.",
       "HexBreakerUsed": "{name}: Hex-Breaker dispel used (requires maintenance to recharge).",
       "SpellSinkRefill": "{name} (Spell Sink): +{add} reload score ({cur}/{max}).",
       "ReloadNoFreeHand": "{name}: you need one free hand to reload (stow your shield or off-hand weapon first).",
@@ -2911,7 +2922,9 @@
       "GcSongfireReady": "{name}: Charisma modifier added to your next attack and damage roll.",
       "GcSongfireNote": "Songfire: +CHA to attack & damage",
       "OutlawCritReload": "{name}: Outlaw automatically reloads {n} rounds after a critical hit.",
-      "Unbreakable": "{name} misfires, but its runes keep it from breaking."
+      "Unbreakable": "{name} misfires, but its runes keep it from breaking down.",
+      "NoLoader": "You have no full quick loader that fits {name}.",
+      "QuickLoaded": "{name} reloaded at once with {loader}: it's your object interaction."
     },
     "Gear": {
       "Fear": "Frightened (death whistle)",
@@ -3372,7 +3385,7 @@
       "bear-trap": "Set in a 5-ft space. The first creature to step on it must succeed on a DC 13 Dexterity saving throw or take 1d8 piercing damage and be restrained (speed 0; action with a DC 13 Strength check to escape).",
       "barbed-caltrops": "Scatter barbed caltrops over a 5-ft area. Any creature entering must succeed on a DC 15 Dexterity saving throw or stop moving, take 1d4 piercing damage, and lose 10 ft of speed until it regains at least 1 hit point.",
       "powder-horn": "Moisture-sealed horn holding enough blackpowder for 20 firearm shots or improvised explosive charges. It usually bears the carved name of its owner and of the places where it was filled.",
-      "gunsmith-oil": "Fine maintenance oil exclusively for firearms. As an action, clean and lubricate a jammed or broken firearm to repair it without a tool check.",
+      "gunsmith-oil": "A fine oil that loosens whatever has seized up. It's used automatically when you repair a broken-down firearm: the DC drops by 5 and, if you succeed, the weapon is perfectly clean and its misfire number returns to normal.",
       "armor-blades": "Blades mounted to armor (+10 lb.). Whenever you succeed on a grapple check or are grappled by an enemy, that creature takes 3 slashing damage.",
       "flexible-metal-wire": "10 feet of flexible metal wire (5 hit points). Can be burst with a successful DC 20 Strength check. It hangs pictures, sets snares and fixes almost anything until the next town.",
       "bounty-hunters-pack": "Includes a chest, 2 map/scroll cases, portable ram, hammer, 10 ft of chain, 50 ft of hempen rope, bullseye lantern, lock, manacles, 5 flasks of oil, 10 pitons, 10 iron spikes, 10 sheets of parchment, bottle of ink, 5 ink pens, 5 days of rations, and a waterskin.",
@@ -3380,8 +3393,8 @@
       "ninjas-pack": "Includes a backpack, bag of 1,000 ball bearings, bag of 20 caltrops, 10 ft of flexible metal wire, 2 costumes, grappling hook, scroll case, bottle of ink, ink pen, 10 sheets of paper, 5 candles, 10 pitons, 5 days of rations, tinderbox, and a waterskin.",
       "outdoorsmans-pack": "Includes a backpack, bedroll, 2 sets of common clothes, block and tackle, bucket, 50 ft of hempen rope, 5 candles, fishing tackle, 2 hunting traps, jug, lamp, 5 flasks of oil, mess kit, 10 pitons, iron pot, shovel, two-person tent, tinderbox, whetstone, small knife, 5 days of rations, and a waterskin.",
       "bandolier-charges": "A leather shoulder bandolier fitted with pre-measured paper blackpowder cartridges and shot tubes for rapid reloading in the heat of battle (2 lb, 5 gp). Grants quick reload access for firearms.",
-      "gun-cleaning-kit": "A compact roll of wire brushes, oilcloths, picking pins, and solvent used to scrub blackpowder fouling from barrels and locks (1 lb, 4 gp). Prevents fouling penalties (-1 to hit and +1 misfire after 5 shots).",
-      "fine-powder-flask": "A calibrated brass-and-horn flask with a precision spout that meters an exact priming and main charge (1 lb, 8 gp). Reduces a firearm's misfire score by 1.",
+      "gun-cleaning-kit": "Ramrods, wire brushes, oiled cloths, needles and solvent in a case that fits in your hand. While you carry it, a short rest is enough to return your firearms' misfire numbers to normal.",
+      "fine-powder-flask": "A brass-and-horn flask with a spout that always pours the exact charge. While you carry it, your firearms' misfire numbers are 1 lower (minimum 1).",
       "waterproof-case": "Sealed waterproof case of waxed leather and brass that keeps blackpowder and firearms dry (1 lb, 5 gp). While carried in your inventory, rain does not wet your firearms (unless submerged or forced).",
       "Stun": "Stunned (Stun bomb)",
       "Poison": "Poisoned (Poison bomb)",
@@ -3442,7 +3455,7 @@
       "silver-sheen-oil": "As an action, you coat a melee weapon or up to 10 pieces of ammunition with liquid alchemical silver for 1 hour: their attacks count as silvered.",
       "whetstone-oil": "As an action, you hone and lubricate a slashing or piercing weapon for 1 hour: it gains a +1 bonus to damage rolls (does not stack with other oils).",
       "gunpowder-charge-pouch": "A waxed leather pouch holding pre-measured blackpowder charges and lead shot, keeping powder dry on the road (1 lb, 10 gp).",
-      "firearm-repair-kit": "Precision spring, pin, oil, and tinker's tool kit used to maintain advanced weapons (1 hour of servicing per week prevents breakage), clear jammed mechanisms, or repair damaged firearms during a short rest.",
+      "firearm-repair-kit": "Springs, pins, oil and small tools to get a broken-down weapon working again. It counts as tools when you repair firearms: without it, or other tools, the check is made with disadvantage.",
       "moonrod": "1-foot silver rod. When struck as an action, it sheds dim light in a 20-foot radius for 10 minutes. Mercenaries call it the poor man's moon.",
       "winter-clothing": "Insulated winter clothing (boots, hat, gloves, and furs) built to endure cold environments. Whoever crosses the mountains without it tends to end up as a landmark for the next traveler.",
       "horse-kit": "Complete riding horse kit with bit and bridle, saddle, blanket, saddlebags, grooming and hoof care tools, 2 days of feed, 25 ft of rope, sponge, sweat scraper, and bucket.",
@@ -4033,7 +4046,7 @@
       "fimr-rune-vampiric": "It drinks slowly and shares what it drinks with its owner, who has slept badly ever since.",
       "ll-bandolier": "A rugged leather chest rig fitted with cartridge loops and twin quick-draw holsters.\n\n### Capacity\n- **Ammunition:** Holds up to **40 shots** worth of firearm ammunition in its pouches.\n- **Holsters:** Includes two holsters—one at the hip for **1 small firearm** and one on the back for **1 long or scatter firearm**.",
       "ll-gun-oil": "Specialized lubricating and cleaning oil required to perform firearm maintenance.\n\n### Maintenance\n- **Restores Reliability:** Consumed during maintenance (1 hour of light activity with a gunsmith's kit, 1 oil per firearm maintained) to restore a firearm's reliability die to its highest value.\n- **In Foundry:** Can also be used directly from the sheet or Gunsmith Workbench to maintain a firearm.",
-      "ll-gunsmiths-kit": "This specialized toolkit contains metal files, scourers, cloths, polish, and precision implements to strip, maintain, modify, and repair firearms.\n\n### Kit Uses\n- **Maintenance (1-hour light activity):** With the kit and gun oil, you maintain a number of firearms equal to your Dexterity modifier (minimum 1), expending 1 gun oil per firearm to restore its reliability die to its highest value (the firearm's \"Maintenance\" activity). During that hour you may also attach or detach mods and apply oils.\n- **Repair Broken or Sabotaged Firearm (1 hour):** Make a **Dexterity (gunsmith's kit)** check against the firearm's Repair DC. On a success, a broken-quality firearm becomes poor quality; on a failure, it breaks permanently.\n- **Sabotage (1 minute):** Discreetly disable a firearm or similar weapon (such as a cannon). The tampering isn't obvious unless inspected, and the weapon cannot make ranged weapon attacks until maintained or otherwise fixed.\n- **Related Skill Checks:** Proficiency also aids **Arcana** and **History** (identifying firearms and magical mods), **Investigation** (examining the scene of a gunfight), and **Medicine** (treating gunshot wounds).\n\n### Repair DCs\n| Firearm Category | DC |\n| --- | --- |\n| Simple firearm | DC 10 |\n| Martial firearm | DC 15 |\n| Piece of ordnance | DC 20 |",
+      "ll-gunsmiths-kit": "This specialized toolkit contains metal files, scourers, cloths, polish, and precision implements to strip, maintain, modify, and repair firearms.\n\n### Kit Uses\n- **Maintenance (1-hour light activity):** With the kit and gun oil, you maintain a number of firearms equal to your Dexterity modifier (minimum 1), expending 1 gun oil per firearm to restore its reliability die to its highest value (the firearm's \"Maintenance\" activity). During that hour you may also attach or detach mods and apply oils.\n- **Repair Broken or Sabotaged Firearm (1 hour):** Make a **Dexterity (gunsmith's kit)** check against the firearm's Repair DC. On a success, a broken-quality firearm becomes poor quality; on a failure, it breaks permanently.\n- **Sabotage (1 minute):** Discreetly disable a firearm or similar weapon (such as a cannon). The tampering isn't obvious unless inspected, and the weapon cannot make ranged weapon attacks until maintained or otherwise fixed.\n- **Related Skill Checks:** Proficiency also aids **Arcana** and **History** (identifying firearms and magical mods), **Investigation** (examining the scene of a gunfight), and **Medicine** (treating gunshot wounds).\n- **Clear a breakdown (an action):** When the weapon misfires and breaks down, the kit gives you advantage on the check to repair it; if you beat the DC by 5 or more, its misfire number also drops by 1. During a short rest, the kit leaves your firearms clean and free of breakdowns.\n\n### Repair DCs\n| Firearm Category | DC |\n| --- | --- |\n| Simple firearm | DC 10 |\n| Martial firearm | DC 15 |\n| Piece of ordnance | DC 20 |",
       "ll-gunners-pack": "Starting equipment bundle for gunners and artillerists, cheaper than buying each item separately.\n\n### Pack Contents\n- 1 backpack and 1 waterskin\n- 1 gunsmith's kit and 2 flasks of gun oil\n- 1 hooded lantern\n- 10 days of rations",
       "ll-duergar-gunner-hat": "This wide-brimmed, tall leather hat sports a creased crown and rolled brim in a distinctive purple-grey hue.\n\n### Benefits (Requires Attunement)\n- **Sunlight Immunity:** If you have the *Sunlight Sensitivity* trait, you are unaffected by it.\n- **Firearm Mastery:** You gain proficiency with **simple firearms** and **martial firearms**.\n- **Keen Scrutiny:** You have **advantage on Wisdom (Insight) checks** made to discern lies and omissions.\n- **Language:** You can speak, read, and write **Undercommon**.\n\n### Quirk\nEach day at dawn while attuned, there is a **50% chance** you sprout a full handlebar moustache (or, if you already have one, it styles itself into a handlebar moustache and grows visibly thicker).",
       "ll-efficient-bandolier": "An enchanted bandolier lined with extradimensional pockets, always weighing no more than **2 pounds** regardless of its contents.\n\n### Extradimensional Capacity\n- **Ammunition:** Holds up to **60 shots** worth of firearm ammunition.\n- **Arsenal:** Holds **one firearm of each type** (heavy, long, scatter, and small) inside its extradimensional space.\n- **Draw:** You can draw any item stored inside as if pulling it from a normal bandolier or holster.",
@@ -5414,7 +5427,7 @@
       "RerollBtn": "Roll new loot",
       "FilterHerbs": "Herbs",
       "AddHerbs": "Herb / Ingr.",
-      "ChultFirearmNeedsRepair": "Found in Chult: needs maintenance and repair before firing (damp powder / jungle-worn mechanisms).",
+      "ChultFirearmNeedsRepair": "Found in Chult: the jungle has left it in a sorry state. It must be dried and repaired before firing (an action and a tool check).",
       "AmmoCount": "Ammo (arrows, bolts, bullets)",
       "HerbsCount": "Herbs & apothecary",
       "DrugsCount": "Drugs & alcohol",
@@ -5842,7 +5855,7 @@
       "hand-ballista": "An unmounted miniature siege ballista fired from the hip or shoulder, hurling massive bolts, stones, or harpoons with heavy recoil. It takes a huge warrior to carry it and a wiser one to avoid standing behind them.",
       "hydra-pistol": "A compact firearm with three or more barrels that can be clustered for concentrated fire or aimed in multiple directions, compatible with special rounds. You never know which head will bite, and sometimes they all do.",
       "harmonica-pistol": "A pistol with an open horizontal slot that feeds a sliding multi-chamber bar clip. Each shot advances the clip like playing a harmonica, though imperfect alignment makes it very prone to misfires.",
-      "chain-revolver": "An iron revolver fed by an external linked ammunition belt instead of a six-shot cylinder, trading extreme jamming risk for devastating volley firepower.",
+      "chain-revolver": "An iron revolver fed by an external linked ammunition belt instead of a six-shot cylinder, trading extreme jamming risk for devastating volley firepower.\n\nIt's built to last until tomorrow, not the day after: add 1 to the breakdown roll.",
       "grenade-launcher": "A heavy firearm built around a large revolving cylinder chamber that lobs explosive shells across long distances. When the drum clicks round, those who know the sound are already running.",
       "harpoon-rifle": "A heavy rifle chambered for javelins, harpoons, and small polearms, sealed to fire underwater at double its normal range. Whalers swear by it; sharks, if they could talk, would swear at it.",
       "hydra-shotgun": "A heavy blunderbuss sporting three or more barrels that can unleash concentrated close-range blasts and accept special rounds. You fire it once, reload at your leisure and check whether anyone is left.",
@@ -5912,11 +5925,11 @@
       "returning-chakram": "A finely balanced, razor-rimmed throwing ring whose aerodynamic curve sweeps back toward the thrower's hand. The hard part isn't throwing it; it is being in the right place when it comes back.",
       "rope-harpoon": "A barbed iron harpoon trailed by a stout line, thrown to impale targets and haul them across the deck or battlefield. On deck you quickly learn not to stand on the rope.",
       "dart-caster": "A compact, spring-driven dart projector capable of firing standard darts, needle darts, marking darts, or alchemical capsules. Every house of assassins keeps what goes into the capsules a secret.",
-      "matchlock-musket": "A heavy, early blackpowder longarm ignited by a burning slow-match cord (requires slow match cord). At night, a row of embers in the dark tells you how many are waiting.\n- **Firearm Rules (Misfire 1 / Fouling):** Starts with Misfire 1 (+1 if not proficient). After firing 5 times without cleaning, attacks suffer -1 to hit and +1 misfire until cleaned. On a roll <= Misfire score, the attack misses and the weapon cannot be used until repaired with an action via a Tinker's Tools check (DC 8 + misfire score); failure breaks it (repaired out of combat for 1/4 cost).",
-      "wheel-lock-musket": "A finely crafted musket using a spring-wound steel wheel and pyrite sparker, eliminating the need for a burning match. It costs as much as a warhorse, and clockmakers repair it better than smiths do.\n- **Firearm Rules (Misfire 1 / Fouling):** Starts with Misfire 1 (+1 if not proficient). After firing 5 times without cleaning, attacks suffer -1 to hit and +1 misfire until cleaned. On a roll <= Misfire score, the attack misses and must be repaired with an action (Tinker's Tools DC 8 + misfire score; failure breaks it for 1/4 cost).",
-      "flintlock-musket": "An advanced, long-barreled flint-and-steel musket with superior range and reliable ignition. It is the weapon of armies that have learned to march in step.\n- **Firearm Rules (Misfire 1 / Fouling):** Starts with Misfire 1 (+1 if not proficient). After firing 5 times without cleaning, attacks suffer -1 to hit and +1 misfire until cleaned. On a roll <= Misfire score, the attack misses and must be repaired with an action (Tinker's Tools DC 8 + misfire score; failure breaks it for 1/4 cost).",
-      "duckfoot-pistol": "A splayed multi-barreled pistol designed to unleash a devastating close-range volley against boarding parties or crowds. Captains carry it when the crew is unhappy and there is only one door behind them.\n- **Firearm Rules (Misfire 1 / Fouling):** Starts with Misfire 1 (+1 if not proficient). After firing 5 times without cleaning, attacks suffer -1 to hit and +1 misfire until cleaned. On a roll <= Misfire score, the attack misses and must be repaired with an action (Tinker's Tools DC 8 + misfire score; failure breaks it for 1/4 cost).",
-      "cavalry-pistol": "A heavy, long-barreled flintlock pistol balanced for mounted firing at medium range. They ride in pairs on the saddle and are fired almost touching the enemy.\n- **Firearm Rules (Misfire 1 / Fouling):** Starts with Misfire 1 (+1 if not proficient). After firing 5 times without cleaning, attacks suffer -1 to hit and +1 misfire until cleaned. On a roll <= Misfire score, the attack misses and must be repaired with an action (Tinker's Tools DC 8 + misfire score; failure breaks it for 1/4 cost).",
+      "matchlock-musket": "A heavy, early blackpowder longarm ignited by a burning slow-match cord (requires slow match cord). At night, a row of embers in the dark tells you how many are waiting.",
+      "wheel-lock-musket": "A finely crafted musket using a spring-wound steel wheel and pyrite sparker, eliminating the need for a burning match. It costs as much as a warhorse, and clockmakers repair it better than smiths do.",
+      "flintlock-musket": "An advanced, long-barreled flint-and-steel musket with superior range and reliable ignition. It is the weapon of armies that have learned to march in step.",
+      "duckfoot-pistol": "A splayed multi-barreled pistol designed to unleash a devastating close-range volley against boarding parties or crowds. Captains carry it when the crew is unhappy and there is only one door behind them.",
+      "cavalry-pistol": "A heavy, long-barreled flintlock pistol balanced for mounted firing at medium range. They ride in pairs on the saddle and are fired almost touching the enemy.",
       "whistling-bolts": "Perforated crossbow bolts that produce a shrill whistle in flight for audible signaling (Bundle of 10, 1 gp). Deals -1 damage.",
       "signal-bolts": "Crossbow bolts fitted with a smoke-producing compound that leaves a visible trail in flight (Bundle of 5, 1 gp).",
       "flight-bolts": "Lightweight, streamlined crossbow bolts fletched for extended distance (Bundle of 20, 2 gp). Deals -1 damage, but increases long range by 50%.",
@@ -5941,10 +5954,10 @@
       "claymore": "A towering two-handed Scottish greatsword with a wide crossguard and devastating sweep. In the highlands it is inherited along with the family name, and weighs about as much.\n\n- **Special (Strength 15):** You require a Strength score of 15 or higher to use this weapon effectively, else your attacks have disadvantage.",
       "kanabo": "A massive, iron-studded war club wielded with crushing two-handed force. \"Giving an ogre a kanabō\" is a way of saying someone was unbeatable to begin with.\n\n- **Special (Strength 17):** You require a Strength score of 17 or higher to use this weapon effectively, else your attacks have disadvantage.",
       "masakari-axe": "A broad-headed, heavy-backed war axe swung in relentless momentum. Mountain woodcutters use it to bring down cedars and, now and then, bears.\n\n- **Special (Double):** When you hit with an attack with this weapon, you can make another attack as a bonus action; however, that bonus attack deals 1d8 damage on a hit instead of 1d12.",
-      "arquebus": "A heavy, long-barreled matchlock firearm braced with two hands for devastating armor-piercing shots. It takes a dry match, a steady hand and a friend to cover you while you reload.\n\n- **Firearm Rules:** Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action. Loud noise audible within 1/4 mile (1,320 ft).",
-      "four-barrelled-pistol": "A heavy flintlock pistol fitted with four rotating barrels to fire four shots before reloading. It is the favorite of those who trust neither their aim nor their friends.\n\n- **Firearm Rules:** Capacity 4; Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action.",
-      "carbine": "A shortened, multi-shot musket designed for cavalry and skirmishers. It is fired at a gallop and reloaded while everyone else is still coughing up smoke.\n\n- **Firearm Rules:** Capacity 3; Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action.",
-      "rifled-musket": "A precision-grooved musket with a two-shot chamber and superior effective range. The rifling costs a fortune and is worth every coin at a hundred paces.\n\n- **Firearm Rules:** Capacity 2; Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action.",
+      "arquebus": "A heavy, long-barreled matchlock firearm braced with two hands for devastating armor-piercing shots. It takes a dry match, a steady hand and a friend to cover you while you reload.",
+      "four-barrelled-pistol": "A heavy flintlock pistol fitted with four rotating barrels to fire four shots before reloading. It is the favorite of those who trust neither their aim nor their friends.",
+      "carbine": "A shortened, multi-shot musket designed for cavalry and skirmishers. It is fired at a gallop and reloaded while everyone else is still coughing up smoke.",
+      "rifled-musket": "A precision-grooved musket with a two-shot chamber and superior effective range. The rifling costs a fortune and is worth every coin at a hundred paces.",
       "knuckle-duster": "A heavy iron knuckle-guard worn over the fingers for concealed brawling blows; counts as a Monk weapon. On the docks it is bought without questions and sold without a receipt.\n\n- **Hidden:** You have advantage on Dexterity (Sleight of Hand) checks to conceal this weapon.",
       "reapers-scythe": "A wicked, long-handled curved scythe swung in sweeping arcs. The superstitious make a warding sign when they see it; everyone else just steps aside.",
       "sidesword": "A nimble, cut-and-thrust Renaissance sword with a protective finger-ring guard. It marks the step from war sword to rapier: it still cuts, but it has begun to think.",
@@ -5955,8 +5968,8 @@
       "double-bladed-axe": "A massive, twin-bitted battleaxe balanced for continuous spinning strikes. It has no wrong side, except the one facing you.\n\n- **Special (Double):** When you make an attack with this weapon, you can make another attack with it as a bonus action.",
       "horn-bow": "A laminated composite bow backed with horn and sinew for high draw power. Horse archers warm it against their bodies before stringing it so it won't crack.",
       "warbow": "A towering, heavy-draw longbow capable of punching arrows across extreme distances. It warps the shoulders of those who train with it from childhood, and that is how you know its masters.\n\n- **Special (Steady):** You can use a bonus action to steady yourself; while steadied, your attacks with this bow deal 2d6 piercing damage. You are no longer steadied if you move.",
-      "musketoon": "A short-barreled, flared-muzzle blackpowder firearm built for devastating close-quarters blasts. Coachmen keep it under the seat for stretches of road with a bad reputation.\n\n- **Firearm Rules:** Capacity 1; Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action.",
-      "flintlock-pistol": "A reliable single-shot flint-and-steel pistol carried in a belt holster. Officers, pirates and highwaymen disagree about everything except this.\n\n- **Firearm Rules:** Capacity 1; Misfire 3 (natural 3 or lower misses, expends ammo, and breaks the gun until repaired with an action and Tinker's Tools DC 13). Reloading replaces an attack or takes an action.",
+      "musketoon": "A short-barreled, flared-muzzle blackpowder firearm built for devastating close-quarters blasts. Coachmen keep it under the seat for stretches of road with a bad reputation.",
+      "flintlock-pistol": "A reliable single-shot flint-and-steel pistol carried in a belt holster. Officers, pirates and highwaymen disagree about everything except this.",
       "shuriken": "Flat, star-shaped throwing blades spun from the palm in rapid volleys; counts as a Monk weapon. It rarely decides a fight, but it buys the second you need to vanish.\n\n- **Special (Volley 3):** You can draw and throw up to 3 shuriken as part of an attack when you take the Attack action; for each thrown above the first, you add an additional damage die.",
       "machete": "Wide, flat, heavy-tipped steel blade balanced for hacking through thick vines, undergrowth, and fibrous plant matter with sweeping strokes.",
       "grappling-hook": "Heavy curved iron prongs lashed to a stout length of rope. Thrown to snag ledges, rigging, or foes from afar and reel them closer. No thief, sailor or ruin-delver leaves home without one.",
@@ -6190,22 +6203,22 @@
       "gc-buckshot": "Cartridge filled with small lead pellets that spread in a cone. In a narrow doorway it does the work of five marksmen.",
       "gc-concussive-cartridge": "A hollow-nosed cartridge with a crystal humming inside. The bang arrives before the pain, and the windows on the street rarely survive.\n\nVolatile alchemical cartridge: adds +2d6 thunder damage on hit, but increases firearm Misfire by +2 for that shot.",
       "gc-explosive-cartridge": "A cartridge sealed in red wax with more powder than any sensible gunsmith would recommend. It bursts inside the target, or so you hope.\n\nVolatile alchemical cartridge: adds +2d6 fire damage on hit, but increases firearm Misfire by +2 for that shot.",
-      "fb-matchlock-pistol": "Light matchlock pistol with a cedar body, short barrel, and no stock (`-3` at long range, no close-range disadvantage). Reliability 6 / Misfire 1; cannot fire underwater or in heavy rain.",
-      "fb-matchlock-rifle": "Classic matchlock rifle with a cedar body, normal barrel, and standard stock. Reliability 6 / Misfire 1; cannot fire underwater or in heavy rain. It is humble, it smokes and it smells of burnt cord, but any carpenter can repair it.",
-      "fb-matchlock-blunderbuss": "Matchlock blunderbuss with a pine body and standard stock that fires scatter shot. Reliability 6 / Misfire 1; cannot fire underwater or in heavy rain. A sip of powder, a handful of whatever is around, and good luck.",
-      "fb-flintlock-pistol": "Light flintlock pistol with a cedar body, short barrel, and no stock (`-3` at long range). Reliability 6 / Misfire 1; cannot fire underwater. The spark replaced the match, and with it the highwaymen won the night.",
-      "fb-flintlock-rifle": "Flintlock rifle with a cedar body, normal barrel, and standard stock. Reliability 6 / Misfire 1; cannot fire underwater. A decent flint lasts fifty shots; a bad one fails on the two that matter.",
-      "fb-flintlock-spear-rifle": "Flintlock rifle fitted with a **pole barrel** (`100/240` ft) and **2H bayonet** (`1d8` piercing with **10 ft reach**). Reliability 6 / Misfire 1. Pikemen who feared losing their trade were delighted to accept it.",
-      "fb-flintlock-blunderbuss": "Flintlock blunderbuss with a pine body and standard stock firing scatter shot. Reliability 6 / Misfire 1. It is the innkeeper's weapon: a warning hung above the bar.",
-      "fb-flintlock-fire-rifle": "A long cedar rifle whose chamber has been replaced by an ember locked in runes. The stock is always warm, and a shot leaves no bullet to recover, only the black rim of a hole.\n\nFlintlock rifle fitted with an arcane **Elemental Receiver** converting all weapon damage to **fire** (`2d8`). Reliability 6 / Misfire 1.",
-      "fb-dwarven-blunderbuss": "Heavy **steel**-bodied blunderbuss with a standard stock. **STR 13:** requires Strength 13 and uses Strength for attack and damage. Fires scatter shot with Reliability 8 / Misfire 1. Dwarves didn't reduce the recoil; they just considered it somebody else's problem.",
-      "fb-revolver": "Light 6-round cylinder-action revolver with a cedar body, short barrel, and no stock (`-3` at long range). Fast reload (`PB - 1`), Reliability 8 / Misfire 1. The cylinder turns with a soft click that soon becomes a nervous habit.",
-      "fb-derringer": "Compact 2-shot break-action pocket pistol with a cedar body, snub barrel (`15/40` ft), and no stock. Easily concealed, Reliability 8 / Misfire 1. Card sharps call it \"the fifth ace.\"",
-      "fb-double-shotgun": "Double-barreled break-action shotgun with a pine body, short barrel, and short stock (`+1` normal range, `-2` long range). Scatter shot, Reliability 8 / Misfire 1.",
-      "fb-sawed-off-shotgun": "Sawed-off break-action shotgun with a snub barrel and no stock (`25/45` ft, `-3` long range) built for close-quarters scatter fire. Reliability 6 / Misfire 1. It is illegal in three cities and popular in all three.",
-      "fb-bolt-rifle": "Martial bolt-action rifle with a 5-round internal magazine, cedar body, and standard stock. Reliability 8 / Misfire 1. The bolt asks for a crisp motion that hands learn and never forget.",
-      "fb-lever-rifle": "Lever-action rifle with a 6-round tubular magazine, cedar body, and standard stock. Rapid sustained fire without *Loading*, Reliability 8 / Misfire 1. There is barely room for a curse between one shot and the next.",
-      "fb-lever-shotgun": "Lever-action shotgun holding 6 shells with a pine body and standard stock. Fires scatter shot, Reliability 8 / Misfire 1. It does the work of three men in a doorway, provided the doorway is small.",
+      "fb-matchlock-pistol": "Light matchlock pistol with a cedar body, short barrel, and no stock (`-3` at long range, no close-range disadvantage). Reliability 6; cannot fire underwater or in heavy rain.",
+      "fb-matchlock-rifle": "Classic matchlock rifle with a cedar body, normal barrel, and standard stock. Reliability 6; cannot fire underwater or in heavy rain. It is humble, it smokes and it smells of burnt cord, but any carpenter can repair it.",
+      "fb-matchlock-blunderbuss": "Matchlock blunderbuss with a pine body and standard stock that fires scatter shot. Reliability 6; cannot fire underwater or in heavy rain. A sip of powder, a handful of whatever is around, and good luck.",
+      "fb-flintlock-pistol": "Light flintlock pistol with a cedar body, short barrel, and no stock (`-3` at long range). Reliability 6; cannot fire underwater. The spark replaced the match, and with it the highwaymen won the night.",
+      "fb-flintlock-rifle": "Flintlock rifle with a cedar body, normal barrel, and standard stock. Reliability 6; cannot fire underwater. A decent flint lasts fifty shots; a bad one fails on the two that matter.",
+      "fb-flintlock-spear-rifle": "Flintlock rifle fitted with a **pole barrel** (`100/240` ft) and **2H bayonet** (`1d8` piercing with **10 ft reach**). Reliability 6. Pikemen who feared losing their trade were delighted to accept it.",
+      "fb-flintlock-blunderbuss": "Flintlock blunderbuss with a pine body and standard stock firing scatter shot. Reliability 6. It is the innkeeper's weapon: a warning hung above the bar.",
+      "fb-flintlock-fire-rifle": "A long cedar rifle whose chamber has been replaced by an ember locked in runes. The stock is always warm, and a shot leaves no bullet to recover, only the black rim of a hole.\n\nFlintlock rifle fitted with an arcane **Elemental Receiver** converting all weapon damage to **fire** (`2d8`). Reliability 6.",
+      "fb-dwarven-blunderbuss": "Heavy **steel**-bodied blunderbuss with a standard stock. **STR 13:** requires Strength 13 and uses Strength for attack and damage. Fires scatter shot with Reliability 8. Dwarves didn't reduce the recoil; they just considered it somebody else's problem.",
+      "fb-revolver": "Light 6-round cylinder-action revolver with a cedar body, short barrel, and no stock (`-3` at long range). Fast reload (`PB - 1`), Reliability 8. The cylinder turns with a soft click that soon becomes a nervous habit.",
+      "fb-derringer": "Compact 2-shot break-action pocket pistol with a cedar body, snub barrel (`15/40` ft), and no stock. Easily concealed, Reliability 8. Card sharps call it \"the fifth ace.\"",
+      "fb-double-shotgun": "Double-barreled break-action shotgun with a pine body, short barrel, and short stock (`+1` normal range, `-2` long range). Scatter shot, Reliability 8.",
+      "fb-sawed-off-shotgun": "Sawed-off break-action shotgun with a snub barrel and no stock (`25/45` ft, `-3` long range) built for close-quarters scatter fire. Reliability 6. It is illegal in three cities and popular in all three.",
+      "fb-bolt-rifle": "Martial bolt-action rifle with a 5-round internal magazine, cedar body, and standard stock. Reliability 8. The bolt asks for a crisp motion that hands learn and never forget.",
+      "fb-lever-rifle": "Lever-action rifle with a 6-round tubular magazine, cedar body, and standard stock. Rapid sustained fire without *Loading*, Reliability 8. There is barely room for a curse between one shot and the next.",
+      "fb-lever-shotgun": "Lever-action shotgun holding 6 shells with a pine body and standard stock. Fires scatter shot, Reliability 8. It does the work of three men in a doorway, provided the doorway is small.",
       "fb-musketball": "Standard lead balls for matchlock and flintlock pistols, rifles, and blunderbusses (pouch of 20). They click in the pouch like heavy marbles.",
       "fb-blunderbuss-shot": "Scatter shot charges for matchlock and flintlock blunderbusses (pouch of 20). What the first pellet misses, the seventh will hit.",
       "fb-pistol-cartridge": "Modern metallic cartridges for revolvers and breech-loading pistols (box of 12). Twelve chances, counted and neatly lined up.",
@@ -6225,7 +6238,7 @@
       "fb-feat-cover-fighter": "+1 DEX or CON (max 20). Cover grants +1 extra AC. While in half or three-quarters cover, add +1 or +2 respectively to ranged weapon attacks against creatures beyond that cover.",
       "fb-feat-frontliner": "+1 STR, DEX, or CON (max 20). Being within 5 ft of a hostile creature imposes no disadvantage on your ranged weapon attacks. When you hit with a ranged attack, use your bonus action to make a melee attack.",
       "fb-feat-gunslinger": "Add your proficiency bonus to initiative (again if you already do). Draw weapons as part of your attacks, gain advantage to spot concealed weapons, and use your reaction to attack a creature that has not yet acted.",
-      "fb-feat-jury-rigger": "+1 STR or INT (max 20). Your misfire die becomes at least d6 and you may use a bonus action to reroll it. Swap attachments in 1 minute with Tinker's Tools and main parts in half the time (min. short rest).",
+      "fb-feat-jury-rigger": "+1 STR or INT (max 20). You can repair a broken-down firearm with your bonus action instead of your action. Swap attachments in 1 minute with Tinker's Tools and main parts in half the time (min. short rest).",
       "fb-feat-mud-lover": "+1 DEX or CON (max 20). When targeted by a ranged attack, use your reaction to drop prone. Being prone imposes no disadvantage on your ranged attacks and increases your prone speed by 10 ft.",
       "fb-feat-outlaw": "When you drop a foe to 0 HP, Reload as a bonus action this turn. On a critical hit, auto-reload up to 2 rounds. Empty a 1H cylinder-action gun as an action (at disadvantage); light lever-action guns count as 1H.",
       "fb-feat-pistolero": "When you attack with a 1H ranged weapon, use your bonus action to attack with another ranged weapon in your off hand, adding your ability modifier to damage. Draw/stow two 1H weapons at once and reload two light 1H firearms together.",
@@ -6334,8 +6347,8 @@
       "gond-lever-pistol": "Ten small bullets in a tube beneath the barrel, and a lever that raises them one by one. No single shot is impressive; ten in a row are. Its inventor went bankrupt twice before anyone paid attention.",
       "gond-harpoon-pistol": "A pitch-sealed pistol that fires a short harpoon on a line. It works as well underwater as on deck, and whatever it hooks comes back with you. Wreck divers in the Bay of Chult use it, and still take a knife down just in case.",
       "gond-gauntlet-gun": "A short barrel riveted to the back of a gauntlet and fired by clenching the fist. It can't be dropped or taken away. Its second most common use is shaking hands with the wrong people.",
-      "gond-tooth-spitter": "An iron tube with a bone handle that spits nails, shot and, when those run out, the previous victim's teeth. The Batiri trim it with feathers so it scares people before it fires. Sometimes it scares them afterwards too.",
-      "gond-hand-gonne": "The grandmother of every firearm: a small bronze cannon strapped to a pole, lit with a match and held with faith. It's cheap and crude, and it makes an enormous hole. Once fired, it serves as a club.",
+      "gond-tooth-spitter": "An iron tube with a bone handle that spits nails, shot and, when those run out, the previous victim's teeth. The Batiri trim it with feathers so it scares people before it fires. Sometimes it scares them afterwards too.\n\nIt's built to last until tomorrow, not the day after: add 2 to the breakdown roll.",
+      "gond-hand-gonne": "The grandmother of every firearm: a small bronze cannon strapped to a pole, lit with a match and held with faith. It's cheap and crude, and it makes an enormous hole. Once fired, it serves as a club.\n\nIt's built to last until tomorrow, not the day after: add 2 to the breakdown roll.",
       "gond-jezail": "A very long rifle with a curved stock, inlaid with mother-of-pearl and brass, fired from a forked rest. Marksmen from Calimshan wait with it on a dune for hours. The caravan never hears the shot that stops it.",
       "gond-expedition-carbine": "A short, handy lever carbine with waxed cartridges and a sealed breech: neither rain nor a river crossing silences it. It was designed for the Flaming Fist at Fort Beluarian, where it rains every day and nearly everything bites.",
       "gond-sawed-carbine": "A carbine with its barrel and stock sawed down to ride in a thigh holster. It's handled with one hand and weighs as much as two pistols. Bounty hunters favor it for the one who is already on the ground.",
@@ -6344,7 +6357,8 @@
       "gond-air-rifle": "Instead of powder it carries a copper sphere of compressed air and twenty bullets in a tube. It makes no smoke or flash, and hardly any noise. The gnomes of Lantan sell it to scouts and deny selling it to anyone else.",
       "gond-clockwork-spitter": "Wound up like a clock, it spits pellets until it runs down. Each one stings only a little; the trouble is that they don't come alone. The manual is forty pages long, and the last one says not to overwind it.",
       "gond-dinosaur-rifle": "A double-barreled rifle with a bore as wide as a thumb, meant to stop something the size of a house. In Port Nyanzaru it is rented to nobles who want a tyrannosaurus skull. So is someone to fire it for them.",
-      "gond-wall-gun": "A musket so long it rests on a battlement, someone else's shoulder or a rock. It was meant to drop horses from the wall and bring down gates from the road. Loading it is a job for two; firing it, for one very strong person."
+      "gond-wall-gun": "A musket so long it rests on a battlement, someone else's shoulder or a rock. It was meant to drop horses from the wall and bring down gates from the road. Loading it is a job for two; firing it, for one very strong person.",
+      "goblin-firestick": "Two copper pipes wired to a table leg, with a fuse where the safety should be. Each one is unique, because its inventor rarely gets to build a second.\n\nWhen it misfires, it does so in style: add 3 to the breakdown roll."
     },
     "AmmoType": {
       "arrow": "Arrow",
@@ -6655,9 +6669,9 @@
       "Done": "{name} quality set to {quality}.",
       "Desc": {
         "broken": "Cannot be fired until repaired with a Gunsmith's Kit (DC 10 simple / DC 15 martial).",
-        "poor": "Malfunctions on a natural 1 and requires an action to fix.",
+        "poor": "Its misfire number is 1 higher.",
         "average": "Functions normally with no benefits or flaws.",
-        "premium": "Does not automatically miss when you roll a natural 1 on an attack roll."
+        "premium": "Its misfire number is 1 lower (minimum 1) and, when it does misfire, the breakdown roll takes −2."
       }
     },
     "Ability": {
@@ -6935,7 +6949,7 @@
       "FbInstallAtt": "Faz Bindlestick attachment",
       "FbInstallBtn": "Install FB attachment",
       "MeatgrinderBadge": "Meatgrinder",
-      "MeatgrinderTip": "Meatgrinder active for firearms: +1 misfire threshold and +2 repair DCs.",
+      "MeatgrinderTip": "Meatgrinder active for firearms: +1 to misfire numbers and +2 to repair DCs.",
       "ProfShort": "Proficient",
       "NotProfShort": "Not proficient",
       "CraftAmmoHead": "Ammunition and explosives",
@@ -6954,7 +6968,94 @@
       "FbBody": "Body",
       "FbBarrel": "Barrel",
       "FbStock": "Stock",
-      "FbAtt": "Attachment"
+      "FbAtt": "Attachment",
+      "FbAttSlot": "That slot is already taken by {name}.",
+      "Att": {
+        "fbRifling": {
+          "Name": "Rifling",
+          "Desc": "Doubles the barrel's range."
+        },
+        "fbSlipperiness": {
+          "Name": "Barrel of Slipperiness",
+          "Desc": "The weapon never misfires or breaks down."
+        },
+        "fbStraightbolt": {
+          "Name": "Straightbolt",
+          "Desc": "Bolt-action only: you don't need to spend a bonus action to work the bolt between shots."
+        },
+        "fbSwingOut": {
+          "Name": "Swing-out Cylinder",
+          "Desc": "Cylinder-action only: it accepts speedloaders, which reload with your object interaction."
+        },
+        "fbElementalReceiver": {
+          "Name": "Elemental Receiver",
+          "Desc": "All the weapon's damage becomes fire, cold, lightning, poison or acid, chosen when you install it."
+        },
+        "fbPipSight": {
+          "Name": "Pip Sight",
+          "Desc": "+10 ft. normal range."
+        },
+        "fbRingSight": {
+          "Name": "Ring Sight",
+          "Desc": "+25 ft. normal range and +10 ft. long range."
+        },
+        "fbGlassSight": {
+          "Name": "Glass Sight",
+          "Desc": "+30 ft. range."
+        },
+        "fbTubeSight": {
+          "Name": "Tube Sight",
+          "Desc": "+30 ft. range and +1 to attack rolls at long range."
+        },
+        "fbScope": {
+          "Name": "Scope",
+          "Desc": "+100 ft. range and +2 to attack rolls at long range."
+        },
+        "fbEtherealSight": {
+          "Name": "Ethereal Sight",
+          "Desc": "You can see creatures on the Ethereal Plane through it, though checks to spot them have disadvantage."
+        },
+        "fbBarrelExtender": {
+          "Name": "Barrel Extender",
+          "Desc": "Adds a tenth of the barrel's range."
+        },
+        "fbFlashHider": {
+          "Name": "Flash Hider",
+          "Desc": "−10 ft. range, but the shot has no visible muzzle flash."
+        },
+        "fbSuppressor": {
+          "Name": "Suppressor",
+          "Desc": "−20 ft. range, but the shot can't be heard beyond the weapon's normal range."
+        },
+        "fbElementalEnhancer": {
+          "Name": "Elemental Enhancer",
+          "Desc": "+1d6 fire, cold, lightning, poison or acid damage, chosen when you install it."
+        },
+        "fbAdjElemEnhancer": {
+          "Name": "Adjustable Elemental Enhancer",
+          "Desc": "+1d6 fire, cold, lightning, poison or acid damage. You change the element with a bonus action, from the HUD."
+        },
+        "fbEtherealEntangler": {
+          "Name": "Ethereal Entangler",
+          "Desc": "Incorporeal and ethereal creatures are vulnerable to its damage. With a bonus action, its bullets cross into the Ethereal Plane or return to this one."
+        },
+        "fbGunLegs": {
+          "Name": "Gun-Legs",
+          "Desc": "+50 ft. long range while you're prone or behind half cover."
+        },
+        "fbSling": {
+          "Name": "Sling",
+          "Desc": "You draw or stow the weapon for free, and a misfire can't tear it from your hands."
+        },
+        "fbBayonet1h": {
+          "Name": "Bayonet (1H)",
+          "Desc": "Lets you make melee attacks: 1d4 piercing."
+        },
+        "fbBayonet2h": {
+          "Name": "Bayonet (2H)",
+          "Desc": "Lets you make melee attacks: 1d8 piercing."
+        }
+      }
     },
     "Mat": {
       "Err": {
@@ -7199,7 +7300,8 @@
         "brewCycle": "Drink, wear off and cure",
         "mana": "Spell slots for mana potions",
         "styles": "Find a weapon by style",
-        "rivals": "Arm an NPC and return its gear"
+        "rivals": "Arm an NPC and return its gear",
+        "misfires": "Firearm misfires and breakdowns"
       },
       "NoChange": "applying it changed nothing",
       "NotRestored": "removing it does not restore the item: {diff}",
@@ -7218,7 +7320,8 @@
       "ManaNoSlots": "the sheet doesn't have the spell slots where expected",
       "StylesWrong": "the search doesn't find what it should ({n} weapons)",
       "RivalsDetail": "{n} roles, armed and undone",
-      "RivalsStuck": "it wasn't left as it was: {items}"
+      "RivalsStuck": "it wasn't left as it was: {items}",
+      "MisfiresOk": "{n} breakdowns: they apply, take effect and get repaired"
     },
     "MagicArmor": {
       "Act": {
@@ -7962,6 +8065,159 @@
       "greatclub": "greatclub",
       "handaxe": "handaxe",
       "brass-knuckles": "brass knuckles"
+    },
+    "Misfire": {
+      "Fault": {
+        "spark": {
+          "Name": "Weak spark",
+          "Text": "The shot ends in a click and a wisp of smoke. This time it was only a scare."
+        },
+        "jam": {
+          "Name": "Jammed",
+          "Text": "The mechanism seizes with the bullet inside. The weapon won't fire until you repair it.",
+          "Short": "Jammed"
+        },
+        "feed": {
+          "Name": "Feed failure",
+          "Text": "You have to clear it by force, and half the load ends up on the floor. The weapon won't fire until you repair it.",
+          "Short": "Feed stuck"
+        },
+        "sights": {
+          "Name": "Bent sights",
+          "Text": "The kick has knocked the sights loose. The weapon still fires, but takes −2 to attack rolls until you repair it.",
+          "Short": "Bent sights"
+        },
+        "barrel": {
+          "Name": "Fouled barrel",
+          "Text": "Powder has caked inside the barrel. The weapon still fires, but takes −2 to damage rolls until you repair it.",
+          "Short": "Fouled barrel"
+        },
+        "slip": {
+          "Name": "Butterfingers",
+          "Text": "The recoil tears it out of your grip: the weapon lands at your feet. Pick it up with your object interaction.",
+          "Held": "The recoil yanks at {name}, but it's strapped on tight and stays in your hand."
+        },
+        "kick": {
+          "Name": "Wild recoil",
+          "Text": "This time it kicks like a mule. Succeed on a Strength saving throw or be knocked prone."
+        },
+        "bang": {
+          "Name": "Thunderclap",
+          "Text": "All the powder goes off at once next to your ear, and half the jungle has heard it. Succeed on a Constitution saving throw or be deafened for 1 minute."
+        },
+        "flash": {
+          "Name": "Flash in the pan",
+          "Text": "The flare comes out backwards. Succeed on a Constitution saving throw or be blinded until the end of your next turn. The weapon won't fire until you repair it.",
+          "Short": "Flash burnt"
+        },
+        "burn": {
+          "Name": "Burnt hand",
+          "Text": "The chamber spits fire over the hand holding it. The weapon won't fire until you repair it.",
+          "Short": "Blown chamber"
+        },
+        "stray": {
+          "Name": "Stray bullet",
+          "Text": "The bullet does come out, just not where you were aiming: it goes for whoever is closest to the target."
+        },
+        "burst": {
+          "Name": "It blows up!",
+          "Text": "The barrel opens like a flower. Make a Dexterity saving throw: you take the weapon's damage dice as fire damage, or half as much on a success. The weapon won't fire until you repair it, and it's harder to fix (+5 DC).",
+          "Short": "Blown up"
+        }
+      },
+      "Subtitle": "{name} · rolled a {n}",
+      "Rolled": "breakdown {formula} = {n}",
+      "LostRounds": "You lose {n} of the rounds still loaded.",
+      "NoRounds": "Luckily, nothing was left loaded.",
+      "LostRel": "It also loses 1 point of reliability.",
+      "Burned": "{actor} takes {n} fire damage.",
+      "StrayHit": "It hits {target} for {n} {type} damage.",
+      "StrayLost": "There's nobody within 10 feet of the target, so it vanishes into the distance.",
+      "ApplyBtn": "Apply {n} to {target}",
+      "SaveBtn": "{ability} saving throw (DC {dc})",
+      "Rose": "It's worse for wear: its misfire number rises from {from} to {to}.",
+      "AtCap": "Its misfire number is already at {n} and goes no higher.",
+      "SightsReason": "Bent sights: −2",
+      "BarrelReason": "Fouled barrel: −2",
+      "NothingToFix": "{name} is in perfect condition.",
+      "Cleaned": "{name} is cleaner now.",
+      "StillDirty": "{name} is as dirty as before.",
+      "NowAt": "It misfires on {n} or lower.",
+      "RepairWorse": "{name} still isn't right, and the attempt made it worse.",
+      "OilUsed": "gunsmith's oil: DC lowered by 5",
+      "BareHands": "no tools: disadvantage",
+      "RestAll": "{actor} gets their firearms back in shape: {guns}.",
+      "RestClean": "{actor} gives their firearms a thorough cleaning: {guns}.",
+      "RestSome": "{actor} wipes down their firearms (misfire number 1 lower): {guns}.",
+      "HitDone": "{target} takes {n} damage.",
+      "SaveOk": "{actor} succeeds on the saving throw ({total} against DC {dc}).",
+      "SaveBad": "{actor} fails the saving throw ({total} against DC {dc}): {status}.",
+      "BurstHalf": "{actor} pulls away in time ({total} against DC {dc}) and takes {n} fire damage.",
+      "BurstFull": "{actor} takes the full blast ({total} against DC {dc}): {n} fire damage.",
+      "Status": {
+        "prone": "prone",
+        "blinded": "blinded",
+        "deafened": "deafened"
+      },
+      "Repair": {
+        "kit": "Repair: an action and a check with your gunsmith's kit, with advantage (DC {dc}).",
+        "tools": "Repair: an action and a tool check (DC {dc}). A gunsmith's kit would give you advantage.",
+        "none": "Repair: an action and a check by brute force, with disadvantage (DC {dc}). Tools would remove the disadvantage, and a gunsmith's kit would give you advantage."
+      }
+    },
+    "Maker": {
+      "vellamo": {
+        "Name": "Vellamo & Daughters",
+        "Story": "A Baldur's Gate gunshop with four generations of customers who pay late. Slim lines, walnut grips and a touch of vanity."
+      },
+      "cormyr": {
+        "Name": "Royal Arsenal of Cormyr",
+        "Story": "Service weapons of the Purple Dragons: all alike, all numbered, and all stamped with the dragon where it can't be filed off."
+      },
+      "ironbeard": {
+        "Name": "Ironbeard Forge",
+        "Story": "Dwarves who forge barrels the way others forge anvils. They weigh more than they should and outlive their owners."
+      },
+      "quickcog": {
+        "Name": "Quickcog Brothers",
+        "Story": "Three gnomes, two patents and a lawsuit over who invented what. Everything they make has one part too many, and it's usually the good one."
+      },
+      "embersea": {
+        "Name": "Embersea Shipyards",
+        "Story": "Port Nyanzaru powder, made for wet decks and salty hands. The brass turns green; the shot comes out all the same."
+      },
+      "wolfhill": {
+        "Name": "Wolfhill House",
+        "Story": "Hunting rifles from the Dalelands. They're tested at dawn and into the wind, and the ones that miss aren't sold."
+      },
+      "carbonell": {
+        "Name": "Widow Carbonell",
+        "Story": "A very polite lady from Athkatla who makes weapons not meant to be seen. What her husband died of is the question nobody asks."
+      },
+      "thay": {
+        "Name": "Red Works of Thay",
+        "Story": "Assembled on a line, at night, by workers who draw neither pay nor breath. They're cheap to make, and nobody returns one."
+      },
+      "altheria": {
+        "Name": "Arsenals of Altheria",
+        "Story": "The old school: they insist they invented gunpowder, and they have a temple to prove it."
+      },
+      "gond": {
+        "Name": "Workshops of Gond",
+        "Story": "The priests of the god of inventions sign every piece with a toothed wheel. If something didn't exist before, they're testing it here."
+      },
+      "bindlestick": {
+        "Name": "Faz Bindlestick's Workshop",
+        "Story": "Every part fits every other part, and Faz will tell you why whether you ask or not."
+      },
+      "waterdeep": {
+        "Name": "Waterdeep Gunsmiths' Guild",
+        "Story": "Licensed, taxed and registered. It's the weapon a guard will let you carry if you smile."
+      },
+      "nailbiter": {
+        "Name": "Nailbiter",
+        "Story": "It isn't a company; it's a goblin. He charges up front, because happy customers don't always come back."
+      }
     }
   },
   "EXP": {

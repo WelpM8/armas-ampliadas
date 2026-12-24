@@ -25,8 +25,8 @@ export const fazAmmoOf = (meta) => (meta?.cls === "rifle" && ["matchlock", "flin
 
 /** 6 mecanismos de disparo. `costMod` es mayor que en el libro desde el de dos cañones: disparan varias veces y costaban casi como los de un tiro. */
 export const FB_MECHANISMS = Object.freeze({
-  matchlock:      { id: "matchlock",      en: "Matchlock",       es: "Llave de mecha",   costMod: 1,   mag: 1,  reload: "1 action",        reliability: 6, misfire: 1, props: [] },
-  flintlock:      { id: "flintlock",      en: "Flintlock",       es: "Llave de chispa",  costMod: 1.5, mag: 1,  reload: "1 action",        reliability: 6, misfire: 1, props: [] },
+  matchlock:      { id: "matchlock",      en: "Matchlock",       es: "Llave de mecha",   costMod: 1,   mag: 1,  reload: "1 action",        reliability: 6, misfire: 2, props: [] },
+  flintlock:      { id: "flintlock",      en: "Flintlock",       es: "Llave de chispa",  costMod: 1.5, mag: 1,  reload: "1 action",        reliability: 6, misfire: 2, props: [] },
   breakAction:    { id: "breakAction",    en: "Break-Action",    es: "Basculante",       costMod: 4,  mag: 2,  reload: "1 action / 2 BA", reliability: 8, misfire: 1, props: [] },
   boltAction:     { id: "boltAction",     en: "Bolt-Action",     es: "Cerrojo",          costMod: 6,  mag: 5,  reload: "PB",              reliability: 8, misfire: 1, props: ["two"] },
   leverAction:    { id: "leverAction",    en: "Lever-Action",    es: "Palanca",          costMod: 10,  mag: 6,  reload: "PB + 1",          reliability: 8, misfire: 1, props: ["two"] },
@@ -142,7 +142,7 @@ export function buildFazFirearm({ cls = "pistol", mech = "flintlock", body = "ce
   const capacity = cls === "crankGun" ? 60 : M.mag;
   const baseRel = B.kind === "metal" ? Math.max(8, M.reliability) : M.reliability;
   const reliability = noJam ? 10 : (cls === "crankGun" ? 6 : baseRel);
-  const misfire = noJam ? 0 : ((cls === "handCannon" || cls === "crankGun") ? 2 : M.misfire);
+  const misfire = noJam ? 0 : ((cls === "handCannon" || cls === "crankGun") ? 3 : M.misfire);
 
   const props = new Set(["amm", "aaBlackpowder", "aaLLReload", "aaLLReliability", ...(misfire > 0 ? ["aaMisfire"] : []), ...C.props, ...M.props]);
   if (light) props.add("lgt");

@@ -16,7 +16,7 @@ import { applyAimingPenalty } from "./ac.mjs";
 import { contestCard } from "./cards.mjs";
 import { isOilActive, llOilsOf } from "./oils.mjs";
 import { coatingNote } from "./herb-coatings.mjs";
-import { llBrandOf, llRelOf } from "./guns.mjs";
+import { llBrandOf, llLoudDistance, llRelOf } from "./guns.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
 import { REPEAT_SHOT } from "../forge-fx.mjs";
 import { chatCard } from "../chat-card.mjs";
@@ -300,6 +300,7 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   const atLong = distTarget != null && rNorm > 0 && distTarget > rNorm;
   const atClose = distTarget != null && distTarget <= 5;
   if (fbFlags.fbStock === "noStock" && atClose) {
+    addSide(config, "ignores", "nearbyFoe");
     note(config, "aaNotes", loc("Engine.FazNoStockClose"));
   }
   if (fbFlags.fbStock === "noStock" && atLong) {
@@ -322,6 +323,10 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   const fbAtts = Array.isArray(fbFlags.fbAttachments) ? fbFlags.fbAttachments : [];
   if (atLong && fbAtts.includes("fbScope")) { config.parts.push("2"); note(config, "aaReasons", loc("Engine.FazScope")); }
   else if (atLong && fbAtts.includes("fbTubeSight")) { config.parts.push("1"); note(config, "aaReasons", loc("Engine.FazTubeSight")); }
+  if (fbAtts.includes("fbFlashHider")) note(config, "aaNotes", loc("Engine.FazFlashHider"));
+  if (fbAtts.includes("fbSuppressor")) note(config, "aaNotes", loc("Engine.FazSuppressor", { n: llLoudDistance(item) }));
+  if (fbAtts.includes("fbEtherealSight")) note(config, "aaNotes", loc("Engine.FazEtherealSight"));
+  if (fbAtts.includes("fbEtherealEntangler") && fbFlags.fbEthereal) note(config, "aaNotes", loc("Engine.FazEtherealOn"));
   if (atLong && fbAtts.includes("fbGunLegs") && actor?.statuses?.has?.("prone")) note(config, "aaNotes", loc("Engine.FazGunLegs"));
   const csPart = item.getFlag?.(MODULE_ID, "fbCalledShot");
   if (csPart && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-called-shots" || /called\s*shots|disparos\s*precisos/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
@@ -330,6 +335,7 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
     note(config, "aaReasons", loc("Engine.FazCalledShot", { part: csPart }));
   }
   if (atClose && ranged && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-frontliner" || /frontliner|primera\s*l[ií]nea/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
+    addSide(config, "ignores", "nearbyFoe");
     note(config, "aaNotes", loc("Engine.FazFrontliner"));
   }
   if (ranged && actor?.statuses?.has?.("prone") && actor?.items?.some?.(i => i.type === "feat" && (i.flags?.[MODULE_ID]?.id === "fb-feat-mud-lover" || /mud\s*lover|ground\s*hitter|cuerpo\s*a\s*tierra/i.test(`${i.name ?? ""} ${i.system?.identifier ?? ""}`)))) {
@@ -654,8 +660,16 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
     config.parts.push(String(arBonus));
     note(config, "aaReasons", `${loc(`Prop.aaModArcaneReceiver${arBonus}`)} (+${arBonus})`);
   }
-  if (hasProp(item, "aaModTechScope")) note(config, "aaNotes", loc("Engine.LLModTechScope"));
-  if (hasProp(item, "aaModSeekerScope")) note(config, "aaNotes", loc("Engine.LLModSeeker"));
+  if (hasProp(item, "aaModTechScope")) {
+    if (ranged && atLong) addSide(config, "ignores", "range");
+    note(config, "aaNotes", loc("Engine.LLModTechScope"));
+  }
+  if (hasProp(item, "aaModSeekerScope")) {
+    // La cobertura sube la CA del objetivo: ignorarla es sumar lo mismo a la tirada.
+    const cover = !ranged ? 0 : tActor?.statuses?.has?.("coverThreeQuarters") ? 5 : tActor?.statuses?.has?.("coverHalf") ? 2 : 0;
+    if (cover) { config.parts.push(String(cover)); note(config, "aaReasons", `${loc("Prop.aaModSeekerScope")} (+${cover})`); }
+    else note(config, "aaNotes", loc("Engine.LLModSeeker"));
+  }
   if (hasProp(item, "aaModDevilScope")) note(config, "aaNotes", loc("Engine.LLModDevil"));
   if (hasProp(item, "aaModBipodLL")) {
     if (ranged && actor?.statuses?.has?.("prone")) {
@@ -724,12 +738,6 @@ export async function onAttackRolled(rolls, data = {}) {
   }
   if (hasProp(item, "aaAiming") && actor?.isOwner) {
     applyAimingPenalty(actor, item).catch(err => console.warn(`${MODULE_ID} | mira-ca`, err));
-  }
-  if (roll?.isFumble && (item.flags?.[MODULE_ID]?.id ?? item.system?.identifier) === "goblin-firestick") {
-    ChatMessage.create?.({
-      speaker: { alias: actor?.name ?? item.name },
-      content: `<div class="aa-chat-card" style="padding:6px 10px;"><i class="fa-solid fa-fire-flame-curved"></i> ${loc("Engine.GoblinFirestickFumble", { name: item.name })}</div>`
-    });
   }
   if (roll?.isFumble && (hasProp(item, "aaHeated") || hasProp(item, "aaFrozen"))) {
     const key = hasProp(item, "aaHeated") ? "Engine.HeatedFumble" : "Engine.FrozenFumble";

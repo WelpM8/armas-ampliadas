@@ -13,7 +13,7 @@ import { rememberHit } from "./forge-live.mjs";
 import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
-import { armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
+import { isIncorporeal, armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
 import { asGM, register } from "../socket.mjs";
 import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
@@ -21,6 +21,7 @@ import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
 import { coatingDamage, coatingSaveCard, markCoatingHit } from "./herb-coatings.mjs";
 import { consumePoisonHit, poisonSaveCard } from "./poisons.mjs";
 import { llBrandOf } from "./guns.mjs";
+import { hasFault } from "./misfire.mjs";
 import { activeBrands, actorLevel } from "../brands.mjs";
 import { isBaneHandled } from "../bane-bridge.mjs";
 import { DEFIANT } from "../forge-fx.mjs";
@@ -619,6 +620,7 @@ export function onPreDamage(config) {
 
   // Locked & Loaded: propiedades, marcas de fabricante, mods y aceites de arma de fuego
   const llArBonus = hasProp(item, "aaModArcaneReceiver3") ? 3 : hasProp(item, "aaModArcaneReceiver2") ? 2 : hasProp(item, "aaModArcaneReceiver1") ? 1 : 0;
+  if (base && hasFault(item, "barrel")) { base.parts.push("-2"); notes(base, loc("Misfire.BarrelReason")); }
   if (llArBonus && base) {
     base.parts.push(String(llArBonus));
     notes(base, `${loc(`Prop.aaModArcaneReceiver${llArBonus}`)} (+${llArBonus})`);
@@ -881,6 +883,17 @@ export function onPreDamage(config) {
   const fbAttsD = Array.isArray(fbFlagsD.fbAttachments) ? fbFlagsD.fbAttachments : [];
   if (fbAttsD.includes("fbElementalEnhancer") || fbAttsD.includes("fbAdjElemEnhancer")) {
     extra("1d6", fbFlagsD.fbElemType || "fire");
+  }
+  if (fbAttsD.includes("fbElementalReceiver") && base?.options) {
+    const elem = fbFlagsD.fbRecvType || "fire";
+    base.options.type = elem;
+    base.options.types = [elem];
+    notes(base, `${loc("Gunsmith.Att.fbElementalReceiver.Name")}: ${loc(`Damage.${elem}`)}`);
+  }
+  // Enlazador etéreo: los incorpóreos son vulnerables a su daño (una vulnerabilidad dobla).
+  if (fbAttsD.includes("fbEtherealEntangler") && base && isIncorporeal(tActor)) {
+    base.parts = [`(${base.parts.join(" + ")}) * 2`];
+    notes(base, loc("Engine.FazEntangler"));
   }
   // Grim Hollow: Tiro fuerte añade +1 + floor(mod FUE / 2) al daño (además de DES).
   if (hasProp(item, "aaStrongDraw") && base) {

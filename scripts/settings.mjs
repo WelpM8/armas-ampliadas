@@ -48,6 +48,9 @@ export function registerSettings() {
   reg("exoticProficiency", { name: "AA.Settings.exoticProficiency.Name", hint: "AA.Settings.exoticProficiency.Hint", type: String,
     choices: { own: "AA.Settings.exoticProficiency.own", martial: "AA.Settings.exoticProficiency.martial" }, default: "own", requiresReload: true });
   reg("firearmsCommon", { name: "AA.Settings.firearmsCommon.Name", hint: "AA.Settings.firearmsCommon.Hint", type: Boolean, default: false });
+  reg("misfireRules", { name: "AA.Settings.misfireRules.Name", hint: "AA.Settings.misfireRules.Hint", type: String, default: "wild",
+    choices: { wild: "AA.Settings.misfireRules.wild", simple: "AA.Settings.misfireRules.simple", off: "AA.Settings.misfireRules.off" },
+    onChange: () => globalThis.ArmasAmpliadas?.renderHud?.() });
   reg("firearmRules", {
     name: "AA.Settings.firearmRules.Name",
     hint: "AA.Settings.firearmRules.Hint",

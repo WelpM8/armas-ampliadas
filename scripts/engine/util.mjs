@@ -102,6 +102,10 @@ export function shieldBonus(actor) {
   return sh ? (Number(sh.system?.armor?.value) || 0) + (Number(sh.system?.armor?.magicalBonus) || 0) : 0;
 }
 
+/** ¿Es un ser incorpóreo o etéreo (fantasma, espectro, sombra…)? */
+export const isIncorporeal = (actor) => !!actor && /ghost|specter|wraith|banshee|shadow|allip|will-o|ethereal|incorporeal|fantasma|espectro|aparici|sombra|et[eé]re|incorp[oó]re/.test(
+  `${actor.name ?? ""} ${actor.system?.details?.type?.subtype ?? ""} ${actor.system?.details?.type?.custom ?? ""}`.toLowerCase());
+
 /** Turno actual del combate (para «una vez por turno»). */
 export const turnKey = () => game.combat ? `${game.combat.id}.${game.combat.round}.${game.combat.turn}` : null;
 

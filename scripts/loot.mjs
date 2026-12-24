@@ -323,6 +323,7 @@ export async function buildLootEntry(source, entry, opts = {}) {
     itemData.flags ??= {};
     itemData.flags[MODULE_ID] ??= {};
     itemData.flags[MODULE_ID].broken = true;
+    itemData.flags[MODULE_ID].foul = 1;
     const propsArr = Array.isArray(itemData.system?.properties) ? itemData.system.properties : [...(itemData.system?.properties ?? [])];
     if (propsArr.includes("aaBlackpowder")) itemData.flags[MODULE_ID].wet = true;
     if (propsArr.includes("aaLLReliability") || propsArr.includes("aaLLReload")) itemData.flags[MODULE_ID].llQuality = "poor";

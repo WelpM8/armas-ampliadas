@@ -5,7 +5,7 @@
  * que generan no llegan al chat. No cambian nada del mundo (ni la hora, ni otros personajes).
  */
 import { MODULE_ID, VERSION, loc } from "./constants.mjs";
-import { CATALOG } from "./data/catalog.mjs";
+import { CATALOG, byId } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { WEAPON_OIL_BY_ID } from "./data/weapon-oils.mjs";
 import { buildGear, buildItem } from "./build.mjs";
@@ -14,6 +14,8 @@ import { pickStyles, rankWeapons, wantsFromText } from "./data/weapon-styles.mjs
 import { armRival, disarmRival } from "./engine/rivals.mjs";
 import { BREWS } from "./data/brews.mjs";
 import { GEAR } from "./data/gear.mjs";
+import { FAULTS } from "./data/misfires.mjs";
+import { faultsOf, isBroken, mend, misfireInfo, needsCare } from "./engine/misfire.mjs";
 import { manaPick, manaSlots, manaUpdate } from "./data/mana.mjs";
 import { brewAfter, cleanse, onBrewEnd } from "./engine/brews.mjs";
 import { isAuthority } from "./socket.mjs";
@@ -392,6 +394,21 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       ...LL_BRANDS.map(b => ({ label: b.key, flag: "llBrand", apply: (i) => applyFirearmBrand(i, b.key), remove: (i) => removeFirearmBrand(i) })),
       ...["broken", "poor", "premium"].map(q => ({ label: `quality:${q}`, flag: "llQuality", apply: (i) => applyFirearmQuality(i, q), remove: (i) => applyFirearmQuality(i, "average"), cleared: (i) => (i.flags?.[MODULE_ID]?.llQuality ?? "average") === "average" }))
     ]), 1));
+
+    // Fallo: cada avería se aplica, se nota en la tirada, y la reparación, el descanso y la tarjeta la quitan.
+    await check("forge", "misfires", async () => {
+      const [gun] = await actor.createEmbeddedDocuments("Item", [buildItem(byId("fb-revolver"))]), live = () => actor.items?.get?.(gun.id) ?? gun;
+      const bad = [];
+      for (const fault of FAULTS) {
+        await gun.update({ [`flags.${MODULE_ID}.broken`]: !!fault.jams, [`flags.${MODULE_ID}.faults`]: [fault.key], [`flags.${MODULE_ID}.foul`]: 2 });
+        const it = live(), dirty = misfireInfo(it, actor);
+        if (!faultsOf(it).includes(fault.key) || isBroken(it) !== !!fault.jams || dirty.total !== dirty.base + 2) bad.push(fault.key);
+        await it.update(mend(it));
+        if (needsCare(live())) bad.push(`${fault.key} (${loc("Guns.RepairButton")})`);
+      }
+      const mute = CATALOG.filter(e => e.kind === "weapon" && e.maker && !e.props.has("aaMisfire") && e.id !== "gh-flame-bellows").map(e => e.id);
+      return bad.length || mute.length ? fail([...bad, ...mute].join(", ")) : pass(loc("Diag.MisfiresOk", { n: FAULTS.length }));
+    });
 
     /* ---------- Recubrimientos ---------- */
     const [sword, dagger] = await actor.createEmbeddedDocuments("Item", [

@@ -16,6 +16,8 @@ import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R, LL_AMMO, LL_SPECIAL } from
 import { GC_SIMPLE_M, GC_MARTIAL_R, GC_ADVANCED_R, GC_AMMO, GC_ENCHANTED_WEAPONS, GC_SPECIAL } from "./gunpowder-codex.mjs";
 import { FB_SIMPLE_R, FB_MARTIAL_R, FB_AMMO, FB_SPECIAL } from "./faz-bindlestick.mjs";
 import { GOND_WEAPONS } from "./firearms.mjs";
+import { withMisfire } from "./misfires.mjs";
+import { withMaker } from "./firearm-makers.mjs";
 import { GH_ADVANCED_M, GH_ADVANCED_R, GH_AMMO, GH_SPECIAL } from "./grim-hollow.mjs";
 import { TOH_SIMPLE_M, TOH_SIMPLE_R, TOH_MARTIAL_M, TOH_MARTIAL_R, TOH_ARMOR, TOH_AMMO, TOH_MAGIC_WEAPONS, TOH_SPECIAL } from "./tome-of-heroes.mjs";
 import { AD_ARMOR } from "./amethyst-dragon.mjs";
@@ -801,6 +803,7 @@ function makeBoltVariants(baseList) {
   return out;
 }
 
+/** Armas de fuego: número de fallo para todas y fabricante (con nombre propio las que se llamaban igual que otra). */
 const BASE_CATALOG = [
   ...SIMPLE_M.map(weaponEntry("simpleM")), ...MARTIAL_M.map(weaponEntry("martialM")),
   ...SIMPLE_R.map(weaponEntry("simpleR")), ...MARTIAL_R.map(weaponEntry("martialR")),
@@ -845,7 +848,7 @@ const BASE_CATALOG = [
   ...TOH_MARTIAL_M.map(weaponEntry("martialM")), ...TOH_MARTIAL_R.map(weaponEntry("martialR")),
   ...TOH_ARMOR.map(armorEntry), ...TOH_AMMO.map(ammoEntry),
   ...TOH_MAGIC_WEAPONS.map(w => ({ values: {}, ...w, props: new Set(w.props ?? []), cost: typeof w.cost === "number" ? { value: w.cost, denomination: "gp" } : w.cost }))
-];
+].map(e => withMaker(withMisfire(e)));
 const CATALOG_WITH_BOLTS = Object.freeze([...BASE_CATALOG, ...makeBoltVariants(BASE_CATALOG)]);
 export { CATALOG_WITH_BOLTS as CATALOG };
 

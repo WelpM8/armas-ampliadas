@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/catalogo-armas.pdf").resolve()
 WORK = Path(tempfile.mkdtemp(prefix="aa-cat-"))
 GF = Path("/usr/share/fonts/truetype/google-fonts/ofl")
-COLOR = {"simples": "#2c6a4d", "marciales": "#28527a", "avanzadas": "#8c2f27", "exoticas": "#653f7d", "propiedades": "#8a5e0c", "mejoras": "#2f4146"}
+COLOR = {"simples": "#2c6a4d", "marciales": "#28527a", "avanzadas": "#8c2f27", "exoticas": "#653f7d", "fabricantes": "#6b3f1f", "propiedades": "#8a5e0c", "mejoras": "#2f4146"}
 
 
 def make_fonts():

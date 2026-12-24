@@ -18,8 +18,9 @@ import { MAGIC_AMMO_FX } from "./data/magic-ammo-fx.mjs";
 import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 import { MAGIC_GEAR_FX } from "./data/magic-gear-fx.mjs";
 import { FIREARM_PATCHES } from "./data/firearms.mjs";
-import { FIREARMS_WERE } from "./data/firearms-were.mjs";
-import { FB_CLASSES, fazAmmoOf } from "./data/faz-bindlestick.mjs";
+import { FIREARMS_WERE, MISFIRE_WERE } from "./data/firearms-were.mjs";
+import { OLD_NAMES } from "./data/firearm-makers.mjs";
+import { FB_CLASSES, buildFazFirearm, fazAmmoOf } from "./data/faz-bindlestick.mjs";
 import { GUN_ICONS } from "./data/gun-icons.mjs";
 import { isFirearm } from "./data/weapon-styles.mjs";
 import { cycleKind } from "./engine/artillery.mjs";
@@ -186,6 +187,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.10.0": [
+    "<strong>Las armas de fuego se averían:</strong> todas, también las mágicas, tienen un número de fallo. Con ese número o menos en el d20 el disparo falla y se tira 1d12 en la tabla de averías: desde un chasquido hasta que el arma te reviente en las manos, pasando por una bala perdida que le da a quien esté al lado. Cada fallo sube el número en 1, hasta 5.",
+    "<strong>Reparar cuesta una acción y una tirada.</strong> Con kit de armero tienes ventaja; sin herramientas, desventaja. El aceite de armero, el kit de limpieza, los descansos y el mantenimiento también cuentan. Hay un ajuste para dejarlo solo en encasquillarse o quitarlo.",
+    "<strong>Fabricantes:</strong> las que se llamaban igual son ahora modelos de casas distintas: <em>Pistola de chispa Vellamo</em>, <em>de Cormyr</em>, <em>Brasamar</em>… Es nombre e historia, sin beneficios. Las que ya tenéis cambian de nombre si no se lo habíais cambiado vosotros.",
+    "<strong>Piezas, mods y marcas, repasados:</strong> funcionan de verdad la mira táctica avanzada, la mira buscadora, el cerrojo recto, el silenciador, la recámara elemental, el enlazador etéreo, los cargadores rápidos y disparar a quemarropa sin culata. El banco de armero explica qué hace cada accesorio."
+  ],
   "2.9.1": [
     "<strong>Armas de fuego, segunda vuelta:</strong> las de varios tiros pierden la propiedad <em>Carga</em>, que las dejaba en un disparo por turno (el <em>Revólver de percusión</em>, los fusiles de manivela y de torreta, el <em>Rifle de cerrojo (FB)</em>…). Las de un tiro llevan todas las mismas reglas: capacidad 1 y recargar.",
     "<strong>Precios:</strong> suben las que hacían mucho por muy poco, sobre todo las de repetición de Faz Bindlestick y de Locked &amp; Loaded. El <em>Revólver (FB)</em> pasa de 320 a 520 po."
@@ -2056,6 +2063,57 @@ export async function migrateFirearms() {
   return n;
 }
 
+const GEAR_210 = new Set(["gunsmith-oil", "gun-cleaning-kit", "fine-powder-flask", "firearm-repair-kit", "ll-gunsmiths-kit"]);
+/** El nombre nuevo de un arma que se llamaba igual que otra, si conserva el de serie (con «(material)» o «+1» detrás, también). */
+export function renamedGun(id, name) {
+  const old = OLD_NAMES[id], entry = CATALOG_BY_ID.get(id);
+  if (!old || !entry) return null;
+  for (const [was, now] of [[old[0], entry.es], [old[1], entry.en]]) {
+    const rest = name.startsWith(was) ? name.slice(was.length) : null;
+    if (rest !== null && was !== now && (rest === "" || /^ [(+[]/.test(rest))) return now + rest;
+  }
+  return null;
+}
+/**
+ * 2.10.0: todas las armas de fuego fallan (también las mágicas) con el número nuevo, llevan su «Reparar» y dicen quién las
+ * fabrica; las que se llamaban igual que otra estrenan nombre. Lo que el DJ haya cambiado a mano se queda como está.
+ */
+export async function migrateMisfires() {
+  let n = 0;
+  const fix = async (item) => {
+    const f = item?.flags?.[MODULE_ID], id = f?.id, update = {};
+    if (!id || f.improvised) return;
+    const desc = String(item.system?.description?.value ?? "");
+    if (item.type !== "weapon") {
+      const gear = GEAR_210.has(id) ? GEAR.find(g => g.id === id) : null, next = gear ? buildGear(gear).system.description.value : desc;
+      if (gear && desc.includes("aa-item-desc") && next !== desc) { await item.update({ "system.description.value": next }); n++; }
+      return;
+    }
+    const custom = id.startsWith("fb-custom-") ? f.fbMeta : null, entry = custom ? null : CATALOG_BY_ID.get(id);
+    const now = custom ? String(buildFazFirearm({ ...custom }).misfire) : entry?.props?.has("aaMisfire") ? String(entry.values.aaMisfire) : null;
+    if (!now || now === "0") return;
+    const props = [...(item.system?.properties ?? [])], cur = f.props?.aaMisfire;
+    if (!props.includes("aaMisfire") && !String(cur ?? "").startsWith("0")) update["system.properties"] = [...props, "aaMisfire"];
+    if ((cur === undefined || (custom ? ["1", "2"] : MISFIRE_WERE[id] ?? []).includes(String(cur))) && String(cur) !== now) update[`flags.${MODULE_ID}.props.aaMisfire`] = now;
+    if (!actIn(item, "aaRepair00000000")) update["system.activities.aaRepair00000000"] = foundry.utils.deepClone(buildItem(entry ?? CATALOG_BY_ID.get("fb-flintlock-pistol")).system.activities.aaRepair00000000);
+    // El encasquillado de calidad pobre pasa a ser una avería más.
+    if (f.llMalfunction) { unsetPath(update, `flags.${MODULE_ID}.llMalfunction`); update[`flags.${MODULE_ID}.broken`] = true; update[`flags.${MODULE_ID}.faults`] = ["jam"]; }
+    else if (f.broken) update[`flags.${MODULE_ID}.faults`] = ["jam"];
+    if (entry) {
+      const name = renamedGun(id, String(item.name ?? ""));
+      if (name) update.name = name;
+      const next = preserveCustomBlocks(buildItem(entry).system.description.value, desc);
+      if (desc.includes("aa-item-desc") && next !== desc) update["system.description.value"] = (desc.match(/^<p class="aa-chult-repair-note">.*?<\/p>/)?.[0] ?? "") + next;
+    }
+    if (!Object.keys(update).length) return;
+    await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -2075,6 +2133,7 @@ export async function runMigrations() {
     + await once("2.7.57", migrateArcanisActs, "botones de Arcanis y textos")
     + await once("2.8.0", migrateTwoHandedChain, "cadena a dos manos")
     + await once("2.9.1", migrateFirearms, "armas de fuego")
+    + await once("2.10.0", migrateMisfires, "fallos y fabricantes")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

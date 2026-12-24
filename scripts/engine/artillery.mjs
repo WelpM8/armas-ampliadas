@@ -69,7 +69,7 @@ const barrels = (item) => Math.max(2, Number(propValue(item, "aaLongLoad")) || N
 
 /** Hay que accionar el cerrojo (acción adicional) entre disparos, salvo con Cerrojo recto. Palanca y corredera, nunca. */
 export function cycleKind(item) {
-  if (hasProp(item, "aaStraightPull")) return null;
+  if (hasProp(item, "aaStraightPull") || item?.flags?.[MODULE_ID]?.fbAttachments?.includes?.("fbStraightbolt")) return null;
   return /bolt-action|anti-material|cerrojo|antimaterial/i.test(`${item?.flags?.[MODULE_ID]?.id ?? ""} ${item?.name ?? ""}`) ? "bonus" : null;
 }
 

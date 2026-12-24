@@ -20,14 +20,17 @@ import { syncWeaponBane } from "../bane-bridge.mjs";
 import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
-import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, misfireOf } from "../engine/guns.mjs";
+import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, quickLoad, readyLoader } from "../engine/guns.mjs";
+import { faultsOf, hasFault, misfireInfo, needsCare, repairDCOf, repairTools } from "../engine/misfire.mjs";
+import { FAULT } from "../data/misfires.mjs";
+import { FB_ATTACHMENTS } from "../data/faz-bindlestick.mjs";
 import { toggleGlow } from "../engine/cards.mjs";
 import { AD_GEAR_BY_ID, SECONDS_PER_DAY, clearAddictionState, getIntoxicationState, intoxicationPenaltiesFor, recoverIntoxication } from "../engine/intoxication.mjs";
 import { targetsOf, unsetPath } from "../engine/util.mjs";
 import { getMerchants } from "../merchants.mjs";
 import { openForge, openForgeManual } from "./forge-app.mjs";
 import { openGunsmith } from "./gunsmith-app.mjs";
-import { gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
+import { FB_ELEMENTS, gunsmithFirearms, gunsmithKitOf, isRuined, needsRepair } from "../engine/gunsmith.mjs";
 import { openLoot } from "./loot-app.mjs";
 import { coatingHudInfo, coatingOf, coatingTimeText, herbCoatingRemoval } from "../engine/herb-coatings.mjs";
 import { coatingMagicUpdate } from "../engine/coatings.mjs";
@@ -140,7 +143,7 @@ function attackSummaryOf(actor, item, activity) {
   const actBonus = Number.isFinite(rawActBonus) ? rawActBonus : 0;
   const rsKey = item.flags?.[MODULE_ID]?.runestone?.key;
   const runeBonus = rsKey === "fimr:precision" ? 1 : 0;
-  const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) + (hasProp(item, "aaModMasterworkBuild") ? 1 : 0);
+  const upgBonus = (hasProp(item, "aaKeenBalance") ? 1 : 0) - (hasFault(item, "sights") ? 2 : 0);
   const itemsList = actor.items?.contents ?? [...(actor.items ?? [])];
   const hasArchery = isRanged && itemsList.some(i => i.type === "feat" && /archery|arquer[ií]a/i.test(i.name ?? ""));
   const styleBonus = hasArchery ? 2 : 0;
@@ -212,8 +215,8 @@ function modesOf(item) {
 
 function actionsOf(item, mainId, actor = item.actor ?? item.parent) {
   return activitiesOf(item).filter(a => actId(a) !== mainId && actId(a) !== "aaGlow0000000000")
-    // Reparar, sólo si está rota; el golpe con el asta, sólo con la dote.
-    .filter(a => actId(a) !== "aaRepair00000000" || isBroken(item))
+    // Reparar, sólo si está averiada o sucia; el golpe con el asta, sólo con la dote.
+    .filter(a => actId(a) !== "aaRepair00000000" || needsCare(item))
     .filter(a => actId(a) !== "aaMaintain000000" || llMaxRel(item) > 0)
     .filter(a => actId(a) !== "aaReload00000000" || capacityOf(item) > 0 || llMaxReload(item) > 0 || hasProp(item, "aaReload"))
     .filter(a => actId(a) !== "aaPolearm0000000" || hasPolearmMaster(actor))
@@ -335,15 +338,13 @@ export function statesOf(actor, item) {
   if (hasProp(item, "hvy") && getSetting("smallHeavy") && SMALL.includes(actor.system?.traits?.size) && !f.small)
     out.push({ key: "small", icon: PROP_ICONS.hvy, label: loc("Hud.SmallHeavy"), css: "bad" });
   if (capacityOf(item)) { const n = loadedOf(item), max = capacityOf(item); out.push({ key: "loaded", icon: PROP_ICONS.aaCapacity, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" }); }
-  if (isBroken(item)) {
-    const dc = 10 + misfireOf(item, actor) + (globalThis.ArmasAmpliadas?.isMeatgrinder?.("guns") ? 2 : 0);
-    const hasOil = (actor?.items ?? []).some(i => i.flags?.[MODULE_ID]?.id === "gunsmith-oil" && Number(i.system?.quantity) > 0);
-    const hasTinker = (actor?.items ?? []).some(i => i.type === "tool" && (/tinker|hojalatero|chapucero/i.test(i.name ?? "") || i.system?.type?.baseItem === "tinker"));
-    const tipKey = item?.flags?.[MODULE_ID]?.book === "asinine"
-      ? "Hud.BrokenTipAsinine"
-      : (hasOil ? "Hud.BrokenTipOil" : (hasTinker ? "Hud.BrokenTipDC" : "Hud.BrokenTipNoTools"));
-    out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad", tip: loc(tipKey, { dc }) });
-  }
+  const repairTip = () => loc(`Misfire.Repair.${repairTools(actor)}`, { dc: repairDCOf(item, actor) });
+  for (const k of faultsOf(item)) out.push({ key: `fault-${k}`, icon: FAULT[k].icon, label: loc(`Misfire.Fault.${k}.Short`), css: FAULT[k].jams ? "bad" : "warn", tip: `${loc(`Misfire.Fault.${k}.Name`)}. ${repairTip()}` });
+  if (isBroken(item) && !faultsOf(item).some(k => FAULT[k].jams)) out.push({ key: "broken", icon: PROP_ICONS.aaMisfire, label: loc("Hud.Broken"), css: "bad", tip: repairTip() });
+  const mis = misfireInfo(item, actor);
+  if (mis.total) out.push({ key: "misfire", icon: PROP_ICONS.aaMisfire, label: loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", { n: mis.total, base: mis.base }), css: mis.total >= 4 ? "bad" : mis.foul ? "warn" : "",
+    tip: loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", { n: mis.total, base: mis.base }) });
+  for (const k of Array.isArray(f.fbAttachments) ? f.fbAttachments : []) if (FB_ATTACHMENTS[k]) out.push({ key: `fb-${k}`, icon: "fa-solid fa-puzzle-piece", label: loc(`Gunsmith.Att.${k}.Name`), css: "", tip: loc(`Gunsmith.Att.${k}.Desc`) });
   if (llMaxReload(item)) {
     const n = llReloadOf(item), max = llMaxReload(item);
     out.push({ key: "llLoaded", icon: PROP_ICONS.aaLLReload, label: loc("Hud.Loaded", { n, max }), css: n > 0 ? "" : "bad" });
@@ -488,6 +489,10 @@ export function toolsOf(item) {
   if (hasProp(item, "aaModDoubleBarrel") && llReloadOf(item) > 0) {
     out.push({ action: "doubleBarrel", icon: "fa-solid fa-equals", label: loc("Hud.DoubleBarrelBtn") });
   }
+  const actorHere = item.actor ?? item.parent, magMax = llMaxReload(item) || capacityOf(item);
+  if (magMax && (llMaxReload(item) ? llReloadOf(item) : loadedOf(item)) < magMax && readyLoader(actorHere, item)) out.push({ action: "quickLoad", icon: "fa-solid fa-bolt", label: loc("Hud.QuickLoad") });
+  if (f.fbAttachments?.includes?.("fbAdjElemEnhancer")) out.push({ action: "fbElement", icon: "fa-solid fa-gem", label: loc("Hud.FbElement", { type: loc(`Damage.${f.fbElemType || "fire"}`) }), on: true });
+  if (f.fbAttachments?.includes?.("fbEtherealEntangler")) out.push({ action: "fbEthereal", icon: "fa-solid fa-ghost", label: loc("Hud.FbEthereal"), on: !!f.fbEthereal });
   if (hasProp(item, "aaModIlluminator")) {
     out.push({ action: "illuminator", icon: "fa-solid fa-lightbulb", label: loc("Hud.IlluminatorBtn"), on: !!f.illuminatorOn });
   }
@@ -1886,6 +1891,9 @@ export async function hudAction(actor, action, data = {}, event = null) {
     case "hummingbirdReload": return llHummingbirdReload(item);
     case "hexBreakerUse": return llUseHexBreaker(item);
     case "doubleBarrel": { const m = modesOf(item)[0]; return m ? attackWith(item, m.activity, m.mode, event, { disadvantage: true }) : null; }
+    case "quickLoad": return quickLoad(actor, item);
+    case "fbEthereal": return item.setFlag(MODULE_ID, "fbEthereal", !item.flags?.[MODULE_ID]?.fbEthereal);
+    case "fbElement": { const cur = item.flags?.[MODULE_ID]?.fbElemType || "fire", next = FB_ELEMENTS[(FB_ELEMENTS.indexOf(cur) + 1) % FB_ELEMENTS.length]; return item.setFlag(MODULE_ID, "fbElemType", next); }
     case "illuminator": return toggleIlluminator(actor, item);
     case "prismaticType": return pickPrismaticType(item);
     case "inspect": return item?.sheet?.render?.({ force: true });
@@ -2398,6 +2406,7 @@ export function weaponDetailsHTML(actor, item) {
     ].join("");
     const chips = [];
     if (fw.quality) chips.push(`<span class="aa-hud-firearm-stat ${fw.quality.css}" data-tooltip="${esc(fw.quality.tip)}"><i class="fa-solid fa-award" inert></i> ${esc(fw.quality.label)}</span>`);
+    for (const s of statesOf(actor, item).filter(x => x.key === "misfire" || x.key === "broken" || x.key.startsWith("fault-"))) chips.push(`<span class="aa-hud-firearm-stat ${s.css}" data-tooltip="${esc(s.tip ?? "")}"><i class="${esc(s.icon)}" inert></i> ${esc(s.label)}</span>`);
     if (fw.malfunctioned) chips.push(`<span class="aa-hud-firearm-stat bad"><i class="fa-solid fa-triangle-exclamation" inert></i> ${esc(loc("Hud.LLMalfunction"))}</span>`);
     if (fw.brand) chips.push(`<span class="aa-hud-firearm-stat" data-tooltip="${esc(fw.brand.tip)}"><i class="fa-solid fa-industry" inert></i> ${esc(fw.brand.label)}</span>`);
     if (fw.loudFt !== null) chips.push(`<span class="aa-hud-firearm-stat"><i class="fa-solid fa-volume-high" inert></i> ${esc(loc("Hud.LoudFt", { ft: fw.loudFt }))}</span>`);

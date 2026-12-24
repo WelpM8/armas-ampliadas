@@ -596,7 +596,7 @@ export class ForgeApp extends ApplicationV2 {
     }
     const statMap = {
       aaDefensive: [["AC", "+1"]], aaBolstered: [["AC", "+1"]], aaShielded: [["AC", "+1"]],
-      aaKeenBalance: [["Atk", "+1"]], aaModMasterworkBuild: [["Atk", "+1"]],
+      aaKeenBalance: [["Atk", "+1"]],
       aaHeavyStriking: [["Dmg", "+1"]], aaHeated: [["Dmg", "+1dW🔥"]], aaFrozen: [["Dmg", "+1d4❄️"]],
       aaSlaying: [["Dmg", "+2d6"]], aaVengeful: [["Dmg", "+1d6"]],
       "fimr:precision": [["Atk", "+1"]], "fimr:might": [["Dmg", "+1"]], "fimr:defense": [["AC", "+1"]],

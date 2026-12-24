@@ -182,7 +182,12 @@ assert.equal(llQualityOf(gun), "broken");
 assert.equal(onGunPreAttack({ subject: { item: gun, actor } }), false, "Broken firearm blocks attack");
 
 await applyFirearmQuality(gun, "poor");
-await onGunRolled([{ d20: { total: 1 } }], { subject: { item: gun, actor } });
+{ // Sin reglas de fallo conserva la de su libro; con ellas, la calidad pobre suma 1 al número (misfires.test).
+  const before = globalThis.game.settings?.get;
+  globalThis.game.settings = { ...(globalThis.game.settings ?? {}), get: (m, k) => k === "misfireRules" ? "off" : before?.(m, k) };
+  await onGunRolled([{ d20: { total: 1 } }], { subject: { item: gun, actor } });
+  globalThis.game.settings = { ...globalThis.game.settings, get: before };
+}
 assert.equal(isLLMalfunctioned(gun), true, "Poor firearm malfunctions on natural 1");
 assert.equal(onGunPreAttack({ subject: { item: gun, actor } }), false, "Malfunctioned firearm blocks attack");
 await llFixMalfunction(gun);
@@ -419,7 +424,7 @@ assert.equal(llMaxRel(corePistol), 6, "Unified: Core pistol reliability = d6");
 assert.equal(llMaxRel(matchlock), 4, "Unified: Matchlock reliability = d4");
 assert.equal(llMaxReload(leverRifle), 6, "Unified: Lever-action rifle reload = 6");
 assert.equal(llMaxRel(leverRifle), 8, "Unified: Lever-action rifle reliability = d8");
-assert.equal(misfireOf(galoreArq), 0, "Unified: Galore arquebus suppresses classic misfire");
+assert.equal(misfireOf(galoreArq), 2, "Unified: misfires too");
 assert.equal(isLLFirearm(chukonu), false, "Chu-ko-nu crossbow is NOT a firearm");
 assert.equal(capacityOf(chukonu), 6, "Chu-ko-nu keeps classic aaCapacity = 6");
 assert.ok(corePistol.system.activities.get("aaMaintain000000"), "Core pistol has Maintain activity");
@@ -428,13 +433,13 @@ const origSettingsGet = globalThis.game.settings?.get;
 globalThis.game.settings = { ...(globalThis.game.settings ?? {}), get: (m, k) => k === "firearmRules" ? "classic" : origSettingsGet?.(m, k) };
 assert.equal(isLLFirearm(gun), false, "Classic mode disables L&L rules on gun");
 assert.equal(llMaxRel(gun), 0, "Classic mode disables L&L reliability");
-assert.equal(misfireOf(galoreArq), 3, "Classic mode restores Galore misfire");
+assert.equal(misfireOf(galoreArq), 2, "Classic: same number");
 assert.equal(capacityOf(galoreArq), 1, "Classic mode restores Galore capacity");
 
 globalThis.game.settings = { ...(globalThis.game.settings ?? {}), get: (m, k) => k === "firearmRules" ? "lockedLoadedOnly" : origSettingsGet?.(m, k) };
 assert.equal(isLLFirearm(gun), true, "lockedLoadedOnly enables L&L gun");
 assert.equal(isLLFirearm(galoreArq), false, "lockedLoadedOnly leaves Galore gun classic");
-assert.equal(misfireOf(galoreArq), 3, "lockedLoadedOnly keeps Galore misfire");
+assert.equal(misfireOf(galoreArq), 2, "lockedLoadedOnly: same number");
 
 globalThis.game.settings = { ...(globalThis.game.settings ?? {}), get: (m, k) => k === "firearmRules" ? "unified" : origSettingsGet?.(m, k) };
 

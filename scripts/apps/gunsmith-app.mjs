@@ -10,11 +10,13 @@ import { MODULE_ID, esc, loc } from "../constants.mjs";
 import { wbPlaque, wbIndex, wbHeading, wbFoot, wbReplace } from "./workbench.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
+import { faultsOf, misfireInfo } from "../engine/misfire.mjs";
+import { FAULT } from "../data/misfires.mjs";
 import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf } from "../engine/guns.mjs";
 import { byId } from "../data/catalog.mjs";
 import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MECHANISMS, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import {
-  ALL_CRAFT_FIREARMS, GC_CRAFT_FIREARMS, craftFazModularFirearm, installFazAttachment, MOD_SLOTS, attachMod, attachableMods, cartridgeCountOf, craftCodexAmmo, craftCodexFirearm,
+  ALL_CRAFT_FIREARMS, FB_ELEMENTS, FB_ELEMENT_FLAG, GC_CRAFT_FIREARMS, craftFazModularFirearm, installFazAttachment, MOD_SLOTS, attachMod, attachableMods, cartridgeCountOf, craftCodexAmmo, craftCodexFirearm,
   detachMod, gunpowderDosesOf, gunsmithFirearms, gunsmithKitOf, isRuined, isSabotaged, maintainFirearms,
   maintainLimit, modChangeLimit, modSlotsOf, needsRepair, repairDC, repairClass, repairFirearm, sabotageFirearm
 } from "../engine/gunsmith.mjs";
@@ -36,7 +38,10 @@ function statusChips(item) {
   if (q !== "average") chips.push(`<span class="aa-gs-chip${q === "broken" ? " is-bad" : q === "premium" ? " is-good" : ""}">${esc(loc(`LLQuality.${q}`))}</span>`);
   if (isRuined(item)) chips.push(`<span class="aa-gs-chip is-bad"><i class="fa-solid fa-skull" inert></i> ${esc(loc("Gunsmith.ChipRuined"))}</span>`);
   if (isSabotaged(item)) chips.push(`<span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Gunsmith.SabotagedTip"))}"><i class="fa-solid fa-screwdriver-wrench" inert></i> ${esc(loc("Gunsmith.ChipSabotaged"))}</span>`);
-  if (item.flags?.[MODULE_ID]?.broken) chips.push(`<span class="aa-gs-chip is-bad">${esc(loc("Gunsmith.ChipBroken"))}</span>`);
+  for (const k of faultsOf(item)) chips.push(`<span class="aa-gs-chip ${FAULT[k].jams ? "is-bad" : "is-warn"}">${esc(loc(`Misfire.Fault.${k}.Short`))}</span>`);
+  if (item.flags?.[MODULE_ID]?.broken && !faultsOf(item).some(k => FAULT[k].jams)) chips.push(`<span class="aa-gs-chip is-bad">${esc(loc("Gunsmith.ChipBroken"))}</span>`);
+  const mis = misfireInfo(item, item.actor ?? item.parent);
+  if (mis.total) chips.push(`<span class="aa-gs-chip${mis.foul ? " is-warn" : ""}" data-tooltip="${esc(loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", { n: mis.total, base: mis.base }))}">${esc(loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", { n: mis.total, base: mis.base }))}</span>`);
   if (isLLMalfunctioned(item)) chips.push(`<span class="aa-gs-chip is-warn">${esc(loc("Gunsmith.ChipJammed"))}</span>`);
   const mods = Object.values(modSlotsOf(item)).filter(Boolean).length;
   if (mods) chips.push(`<span class="aa-gs-chip"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.ChipMods", { n: mods }))}</span>`);
@@ -194,8 +199,9 @@ export function gunsmithHTML(actor, st) {
     + fbField(loc("Gunsmith.FbBarrel"), "fbBarrel", fbOpt(FB_BARRELS, fb.barrel))
     + fbField(loc("Gunsmith.FbStock"), "fbStock", fbOpt(FB_STOCKS, fb.stock))
     + fbField(loc("Gunsmith.FbAtt"), "fbAtt", fbAttOpts)
+    + (fb.att ? `<p class="hint">${esc(loc(`Gunsmith.Att.${fb.att}.Desc`))}</p>` : "")
     + fbPreview
-    + (modGun ? `<h4 class="aa-wb-subhead">${esc(loc("Gunsmith.FbInstallHead", { name: modGun.name }))}</h4><div class="aa-gs-modbar"><select name="fbInstallAtt" aria-label="${esc(loc("Gunsmith.FbInstallAtt"))}">${fbOpt(FB_ATTACHMENTS, st.fbInstallAtt ?? "fbScope")}</select><button type="button" class="wb-btn" data-action="installFbAtt"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.FbInstallBtn"))}</button></div>` : "")
+    + (modGun ? `<h4 class="aa-wb-subhead">${esc(loc("Gunsmith.FbInstallHead", { name: modGun.name }))}</h4><div class="aa-gs-modbar"><select name="fbInstallAtt" aria-label="${esc(loc("Gunsmith.FbInstallAtt"))}">${fbOpt(FB_ATTACHMENTS, st.fbInstallAtt ?? "fbScope")}</select><button type="button" class="wb-btn" data-action="installFbAtt"><i class="fa-solid fa-plus" inert></i> ${esc(loc("Gunsmith.FbInstallBtn"))}</button></div><p class="hint">${esc(loc(`Gunsmith.Att.${st.fbInstallAtt ?? "fbScope"}.Desc`))}</p>` : "")
     + `</section>`;
 
   // Índice lateral y barra inferior según la sección.
@@ -269,9 +275,17 @@ export class GunsmithApp extends ApplicationV2 {
         const sel = this.element.querySelector('select[name="fbInstallAtt"]');
         const key = sel?.value;
         if (!gun || !key) return;
-        const r = await installFazAttachment(this.actor, gun, key);
+        let element = null;
+        if (FB_ELEMENT_FLAG[key]) {
+          const opts = FB_ELEMENTS.map(t => `<option value="${t}">${esc(loc(`Damage.${t}`))}</option>`).join("");
+          element = await foundry.applications.api.DialogV2.prompt({ window: { title: loc(`Gunsmith.Att.${key}.Name`) },
+            content: `<div class="form-group"><label>${esc(loc("Forge.Damage"))}</label><div class="form-fields"><select name="element">${opts}</select></div></div>`,
+            ok: { label: loc("Gunsmith.FbInstallBtn"), callback: (_e, btn) => btn.form?.elements?.element?.value ?? "fire" }, rejectClose: false }).catch(() => null);
+          if (!element) return;
+        }
+        const r = await installFazAttachment(this.actor, gun, key, { element });
         if (!r.ok) ui.notifications?.warn?.(r.error);
-        else ui.notifications?.info?.(loc("Gunsmith.Attached", { mod: FB_ATTACHMENTS[key]?.es ?? key, name: gun.name }));
+        else ui.notifications?.info?.(loc("Gunsmith.Attached", { mod: loc(`Gunsmith.Att.${key}.Name`), name: gun.name }));
         this.render();
       },
       craftFazModular: async function () {
@@ -332,6 +346,7 @@ export class GunsmithApp extends ApplicationV2 {
         this.render();
       });
     }
+    content.querySelector('select[name="fbInstallAtt"]')?.addEventListener("change", (ev) => { this.st.fbInstallAtt = ev.target.value; this.render(); });
     content.querySelector('select[name="craftGun"]')?.addEventListener("change", (ev) => { this.st.craftGunId = ev.target.value; });
     content.querySelector('input[name="maintaining"]')?.addEventListener("change", (ev) => {
       this.st.maintaining = ev.target.checked;

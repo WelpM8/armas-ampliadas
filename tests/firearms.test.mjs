@@ -36,6 +36,7 @@ for (const [id, p] of Object.entries(FIREARM_PATCHES)) for (const k of p.addProp
 const { FB_CLASSES } = await imp("data/faz-bindlestick.mjs");
 for (const e of plain.filter(x => x.fbMeta)) assert.equal(`${e.damage.number}d${e.damage.die}`, FB_CLASSES[e.fbMeta.cls].dmg, `${e.id}: como las montadas en la armería`);
 
+for (const e of plain) if (e.id !== "gh-flame-bellows") assert(!e.props.has("lod"), `${e.id}: «Carga» la deja en un tiro por turno`);
 /* ---------- Talleres de Gond ---------- */
 assert.equal(GOND_WEAPONS.length, 31); assert.equal(GOND_WEAPONS.filter(w => w.rarity).length, 7);
 for (const w of GOND_WEAPONS) {
@@ -63,14 +64,16 @@ assert.equal(G.llMaxReload(live("toh-dwarven-revolving-musket")), 8, "su cargado
 /* ---------- migración ---------- */
 const { migrateFirearms } = await imp("migrate.mjs");
 {
-  const back = (id) => { const d = live(id), was = FIREARMS_WERE[id] ?? {}, raw = CATALOG.find(e => e.id === id); const [n, f] = (was.dice ?? `${d.system.damage.base.number}d${d.system.damage.base.denomination}`).split("d").map(Number); Object.assign(d.system.damage.base, { number: n, denomination: f }); if (was.gp !== undefined) d.system.price.value = was.gp; if (was.aaMisfire) d.flags[M].props.aaMisfire = was.aaMisfire;
+  const back = (id) => { const d = live(id), was = FIREARMS_WERE[id] ?? {}, raw = CATALOG.find(e => e.id === id); const [n, f] = (was.dice ?? `${d.system.damage.base.number}d${d.system.damage.base.denomination}`).split("d").map(Number); Object.assign(d.system.damage.base, { number: n, denomination: f }); if (was.gp) d.system.price.value = was.gp[0]; if (was.aaMisfire) d.flags[M].props.aaMisfire = was.aaMisfire;
     d.system.properties = new Set(raw.props); d.img = "icons/weapons/guns/gun-purple.webp"; d.effects ??= []; d.createEmbeddedDocuments = async (_t, l) => d.effects.push(...l); return d; };
   const rev = back("aa-revolver"), lever = back("aa-lever-action-rifle"), bolt = back("aa-bolt-action-rifle"), mine = back("aa-musket"), sword = { ...live("longsword") };
   lever.system.activities.aaCycleAction000 = { type: "utility", activation: { type: "bonus" } }; lever.flags[M].unchambered = true; bolt.system.activities.aaCycleAction000.activation.type = "action";
   Object.assign(mine.system.damage.base, { number: 3, denomination: 12 }); mine.system.price.value = 7; mine.img = "mi/foto.webp";
-  game.items = [rev, lever, bolt, mine, sword]; assert(await migrateFirearms() >= 4);
+  const perc = back("percussion-revolver"), pist = back("blackpowder-pistol"), recent = live("fb-revolver"); recent.system.price.value = 320; assert(perc.system.properties.has("lod"));
+  game.items = [rev, lever, bolt, mine, sword, perc, pist, recent]; assert(await migrateFirearms() >= 4);
   assert.deepEqual([rev.system.damage.base.number, rev.system.damage.base.denomination, rev.system.price.value, rev.flags[M].props.aaMisfire], [2, 8, 900, "2"]); assert([...rev.system.properties].includes("aaBrutal")); assert.equal(rev.img, GUN_ICONS["aa-revolver"]);
   assert(!lever.system.activities.aaCycleAction000 && !lever.flags[M].unchambered, "la palanca no se queda atascada"); assert.equal(bolt.system.activities.aaCycleAction000.activation.type, "bonus");
+  assert(![...perc.system.properties].includes("lod") && ![...pist.system.properties].includes("lod")); assert([...pist.system.properties].includes("aaCapacity") && pist.flags[M].props.aaCapacity === "1"); assert.equal(recent.system.price.value, 520, "también desde la 2.9.0");
   assert.deepEqual([mine.system.damage.base.number, mine.system.damage.base.denomination, mine.system.price.value, mine.img], [3, 12, 7, "mi/foto.webp"], "lo que cambió el DJ se queda");
 }
 console.log("firearms OK");

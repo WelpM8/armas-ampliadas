@@ -23,7 +23,7 @@ assert.equal(FB_FEATS.length, 9, "9 dotes");
 // Constructor modular: revólver de muestra (p. 5)
 const rev = buildFazFirearm({ cls: "pistol", mech: "cylinderAction", body: "cedar", barrel: "short", stock: "noStock" });
 assert.equal(rev.weight, 3);
-assert.equal(rev.cost, 320);
+assert.equal(rev.cost, 520);
 assert.deepEqual(rev.range, [30, 60]);
 assert.equal(rev.light, true);
 

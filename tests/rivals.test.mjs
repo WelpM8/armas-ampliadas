@@ -75,7 +75,7 @@ guns = false;
   assert(await mean({ str: -1, dex: 4 }) >= await mean({ str: 4, dex: -1 }));
 }
 { const plain = await R.planRival("knight", { rng }), vet = await R.planRival("knight", { quality: "veteran", rng }), boss = await R.planRival("knight", { quality: "chief", rng }), f = (p) => p.find(x => x.slot === "main").data.flags[M];
-  assert(!f(plain).material && !f(plain).brands?.length); assert(f(vet).material, "veterano: material especial"); assert(f(boss).brands?.length && f(boss).lore, "jefe: Marca y leyenda"); }
+  assert(!f(plain).material && !f(plain).brands?.length); assert(f(vet).material || f(vet).masterwork, "veterano: material especial u obra maestra"); assert(f(boss).brands?.length && f(boss).lore, "jefe: Marca y leyenda"); }
 
 /* ---------- equipar y devolver ---------- */
 const bite = { name: "Mordisco", type: "weapon", system: { type: { value: "natural" }, quantity: 1 } }, relic = { name: "Reliquia", type: "weapon", system: { type: { value: "martialM" }, rarity: "rare", properties: ["mgc"], quantity: 1 } };

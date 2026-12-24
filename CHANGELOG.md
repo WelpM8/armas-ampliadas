@@ -1,3 +1,10 @@
+## 2.9.1
+
+- «Carga» (un disparo por acción) desaparece de 45 armas de fuego: en las de varios tiros anulaba el cargador; en las de un tiro sobraba, porque ya se recargan. Las que solo tenían esa regla ganan Capacidad 1 y Recargar.
+- Precios según el daño por turno medido: Faz Bindlestick de dos cañones, cerrojo, palanca y tambor (`costMod`, también en la armería), Locked & Loaded de repetición y *Rifle de caza doble*.
+- `applyTacticalRebalance` admite `dropProps` también en armas sin `addProps`.
+- La migración de armas de fuego se repite: vale desde la 2.8 y desde la 2.9.0.
+
 ## 2.9.0
 
 ### Armas de fuego
@@ -14,7 +21,7 @@
 - **Fiabilidad:** baja 1 cada seis balas recargadas (`flags.llRounds`); con cargadores de seis o más, en cada recarga, como antes.
 - **Palanca y corredera:** se accionan con el propio ataque. **Cerrojo:** acción adicional (antes, acción); con Cerrojo recto, gratis.
 - **Uso cuerpo a cuerpo:** hace el daño del arma que indica (antes, siempre 1d8).
-- 27 armas de fuego de Faz Bindlestick, Grim Hollow y Tome of Heroes no decían qué munición usan, y las de *Tome of Heroes* no se recargaban nunca. Las que se montan por piezas en la armería llevaban el icono de una espada.
+- 31 armas de fuego de Faz Bindlestick, Grim Hollow y Tome of Heroes no decían qué munición usan, y las de *Tome of Heroes* no se recargaban nunca. Las que se montan por piezas en la armería llevaban el icono de una espada.
 - El *Mosquete giratorio enano* cargaba una sola bala: su cargador es de ocho.
 - **Cuerda silenciosa** en un arma de fuego: el disparo se oye a 5 pies.
 

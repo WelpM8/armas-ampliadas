@@ -417,9 +417,9 @@ export function applyTacticalRebalance(entry) {
   if (typeof patch.costGp === "number") {
     out.cost = { value: patch.costGp, denomination: "gp" };
   }
-  if (patch.addProps?.length) {
+  if (patch.addProps?.length || patch.dropProps?.length) {
     const nextProps = new Set([...(entry.props ?? [])].filter(k => !patch.dropProps?.includes(k)));
-    for (const k of patch.addProps) nextProps.add(k);
+    for (const k of patch.addProps ?? []) nextProps.add(k);
     out.props = nextProps;
   }
   if (patch.values) {

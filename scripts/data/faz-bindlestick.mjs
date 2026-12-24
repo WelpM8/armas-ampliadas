@@ -23,14 +23,14 @@ export const FB_CLASSES = Object.freeze({
 const FB_AMMO_OF = Object.freeze({ pistol: "firearmBullet", rifle: "rifleRound", blunderbuss: "shotgunShell", handCannon: "cannonball", crankGun: "firearmBullet" });
 export const fazAmmoOf = (meta) => (meta?.cls === "rifle" && ["matchlock", "flintlock"].includes(meta.mech) ? "firearmBullet" : FB_AMMO_OF[meta?.cls] ?? "firearmBullet");
 
-/** 6 mecanismos de disparo. */
+/** 6 mecanismos de disparo. `costMod` es mayor que en el libro desde el de dos cañones: disparan varias veces y costaban casi como los de un tiro. */
 export const FB_MECHANISMS = Object.freeze({
   matchlock:      { id: "matchlock",      en: "Matchlock",       es: "Llave de mecha",   costMod: 1,   mag: 1,  reload: "1 action",        reliability: 6, misfire: 1, props: [] },
   flintlock:      { id: "flintlock",      en: "Flintlock",       es: "Llave de chispa",  costMod: 1.5, mag: 1,  reload: "1 action",        reliability: 6, misfire: 1, props: [] },
-  breakAction:    { id: "breakAction",    en: "Break-Action",    es: "Basculante",       costMod: 2,   mag: 2,  reload: "1 action / 2 BA", reliability: 8, misfire: 1, props: [] },
-  boltAction:     { id: "boltAction",     en: "Bolt-Action",     es: "Cerrojo",          costMod: 3,   mag: 5,  reload: "PB",              reliability: 8, misfire: 1, props: ["lod", "two"] },
-  leverAction:    { id: "leverAction",    en: "Lever-Action",    es: "Palanca",          costMod: 4,   mag: 6,  reload: "PB + 1",          reliability: 8, misfire: 1, props: ["two"] },
-  cylinderAction: { id: "cylinderAction", en: "Cylinder-Action", es: "Tambor",           costMod: 6,   mag: 6,  reload: "PB - 1",          reliability: 8, misfire: 1, props: [] }
+  breakAction:    { id: "breakAction",    en: "Break-Action",    es: "Basculante",       costMod: 4,  mag: 2,  reload: "1 action / 2 BA", reliability: 8, misfire: 1, props: [] },
+  boltAction:     { id: "boltAction",     en: "Bolt-Action",     es: "Cerrojo",          costMod: 6,  mag: 5,  reload: "PB",              reliability: 8, misfire: 1, props: ["two"] },
+  leverAction:    { id: "leverAction",    en: "Lever-Action",    es: "Palanca",          costMod: 10,  mag: 6,  reload: "PB + 1",          reliability: 8, misfire: 1, props: ["two"] },
+  cylinderAction: { id: "cylinderAction", en: "Cylinder-Action", es: "Tambor",           costMod: 10,  mag: 6,  reload: "PB - 1",          reliability: 8, misfire: 1, props: [] }
 });
 
 /** 12 materiales de armazón (7 maderas + 5 metales/especiales) — también aplicables a arcos y ballestas. */

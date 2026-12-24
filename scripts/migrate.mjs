@@ -186,6 +186,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.9.1": [
+    "<strong>Armas de fuego, segunda vuelta:</strong> las de varios tiros pierden la propiedad <em>Carga</em>, que las dejaba en un disparo por turno (el <em>Revólver de percusión</em>, los fusiles de manivela y de torreta, el <em>Rifle de cerrojo (FB)</em>…). Las de un tiro llevan todas las mismas reglas: capacidad 1 y recargar.",
+    "<strong>Precios:</strong> suben las que hacían mucho por muy poco, sobre todo las de repetición de Faz Bindlestick y de Locked &amp; Loaded. El <em>Revólver (FB)</em> pasa de 320 a 520 po."
+  ],
   "2.9.0": [
     "<strong>Armas de fuego, rebalanceadas una a una:</strong> casi todas pegaban como un arco y costaban como un caballo. Un mosquete hace ahora 2d12 (antes 1d12), un revólver 2d6 o 2d8 (antes 1d10) y un rifle de cerrojo 3d8 (antes 2d8). El precio sube con lo que hace cada una. Las que ya están en el mundo se actualizan solas si siguen como venían.",
     "<strong>Ningún revólver repetido:</strong> los de antes tienen cada uno lo suyo y hay ocho nuevos: de doble acción, de marina, corto, de cañón largo, matagigantes, de metralla, de nudillera y con sable.",
@@ -2032,8 +2036,11 @@ export async function migrateFirearms() {
     if (was.dice && `${base.number}d${base.denomination}` === was.dice) Object.assign(update, { "system.damage.base.number": now.damage.number, "system.damage.base.denomination": now.damage.die });
     // Todas compartían dos iconos: se cambia el que venía de serie, no el que haya puesto alguien.
     if (GUN_ICONS[f.id] && (/^icons\/weapons\/guns\//.test(item.img) || SHARED_GUN_ICONS.has(item.img))) update.img = GUN_ICONS[f.id];
-    if (was.gp !== undefined && Number(sys.price?.value) === was.gp && (sys.price?.denomination ?? "gp") === "gp") update["system.price.value"] = now.cost.value ?? now.cost;
+    if (was.gp?.includes(Number(sys.price?.value)) && (sys.price?.denomination ?? "gp") === "gp") update["system.price.value"] = now.cost.value ?? now.cost;
     for (const k of ["aaMisfire", "aaSteady"]) if (was[k] !== undefined && String(f.props?.[k]) === was[k]) update[`flags.${MODULE_ID}.props.${k}`] = now.values[k];
+    // La «Carga» que ya no llevan (se recargan como todas).
+    const drop = (REBALANCE_PATCHES[f.id]?.dropProps ?? []).filter(p => [...(sys.properties ?? [])].includes(p));
+    if (drop.length) update["system.properties"] = [...sys.properties].filter(p => !drop.includes(p));
     const cycle = actIn(item, "aaCycleAction000");
     if (cycle && !cycleKind(item)) unsetPath(update, "system.activities.aaCycleAction000");
     else if (cycle?.activation?.type === "action") update["system.activities.aaCycleAction000.activation.type"] = "bonus";
@@ -2067,7 +2074,7 @@ export async function runMigrations() {
     + await once("2.7.56", migrateArcanis, "Arcanis, pociones y textos")
     + await once("2.7.57", migrateArcanisActs, "botones de Arcanis y textos")
     + await once("2.8.0", migrateTwoHandedChain, "cadena a dos manos")
-    + await once("2.9.0", migrateFirearms, "armas de fuego")
+    + await once("2.9.1", migrateFirearms, "armas de fuego")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

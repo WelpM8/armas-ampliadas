@@ -14,7 +14,7 @@ const d = (dice) => { const [number, die] = dice.split("d").map(Number); return 
 /** dados, precio, propiedades que gana y sus valores. */
 const gun = (dice, costGp, addProps = null, values = null) => ({ ...(dice ? { damage: d(dice) } : {}), ...(costGp ? { costGp } : {}), ...(addProps ? { addProps } : {}), ...(values ? { values } : {}) });
 
-export const FIREARM_PATCHES = Object.freeze({
+const TUNED = {
   /* ---------- pistolas de un tiro ---------- */
   "blackpowder-pistol": gun("2d8", 150, ["aaPointBlank"]),
   "gh-blackpowder-pistol": gun("2d6", 90, ["aaDualWielder"]),
@@ -41,13 +41,13 @@ export const FIREARM_PATCHES = Object.freeze({
 
   /* ---------- pistolas de varios cañones ---------- */
   "four-barrelled-pistol": gun("2d6", 380),
-  "fb-derringer": gun("2d6", 130, ["aaHidden"]),
+  "fb-derringer": gun("2d6", 230, ["aaHidden"]),
   "gc-pistol": gun("2d8", 300),
   "aa-pepperbox": gun("2d6", 420, null, { aaMisfire: "2" }),
   "gc-pepperbox": gun("2d6", 480, ["aaSwift"]),
 
   /* ---------- revólveres y pistolas de cargador: cada uno, para una cosa ---------- */
-  "fb-revolver": gun("2d6", 320, ["aaPointBlank"]),
+  "fb-revolver": gun("2d6", 520, ["aaPointBlank"]),
   "aa-revolver": gun("2d8", 900, ["aaBrutal"], { aaMisfire: "2" }),
   "gc-revolver": gun("2d8", 1500, ["aaLethal"]),
   "percussion-revolver": gun("2d8", 700),
@@ -84,7 +84,7 @@ export const FIREARM_PATCHES = Object.freeze({
   "blackpowder-repeater-rifle": gun("2d6", 750),
   "carbine": gun("2d8", 420, ["aaMount"]),
   "rifled-musket": gun("2d10", 460, ["aaTrueFlight"]),
-  "gc-double-hunting-rifle": gun("3d8", 1500),
+  "gc-double-hunting-rifle": gun("3d8", 2400),
   "gc-sniper-rifle-revolver": gun("2d12", 3000),
   "crank-rifle": gun("2d6", 500),
   "turret-rifle": gun("2d6", 750),
@@ -136,32 +136,45 @@ export const FIREARM_PATCHES = Object.freeze({
   "ll-signal-gun": gun("1d6"),
   "ll-dragon-maw": gun("4d6"),
   "ll-thunder-cannon": gun("3d6"),
-  "ll-combat-rifle": gun("2d8", 450),
+  "ll-combat-rifle": gun("2d8", 800),
   "ll-mariners-carbine": gun("2d6", 220),
   "ll-overcharge-rifle": gun("3d10", 650, ["aaArmorPiercing"]),
-  "ll-repeating-carbine": gun("1d12", 350),
+  "ll-repeating-carbine": gun("1d12", 700),
   "ll-scatter-pistol": gun("2d6", 190),
-  "ll-war-drummer": gun("2d8", 480),
+  "ll-war-drummer": gun("2d8", 700),
   "ll-arclight-gun": gun("2d6", 180),
-  "ll-hand-cannon": gun("2d8", 300),
-  "ll-rapid-pistol": gun("2d6", 320),
-  "ll-tempest": gun("2d6", 450),
+  "ll-hand-cannon": gun("2d8", 600),
+  "ll-rapid-pistol": gun("2d6", 480),
+  "ll-tempest": gun("2d6", 1100),
+  "ll-shotbolt": gun("2d8", 1000),
 
   /* ---------- Faz Bindlestick: el dado es el de su clase (`FB_CLASSES`), también en las que montáis en la armería ---------- */
   "fb-matchlock-pistol": gun("2d6", null, ["aaHeavyStriking"]), "fb-flintlock-pistol": gun("2d6"),
   "fb-matchlock-rifle": gun("2d8", null, ["aaHeavyStriking"]), "fb-flintlock-rifle": gun("2d8"), "fb-flintlock-spear-rifle": gun("2d8"), "fb-flintlock-fire-rifle": gun("2d8"),
-  "fb-bolt-rifle": gun("2d8", null, ["aaTrueFlight"]), "fb-lever-rifle": gun("2d8"), "fb-bolt-sniper": gun("2d8"),
+  "fb-bolt-rifle": gun("2d8", 305, ["aaTrueFlight"]), "fb-lever-rifle": gun("2d8", 555), "fb-bolt-sniper": gun("2d8", 1685),
   "fb-matchlock-blunderbuss": gun("2d10", null, ["aaHeavyStriking"]), "fb-flintlock-blunderbuss": gun("2d10"), "fb-dwarven-blunderbuss": gun("2d10"),
-  "fb-double-shotgun": gun("2d10"), "fb-sawed-off-shotgun": gun("2d10", null, ["aaHidden", "aaPointBlank"]), "fb-lever-shotgun": gun("2d10"),
+  "fb-double-shotgun": gun("2d10", 375), "fb-sawed-off-shotgun": gun("2d10", 320, ["aaHidden", "aaPointBlank"]), "fb-lever-shotgun": gun("2d10", 755),
   "fb-handcannon": gun("3d10"), "fb-ship-cannon": gun("3d10", null, ["aaDemolish"]),
-  "fb-crank-gun": gun("2d6"),
+  "fb-crank-gun": gun("2d6", 2155),
 
   /* ---------- mágicas: el arma de la que parten ha mejorado y ellas también ---------- */
   "gc-cowboys-sidearm": gun(null, 2200),
   "gc-songfire": gun("2d8"), "gc-fancy-firearm": gun("2d8"), "gc-seers-pistol": gun("2d8"),
   "gc-fiercebane-rifle": gun("3d8"), "gc-travellers-rifle": gun("3d10"),
   "gc-winters-breath": gun("2d10"), "gc-wellspring-cannon": gun("2d12", 3000)
-});
+};
+
+/**
+ * «Carga» limita a un disparo por acción. En un arma que ya se recarga sobra, y en un revólver no tiene sentido: fuera. Las de un
+ * tiro que solo tenían esa regla llevan en su lugar Capacidad 1 y Recargar, como las demás.
+ */
+const MANY_SHOTS = "hydra-pistol harmonica-pistol chain-revolver grenade-launcher harpoon-rifle hydra-shotgun gyro-pistol nock-rifle crank-rifle percussion-revolver turret-rifle flame-thrower cannon gc-arquebus gc-flintlock-pistol gc-musket gc-pocket-pistol gc-pistol fb-bolt-rifle fb-bolt-sniper gc-fancy-firearm gc-seers-pistol gc-songfire".split(" ");
+const ONE_SHOT = "blackpowder-pistol blackpowder-rifle blunderbuss cane-gun palm-pistol matchlock-musket wheel-lock-musket flintlock-musket duckfoot-pistol cavalry-pistol fimr-flintlock-pistol fimr-flintlock-rifle gh-blackpowder-pistol gh-blackpowder-rifle gh-blunderbuss gh-hand-blunderbuss gh-dragon-pistol gh-dragon-rifle toh-pistol toh-blunderbuss toh-dwarven-arquebus toh-musket".split(" ");
+const unloaded = (id, one) => {
+  const p = TUNED[id] ?? {};
+  return [id, { ...p, dropProps: ["lod"], ...(one ? { addProps: [...(p.addProps ?? []), "aaCapacity", "aaReload"], values: { ...p.values, aaCapacity: "1" } } : {}) }];
+};
+export const FIREARM_PATCHES = Object.freeze({ ...TUNED, ...Object.fromEntries([...MANY_SHOTS.map(id => unloaded(id, false)), ...ONE_SHOT.map(id => unloaded(id, true))]) });
 
 /* -------------------------------------------- */
 /*  Talleres de Gond                            */

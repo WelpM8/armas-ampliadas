@@ -1,5 +1,5 @@
 export const MODULE_ID = "armas-ampliadas";
-export const VERSION = "2.7.45";
+export const VERSION = "2.7.46";
 
 export const loc = (key, data) => {
   const full = `AA.${key}`;

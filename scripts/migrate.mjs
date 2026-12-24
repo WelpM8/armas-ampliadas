@@ -169,6 +169,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.46": [
+    "Las adicciones ya no salen en la clínica con una fecha imposible («día 864000»)."
+  ],
   "2.7.45": [
     "La clínica de Heridas Graves enseña las adicciones por su nombre."
   ],

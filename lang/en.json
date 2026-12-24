@@ -8150,7 +8150,7 @@
         "no": "Doesn't take part: no activities or watches"
       },
       "NpcPrepared": "Prepared NPC",
-      "WoundsTip": "{n} active grievous wound(s): {list}. Click to open the clinic."
+      "WoundsTip": "{n} grievous wounds: {list}. Click to open the clinic."
     },
     "Magic": {
       "Title": "Survival magic",

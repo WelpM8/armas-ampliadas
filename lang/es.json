@@ -8150,7 +8150,7 @@
         "no": "No participa: sin actividades ni guardias"
       },
       "NpcPrepared": "PNJ preparado",
-      "WoundsTip": "{n} herida(s) grave(s) activa(s): {list}. Clic para abrir la clínica."
+      "WoundsTip": "{n} heridas graves: {list}. Clic para abrir la clínica."
     },
     "Magic": {
       "Title": "Magia de supervivencia",

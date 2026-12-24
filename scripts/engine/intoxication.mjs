@@ -634,7 +634,8 @@ export function registerHeridasGravesAddictions() {
             maxStage: 2,
             icon: "fa-solid fa-pills",
             img: AD_ICONS[drugId] ?? "icons/consumables/potions/potion-bottle-corked-red.webp",
-            since: a.updatedAt ?? a.lastDoseTime ?? null,
+            // Sin `since`: la clínica lo enseña como un día y aquí solo hay segundos del reloj del mundo.
+            addiction: true,
             summary: loc(hasWithdrawal ? "Engine.HgAddictionWithdrawal" : "Engine.HgAddictionSatiated", {
               risk: loc(`Engine.IntoxRisk.${risk}`),
               days: mgSatiationDays(a.satiationDays ?? 0)

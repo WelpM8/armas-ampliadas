@@ -1,3 +1,6 @@
+## 2.7.46
+- **Adicciones en Heridas Graves:** fuera `since` (eran segundos y la clínica espera un día); llevan `addiction: true` para que se nombren como lo que son.
+
 ## 2.7.45
 - **API** `drugName(id)`: nombre de una sustancia por su clave, para la clínica de Heridas Graves 3.20.1.
 

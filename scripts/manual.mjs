@@ -9,7 +9,8 @@ import { HAMUND_HERBS } from "./herbolario/data/hamund-herbs.mjs";
 import { AMETHYST_FLORA_HERBS } from "./herbolario/data/amethyst-dragon-flora.mjs";
 import { CHULT_ZONE_TO_BIOME } from "./herbolario/zones.mjs";
 import { AD_HERB_ITEMS } from "./herbolario/data/amethyst-dragon-herbalism.mjs";
-import { CATALOG, SPECIAL } from "./data/catalog.mjs";
+import { CATALOG as BASE_CATALOG, SPECIAL } from "./data/catalog.mjs";
+import { applyTacticalRebalance } from "./data/rebalance.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { SPELLS } from "./data/spells.mjs";
@@ -33,6 +34,9 @@ import { AA_SPELLS } from "./data/arcane-artillery.mjs";
 import { PACKS } from "./data/packs.mjs";
 import { MOTR_PROPERTIES, MOTR_POISONS, MOTR_GEMS, MOTR_ALCHEMIST, MOTR_INGOTS } from "./data/motr.mjs";
 import { INTOXICATION_LEVELS, ADDICTION_RISKS, AD_ALCOHOL, AD_DRUGS } from "./data/alcohol-drugs.mjs";
+
+/** El catálogo como sale en la ficha y en la tienda: con los ajustes de precio, daño y propiedades ya puestos. */
+const CATALOG = BASE_CATALOG.map(applyTacticalRebalance);
 
 const P = (t) => `<p>${t}</p>`;
 /** Descripción de un objeto en una celda: con sus títulos, listas y negritas si los lleva. */

@@ -12,6 +12,7 @@ import { hasProp, propValue } from "../registry.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { guardBonus } from "../engine/ac.mjs";
 import { setWet, unwieldyUsed } from "../engine/attack.mjs";
+import { canUse } from "../engine/magic-items.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
 import { WEAPON_OIL_BY_ID } from "../data/weapon-oils.mjs";
 import { isOilActive, llOilsOf } from "../engine/oils.mjs";
@@ -70,6 +71,9 @@ const ACTION_ICONS = {
   aaNybBashing0000: "fa-solid fa-shield", aaNybProtect0000: "fa-solid fa-shield-halved", aaNybVeng0000000: "fa-solid fa-burst",
   aaNybTroll000000: "fa-solid fa-heart-pulse", aaNybSentient000: "fa-solid fa-comments"
 };
+/** Icono de una acción sin uno propio (las de los objetos mágicos), por lo que hace. */
+const TYPE_ICONS = { cast: "fa-solid fa-wand-sparkles", save: "fa-solid fa-burst", damage: "fa-solid fa-burst", attack: "fa-solid fa-khanda", heal: "fa-solid fa-heart-pulse", summon: "fa-solid fa-paw", transform: "fa-solid fa-shuffle", check: "fa-solid fa-dice-d20" };
+const actionIcon = (a) => { const id = actId(a); return ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : TYPE_ICONS[a?.type] ?? "fa-solid fa-circle-play"); };
 const POLEARM_MASTER = /polearm master|maestr[oa] (de|en|con) (las )?armas de asta/i;
 /** ¿Tiene la dote Maestro de armas de asta? */
 export const hasPolearmMaster = (actor) => (actor?.items?.contents ?? [...(actor?.items ?? [])])
@@ -231,13 +235,13 @@ function actionsOf(item, mainId, actor = item.actor ?? item.parent) {
       return {
         activity: id,
         label: locked ? loc("Hud.UnlockArmor") : withoutCost(a.name || loc("Hud.Use"), cost),
-        icon: locked ? "fa-solid fa-lock-open" : (ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : "fa-solid fa-circle-play")),
+        icon: locked ? "fa-solid fa-lock-open" : actionIcon(a),
         cost,
         costType: a.activation?.type || "",
         usesText: remU !== null ? `${remU}/${maxU}` : "",
         remU,
         maxU: Number.isFinite(maxU) && maxU > 0 ? maxU : null,
-        spent: remU === 0,
+        spent: remU === 0 || !canUse(item, a),
         secondary: SECONDARY_ACTS.has(id),
         urgent,
         tip
@@ -317,7 +321,7 @@ export function statesOf(actor, item) {
     const maxU = Number(a.uses?.max);
     if (!Number.isFinite(maxU) || maxU <= 0) continue;
     const remU = Math.max(0, maxU - (Number(a.uses?.spent) || 0));
-    const icon = ACTION_ICONS[id] ?? (id?.startsWith("aaNyb") ? "fa-solid fa-wand-sparkles" : id?.startsWith("aaRune") ? "fa-solid fa-scroll" : "fa-solid fa-bolt");
+    const icon = actionIcon(a);
     out.push({ key: `charges-${id}`, icon, label: loc("Hud.ChargesState", { name: a.name || loc("Hud.Use"), rem: remU, max: maxU }), css: remU > 0 ? "good" : "bad" });
   }
   const ch = itemChargesOf(item);

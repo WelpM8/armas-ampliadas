@@ -314,6 +314,11 @@ const undead = () => mkActor("undead", { name: "Esqueleto" }), man = (o) => mkAc
   const spell = { type: "spell", system: { properties: new Set() } }, sword = { type: "weapon", system: { properties: new Set() } };
   assert(save(knight, spell) && save(friend, spell), "empuñador y aliado cercano");
   assert(!save(foe, spell) && !save(knight, sword), "ni el enemigo ni contra algo mundano");
+  // El conjuro de un objeto vive en un compendio: Foundry se niega a darlo al momento, y la salvación tiene que seguir.
+  const sync = globalThis.fromUuidSync; globalThis.fromUuidSync = () => { throw new Error("cannot be retrieved synchronously"); };
+  const c = { parts: [], options: {} }; run("dnd5e.postBuildSavingThrowRollConfig", { subject: knight, ability: "wis", origin: "Compendium.x.Item.y.Activity.z" }, c, 0);
+  assert(!c.options.advantage && c.options.aaNotes?.some(n => n.includes("Hoja sagrada")), "sin poder mirarlo, avisa y sigue");
+  globalThis.fromUuidSync = sync;
   canvas.tokens.placeables[1].x = 40; assert(!save(friend, spell), "a 40 pies no llega");
 }
 
@@ -322,6 +327,25 @@ const undead = () => mkActor("undead", { name: "Esqueleto" }), man = (o) => mkAc
   const w = live("fimr-beltines-kiss"); man({ items: [w] });
   assert((await hit(w, mkActor("undead", { hp: 34 }), { total: 10 })).some(c => c.includes("Descanso final")));
   assert(!(await hit(w, mkActor("undead", { hp: 60 }), { total: 10 })).some(c => c.includes("Descanso final")));
+}
+
+{
+  // Una tarjeta cuyo objeto ya no está lo dice; la munición con acción propia no desaparece con la última.
+  const warned = []; const warn = ui.notifications.warn; ui.notifications.warn = (t) => warned.push(t);
+  await magicCardAction(null, "aa-magic-act", { item: "Item.nada" }); ui.notifications.warn = warn;
+  assert.deepEqual(warned, [es.AA.MagicItem.Gone]);
+  const ammo = (id) => buildItem(CATALOG.find(e => e.id === id)).system.uses.autoDestroy;
+  assert.equal(ammo("green-flame-ammo"), false); assert.equal(ammo("guiding-ammo"), true);
+}
+{
+  // Panel: icono según lo que hace la acción, y apagada cuando no quedan cargas.
+  const { hudModel } = await imp("apps/hud.mjs");
+  const staff = live("nyb-scourge-phlegethos"); const wearer = man({ items: [staff] });
+  const acts = () => hudModel(wearer).weapons.find(w => w.id === staff.id).actions;
+  const paid = [...staff.system.activities.values()].filter(a => a.consumption?.targets?.some(t => t.type === "itemUses")).map(a => a.id);
+  assert(paid.length && acts().every(a => !a.spent)); assert(!acts().some(a => a.icon === "fa-solid fa-circle-play" && staff.system.activities.get(a.activity).type !== "utility"));
+  staff.system.uses.spent = Number(staff.system.uses.max);
+  assert(acts().filter(a => paid.includes(a.activity)).every(a => a.spent), "sin cargas, apagadas");
 }
 
 /* ---------- lo que ya estaba en el mundo ---------- */
@@ -341,6 +365,7 @@ const undead = () => mkActor("undead", { name: "Esqueleto" }), man = (o) => mkAc
   const fetish = old("fimr-fetish-ettercap", d => { d.system.activities = {}; d.system.uses = { max: "1", spent: 0, recovery: [], autoDestroy: true }; });
   const staff = old("nyb-scourge-phlegethos", d => { d.system.uses.spent = 2; d.system.activities = { aaAttack00000000: d.system.activities.aaAttack00000000 }; });
   const byHand = old("toh-stormheart-bow", d => { d.system.uses.recovery = [{ period: "sr", type: "recoverAll" }, { period: "dawn", type: "formula", formula: "1" }]; });
+  const steady = buildItem(CATALOG.find(e => e.id === "toh-clockwork-crossbow")); assert.equal(steady.flags["armas-ampliadas"].props.aaSteady, "1d10");
   const net = old("ad-net", d => { d.effects = []; d.system.activities.aaGearUse0000000.effects = []; });
   const shield = { id: "sh", img: "", flags: {}, effects: [], system: { properties: new Set(["aaDefiant"]), activities: {} }, type: "equipment", update: async (u) => { shield.u = u; } };
   game.items = [wrath, mine, troll, bow, fetish, staff, net, shield, byHand]; game.actors = [];
@@ -364,4 +389,11 @@ for (const [id, status] of [["eggshell-flash", "blinded"], ["eggshell-dust", "bl
   assert(d.effects.some(e => e._id === a.effects[0]?._id && e.statuses.includes(status)), `${id}: ${status}`);
 }
 for (const id of ["charm-arrows", "charm-bolts"]) { const d = buildItem(CATALOG.find(e => e.id === id)); assert.equal(d.system.activities.aaCharm000000000.effects[0]._id, d.effects[0]._id); assert(d.effects[0].statuses.includes("charmed")); }
+/* ---------- el manual enseña lo que sale en la tienda ---------- */
+{
+  const { manualPages } = await imp("manual.mjs"), { applyTacticalRebalance } = await imp("data/rebalance.mjs");
+  const html = manualPages().map(p => p.text.content).join("");
+  const row = (id) => { const e = CATALOG.find(x => x.id === id); return html.split("<tr>").find(r => r.includes(`<strong>${e.es}</strong>`) && r.includes("lb")) ?? ""; };
+  for (const id of ["gh-composite-longbow", "blunderbuss", "gythka"]) assert(row(id).includes(`${applyTacticalRebalance(CATALOG.find(e => e.id === id)).cost.value} po`), `${id}: el precio de la tienda`);
+}
 console.log("magic-effects: OK");

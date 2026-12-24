@@ -1,0 +1,121 @@
+/* Catálogo de armas: como un catálogo de armería antiguo, con pestañas de color por sección. */
+@font-face { font-family: "Bitter S"; font-weight: 700; src: url("fonts/Bitter-700.ttf"); }
+@font-face { font-family: "Bitter S"; font-weight: 500; src: url("fonts/Bitter-500.ttf"); }
+@font-face { font-family: "Bitter S"; font-weight: 500; font-style: italic; src: url("fonts/BitterI-500.ttf"); }
+@font-face { font-family: "Source S"; font-weight: 400; src: url("fonts/Source-400.ttf"); }
+@font-face { font-family: "Source S"; font-weight: 600; src: url("fonts/Source-600.ttf"); }
+@font-face { font-family: "Source S"; font-weight: 400; font-style: italic; src: url("fonts/SourceI-400.ttf"); }
+:root { --ink: #1b2422; --soft: #55625e; --line: #cfd6d1; --wash: #f1f4f0; --c: #1b2422; --d: "Bitter S", Georgia, serif; --t: "Source S", "Source Sans 3", sans-serif; }
+.simples { --c: #2c6a4d; --w: #eaf2ec; } .marciales { --c: #28527a; --w: #e9eff6; } .avanzadas { --c: #8c2f27; --w: #f7ebe9; } .exoticas { --c: #653f7d; --w: #f1ebf5; }
+.propiedades { --c: #8a5e0c; --w: #f7f0e0; } .mejoras { --c: #2f4146; --w: #e9eeef; } .guia, .toc, .indices, .otros { --c: #1b2422; --w: #f1f4f0; }
+@page { size: A4; margin: 15mm 21mm 17mm 15mm; }
+@page :first { margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); font: 10.4pt/1.42 var(--t); }
+a { color: inherit; text-decoration: none; }
+p { margin: 0 0 2mm; }
+b { font-weight: 600; }
+.cover-slot { height: 297mm; break-after: page; }
+.chapter { break-before: page; }
+
+.ch { margin: 0 0 6mm; padding: 0 0 4mm; border-bottom: 2.2pt solid var(--c); }
+h1 { padding-top: 1mm; }
+.ch h1 { font: 700 30pt/1.12 var(--d); color: var(--c); margin: 0; letter-spacing: -.01em; }
+.ch .en { font: italic 500 12.5pt/1.3 var(--d); color: var(--soft); margin: .8mm 0 0; }
+.ch .lead { font-size: 11.4pt; line-height: 1.42; max-width: 150mm; margin: 3mm 0 0; }
+h2 { font: 700 16pt/1.2 var(--d); color: var(--ink); margin: 7mm 0 2.4mm; break-after: avoid; }
+h3 { font: 700 11.6pt/1.2 var(--d); color: var(--c); margin: 5mm 0 1.4mm; break-after: avoid; }
+h2 i, h3 i { font-weight: 500; font-size: .74em; color: var(--soft); margin-left: 1mm; }
+.side + .side { break-before: page; }
+.side > h2 { margin-top: 0; }
+.gi { max-width: 155mm; }
+
+/* fichas de armas */
+table { width: 100%; border-collapse: collapse; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; }
+.wt { font-size: 9.3pt; line-height: 1.32; table-layout: fixed; }
+.wt th { font: 600 8.2pt var(--t); color: var(--c); padding: 0 2mm 1mm 0; border-bottom: .9pt solid var(--c); }
+.wt tbody { break-inside: avoid; }
+.wt td { padding: 0 2mm 0 0; vertical-align: top; }
+.wt .a td { padding-top: 1.3mm; }
+.wt .b td { padding-top: .3mm; padding-bottom: 1.3mm; padding-left: 2.4mm; padding-right: 0; }
+.wt td.n { padding-bottom: 1.3mm; }
+.wt td.n, .wt .b td { border-bottom: .4pt solid var(--line); }
+.wt th:nth-child(1) { width: 43mm; } .wt th:nth-child(2) { width: 18mm; } .wt th:nth-child(3) { width: 27.5mm; } .wt th.w { width: 13mm; }
+.wt.far th:nth-child(4) { width: 18mm; }
+.wt td.p { padding-right: 0; }
+td.n b { display: block; font-size: 10.2pt; line-height: 1.2; }
+td.n i { display: block; font-size: 8.8pt; color: var(--soft); line-height: 1.22; margin-top: .3mm; }
+.c { text-align: right; } th.c { text-align: right; }
+.wt td.c, .wt th.c { padding-right: 3.4mm; }
+.wt td.c, .ut td.c, .mini td.c { font-weight: 600; white-space: nowrap; }
+.wt td.d { color: var(--c); font-weight: 600; }
+.wt td.p { font-weight: 600; } .wt .p .v { font-weight: 400; }
+.wt .s { background: var(--w); padding: .6mm 1.6mm; margin: .7mm 0 0 -1.6mm; border-radius: .8mm; }
+
+/* munición y otras tablas pequeñas */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: start; }
+
+.ammo > h2 { margin-top: 0; }
+.mini { font-size: 9.1pt; line-height: 1.3; }
+.mini th { font: 600 8.2pt var(--t); color: var(--c); border-bottom: .9pt solid var(--c); padding: 0 1.5mm 1mm 0; }
+.mini td { padding: 1.1mm 1.5mm 1.1mm 0; border-bottom: .4pt solid var(--line); vertical-align: top; }
+.mini td:last-child, .mini th:last-child { padding-right: 0; }
+
+/* propiedades */
+.pg dl { column-count: 2; column-gap: 8mm; margin: 0; }
+.pg dl > div { break-inside: avoid; padding: 0 0 2.2mm; }
+.pg dt { font-weight: 600; font-size: 10.6pt; line-height: 1.25; color: var(--c); }
+.pg dt i { font-weight: 400; font-size: 9pt; color: var(--soft); margin-left: .8mm; }
+.pg dd { margin: .2mm 0 0; font-size: 9.7pt; line-height: 1.35; }
+.pg > h2 { border-top: .9pt solid var(--c); padding-top: 2.4mm; margin-top: 5mm; }
+.pg:nth-of-type(1) > h2 { border: 0; padding: 0; margin-top: 0; }
+
+/* mejoras */
+.ut { font-size: 9.4pt; line-height: 1.35; table-layout: fixed; }
+.ut th { font: 600 8.2pt var(--t); color: var(--c); padding: 0 2.4mm 1mm 0; border-bottom: .9pt solid var(--c); }
+.ut td { padding: 1.5mm 2.4mm 1.5mm 0; vertical-align: top; border-bottom: .4pt solid var(--line); }
+.ut th:nth-child(1) { width: 39mm; } .ut th:nth-child(2) { width: 28mm; } .ut th:nth-child(4) { width: 19mm; } .ut th:nth-child(5) { width: 16mm; padding-right: 0; }
+.ut td.c { white-space: normal; } .ut .who { color: var(--soft); } .ut td.tm { padding-right: 0; }
+.ug > h2 { margin-top: 8mm; } .ch + .ug > h2 { margin-top: 0; }
+.box { background: var(--w); border-left: 2.4pt solid var(--c); padding: 3mm 4mm 1mm; }
+.temper, .path { font-size: 9.4pt; line-height: 1.35; margin: 2mm 0 5mm; }
+.temper { width: 105mm; }
+.temper th, .path thead th { font: 600 8.2pt var(--t); color: var(--c); padding: 0 2.4mm 1mm 0; border-bottom: .9pt solid var(--c); }
+.temper td, .path td, .path tbody th { padding: 1.5mm 2.4mm 1.5mm 0; vertical-align: top; border-bottom: .4pt solid var(--line); }
+.path { table-layout: fixed; } .path tbody th { font-weight: 600; }
+
+/* índice */
+.toc-grid { column-count: 3; column-gap: 7mm; }
+.tb { break-inside: avoid-column; margin-bottom: 5mm; }
+.tt { display: flex; justify-content: space-between; align-items: baseline; font: 700 11.6pt/1.2 var(--d); color: #fff; background: var(--c); padding: 1.4mm 2.6mm; margin-bottom: 1.2mm; }
+.k1, .k2 { display: flex; align-items: baseline; gap: 1.4mm; }
+.k1 { font-weight: 600; color: var(--c); margin: 1.6mm 0 .3mm; }
+.k1 { font-size: 9.4pt; } .k2 { font-size: 8.9pt; line-height: 1.4; padding-left: 2mm; }
+.k2 span { flex: 0 1 auto; }
+.toc em { flex: 1 0 4mm; border-bottom: .6pt dotted #9aa6a1; transform: translateY(-1mm); }
+.toc b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* guía */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+.cols h2:first-child { margin-top: 0; }
+.keys { list-style: none; margin: 0; padding: 0; } .keys li { margin-bottom: 1.5mm; }
+.demo { background: var(--wash); padding: 3mm 4mm 1.4mm; margin: 3mm 0 0; --c: #28527a; --w: #e9eff6; }
+.demo .wt td.n, .demo .wt .b td { border-bottom: 0; } .guia h2 { margin-top: 4mm; margin-bottom: 1.4mm; } .guia .ch { margin-bottom: 4mm; padding-bottom: 3mm; } .guia .prof td, .guia .prof th { padding-top: 1mm; padding-bottom: 1mm; } .guia .prof tr { border-bottom-width: 1.1mm; } .guia .keys li { margin-bottom: 1mm; } .guia p { margin-bottom: 1.2mm; } .guia { font-size: 10pt; line-height: 1.38; }
+.prof th { width: 25mm; font: 700 11pt var(--d); color: var(--c); padding: 1.6mm 3mm 1.6mm 2.4mm; border-left: 3.2pt solid var(--c); vertical-align: top; }
+.prof td { padding: 1.6mm 0 1.6mm 2mm; vertical-align: top; } .prof tr { border-bottom: 1.6mm solid #fff; } .prof .c { width: 24mm; color: var(--c); font-weight: 600; }
+.vs { gap: 6mm; margin-bottom: 3mm; break-inside: avoid; } .vs > div { padding: 3mm 4mm 1.4mm; } .vs h3 { margin: 0 0 1mm; font-size: 13pt; }
+.is-p { --c: #8a5e0c; background: #f7f0e0; } .is-u { --c: #2f4146; background: #e9eeef; }
+.vs a { font-weight: 600; color: var(--c); }
+
+/* índices alfabéticos */
+.ix { column-count: 4; column-gap: 5mm; font-size: 8pt; line-height: 1.3; }
+.ix h3 { font-size: 11.5pt; margin: 2.2mm 0 .6mm; border-bottom: .8pt solid var(--ink); } .ix h3:first-child { margin-top: 0; }
+.ix a { display: flex; justify-content: space-between; gap: 1.5mm; break-inside: avoid; padding: .16mm 0; }
+.ix a span { text-indent: -2mm; padding-left: 2mm; } .ix a.e span { font-style: italic; color: var(--soft); }
+.ix a b { font-variant-numeric: tabular-nums; }
+.ix-two > div + div { margin-top: 7mm; border-top: .9pt solid var(--ink); padding-top: 3mm; } .ix-two h2 { margin-top: 0; }
+.ix-two .ix { font-size: 7.8pt; line-height: 1.24; } .ix-two .ix h3 { margin-top: 1.2mm; font-size: 10.5pt; }

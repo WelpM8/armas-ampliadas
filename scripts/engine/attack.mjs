@@ -20,7 +20,7 @@ import { llBrandOf, llRelOf } from "./guns.mjs";
 import { activeBrands, brandsOf } from "../brands.mjs";
 import { REPEAT_SHOT } from "../forge-fx.mjs";
 import { chatCard } from "../chat-card.mjs";
-import { magicNotes, magicAdvantage, magicAttackBonus, magicTriggers, wearsMetal } from "./magic-items.mjs";
+import { isMagicAct, magicNotes, magicAdvantage, magicAttackBonus, magicTriggers, wearsMetal } from "./magic-items.mjs";
 
 const isGoblin = (actor) => {
   if (!actor) return false;
@@ -827,7 +827,7 @@ export async function onAttackRolled(rolls, data = {}) {
   const ammo = typeof ammoIdRolled === "object" ? ammoIdRolled : (ammoIdRolled ? actor?.items?.get?.(ammoIdRolled) : null);
   const props = onHitProps(item, ammo);
   if (hit && props.length) await applyOnHit(tActor, props, actor);
-  if (hit && subject?.type === "attack") {
+  if (hit && subject?.type === "attack" && !isMagicAct(item, subject)) {
     const natural = Number(roll.dice?.[0]?.total ?? roll.d20?.total);
     const ctx = { item, ammo, actor, target: tActor, mode: rolledMode };
     if (natural === 20) await magicTriggers("20", ctx);
@@ -878,10 +878,12 @@ const equippedNyborKeys = (actor) => {
   return keys;
 };
 
+/** Un documento por su uuid, o null. Los de un compendio cerrado (un conjuro de un objeto) hacen saltar a Foundry: aquí no. */
+const lookup = (uuid) => { try { return globalThis.fromUuidSync?.(uuid, { strict: false }) ?? null; } catch { return null; } };
 const originNameOf = (obj) => {
   const o = obj?.origin;
   if (!o) return obj?.item?.name ?? "";
-  if (typeof o === "string") return globalThis.fromUuidSync?.(o)?.name ?? o;
+  if (typeof o === "string") return lookup(o)?.name ?? o;
   return o.name ?? "";
 };
 
@@ -900,7 +902,7 @@ export function holyAura(actor) {
 /** ¿La salvación es contra un conjuro o un efecto mágico? Lo dice el origen: un conjuro o un objeto con la propiedad mágica. */
 function isMagicalSave(process, config) {
   const o = process?.origin ?? process?.item ?? config?.origin ?? process?.workflow?.item ?? null;
-  const src = typeof o === "string" ? globalThis.fromUuidSync?.(o) : o;
+  const src = typeof o === "string" ? lookup(o) : o;
   const item = src?.item ?? src;
   return item?.type === "spell" || !!item?.system?.properties?.has?.("mgc");
 }

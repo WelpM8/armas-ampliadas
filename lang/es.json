@@ -5553,7 +5553,7 @@
       "fimr-man-catcher": "Pértiga de madera rematada en unas mandíbulas metálicas afiladas con resorte diseñadas para atrapar e inmovilizar a un oponente.",
       "fimr-spiked-chain": "Cadena larga con púas en ambos extremos, difícil de dominar y muy temida en manos de gladiadores y capataces.",
       "fimr-tail-bracer": "Brazalete con hoja adaptado a la cola de un ss'ressen para ataques de barrido. Al impactar, otorga ventaja en las pruebas de Fuerza (Atletismo) para empujar.",
-      "fimr-tralian-hammer": "Martillo de guerra mágico de adamantina (+3 a ataque y daño) con 3 cargas. Como acción, gasta 1 carga para lanzar una onda de choque en cono de 30 pies (salvación de Destreza CD 16 o quedar derribado y aturdido hasta el final de tu siguiente turno), o 2 cargas para invocar un elemental de tierra.",
+      "fimr-tralian-hammer": "Martillo de guerra pesado a dos manos: una cara plana para aplastar y, en el lado opuesto, un pico capaz de atravesar corazas.",
       "fimr-war-scythe": "Versión marcial de la guadaña agrícola con una hoja curva de 4 pies montada sobre un asta de 5 a 6 pies.",
       "fimr-flintlock-pistol": "Pistola de chispa altheriana de un solo disparo que emplea pólvora explosiva y balas de plomo.",
       "fimr-flintlock-rifle": "Fusil de chispa estriado de Altheria que utiliza pólvora explosiva y munición.",
@@ -6088,7 +6088,7 @@
       "weighted-gauntlet": "Guantelete de acero lastrado con plomo, pensado para asestar puñetazos contundentes y aturdidores.",
       "glaive": "Elegante arma de asta larga coronada por una hoja curva de un solo filo para barridos a distancia.",
       "greataxe": "Imponente hacha de batalla a dos manos cuya enorme cabeza transmite una fuerza arrolladora.",
-      "greatsword": "Largo mandoble cruciforme a dos manos blandidó en amplios arcos capaces de abrirse paso entre armaduras.",
+      "greatsword": "Largo mandoble cruciforme a dos manos blandido en amplios arcos capaces de abrirse paso entre armaduras.",
       "greatscythe": "Guadaña de guerra sobredimensionada a dos manos con amplia hoja segadora de gran alcance.",
       "halberd": "Clásica arma de asta a dos manos que combina hoja de hacha, punta de lanza y gancho trasero.",
       "hidden-blade": "Hoja de asesino accionada por resorte bajo el antebrazo que se despliega en silencio para estocadas letales.",
@@ -7591,7 +7591,8 @@
         "burrow": "Enterrarse en la carne",
         "sightRot": "Podredumbre ocular",
         "shatterRing": "Tañido demoledor"
-      }
+      },
+      "Gone": "Ese objeto ya no está: se gastó o cambió de manos."
     }
   },
   "EXP": {

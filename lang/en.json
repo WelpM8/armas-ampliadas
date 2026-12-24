@@ -5553,7 +5553,7 @@
       "fimr-man-catcher": "Man Catcher from Arcanis. wooden pole topped with a set of sharpened, spring-loaded jaws at the far end. Suspended between the jaws is a small metal activation plate, giving it a appearance similar to that of a bear trap.",
       "fimr-spiked-chain": "Spiked Chain (Arcanis) from Arcanis. with spikes at each end. An exceptionally difficult weapon to master, the spiked chain is commonly found in Canceri where it is very popular among slave masters and some city garrisons.",
       "fimr-tail-bracer": "Bladed bracer fitted to a Ss'ressen tail for sweeping strikes. Grants advantage on Strength (Athletics) checks made to shove a target on a hit.",
-      "fimr-tralian-hammer": "Magical adamantine warhammer (+3 to attack and damage rolls) with 3 charges. Spend 1 charge as an action to create a 30-foot shockwave cone (DC 16 Dexterity save or fall prone and stunned until the end of your next turn), or 2 charges to summon an earth elemental.",
+      "fimr-tralian-hammer": "A heavy two-handed warhammer: a flat face for crushing and, opposite it, a spike that punches through armor.",
       "fimr-war-scythe": "War Scythe (Arcanis) from Arcanis. version of the agricultural scythe, this pole arm consists of a 4’ long curved blade upon a 5’ to 6’ long staff. A rare weapon, it is most commonly found in the hands of those",
       "fimr-flintlock-pistol": "Altherian flintlock pistol firing blastpowder and lead shot. Compact single-shot firearm favored by officers and duelists.",
       "fimr-flintlock-rifle": "Altherian rifled flintlock firearm using blastpowder and shot (10).",
@@ -7591,7 +7591,8 @@
         "burrow": "Burrow into the flesh",
         "sightRot": "Sight rot",
         "shatterRing": "Shattering ring"
-      }
+      },
+      "Gone": "That item is gone: it was used up or changed hands."
     }
   },
   "EXP": {

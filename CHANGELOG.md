@@ -1,3 +1,14 @@
+## 2.7.54
+
+- Panel: `actionIcon` da un icono por tipo a las acciones sin uno propio y una acción sin cargas suficientes sale apagada (`canUse`).
+- Munición con acciones propias (`acts` en `magic-ammo-fx.mjs`): `autoDestroy: false`, para poder usar la de la última.
+- `lookup` en `engine/attack.mjs`: `fromUuidSync` lanza un error con los documentos de un compendio; la salvación sigue y el aura sagrada solo avisa.
+- El manual (`manual.mjs`) y `prop-origin.mjs` leen el catálogo con `applyTacticalRebalance`: enseñaban precios, dados y propiedades sin ajustar en unas 170 armas.
+- `AMMO_FOR`: doce arcos, ballestas y hondas que no decían qué munición usan (daikyū, hankyū, arcos compuestos de Grim Hollow…) solo ofrecen ya la suya.
+- Ajuste de equilibrio: `toh-clockwork-crossbow` y `toh-dwarven-revolving-musket` tenían Afianzada sin dado (no hacía nada); ahora 1d10.
+- `fimr-tralian-hammer` tenía la descripción de una versión mágica.
+- Las tarjetas `aa-magic-act` y `aa-magic-save` avisan si su objeto ya no está.
+
 ## 2.7.53
 
 ### Objetos mágicos con nombre propio

@@ -177,6 +177,14 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.54": [
+    "<strong>Panel de armas:</strong> las acciones de las armas mágicas llevan un icono según lo que hacen (conjuro, salvación, ataque, curación, invocación…) y se apagan cuando ya no quedan cargas para usarlas.",
+    "<strong>La última flecha mágica también cuenta:</strong> la munición que da una acción al impactar (<em>Llama verde</em>, <em>Flecha perforadora</em>, <em>Flechas de gusanos</em>, <em>Virote nocturno de Mabar</em>…) se queda en la ficha con 0 en vez de desaparecer antes de poder usarla.",
+    "<strong>Arma sagrada:</strong> la salvación contra un conjuro lanzado desde un objeto ya no puede fallar al buscar de dónde viene; y una tarjeta cuyo objeto ya no existe lo avisa en vez de no hacer nada.",
+    "<strong>El manual y la tienda dicen lo mismo:</strong> las tablas de armas del manual enseñaban el precio, el daño y las propiedades de antes de los ajustes (el <em>Trabuco</em>, 750 po en vez de 300).",
+    "<em>Ballesta de relojería</em> y <em>Mosquete giratorio enano</em>: afianzarse no cambiaba nada; ahora suben a 1d10, como la ballesta ligera.",
+    "La ficha del <em>Martillo traliano</em> corriente llevaba el texto de su versión mágica."
+  ],
   "2.7.53": [
     "<strong>Las armas mágicas hacen lo que dice su texto.</strong> Las que pegan más a muertos vivientes, infernales, celestiales, troles o al lanzarlas lo suman solas contra el objetivo marcado. Con un 20, al impactar o al dejar a alguien a 0, sale una tarjeta con el botón de lo que toca (el veneno de <em>Muerteverde</em>, el destello de <em>Fuego nocturno</em>…). Sus conjuros y cargas están entre las acciones.",
     "<strong>Más de 180 objetos maravillosos</strong> (anillos, capas, bastones, varitas, brazales, cuernos…): resistencias, ventajas y bonificadores al equiparlos, y sus conjuros y cargas para usarlos con un clic.",
@@ -1630,7 +1638,7 @@ export async function migrateMagicItems() {
           const now = [...(item.system?.uses?.recovery ?? [])], want = built.system.uses.recovery ?? [];
           if (now.length + want.length && now.every(r => (r.type ?? "recoverAll") === "recoverAll") && JSON.stringify(now) !== JSON.stringify(want)) update["system.uses.recovery"] = foundry.utils.deepClone(want);
         }
-        if (entry.kind === "consumable" && item.system?.uses?.autoDestroy !== built.system.uses.autoDestroy) update["system.uses.autoDestroy"] = built.system.uses.autoDestroy;
+        if (["consumable", "ammo"].includes(entry.kind) && item.system?.uses?.autoDestroy !== built.system.uses.autoDestroy) update["system.uses.autoDestroy"] = built.system.uses.autoDestroy;
         if (built.system.proficient !== null && built.system.proficient !== undefined && item.system?.proficient == null) update["system.proficient"] = built.system.proficient;
         const props = new Set(item.system?.properties ?? []), add = (def.props ?? []).filter(p => !props.has(p)), drop = (def.drop ?? []).filter(p => props.has(p));
         if (add.length || drop.length) update["system.properties"] = [...props, ...add].filter(p => !drop.includes(p));
@@ -1645,6 +1653,7 @@ export async function migrateMagicItems() {
         if (def?.reach && item.system?.range?.value !== def.reach.value) { update["system.range.value"] = def.reach.value; update["system.range.long"] = def.reach.long; }
       }
     }
+    if (REBALANCE_PATCHES[id]?.values?.aaSteady && !f.props?.aaSteady && [...(item.system?.properties ?? [])].includes("aaSteady")) update[`flags.${MODULE_ID}.props.aaSteady`] = REBALANCE_PATCHES[id].values.aaSteady;
     // Mejoras de la forja ya puestas.
     const has = (p) => item.system?.properties?.has?.(p) ?? [...(item.system?.properties ?? [])].includes(p);
     for (const [p, key] of Object.entries({ ...FORGE_FX_ACTS, aaDefiant: DEFIANT, aaRepeatingMod: REPEAT_SHOT })) {
@@ -1711,7 +1720,7 @@ export async function runMigrations() {
     + await once("2.7.50", migrateArmorProps, "armaduras")
     + await once("2.7.51", migrateWeaponProps, "armas")
     + await once("2.7.52", migrateWeaponDice, "daño de armas")
-    + await once("2.7.53", migrateMagicItems, "objetos mágicos")
+    + await once("2.7.54", migrateMagicItems, "objetos mágicos")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

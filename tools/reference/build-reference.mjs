@@ -38,7 +38,8 @@ globalThis.ui ??= { notifications: { info() {}, warn() {}, error() {} } };
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, "scripts", rel)).href);
 
 const { manualPages } = await imp("manual.mjs");
-const { CATALOG } = await imp("data/catalog.mjs");
+const { applyTacticalRebalance } = await imp("data/rebalance.mjs");
+const CATALOG = (await imp("data/catalog.mjs")).CATALOG.map(applyTacticalRebalance);
 const { PROPERTIES } = await imp("data/properties.mjs");
 const { propText } = await imp("build.mjs");
 const { GEAR } = await imp("data/gear.mjs");

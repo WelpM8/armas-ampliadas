@@ -225,6 +225,9 @@ export const REBALANCE_PATCHES = Object.freeze({
   "iron-claw":             { addProps: ["aaHook"] },
   "tetsu-to":              { addProps: ["aaBludgeon"] },
   "toh-hand-trebuchet":    { addProps: ["aaDemolish"] },
+  // Afianzada sin dado no hacía nada: un paso más, como la ballesta ligera.
+  "toh-clockwork-crossbow":       { values: { aaSteady: "1d10" } },
+  "toh-dwarven-revolving-musket": { values: { aaSteady: "1d10" } },
   "flintlock-musket":      { addProps: ["aaTrueFlight"] },
   "cavalry-pistol":        { addProps: ["aaMount"] },
 

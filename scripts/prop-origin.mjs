@@ -1,4 +1,5 @@
 import { CATALOG } from "./data/catalog.mjs";
+import { applyTacticalRebalance } from "./data/rebalance.mjs";
 import { LL_PROPERTIES } from "./data/locked-loaded.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
 import { MATERIAL_PROPS, materialOptions } from "./materials.mjs";
@@ -20,7 +21,7 @@ const ALWAYS_PROPERTY = new Set(["aaHandless"]);
 const ALWAYS_UPGRADE = new Set(["aaMasterwork"]);
 let SETS = null;
 const sets = () => SETS ??= {
-  native: new Set(CATALOG.flatMap(e => [...(e.props ?? [])])),
+  native: new Set(CATALOG.flatMap(e => [...(applyTacticalRebalance(e).props ?? [])])),
   upgrades: new Set(UPGRADE_DEFS.map(d => d.key)),
   materials: new Set(Object.values(MATERIAL_PROPS)),
   mods: new Set(LL_PROPERTIES.filter(p => p.modSlot).map(p => p.key)),

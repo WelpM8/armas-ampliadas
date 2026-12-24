@@ -233,7 +233,7 @@ export async function magicTriggers(on, { item, ammo, actor, target, mode, dmg =
 /** Los botones de las tarjetas de arriba. */
 export async function magicCardAction(message, action, data) {
   const item = typeof fromUuid === "function" ? await fromUuid(data.item) : null;
-  if (!item) return null;
+  if (!item) { ui.notifications?.warn?.(loc("MagicItem.Gone")); return null; }
   if (action === "aa-magic-act") {
     if (!item.isOwner) throw new Error(loc("Guns.NotYours"));
     const act = item.system?.activities?.get?.(data.act);

@@ -326,6 +326,10 @@ AMMO_FOR.firearmBullet.push(
   "aa-burst-rifle", "aa-anti-material-rifle", "aa-shoulder-cannon", "aa-rifleblade", "aa-nock-gun",
   "fimr-flintlock-pistol", "fimr-flintlock-rifle", "fimr-althares-gift"
 );
+AMMO_FOR.arrow.push("daikyu", "hankyu", "gh-composite-longbow", "gh-composite-shortbow");
+AMMO_FOR.crossbowBolt.push("gh-arbalest", "gh-repeater-crossbow", "gh-repeater-crossbow-hand", "gh-repeater-crossbow-heavy", "toh-clockwork-crossbow");
+AMMO_FOR.slingBullet.push("pellet-bow", "gh-repeater-slinger");
+AMMO_FOR.blowgunNeedle.push("gh-repeater-needler");
 export const ammoTypeOf = (id) => Object.entries(AMMO_FOR).find(([, ids]) => ids.includes(id))?.[0] ?? null;
 const IMG = (id, fallbackId = null) => ITEM_ICONS[id] ?? (fallbackId && ITEM_ICONS[fallbackId]) ?? "icons/weapons/swords/sword-guard.webp";
 
@@ -1082,7 +1086,8 @@ function ammoActivities(entry, effects = []) {
 function buildAmmo(entry) {
   const effects = ammoEffects(entry);
   const acts = ammoActivities(entry, effects);
-  const magic = magicParts(entry, MAGIC_AMMO_FX[entry.baseId ?? entry.id], IMG(entry.id, entry.baseId), itemName(entry), buildTools);
+  const magicDef = MAGIC_AMMO_FX[entry.baseId ?? entry.id];
+  const magic = magicParts(entry, magicDef, IMG(entry.id, entry.baseId), itemName(entry), buildTools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const qty = entry.quantity || 1;
   return {
@@ -1091,7 +1096,8 @@ function buildAmmo(entry) {
       description: { value: describe(entry), chat: "" },
       identifier: entry.id, quantity: qty, weight: { value: Math.round((entry.weight ?? 0) / qty * 1000) / 1000, units: "lb" },
       price: unitPrice(entry.cost, qty), attunement: "", equipped: false, rarity: entry.rarity ?? "", identified: true,
-      uses: { max: "", spent: 0, recovery: [], autoDestroy: true },
+      // La que lleva una acción para después del impacto se queda en la ficha con 0: si no, la última no podría usarla.
+      uses: { max: "", spent: 0, recovery: [], autoDestroy: !magicDef?.acts },
       damage: {
         base: entry.damage
           ? damagePart(entry.damage)

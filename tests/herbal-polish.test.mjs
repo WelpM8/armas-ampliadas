@@ -44,7 +44,7 @@ function mkActor(extra = {}) {
   a.getFlag = (m, k) => a.flags[m]?.[k]; a.setFlag = async (m, k, v) => { (a.flags[m] ??= {})[k] = v; }; a.unsetFlag = async (m, k) => { delete a.flags[m]?.[k]; };
   a.update = async (u) => { for (const [k, v] of Object.entries(u)) setPath(a, k, v); };
   a.toggleStatusEffect = async (s) => { a.statuses.add(s); };
-  a.deleteEmbeddedDocuments = async (_t, ids) => { for (const id of ids) { const e = a.effects.find(x => x.id === id); a.effects.splice(a.effects.indexOf(e), 1); for (const u of ["player", "gm"]) { const me = game.user.id; game.user.id = u; await fire("deleteActiveEffect", e, {}, "player"); game.user.id = me; } } };
+  a.deleteEmbeddedDocuments = async (_t, ids, opts = {}) => { for (const id of ids) { const e = a.effects.find(x => x.id === id); a.effects.splice(a.effects.indexOf(e), 1); for (const u of ["player", "gm"]) { const me = game.user.id; game.user.id = u; await fire("deleteActiveEffect", e, opts, "player"); game.user.id = me; } } };
   a.createEmbeddedDocuments = async (t, docs) => docs.map(d => {
     const i = { ...structuredClone(d), id: `i${nextId++}`, actor: a, parent: a };
     if (t === "ActiveEffect") { i.statuses = new Set(d.statuses ?? []); i.update = async (u) => { for (const [k, v] of Object.entries(u)) setPath(i, k, v); }; i.delete = async () => { a.effects.splice(a.effects.indexOf(i), 1); }; a.effects.push(i); return i; }
@@ -163,7 +163,29 @@ assert.deepEqual(drug("mandrake-root").st, []);
 }
 assert.equal(H.hasRipePickings({ items: [{ type: "tool", name: "Útiles de herbolario" }] }), false); assert.equal(H.hasRipePickings({ items: [{ type: "feat", name: "Recolección madura" }] }), true);
 { // Toxicidad con otra aún activa: una tarjeta que lo dice, también desde la ficha.
-  const a = mkActor(); a.rollSavingThrow = async () => [{ total: 1 }]; chat.length = 0; for (const id of ["fleshwort", "nofallLeaves"]) { await H.giveHamundHerb(a, id, 1, { identified: true }); await last(a).use(); } assert.ok(a.statuses.has("poisoned")); assert.equal(chat.length, 1);
+  const a = mkActor(); a.rollSavingThrow = async () => [{ total: 1 }]; chat.length = 0; for (const id of ["fleshwort", "nofallLeaves"]) { await H.giveHamundHerb(a, id, 1, { identified: true }); await last(a).use(); } assert.equal(chat.length, 1);
+  // El veneno dura la hora que dice, no hasta que alguien se acuerde; y lo quita un solo DJ, con lo que venga después.
+  const sick = () => a.effects.filter(e => e.statuses.has("poisoned")).length;
+  const clock = async (t) => { Object.assign(game.user, { isGM: true, id: "gm" }); game.time.worldTime = t; game.actors = [a]; await fire("updateWorldTime", t); await new Promise(r => setTimeout(r, 300)); Object.assign(game.user, { isGM: false, id: "player" }); };
+  assert.equal(sick(), 1); assert.equal(a.effects[0].duration.seconds, 3600); assert.ok(a.getFlag("armas-ampliadas", "hamundPoisonBaseDC"));
+  await clock(3599); assert.equal(sick(), 1); await clock(3600); assert.equal(sick(), 0); assert.equal(a.getFlag("armas-ampliadas", "hamundPoisonBaseDC"), undefined);
+  await H.poisonFor(a, { baseDC: 10 }); await H.poisonFor(a, { baseDC: 15 }); assert.equal(sick(), 1, "uno, renovado"); assert.equal(a.getFlag("armas-ampliadas", "hamundPoisonBaseDC"), 15); await rest(a, false); assert.equal(sick(), 0, "un descanso corto dura una hora");
+  // Lo que lleva su duración de Foundry, igual: el Allnight se acaba y llega el cansancio. Un veneno de otra cosa, ni tocarlo.
+  const { hmItemData } = await imp("scripts/herbolario/data/herbal-medicine.mjs");
+  await a.createEmbeddedDocuments("Item", [hmItemData("hmAllnight", 1)]); a.rollSavingThrow = async () => [{ total: 30 }]; await last(a).use();
+  a.effects.at(-1).duration.remaining = 0; await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Araña", statuses: ["poisoned"], duration: { remaining: 0 }, flags: {} }]);
+  await clock(40000); assert.deepEqual(a.effects.map(e => e.name), ["Araña"]); assert.equal(a.system.attributes.exhaustion, 1); game.time.worldTime = 0;
+  // Gato de la suerte: con 3 o menos en 1d6, envenenado al acabar (no lo miraba nadie).
+  const real = Math.random; Math.random = () => 0; a.effects.length = 0; await a.createEmbeddedDocuments("ActiveEffect", [{ name: "Gato de la suerte", flags: { "armas-ampliadas": { hmLuckyCatOnEnd: true } } }]);
+  await a.deleteEmbeddedDocuments("ActiveEffect", [a.effects[0].id]); await new Promise(r => setTimeout(r, 5)); Math.random = real; assert.equal(sick(), 1);
+  // Cerrar la ventana de la salvación no es fallarla: se tira sola.
+  const asked = []; a.rollSavingThrow = async (c, d) => { asked.push(d.configure); assert.ok(c.target); return d.configure ? null : [{ total: 99 }]; };
+  await H.giveHamundHerb(a, "fleshwort", 1, { identified: true }); await last(a).use(); await H.giveHamundHerb(a, "fanana", 1, { identified: true }); chat.length = 0; await last(a).use(); assert.deepEqual(asked.slice(-2), [true, false]); assert.equal(chat.length, 0);
+}
+{ // Generosidad de la naturaleza: con un 20, otra igual, y se dice.
+  const a = mkActor(); a.items.push({ type: "feat", name: "Generosidad de la naturaleza", flags: {} }); chat.length = 0;
+  await H.giveHamundHerb(a, "nofallLeaves", 1, { rand: () => 0.5 }); assert.equal(last(a).system.quantity, 1); assert.equal(chat.length, 0);
+  await H.giveHamundHerb(a, "nofallLeaves", 1, { rand: () => 0.99 }); assert.equal(last(a).system.quantity, 3); assert.equal(chat.length, 1); assert.doesNotMatch(chat[0].content, /antihundimiento/i, "sin decir cuál es");
 }
 
 // 7. Lo que ya estaba en el mundo se pone al día sin tocar nombre ni texto, y a la segunda no hace nada.

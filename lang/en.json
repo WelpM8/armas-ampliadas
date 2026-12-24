@@ -7192,7 +7192,9 @@
       "SkillNature": "Nature",
       "UnidentifiedMore": "+{n} unidentified",
       "IdentifyFirst": "You don't know what it is yet. Identify it first in the Herbalism window.",
-      "NothingToUse": "Not carrying any herbs, remedies, or drinks from the Herbalism window."
+      "NothingToUse": "Not carrying any herbs, remedies, or drinks from the Herbalism window.",
+      "BountyTitle": "Nature's Bounty",
+      "BountyBody": "<strong>{name}</strong> rolls a 20 while gathering and takes an extra copy of the same herb."
     },
     "Coat": {
       "AppliedTitle": "Coating applied",

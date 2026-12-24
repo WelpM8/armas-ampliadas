@@ -188,6 +188,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.1": [
+    "<strong>El veneno de las hierbas se quita solo:</strong> el de la toxicidad dura 1 hora de juego y se va al cumplirse, o con cualquier descanso. Antes se quedaba hasta que alguien lo quitara a mano.",
+    "<strong>Lo que dura, se acaba:</strong> los efectos de hierbas, remedios, drogas y pociones se quitan al pasar su tiempo en el reloj del mundo, y entonces llega lo de después (el cansancio, la resaca, el 1d6 del <em>Gato de la suerte</em>, que no lo miraba nadie).",
+    "<strong>Generosidad de la naturaleza</strong> avisa en el chat cuando sale el 20. Y cerrar la ventana de la salvación de toxicidad ya no cuenta como fallarla: se tira sola."
+  ],
   "2.11.0": [
     "<strong>Las bebidas y remedios de Amethyst Dragon ya se usan:</strong> cervezas, vinos, ungüentos, tinturas, humos… llevaban su texto, pero ningún botón. Ahora 64 objetos gastan su dosis, tiran su curación o su salvación y ponen su efecto, y las bebidas sacan la tarjeta de intoxicación.",
     "<strong>Drogas:</strong> hacen lo suyo se supere o no la salvación contra intoxicarse, y cualquier sustancia puede enganchar, no solo las de <em>Alcohol &amp; Drugs</em>. Si descansa un jugador desde su ordenador, la borrachera baja y sale el aviso de adicción (antes, solo si descansaba el DJ).",

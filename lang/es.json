@@ -7192,7 +7192,9 @@
       "SkillNature": "Naturaleza",
       "UnidentifiedMore": "+{n} sin identificar",
       "IdentifyFirst": "Aún no saben qué es. Identifíquenla antes en el Herbolario.",
-      "NothingToUse": "No lleva hierbas, remedios ni bebidas del Herbolario."
+      "NothingToUse": "No lleva hierbas, remedios ni bebidas del Herbolario.",
+      "BountyTitle": "Generosidad de la naturaleza",
+      "BountyBody": "<strong>{name}</strong> saca un 20 al recolectar: se lleva otra copia de la misma hierba."
     },
     "Coat": {
       "AppliedTitle": "Recubrimiento aplicado",

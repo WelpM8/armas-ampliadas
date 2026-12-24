@@ -304,6 +304,7 @@ export function buildManualDoc() {
     <li><strong>Tablas aleatorias automáticas en el chat:</strong> <em>Polen marchito</em> (<code>1d6</code> reacción alérgica grave + aviso de Envenenado), <em>Apuesta del sastre</em> (<code>1d8</code> color), <em>Nenúfar tonto</em> (<code>1d6</code> transformación cómica) y <em>Seta círculo feérico</em> (<code>1d4</code> bendición).</li>
     <li><strong>Con actividades propias en Barovia:</strong> <em>Musgo del bufón</em> (Supervivencia CD 12), <em>Orquídea fantasma</em> (Supervivencia CD 14), <em>Pétalos yesca — Polvo yesca azul</em> (CON CD 10, cegado 1 asalto a 20 pies) y <em>Klob — Sacudir frutos</em> (1 daño perforante).</li>
     <li><strong>Al acabar un efecto</strong> se aplica lo que venga después y la hierba deja de contar como activa. Una hierba sin efecto en la ficha cuenta como activa 1 hora. Un descanso largo pone a cero la toxicidad.</li>
+    <li><strong>El veneno por toxicidad</strong> dura 1 hora de juego: se quita al avanzar el reloj del mundo o con cualquier descanso.</li>
   </ul>
 
   <h4 class="exp-subhead">Preguntas frecuentes</h4>

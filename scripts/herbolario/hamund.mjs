@@ -21,6 +21,7 @@ import { getSetting } from "./settings.mjs";
 import { currentZone } from "./zones.mjs";
 import { rollMode } from "../roll-modes.mjs";
 import { payGold, purseCp } from "../money.mjs";
+import { card, postCard } from "./chat.mjs";
 
 export const hamundActive = (rules = null) => { try { return (rules ?? getRules())?.extras?.hamundHerbs !== false; } catch { return true; } };
 
@@ -123,6 +124,9 @@ export function herbIdentifyBudget(actor) {
 
 export async function resetHerbIdentifyBudget(actor, restKind = "short") {
   if (!actor?.setFlag) return 0;
+  // Cualquier descanso dura al menos la hora que dura el veneno de las hierbas, aunque la mesa no mueva el reloj.
+  const poison = [...(actor.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.hamundPoisoned).map(e => e.id);
+  if (poison.length) await actor.deleteEmbeddedDocuments("ActiveEffect", poison);
   const cur = herbIdentifyBudget(actor);
   const next = restKind === "long" ? 3 : Math.max(cur, 1);
   await actor.setFlag(MODULE_ID, "herbIdentifyBudget", next);
@@ -154,7 +158,10 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
   const charges = spec.charges ? evalDiceFormula(spec.charges, { max: maxCharges, rand }) : 1;
   let totalQty = qty;
   // Dote Generosidad de la naturaleza: con 20 en 1d20 gana 1 copia extra.
-  if (hasNaturesBounty(actor) && Math.floor(rand() * 20) + 1 === 20) totalQty += 1;
+  if (hasNaturesBounty(actor) && Math.floor(rand() * 20) + 1 === 20) {
+    totalQty += 1;
+    await postCard(card({ icon: "fa-solid fa-seedling", kind: "hamund", tone: "good", title: HT("BountyTitle"), body: `<p>${HT("BountyBody", { name: foundry.utils.escapeHTML(actor.name) })}</p>` }));
+  }
 
   if (!spec.charges && !needId) {
     const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.hamundHerb === herbId && !i.flags?.[MODULE_ID]?.tincture && isHerbIdentified(i));
@@ -327,10 +334,38 @@ export async function clearActiveHerb(actor) {
 async function _rollConSave(actor, dc, rollConSave = null) {
   if (typeof rollConSave === "function") return await rollConSave(actor, dc);
   if (actor?.rollSavingThrow) {
-    const rolls = await actor.rollSavingThrow({ ability: "con", targetValue: dc }, { configure: true });
+    const ask = (configure) => actor.rollSavingThrow({ ability: "con", target: dc }, { configure });
+    // Cerrar la ventana no libra de la salvación ni la da por fallada: se tira sin preguntar.
+    let rolls = await ask(true);
+    if (!rolls?.length) rolls = await ask(false);
     return rolls?.[0]?.total ?? 0;
   }
   return Math.floor(Math.random() * 20) + 1;
+}
+
+/**
+ * Envenenado con su duración (por defecto 1 hora de juego, como dice la regla): `expireHerbal` lo quita al cumplirse. Si ya
+ * estaba envenenado por otra cosa, aquello sigue con lo suyo. `baseDC`: la que usa la clínica de Heridas Graves.
+ */
+export async function poisonFor(actor, { baseDC, secs = 3600, by = "" } = {}) {
+  await actor.setFlag?.(MODULE_ID, "hamundPoisonBaseDC", baseDC);
+  const mine = (actor.effects ?? []).filter(e => e.flags?.[MODULE_ID]?.hamundPoisoned).map(e => e.id);
+  if (mine.length) await actor.deleteEmbeddedDocuments("ActiveEffect", mine, { herbalRenew: true });
+  const now = Number(globalThis.game?.time?.worldTime), isV14 = (Number(globalThis.game?.release?.generation) || 14) >= 14, cond = globalThis.CONFIG?.DND5E?.conditionTypes?.poisoned;
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: by ? `${HT("Poisoned")}: ${by}` : HT("Poisoned"), ...(isV14 ? { type: "base" } : {}), img: cond?.img || "icons/svg/poison.svg", origin: actor.uuid ?? null, disabled: false,
+    duration: { seconds: secs }, statuses: ["poisoned"], changes: [], flags: { [MODULE_ID]: { hamundPoisoned: true, until: Number.isFinite(now) ? now + secs : null } }
+  }]);
+}
+
+/** Lo que pone el Herbolario (hierbas, remedios, drogas, pociones y su veneno) y ya ha durado lo suyo. */
+export function herbalExpired(actor, worldTime) {
+  return [...(actor?.effects?.contents ?? actor?.effects ?? [])].filter(e => {
+    const f = e.flags?.[MODULE_ID];
+    if (e.disabled || !f || !(f.hamundEffect || f.hamundVictimEffect || f.adEffect || f.hamundPoisoned || f.hmLuckyCatOnEnd || f.buff || f.cocaCrash)) return false;
+    if (Number.isFinite(f.until)) return worldTime >= f.until;
+    return e.duration?.expired === true || (Number.isFinite(e.duration?.remaining) && e.duration.remaining <= 0);
+  });
 }
 
 function _actorHitDiceCount(actor) {
@@ -380,8 +415,7 @@ async function _applyHmSideEffects(actor, spec, { rollConSave = null } = {}) {
     const total = await _rollConSave(actor, dc, rollConSave);
     if (total < dc) {
       out.hmPoisoned = true;
-      if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", 15);
-      if (actor.toggleStatusEffect) await actor.toggleStatusEffect("poisoned", { active: true });
+      await poisonFor(actor, { baseDC: 15, secs: spec.id === "hmTrollStyptic" ? HERB_EFFECT_SPECS.hmTrollStyptic.seconds : 3600, by: nameOf(spec) });
     }
   }
   return out;
@@ -392,8 +426,7 @@ export async function handleEffectEnded(actor, effect) {
   if (effect?.flags?.[MODULE_ID]?.hmLuckyCatOnEnd) {
     const roll = Math.floor(Math.random() * 6) + 1;
     if (roll <= 3) {
-      if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", 12);
-      if (actor.toggleStatusEffect) await actor.toggleStatusEffect("poisoned", { active: true });
+      await poisonFor(actor, { baseDC: 12, by: effect.name });
     }
   }
   const n = Number(effect?.flags?.[MODULE_ID]?.hmExhaustOnEnd ?? 0);
@@ -535,8 +568,7 @@ async function takeHerb(actor, spec, { tincture = false, rollConSave = null } = 
   await actor.setFlag(MODULE_ID, "hamundHerbsUsed", usedCount);
   if (dc !== null && saveTotal < dc) {
     await clearActiveHerb(actor);
-    await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
-    await actor.toggleStatusEffect?.("poisoned", { active: true });
+    await poisonFor(actor, { baseDC: Math.max(1, dc - getDCMod()), by: nameOf(spec) });
     return { ok: false, poisoned: true, replaced, herb: nameOf(spec), dc, saveTotal };
   }
   const own = !!HERBS_BY_ID[spec.id];
@@ -771,8 +803,7 @@ async function _processHerbalMedUse(actor, spec, { rollConSave = null } = {}) {
     await actor.setFlag?.(MODULE_ID, "hamundHerbsUsed", usedCount);
     if (poisoned) {
       await clearActiveHerb(actor);
-      if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
-      if (actor.toggleStatusEffect) await actor.toggleStatusEffect("poisoned", { active: true });
+      await poisonFor(actor, { baseDC: Math.max(1, dc - getDCMod()), by: nameOf(spec) });
       return { ok: false, poisoned: true, herb: nameOf(spec), dc, saveTotal };
     }
   }

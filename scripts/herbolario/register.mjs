@@ -14,6 +14,7 @@ import { openManual, syncManualPack } from "./manual-pack.mjs";
 import * as Hamund from "./hamund.mjs";
 import * as MedicaPlantarum from "./medica-plantarum.mjs";
 import { announceHerbUse, openHerbalism } from "./apps/hamund-app.mjs";
+import { isAuthority } from "./socket.mjs";
 import { openCoatingDialog } from "../engine/herb-coatings.mjs";
 import { buildCatalogItem, catalogEntries } from "./aa-bridge.mjs";
 import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS } from "./data/amethyst-dragon-flora.mjs";
@@ -124,7 +125,8 @@ export function registerHerbolarioReady() {
     try {
       if (userId !== globalThis.game?.user?.id) return;
       const actor = effect?.parent;
-      if (actor?.isOwner && effect?.flags?.[MODULE_ID]?.adEffect) return void Hamund.handleEffectEnded(actor, effect).catch(err => logError("error al finalizar efecto de hierba", err));
+      if (actor?.isOwner && effect?.flags?.[MODULE_ID]?.hamundPoisoned) return void actor.unsetFlag?.(MODULE_ID, "hamundPoisonBaseDC");
+      if (actor?.isOwner && (effect?.flags?.[MODULE_ID]?.adEffect || effect?.flags?.[MODULE_ID]?.hmLuckyCatOnEnd)) return void Hamund.handleEffectEnded(actor, effect).catch(err => logError("error al finalizar efecto de hierba", err));
       const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect ?? effect?.flags?.[LEGACY_HYA_ID]?.hamundEffect;
       if (!actor || !actor.isOwner || !herbId) return;
       Hamund.handleEffectEnded(actor, effect).catch(err => logError("error al finalizar efecto de hierba", err));
@@ -138,7 +140,18 @@ export function registerHerbolarioReady() {
       logError("error al finalizar efecto de hierba", err);
     }
   };
-  Hooks.on("deleteActiveEffect", (effect, _options, userId) => { if (!effect?.disabled) onHerbEnd(effect, userId); });
+  Hooks.on("deleteActiveEffect", (effect, options, userId) => { if (!effect?.disabled && !options?.herbalRenew) onHerbEnd(effect, userId); });
+  // El reloj del mundo: lo que ya ha durado lo suyo se quita (y con ello llega lo de después). Lo hace un solo DJ.
+  Hooks.on("updateWorldTime", (worldTime) => {
+    if (!isAuthority()) return;
+    // Un respiro: si Foundry u otro módulo lo quitan antes, ya no está.
+    setTimeout(async () => {
+      for (const actor of globalThis.game?.actors ?? []) {
+        const ids = Hamund.herbalExpired(actor, worldTime).map(e => e.id);
+        if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch(err => logError("error al caducar un efecto", err));
+      }
+    }, 250);
+  });
   // Los efectos que caducan pueden apagarse en vez de borrarse.
   Hooks.on("updateActiveEffect", (effect, changed, _options, userId) => { if (changed?.disabled === true) onHerbEnd(effect, userId); });
 

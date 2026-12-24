@@ -1,3 +1,11 @@
+## 2.11.1
+
+- `poisonFor`: el veneno de toxicidad, *Estíptico de trol*, *Brebaje de guerra hobgoblin* y *Gato de la suerte* es un efecto propio con duración (`until`), en vez de `toggleStatusEffect` sin fin. Uno a la vez, renovado; un envenenamiento de otra cosa no se toca. Se va también con cualquier descanso, y con él la CD que lee la clínica de Heridas Graves.
+- `herbalExpired` y `updateWorldTime`: un solo DJ quita lo del Herbolario, las drogas y las pociones que ya ha durado lo suyo, y así llega lo que viene después.
+- *Gato de la suerte*: su 1d6 al acabar no se hacía nunca (el efecto no lleva `hamundEffect`).
+- Salvación de toxicidad: pasa la CD con `target` (dnd5e 6) y, si se cierra la ventana, tira sin preguntar en vez de darla por fallada.
+- *Generosidad de la naturaleza*: tarjeta cuando sale el 20, sin decir qué hierba es.
+
 ## 2.11.0
 
 ### Bebidas, remedios y drogas

@@ -1016,10 +1016,10 @@ export function manualPages() {
   const llGearCount = GEAR.filter(g => g.book === "lockedLoaded").length;
   const llModsCount = GEAR.filter(g => g.book === "lockedLoaded" && g.forUpgrade).length;
   page("lockedLoaded", "Locked & Loaded: Armas de Fuego",
-    CALLOUT("fa-crosshairs", P(`De ${B("Locked & Loaded: A Guide to Firearms & The Gunslinger")} (Drev) se integran ${B(`${llCatCount + llGearCount} entradas`)}, con recarga numérica, dado de fiabilidad, mantenimiento con aceite de armero, 11 marcas de fabricante, 26 mods en 5 ranuras y 21 aceites de arma de fuego:`)
+    CALLOUT("fa-crosshairs", P(`De ${B("Locked & Loaded: A Guide to Firearms & The Gunslinger")} (Drev) se integran ${B(`${llCatCount + llGearCount} entradas`)}, con recarga numérica, dado de fiabilidad, mantenimiento con aceite de armero, 11 marcas, 26 mods en 5 ranuras y 21 aceites de arma de fuego:`)
       + `<div class="aa-manual-stats">${[
           STAT("fa-crosshairs", `${llCatCount} armas de fuego y munición`),
-          STAT("fa-industry", `${LL_BRANDS.length} marcas de fabricante`),
+          STAT("fa-industry", `${LL_BRANDS.length} marcas`),
           STAT("fa-wrench", `${llModsCount} mods en 5 ranuras`),
           STAT("fa-flask", `${LL_OILS.length} aceites de arma de fuego`)
         ].join("")}</div>`, "is-tip")
@@ -1053,10 +1053,10 @@ export function manualPages() {
         `${B("Mantenimiento por un armero")}: ${B("10 po")} y 10 minutos con su kit; la fiabilidad vuelve al máximo y puede acoplar o quitar mods en ese rato.`,
         `${B("Armadura antibalas (100 po, 1 jornada)")}: mejora de La Forja para armadura ligera; inmunidad al daño perforante y cortante de proyectiles, salvo que un proyectil haga 5 o más.`,
         `${B("Ballestas de repetición (+50% coste)")}: mejora de La Forja que elimina Carga lenta y añade Recarga (8/6/4) y Repetición.`,
-        `${B("Grabado de marca (25% del coste, 1 jornada)")}: aplica o cambia la marca de fabricante desde La Forja.`
+        `${B("Grabado de marca (25% del coste, 1 jornada)")}: aplica o cambia la marca desde La Forja.`
       ]))
     ])
-    + H2("fa-industry", "Marcas de Fabricante (Firearm Brands)")
+    + H2("fa-industry", "Marcas (Firearm Brands)")
     + T(["Marca", "Coste", "Lema y Beneficios"], LL_BRANDS.map(b => [
       `${B(b.en)}<br><small><em>"${esc(b.motto)}"</em></small>`,
       `×${b.costMult}`,

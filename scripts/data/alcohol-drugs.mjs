@@ -167,7 +167,7 @@ export const AD_DRUGS = [
   ["absinthe", "Absinthe", "Ajenjo (Absenta)", "uncommon", 5.4, 10, "wis", "negligible", 1, false,
     "Anise- and wormwood-infused spirit whose addicts take 1 Cha damage instead of 1 Dex (Negligible risk, +1 Intox, Wis DC 10). Initial: disadvantage on Wis checks/saves 2d6 min. Secondary: +1 to Wis (50%) or Cha (50%) checks 30 min. Side: after 1h, DC 12 Cha or -1d4 Dex until short rest. Overdose (>6 doses/12h): DC 10 Con (+2/extra dose) or incapacitated 1d6h.",
     "Licor de anís y ajenjo cuyos adictos sufren 1 daño a CAR en lugar de DES (Riesgo despreciable, +1 Intox., SAB CD 10). Inicial: desventaja en pruebas/salvaciones de SAB 2d6 min. Secundario: +1 a pruebas de SAB (50 %) o CAR (50 %) 30 min. Efecto secundario: tras 1 h, CAR CD 12 o -1d4 DES hasta descanso corto. Sobredosis (>6 dosis/12h): CON CD 10 (+2/dosis extra) o incapacitado 1d6 h."],
-  ["agony-liquid-pain", "Agony (Liquid Pain)", "Agonía (dolor líquido)", "legendary", 200, 16, "con", "extreme", 2, true,
+  ["agony-liquid-pain", "Agony (Liquid Pain)", "Agonía (dolor líquido)", "legendary", 200, 16, "con", "extreme", 2, false,
     "Thick reddish liquid distilled from tortured essence (Extreme risk, +2 Intox, Con DC 16). Initial: stunned 1d4+1 rounds, then slowed 1d6 min. Secondary: +1d4+1 Cha for 1d10+50 min. Side: intense pleasure for 1d4h. Overdose (>1 dose/24h): DC 14 Con or incapacitated 1d4h.",
     "Espeso líquido rojizo destilado de la esencia del dolor (Riesgo extremo, +2 Intox., CON CD 16). Inicial: aturdido 1d4+1 asaltos y luego ralentizado 1d6 min. Secundario: +1d4+1 CAR durante 1d10+50 min. Efecto secundario: placer intenso 1d4 h. Sobredosis (>1 dosis/24h): CON CD 14 o incapacitado 1d4 h."],
   ["ayahuasca", "Ayahuasca", "Ayahuasca", "uncommon", 7, 14, "str", "low", 1, false,
@@ -203,10 +203,10 @@ export const AD_DRUGS = [
   ["ink-drug", "Ink", "Tinta (droga)", "veryRare", 50, 18, "int", "high", 2, true,
     "Blue-black fluid smelling of cooked pork, applied 1 drop to the eye; 10 doses/vial (High risk, +2 Intox, Int DC 18). Initial: DC 18 Int or stunned 1d6 rounds. Secondary: +4 Con (max 26, stacks with non-drug effects). Side (10d10 min): darkvision 90 ft, Con save proficiency, Sunlight Sensitivity, and 5% chance of indefinite madness. Overdose (>2/24h): DC 22 Cha or permanent blindness + 26 (4d12) psychic damage.",
     "Fluido negro azulado con olor a cerdo cocinado aplicado en el ojo; 10 dosis/vial (Riesgo alto, +2 Intox., INT CD 18). Inicial: INT CD 18 o aturdido 1d6 asaltos. Secundario: +4 CON (máx. 26). Efecto secundario (10d10 min): visión en la oscuridad 90 pies, competencia en salv. CON, sensibilidad solar y 5 % de locura indefinida. Sobredosis (>2/24h): CAR CD 22 o ceguera permanente + 26 (4d12) daño psíquico."],
-  ["luhix", "Luhix", "Luhix", "rare", 40, 18, "con", "vicious", 2, true,
+  ["luhix", "Luhix", "Luhix", "rare", 40, 18, "con", "vicious", 2, false,
     "Pink Abyssal powder sprinkled into self-inflicted bleeding wounds (Vicious risk, +2 Intox, Con DC 18). Initial: -1 to all ability scores until long rest. Secondary (after 1d12 rounds, lasts 3d4x10 min): +2 to all ability scores (+2 max). Side: DC 15 Con or stunned by agony (repeat each round; success grants pain immunity 2d3h). Overdose (2 doses/24h): DC 20 Con or gruesome death.",
     "Polvo rosado abisal espolvoreado sobre heridas sangrantes (Riesgo atroz, +2 Intox., CON CD 18). Inicial: -1 a todas las características hasta descanso largo. Secundario (tras 1d12 asaltos, 3d4x10 min): +2 a todas las características (+2 al máximo). Efecto secundario: CON CD 15 o aturdido por el dolor (éxito = inmunidad al dolor 2d3 h). Sobredosis (2 dosis/24h): CON CD 20 o muerte agónica."],
-  ["mandrake-root", "Mandrake Root", "Raíz de mandrágora", "veryRare", 45, 16, "cha", "high", 2, true,
+  ["mandrake-root", "Mandrake Root", "Raíz de mandrágora", "veryRare", 45, 16, "cha", "high", 2, false,
     "Treated poisonous root; eating raw causes instant overdose (High risk, +2 Intox, Cha DC 16). Initial (2d12 min): disadvantage on all checks/saves, immune to illusions, see invisible (DC 14 Cha to trust sight). Secondary: +2 Cha 2h. Side: DC 16 Con or -4 Con until long rest. Overdose (>1/24h or raw): 26 (4d12) poison (DC 14 Con half) and paralyzed 2d4 rounds.",
     "Raíz tóxica tratada por alquimistas; comerla cruda causa sobredosis inmediata (Riesgo alto, +2 Intox., CAR CD 16). Inicial (2d12 min): desventaja en pruebas/salvaciones, inmune a ilusiones y ve lo invisible (CAR CD 14 para fiarse). Secundario: +2 CAR 2 h. Efecto secundario: CON CD 16 o -4 CON hasta descanso largo. Sobredosis (>1/24h o cruda): 26 (4d12) veneno (CON CD 14 mitad) y paralizado 2d4 asaltos."],
   ["mordayn-vapor", "Mordayn Vapor (Dreammist)", "Vapor de mordayn (Niebla de ensueño)", "rare", 20, 10, "int", "high", 1, false,
@@ -245,6 +245,8 @@ export const AD_DRUGS = [
   book: "alcoholDrugs", rarity, cost, weight: 0.25,
   dc, saveAbility, addiction, intoxLevel,
   ...(stun ? { stun: true } : {}),
+  // Su salvación contra el dolor es otra, y más baja que la de intoxicarse.
+  ...(id === "luhix" ? { extra: { type: "save", ability: "con", dc: 15, range: "self", affects: "self", stun: true } } : {}),
   ...(id === "ink-drug" ? { uses: { max: "10", recovery: [], autoDestroy: true } } : {}),
   enDesc, esDesc
 }));

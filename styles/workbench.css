@@ -659,7 +659,13 @@
 .aa-wb.hya-hud .exp-hamund-item { background: transparent; border: 0; border-bottom: 1px solid var(--wb-line); border-radius: 0; }
 .aa-wb.hya-hud .exp-hamund-item:hover { background: var(--wb-hover); }
 /* 2.6.4: como en la Tienda de armas, el nombre despliega la ficha completa (la misma del compendio) bajo la fila. */
-.aa-wb.hya-hud .exp-hamund-item { flex-wrap: wrap; }
+.aa-wb.hya-hud .exp-hamund-item { flex-wrap: wrap; align-items: center; }
+/* La ventana ya desplaza: una lista con su propia barra dejaba media ventana vacía. */
+.aa-wb.hya-hud .exp-hamund-list { max-height: none; overflow: visible; }
+.aa-wb.hya-hud .exp-hamund-head-row { flex: 1 1 260px; min-width: 0; }
+.aa-wb.hya-hud .exp-hamund-head-row > div { min-width: 0; }
+.aa-wb.hya-hud .exp-hamund-actions { margin-left: auto; justify-content: flex-end; }
+.aa-wb.hya-hud .aa-wb-tab > span { white-space: normal; line-height: 1.2; }
 .aa-wb.hya-hud .exp-hamund-item.is-open { background: var(--wb-hover); }
 .aa-wb-app .aa-wb.hya-hud button.exp-hamund-name { display: inline-flex; align-items: baseline; gap: 5px; flex: none; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; width: auto; min-width: 0; height: auto; min-height: 0; line-height: inherit; color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: none; }
 .aa-wb.hya-hud .exp-hamund-name:hover strong, .aa-wb.hya-hud .exp-hamund-name:focus-visible strong { color: var(--wb-accent); text-decoration: underline; text-underline-offset: 2px; }

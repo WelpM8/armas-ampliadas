@@ -49,7 +49,9 @@ export function hmText(x) {
 }
 
 /** Precio con su moneda: «12 po» / «12 gp». */
-export const gp = (n) => `${n} ${L({ es: "po", en: "gp" })}`;
+/** Un número como se escribe en el idioma de Foundry («155,73»). */
+export const num = (n) => (Number.isFinite(Number(n)) ? Number(n).toLocaleString(globalThis.game?.i18n?.lang, { maximumFractionDigits: 2 }) : String(n));
+export const gp = (n) => `${num(n)} ${L({ es: "po", en: "gp" })}`;
 
 /** «10 usos» / «10 uses». */
 export const usesLabel = (n) => (Number(n) === 1 ? L({ es: "1 uso", en: "1 use" }) : L({ es: `${n} usos`, en: `${n} uses` }));

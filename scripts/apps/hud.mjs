@@ -25,7 +25,7 @@ import { faultsOf, hasFault, misfireInfo, needsCare, repairDCOf, repairTools } f
 import { FAULT } from "../data/misfires.mjs";
 import { FB_ATTACHMENTS } from "../data/faz-bindlestick.mjs";
 import { toggleGlow } from "../engine/cards.mjs";
-import { AD_GEAR_BY_ID, SECONDS_PER_DAY, clearAddictionState, getIntoxicationState, intoxicationPenaltiesFor, recoverIntoxication } from "../engine/intoxication.mjs";
+import { SECONDS_PER_DAY, addictionTerms, clearAddictionState, drugName, getIntoxicationState, intoxicationPenaltiesFor, recoverIntoxication } from "../engine/intoxication.mjs";
 import { targetsOf, unsetPath } from "../engine/util.mjs";
 import { getMerchants } from "../merchants.mjs";
 import { openForge, openForgeManual } from "./forge-app.mjs";
@@ -1181,12 +1181,7 @@ export function hudModel(actor) {
       const st = getIntoxicationState(actor);
       const active = Object.values(st.addictions ?? {}).filter(a => a?.addicted);
       if (!active.length) return null;
-      const isEs = (game.i18n?.lang ?? "es").startsWith("es");
-      const list = active.map(a => {
-        const e = AD_GEAR_BY_ID[a.id];
-        const nm = e ? (isEs ? e.es : e.en) : a.id;
-        return `${nm} (${loc("Herbal.NextDc", { dc: a.dc })}, ${a.satiationDays}d)`;
-      }).join(", ");
+      const list = active.map(a => { const t = addictionTerms(a); return `${drugName(a.id) ?? a.id} (${loc("Herbal.NextDc", { dc: t.dc })}, ${t.days}d)`; }).join(", ");
       return { count: active.length, firstId: active[0].id, list };
     })(),
     oils: inventoryCoatingsOf(actor),
@@ -1852,16 +1847,13 @@ export async function hudAction(actor, action, data = {}, event = null) {
       const active = Object.values(st.addictions ?? {}).filter(a => a?.addicted);
       if (!active.length) return null;
       const DialogV2 = foundry?.applications?.api?.DialogV2;
-      if (active.length === 1 || !DialogV2?.prompt) {
-        return clearAddictionState(actor, active[0].id);
-      }
-      const isEs = (game?.i18n?.lang ?? "es").startsWith("es");
+      if (!DialogV2?.prompt) return clearAddictionState(actor, active[0].id);
+      // Con una sola también pregunta: un clic suelto no debe curar a nadie.
       const wt = game?.time?.worldTime;
       const opts = active.map(a => {
-        const e = AD_GEAR_BY_ID[a.id];
-        const nm = e ? (isEs ? e.es : e.en) : a.id;
-        const due = wt != null && a.satiationDays > 0 && (Number(wt) - Number(a.updatedAt ?? 0)) >= Number(a.satiationDays) * SECONDS_PER_DAY;
-        return `<option value="${esc(a.id)}">${esc(nm)} (${esc(loc("Herbal.NextDc", { dc: a.dc }))}, ${esc(a.satiationDays)}d${due ? ` — ${esc(loc("Hud.AddictDueTag"))}` : ""})</option>`;
+        const t = addictionTerms(a);
+        const due = wt != null && t.days > 0 && (Number(wt) - Number(a.updatedAt ?? 0)) >= t.days * SECONDS_PER_DAY;
+        return `<option value="${esc(a.id)}">${esc(drugName(a.id) ?? a.id)} (${esc(loc("Herbal.NextDc", { dc: t.dc }))}, ${esc(t.days)}d${due ? ` — ${esc(loc("Hud.AddictDueTag"))}` : ""})</option>`;
       }).join("");
       return DialogV2.prompt({
         window: { title: loc("Hud.AddictSelectTitle") },

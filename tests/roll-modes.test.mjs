@@ -78,7 +78,7 @@ only(gear("coca-leaf"), ["save:con+", "concentration+"]);
 only(gear("bee-gee"), ["skill:prc+"]);
 only(gear("cannabis"), ["save:int-", "check:int-", "skill:arc-"]);
 only(gear("poppy"), ["init-"]);
-only(gear("mandrake-root"), [...AB.map(a => `check:${a}-`), ...Object.keys(SKILLS).map(s => `skill:${s}-`), "init-"]);
+only(gear("mandrake-root"), [...AB.flatMap(a => [`check:${a}-`, `save:${a}-`]), "concentration-", ...Object.keys(SKILLS).map(s => `skill:${s}-`), "init-"]);
 only(herb("flumphFungi"), ["skill:ins+"]);
 only(herb("numbingBush"), ["save:dex-", "check:dex-", "skill:ste-", "init-"]);
 only(herb("hmAllnight"), ROLLS.filter(r => r.hook !== "attack").map(r => `${r.id}-`));

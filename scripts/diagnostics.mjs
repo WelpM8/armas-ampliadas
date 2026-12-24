@@ -22,6 +22,11 @@ import { isAuthority } from "./socket.mjs";
 import { HERB_COATINGS } from "./herbolario/data/herb-coatings.mjs";
 import { HAMUND_HERBS, HERBS_BY_ID } from "./herbolario/data/hamund-herbs.mjs";
 import { ITEMS_PACK, herbalCompendiumId } from "./herbolario/items-pack.mjs";
+import { AD_HERB_ITEMS, ad_herbItemData } from "./herbolario/data/amethyst-dragon-herbalism.mjs";
+import { adUseOf } from "./herbolario/data/amethyst-dragon-uses.mjs";
+import { buildHerbEffectData } from "./herbolario/data/hamund-effects.mjs";
+import { HM_BY_ID } from "./herbolario/data/herbal-medicine.mjs";
+import { giveHamundHerb, identifyHamundHerb, isHerbIdentified } from "./herbolario/hamund.mjs";
 import { MEND, dentArmor, restoreArmor, shredArmor } from "./engine/armor-wear.mjs";
 import { onBuildAttack } from "./engine/attack.mjs";
 import { onBuildDamage, onDamageRolled, onPreDamage } from "./engine/damage.mjs";
@@ -491,6 +496,21 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       const caster = { system: { spells: { spell1: { value: 1, max: 4 }, spell3: { value: 0, max: 2 }, spell6: { value: 0, max: 1 } } } };
       const picked = manaPick(manaSlots(caster), 5), update = manaUpdate(caster, picked, 5);
       return update?.["system.spells.spell3.value"] === 1 && update["system.spells.spell1.value"] === 3 && !("system.spells.spell6.value" in update) ? pass() : fail(JSON.stringify(update));
+    });
+
+    // Una hierba de principio a fin: llega tapada, no se deja usar, se reconoce, hace efecto y se acaba.
+    await check("herb", "herbCycle", async () => {
+      const made = await giveHamundHerb(actor, "ad_umbraleaf", 1, { identified: false }), item = actor.items?.get?.(made?.[0]?.id) ?? made?.[0];
+      const hidden = item?.system?.identified === false && !/umbr/i.test(`${item.name} ${item.system.unidentified?.name}`) && !!item.system.unidentified?.name;
+      await identifyHamundHerb(actor, item, { force: true });
+      const known = isHerbIdentified(item) && Object.values(item.system.activities?.contents ?? item.system.activities ?? {}).every(a => a.name);
+      const [fx] = await actor.createEmbeddedDocuments("ActiveEffect", [buildHerbEffectData(actor, HM_BY_ID.hmAmbrosia)]);
+      const works = [...(actor.system.traits?.dr?.value ?? [])].includes("necrotic");
+      await actor.deleteEmbeddedDocuments("ActiveEffect", [fx.id]);
+      await actor.deleteEmbeddedDocuments("Item", [item.id]);
+      const mute = AD_HERB_ITEMS.filter(e => adUseOf(e) && !ad_herbItemData(e, MODULE_ID).system.uses?.max).map(e => e.id);
+      const wrong = [[hidden, "HerbShown"], [known, "HerbStuck"], [works, "HerbNoEffect"], [!mute.length, "HerbNoUse"]].find(([ok]) => !ok);
+      return wrong ? fail(loc(`Diag.${wrong[1]}`)) : pass(loc("Diag.HerbCycleDetail"));
     });
 
     /* ---------- Buscador y rivales ---------- */

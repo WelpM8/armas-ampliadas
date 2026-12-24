@@ -201,9 +201,7 @@ export function registerPoisons() {
   });
 
   Hooks.on("dnd5e.restCompleted", async (actor) => {
-    const activeGM = game.users?.activeGM;
-    const runHere = activeGM ? activeGM.isSelf : (game.user?.isGM || actor?.isOwner);
-    if (!runHere) return;
+    if (!actor?.isOwner) return; // dnd5e solo avisa en el cliente que descansa
     for (const item of actor?.items ?? []) {
       if (item.flags?.[MODULE_ID]?.coatedPoison) {
         await cleanWeaponPoison(item).catch(() => {});

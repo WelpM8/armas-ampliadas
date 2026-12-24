@@ -9,15 +9,18 @@ import { HT, L, herbName, rarityLabel } from "./i18n.mjs";
 export { herbName };
 import { MODULE_ID } from "./constants.mjs";
 import { aeChange } from "./compat.mjs";
-import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
-import { buildHerbEffectData, isVictimEffect } from "./data/hamund-effects.mjs";
+import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, isAimedHerb, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
+import { HERB_EFFECT_SPECS, buildHerbEffectData, isVictimEffect } from "./data/hamund-effects.mjs";
 import { isHerbCoating } from "./data/herb-coatings.mjs";
 import { HAMUND_DESCRIPTIONS } from "./data/hamund-descriptions.mjs";
+import { AD_HERB_ITEMS } from "./data/amethyst-dragon-herbalism.mjs";
+import { adReliefEffect } from "./data/amethyst-dragon-uses.mjs";
 import { HERBAL_MEDICINE_ITEMS, HM_BY_ID, hmCoreExtraDocs, hmItemData } from "./data/herbal-medicine.mjs";
 import { getDCMod, getRules, getToxicityBaseDC } from "./settings.mjs";
 import { getSetting } from "./settings.mjs";
 import { currentZone } from "./zones.mjs";
 import { rollMode } from "../roll-modes.mjs";
+import { payGold, purseCp } from "../money.mjs";
 
 export const hamundActive = (rules = null) => { try { return (rules ?? getRules())?.extras?.hamundHerbs !== false; } catch { return true; } };
 
@@ -70,8 +73,14 @@ export function pickHerbForLoot({ zone = currentZone()?.zone ?? "jungle", rarity
   return rollBiomeHerb(biome, rarity, rand);
 }
 
-const hasFeature = (actor, re) => (actor?.items ?? []).some(i => re.test(i.name ?? "") || re.test(i.flags?.[MODULE_ID]?.hamundExtra ?? ""));
-export const hasRipePickings = (actor) => hasFeature(actor, /ripe pickings|recolección madura|herbolario|herbalist/i);
+/** Hierba de cualquiera de los dos libros (Hamund o la flora de Amethyst Dragon). */
+export const herbSpec = (id) => HERBS_BY_ID[id] ?? AMETHYST_FLORA_BY_ID[id] ?? null;
+/** Nombre en el idioma de Foundry de lo que se usó (los datos guardan el español en `name` y el inglés en `en` o `enName`). */
+const nameOf = (spec) => herbName(spec?.enName ? { name: spec.name, en: spec.enName } : spec);
+
+// Solo dotes, rasgos y trasfondos: unos «Útiles de herbolario» en la mochila no son un rasgo.
+const hasFeature = (actor, re) => (actor?.items ?? []).some(i => (["feat", "background"].includes(i.type) && re.test(i.name ?? "")) || re.test(i.flags?.[MODULE_ID]?.hamundExtra ?? ""));
+export const hasRipePickings = (actor) => hasFeature(actor, /ripe ?pickings|recolección madura|herbolario|herbalist/i);
 export const hasNaturesBounty = (actor) => hasFeature(actor, /nature'?s bounty|generosidad de la naturaleza|naturesBounty/i);
 export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|maestría en tinturas|tinctureMaster/i);
 
@@ -125,6 +134,16 @@ export const hasHerbalismKit = (actor) => (actor?.items ?? []).some(i =>
   /herbalism/i.test(i.system?.type?.baseItem ?? "")
 );
 
+/** Deja la ficha como «Hierba sin identificar»: nombre, texto y botones no dicen qué es (el de verdad va en `trueName`). */
+export function maskHerb(data, rarity = "common") {
+  const label = rarityLabel(rarity), name = HT("UnidentifiedName", { rarity: label }), description = `<p><em>${HT("UnidentifiedDesc", { rarity: label })}</em></p>`;
+  const flags = { ...data.flags?.[MODULE_ID], identified: false, trueName: data.name, rarity };
+  const activities = Object.fromEntries(Object.entries(data.system?.activities ?? {}).map(([id, act]) => [id, { ...act, name: "" }]));
+  // La ficha de dnd5e enseña `unidentified.name`: sin él, la cabecera salía vacía.
+  return { ...data, name, flags: { ...data.flags, [MODULE_ID]: flags },
+    system: { ...data.system, ...(Object.keys(activities).length ? { activities } : {}), identified: false, description: { ...data.system?.description, value: description }, unidentified: { name, description } } };
+}
+
 /** Entrega una hierba de Hamund o Flora AD a un actor, evaluando identificación, cargas iniciales y dotes/rasgos. */
 export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.random, identified = null } = {}) {
   const adSpec = AMETHYST_FLORA_BY_ID[herbId];
@@ -150,21 +169,7 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
   }
   const data = adSpec ? adFloraItemData(herbId, totalQty) : herbItemData(herbId, totalQty, { charges });
   if (!data) return [];
-  if (needId) {
-    const rLabel = rarityLabel(spec.rarity ?? "common");
-    data.flags ??= {};
-    data.flags[MODULE_ID] ??= {};
-    data.flags[MODULE_ID].identified = false;
-    data.flags[MODULE_ID].trueName = data.name;
-    data.name = HT("UnidentifiedName", { rarity: rLabel });
-    data.system ??= {};
-    data.system.identified = false;
-    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
-    data.system.description = { value: unidDesc };
-    data.system.unidentified = { description: unidDesc };
-  }
-  const created = await actor.createEmbeddedDocuments("Item", [data]);
-  return created;
+  return actor.createEmbeddedDocuments("Item", [needId ? maskHerb(data, spec.rarity ?? "common") : data]);
 }
 
 /** Ya reconocida: también las demás iguales que lleve, y todo lo que no tenga cargas, en un solo montón. */
@@ -218,10 +223,15 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
       fresh = hmItemData(hmId, qty, { customDC: apothecaryDC(actor) });
     } else if (bulk) fresh = bulk;
     const trueName = flags.trueName ?? fresh?.name ?? spec.name;
+    // Las acciones se dieron sin nombre (y las de versiones viejas, sin gastar dosis): se ponen las de la ficha.
+    const activities = fresh?.system?.activities;
     await item.update({
       name: trueName,
+      ...(activities && Object.keys(activities).length ? { "system.activities": activities } : {}),
+      ...(herbId && !item.system?.uses?.autoDestroy ? { "system.uses.autoDestroy": true, "system.uses.max": String(item.system?.uses?.max || 1) } : {}),
       "system.identified": true,
       "system.description.value": fresh?.system?.description?.value ?? item.system?.description?.value ?? "",
+      "system.unidentified.name": "",
       "system.unidentified.description": "",
       [`flags.${MODULE_ID}.identified`]: true
     });
@@ -290,6 +300,19 @@ export async function applyHerbActiveEffect(actor, spec) {
 }
 
 
+/** Hierba que sigue haciendo efecto, o null. Sin efecto en la ficha cuenta 1 hora de reloj del mundo; un descanso largo la borra. */
+export function activeHerb(actor) {
+  const a = actor?.getFlag?.(MODULE_ID, "hamundActive") ?? null;
+  const now = Number(globalThis.game?.time?.worldTime);
+  return a && Number.isFinite(a.until) && Number.isFinite(now) && now >= a.until ? null : a;
+}
+/** Nombre de la hierba activa en el idioma de Foundry. */
+export const activeHerbName = (a) => (a ? nameOf(herbSpec(a.id) ?? HM_BY_ID[a.id]) || a.name : "");
+async function setActiveHerb(actor, spec, extra) {
+  const now = Number(globalThis.game?.time?.worldTime), secs = HERB_EFFECT_SPECS[spec.id]?.seconds ?? 3600;
+  return actor.setFlag?.(MODULE_ID, "hamundActive", { id: spec.id, name: nameOf(spec), ...extra, at: Date.now(), until: Number.isFinite(now) ? now + secs : null });
+}
+
 /** Limpia la hierba activa y su ActiveEffect en el actor. */
 export async function clearActiveHerb(actor) {
   if (!actor) return;
@@ -337,7 +360,7 @@ async function _applyHmSideEffects(actor, spec, { rollConSave = null } = {}) {
           );
         }
         await actor.createEmbeddedDocuments("ActiveEffect", [{
-          name: `${HT("Addiction")}: ${herbName(spec)}`,
+          name: `${HT("Addiction")}: ${nameOf(spec)}`,
           ...(isV14 ? { type: "base" } : {}),
           img: spec.img,
           origin: actor.uuid ?? null,
@@ -345,7 +368,7 @@ async function _applyHmSideEffects(actor, spec, { rollConSave = null } = {}) {
           changes,
           flags: {
             [MODULE_ID]: {
-              hmAddiction: { id: spec.id, name: spec.name, dc, successes: 0, needed: spec.id === "hmPoppyTears" ? 2 : 1 },
+              hmAddiction: { id: spec.id, name: nameOf(spec), dc, successes: 0, needed: spec.id === "hmPoppyTears" ? 2 : 1 },
               roll: spec.id === "hmPoppyTears" ? { dis: ["check:str", "attack:str"] } : null
             }
           }
@@ -379,6 +402,16 @@ export async function handleEffectEnded(actor, effect) {
   const next = Math.min(6, Math.max(0, cur + n));
   if (next !== cur) await actor.update({ "system.attributes.exhaustion": next });
   return next;
+}
+
+/** El cansancio que alivian el elixir azul de vida y la tintura de vigilia: baja ahora y vuelve cuando se acaba el efecto. */
+export async function relieveExhaustion(actor, item) {
+  const entry = AD_HERB_ITEMS.find(e => e.id === item?.flags?.[MODULE_ID]?.adId);
+  const ef = entry ? adReliefEffect(actor, entry, herbName(entry)) : null, cur = Number(actor?.system?.attributes?.exhaustion ?? 0);
+  if (!ef || cur <= 0) return 0;
+  await actor.createEmbeddedDocuments("ActiveEffect", [ef]);
+  await actor.update({ "system.attributes.exhaustion": cur - ef.flags[MODULE_ID].hmExhaustOnEnd });
+  return ef.flags[MODULE_ID].hmExhaustOnEnd;
 }
 
 /** Tablas de efectos aleatorios para hierbas con tirada adicional al usarlas. */
@@ -481,43 +514,36 @@ export async function handleSheetHerbUse(actor, item, { rollConSave = null } = {
   const spec = HERBS_BY_ID[f.hamundHerb] ?? AMETHYST_FLORA_BY_ID[f.hamundHerb];
   if (!spec) return { ok: false, reason: "notHerb" };
   // Venenos y peligros con efecto para la víctima: usarlos no es ingerir una hierba (ni toxicidad ni efecto propio).
-  if (isVictimEffect(spec.id)) return { ok: true, poisoned: false, victim: true, effectApplied: false, herb: spec.name };
+  if (isVictimEffect(spec.id)) return { ok: true, poisoned: false, victim: true, effectApplied: false, herb: nameOf(spec) };
+  // Lo que se lanza o se pone para otros (con salvación o prueba y sin efecto propio) tampoco: ni toxicidad ni hierba activa.
+  if (isAimedHerb(spec.id) && !HERB_EFFECT_SPECS[spec.id]) return { ok: true, poisoned: false, aimed: true, effectApplied: false, herb: nameOf(spec) };
   // Recubrimientos de arma o munición: tampoco se ingieren (se elige el arma después, en register.mjs).
-  if (isHerbCoating(spec.id)) return { ok: true, poisoned: false, coating: true, effectApplied: false, herb: spec.name };
+  if (isHerbCoating(spec.id)) return { ok: true, poisoned: false, coating: true, effectApplied: false, herb: nameOf(spec) };
 
-  const rules = getRules();
-  const active = actor.getFlag(MODULE_ID, "hamundActive") ?? null;
+  return takeHerb(actor, spec, { tincture: !!f.tincture, rollConSave });
+}
+
+/** Tomar una hierba (ya gastada): toxicidad si aún dura otra, tabla aleatoria, efecto y hierba activa. */
+async function takeHerb(actor, spec, { tincture = false, rollConSave = null } = {}) {
+  const active = activeHerb(actor), replaced = active ? activeHerbName(active) : null;
   const usedCount = Number(actor.getFlag(MODULE_ID, "hamundHerbsUsed") ?? 0) + 1;
-  const useToxicity = !!rules?.extras?.hamundToxicity && !!active;
-
-  let poisoned = false;
-  let saveTotal = null;
-  let dc = null;
-  if (useToxicity) {
+  let saveTotal = null, dc = null;
+  if (getRules()?.extras?.hamundToxicity && active) {
     dc = toxicityDC(usedCount);
-    if (typeof rollConSave === "function") {
-      saveTotal = await rollConSave(actor, dc);
-    } else if (actor.rollSavingThrow) {
-      const rolls = await actor.rollSavingThrow({ ability: "con", targetValue: dc }, { configure: true });
-      saveTotal = rolls?.[0]?.total ?? 0;
-    } else {
-      saveTotal = Math.floor(Math.random() * 20) + 1;
-    }
-    if (saveTotal < dc) poisoned = true;
+    saveTotal = await _rollConSave(actor, dc, rollConSave);
   }
-
   await actor.setFlag(MODULE_ID, "hamundHerbsUsed", usedCount);
-  if (poisoned) {
+  if (dc !== null && saveTotal < dc) {
     await clearActiveHerb(actor);
-    if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
-    if (actor.toggleStatusEffect) await actor.toggleStatusEffect("poisoned", { active: true });
-    return { ok: false, poisoned: true, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
+    await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
+    await actor.toggleStatusEffect?.("poisoned", { active: true });
+    return { ok: false, poisoned: true, replaced, herb: nameOf(spec), dc, saveTotal };
   }
-
-  const randomEffect = HERBS_BY_ID[spec.id] ? await rollHerbRandomEffect(spec.id, { actor }) : null;
-  const effectApplied = HERBS_BY_ID[spec.id] ? await applyHerbActiveEffect(actor, spec) : false;
-  await actor.setFlag(MODULE_ID, "hamundActive", { id: spec.id, name: spec.name, tincture: !!f.tincture, effectApplied, randomEffect, at: Date.now() });
-  return { ok: true, poisoned: false, effectApplied, randomEffect, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
+  const own = !!HERBS_BY_ID[spec.id];
+  const randomEffect = own ? await rollHerbRandomEffect(spec.id, { actor }) : null;
+  const effectApplied = own ? await applyHerbActiveEffect(actor, spec) : false;
+  await setActiveHerb(actor, spec, { tincture, effectApplied, randomEffect });
+  return { ok: true, poisoned: false, effectApplied, randomEffect, replaced, herb: nameOf(spec), dc, saveTotal };
 }
 
 /** Calcula la CD de toxicidad al intentar usar una nueva hierba estando otra activa. */
@@ -535,30 +561,9 @@ export async function useHamundHerb(actor, item, { rollConSave = null } = {}) {
   const spec = HERBS_BY_ID[f.hamundHerb] ?? AMETHYST_FLORA_BY_ID[f.hamundHerb];
   if (!spec) return { ok: false, reason: "notHerb" };
   // Venenos y peligros con efecto para la víctima: se usan con su propia actividad (salvación de la víctima).
-  if (isVictimEffect(spec.id)) return { ok: false, reason: "victim", herb: spec.name };
+  if (isVictimEffect(spec.id)) return { ok: false, reason: "victim", herb: nameOf(spec) };
   // Recubrimientos: se usan con su actividad, que después pide el arma o la munición.
-  if (isHerbCoating(spec.id)) return { ok: false, reason: "coating", herb: spec.name };
-
-  const rules = getRules();
-  const active = actor.getFlag(MODULE_ID, "hamundActive") ?? null;
-  const usedCount = Number(actor.getFlag(MODULE_ID, "hamundHerbsUsed") ?? 0) + 1;
-  const useToxicity = !!rules?.extras?.hamundToxicity && !!active;
-
-  let poisoned = false;
-  let saveTotal = null;
-  let dc = null;
-  if (useToxicity) {
-    dc = toxicityDC(usedCount);
-    if (typeof rollConSave === "function") {
-      saveTotal = await rollConSave(actor, dc);
-    } else if (actor.rollSavingThrow) {
-      const rolls = await actor.rollSavingThrow({ ability: "con", targetValue: dc }, { configure: true });
-      saveTotal = rolls?.[0]?.total ?? 0;
-    } else {
-      saveTotal = Math.floor(Math.random() * 20) + 1;
-    }
-    if (saveTotal < dc) poisoned = true;
-  }
+  if (isHerbCoating(spec.id)) return { ok: false, reason: "coating", herb: nameOf(spec) };
 
   // Consumir 1 uso / cantidad
   const spent = Number(item.system?.uses?.spent ?? 0);
@@ -572,22 +577,7 @@ export async function useHamundHerb(actor, item, { rollConSave = null } = {}) {
     await item.delete();
   }
 
-  await actor.setFlag(MODULE_ID, "hamundHerbsUsed", usedCount);
-
-  if (poisoned) {
-    await clearHerbActiveEffects(actor);
-    await actor.unsetFlag(MODULE_ID, "hamundActive");
-    if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
-    if (actor.toggleStatusEffect) {
-      await actor.toggleStatusEffect("poisoned", { active: true });
-    }
-    return { ok: false, poisoned: true, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
-  }
-
-  const randomEffect = HERBS_BY_ID[spec.id] ? await rollHerbRandomEffect(spec.id, { actor }) : null;
-  const effectApplied = HERBS_BY_ID[spec.id] ? await applyHerbActiveEffect(actor, spec) : false;
-  await actor.setFlag(MODULE_ID, "hamundActive", { id: spec.id, name: spec.name, tincture: !!f.tincture, effectApplied, randomEffect, at: Date.now() });
-  return { ok: true, poisoned: false, effectApplied, randomEffect, replaced: active?.name ?? null, herb: spec.name, dc, saveTotal };
+  return takeHerb(actor, spec, { tincture: !!f.tincture, rollConSave });
 }
 
 /** Calcula el coste en po para destilar una tintura de una hierba. */
@@ -605,13 +595,10 @@ export async function brewTincture(actor, item, { mona = false } = {}) {
   if (!actor || !item) return { ok: false, reason: "missing" };
   const herbId = item.flags?.[MODULE_ID]?.hamundHerb;
   const spec = HERBS_BY_ID[herbId];
-  if (!spec || item.flags?.[MODULE_ID]?.tincture) return { ok: false, reason: "invalid" };
+  if (!spec || item.flags?.[MODULE_ID]?.tincture || !isHerbIdentified(item)) return { ok: false, reason: "invalid" };
 
   const cost = tinctureCost(herbId, { actor, mona });
-  const gp = Number(actor.system?.currency?.gp ?? 0);
-  if (gp < cost) return { ok: false, reason: "noGold", cost, gp };
-
-  await actor.update({ "system.currency.gp": gp - cost });
+  if (!(await payGold(actor, cost))) return { ok: false, reason: "noGold", cost, gp: purseCp(actor) / 100 };
   const qty = Number(item.system?.quantity ?? 1);
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
@@ -624,7 +611,7 @@ export async function brewTincture(actor, item, { mona = false } = {}) {
 
 /** Precio de venta en la tienda ambulante de Harry Holderhek (-20 % en raras si mencionan a Hamund). */
 export function harryPrice(herbId, { discount = false } = {}) {
-  const spec = HERBS_BY_ID[herbId];
+  const spec = herbSpec(herbId);
   if (!spec) return 0;
   if (!discount || spec.price <= 1) return spec.price;
   return Math.max(1, Math.round(spec.price * 0.8));
@@ -632,20 +619,21 @@ export function harryPrice(herbId, { discount = false } = {}) {
 
 /** Compra una hierba de la Bolsa de especias de contención de Harry Holderhek. */
 export async function buyFromHarry(actor, herbId, { discount = false } = {}) {
-  const spec = HERBS_BY_ID[herbId];
+  const spec = herbSpec(herbId);
   if (!actor || !spec) return { ok: false, reason: "missing" };
   const cost = harryPrice(herbId, { discount });
-  const gp = Number(actor.system?.currency?.gp ?? 0);
-  if (gp < cost) return { ok: false, reason: "noGold", cost, gp };
-  await actor.update({ "system.currency.gp": gp - cost });
+  if (!(await payGold(actor, cost))) return { ok: false, reason: "noGold", cost, gp: purseCp(actor) / 100 };
   await giveHamundHerb(actor, herbId, 1, { identified: true });
-  return { ok: true, herb: spec.name, cost };
+  return { ok: true, herb: nameOf(spec), cost };
 }
 
 /** Reinicia el contador de toxicidad de Hamund y evalúa recuperación de adicciones tras un descanso largo. */
 export async function resetHamundLongRest(actor, { rollConSave = null } = {}) {
   if (!actor) return;
   await actor.unsetFlag(MODULE_ID, "hamundHerbsUsed");
+  // Una hierba sin efecto en la ficha no tiene quien la apague: que mañana no cuente para la toxicidad.
+  const last = actor.getFlag?.(MODULE_ID, "hamundActive");
+  if (last && ![...(actor.effects ?? [])].some(e => !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect === last.id)) await actor.unsetFlag(MODULE_ID, "hamundActive");
   await resetHerbIdentifyBudget(actor, "long");
   const addictions = (actor.effects ?? []).filter(e => !e.disabled && e.flags?.[MODULE_ID]?.hmAddiction);
   for (const ef of addictions) {
@@ -670,7 +658,7 @@ export async function resetHamundLongRest(actor, { rollConSave = null } = {}) {
 /** Devuelve el estado actual de herbolaria, toxicidad y adicciones de un actor (para HUD y Heridas Graves). */
 export function herbStatus(actor) {
   if (!actor) return { active: null, used: 0, nextDC: toxicityDC(1), poisoned: false, poisonBaseDC: null, poisonDC: null, addictions: [], dcMod: getDCMod() };
-  const active = actor.getFlag?.(MODULE_ID, "hamundActive") ?? null;
+  const found = activeHerb(actor), active = found ? { ...found, name: activeHerbName(found) } : null;
   const used = Number(actor.getFlag?.(MODULE_ID, "hamundHerbsUsed") ?? 0);
   const poisoned = !!(actor.statuses?.has?.("poisoned") || (actor.effects ?? []).some(e => !e.disabled && (e.statuses?.has?.("poisoned") || e.flags?.[MODULE_ID]?.hamundPoisoned)));
   const rawBase = actor.getFlag?.(MODULE_ID, "hamundPoisonBaseDC");
@@ -705,10 +693,8 @@ export async function giveMedicinalHerbs(actor, lbs = 1, { identified = null } =
   if (needId) {
     const same = await stackUnidentified(actor, "herbalMedExtra", "medicinalHerbs", lbs);
     if (same) return same;
-    const tpl = medicinalHerbsDoc(), rLabel = rarityLabel("common"), unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
-    const [made] = await actor.createEmbeddedDocuments("Item", [{ name: HT("UnidentifiedName", { rarity: rLabel }), type: tpl.type, img: tpl.img,
-      system: { ...tpl.system, quantity: lbs, identified: false, description: { value: unidDesc }, unidentified: { description: unidDesc } },
-      flags: { [MODULE_ID]: { ...tpl.flags[MODULE_ID], identified: false, trueName: tpl.name, rarity: "common" } } }]) ?? [];
+    const { _id, ...tpl } = medicinalHerbsDoc();
+    const [made] = await actor.createEmbeddedDocuments("Item", [maskHerb({ ...tpl, system: { ...tpl.system, quantity: lbs } })]) ?? [];
     return made ?? null;
   }
   const existing = findMedHerbsItem(actor);
@@ -762,19 +748,17 @@ export async function craftHerbalMedicine(actor, itemId, { batch = false, useCod
     if (haveLbs > lbsNeeded) await medItem.update({ "system.quantity": haveLbs - lbsNeeded });
     else await medItem.delete();
   } else {
-    const gp = Number(actor.system?.currency?.gp ?? 0);
-    if (gp < cost) return { ok: false, reason: "noGold", cost, gp };
-    await actor.update({ "system.currency.gp": Math.round((gp - cost) * 100) / 100 });
+    if (!(await payGold(actor, cost))) return { ok: false, reason: "noGold", cost, gp: purseCp(actor) / 100 };
   }
 
   const data = hmItemData(itemId, qty, { customDC: apothecaryDC(actor) });
   await actor.createEmbeddedDocuments("Item", [data]);
-  return { ok: true, name: spec.name, qty, cost, usedHerbs: !!useHerbs, customDC: apothecaryDC(actor) };
+  return { ok: true, name: nameOf(spec), qty, cost, usedHerbs: !!useHerbs, customDC: apothecaryDC(actor) };
 }
 
 async function _processHerbalMedUse(actor, spec, { rollConSave = null } = {}) {
   const rules = getRules();
-  const active = actor.getFlag?.(MODULE_ID, "hamundActive") ?? null;
+  const active = activeHerb(actor);
   let poisoned = false, saveTotal = null, dc = null;
   if (spec.ingested) {
     const usedCount = Number(actor.getFlag?.(MODULE_ID, "hamundHerbsUsed") ?? 0) + 1;
@@ -789,16 +773,16 @@ async function _processHerbalMedUse(actor, spec, { rollConSave = null } = {}) {
       await clearActiveHerb(actor);
       if (actor.setFlag) await actor.setFlag(MODULE_ID, "hamundPoisonBaseDC", Math.max(1, dc - getDCMod()));
       if (actor.toggleStatusEffect) await actor.toggleStatusEffect("poisoned", { active: true });
-      return { ok: false, poisoned: true, herb: spec.name, dc, saveTotal };
+      return { ok: false, poisoned: true, herb: nameOf(spec), dc, saveTotal };
     }
   }
 
   const side = await _applyHmSideEffects(actor, spec, { rollConSave });
   const effectApplied = await applyHerbActiveEffect(actor, spec);
   if (spec.ingested && effectApplied) {
-    await actor.setFlag?.(MODULE_ID, "hamundActive", { id: spec.id, name: spec.name, tincture: false, effectApplied, at: Date.now() });
+    await setActiveHerb(actor, spec, { tincture: false, effectApplied });
   }
-  return { ok: true, herbalMed: spec.id, name: spec.name, effectApplied, ...side };
+  return { ok: true, herbalMed: spec.id, name: nameOf(spec), effectApplied, ...side };
 }
 
 /** Usa un objeto de Herbal Medicine desde el inventario/Herbolario, evalúa toxicidad y aplica su ActiveEffect. */
@@ -846,21 +830,7 @@ export async function giveWildHerbalMed(actor, id, qty = 1, { identified = null 
     if (same) return same;
   }
   const data = hmItemData(id, qty, { customDC: apothecaryDC(actor) });
-  if (needId) {
-    const rLabel = rarityLabel(spec.rarity ?? "common");
-    data.flags ??= {};
-    data.flags[MODULE_ID] ??= {};
-    data.flags[MODULE_ID].identified = false;
-    data.flags[MODULE_ID].trueName = data.name;
-    data.flags[MODULE_ID].rarity = spec.rarity ?? "common";
-    data.name = HT("UnidentifiedName", { rarity: rLabel });
-    data.system ??= {};
-    data.system.identified = false;
-    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
-    data.system.description = { value: unidDesc };
-    data.system.unidentified = { description: unidDesc };
-  }
-  const created = await actor.createEmbeddedDocuments("Item", [data]);
+  const created = await actor.createEmbeddedDocuments("Item", [needId ? maskHerb(data, spec.rarity ?? "common") : data]);
   return created?.[0] ?? null;
 }
 

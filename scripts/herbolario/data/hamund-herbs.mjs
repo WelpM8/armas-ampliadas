@@ -497,9 +497,21 @@ const SAVE_HERBS = Object.freeze({
   maidensTears: { ability: "con", dc: 13 },
   tinderpetals: { ability: "dex", dc: 12, dmg: "1d4", dmgType: "fire" },
   wolfsbaneBg: { ability: "con", dc: 16, dmg: "4d12", dmgType: "poison" },
+  pfr_itchingPowder: { ability: "con", dc: 13 },
+  pfr_roseOfForgetfulness: { ability: "wis", dc: 15 },
   aivless: { ability: "con", dc: 13, dmg: "1d4", dmgType: "necrotic" },
   daydreamerPeony: { ability: "wis", dc: 14 },
   blushingDamsels: { ability: "con", dc: 13, dmg: "6d6", dmgType: "poison" }
+});
+
+/** Venenos cuya salvación de víctima lleva también daño (la condición va en su efecto). */
+const VICTIM_DAMAGE = Object.freeze({
+  pfr_calacazaPoison: "8d6", pfr_dragonsBreathPoison: "3d6", pfr_maragaPoison: "3d6"
+});
+
+/** Hierbas que hacen daño a quien las toca o las ingiere, sin salvación. */
+const DAMAGE_HERBS = Object.freeze({
+  wareratWeed: ["2d4", "poison"], coarseSplintervine: ["1d4", "piercing"], dragonSand: ["1d4", "acid"]
 });
 
 const CHECK_HERBS = Object.freeze({
@@ -547,6 +559,9 @@ const HEAL_HERBS = Object.freeze({
   guklullaPaste: { formula: "1d4" }
 });
 
+/** ¿Se usa contra otros o sobre el terreno (salvación, prueba o daño) y no sobre uno mismo? */
+export const isAimedHerb = (id) => !!(SAVE_HERBS[id] || CHECK_HERBS[id] || DAMAGE_HERBS[id]);
+
 /** Construye los datos de ítem Foundry dnd5e 6.1+ para una hierba de Hamund (o su tintura). */
 export function herbItemData(id, qty = 1, { charges = null, tincture = false } = {}) {
   const h = HERBS_BY_ID[id];
@@ -573,9 +588,10 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
 
   // Venenos y peligros (PFR): su salvación es la de la víctima y lleva enlazado el efecto (paralizado, inconsciente…).
   const victim = isVictimEffect(h.id);
-  const saveSpec = SAVE_HERBS[h.id] ?? (victim && h.saveDC ? { ability: h.saveAbility ?? "con", dc: h.saveDC } : null);
+  const saveSpec = SAVE_HERBS[h.id] ?? (victim && h.saveDC ? { ability: h.saveAbility ?? "con", dc: h.saveDC, ...(VICTIM_DAMAGE[h.id] ? { dmg: VICTIM_DAMAGE[h.id], dmgType: "poison" } : {}) } : null);
   const healSpec = HEAL_HERBS[h.id];
   const checkSpec = CHECK_HERBS[h.id];
+  const hurtSpec = tincture ? null : DAMAGE_HERBS[h.id];
   const activity = saveSpec
     ? {
       _id: HERB_ACTIVITY_ID,
@@ -619,6 +635,18 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
           target: { template: { contiguous: false, units: "ft" }, affects: { choice: false, type: "self" }, override: false, prompt: false },
           check: { associated: [checkSpec.skill], ability: "", dc: { calculation: "", formula: String(checkSpec.dc) } }
         }
+        : hurtSpec ? {
+          _id: HERB_ACTIVITY_ID,
+          type: "damage",
+          name: L({ es: "Usar hierba", en: "Use herb" }),
+          sort: 0,
+          activation: { type: "action", value: 1, condition: "", override: false },
+          consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
+          duration: { units: "inst", concentration: false, override: false },
+          range: { units: "touch", override: false },
+          target: { template: { contiguous: false, units: "ft" }, affects: { count: "1", choice: false, type: "creature" }, override: false, prompt: false },
+          damage: { parts: [{ custom: { enabled: true, formula: hurtSpec[0] }, types: [hurtSpec[1]] }] }
+        }
         : {
           _id: HERB_ACTIVITY_ID,
           type: "utility",
@@ -642,7 +670,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
       price: { value: price, denomination: "gp" },
-      uses: { max: String(maxUses), spent: 0, autoDestroy: !h.charges || tincture, recovery: [] },
+      uses: { max: String(maxUses), spent: 0, autoDestroy: true, recovery: [] },
       description: {
         value: expCard({
           pills: [

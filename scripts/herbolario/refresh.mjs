@@ -3,7 +3,7 @@
  * herbolario de Amethyst Dragon, Herbal Medicine, Medica Plantarum, dotes, conjuros, útiles, pociones y remedios):
  * pone el nombre, la descripción, las acciones y los efectos de la ficha al día, en el idioma actual de Foundry.
  *  - Toca `name`, `system.description.value`, `system.activities` y los efectos propios del objeto (p. ej. el estado
- *    que un veneno aplica a su víctima). Cantidad, cargas, usos del objeto e identificación quedan como estaban; de cada
+ *    que un veneno aplica a su víctima), y le pone dosis si no tenía. Cantidad, cargas, lo gastado e identificación quedan como estaban; de cada
  *    acción se conservan sus usos propios. Las acciones o efectos que haya añadido el DJ no se borran.
  *  - El nombre solo cambia si es uno de los del módulo (en español o en inglés); uno puesto a mano se respeta.
  *  - Las hierbas sin identificar no se tocan (su nombre y su texto son el aviso de «sin identificar»).
@@ -88,6 +88,13 @@ function activitiesPatch(item, now) {
   return changed ? out : null;
 }
 
+/** Dosis que faltaban (la flora y las bebidas de Amethyst Dragon no se gastaban) y el envase vacío que no se iba. Lo ya gastado se respeta. */
+function usesPatch(item, now) {
+  const built = now.system?.uses, cur = plain(item).system?.uses ?? {};
+  if (!built?.max) return {};
+  return { ...(cur.max ? {} : { "system.uses.max": built.max }), ...(built.autoDestroy && !cur.autoDestroy ? { "system.uses.autoDestroy": true } : {}) };
+}
+
 /** Efectos de la ficha que faltan o han cambiado ({ create, update }). */
 export function herbalRefreshEffects(item) {
   const build = herbalBuilder(item);
@@ -117,19 +124,22 @@ export function herbalRefreshPatch(item) {
   if (next && next !== cur) patch["system.description.value"] = next;
   const acts = activitiesPatch(item, now);
   if (acts) patch["system.activities"] = acts;
+  Object.assign(patch, usesPatch(item, now));
   return patch;
 }
 
 const all = (c) => [...(c?.contents ?? c ?? [])];
 
 /** Refresca todas las fichas del Herbolario del mundo y de los personajes. */
-export async function refreshHerbalItems({ dryRun = false } = {}) {
+export async function refreshHerbalItems({ dryRun = false, texts = true } = {}) {
   let inspected = 0;
   let updated = 0;
   const one = async (item) => {
     if (!herbalBuilder(item)) return;
     inspected++;
     const patch = herbalRefreshPatch(item);
+    // `texts: false` (al actualizar el módulo): solo lo que hace, sin tocar nombre ni descripción.
+    if (!texts) { delete patch.name; delete patch["system.description.value"]; }
     const fx = herbalRefreshEffects(item);
     if (!Object.keys(patch).length && !fx.create.length && !fx.update.length) return;
     updated++;

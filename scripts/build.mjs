@@ -1321,16 +1321,17 @@ export function buildGear(source) {
   }
   if (useSpec) acts.aaGearUse0000000 = gearActivity(entry, "aaGearUse0000000", useSpec, true);
   if (entry.extra) acts.aaGearExtra00000 = gearActivity(entry, "aaGearExtra00000", entry.extra, false);
-  const stSpec = useSpec?.fear ? { key: "fear", status: "frightened", label: "Gear.Fear", img: "icons/svg/terror.svg", seconds: 60 }
-    : useSpec?.blind ? { key: "blind", status: "blinded", label: "Gear.Blind", img: "icons/svg/blind.svg", seconds: 6 }
-    : useSpec?.restrain ? { key: "restrain", status: "restrained", label: "Gear.Restrain", img: "icons/svg/net.svg", seconds: 60 }
-    : useSpec?.stun ? { key: "stun", status: "stunned", label: "Gear.Stun", img: "icons/svg/daze.svg", seconds: 6 }
-    : useSpec?.poison ? { key: "poison", status: "poisoned", label: "Gear.Poison", img: "icons/svg/poison.svg", seconds: 60 }
-    : useSpec?.paralyze ? { key: "paralyze", status: "paralyzed", label: "Gear.Paralyze", img: "icons/svg/paralysis.svg", seconds: 60 }
-    : useSpec?.unconscious ? { key: "unconscious", status: "unconscious", label: "Gear.Unconscious", img: "icons/svg/unconscious.svg", seconds: 3600 }
-    : useSpec?.incapacitated ? { key: "incapacitated", status: "incapacitated", label: "Gear.Incapacitated", img: "icons/svg/sleep.svg", seconds: 3600 }
-    : useSpec?.invisible ? { key: "invisible", status: "invisible", label: "Gear.Invisible", img: "icons/svg/invisible.svg", seconds: 3600 }
-    : useSpec?.deaf ? { key: "deaf", status: "deafened", label: "Gear.Deaf", img: "icons/svg/deaf.svg", seconds: 12 }
+  const stFrom = [useSpec, entry.extra].find(s => s?.fear || s?.blind || s?.restrain || s?.stun || s?.poison || s?.paralyze || s?.unconscious || s?.incapacitated || s?.invisible || s?.deaf);
+  const stSpec = stFrom?.fear ? { key: "fear", status: "frightened", label: "Gear.Fear", img: "icons/svg/terror.svg", seconds: 60 }
+    : stFrom?.blind ? { key: "blind", status: "blinded", label: "Gear.Blind", img: "icons/svg/blind.svg", seconds: 6 }
+    : stFrom?.restrain ? { key: "restrain", status: "restrained", label: "Gear.Restrain", img: "icons/svg/net.svg", seconds: 60 }
+    : stFrom?.stun ? { key: "stun", status: "stunned", label: "Gear.Stun", img: "icons/svg/daze.svg", seconds: 6 }
+    : stFrom?.poison ? { key: "poison", status: "poisoned", label: "Gear.Poison", img: "icons/svg/poison.svg", seconds: 60 }
+    : stFrom?.paralyze ? { key: "paralyze", status: "paralyzed", label: "Gear.Paralyze", img: "icons/svg/paralysis.svg", seconds: 60 }
+    : stFrom?.unconscious ? { key: "unconscious", status: "unconscious", label: "Gear.Unconscious", img: "icons/svg/unconscious.svg", seconds: 3600 }
+    : stFrom?.incapacitated ? { key: "incapacitated", status: "incapacitated", label: "Gear.Incapacitated", img: "icons/svg/sleep.svg", seconds: 3600 }
+    : stFrom?.invisible ? { key: "invisible", status: "invisible", label: "Gear.Invisible", img: "icons/svg/invisible.svg", seconds: 3600 }
+    : stFrom?.deaf ? { key: "deaf", status: "deafened", label: "Gear.Deaf", img: "icons/svg/deaf.svg", seconds: 12 }
     : null;
   const ALL_DR = ["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"];
   const GEAR_BUFFS = {
@@ -1352,7 +1353,7 @@ export function buildGear(source) {
     "hanseath-rock-stout": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "upgrade", "23")] },
     "ambrosia-ad": { seconds: 600, changes: [aeChange("system.bonuses.spell.dc", "add", "+1"), ...rollMode("save:cha", "adv")] },
     "still-storm": { seconds: 3600, changes: [aeChange("system.traits.ci.value", "add", "charmed"), aeChange("system.traits.ci.value", "add", "frightened")] },
-    "black-eye": { seconds: 10800, changes: [aeChange("system.attributes.senses.darkvision", "upgrade", "60"), ...rollMode("check:int", "dis"), ...rollMode("save:int", "dis")] },
+    "black-eye": { seconds: 10800, changes: [aeChange("system.attributes.senses.darkvision", "multiply", "2"), aeChange("system.attributes.senses.darkvision", "upgrade", "30"), ...rollMode("check:int", "dis"), ...rollMode("save:int", "dis")] },
     "coca-leaf": { seconds: 1800, changes: [...rollMode("save:con", "adv")] },
     "mushroom-powder": { seconds: 3600, changes: [aeChange("system.abilities.int.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "2")] },
     "luhix": { seconds: 3600, changes: ["str", "dex", "con", "int", "wis", "cha"].map(a => aeChange(`system.abilities.${a}.value`, "add", "2")) },
@@ -1365,12 +1366,13 @@ export function buildGear(source) {
     "devilweed": { seconds: 3600, changes: [aeChange("system.abilities.str.value", "add", "2"), aeChange("system.abilities.wis.value", "add", "-1")] },
     "dream-herb": { seconds: 10800, changes: [...rollMode("check:wis", "adv"), ...rollMode("save:wis", "adv"), aeChange("system.abilities.con.value", "add", "-2")] },
     "inebriating-mint": { seconds: 1200, changes: [aeChange("system.abilities.dex.value", "add", "-2"), ...rollMode("init", "dis")] },
-    "mandrake-root": { seconds: 7200, changes: [aeChange("system.abilities.cha.value", "add", "2"), ...rollMode("check:all", "dis")] },
+    "mandrake-root": { seconds: 7200, changes: [aeChange("system.abilities.cha.value", "add", "2")], first: { seconds: 780, changes: [...rollMode("check:all", "dis"), ...rollMode("save:all", "dis")] } },
     "poppy": { seconds: 720, changes: [...rollMode("init", "dis"), aeChange("system.traits.ci.value", "add", "frightened")] },
     "psilocybe": { seconds: 1200, changes: [...rollMode("check:dex", "dis"), ...rollMode("save:dex", "dis")] },
     "slannish": { seconds: 3600, changes: [aeChange("system.abilities.wis.value", "add", "-1"), ...rollMode("init", "dis")] },
     "tobacco": { seconds: 600, changes: [aeChange("system.attributes.init.bonus", "add", "+1")] },
-    "vodare": { seconds: 3600, changes: [...rollMode("skill:itm", "adv"), ...rollMode("skill:per", "dis"), ...rollMode("skill:dec", "dis")] },
+    "agony-liquid-pain": { seconds: 24, statuses: ["stunned"], changes: [] },
+    "vodare": { seconds: 3600, changes: [...rollMode("skill:itm", "adv"), rollWhen("save:all", "adv", WHEN.frightened), ...rollMode("skill:per", "dis"), ...rollMode("skill:dec", "dis")] },
     "white-magnolia": { seconds: 7200, changes: [...rollMode("check:cha", "adv"), ...rollMode("save:cha", "adv")] }
   };
   const gearDesc = (entry.esDesc || entry.enDesc) ? ((game.i18n?.lang ?? "es").startsWith("es") ? (entry.esDesc || entry.enDesc) : (entry.enDesc || entry.esDesc)) : loc(`Gear.${entry.id}`);
@@ -1404,10 +1406,13 @@ export function buildGear(source) {
     });
   }
   if (buffSpec) {
-    const buffId = stableId(`${entry.id}-buff`);
-    effects.push({ _id: buffId, name: itemName(entry), img: IMG(entry.id), transfer: false, disabled: false,
-      statuses: buffSpec.statuses ?? [], changes: buffSpec.changes, duration: { seconds: buffSpec.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } });
-    if (acts.aaGearUse0000000) acts.aaGearUse0000000.effects = [...(acts.aaGearUse0000000.effects ?? []), { _id: buffId }];
+    // `first`: lo que hace al principio, si dura otra cosa que lo de después.
+    const buffs = [["buff", buffSpec], ...(buffSpec.first ? [["first", buffSpec.first]] : [])].map(([k, b]) => ({ _id: stableId(`${entry.id}-${k}`), name: itemName(entry), img: IMG(entry.id), transfer: false, disabled: false,
+      statuses: b.statuses ?? [], changes: b.changes, duration: { seconds: b.seconds }, description: gearDesc, flags: { [MODULE_ID]: { buff: entry.id } } }));
+    effects.push(...buffs);
+    // La salvación de una droga es contra intoxicarse: lo que hace lo hace igual, se supere o no.
+    const always = entry.book === "alcoholDrugs" && acts.aaGearUse0000000?.type === "save";
+    if (acts.aaGearUse0000000) acts.aaGearUse0000000.effects = [...(acts.aaGearUse0000000.effects ?? []), ...buffs.map(b => ({ _id: b._id, ...(always ? { onSave: true } : {}) }))];
   }
   const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }

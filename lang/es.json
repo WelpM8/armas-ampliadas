@@ -2153,7 +2153,11 @@
       "FazSuppressor": "Silenciador: no se oye a más de {n} pies",
       "FazEtherealSight": "Mira etérea: ves a las criaturas del plano etéreo",
       "FazEtherealOn": "Enlazador etéreo activo: la bala viaja por el plano etéreo",
-      "FazEntangler": "Enlazador etéreo: daño doble contra incorpóreos"
+      "FazEntangler": "Enlazador etéreo: daño doble contra incorpóreos",
+      "CocaTempHpBtn": "+2d4 PG temporales",
+      "CocaCrashBtn": "Bajón (1d3 de daño, −1 a salvaciones)",
+      "CocaTempHp": "{name}: +{n} PG temporales por la hoja de coca (tiene {now}).",
+      "CocaCrash": "{name}: bajón de la hoja de coca. Pierde {n} PG que nada evita y los PG temporales, y tiene −1 a las salvaciones durante 1 hora."
     },
     "OnHit": {
       "aaBlessed": "Sin reacciones (Bendita)",
@@ -2607,7 +2611,7 @@
       "UpgKindMagic": "Magia",
       "UpgKindBrand": "Marca",
       "UpgKindDormant": "Marca (latente)",
-      "UpgKindMaker": "Fabricante",
+      "UpgKindMaker": "Marca",
       "UpgKindQuality": "Calidad",
       "UpgKindOil": "Aceite",
       "WeaponDetailsTitle": "{weapon} — Mejoras y detalles",
@@ -6640,11 +6644,11 @@
       "NoMatch": "Ningún encantamiento coincide con los filtros."
     },
     "LLBrand": {
-      "Select": "Marca de fabricante (Locked & Loaded)",
+      "Select": "Marca (Locked & Loaded)",
       "ApplyBtn": "Marcar arma (~{cost} po)",
       "RemoveBtn": "Quitar marca",
       "Done": "{name} marcada como {brand}.",
-      "Removed": "Marca de fabricante retirada de {name}.",
+      "Removed": "Marca retirada de {name}.",
       "Desc": {
         "aweSons": "+50 % coste: gana Explosiva (2d4 pesada / 1d6 larga-dispersión / 1d4 pequeña de fuego, o +1 dado).",
         "bigBrain": "Coste normal: sirve como foco arcano sin componentes V ni M sin coste.",
@@ -7081,7 +7085,7 @@
     },
     "Herbal": {
       "WindowTitle": "Herbolario y Botica",
-      "Herbalist": "Herbolista",
+      "Herbalist": "Herborista",
       "DcModTip": "Modificador global de CD del herbolario (de −5 a +10)",
       "DcShort": "CD",
       "NextDc": "CD {dc}",
@@ -7178,7 +7182,6 @@
       },
       "LegacyModuleWarn": "Armería y Botica Ampliadas ya incluye Herbolario y Alquimia: desactiva el módulo independiente 'herbolario-y-alquimia' para evitar duplicados.",
       "ToolTitle": "Herbolario y Botica (Hamund)",
-      "SheetPoisoned": "¡{name} se ha intoxicado al usar {herb}! ({total} vs CD {dc})",
       "UnidentifiedName": "Hierba sin identificar ({rarity})",
       "UnidentifiedDesc": "Planta silvestre aún sin identificar ({rarity}). Examínala desde el HUD de Herbolario durante un descanso corto (1 intento) o largo (3 intentos) con una prueba de <strong>Naturaleza</strong> o <strong>Supervivencia</strong>.",
       "Condition": "estado",
@@ -7188,7 +7191,8 @@
       "SkillSurvival": "Supervivencia",
       "SkillNature": "Naturaleza",
       "UnidentifiedMore": "+{n} sin identificar",
-      "IdentifyFirst": "Aún no saben qué es. Identifíquenla antes en el Herbolario."
+      "IdentifyFirst": "Aún no saben qué es. Identifíquenla antes en el Herbolario.",
+      "NothingToUse": "No lleva hierbas, remedios ni bebidas del Herbolario."
     },
     "Coat": {
       "AppliedTitle": "Recubrimiento aplicado",
@@ -7301,7 +7305,8 @@
         "mana": "Espacios de conjuro de las pociones de maná",
         "styles": "Buscar un arma por estilo",
         "rivals": "Equipar a un PNJ y devolverle lo suyo",
-        "misfires": "Fallos y averías de las armas de fuego"
+        "misfires": "Fallos y averías de las armas de fuego",
+        "herbCycle": "Hierba sin identificar, reconocerla y usarla"
       },
       "NoChange": "aplicarlo no cambió nada",
       "NotRestored": "al quitarlo no queda como estaba: {diff}",
@@ -7321,7 +7326,12 @@
       "StylesWrong": "el buscador no encuentra lo que debería ({n} armas)",
       "RivalsDetail": "{n} papeles, armados y deshechos",
       "RivalsStuck": "no quedó como estaba: {items}",
-      "MisfiresOk": "{n} averías: se aplican, se notan y se reparan"
+      "MisfiresOk": "{n} averías: se aplican, se notan y se reparan",
+      "HerbCycleDetail": "llega sin decir qué es, se reconoce y hace su efecto; lo de Amethyst Dragon se puede usar",
+      "HerbShown": "una hierba sin identificar enseña su nombre",
+      "HerbStuck": "al reconocerla no recupera su ficha",
+      "HerbNoEffect": "el efecto de la hierba no llega a la ficha",
+      "HerbNoUse": "hay remedios sin botón de usar"
     },
     "MagicArmor": {
       "Act": {

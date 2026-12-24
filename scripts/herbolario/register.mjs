@@ -13,7 +13,7 @@ import { itemDocs, itemFolders, syncItemsPack } from "./items-pack.mjs";
 import { openManual, syncManualPack } from "./manual-pack.mjs";
 import * as Hamund from "./hamund.mjs";
 import * as MedicaPlantarum from "./medica-plantarum.mjs";
-import { openHerbalism } from "./apps/hamund-app.mjs";
+import { announceHerbUse, openHerbalism } from "./apps/hamund-app.mjs";
 import { openCoatingDialog } from "../engine/herb-coatings.mjs";
 import { buildCatalogItem, catalogEntries } from "./aa-bridge.mjs";
 import { AMETHYST_FLORA_BY_ID, AMETHYST_FLORA_HERBS } from "./data/amethyst-dragon-flora.mjs";
@@ -42,7 +42,8 @@ export const herbolarioApi = Object.freeze({
 });
 
 function readHerbFlags(doc) {
-  return doc?.flags?.[MODULE_ID]?.hamundHerb || doc?.flags?.[MODULE_ID]?.herbalMed
+  const f = doc?.flags?.[MODULE_ID];
+  return f?.hamundHerb || f?.herbalMed || f?.adId
     ? doc.flags[MODULE_ID]
     : (doc?.flags?.[LEGACY_HYA_ID] ?? null);
 }
@@ -107,23 +108,28 @@ export function registerHerbolarioReady() {
       const actor = item?.actor;
       if (!item || !actor || !actor.isOwner) return;
       const f = readHerbFlags(item);
+      if (f?.adId) return void await Hamund.relieveExhaustion(actor, item);
       if (!f?.hamundHerb && !f?.herbalMed) return;
       const res = await Hamund.handleSheetHerbUse(actor, item);
+      await announceHerbUse(actor, res);
       if (res?.coating) await openCoatingDialog(actor, item);
-      if (res?.poisoned) ui.notifications?.warn(HT("SheetPoisoned", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
     } catch (err) {
       logError("error al procesar uso de hierba", err);
     }
   });
 
-  Hooks.on("deleteActiveEffect", (effect) => {
+  // El fin de una hierba lo ven todos los clientes: solo lo atiende quien lo borró o apagó (si no, el cansancio de después se
+  // ponía una vez por cada dueño conectado).
+  const onHerbEnd = (effect, userId) => {
     try {
+      if (userId !== globalThis.game?.user?.id) return;
       const actor = effect?.parent;
+      if (actor?.isOwner && effect?.flags?.[MODULE_ID]?.adEffect) return void Hamund.handleEffectEnded(actor, effect).catch(err => logError("error al finalizar efecto de hierba", err));
       const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect ?? effect?.flags?.[LEGACY_HYA_ID]?.hamundEffect;
       if (!actor || !actor.isOwner || !herbId) return;
-      Hamund.handleEffectEnded(actor, effect);
+      Hamund.handleEffectEnded(actor, effect).catch(err => logError("error al finalizar efecto de hierba", err));
       const stillHas = (actor.effects ?? []).some(e =>
-        e.id !== effect.id && (e.flags?.[MODULE_ID]?.hamundEffect ?? e.flags?.[LEGACY_HYA_ID]?.hamundEffect)
+        e.id !== effect.id && !e.disabled && (e.flags?.[MODULE_ID]?.hamundEffect ?? e.flags?.[LEGACY_HYA_ID]?.hamundEffect)
       );
       if (!stillHas && actor.getFlag?.(MODULE_ID, "hamundActive")?.id === herbId) {
         actor.unsetFlag?.(MODULE_ID, "hamundActive")?.catch?.(() => {});
@@ -131,7 +137,10 @@ export function registerHerbolarioReady() {
     } catch (err) {
       logError("error al finalizar efecto de hierba", err);
     }
-  });
+  };
+  Hooks.on("deleteActiveEffect", (effect, _options, userId) => { if (!effect?.disabled) onHerbEnd(effect, userId); });
+  // Los efectos que caducan pueden apagarse en vez de borrarse.
+  Hooks.on("updateActiveEffect", (effect, changed, _options, userId) => { if (changed?.disabled === true) onHerbEnd(effect, userId); });
 
   Hooks.on("dnd5e.restCompleted", (actor, data) => {
     try {

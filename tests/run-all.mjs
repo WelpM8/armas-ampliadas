@@ -26,7 +26,7 @@ const SUITES = [
   "workbench.test.mjs",
   "hooks-dnd5e6.test.mjs",
   "srd-terms.test.mjs",
-  "herbal-i18n.test.mjs",
+  "herbal-i18n.test.mjs", "herbal-polish.test.mjs",
   "hamund-en.test.mjs",
   "ad-flora-en.test.mjs",
   "ad-herbalism-en.test.mjs",

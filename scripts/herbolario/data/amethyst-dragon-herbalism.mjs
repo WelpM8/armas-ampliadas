@@ -5,6 +5,7 @@
 import { expCard, rarityPill } from "./item-card.mjs";
 import { AD_HERB_EN } from "./amethyst-dragon-herbalism.en.mjs";
 import { L, herbLang, herbName } from "../i18n.mjs";
+import { adUseData } from "./amethyst-dragon-uses.mjs";
 
 const makeId = (seed) => {
   let h1 = 0xdeadbeef ^ seed.length, h2 = 0x41c6ce57 ^ seed.length;
@@ -1109,12 +1110,15 @@ export function ad_herbItemData(entry, moduleId) {
   } else if (entry.kind === "tool") {
     sys.type = { value: "art" };
   }
+  const use = adUseData(entry, { name: herbName(entry), makeId });
+  if (use) Object.assign(sys, { uses: use.uses, activities: use.activities });
   return {
     _id: makeId(`${moduleId}:${entry.id}`),
     name: herbName(entry),
     type: entry.kind === "tool" ? "tool" : entry.kind === "equipment" ? "equipment" : "consumable",
     img: entry.img,
     system: sys,
+    ...(use?.effects.length ? { effects: use.effects } : {}),
     flags: {
       [moduleId]: {
         amethystDragon: true,

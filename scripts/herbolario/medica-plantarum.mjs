@@ -6,8 +6,7 @@
  */
 import { MODULE_ID } from "./constants.mjs";
 import { getDCMod, getMpDCs, getSetting } from "./settings.mjs";
-import { HT, rarityLabel } from "./i18n.mjs";
-import { stackUnidentified } from "./hamund.mjs";
+import { maskHerb, stackUnidentified } from "./hamund.mjs";
 import {
   MP_BIOMES,
   MP_DAMAGE_TYPES,
@@ -96,22 +95,7 @@ export async function giveMpIngredient(actor, ingId, qty = 1, { identified = nul
     if (same) return same;
   }
   const data = mpIngredientItemData(ingId, qty);
-  if (needId) {
-    const rarity = mpRarityOf(spec, biome);
-    const rLabel = rarityLabel(rarity);
-    data.flags ??= {};
-    data.flags[MODULE_ID] ??= {};
-    data.flags[MODULE_ID].identified = false;
-    data.flags[MODULE_ID].trueName = data.name;
-    data.flags[MODULE_ID].rarity = rarity;
-    data.name = HT("UnidentifiedName", { rarity: rLabel });
-    data.system ??= {};
-    data.system.identified = false;
-    const unidDesc = `<p><em>${HT("UnidentifiedDesc", { rarity: rLabel })}</em></p>`;
-    data.system.description = { value: unidDesc };
-    data.system.unidentified = { description: unidDesc };
-  }
-  const created = await actor.createEmbeddedDocuments("Item", [data]);
+  const created = await actor.createEmbeddedDocuments("Item", [needId ? maskHerb(data, mpRarityOf(spec, biome)) : data]);
   return created?.[0] ?? null;
 }
 

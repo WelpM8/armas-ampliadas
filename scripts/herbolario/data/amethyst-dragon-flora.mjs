@@ -276,6 +276,8 @@ export const AMETHYST_FLORA_BY_ID = Object.freeze(
   Object.fromEntries(AMETHYST_FLORA_HERBS.map((herb) => [herb.id, herb]))
 );
 
+const SPEND = Object.freeze({ targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true });
+
 function buildFloraActivities(h) {
   const activities = {};
   if (h.saveDC && h.saveAbility) {
@@ -284,6 +286,7 @@ function buildFloraActivities(h) {
       type: "save",
       name: L({ es: `Usar ${h.name} (Salv. ${h.saveAbility.toUpperCase()} CD ${h.saveDC})`, en: `Use ${herbName(h)} (${h.saveAbility[0].toUpperCase()}${h.saveAbility.slice(1)} save DC ${h.saveDC})` }),
       activation: { type: "action", value: 1 },
+      consumption: structuredClone(SPEND),
       save: {
         ability: [h.saveAbility],
         dc: { calculation: "", formula: String(h.saveDC) }
@@ -299,6 +302,7 @@ function buildFloraActivities(h) {
       type: "heal",
       name: L({ es: `Aplicar ${h.name} (${h.healFormula})`, en: `Apply ${herbName(h)} (${h.healFormula})` }),
       activation: { type: "minute", value: 1 },
+      consumption: structuredClone(SPEND),
       healing: {
         number: null,
         denomination: null,
@@ -312,7 +316,8 @@ function buildFloraActivities(h) {
       _id: "adFloraUse000001",
       type: "utility",
       name: L({ es: `Usar ${h.name}`, en: `Use ${herbName(h)}` }),
-      activation: { type: "action", value: 1 }
+      activation: { type: "action", value: 1 },
+      consumption: structuredClone(SPEND)
     };
   }
   return activities;
@@ -378,6 +383,7 @@ export function adFloraItemData(id, qty = 1) {
       price: { value: h.price, denomination: "gp" },
       rarity: h.rarity === "rare" ? "rare" : "common",
       type: { value: "potion", subtype: "" },
+      uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
       activities: buildFloraActivities(h)
     },
     flags: {

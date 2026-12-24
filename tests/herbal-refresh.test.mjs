@@ -26,7 +26,7 @@ const mk = (data, extra = {}) => {
 };
 setLang("es");
 const items = {
-  fanana: mk(herbItemData("fanana", 3), { system: { quantity: 3, uses: { spent: 1 } } }),
+  fanana: mk(herbItemData("fanana", 3), { system: { quantity: 3, uses: { max: "6", spent: 1, autoDestroy: true } } }),
   nofall: mk(herbItemData("nofallLeaves", 2)),
   tincture: mk(herbItemData("fanana", 1, { tincture: true })),
   custom: mk(herbItemData("ghostLeaf", 1), { name: "La hoja de Mara" }),

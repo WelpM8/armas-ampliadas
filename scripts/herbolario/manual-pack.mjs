@@ -299,10 +299,11 @@ export function buildManualDoc() {
 
   <h4 class="exp-subhead">Lo que hace solo</h4>
   <ul class="exp-item-list">
-    <li><strong>Al usar una hierba</strong> desde la ficha, la barra rápida o un HUD: pone su efecto, suma la toxicidad (con aviso si se intoxica) y tira sus tablas.</li>
+    <li><strong>Al usar una hierba</strong> desde la ficha, la barra rápida, un HUD o esta ventana: tira su curación o su salvación, gasta la dosis, pone su efecto, suma la toxicidad (con aviso si se intoxica) y tira sus tablas. Las que se arrojan o se dan a otro no cuentan como tomadas.</li>
+    <li><strong>Lo de Amethyst Dragon también se usa:</strong> cada bebida, remedio y brebaje tiene su botón, con sus dosis, su salvación y su efecto. Una bebida saca la tarjeta de intoxicación.</li>
     <li><strong>Tablas aleatorias automáticas en el chat:</strong> <em>Polen marchito</em> (<code>1d6</code> reacción alérgica grave + aviso de Envenenado), <em>Apuesta del sastre</em> (<code>1d8</code> color), <em>Nenúfar tonto</em> (<code>1d6</code> transformación cómica) y <em>Seta círculo feérico</em> (<code>1d4</code> bendición).</li>
     <li><strong>Con actividades propias en Barovia:</strong> <em>Musgo del bufón</em> (Supervivencia CD 12), <em>Orquídea fantasma</em> (Supervivencia CD 14), <em>Pétalos yesca — Polvo yesca azul</em> (CON CD 10, cegado 1 asalto a 20 pies) y <em>Klob — Sacudir frutos</em> (1 daño perforante).</li>
-    <li><strong>Al acabar un efecto</strong> se aplica lo que venga después y la hierba deja de contar como activa. Un descanso largo pone a cero la toxicidad.</li>
+    <li><strong>Al acabar un efecto</strong> se aplica lo que venga después y la hierba deja de contar como activa. Una hierba sin efecto en la ficha cuenta como activa 1 hora. Un descanso largo pone a cero la toxicidad.</li>
   </ul>
 
   <h4 class="exp-subhead">Preguntas frecuentes</h4>

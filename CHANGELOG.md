@@ -1,3 +1,29 @@
+## 2.11.0
+
+### Bebidas, remedios y drogas
+- `data/amethyst-dragon-uses.mjs` (nuevo): qué hace usar cada consumible de *Amethyst Dragon*. Los 64 que se toman o se aplican no tenían ninguna acción: ni se gastaban ni sacaban la tarjeta de intoxicación. Llevan dosis, curación, PG temporales, salvación, área y efecto; los tres materiales (reactivos y tintas) siguen sin botón. *Jugo de berserker* tiene dos, con y sin armadura pesada.
+- *Elixir azul de vida* y *Tintura de vigilia*: bajan 1 de cansancio y lo devuelven al acabar.
+- Drogas de *Alcohol & Drugs*: su efecto va con `onSave: true` (con Midi-QOL solo llegaba a quien fallaba). *Raíz de mandrágora* ya no aturde (su texto no lo dice) y separa sus dos efectos: desventaja en pruebas y salvaciones 13 minutos, y +2 de Carisma 2 horas; *Luhix* tiene aparte su salvación contra el dolor (CD 15); *Agonía* aturde siempre; *Ojo negro* duplica la visión en la oscuridad o da 30 pies (daba 60); *Vodare*, ventaja contra el miedo.
+- `substanceOf` / `drugName`: adicciones de cualquier libro, en la tarjeta, el panel, el descanso y la clínica de Heridas Graves. La lista usa la CD y los días con la picadora de carne. Curar una adicción desde el panel siempre pregunta.
+- La tarjeta de intoxicación no repite la salvación que ya pide la de dnd5e. La hoja de coca, traducida.
+- «Feérico», «semielfa» o «drow» no se reconocían al mirar si es inmune.
+
+### Hierbas
+- `dnd5e.restCompleted` solo avisa en el cliente que descansa: intoxicación y venenos de arma esperaban al del DJ.
+- El fin de un efecto lo atiende solo quien lo borró o apagó (se aplicaba una vez por dueño conectado).
+- `maskHerb`: una sola forma de tapar lo que llega sin identificar, con `unidentified.name` y los botones sin nombre; al reconocerla se le ponen las acciones de la ficha.
+- `activeHerb`: la hierba activa caduca (lo que dure su efecto, o 1 hora) y el descanso largo la borra.
+- Hierbas con salvación, prueba o daño y sin efecto propio: no cuentan como tomadas. Daño en el botón de *Veneno calacaza*, *Aliento de dragón*, *Maraga*, *Hierba de hombre-rata*, *Vid astilla áspera* y *Arena de dragón*; salvación en *Polvo urticante* y *Rosa del olvido*.
+- La flora de *Amethyst Dragon* se gasta, se vende, se da y se busca como las demás. Las hierbas con cargas desaparecen al agotarse.
+- *Recolección madura* solo por dote, rasgo o trasfondo: unos *Útiles de herbolario* daban siempre el máximo de cargas.
+- Se paga con cualquier moneda y con cambio. Nombres en inglés con Foundry en inglés.
+
+### Ventana y panel
+- «Usar» llama a la actividad del objeto (antes gastaba a mano y no tiraba nada). Salen también remedios, pociones y bebidas.
+- Abierta desde el panel con alguien fuera del grupo, se queda con él. Se refresca sola cuando cambia la mochila. Las listas usan todo el alto y las pestañas no se cortan.
+- En el panel, las casas de Locked & Loaded se llaman «Marca», no «Fabricante».
+- Diagnóstico: comprobación de una hierba de principio a fin. Migración: dosis, acciones y efectos de lo que ya está en el mundo, sin tocar nombre ni texto.
+
 ## 2.10.0
 
 ### Fallos y averías (`data/misfires.mjs`, `engine/misfire.mjs`)

@@ -88,6 +88,10 @@ export function resolveIntoxEntry(item) {
   }
   return null;
 }
+/** La sustancia de una adicción o tarjeta por su clave, sea de *Alcohol & Drugs*, de Amethyst Dragon o una hierba. */
+export const substanceOf = (id) => id ? resolveIntoxEntry({ flags: { [MODULE_ID]: { id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { adId: id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { hamundHerb: id } } }) : null;
+/** Nombre de una sustancia por su clave, en el idioma de la interfaz (lo usa la clínica de Heridas Graves), o null. */
+export const drugName = (id) => { const e = substanceOf(id); return e ? (game?.i18n?.lang === "en" ? e.en ?? e.es : e.es ?? e.en) : null; };
 export const SECONDS_PER_DAY = 86400;
 
 const WITHDRAWAL_PENALTY_DEFAULTS = {
@@ -115,7 +119,7 @@ export function isFeyOrElf(actor, includeGnome = false) {
   const typeVal = String(actor?.system?.details?.type?.value ?? "").toLowerCase();
   const raceVal = String(actor?.system?.details?.race?.name ?? actor?.system?.details?.race ?? "").toLowerCase();
   const hay = `${typeVal} ${raceVal}`;
-  if (/\b(fey|elf|elven|half-elf|feéric|elfo|semielfo)\b/i.test(hay)) return true;
+  if (/\b(fey|elf|elven|half-elf|drow|feéric[oa]|elf[oa]|semielf[oa])(?![a-záéíóúñ])/i.test(hay)) return true;
   if (includeGnome && /\b(gnome|gnomo)\b/i.test(hay)) return true;
   return false;
 }
@@ -256,6 +260,9 @@ export function withdrawalEffectChanges(riskKey) {
 const mgSatiationDays = (days) => isMeatgrinder("drugs") ? Math.max(1, Math.ceil(Number(days) / 2)) : Number(days);
 const mgDC = (dc) => Number(dc) + (isMeatgrinder("drugs") ? 2 : 0);
 
+/** Lo que pide una adicción en esta mesa (la Picadora de carne la endurece): { dc, days }. */
+export const addictionTerms = (a) => ({ dc: mgDC(a?.dc), days: mgSatiationDays(a?.satiationDays) });
+
 export function expiredAddictions(actor, worldTime = game?.time?.worldTime) {
   if (worldTime == null) return [];
   const wt = Number(worldTime);
@@ -272,15 +279,14 @@ export async function applyWithdrawalEffect(actor, drugId) {
   if (!actor || !drugId) return null;
   const state = getIntoxicationState(actor);
   const add = state.addictions?.[drugId];
-  const entry = AD_GEAR_BY_ID[drugId];
+  const entry = substanceOf(drugId);
   const risk = add?.risk ?? entry?.addiction;
   const spec = addictionRiskSpec(risk);
   if (!spec) return null;
   const isEs = game?.i18n?.lang !== "en";
-  const drugName = entry ? (isEs ? entry.es : entry.en) : drugId;
   const changes = withdrawalEffectChanges(risk);
   const data = {
-    name: loc("Engine.IntoxWithdrawalName", { drug: drugName }),
+    name: loc("Engine.IntoxWithdrawalName", { drug: drugName(drugId) ?? drugId }),
     img: "icons/magic/unholy/silhouette-robe-evil-power.webp",
     description: isEs ? spec.esPenalty : spec.enPenalty,
     changes,
@@ -319,9 +325,6 @@ export async function recordAddictionState(actor, entry, addicted = true) {
   return addictions[entry.id];
 }
 
-/** Nombre de una sustancia por su clave, en el idioma de la interfaz (lo usa la clínica de Heridas Graves). */
-export const drugName = (id) => { const g = AD_GEAR_BY_ID[id]; return g ? (game?.i18n?.lang === "en" ? g.en : g.es) : null; };
-
 export async function clearAddictionState(actor, drugId) {
   if (!actor || !drugId) return null;
   const state = getIntoxicationState(actor);
@@ -346,16 +349,14 @@ export async function checkAddictionWithdrawals(actor, { worldTime = game?.time?
   if (notify && globalThis.ChatMessage?.create) {
     const isEs = game?.i18n?.lang !== "en";
     for (const a of due) {
-      const entry = AD_GEAR_BY_ID[a.id];
-      const spec = addictionRiskSpec(a.risk ?? entry?.addiction);
-      const drugName = entry ? (isEs ? entry.es : entry.en) : a.id;
+      const spec = addictionRiskSpec(a.risk ?? substanceOf(a.id)?.addiction);
       const penalty = spec ? (isEs ? spec.esPenalty : spec.enPenalty) : "";
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         content: chatCard({
           icon: "fa-pills",
           title: `${actor.name} — ${loc("Engine.IntoxWithdrawalTitle")}`,
-          body: `<p>${esc(loc("Engine.IntoxWithdrawalBody", { days: mgSatiationDays(a.satiationDays), drug: drugName, dc: mgDC(a.dc), penalty }))} [[/save con ${esc(mgDC(a.dc))}]]</p>`
+          body: `<p>${esc(loc("Engine.IntoxWithdrawalBody", { days: mgSatiationDays(a.satiationDays), drug: drugName(a.id) ?? a.id, dc: mgDC(a.dc), penalty }))} [[/save con ${esc(mgDC(a.dc))}]]</p>`
             + `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">`
             + `<button type="button" data-aa-intox-act="withdrawal" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxWithdrawalBtn"))}</button>`
             + `<button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(a.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
@@ -368,7 +369,8 @@ export async function checkAddictionWithdrawals(actor, { worldTime = game?.time?
 }
 
 /** Tarjeta de chat al consumir una bebida o droga (exportada para las pruebas). */
-export function buildConsumptionCard(actor, item, entry) {
+/** `asked`: la tarjeta de dnd5e ya pide esa misma salvación, así que esta no la repite. */
+export function buildConsumptionCard(actor, item, entry, { asked = false } = {}) {
   const isEs = game?.i18n?.lang !== "en";
   const immunePoison = hasPoisonTrait(actor, "di");
   const resistPoison = hasPoisonTrait(actor, "dr");
@@ -391,7 +393,7 @@ export function buildConsumptionCard(actor, item, entry) {
     const saveNote = (resistPoison
       ? loc("Engine.IntoxSaveResist", { abl, dc })
       : loc("Engine.IntoxSave", { abl, dc })) + orcNote;
-    lines.push(`<p>${esc(saveNote)} [[/save ${esc(entry.saveAbility || "con")} ${esc(dc)}]]</p>`);
+    lines.push(`<p>${esc(saveNote)}${asked && dc === Number(entry.dc) ? "" : ` [[/save ${esc(entry.saveAbility || "con")} ${esc(dc)}]]`}</p>`);
   }
   if (entry.curesHangover) {
     lines.push(`<p><strong>${isEs ? "Antiresaca:" : "Hangover cure:"}</strong> ${isEs ? "Al intoxicarte elimina cualquier resaca y no deja resaca al terminar." : "On intoxication, ends any current hangover and causes no hangover when it fades."}</p>`);
@@ -423,8 +425,8 @@ export function buildConsumptionCard(actor, item, entry) {
        <button type="button" data-aa-intox-act="clearAddict" data-actor-uuid="${esc(actor.uuid)}" data-drug-id="${esc(entry.id)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.IntoxClearAddictBtn"))}</button>`
     : "";
   const extraDrugBtns = (!feyImmune && entry.id === "coca-leaf")
-    ? `<button type="button" data-aa-intox-act="cocaTempHp" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">+2d4 PG temp.</button>
-       <button type="button" data-aa-intox-act="cocaCrash" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">Bajón (1d3 / -1 salv.)</button>`
+    ? `<button type="button" data-aa-intox-act="cocaTempHp" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.CocaTempHpBtn"))}</button>
+       <button type="button" data-aa-intox-act="cocaCrash" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.CocaCrashBtn"))}</button>`
     : "";
   const actions = (intoxBtns || addictBtns || extraDrugBtns)
     ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intoxBtns}${addictBtns}${extraDrugBtns}</div>`
@@ -456,25 +458,20 @@ function bindCardButtons(html) {
         return;
       }
       const drugId = btn.dataset.drugId;
-      if (act === "addict" && drugId && AD_GEAR_BY_ID[drugId]) {
-        const entry = AD_GEAR_BY_ID[drugId];
-        await recordAddictionState(actor, entry, true);
-        const drugName = game?.i18n?.lang === "en" ? entry.en : entry.es;
-        ui.notifications?.info?.(loc("Engine.IntoxAddictedToast", { name: actor.name, drug: drugName }));
+      const drug = drugName(drugId) ?? drugId;
+      if (act === "addict" && substanceOf(drugId)) {
+        await recordAddictionState(actor, substanceOf(drugId), true);
+        ui.notifications?.info?.(loc("Engine.IntoxAddictedToast", { name: actor.name, drug }));
         return;
       }
       if (act === "clearAddict" && drugId) {
         await clearAddictionState(actor, drugId);
-        const entry = AD_GEAR_BY_ID[drugId];
-        const drugName = entry ? (game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
-        ui.notifications?.info?.(loc("Engine.IntoxClearedAddictToast", { name: actor.name, drug: drugName }));
+        ui.notifications?.info?.(loc("Engine.IntoxClearedAddictToast", { name: actor.name, drug }));
         return;
       }
       if (act === "withdrawal" && drugId) {
         await applyWithdrawalEffect(actor, drugId);
-        const entry = AD_GEAR_BY_ID[drugId];
-        const drugName = entry ? (game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
-        ui.notifications?.warn?.(loc("Engine.IntoxWithdrawalApplied", { name: actor.name, drug: drugName }));
+        ui.notifications?.warn?.(loc("Engine.IntoxWithdrawalApplied", { name: actor.name, drug }));
         return;
       }
       if (act === "cocaTempHp") {
@@ -482,7 +479,7 @@ function bindCardButtons(html) {
         const curTemp = Number(actor.system?.attributes?.hp?.temp) || 0;
         const gained = Math.max(curTemp, roll.total);
         if (actor.update) await actor.update({ "system.attributes.hp.temp": gained });
-        ui.notifications?.info?.(`${actor.name}: +${roll.total} PG temporales por hoja de coca (máximo actual: ${gained}).`);
+        ui.notifications?.info?.(loc("Engine.CocaTempHp", { name: actor.name, n: roll.total, now: gained }));
         return;
       }
       if (act === "cocaCrash") {
@@ -504,7 +501,7 @@ function bindCardButtons(html) {
             flags: { [MODULE_ID]: { cocaCrash: true } }
           }]);
         }
-        ui.notifications?.warn?.(`${actor.name}: bajón de hoja de coca (-${roll.total} PG inevitables, pierde PG temp. y -1 a salvaciones por 1 h).`);
+        ui.notifications?.warn?.(loc("Engine.CocaCrash", { name: actor.name, n: roll.total }));
         return;
       }
       const next = act === "recover"
@@ -527,7 +524,7 @@ export function registerIntoxication() {
       if (!entry) return;
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
-        content: buildConsumptionCard(actor, item, entry)
+        content: buildConsumptionCard(actor, item, entry, { asked: activity.type === "save" })
       });
     } catch (err) {
       console.error(`${MODULE_ID} | intoxication postUseActivity`, err);
@@ -552,10 +549,8 @@ export function registerIntoxication() {
 
   Hooks.on("dnd5e.restCompleted", async (actor, result) => {
     try {
-      if (!actor) return;
-      const activeGM = game.users?.activeGM;
-      const runHere = activeGM ? activeGM.isSelf : (game.user?.isGM || actor.isOwner);
-      if (!runHere) return;
+      // dnd5e avisa del descanso solo en el cliente que lo hace: esperar al del DJ dejaba a los jugadores borrachos.
+      if (!actor?.isOwner) return;
       const state = getIntoxicationState(actor);
       if (state.points > 0) {
         if (result?.longRest) {
@@ -568,9 +563,7 @@ export function registerIntoxication() {
       const activeAdd = Object.values(state.addictions ?? {}).filter(a => a?.addicted);
       if (result?.longRest && activeAdd.length && globalThis.ChatMessage?.create) {
         const list = activeAdd.map(a => {
-          const e = AD_GEAR_BY_ID[a.id];
-          const nm = e ? (game?.i18n?.lang === "en" ? e.en : e.es) : a.id;
-          return `${nm} ([[/save con ${a.dc}]], ${a.satiationDays}d)`;
+          return `${esc(drugName(a.id) ?? a.id)} ([[/save con ${mgDC(a.dc)}]], ${mgSatiationDays(a.satiationDays)}d)`;
         }).join(", ");
         await ChatMessage.create({
           speaker: ChatMessage.getSpeaker({ actor }),
@@ -619,11 +612,11 @@ export function registerHeridasGravesAddictions() {
       return Object.entries(state.addictions ?? {})
         .filter(([, a]) => Boolean(a?.addicted))
         .map(([drugId, a]) => {
-          const entry = AD_GEAR_BY_ID[drugId];
+          const entry = substanceOf(drugId);
           const risk = a.risk ?? entry?.addiction ?? "medium";
           const effs = Array.isArray(actor?.effects) ? actor.effects : (actor?.effects?.list ?? [...(actor?.effects ?? [])]);
           const hasWithdrawal = effs.some(e => Boolean(e?.flags?.[MODULE_ID]?.withdrawalEffect) && e?.flags?.[MODULE_ID]?.drugId === drugId);
-          const name = entry ? (globalThis.game?.i18n?.lang === "en" ? entry.en : entry.es) : drugId;
+          const name = drugName(drugId) ?? drugId;
           const hgMg = Boolean(affApi?.isMeatgrinder?.() || globalThis.game?.modules?.get("heridas-graves")?.api?.isMeatgrinder?.());
           const baseDc = Number(a.dc) || Number(entry?.dc) || 12;
           return {
@@ -648,8 +641,7 @@ export function registerHeridasGravesAddictions() {
       const state = getIntoxicationState(patient);
       const add = state.addictions?.[key];
       if (!add?.addicted) return;
-      const entry = AD_GEAR_BY_ID[key];
-      const name = entry ? (globalThis.game?.i18n?.lang === "en" ? entry.en : entry.es) : key;
+      const name = drugName(key) ?? key;
       const day = currentDay();
       if (result === "improve") {
         await clearAddictionState(patient, key);

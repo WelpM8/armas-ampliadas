@@ -27,6 +27,7 @@ import { cycleKind } from "./engine/artillery.mjs";
 import { MAGIC_WEAPON_FX } from "./data/magic-weapon-fx.mjs";
 import { runestoneChanges } from "./runestones.mjs";
 import { DEFIANT, FORGE_FX_ACTS, REPEAT_SHOT, forgeEffect, pocketData } from "./forge-fx.mjs";
+import { refreshHerbalItems } from "./herbolario/refresh.mjs";
 
 const OLD_ITEM_ICONS = new Set([
   "icons/weapons/swords/sword-guard-brown.webp", "icons/weapons/swords/greatsword-guard.webp",
@@ -187,6 +188,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.0": [
+    "<strong>Las bebidas y remedios de Amethyst Dragon ya se usan:</strong> cervezas, vinos, ungüentos, tinturas, humos… llevaban su texto, pero ningún botón. Ahora 64 objetos gastan su dosis, tiran su curación o su salvación y ponen su efecto, y las bebidas sacan la tarjeta de intoxicación.",
+    "<strong>Drogas:</strong> hacen lo suyo se supere o no la salvación contra intoxicarse, y cualquier sustancia puede enganchar, no solo las de <em>Alcohol &amp; Drugs</em>. Si descansa un jugador desde su ordenador, la borrachera baja y sale el aviso de adicción (antes, solo si descansaba el DJ).",
+    "<strong>Hierbas:</strong> sin identificar no dicen qué son ni en la cabecera de la ficha ni en sus botones. Las que se arrojan no cuentan como tomadas. El cansancio de después se pone una vez, no una por ordenador conectado. La flora se gasta al usarla, los envases vacíos desaparecen y seis venenos y plantas tiran por fin su daño.",
+    "<strong>Ventana del Herbolario:</strong> <em>Usar</em> tira y gasta como desde la ficha, y enseña también remedios, pociones y bebidas. La hierba que buscas a propósito llega ya identificada. Se paga con cualquier moneda. Lo que ya tenéis en las fichas se pone al día solo."
+  ],
   "2.10.0": [
     "<strong>Las armas de fuego se averían:</strong> todas, también las mágicas, tienen un número de fallo. Con ese número o menos en el d20 el disparo falla y se tira 1d12 en la tabla de averías: desde un chasquido hasta que el arma te reviente en las manos, pasando por una bala perdida que le da a quien esté al lado. Cada fallo sube el número en 1, hasta 5.",
     "<strong>Reparar cuesta una acción y una tirada.</strong> Con kit de armero tienes ventaja; sin herramientas, desventaja. El aceite de armero, el kit de limpieza, los descansos y el mantenimiento también cuentan. Hay un ajuste para dejarlo solo en encasquillarse o quitarlo.",
@@ -2114,6 +2121,35 @@ export async function migrateMisfires() {
   return n;
 }
 
+/**
+ * 2.11.0: las hierbas, drogas, bebidas y remedios que ya están en el mundo reciben sus botones, sus dosis y sus efectos.
+ * El nombre y el texto no se tocan; lo que haya añadido el DJ, tampoco.
+ */
+export async function migrateHerbal() {
+  let n = (await refreshHerbalItems({ texts: false })).updated;
+  const drugs = new Set(GEAR.filter(g => g.book === "alcoholDrugs" && buildGear(g).effects.length).map(g => g.id));
+  const fix = async (item) => {
+    const id = item?.flags?.[MODULE_ID]?.id;
+    if (!drugs.has(id)) return;
+    const now = buildGear(GEAR.find(g => g.id === id)), have = all(item.effects), was = have.map(e => e.id ?? e._id);
+    const stale = [stableId(`${id}-stun`)].filter(x => was.includes(x) && !now.effects.some(e => e._id === x));
+    const fresh = now.effects.filter(e => !was.includes(e._id)), changed = now.effects.filter(e => was.includes(e._id)).map(e => ({ _id: e._id, changes: e.changes }));
+    if (stale.length) await item.deleteEmbeddedDocuments?.("ActiveEffect", stale);
+    if (fresh.length) await item.createEmbeddedDocuments?.("ActiveEffect", fresh, { keepId: true });
+    if (changed.length) await item.updateEmbeddedDocuments?.("ActiveEffect", changed);
+    const update = {};
+    for (const [key, act] of Object.entries(now.system.activities)) {
+      if (!actIn(item, key)) update[`system.activities.${key}`] = act;
+      else update[`system.activities.${key}.effects`] = act.effects ?? [];
+    }
+    await item.update(update);
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** Una vez por versión, sólo el DJ. */
 export async function runMigrations() {
   if (!game.user?.isGM || getSetting("migrated") === VERSION) return 0;
@@ -2134,6 +2170,7 @@ export async function runMigrations() {
     + await once("2.8.0", migrateTwoHandedChain, "cadena a dos manos")
     + await once("2.9.1", migrateFirearms, "armas de fuego")
     + await once("2.10.0", migrateMisfires, "fallos y fabricantes")
+    + await once("2.11.0", migrateHerbal, "hierbas, drogas y remedios")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

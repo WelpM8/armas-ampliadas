@@ -6840,7 +6840,7 @@
       "Proficient": "Proficient with the kit (from the character sheet)",
       "NotProficient": "Not proficient: grant it on the character sheet, Tools → Gunsmith's Kit",
       "DexLimit": "up to {n} firearms or mod changes",
-      "OilsHave": "{n} gun oil",
+      "OilsHave": "{n} gun oils, for maintenance",
       "SecFirearms": "Firearms and maintenance",
       "MaintainHint": "Maintenance: 1 hour (light activity). Choose up to {n} firearms (your Dexterity modifier, minimum 1). Each uses 1 gun oil, has its reliability die restored to its highest value and ends up as good as new: no breakdowns, no sabotage and its factory misfire number.",
       "MaintainPick": "Maintain {name}",
@@ -7064,7 +7064,8 @@
         }
       },
       "CleanBtn": "Clean (DC {dc})",
-      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × DC {dc}"
+      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × DC {dc}",
+      "FixOilsHave": "{n} gunsmith's oils: one is used automatically when repairing a breakdown and lowers the DC by 5"
     },
     "Mat": {
       "Err": {

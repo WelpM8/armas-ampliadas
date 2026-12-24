@@ -12,7 +12,7 @@ import { isMeatgrinder } from "../settings.mjs";
 import { propName, propTooltip } from "../badges.mjs";
 import { faultEffect, faultsOf, misfireShown, repairPlan, repairText } from "../engine/misfire.mjs";
 import { FAULT } from "../data/misfires.mjs";
-import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf } from "../engine/guns.mjs";
+import { isLLMalfunctioned, llMaxRel, llQualityOf, llRelOf, weatherWearOf } from "../engine/guns.mjs";
 import { byId } from "../data/catalog.mjs";
 import { FB_ATTACHMENTS, FB_BARRELS, FB_BODY_MATERIALS, FB_CLASSES, FB_MECHANISMS, FB_STOCKS, buildFazFirearm } from "../data/faz-bindlestick.mjs";
 import {
@@ -24,7 +24,7 @@ import {
 const { ApplicationV2 } = foundry.applications.api;
 const SLOT_ICON = { barrel: "fa-solid fa-grip-lines", frame: "fa-solid fa-border-all", gear: "fa-solid fa-gear", receiver: "fa-solid fa-microchip", sight: "fa-solid fa-crosshairs" };
 const itemsOf = (actor) => actor?.items?.contents ?? [...(actor?.items ?? [])];
-const gunOilQty = (actor) => itemsOf(actor).filter(i => i.flags?.[MODULE_ID]?.id === "ll-gun-oil").reduce((a, i) => a + (Number(i.system?.quantity) || 0), 0);
+const gunOilQty = (actor, id = "ll-gun-oil") => itemsOf(actor).filter(i => i.flags?.[MODULE_ID]?.id === id).reduce((a, i) => a + (Number(i.system?.quantity) || 0), 0);
 
 /** Estado de un arma en chips: fiabilidad, calidad, saboteada, rota, encasquillada, inservible. */
 function statusChips(item) {
@@ -42,6 +42,9 @@ function statusChips(item) {
   if (item.flags?.[MODULE_ID]?.broken && !faultsOf(item).some(k => FAULT[k].jams)) chips.push(`<span class="aa-gs-chip is-bad">${esc(loc("Gunsmith.ChipBroken"))}</span>`);
   const mis = misfireShown(item, item.actor ?? item.parent);
   if (mis.n) chips.push(`<span class="aa-gs-chip${mis.foul ? " is-warn" : ""}" data-tooltip="${esc(loc(mis.foul ? "Hud.MisfireUpTip" : "Hud.MisfireTip", mis))}">${esc(loc(mis.foul ? "Hud.MisfireUp" : "Hud.Misfire", mis))}</span>`);
+  if (item.flags?.[MODULE_ID]?.wet) chips.push(`<span class="aa-gs-chip is-bad"><i class="fa-solid fa-droplet" inert></i> ${esc(loc("Hud.Wet"))}</span>`);
+  const wear = weatherWearOf(item.actor ?? item.parent, item);
+  if (wear) chips.push(`<span class="aa-gs-chip ${wear >= 4 ? "is-bad" : "is-warn"}" data-tooltip="${esc(loc("Hud.WeatherWearTip", { n: wear }))}"><i class="fa-solid fa-cloud-showers-heavy" inert></i> ${esc(loc("Hud.WeatherWear", { n: wear }))}</span>`);
   if (isLLMalfunctioned(item)) chips.push(`<span class="aa-gs-chip is-warn">${esc(loc("Gunsmith.ChipJammed"))}</span>`);
   const mods = Object.values(modSlotsOf(item)).filter(Boolean).length;
   if (mods) chips.push(`<span class="aa-gs-chip"><i class="fa-solid fa-wrench" inert></i> ${esc(loc("Gunsmith.ChipMods", { n: mods }))}</span>`);
@@ -65,7 +68,7 @@ export function gunsmithHTML(actor, st) {
   if (!kit) return `<div class="aa-wb aa-gs"><div class="aa-wb-empty is-tall"><i class="fa-solid fa-toolbox" inert></i><p class="aa-gs-empty">${esc(loc("Gunsmith.NoKit"))}</p></div></div>`;
   const guns = gunsmithFirearms(actor);
   const limit = maintainLimit(actor);
-  const oils = gunOilQty(actor);
+  const oils = gunOilQty(actor), fixOils = gunOilQty(actor, "gunsmith-oil");
   const prof = Number(kit.system?.proficiencyMultiplier ?? kit.system?.proficient) || 0;
   const mgChip = isMeatgrinder("guns") ? ` <span class="aa-gs-chip is-bad" data-tooltip="${esc(loc("Gunsmith.MeatgrinderTip"))}"><i class="fa-solid fa-skull-crossbones" inert></i> ${esc(loc("Gunsmith.MeatgrinderBadge"))}</span>` : "";
   const tab = st.tab ?? "maintain";
@@ -73,7 +76,7 @@ export function gunsmithHTML(actor, st) {
     img: actor.img || kit.img,
     title: loc("Gunsmith.Title"),
     sub: `<strong>${esc(actor.name)}</strong><span class="${prof ? "" : "is-warn"}" data-tooltip="${esc(loc(prof ? "Gunsmith.Proficient" : "Gunsmith.NotProficient"))}"><i class="fa-solid ${prof ? "fa-circle-check" : "fa-triangle-exclamation"}" inert></i> ${esc(loc(prof ? "Gunsmith.ProfShort" : "Gunsmith.NotProfShort"))}</span>${mgChip}`,
-    purse: `<div class="aa-wb-purse"><span class="aa-wb-coin is-main" data-tooltip="${esc(loc("Gunsmith.OilsHave", { n: oils }))}" aria-label="${esc(loc("Gunsmith.OilsHave", { n: oils }))}"><i class="fa-solid fa-oil-can" inert></i>${oils}</span><span class="aa-wb-coin" data-tooltip="${esc(loc("Gunsmith.DexLimit", { n: limit }))}" aria-label="${esc(loc("Gunsmith.DexLimit", { n: limit }))}"><i class="fa-solid fa-hand" inert></i>${limit}</span></div>`,
+    purse: `<div class="aa-wb-purse"><span class="aa-wb-coin is-main" data-tooltip="${esc(loc("Gunsmith.OilsHave", { n: oils }))}" aria-label="${esc(loc("Gunsmith.OilsHave", { n: oils }))}"><i class="fa-solid fa-oil-can" inert></i>${oils}</span><span class="aa-wb-coin" data-tooltip="${esc(loc("Gunsmith.FixOilsHave", { n: fixOils }))}" aria-label="${esc(loc("Gunsmith.FixOilsHave", { n: fixOils }))}"><i class="fa-solid fa-hammer" inert></i>${fixOils}</span><span class="aa-wb-coin" data-tooltip="${esc(loc("Gunsmith.DexLimit", { n: limit }))}" aria-label="${esc(loc("Gunsmith.DexLimit", { n: limit }))}"><i class="fa-solid fa-hand" inert></i>${limit}</span></div>`,
     emblem: "\\f7d9"
   });
 

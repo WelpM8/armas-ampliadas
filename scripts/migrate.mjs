@@ -188,6 +188,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.6": [
+    "<strong>Banco de armero:</strong> enseña también si el arma está mojada o desgastada por el clima, y cuántos aceites de armero te quedan (los que bajan la CD al reparar).",
+    "<strong>Al cargar el mundo:</strong> si un efecto antiguo acababa de borrarse, los demás de ese personaje se quedaban sin poner al día. Corregido."
+  ],
   "2.11.5": [
     "<strong>Bayonetas y culatas:</strong> golpear con un arma de fuego ya no cuenta como disparo. No gasta bala, no puede averiarla y se puede hacer aunque esté encasquillada.",
     "<strong>Panel:</strong> un arma averiada sale en rojo y apagada, con el motivo; una sucia o con la mira torcida, en ámbar. «Reparar» dice la CD y con qué herramientas la harías, y pasa a llamarse «Limpiar» cuando el arma solo está sucia.",

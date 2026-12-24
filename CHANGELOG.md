@@ -1,3 +1,8 @@
+## 2.11.6
+
+- Banco: estados *Pólvora mojada* y *Desgastada n/5* (`weatherWearOf`, ahora en `engine/guns.mjs`) y contador de aceite de armero junto al de aceite de arma.
+- `migrateRollModes`: la puesta al día de los efectos al cargar va de uno en uno: si uno acaba de borrarse, los demás no se quedan sin arreglar.
+
 ## 2.11.5
 
 - `isShot`: los ataques cuerpo a cuerpo de un arma de fuego (bayoneta, sable, culata, *Toque vampírico*) no pasan por las reglas de disparo: ni gastan carga, ni fallan, ni llevan el −2 de *Cañón sucio* o *Mira torcida*, y se pueden hacer con el arma encasquillada o descargada.

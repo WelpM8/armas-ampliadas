@@ -128,6 +128,7 @@ assert.equal(FAULTS.length, 12); for (const l of [es, en]) for (const x of FAULT
   await sabotageFirearm(a, gun); assert.match(bench(), /Reparar \(CD 15\)/, "saboteada: la larga"); assert.equal(hudModel(a).gunsmith.attention, 0, "el sabotaje no se nota desde el panel"); delete f(gun).llSabotaged;
   assert.deepEqual(await F.foulFirearms(a), [gun.name], "la arenilla del viaje"); assert.equal(F.foulOf(gun), 1); await gun.update(F.mend(gun)); f(gun).llOils = [{ baseKey: "waterproofing" }]; assert.deepEqual(await F.foulFirearms(a), [], "con aceite impermeabilizante, no"); delete f(gun).llOils;
   const bonus = () => Number(hudModel(a).weapons.find(w => w.id === gun.id).attackSummary.bonusText.replace("−", "-")), before = bonus(); a.effects = [{ flags: { "expedicion-chult": { weatherWear: { level: 2, itemType: "weapon", itemId: gun.id } } } }]; assert.equal(bonus(), before - 2, "desgaste del clima"); assert.match(attack(), /Desgastada 2\/5/); a.effects = [];
+  a.effects = [{ flags: { "expedicion-chult": { weatherWear: { level: 4, itemType: "weapon", itemId: gun.id } } } }]; f(gun).wet = true; assert.match(bench(), /Desgastada 4\/5/); assert.match(bench(), /fa-droplet/); a.effects = []; delete f(gun).wet;
   f(gun).llRuined = true; assert.match(attack(), /No dispara|Inservible/); delete f(gun).llRuined;
 }
 

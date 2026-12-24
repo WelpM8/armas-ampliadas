@@ -6840,7 +6840,7 @@
       "Proficient": "Competente con el kit (desde la ficha)",
       "NotProficient": "Sin competencia: dásela en la ficha del personaje, Herramientas → Kit de armero de fuego",
       "DexLimit": "hasta {n} armas o cambios de mods",
-      "OilsHave": "{n} aceites de arma",
+      "OilsHave": "{n} aceites de arma, para el mantenimiento",
       "SecFirearms": "Armas de fuego y mantenimiento",
       "MaintainHint": "Mantenimiento: 1 hora (actividad ligera). Elige hasta {n} armas (tu modificador de Destreza, mínimo 1). Cada una gasta 1 aceite de arma, recupera su dado de fiabilidad al máximo y queda como nueva: sin averías, sin sabotaje y con su número de fallo de fábrica.",
       "MaintainPick": "Mantener {name}",
@@ -7064,7 +7064,8 @@
         }
       },
       "CleanBtn": "Limpiar (CD {dc})",
-      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × CD {dc}"
+      "CraftGunOpt": "{name} · {gp} {coin} · {days} d · {checks} × CD {dc}",
+      "FixOilsHave": "{n} aceites de armero: se gasta uno solo al reparar una avería y baja la CD en 5"
     },
     "Mat": {
       "Err": {

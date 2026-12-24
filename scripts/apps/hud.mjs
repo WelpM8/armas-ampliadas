@@ -20,7 +20,7 @@ import { syncWeaponBane } from "../bane-bridge.mjs";
 import { cleanWeaponPoison, isCoatablePoison } from "../engine/poisons.mjs";
 import { LL_BRAND_BY_KEY, LL_OIL_BY_ID, LL_PROPERTIES } from "../data/locked-loaded.mjs";
 import { appliedUpgrades } from "../upgrades.mjs";
-import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, quickLoad, readyLoader } from "../engine/guns.mjs";
+import { capacityOf, isBroken, isFirearmWeapon, isLLFirearm, isLLMalfunctioned, loadedOf, llBrandOf, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, llLoudDistance, llMaxRel, llMaxReload, llQualityOf, llRelOf, llReloadOf, quickLoad, readyLoader, weatherWearOf } from "../engine/guns.mjs";
 import { faultEffect, faultsOf, hasFault, misfireInfo, misfireShown, needsCare, repairPlan, repairText } from "../engine/misfire.mjs";
 import { FAULT } from "../data/misfires.mjs";
 import { FB_ATTACHMENTS } from "../data/faz-bindlestick.mjs";
@@ -315,12 +315,6 @@ export function itemChargesOf(item) {
   if (!Number.isFinite(max) || max <= 0) return null;
   const rem = Number.isFinite(Number(u?.value)) && u?.value !== null && u?.value !== undefined ? Number(u.value) : Math.max(0, max - (Number(u?.spent) || 0));
   return { rem: Math.max(0, Math.min(max, rem)), max };
-}
-
-/** Desgaste del clima (Expedición por Chult) en esta arma: de 0 a 5, lo que resta al ataque y al daño con ella. */
-function weatherWearOf(actor, item) {
-  const wear = [...(actor?.effects ?? [])].find(e => !e.disabled && e.flags?.["expedicion-chult"]?.weatherWear)?.flags["expedicion-chult"].weatherWear;
-  return wear?.itemType === "weapon" && wear.itemId === item?.id ? Number(wear.level) || 1 : 0;
 }
 
 export function statesOf(actor, item) {

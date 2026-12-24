@@ -139,6 +139,12 @@ export async function llReloadWeapon(item) {
   await item.update(upd);
   return next;
 }
+/** Desgaste del clima (Expedición por Chult) en esta arma: de 0 a 5, lo que resta al ataque y al daño con ella. */
+export function weatherWearOf(actor, item) {
+  const wear = [...(actor?.effects ?? [])].find(e => !e.disabled && e.flags?.["expedicion-chult"]?.weatherWear)?.flags["expedicion-chult"].weatherWear;
+  return wear?.itemType === "weapon" && wear.itemId === item?.id ? Number(wear.level) || 1 : 0;
+}
+
 /** El kit de armero de fuego del actor (el del módulo, o una herramienta llamada así en inglés o castellano), o null. */
 export function gunsmithKitOf(actor) {
   return actor?.items?.find?.(i => i.type === "tool" && (i.flags?.[MODULE_ID]?.id === "ll-gunsmiths-kit"

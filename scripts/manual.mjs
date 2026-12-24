@@ -1176,7 +1176,7 @@ export function manualPages() {
       `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
       `${B("Expedición por Chult")}, el clima: la lluvia intensa y las tormentas mojan solas la pólvora al amanecer; si algún arma sigue seca, el DJ recibe un aviso para mojarla.`,
       `${B("Expedición por Chult")}, los alijos: al abrir uno puede aparecer algo del arsenal, en una tarjeta solo para el DJ con 1 hallazgo (2 con la picadora de carne): un arma con Marca o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición. Tiene ${B("Entregar a…")}, ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa, y se ajusta su probabilidad, en los ajustes.`,
-      `${B("Expedición por Chult")}, las hierbas: desde su versión 1.53.0, lo que se forrajea y las hierbas de los alijos llegan a este Herbolario sin identificar.`,
+      `${B("Expedición por Chult")}, las hierbas: todas las suyas salen de este Herbolario (desde su versión 1.56.0 no lleva otras). Lo que se forrajea y lo de los alijos llega sin identificar.`,
       `${B("Herbolario en botín y tiendas")}: las hierbas, los ingredientes, los remedios y las pociones salen en el Creador de Botín y en las Tiendas, con su temática propia y la de ${B("Barovia")}.`
     ])
   );

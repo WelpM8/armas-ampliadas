@@ -9165,7 +9165,7 @@
         "nurseSick": "Actividad «Cuidar enfermos» (ventaja en las salvaciones de enfermedad de la mañana)",
         "weatherEffects": "Efectos tácticos del clima (sucesos, armadura en calor, visibilidad, barro, pronóstico)",
         "aaWetPowder": "Armas Ampliadas: la lluvia intensa y tormenta mojan la pólvora",
-        "hamundHerbs": "Hierbas de Hamund (247 hierbas por bioma en forrajeo y alijos)",
+        "hamundHerbs": "Hierbas en el forrajeo y los alijos (del Herbolario de Armería y Botica)",
         "hamundToxicity": "Toxicidad de hierbas (salv. CON CD 10 + 5 × hierbas si hay otra activa)"
       },
       "Mg": {
@@ -9482,11 +9482,11 @@
       "Act": {
         "hunt": "2d6 + Sab lb de comida{bonus}.",
         "fish": "1d6 + Sab lb de comida{bonus}. Con aparejos de pesca, con ventaja.",
-        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir. Con Herbolario activo, además tira hierbas del bioma (16–20: 1 común; 21+: 1 común + 1 rara), hierbas silvestres de Medicina Herbal, 35 % de hallar 1 ingrediente de Medica Plantarum y, con Boticario/Códice, 1d6 + Sab lb de hierbas medicinales.",
+        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir. Con Armería y Botica Ampliadas, además tira hierbas del bioma (16–20: 1 común; 21+: 1 común + 1 rara), hierbas silvestres de Medicina Herbal, 35 % de hallar 1 ingrediente de Medica Plantarum y, con Boticario/Códice, 1d6 + Sab lb de hierbas medicinales.",
         "findWater": "2d6 + Sab galones de agua (potable si llueve; si no, sin hervir).",
         "camp": "Hierve el agua sin hervir para que se pueda beber.",
         "explore": "Si lo consigue, 1d20 ≥ {cache}: encuentra un alijo (con ventaja si es competente en la habilidad con la que buscó).",
-        "herbs": "1d4 hierbas medicinales (para los útiles de herborista de Heridas Graves). Para hierbas de bioma (Hamund, Barovia), Medicina Herbal y Medica Plantarum usa Forrajear o la ventana del Herbolario.",
+        "herbs": "1d4 «Hierbas medicinales de Chult»: material para los útiles de herborista de Heridas Graves. Las hierbas de bioma salen al Forrajear y en el Herbolario de Armería y Botica.",
         "goodberry": "Sólo con el conjuro preparado y un espacio. Si encuentra bayas frescas, lanza el conjuro: 10 bayas (un día de comida cada una; se pasan en 24 horas). Si falla, no gasta nada. Con un 1 natural, lanza el conjuro sobre «bayas» malas: el DM sabrá qué son.",
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
@@ -9557,7 +9557,7 @@
       "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)",
       "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo.",
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
-      "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo)."
+      "herbalism": "Abre el Herbolario de Armería y Botica Ampliadas (forrajeo por bioma, identificar, usar, toxicidad, tinturas y catálogo)."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",

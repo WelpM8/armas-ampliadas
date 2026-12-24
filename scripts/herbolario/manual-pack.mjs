@@ -291,7 +291,7 @@ export function buildManualDoc() {
 <div class="exp-item-desc">
   <h4 class="exp-subhead">Con otros módulos</h4>
   <ul class="exp-item-list">
-    <li><strong>Expedición por Chult</strong> (1.53.0 o posterior): sus botones abren este Herbolario, dice en qué bioma está el grupo y entrega aquí lo que se forrajea y las hierbas de los alijos, sin identificar. Las que repartió antes se pasan solas al abrir el mundo. El clima del día ayuda o estorba al forrajeo.</li>
+    <li><strong>Expedición por Chult</strong> (1.56.0 o posterior): no lleva hierbas propias. Sus botones abren este Herbolario, dice en qué bioma está el grupo y entrega aquí lo que se forrajea y las hierbas de los alijos, sin identificar. Las que repartió antes se pasan solas al abrir el mundo. El clima del día ayuda o estorba al forrajeo.</li>
     <li><strong>Heridas Graves</strong>: su clínica lee las hierbas curativas, el botiquín de antídotos, la toxicidad, la intoxicación y las adicciones.</li>
     <li><strong>Midi-QOL y AC5e</strong>: las ventajas y desventajas usan los campos de dnd5e 6, que leen los dos. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.</li>
     <li><strong>Generador de Botín y Tiendas</strong>: hierbas, ingredientes y pociones salen con todas las temáticas (Herbolario, Alquimista, Cazador, Taberna, Inframundo y Barovia).</li>

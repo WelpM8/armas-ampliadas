@@ -14,6 +14,7 @@ import { openManual, syncManualPack } from "./manual-pack.mjs";
 import * as Hamund from "./hamund.mjs";
 import * as MedicaPlantarum from "./medica-plantarum.mjs";
 import { announceHerbUse, openHerbalism } from "./apps/hamund-app.mjs";
+import { refreshHerbalItems } from "./refresh.mjs";
 import { isAuthority } from "./socket.mjs";
 import { openCoatingDialog } from "../engine/herb-coatings.mjs";
 import { buildCatalogItem, catalogEntries } from "./aa-bridge.mjs";
@@ -27,6 +28,7 @@ export const herbolarioApi = Object.freeze({
   amethystFloraById: AMETHYST_FLORA_BY_ID,
   amethystHerbalism: AD_HERB_ITEMS,
   openHerbalism,
+  refreshHerbalItems,
   openManual,
   getRules,
   getDCMod,

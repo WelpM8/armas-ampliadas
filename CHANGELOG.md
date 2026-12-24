@@ -1,3 +1,9 @@
+## 2.11.2
+
+- API del Herbolario: `refreshHerbalItems`, para que Expedición por Chult 1.56.0 ponga al día lo que pasa de su copia antigua.
+- `chultCatalog`: el equipo de viaje de Expedición (machetes, botas, mosquiteras…) sale en la tienda general, el mercader de Chult y el botín con temática de Chult. Con el Herbolario dentro de este módulo, su catálogo lo tapaba.
+- Identificar un ingrediente de Medica Plantarum ya no lo apunta también en las marcas de Expedición, que no las lee.
+
 ## 2.11.1
 
 - `poisonFor`: el veneno de toxicidad, *Estíptico de trol*, *Brebaje de guerra hobgoblin* y *Gato de la suerte* es un efecto propio con duración (`until`), en vez de `toggleStatusEffect` sin fin. Uno a la vez, renovado; un envenenamiento de otra cosa no se toca. Se va también con cualquier descanso, y con él la CD que lee la clínica de Heridas Graves.

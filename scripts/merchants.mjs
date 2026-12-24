@@ -497,6 +497,11 @@ export function merchantShopItems(merchant, category = "all") {
       if (gp <= 0) continue;
       items.push({ id: g.id, source: "gear", cat: "gear", en: g.en, es: g.es, img: imgOf(g.id, "gear"), rarity: g.rarity || "common", cost: merchantPrice(gp, merchant), entry: g });
     }
+    // Machetes, botas, mosquiteras… de Expedición por Chult: en la tienda general y en el mercader de Chult.
+    if (["all", "chultTrader"].includes(sp)) for (const c of chultCatalog()) {
+      if (c.chultKind !== "shelterGear" || rarityIdx(c.rarity) > maxR) continue;
+      items.push({ id: c.id, source: "chult", cat: "gear", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.gear, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
+    }
   }
   const isEs = (game.i18n?.lang ?? "es").startsWith("es");
   return items.sort((a, b) => (isEs ? a.es : a.en).localeCompare(isEs ? b.es : b.en, isEs ? "es" : "en"));

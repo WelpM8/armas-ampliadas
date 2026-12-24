@@ -188,6 +188,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.2": [
+    "<strong>El único Herbolario de la mesa:</strong> Expedición por Chult 1.56.0 ya no lleva su copia de las hierbas y usa este. Lo que repartió la copia se pasa aquí solo al abrir el mundo, con sus dosis, las fórmulas aprendidas y las adicciones.",
+    "<strong>El equipo de viaje de Expedición</strong> (machetes, botas, mosquiteras…) vuelve a salir en la tienda general, el mercader de Chult y el botín con temática de Chult."
+  ],
   "2.11.1": [
     "<strong>El veneno de las hierbas se quita solo:</strong> el de la toxicidad dura 1 hora de juego y se va al cumplirse, o con cualquier descanso. Antes se quedaba hasta que alguien lo quitara a mano.",
     "<strong>Lo que dura, se acaba:</strong> los efectos de hierbas, remedios, drogas y pociones se quitan al pasar su tiempo en el reloj del mundo, y entonces llega lo de después (el cansancio, la resaca, el 1d6 del <em>Gato de la suerte</em>, que no lo miraba nadie).",

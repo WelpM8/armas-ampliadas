@@ -48,6 +48,9 @@ const ecApi = {
   buildCatalogItem: ecBridge.buildChultCatalogItem
 };
 
+// Como en la mesa: las hierbas las pone el Herbolario de este módulo; Expedición, su equipo de viaje.
+const hya = await import("../scripts/herbolario/aa-bridge.mjs");
+globalThis.HerbolarioAlquimia = { catalog: hya.catalogEntries, buildCatalogItem: hya.buildCatalogItem };
 const { chultCatalog, buildChultItem } = await import("../scripts/chult-bridge.mjs");
 const { LOOT_THEMES, addLootEntry, addSpecificLootEntry, generateLoot, searchLootCatalog } = await import("../scripts/loot.mjs");
 const { MERCHANT_SPECIALTIES, buyShopItem, inspectShopEntry, merchantShopItems, normalizeMerchant } = await import("../scripts/merchants.mjs");
@@ -56,6 +59,7 @@ const { MERCHANT_SPECIALTIES, buyShopItem, inspectShopEntry, merchantShopItems, 
 const cat = chultCatalog();
 // Expedición crece (comidas, clima, carros…): basta con que estén todas y sin ids repetidos.
 assert.ok(cat.length >= 360, `catálogo de Chult: ${cat.length}`);
+{ const gear = cat.filter(e => e.chultKind === "shelterGear"); assert.ok(gear.length >= 28, "el equipo de Expedición, también"); assert.ok(buildChultItem(gear[0].id)); }
 assert.equal(new Set(cat.map(e => e.id)).size, cat.length, "ids únicos en el catálogo de Chult");
 assert.ok(LOOT_THEMES.includes("herbalist"));
 assert.ok(MERCHANT_SPECIALTIES.herbalist);
@@ -80,7 +84,7 @@ assert.equal(herbLoot.items[5].category, "herbs");
 
 // Búsqueda directa e inserción específica
 const hits = searchLootCatalog("Carolina Reaper", 5);
-assert.ok(hits.some(h => h.source === "chult" && h.id.startsWith("ec_mp_ing_")));
+assert.ok(hits.some(h => h.source === "chult" && h.id.startsWith("hya_mp_ing_")));
 const added = await addSpecificLootEntry(herbLoot, "chult", hits.find(h => h.source === "chult").id);
 assert.ok(added);
 assert.equal(added.source, "chult");
@@ -100,6 +104,7 @@ const chultAll = merchantShopItems(chultShop, "all");
 assert.ok(chultAll.some(x => x.cat === "herbs"));
 assert.ok(chultAll.some(x => x.cat === "weapons"));
 assert.ok(!chultAll.some(x => x.cat === "bombs"));
+{ const kit = merchantShopItems(chultShop, "gear").filter(x => x.entry.chultKind === "shelterGear"); assert.ok(kit.length > 0 && inspectShopEntry(kit[0])?.name, "el mercader de Chult vende equipo de viaje"); }
 
 // Inspección y compra de un objeto de Chult
 const sampleEntry = herbPotions.find(x => x.source === "chult");
@@ -116,8 +121,8 @@ assert.ok(bought && bought.type === "consumable");
 
 // 4. Modo sin Expedición por Chult activo (sin fallos)
 chultActive = false;
-assert.equal(chultCatalog().length, 0);
-assert.equal(buildChultItem(sampleEntry.id), null);
+assert.ok(chultCatalog().length >= 360 && !chultCatalog().some(e => e.chultKind === "shelterGear"), "las hierbas no dependen de Expedición");
+assert.ok(buildChultItem(sampleEntry.id));
 const fallbackLoot = await generateLoot({ theme: "herbalist", equipmentCount: 0, materialsCount: 0, consumablesCount: 2 });
 assert.equal(fallbackLoot.items.length, 2);
 

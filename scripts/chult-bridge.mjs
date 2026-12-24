@@ -13,11 +13,17 @@ export function chultApi() {
   return null;
 }
 
+/** Lo que tiene Expedición y el Herbolario no: su equipo de viaje (machetes, botas, mosquiteras…). */
+function chultGear() {
+  const ec = globalThis.game?.modules?.get?.("expedicion-chult");
+  const list = ec?.active ? (ec.api ?? globalThis.ExpedicionChult)?.chultCatalog?.() : null;
+  return Array.isArray(list) ? list.filter(e => e.chultKind === "shelterGear") : [];
+}
+
 export function chultCatalog() {
   try {
-    const api = chultApi();
-    const res = api?.catalog?.() ?? api?.chultCatalog?.();
-    return Array.isArray(res) ? res : [];
+    const api = chultApi(), res = api?.catalog?.() ?? api?.chultCatalog?.(), list = Array.isArray(res) ? res : [], have = new Set(list.map(e => e.id));
+    return [...list, ...chultGear().filter(e => !have.has(e.id))];
   } catch {
     return [];
   }

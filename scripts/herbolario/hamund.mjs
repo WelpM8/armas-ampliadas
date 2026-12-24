@@ -219,13 +219,6 @@ export async function identifyHamundHerb(actor, item, { rollFn = null, force = f
         seen.add(mpId);
         await actor.setFlag(MODULE_ID, "mpSeen", [...seen]);
       }
-      if (globalThis.game?.modules?.get?.("expedicion-chult")?.active && actor.setFlag) {
-        const ecSeen = new Set(actor.getFlag?.("expedicion-chult", "mpSeen") ?? []);
-        if (!ecSeen.has(mpId)) {
-          ecSeen.add(mpId);
-          await actor.setFlag("expedicion-chult", "mpSeen", [...ecSeen]);
-        }
-      }
     } else if (hmId) {
       fresh = hmItemData(hmId, qty, { customDC: apothecaryDC(actor) });
     } else if (bulk) fresh = bulk;

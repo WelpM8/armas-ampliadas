@@ -9165,7 +9165,7 @@
         "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)",
         "weatherEffects": "Tactical weather effects (weather events, armor in heat, visibility, mud, forecast)",
         "aaWetPowder": "Armas Ampliadas: heavy rain and storms wet blackpowder",
-        "hamundHerbs": "Hamund's Herbs (247 biome herbs in foraging and caches)",
+        "hamundHerbs": "Herbs when foraging and in caches (from Armería y Botica's Herbalism)",
         "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)"
       },
       "Mg": {
@@ -9482,11 +9482,11 @@
       "Act": {
         "hunt": "2d6 + Wis lb of food{bonus}.",
         "fish": "1d6 + Wis lb of food{bonus}. With fishing tackle, at advantage.",
-        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water. With Herbalism active, also rolls biome herbs (16–20: 1 common; 21+: 1 common + 1 rare), wild Herbal Medicine finds, a 35% chance for 1 Medica Plantarum ingredient, and (with Apothecary/Codex) 1d6 + Wis lb of medicinal herbs.",
+        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water. With Armería y Botica Ampliadas, also rolls biome herbs (16–20: 1 common; 21+: 1 common + 1 rare), wild Herbal Medicine finds, a 35% chance for 1 Medica Plantarum ingredient, and (with Apothecary/Codex) 1d6 + Wis lb of medicinal herbs.",
         "findWater": "2d6 + Wis gallons of water (drinkable if it rains; otherwise unboiled).",
         "camp": "Boils the unboiled water so it can be drunk.",
         "explore": "On a success, 1d20 ≥ {cache}: finds a cache (at advantage if proficient in the skill used).",
-        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit). For biome herbs (Hamund, Barovia), Herbal Medicine, and Medica Plantarum, use Forages or the Herbalism window.",
+        "herbs": "1d4 Chultan medicinal herbs: material for the Heridas Graves herbalism kit. Biome herbs come from Forage and from Armería y Botica's Herbalism.",
         "goodberry": "Only with the spell prepared and a slot. If fresh berries are found, the spell is cast: 10 berries (a day of food each; they wither in 24 hours). On a failure nothing is spent. On a natural 1 the spell is cast on bad \"berries\": the DM will know what they are.",
         "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
         "rest": "Rests. No roll.",
@@ -9557,7 +9557,7 @@
       "encounterGen": "Filtered encounter generator (testing or extra encounters)",
       "careTools": "Fix by hand the stage, treatment and remedy of each patient.",
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
-      "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog)."
+      "herbalism": "Opens Armería y Botica Ampliadas' Herbalism (biome foraging, identifying, usage, toxicity, tinctures and catalog)."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",

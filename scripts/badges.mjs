@@ -14,7 +14,7 @@ const hasRule = (key) => !!PROP[key] || key === "hvy";
 export function propName(key) {
   if (PROP[key]) return loc(`Prop.${key}`);
   if (SYS.includes(key)) return loc(`SysProp.${key}`);
-  const sys = CONFIG.DND5E?.itemProperties?.[key]?.label;
+  const sys = globalThis.CONFIG?.DND5E?.itemProperties?.[key]?.label;
   return sys ? game.i18n.localize(sys) : key;
 }
 

@@ -1,3 +1,9 @@
+## 2.11.3
+
+- `isTravelGear`: el equipo y los platos de viaje de Expedición por Chult 1.57.0. La tienda general y el mercader de Chult venden los dos; la taberna, los platos.
+- `generateLoot`: con `herbsCount`, el equipo de viaje no cuenta como hierba.
+- `propName` no falla si falta la configuración de dnd5e.
+
 ## 2.11.2
 
 - API del Herbolario: `refreshHerbalItems`, para que Expedición por Chult 1.56.0 ponga al día lo que pasa de su copia antigua.

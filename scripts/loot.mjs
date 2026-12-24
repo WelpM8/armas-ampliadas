@@ -19,7 +19,7 @@ import { actorFromUuid } from "./engine/onhit.mjs";
 import { draftData, draftItem } from "./draft-item.mjs";
 import { DRAGONHIDE_TYPES, applyMaterial, materialName, materialOptions, materialPlan } from "./materials.mjs";
 import { aeChange } from "./engine/util.mjs";
-import { buildChultItem, chultCatalog } from "./chult-bridge.mjs";
+import { buildChultItem, chultCatalog, isTravelGear } from "./chult-bridge.mjs";
 import { getSetting, isMeatgrinder } from "./settings.mjs";
 
 export const LOOT_THEMES = Object.freeze(["any", "gunpowder", "arcanis", "underdark", "undead", "monsterHunter", "tavern", "alchemist", "herbalist", "healing", "blacksmith", "barovia", "realms", "chult"]);
@@ -59,11 +59,11 @@ export function lootThemeMatches(entry, theme) {
     if (theme === "barovia") return Array.isArray(entry.tags) && entry.tags.includes("barovia");
     if (theme === "chult") return true;
     // El equipo de expedición (machetes, botas, mosquiteros…) no es cosa de herbolario.
-    if (theme === "herbalist") return entry.chultKind !== "shelterGear";
+    if (theme === "herbalist") return !isTravelGear(entry);
     if (theme === "alchemist") return ["mpPotion", "herbalMed", "mpIngredient", "expPotion", "remedy"].includes(entry.chultKind);
     if (theme === "monsterHunter") return ["herbalMed", "remedy", "mpPotion", "herb"].includes(entry.chultKind);
     if (theme === "underdark") return entry.env === "cave" || (entry.biomes ?? []).includes("caverns");
-    if (theme === "tavern") return entry.chultKind === "herb" || entry.chultKind === "expPotion";
+    if (theme === "tavern") return ["herb", "expPotion", "meal"].includes(entry.chultKind);
     if (theme === "healing") return ["herbalMed", "remedy", "mpPotion", "expPotion"].includes(entry.chultKind) || /heal|curac|cure|remed|antidot|ant[ií]dot|balm|b[aá]lsamo|salve|ung[uü]ento|elixir|tonic|t[oó]nico|poultice|cataplasma/i.test(`${entry.en ?? ""} ${entry.es ?? ""} ${entry.id ?? ""}`);
     if (theme === "blacksmith") return false;
     return false;
@@ -340,7 +340,7 @@ export async function buildLootEntry(source, entry, opts = {}) {
     source,
     id: entry.id,
     book: entry.book ?? itemData.flags?.[MODULE_ID]?.book ?? "expanded",
-    category: source === "chult" ? (entry?.chultKind === "shelterGear" ? "equipment" : "herbs")
+    category: source === "chult" ? (isTravelGear(entry) ? "equipment" : "herbs")
       : entry.book === "alcoholDrugs" ? "drugs"
       : entry.kind === "ammo" ? "ammo"
       : entry.kind === "weapon" ? "weapon"
@@ -433,7 +433,8 @@ export async function generateLoot(opts = {}) {
     const built = await buildLootEntry(c.source, c.entry);
     if (built) items.push(built);
   }
-  const herbsP = herbsCount ? herbsPool(maxRarity) : [];
+  // Pedir hierbas no puede dar un machete: el equipo de viaje sale con los consumibles.
+  const herbsP = herbsCount ? herbsPool(maxRarity).filter(x => !isTravelGear(x.entry)) : [];
   for (let i = 0; i < herbsCount && herbsP.length; i++) {
     const c = pickThemedUnique(herbsP, theme, usedKeys);
     const built = await buildLootEntry(c.source, c.entry);

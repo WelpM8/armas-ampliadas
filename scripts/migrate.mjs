@@ -188,6 +188,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.3": [
+    "<strong>Más de Expedición por Chult en las tiendas:</strong> con su versión 1.57.0, la tienda general y el mercader de Chult venden sus 42 objetos de viaje, y la taberna, además, sus platos especiales.",
+    "<strong>Botín:</strong> pedir hierbas ya no puede dar un machete o unas botas de viaje. El equipo de Expedición sale con los consumibles."
+  ],
   "2.11.2": [
     "<strong>El único Herbolario de la mesa:</strong> Expedición por Chult 1.56.0 ya no lleva su copia de las hierbas y usa este. Lo que repartió la copia se pasa aquí solo al abrir el mundo, con sus dosis, las fórmulas aprendidas y las adicciones.",
     "<strong>El equipo de viaje de Expedición</strong> (machetes, botas, mosquiteras…) vuelve a salir en la tienda general, el mercader de Chult y el botín con temática de Chult."

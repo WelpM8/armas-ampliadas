@@ -59,7 +59,7 @@ const { MERCHANT_SPECIALTIES, buyShopItem, inspectShopEntry, merchantShopItems, 
 const cat = chultCatalog();
 // Expedición crece (comidas, clima, carros…): basta con que estén todas y sin ids repetidos.
 assert.ok(cat.length >= 360, `catálogo de Chult: ${cat.length}`);
-{ const gear = cat.filter(e => e.chultKind === "shelterGear"); assert.ok(gear.length >= 28, "el equipo de Expedición, también"); assert.ok(buildChultItem(gear[0].id)); }
+{ const gear = cat.filter(e => e.chultKind === "shelterGear"); assert.ok(gear.length >= 42 && cat.filter(e => e.chultKind === "meal").length === 15, "el equipo y los platos de Expedición, también"); assert.ok(buildChultItem(gear[0].id)); }
 assert.equal(new Set(cat.map(e => e.id)).size, cat.length, "ids únicos en el catálogo de Chult");
 assert.ok(LOOT_THEMES.includes("herbalist"));
 assert.ok(MERCHANT_SPECIALTIES.herbalist);
@@ -105,6 +105,10 @@ assert.ok(chultAll.some(x => x.cat === "herbs"));
 assert.ok(chultAll.some(x => x.cat === "weapons"));
 assert.ok(!chultAll.some(x => x.cat === "bombs"));
 { const kit = merchantShopItems(chultShop, "gear").filter(x => x.entry.chultKind === "shelterGear"); assert.ok(kit.length > 0 && inspectShopEntry(kit[0])?.name, "el mercader de Chult vende equipo de viaje"); }
+{ const tavern = merchantShopItems(normalizeMerchant({ name: "La Rosa Aullante", settlement: "city", specialty: "tavern", allowBuy: true }), "gear");
+  assert.ok(tavern.length > 0 && tavern.every(x => x.entry.chultKind === "meal"), "la taberna vende los platos de viaje, no los machetes");
+  const plate = inspectShopEntry(tavern[0]); assert.ok(plate?.name && plate.description);
+  assert.equal(new Set(merchantShopItems(chultShop, "gear").map(x => x.id)).size, merchantShopItems(chultShop, "gear").length, "nada sale dos veces"); }
 
 // Inspección y compra de un objeto de Chult
 const sampleEntry = herbPotions.find(x => x.source === "chult");
@@ -118,6 +122,9 @@ const buyer = {
 };
 const bought = await buyShopItem(buyer, herbShop, sampleEntry, 1, false);
 assert.ok(bought && bought.type === "consumable");
+
+{ const L = await generateLoot({ theme: "any", equipmentCount: 0, materialsCount: 0, consumablesCount: 0, herbsCount: 24 });
+  assert.ok(L.items.length === 24 && L.items.every(i => i.category === "herbs"), "quien pide hierbas, recibe hierbas"); }
 
 // 4. Modo sin Expedición por Chult activo (sin fallos)
 chultActive = false;

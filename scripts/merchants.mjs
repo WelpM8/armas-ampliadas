@@ -16,7 +16,7 @@ import { ITEM_ICONS } from "./data/icons.mjs";
 import { addGold, payGold, purseCp } from "./money.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
 import { asGM, emit, register } from "./socket.mjs";
-import { buildChultItem, chultCatalog } from "./chult-bridge.mjs";
+import { buildChultItem, chultCatalog, isTravelGear } from "./chult-bridge.mjs";
 
 export const RARITY_ORDER = ["common", "uncommon", "rare", "veryRare", "legendary"];
 const rarityIdx = (r) => {
@@ -497,9 +497,12 @@ export function merchantShopItems(merchant, category = "all") {
       if (gp <= 0) continue;
       items.push({ id: g.id, source: "gear", cat: "gear", en: g.en, es: g.es, img: imgOf(g.id, "gear"), rarity: g.rarity || "common", cost: merchantPrice(gp, merchant), entry: g });
     }
-    // Machetes, botas, mosquiteras… de Expedición por Chult: en la tienda general y en el mercader de Chult.
-    if (["all", "chultTrader"].includes(sp)) for (const c of chultCatalog()) {
-      if (c.chultKind !== "shelterGear" || rarityIdx(c.rarity) > maxR) continue;
+  }
+  // De Expedición por Chult: machetes, botas y mosquiteras, en la tienda general y el mercader de Chult. Los platos de viaje,
+  // también en la taberna.
+  if ((category === "all" || category === "gear") && ["all", "chultTrader", "tavern"].includes(sp)) {
+    for (const c of chultCatalog()) {
+      if (!isTravelGear(c) || (sp === "tavern" && c.chultKind !== "meal") || rarityIdx(c.rarity) > maxR) continue;
       items.push({ id: c.id, source: "chult", cat: "gear", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.gear, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
     }
   }

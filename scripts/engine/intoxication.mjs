@@ -319,6 +319,9 @@ export async function recordAddictionState(actor, entry, addicted = true) {
   return addictions[entry.id];
 }
 
+/** Nombre de una sustancia por su clave, en el idioma de la interfaz (lo usa la clínica de Heridas Graves). */
+export const drugName = (id) => { const g = AD_GEAR_BY_ID[id]; return g ? (game?.i18n?.lang === "en" ? g.en : g.es) : null; };
+
 export async function clearAddictionState(actor, drugId) {
   if (!actor || !drugId) return null;
   const state = getIntoxicationState(actor);

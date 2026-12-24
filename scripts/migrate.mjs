@@ -169,6 +169,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.45": [
+    "La clínica de Heridas Graves enseña las adicciones por su nombre."
+  ],
   "2.7.44": [
     "<strong>Arma improvisada y manos del HUD:</strong> al elegir una opción, la ventana ya no puede desplazarse y dejar un hueco vacío (pasaba en la de elegir guía de Expedición)."
   ],

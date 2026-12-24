@@ -1,3 +1,6 @@
+## 2.7.45
+- **API** `drugName(id)`: nombre de una sustancia por su clave, para la clínica de Heridas Graves 3.20.1.
+
 ## 2.7.44
 - **Botones de opción invisibles**: `position: relative` en `.aa-seg-opt`, `.aa-hands-opt` y las fichas de la Forja, para que no estiren la ventana ni la desplacen al recibir el foco.
 

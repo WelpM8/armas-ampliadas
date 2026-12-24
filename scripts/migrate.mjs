@@ -9,6 +9,7 @@ import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { buildItem, buildGear } from "./build.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
+import { MAGIC_ARMOR_FX } from "./data/magic-armor-fx.mjs";
 
 const OLD_ITEM_ICONS = new Set([
   "icons/weapons/swords/sword-guard-brown.webp", "icons/weapons/swords/greatsword-guard.webp",
@@ -169,6 +170,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.49": [
+    "<strong>Las armaduras y escudos mágicos ya hacen lo que dicen.</strong> 52 piezas de Nybor y Forged in Magic traen sus resistencias, ventajas, conjuros, reacciones y cargas listas para usar en la ficha: antes casi todas eran solo texto. Las que piden sintonización solo funcionan sintonizadas.",
+    "Las que ya tengan tus personajes se ponen al día solas, sin perder las cargas gastadas.",
+    "<strong>Defensas arregladas:</strong> <em>Atrapa-flechas</em>, <em>Protegida</em>, la adamantina y los encantamientos defensivos de Nybor no contaban contra armas corrientes ni ataques naturales de monstruos. Ahora sí.",
+    "<strong>Escudos arreglados:</strong> <em>Arraigada</em> (Pavés, Escudo torre), <em>Aligerada</em> (Broquel de duelo) y la Intimidación de los pinchos no hacían nada en un escudo. Ojo: <em>Arraigada</em> también da su desventaja en pruebas y salvaciones de Destreza, como dice su ficha.",
+    "Dos fichas a las que les faltaba el final (<em>Armadura de torneo</em> y <em>Hermandad de la Cicatriz</em>) están completas; el libro no trae el texto entero, así que el efecto de la de torneo es una propuesta del módulo."
+  ],
   "2.7.48": [
     "Al día con Expedición por Chult 1.55 (dados 3D). En la armería no cambia nada."
   ],
@@ -1411,6 +1419,38 @@ export async function refreshImportedItems({ dryRun = false } = {}) {
   return { inspected, updated, dryRun };
 }
 
+/**
+ * 2.7.49: las armaduras y escudos mágicos con nombre propio traen efectos y acciones. A las que ya estaban en el mundo se les
+ * añade lo que les falte, sin tocar lo que el DJ haya cambiado ni las cargas gastadas.
+ */
+export async function migrateMagicArmor() {
+  let n = 0;
+  const fix = async (item) => {
+    const id = item?.type === "equipment" ? item.flags?.[MODULE_ID]?.id : null;
+    const def = MAGIC_ARMOR_FX[id];
+    if (!def) return;
+    const built = buildItem(CATALOG_BY_ID.get(id));
+    const update = {};
+    for (const [key, act] of Object.entries(built.system.activities)) {
+      if (!(item.system?.activities?.has?.(key) ?? item.system?.activities?.[key])) update[`system.activities.${key}`] = foundry.utils.deepClone(act);
+    }
+    const effects = built.effects.filter(e => !item.effects?.some?.(x => (x.id ?? x._id) === e._id));
+    if (!Object.keys(update).length && !effects.length) return;
+    // Las cuentas nuevas (varias cosas «al amanecer», recargas parciales) entran con las acciones que las usan.
+    if (def.pool === false || def.recharge || !built.system.uses.max) {
+      update["system.uses.max"] = built.system.uses.max;
+      update["system.uses.recovery"] = foundry.utils.deepClone(built.system.uses.recovery);
+    }
+    if (built.system.proficient !== null && item.system?.proficient == null) update["system.proficient"] = built.system.proficient;
+    if (Object.keys(update).length) await item.update(update);
+    if (effects.length) await item.createEmbeddedDocuments("ActiveEffect", foundry.utils.deepClone(effects), { keepId: true });
+    n++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 const ATTACK_ONLY_AMMO = Object.freeze({
   "hasted-ammo": 2,
   "vampiric-ammo": 1,
@@ -1450,6 +1490,7 @@ export async function runMigrations() {
   const previous = getSetting("migrated");
   const n = await migrateIcons()
     + await migrateMissingActivities().catch(err => { console.warn(`${MODULE_ID} | acciones`, err); return 0; })
+    + await migrateMagicArmor().catch(err => { console.warn(`${MODULE_ID} | armaduras mágicas`, err); return 0; })
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

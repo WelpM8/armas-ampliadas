@@ -12,7 +12,7 @@ import { hasProp, isMonk, propValue } from "../registry.mjs";
 import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
-import { armorOf, creatureTypesOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
+import { armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
 import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
 import { isOilActive, llOilsOf, mhOilSaveSpec } from "./oils.mjs";
@@ -1124,6 +1124,20 @@ export function onPreDamage(config) {
   }
 }
 
+/** La armadura de adamantina del objetivo (o la que lo imita) convierte el crítico en un golpe normal. Vale contra cualquier arma. */
+function cancelCrit(process, config) {
+  if (!(config.options.isCritical ?? process.isCritical ?? process.config?.isCritical)) return false;
+  const armor = damageTargets(process)[0]?.actor?.system?.attributes?.ac?.equippedArmor;
+  if (!armor) return false;
+  const hardened = (Array.isArray(armor.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : []).some(e => e.key === "hardenedArmor");
+  const why = armor.system?.properties?.has?.("ada") || hardened ? (hardened ? "Engine.HardenedArmor" : "Engine.Adamantine")
+    : enchantsOf(armor).some(e => e.key === "adamantine") ? "Engine.NyborAdamantine" : null;
+  if (!why) return false;
+  config.options.isCritical = false;
+  notes(config, loc(why));
+  return true;
+}
+
 /** Con el crítico decidido (vale para el diálogo y para la tirada rápida). */
 export function onBuildDamage(process, config, index = 0) {
   const item = itemOf(process);
@@ -1159,7 +1173,7 @@ export function onBuildDamage(process, config, index = 0) {
   const hasEqBalancedEarly = isMelee(item) && atkActorEarly?.items && [...atkActorEarly.items].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
   // Lo primero: si la tirada se rehízo, como estaba (también lo que da otro objeto equipado). Con foto no se suma nada más.
   const restored = restorePreDamage(item, subject, config);
-  if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly && !restored) return;
+  if (!touched(item) && !touched(ammoEarly) && mode !== "twoHanded" && mode !== SHATTER_MODE && !hasEqBalancedEarly && !restored) { cancelCrit(process, config); return; }
   // Recubrimiento de hierba con Midi-QOL: va en la tirada base; si la configuración se reconstruyó, se repone sin duplicar.
   const herbDmgB = foldsExtra() && Array.isArray(config.parts) ? coatingDamage(item, ammoEarly) : null;
   if (herbDmgB) {
@@ -1299,7 +1313,7 @@ export function onBuildDamage(process, config, index = 0) {
       }
     }
   }
-  if (!touched(item)) return;
+  if (!touched(item)) { cancelCrit(process, config); return; }
   const tActorPre = damageTargets(process)[0]?.actor ?? null;
   const preTokens = config.options?._aaBrandTokens;
   const partsRebuilt = !config.options?._aaBrandsApplied || (Array.isArray(preTokens) && preTokens.includes("1") && !config.parts?.includes?.("1"));
@@ -1331,21 +1345,8 @@ export function onBuildDamage(process, config, index = 0) {
   const critical = config.options.isCritical ?? process.isCritical ?? process.config?.isCritical;
   if (!critical) return;
   const tActor = damageTargets(process)[0]?.actor ?? null;
-  // Armadura de adamantina del objetivo: el crítico es un golpe normal.
   const armor = tActor?.system?.attributes?.ac?.equippedArmor;
-  const armorArcane = Array.isArray(armor?.flags?.[MODULE_ID]?.arcane) ? armor.flags[MODULE_ID].arcane : [];
-  if (armor?.system?.properties?.has?.("ada") || armorArcane.some(e => e.key === "hardenedArmor")) {
-    config.options.isCritical = false;
-    notes(config, loc(armorArcane.some(e => e.key === "hardenedArmor") ? "Engine.HardenedArmor" : "Engine.Adamantine"));
-    return;
-  }
-  const nybArmor = Array.isArray(armor?.flags?.[MODULE_ID]?.nybor) ? armor.flags[MODULE_ID].nybor : [];
-  const nybArmorId = armor?.flags?.[MODULE_ID]?.id ?? armor?.system?.identifier;
-  if (nybArmor.some(e => e.key === "adamantine") || nybArmorId === "nyb-constructs-armor") {
-    config.options.isCritical = false;
-    notes(config, loc("Engine.NyborAdamantine"));
-    return;
-  }
+  if (cancelCrit(process, config)) return;
   // Aquí y no antes de la ventana: el crítico también se elige en ella, y la adamantina lo quita.
   if (gcWId === "gc-fiercebane-rifle") addOnCrit(config, "fiercebane", "1d10[radiant]");
   if (hasProp(item, "aaThundering")) addOnCrit(config, "thundering", "1d8[thunder]");
@@ -1396,8 +1397,7 @@ export function onCalculateDamage(actor, damages, options) {
   if (!actor || !Array.isArray(damages)) return;
   const eqNybDef = new Set();
   for (const eq of actor.items ?? []) {
-    if (!eq.system?.equipped || !Array.isArray(eq.flags?.[MODULE_ID]?.nybor)) continue;
-    for (const ne of eq.flags[MODULE_ID].nybor) eqNybDef.add(ne.key);
+    if (eq.system?.equipped) for (const ne of enchantsOf(eq)) eqNybDef.add(ne.key);
   }
   const totalDmg = damages.reduce((s, d) => s + (Number(d.value) > 0 ? Number(d.value) : 0), 0);
   if (eqNybDef.has("troll") && damages.some(d => (d.type === "acid" || d.type === "fire") && Number(d.value) > 0)) {
@@ -1513,7 +1513,7 @@ export function registerDamage() {
           });
         }
       }
-      const hasTroll = (actor.items ?? []).some(i => i.system?.equipped && Array.isArray(i.flags?.[MODULE_ID]?.nybor) && i.flags[MODULE_ID].nybor.some(e => e.key === "troll"));
+      const hasTroll = (actor.items ?? []).some(i => i.system?.equipped && enchantsOf(i).some(e => e.key === "troll"));
       if (!hasTroll) return;
       if (trollBurned.get(actor.uuid)) {
         trollBurned.delete(actor.uuid);

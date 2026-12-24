@@ -9,7 +9,8 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { getSetting } from "../settings.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { addSide, armorOf, distance, matchesCreatureType, note, shieldBonus, sideSources, targetsOf, tokenOf, touched, turnKey } from "./util.mjs";
+import { addSide, aeChange, armorOf, distance, enchantsOf, isMagicArmor, matchesCreatureType, note, shieldBonus, sideSources, targetsOf, tokenOf, touched, turnKey, wornMagic } from "./util.mjs";
+import { MAGIC_ARMOR_FX } from "../data/magic-armor-fx.mjs";
 import { applyOnHit, onHitProps } from "./onhit.mjs";
 import { applyAimingPenalty } from "./ac.mjs";
 import { contestCard } from "./cards.mjs";
@@ -130,6 +131,44 @@ export function onPreAttack(process) {
   try { applyAttackSides(process); } catch (err) { console.warn(`${MODULE_ID} | ventaja del arma`, err); }
 }
 
+/**
+ * Lo que defiende al objetivo: propiedades y encantamientos de su armadura y su escudo. Vale contra cualquier arma, también
+ * la garra de un monstruo, así que va antes de mirar si el arma del atacante tiene algo del módulo.
+ */
+function targetDefences(process, config, { item, actor, tgt, tActor, ranged }) {
+  if (!tActor?.items) return;
+  const dis = (why) => { addSide(config, "dis", why); note(config, "aaReasons", loc("Engine.Dis", { why })); };
+  const less = (n, why) => { config.parts.push(String(-n)); note(config, "aaReasons", why); };
+  const worn = [...tActor.items].filter(i => i.system?.equipped);
+  if (ranged && !hasProp(item, "mgc") && worn.some(i => hasProp(i, "aaArrowCatcher"))) less(2, loc("Engine.ArrowCatcher"));
+  for (const ne of worn.flatMap(enchantsOf)) {
+    if (ranged && ne.key === "arrowCatching") { const n = ne.tier === "rare" ? 3 : 2; less(n, loc("Engine.NyborArrowCatching", { n })); }
+    if (ne.key === "foeGuard" && ne.choice) {
+      const dt = actor?.system?.details?.type, ch = String(ne.choice).toLowerCase();
+      if (String(dt?.value ?? "").toLowerCase() === ch || String(dt?.subtype ?? "").toLowerCase().includes(ch)) { const n = ne.tier === "rare" ? 2 : 1; less(n, loc("Engine.NyborFoeGuard", { n })); }
+    }
+    if (ne.key === "skirmisher") note(config, "aaNotes", loc("Engine.NyborSkirmisher"));
+    if (ne.key === "displacer") dis(loc("Engine.NyborDisplacer"));
+  }
+  const tokens = globalThis.canvas?.tokens?.placeables ?? [];
+  if (tgt && worn.some(i => isMagicArmor(i, "nyb-legion-steady-shield"))) {
+    const foe = tokenOf(actor);
+    const side = (tk) => (tk.document ?? tk).disposition;
+    const n = Math.min(2, tokens.filter(tk => tk !== tgt && tk !== foe && tk.actor && tk.actor !== tActor && side(tk) === side(tgt)
+      && !tk.actor.statuses?.has?.("incapacitated") && distance(tgt, tk) <= 5).length);
+    if (n) less(n, loc("Engine.LegionShield", { n }));
+  }
+  const fiend = matchesCreatureType(actor, "fiend");
+  if (fiend && worn.some(i => isMagicArmor(i, "fimr-scutum-burnished-steel"))) less(1, loc("Engine.BurnishedScutum"));
+  if (ranged && tgt) {
+    const mag = tokens.find(tk => tk !== tgt && tk.actor && tk.actor !== actor
+      && [...(tk.actor.items ?? [])].some(i => i.system?.equipped && enchantsOf(i).some(e => e.key === "cursedMagnet")) && distance(tgt, tk) <= 10);
+    if (mag) note(config, "aaNotes", loc("Engine.NyborCursedMagnet", { name: mag.name }));
+  }
+  if (["aberration", "celestial", "elemental", "fey", "fiend", "undead"].includes(String(actor?.system?.details?.type?.value ?? "").toLowerCase())
+    && worn.some(i => hasProp(i, "aaProtected"))) dis(loc("Engine.Protected"));
+}
+
 /** Tras elegir el modo de ataque (diálogo o tirada rápida): ventajas, desventajas, bonificadores y avisos. */
 export function onBuildAttack(process, config, _index = 0, { dry = false } = {}) {
   const item = itemOf(process), actor = actorOf(process);
@@ -146,9 +185,11 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   const ammo = ammoOf(actor, config, process);
   const hasBalancedArmor = isMelee(item) && [...(actor?.items ?? [])].some(eq => eq.system?.equipped && hasProp(eq, "aaBalanced"));
   const retFlag = actor?.getFlag?.(MODULE_ID, "retribution");
-  if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const tgt = targetsOf(process)[0] ?? null;
   const tActor = tgt?.actor ?? null;
+  const ranged = ["ranged", "thrown", "thrown-offhand"].includes(mode) || item.system?.attackType === "ranged";
+  targetDefences(process, config, { item, actor, tgt, tActor, ranged });
+  if (!touched(item) && !touched(ammo) && !hasBalancedArmor && !retFlag) return;
   const adv = (why) => { addSide(config, "adv", why); note(config, "aaReasons", loc("Engine.Adv", { why })); };
   const dis = (why) => { addSide(config, "dis", why); note(config, "aaReasons", loc("Engine.Dis", { why })); };
 
@@ -204,7 +245,6 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
     note(config, "aaReasons", loc("Engine.OneHandFinesseStr"));
   }
   // Pavés: media cobertura contra ataques a distancia (si no se movió más de la mitad).
-  const ranged = ["ranged", "thrown", "thrown-offhand"].includes(mode) || item.system?.attackType === "ranged";
   if (ranged && tActor?.items?.some?.(i => i.system?.equipped && i.flags?.[MODULE_ID]?.id === "pavise")) note(config, "aaNotes", loc("Engine.Pavise"));
   if (mode === "aaOpportunity" && actor?.items?.some?.(i => i.system?.equipped && (i.flags?.[MODULE_ID]?.id === "tower-shield" || i.system?.properties?.has?.("aaTowerShield")))) {
     note(config, "aaNotes", loc("Engine.TowerShield"));
@@ -436,34 +476,6 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
     config.parts.push(String(t));
     note(config, "aaReasons", loc("Engine.Precise", { n: t }));
   }
-  if (ranged && !hasProp(item, "mgc") && tActor?.items?.some?.(i => i.system?.equipped && hasProp(i, "aaArrowCatcher"))) {
-    config.parts.push("-2");
-    note(config, "aaReasons", loc("Engine.ArrowCatcher"));
-  }
-  // Nybor's Tome of Enchantments: defensas del objetivo y encantamientos del arma
-  const nybDef = tActor?.items?.filter?.(i => i.system?.equipped && Array.isArray(i.flags?.[MODULE_ID]?.nybor)) ?? [];
-  for (const dItem of nybDef) {
-    for (const ne of dItem.flags[MODULE_ID].nybor) {
-      if (ranged && ne.key === "arrowCatching") {
-        const pen = ne.tier === "rare" ? -3 : -2;
-        config.parts.push(String(pen));
-        note(config, "aaReasons", loc("Engine.NyborArrowCatching", { n: Math.abs(pen) }));
-      }
-      if (ne.key === "foeGuard" && ne.choice) {
-        const dt = tActor && actor?.system?.details?.type;
-        const val = String(dt?.value ?? "").toLowerCase();
-        const sub = String(dt?.subtype ?? "").toLowerCase();
-        const ch = String(ne.choice).toLowerCase();
-        if (val === ch || (sub && sub.includes(ch))) {
-          const pen = ne.tier === "rare" ? -2 : -1;
-          config.parts.push(String(pen));
-          note(config, "aaReasons", loc("Engine.NyborFoeGuard", { n: Math.abs(pen) }));
-        }
-      }
-      if (ne.key === "skirmisher") note(config, "aaNotes", loc("Engine.NyborSkirmisher"));
-      if (ne.key === "displacer") dis(loc("Engine.NyborDisplacer"));
-    }
-  }
   const nybor = Array.isArray(item.flags?.[MODULE_ID]?.nybor) ? item.flags[MODULE_ID].nybor : [];
   const nybKeen = nybor.find(e => e.key === "keen");
   const itemNybId = item.flags?.[MODULE_ID]?.id ?? item.system?.identifier;
@@ -477,18 +489,6 @@ export function onBuildAttack(process, config, _index = 0, { dry = false } = {})
   if (nybor.some(e => e.key === "answering") || itemNybId === "nyb-grudgebearer") note(config, "aaNotes", loc("Engine.NyborAnswering"));
   if (itemNybId === "nyb-nybor") note(config, "aaNotes", loc("Engine.NyborArcaneIgnore"));
   if (nybor.some(e => e.key === "loyal")) note(config, "aaNotes", loc("Engine.NyborLoyal"));
-  if (ranged && tgt && canvas?.tokens?.placeables) {
-    const mag = canvas.tokens.placeables.find(tk =>
-      tk !== tgt && tk.actor && tk.actor !== actor
-      && tk.actor.items?.some?.(i => i.system?.equipped && Array.isArray(i.flags?.[MODULE_ID]?.nybor) && i.flags[MODULE_ID].nybor.some(e => e.key === "cursedMagnet"))
-      && distance(tgt, tk) <= 10
-    );
-    if (mag) note(config, "aaNotes", loc("Engine.NyborCursedMagnet", { name: mag.name }));
-  }
-  const atkType = String(actor?.system?.details?.type?.value ?? "").toLowerCase();
-  if (["aberration", "celestial", "elemental", "fey", "fiend", "undead"].includes(atkType) && tActor?.items?.some?.(i => i.system?.equipped && hasProp(i, "aaProtected"))) {
-    dis(loc("Engine.Protected"));
-  }
   const arcane = Array.isArray(item.flags?.[MODULE_ID]?.arcane) ? item.flags[MODULE_ID].arcane : [];
   if (arcane.some(e => e.key === "improvedCritical")) {
     const cur = Number(config.options.criticalSuccess) || 20;
@@ -842,8 +842,7 @@ async function dryOnRest(actor) {
 const equippedNyborKeys = (actor) => {
   const keys = new Set();
   for (const it of actor?.items ?? []) {
-    if (!it.system?.equipped || !Array.isArray(it.flags?.[MODULE_ID]?.nybor)) continue;
-    for (const e of it.flags[MODULE_ID].nybor) keys.add(e.key);
+    if (it.system?.equipped) for (const e of enchantsOf(it)) keys.add(e.key);
   }
   return keys;
 };
@@ -897,6 +896,19 @@ function onBuildSave(process, config, index = 0) {
   }
 }
 
+const isRageFeature = (i) => i.type === "feat" && (i.system?.identifier === "rage" || /^(rage|furia)$/i.test(String(i.name ?? "").trim()));
+/** Lo que las armaduras mágicas dan solo en ciertas pruebas: en combate, si tienes Furia… El resto se avisa en la tirada. */
+function magicArmorSkill(actor, sk, config, eq) {
+  for (const it of eq) {
+    const key = wornMagic(it) ? MAGIC_ARMOR_FX[it.flags?.[MODULE_ID]?.id]?.notes?.[sk] : null;
+    if (!key) continue;
+    if (key === "rage" && ![...(actor.items ?? [])].some(isRageFeature)) continue;
+    if (key === "captain" && (!game.combat?.started || !actor.system?.traits?.weaponProf?.value?.has?.("mar"))) continue;
+    if (key === "rage" || key === "captain") (config.options ??= {}).advantage = true;
+    note(config, "aaNotes", `${it.name}: ${loc(`MagicArmor.Note.${key}`)}`);
+  }
+}
+
 function onBuildSkill(process, config, index = 0) {
   if (index !== 0 || !config) return;
   const actor = process?.subject ?? process?.actor ?? config?.subject ?? null;
@@ -915,7 +927,31 @@ function onBuildSkill(process, config, index = 0) {
   if ((sk === "acr" || sk === "ath") && eq.some(i => hasProp(i, "aaSlick"))) note(config, "aaNotes", loc("Engine.Slick"));
   if (sk === "slt" && eq.some(i => hasProp(i, "aaPocketed"))) note(config, "aaNotes", loc("Engine.Pocketed"));
   if ((sk === "ste" || sk === "prc") && eq.some(i => (i.flags?.[MODULE_ID]?.id ?? i.system?.identifier) === "fimr-garb-foresters")) note(config, "aaNotes", loc("Engine.GarbForesters"));
+  magicArmorSkill(actor, sk, config, eq);
   if (sk === "ath" && eq.some(i => (i.flags?.[MODULE_ID]?.id ?? i.system?.identifier) === "fimr-tail-bracer")) note(config, "aaNotes", loc("Engine.TailBracerShove"));
+}
+
+/** Al lanzar un conjuro: la Armadura del mago de batalla protege un turno. Al cargar la Túnica rúnica: CA según el espacio gastado. */
+export async function magicArmorOnUse(activity, usage = {}) {
+  const item = activity?.item, actor = activity?.actor ?? item?.actor;
+  if (!actor?.isOwner) return null;
+  const put = async (from, key, changes, extra) => {
+    const old = [...(actor.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.[key]).map(e => e.id);
+    if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
+    const { flags = {}, ...rest } = extra;
+    return actor.createEmbeddedDocuments("ActiveEffect", [{ name: from.name, img: from.img, description: loc(`MagicArmor.Note.${key}`), disabled: false, transfer: false, origin: from.uuid, changes, ...rest, flags: { [MODULE_ID]: { [key]: true }, ...flags } }]);
+  };
+  if (item?.type === "spell" && Number(item.system?.level) >= 1) {
+    const mail = [...(actor.items ?? [])].find(i => isMagicArmor(i, "nyb-battlemages-armor"));
+    if (!mail) return null;
+    return put(mail, "warCaster", [aeChange("system.attributes.ac.bonus", "add", "+1"), aeChange("system.bonuses.abilities.save", "add", "+1")],
+      { duration: { rounds: 2 }, flags: { dae: { specialDuration: ["turnEnd"] } } });
+  }
+  if (isMagicArmor(item, "fimr-khitani-rune-robe") && activity.type === "utility") {
+    const level = Math.max(1, Math.min(9, 1 + (Number(usage?.scaling) || 0)));
+    return put(item, "runeRobe", [aeChange("system.attributes.ac.bonus", "add", `+${level}`)], { duration: { seconds: 86400 } });
+  }
+  return null;
 }
 
 export function registerAttack() {
@@ -926,6 +962,13 @@ export function registerAttack() {
     Hooks.on(h, (config) => { try { onPreSave(config); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); } });
   }
   Hooks.on("dnd5e.postBuildSavingThrowRollConfig", (process, config, index) => { try { onBuildSave(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); } });
+  // Placas hechizadas: un 1 al mantener la concentración se repite.
+  Hooks.on("dnd5e.postBuildConcentrationRollConfig", (process, config) => {
+    const actor = process?.subject ?? process?.actor;
+    const it = [...(actor?.items ?? [])].find(i => isMagicArmor(i, "nyb-spellplate"));
+    if (it && config) { (config.options ??= {}).halflingLucky = true; note(config, "aaNotes", `${it.name}: ${loc("MagicArmor.Note.steadyMind")}`); }
+  });
+  Hooks.on("dnd5e.postUseActivity", (activity, usage) => { magicArmorOnUse(activity, usage).catch(err => console.warn(`${MODULE_ID} | armadura mágica`, err)); });
   Hooks.on("dnd5e.postBuildSkillRollConfig", (process, config, index) => { try { onBuildSkill(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | habilidad`, err); } });
   Hooks.on("dnd5e.restCompleted", (actor) => { if (actor?.isOwner) dryOnRest(actor).catch(err => console.warn(`${MODULE_ID} | pólvora`, err)); });
 }

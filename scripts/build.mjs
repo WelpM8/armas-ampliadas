@@ -15,6 +15,7 @@ import { PACKS, STD_DESC, STD_GEAR } from "./data/packs.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
 import { LL_FIREARMS_SIMPLE_R, LL_FIREARMS_MARTIAL_R } from "./data/locked-loaded.mjs";
 import { aeChange } from "./engine/util.mjs";
+import { magicArmorParts } from "./magic-armor.mjs";
 import { englishName, itemName } from "./names.mjs";
 import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
 
@@ -869,6 +870,9 @@ function buildArmor(entry) {
     if (entry.uses) act.consumption.targets = [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }];
     acts[actId] = act;
   }
+  const magic = magicArmorParts(entry, IMG(entry.id), itemName(entry), { activity, damagePart, stableId });
+  if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
+  const uses = magic ? magic.uses : entry.uses;
   const props = [...entry.props];
   if (entry.stealth) props.unshift("stealthDisadvantage");
   return {
@@ -877,9 +881,9 @@ function buildArmor(entry) {
       description: { value: describe(entry), chat: "" },
       identifier: entry.id, quantity: 1, weight: { value: entry.weight, units: "lb" }, price: entry.cost,
       attunement: entry.attunement ?? "", equipped: false, rarity: entry.rarity ?? "", identified: true,
-      uses: entry.uses ? { max: entry.uses.max, spent: 0, recovery: entry.uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] },
+      uses: uses ? { max: uses.max, spent: 0, recovery: uses.recovery ?? [] } : { max: "", spent: 0, recovery: [] },
       armor: { value: entry.ac ?? (entry.category === "clothing" ? null : 10), dex: entry.dexMax, magicalBonus: entry.magicalBonus ?? null },
-      strength: entry.str || null, proficient: null,
+      strength: entry.str || null, proficient: magic?.proficient ?? null,
       type: { value: entry.category, baseItem: entry.base ?? entry.id },
       properties: props,
       activities: acts

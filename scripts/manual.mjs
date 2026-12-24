@@ -467,6 +467,7 @@ export function manualPages() {
         + `<div class="aa-manual-stats">${[STAT("fa-khanda", `Armas: ${magicOf(["weapon"]).length}`), STAT("fa-shield-halved", `Armaduras y escudos: ${magicOf(["armor", "shield"]).length}`), STAT("fa-bullseye", `Munición: ${magicOf(["ammo"]).length}`)].join("")}</div>`, "is-brand")
       + CALLOUT("fa-coins", P(`El ${B("valor")} es el de su libro (o el de su rareza): sirve al DJ para repartir tesoro o fijar una recompensa. Un mercader de nivel alto o un arcanista puede tener alguno a la venta si el DJ quiere (según el nivel de la tienda, que limita la rareza). En los compendios están en la carpeta ${B("Objetos mágicos")} de armas, armaduras y munición, por rareza.`), "is-tip")
       + section("Armas mágicas", "fa-khanda", magicOf(["weapon"]))
+      + P(`${B("Armaduras y escudos mágicos")}: sus resistencias y ventajas se aplican solas al llevarlos puestos (y sintonizados, si lo piden). Sus conjuros, reacciones y cargas están entre las acciones del objeto. Lo que depende de decidir en la mesa, como reflejar un ataque o elegir la característica de una maldición, se usa desde su acción y lo resuelve el DJ con el texto de la ficha.`)
       + section("Armaduras y escudos mágicos", "fa-shield-halved", magicOf(["armor", "shield"]))
       + section("Munición mágica", "fa-bullseye", magicOf(["ammo"]))
     );

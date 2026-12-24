@@ -57,6 +57,7 @@ const SUITES = [
   "sheet-props.test.mjs",
   "descriptions.test.mjs",
   "magic-items.test.mjs",
+  "magic-armor.test.mjs",
   "gunsmith.test.mjs",
   "gunpowder-codex.test.mjs",
   "faz-bindlestick.test.mjs",

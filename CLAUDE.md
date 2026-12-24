@@ -41,6 +41,7 @@ Guía de proyecto para asistentes y revisiones en GitHub. Lee este archivo antes
 - `scripts/data/*.mjs`: un archivo por libro (`catalog.mjs` reúne todo y genera las variantes en virote; `rebalance.mjs` guarda los parches de rebalanceo).
 - `scripts/build.mjs`: convierte las entradas de datos en documentos de Foundry (descripciones incluidas). `tools/build-packs.mjs` lo usa para generar `packs/`.
 - `scripts/engine/`: automatización de combate (`attack.mjs`, `damage.mjs`, `onhit.mjs`, `poisons.mjs`, `intoxication.mjs`…).
+- `scripts/data/magic-armor-fx.mjs` + `scripts/magic-armor.mjs`: lo que hacen solas las armaduras y escudos mágicos con nombre propio. El motor lee sus encantamientos de fábrica con `enchantsOf(item)` (nunca `flags.nybor` a pelo) y solo si están puestas y sintonizadas (`wornMagic`). Las defensas del objetivo van en `targetDefences` (`engine/attack.mjs`), antes de mirar si el arma del atacante tiene algo del módulo.
 - `scripts/apps/`: ventanas (HUD, Forja, tienda, actualizador…).
 - `scripts/herbolario/`: el Herbolario y Botica integrado (antes módulo aparte). Usa el espacio de nombres de textos `EXP.*` y la API `globalThis.HerbolarioAlquimia`.
 - `scripts/migrate.mjs`: migraciones por versión y `UPDATE_NOTES` (texto HTML en español que ve el DJ al actualizar).

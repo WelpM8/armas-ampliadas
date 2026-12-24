@@ -1,5 +1,6 @@
 /** Utilidades del motor: objetivos, distancias, armaduras del objetivo y avisos en la tirada. */
 import { MODULE_ID } from "../constants.mjs";
+import { MAGIC_ARMOR_FX } from "../data/magic-armor-fx.mjs";
 
 /** Objetivos marcados por el usuario que tira (o resueltos por el workflow de Midi-QOL / dnd5e). */
 export const targetsOf = (ctx = null) => {
@@ -176,3 +177,15 @@ export const dnd61 = () => {
   return maj > 6 || (maj === 6 && (min || 0) >= 1);
 };
 export const moveKey = (kind = "walk") => dnd61() ? `system.attributes.movement.speeds.${kind}` : `system.attributes.movement.${kind}`;
+
+/** ¿Está puesta y sintonizada (si lo pide)? */
+export const wornMagic = (item) => !!item?.system?.equipped && !(item.system.attunement === "required" && !item.system.attuned);
+/** ¿Es esta armadura o escudo mágico con nombre propio, y está dando su magia? */
+export const isMagicArmor = (item, id) => (item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) === id && wornMagic(item);
+/** Encantamientos de Nybor de un objeto: los puestos en la forja y los que trae de fábrica una pieza con nombre propio. */
+export function enchantsOf(item) {
+  const own = item?.flags?.[MODULE_ID]?.nybor;
+  const list = Array.isArray(own) ? own : [];
+  const born = MAGIC_ARMOR_FX[item?.flags?.[MODULE_ID]?.id]?.enchants;
+  return born && wornMagic(item) ? [...list, ...born] : list;
+}

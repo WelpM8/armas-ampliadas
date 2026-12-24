@@ -6,14 +6,16 @@
  * Con pinchos, Bloqueable y Arraigada).
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { aeChange, aeTypeOf } from "./util.mjs";
+import { aeChange, aeTypeOf, isMagicArmor } from "./util.mjs";
 import { hasProp, propValue } from "../registry.mjs";
-import { WHEN, rollWhen } from "../roll-modes.mjs";
+import { WHEN, rollMode, rollWhen } from "../roll-modes.mjs";
 
 const ARMOR_CATS = new Set(["light", "medium", "heavy"]);
 const isTower = (i) => i.type === "equipment" && i.system?.type?.value === "shield"
   && (i.flags?.[MODULE_ID]?.id === "tower" || i.system?.identifier === "tower" || /(torre|tower)/i.test(i.name ?? ""));
 const equipped = (actor) => actor.items?.filter?.(i => i.system?.equipped) ?? [];
+/** Armadura del cuerpo o escudo que se lleva puesto con esa propiedad. */
+const wornWith = (actor, key) => equipped(actor).find(i => i.type === "equipment" && (ARMOR_CATS.has(i.system?.type?.value) || i.system?.type?.value === "shield") && hasProp(i, key)) ?? null;
 const equippedArmor = (actor) => equipped(actor).find(i => i.type === "equipment" && ARMOR_CATS.has(i.system?.type?.value)) ?? null;
 
 /** El bonificador de guardia que le toca ahora. */
@@ -146,7 +148,7 @@ export async function syncGuard(actor) {
   }, bolChanges);
 
   // Aligerada en armadura (Lightened): +3 / +6 / +10 iniciativa
-  const ligTier = armorPropTier(armor, "aaLightened");
+  const ligTier = Math.max(armorPropTier(armor, "aaLightened"), armorPropTier(equipped(actor).find(isShield), "aaLightened"));
   const ligInit = [0, 3, 6, 10][ligTier];
   await syncEffect(actor, "armorLightened", ligTier, {
     name: ligTier ? `${loc("Prop.aaLightened")} (-${ligTier})` : loc("Prop.aaLightened"),
@@ -206,7 +208,7 @@ export async function syncGuard(actor) {
   }, []);
 
   // Armadura con pinchos (Spiked): ventaja Intimidación, desventaja Persuasión y Engaño
-  const spkOn = armor && hasProp(armor, "aaSpikedArmor");
+  const spkOn = !!wornWith(actor, "aaSpikedArmor");
   await syncEffect(actor, "armorSpiked", spkOn ? 1 : 0, {
     name: loc("Prop.aaSpikedArmor"), img: "icons/equipment/chest/breastplate-layered-gilded-black.webp", description: loc("PropDesc.aaSpikedArmor")
   }, spkOn ? [
@@ -228,7 +230,7 @@ export async function syncGuard(actor) {
   }, shdOn ? [rollWhen("skill:ste", "adv", WHEN.dark)] : []);
 
   // Arraigada (Rooted): desventaja en pruebas y salvaciones de Destreza
-  const rootOn = armor && hasProp(armor, "aaRooted");
+  const rootOn = !!wornWith(actor, "aaRooted");
   await syncEffect(actor, "armorRooted", rootOn ? 1 : 0, {
     name: loc("Prop.aaRooted"), img: "icons/equipment/feet/boots-armored-iron.webp", description: loc("PropDesc.aaRooted")
   }, rootOn ? [
@@ -258,9 +260,30 @@ export async function syncGuard(actor) {
     const effProf = Math.min(maxDex, halfProf);
     if (effProf > effDex) chitinBonus = effProf - effDex;
   }
+  await syncMagicArmor(actor);
   await syncEffect(actor, "motrChitin", chitinBonus, {
     name: loc("Engine.ChitinAC"), img: "icons/equipment/chest/breastplate-chitin-purple.webp", description: loc("PropDesc.aaChitin")
   });
+}
+
+const BLOODIED = ["nyb-plate-savior", "nyb-rearguards-chain"];
+const wearsMagic = (actor, id) => equipped(actor).find(i => isMagicArmor(i, id)) ?? null;
+/** ¿Lleva una armadura mágica que cambia al quedar ensangrentado (a la mitad de sus PG o menos)? */
+const wearsBloodied = (actor) => BLOODIED.some(id => wearsMagic(actor, id));
+
+/** Armaduras mágicas cuyo efecto depende del estado del portador: a media vida, o si lanza conjuros divinos. */
+async function syncMagicArmor(actor) {
+  const hp = actor.system?.attributes?.hp ?? {};
+  const half = Number(hp.max) > 0 && Number(hp.value) <= Number(hp.max) / 2;
+  const sync = (key, item, changes) => syncEffect(actor, key, item ? 1 : 0, {
+    name: item?.name ?? "", img: item?.img ?? "", description: item ? loc(`MagicArmor.Note.${key}`) : ""
+  }, item ? changes : []);
+  await sync("bloodiedSavior", half ? wearsMagic(actor, "nyb-plate-savior") : null, [
+    ...["bludgeoning", "piercing", "slashing"].map(t => aeChange("system.traits.dr.value", "add", t)), aeChange("system.traits.dr.bypasses", "add", "mgc")
+  ]);
+  await sync("bloodiedRearguard", half ? wearsMagic(actor, "nyb-rearguards-chain") : null, ["str", "dex"].flatMap(a => [...rollMode(`check:${a}`, "adv"), ...rollMode(`attack:${a}`, "adv")]));
+  const divine = [...(actor.items ?? [])].some(i => i.type === "class" && ["cleric", "druid", "paladin", "ranger"].includes(i.system?.identifier) && i.system?.spellcasting?.progression !== "none");
+  await sync("divineAegis", divine ? wearsMagic(actor, "fimr-aegis-crusader") : null, acChanges(1));
 }
 
 /** Bloquear (reacción): +bonificador por competencia a la CA hasta el siguiente ataque o el inicio de su turno. */
@@ -354,7 +377,7 @@ export function registerGuard() {
   Hooks.on("deleteItem", (item, _o, userId) => run(item, userId));
   // La Malla con placas y Armadura equilibrada dependen de las características.
   Hooks.on("updateActor", (actor, changes, _o, userId) => {
-    if (userId === game.user.id && (changes?.system?.abilities?.dex || changes?.system?.abilities?.str)) {
+    if (userId === game.user.id && (changes?.system?.abilities?.dex || changes?.system?.abilities?.str || (changes?.system?.attributes?.hp && wearsBloodied(actor)))) {
       syncGuard(actor).catch(err => console.warn(`${MODULE_ID} | guardia`, err));
     }
   });

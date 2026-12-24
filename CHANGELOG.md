@@ -1,3 +1,16 @@
+## 2.7.49
+
+### Armaduras y escudos mágicos automatizados
+- 52 piezas de *Nybor* y *Forged in Magic* pasan de texto a efectos y actividades (`scripts/data/magic-armor-fx.mjs`, `scripts/magic-armor.mjs`): resistencias, inmunidades, ventajas, conjuros del SRD con sus cargas y su CD, reacciones, transformaciones y maldiciones. Respetan la sintonización.
+- Estado del portador: *Placas del salvador* y *Cota de la retaguardia* al bajar a la mitad de PG, *Égida del cruzado* con lanzadores divinos, *Armadura del mago de batalla* al lanzar conjuros, *Túnica rúnica khitani* al gastar un espacio, *Escudo firme de la legión* según los aliados adyacentes.
+- Recargas parciales al amanecer como en su texto (Cradok Morket, Escama del Dragón de Fuego, Escudo del Defensor…).
+- `migrateMagicArmor`: añade lo que falta a las que ya estaban en el mundo.
+
+### Arreglos
+- Las defensas del objetivo (*Atrapa-flechas*, *Protegida*, adamantina, encantamientos defensivos de Nybor) solo se miraban si el arma del atacante tenía algo del módulo.
+- *Arraigada*, *Aligerada* y la Intimidación de *Con pinchos* no hacían nada en escudos.
+- Texto cortado en *Armadura de torneo* (efecto propuesto por el módulo: ventaja en Interpretación; el libro no trae el texto entero) y *Hermandad de la Cicatriz*.
+
 ## 2.7.48
 - **Textos compartidos:** `EXP.Settings.dsnTheme.Hint`, igual que en Expedición por Chult 1.55.0.
 

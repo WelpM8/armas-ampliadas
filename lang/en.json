@@ -7728,13 +7728,25 @@
       "cackleFever": "Cackle fever",
       "boneAche": "Bone ache",
       "greenRot": "Green rot",
-      "dengue": "Breakbone fever",
+      "dengue": "Dengue",
       "venomFever": "Venom fever",
       "jungleScab": "Jungle scab",
       "riverBlind": "River blindness",
       "ashLung": "Ash lung",
       "redSlough": "Red slough",
-      "swampMadness": "Swamp madness"
+      "swampMadness": "Swamp madness",
+      "yellowFever": "Yellow fever",
+      "chikungunya": "Chikungunya",
+      "sandflyUlcer": "Sandfly ulcer",
+      "sleepingSickness": "Sleeping sickness",
+      "snailFever": "Snail fever",
+      "typhoid": "Typhoid fever",
+      "rabies": "Rabies",
+      "tombPallor": "Tomb pallor",
+      "mazeDream": "Maze dream",
+      "serpentMolt": "Serpent molt",
+      "orchidFever": "Orchid fever",
+      "tyrantBlood": "Tyrant's blood"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -7753,7 +7765,7 @@
       "RawDrinkers": "Drank unboiled",
       "AllFed": "Everyone eats and drinks what they need.",
       "FreshSpoiledLabel": "Fresh food that spoils",
-      "FreshSpoiled": "{n} lb (hunted and gathered food doesn't keep)",
+      "FreshSpoiled": "{n} lb (fresh food won't last till morning)",
       "WaterOverflowLabel": "Water capacity",
       "WaterOverflow": "{over} gal over party container capacity ({cap} gal)"
     },
@@ -7828,6 +7840,78 @@
           "2": "Ocular infection: +1 exhaustion.",
           "3": "Loss of vision: Blinded; +1 exhaustion.",
           "4": "Permanent blindness. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "yellowFever": {
+          "1": "Fever and back pain: disadvantage on Strength checks.",
+          "2": "Vomiting: needs 1 more gallon of water per day; +1 exhaustion.",
+          "3": "Skin and eyes turn yellow: cannot regain HP on a long rest and disadvantage on Constitution saving throws; +1 exhaustion.",
+          "4": "Bleeds from the nose and gums: disadvantage on all ability checks and attack rolls; +1 exhaustion."
+        },
+        "chikungunya": {
+          "1": "Burning joints: speed −5 ft and disadvantage on Dexterity checks.",
+          "2": "Can't close a fist: speed −10 ft and disadvantage on attack rolls; +1 exhaustion. May relapse if cured.",
+          "3": "Swollen knees and elbows: disadvantage on Dexterity saving throws; +1 exhaustion.",
+          "4": "Walks bent double: speed −15 ft and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "sandflyUlcer": {
+          "1": "A sore that won't close: disadvantage on Charisma checks.",
+          "2": "The sore spreads: cannot regain HP on a long rest; +1 exhaustion.",
+          "3": "Fever and sores on the hands: disadvantage on Dexterity checks; +1 exhaustion.",
+          "4": "The infection reaches the face: disadvantage on Constitution saving throws; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "sleepingSickness": {
+          "1": "Nods off at noon: disadvantage on Perception and Investigation.",
+          "2": "Mixes up day and night: disadvantage on Intelligence checks and Wisdom saving throws; +1 exhaustion.",
+          "3": "Falls asleep standing: speed −10 ft and disadvantage on attack rolls; +1 exhaustion.",
+          "4": "Hard to wake: disadvantage on all ability checks and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "snailFever": {
+          "1": "The legs itch until they bleed: disadvantage on Athletics.",
+          "2": "Fever and a hard belly: disadvantage on Constitution checks and cannot regain HP on a long rest; +1 exhaustion.",
+          "3": "The legs won't answer: speed −5 ft and disadvantage on Strength saving throws; +1 exhaustion.",
+          "4": "Wasted away: disadvantage on Strength checks and Constitution saving throws; +1 exhaustion."
+        },
+        "typhoid": {
+          "1": "Fever that climbs every afternoon: needs 1 more gallon of water per day.",
+          "2": "Mutters in delirium: disadvantage on Constitution and Intelligence checks; +1 exhaustion.",
+          "3": "Burning gut: speed −10 ft and cannot regain HP on a long rest; +1 exhaustion.",
+          "4": "Recognizes no one: disadvantage on all ability checks and Constitution saving throws; +1 exhaustion."
+        },
+        "rabies": {
+          "1": "Irritable and sleepless: disadvantage on Insight and Charisma checks.",
+          "2": "The sound of water terrifies them: disadvantage on Wisdom saving throws; +1 exhaustion.",
+          "3": "Spasms and fury: disadvantage on attack rolls and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it.",
+          "4": "No longer knows their friends: disadvantage on all ability checks and Constitution saving throws; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "tombPallor": {
+          "1": "The wound won't close: cannot regain HP on a long rest.",
+          "2": "Gray skin and cold hands: disadvantage on Charisma checks and Constitution saving throws; +1 exhaustion.",
+          "3": "The body stiffens: speed −10 ft and disadvantage on Dexterity checks; +1 exhaustion.",
+          "4": "The pulse comes and goes: disadvantage on all ability checks and attack rolls; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "mazeDream": {
+          "1": "Draws corridors without noticing: disadvantage on Survival.",
+          "2": "Doubts every fork: disadvantage on Wisdom checks; +1 exhaustion.",
+          "3": "Hears footsteps beyond the wall: disadvantage on Wisdom saving throws; +1 exhaustion.",
+          "4": "Keeps dreaming with open eyes: disadvantage on Intelligence checks and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "serpentMolt": {
+          "1": "The skin peels: disadvantage on Sleight of Hand and Charisma checks.",
+          "2": "Thirst that won't quit: needs 1 more gallon of water per day and disadvantage on Dexterity checks; +1 exhaustion.",
+          "3": "New skin, far too thin: disadvantage on Dexterity and Constitution saving throws; +1 exhaustion.",
+          "4": "Scales: speed −15 ft and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "orchidFever": {
+          "1": "Smells sweet twenty paces away: disadvantage on Stealth.",
+          "2": "The roots drink from them: needs 1 more gallon of water per day and disadvantage on Strength checks; +1 exhaustion.",
+          "3": "Shoots under the skin: speed −10 ft and disadvantage on Strength saving throws; +1 exhaustion.",
+          "4": "In bloom: disadvantage on attack rolls and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "tyrantBlood": {
+          "1": "Growls without meaning to: disadvantage on Insight and Stealth.",
+          "2": "Everyone is a rival: disadvantage on Charisma checks and Wisdom saving throws; +1 exhaustion.",
+          "3": "Only sees what moves: disadvantage on Perception and Intelligence checks; +1 exhaustion.",
+          "4": "A heart too big for that chest: disadvantage on Constitution saving throws and cannot regain HP on a long rest; +1 exhaustion."
         }
       },
       "Expose": "Expose: {disease}",
@@ -7918,7 +8002,7 @@
       "Repeat": "If one already happened today",
       "AntiSaturation": "Don't flood: after an encounter, the next ones need more",
       "ExploreCache": "Explore: cache on (d20 ≥)",
-      "HunterNoise": "Noise per hunter (night)",
+      "HunterNoise": "Noise per hunter or for drying meat (night)",
       "Saves": "Save DCs",
       "Extras": "Added rules",
       "Extra": {
@@ -8291,7 +8375,7 @@
         "unique": "One person per day activity: once chosen it disappears for the others.",
         "tired": "Whoever gathers something by day (forage, hunt, water, caches or herbs) rolls at night with disadvantage: they're tired. Navigating, helping, mapping, watching or nothing aren't tiring.",
         "watch": "Keeping watch isn't tiring: a watcher can also do an activity.",
-        "fresh": "Hunted, fished or foraged food doesn't keep: it only serves for tonight's supper.",
+        "fresh": "Hunted, fished or foraged food only serves for tonight's supper, except what someone dries.",
         "fast": "At a fast pace nothing can be gathered while walking.",
         "noMarch": "Day gathering activities are turned off in the rules.",
         "maint": "Construct maintenance: chosen on its line, it doesn't take anyone's activity (an hour during the long rest) and costs 5 gp from its purse. Without it, at dawn it recovers no Hit Dice or exhaustion and goes up one wear stage."
@@ -8874,7 +8958,7 @@
       },
       "dengue": {
         "Name": "Papaya leaf tea",
-        "Desc": "Bitter green decoction used by Chultan guides to break breakbone fever."
+        "Desc": "Bitter green decoction used by Chultan guides to break dengue."
       },
       "venomFever": {
         "Name": "Bezoar infusion",
@@ -8899,6 +8983,54 @@
       "swampMadness": {
         "Name": "Sage clarity brew",
         "Desc": "White sage, rosemary, and lotus root simmered slowly. Clears the mind of swamp madness."
+      },
+      "yellowFever": {
+        "Name": "Sweet palm draught",
+        "Desc": "Palm water with salt and lime bark. It doesn't kill yellow fever; it keeps whoever is fighting it on their feet."
+      },
+      "chikungunya": {
+        "Name": "Red ginger rub",
+        "Desc": "Hot paste of red ginger and fat for the joints of anyone with chikungunya. Smells like a kitchen and burns like a scolding."
+      },
+      "sandflyUlcer": {
+        "Name": "Copal plaster",
+        "Desc": "Warm copal resin and fine ash that seals a sandfly ulcer and lets it dry from below."
+      },
+      "sleepingSickness": {
+        "Name": "Sentinels' coffee",
+        "Desc": "Beans roasted almost to charcoal and boiled with cacao husk. Against sleeping sickness, and against any sleep."
+      },
+      "snailFever": {
+        "Name": "Pumpkin seed purge",
+        "Desc": "Pumpkin seeds ground with palm oil. Drives the worms of snail fever out of a person, and not gently."
+      },
+      "typhoid": {
+        "Name": "Toasted rice broth",
+        "Desc": "Twice-boiled water, toasted rice and salt. The only thing that stays down with typhoid fever."
+      },
+      "rabies": {
+        "Name": "Dogroot tincture",
+        "Desc": "Black tincture trackers pour on the bite and then drink. Against rabies, you get there early or not at all."
+      },
+      "tombPallor": {
+        "Name": "Myrrh and ash balm",
+        "Desc": "Myrrh, incense ash and warm fat. Priests of Savras anoint the dead with it; with tomb pallor, it pays to be early."
+      },
+      "mazeDream": {
+        "Name": "Straight-path incense",
+        "Desc": "Resin cones that burn in a straight line to the end. Whoever breathes them remembers the way out of the maze dream."
+      },
+      "serpentMolt": {
+        "Name": "Aloe and coconut bath",
+        "Desc": "Aloe crushed in coconut milk. Soothes the skin a serpent molt leaves behind and persuades the old one to stay."
+      },
+      "orchidFever": {
+        "Name": "Herbalist's vinegar",
+        "Desc": "Plantain vinegar with coarse salt. The roots of orchid fever shrivel at its touch. So does the patient."
+      },
+      "tyrantBlood": {
+        "Name": "Passionflower brew",
+        "Desc": "Passionflower boiled until the water turns purple. It reminds someone with tyrant's blood that they are a person."
       }
     },
     "Hamund": {

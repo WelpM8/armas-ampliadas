@@ -1,3 +1,7 @@
+## 2.7.43
+- **Remedios** (`herbolario/data/remedies.mjs`, `herbolario/items-pack.mjs`): los 12 de las enfermedades nuevas de Expedición por Chult 1.54.0, con los mismos ids y textos (`EXP.Remedy.*`, `EXP.Save.*`).
+- **Prueba nueva** `module-load`: el módulo se carga como en Foundry, cuando `game.i18n` aún no existe.
+
 ## 2.7.42
 - **Manual** (`scripts/manual.mjs`): `RICH` pasa las descripciones por `formatRichBody` (antes salía el formato en crudo); página `gearIndex` con los libros sin página propia, y Galore solo con lo suyo (de 777 KB a 10 KB); índice con todas las páginas; navegación también en las dos del Herbolario; HUD, integraciones, herramientas y ajustes al día; alcance de los conjuros (salía `[object Object]`).
 - **Manual del Herbolario** (`herbolario/manual-pack.mjs`): identificar, untar en armas, ajustes con su nombre real, cifras y CD sacadas de los datos, y preguntas frecuentes corregidas.

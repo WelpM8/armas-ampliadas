@@ -169,6 +169,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.7.43": [
+    "<strong>Doce remedios de la selva nuevos</strong> en el Herbolario, uno por cada enfermedad que añade Expedición por Chult 1.54.0: fiebre amarilla, chikungunya, rabia, tifoidea y las demás.",
+    "La malaria y el dengue se llaman así en todas partes (antes, «paludismo» y «fiebre quebrantahuesos»)."
+  ],
   "2.7.42": [
     "<strong>Manuales al día</strong>, el del módulo y el del Herbolario: identificar hierbas, recubrir armas, pruebas del módulo, plantillas de botín y todos los ajustes.",
     "<strong>Se leen bien:</strong> las descripciones de objetos mágicos, aceites, runas y conjuros salían con asteriscos y almohadillas. Ahora llevan sus títulos, listas y negritas.",

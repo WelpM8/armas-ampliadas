@@ -188,6 +188,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.7": [
+    "<strong>Con Expedición por Chult 1.63:</strong> la guía Beatrix Flint deja a punto las armas de fuego del grupo: secas, limpias y sin averías. Las saboteadas y las inservibles siguen pidiendo su banco."
+  ],
   "2.11.6": [
     "<strong>Banco de armero:</strong> enseña también si el arma está mojada o desgastada por el clima, y cuántos aceites de armero te quedan (los que bajan la CD al reparar).",
     "<strong>Al cargar el mundo:</strong> si un efecto antiguo acababa de borrarse, los demás de ese personaje se quedaban sin poner al día. Corregido."

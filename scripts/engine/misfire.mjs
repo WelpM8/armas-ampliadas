@@ -245,6 +245,21 @@ export async function foulFirearms(actor) {
   return done;
 }
 
+/** Todas las armas de fuego de uno, a punto y sin tirada: secas, limpias, reparadas (menos las inservibles o saboteadas) y con la fiabilidad al máximo. Lo usa Expedición por Chult (Beatrix Flint). Devuelve los nombres de las que lo necesitaban. */
+export async function tendFirearms(actor) {
+  const done = [];
+  for (const item of itemsOf(actor)) {
+    if (item.type !== "weapon" || F(item).llRuined || F(item).llSabotaged) continue;
+    const update = needsCare(item) || F(item).llMalfunction ? mend(item) : {}, max = isFirearmWeapon(item) ? llMaxRel(item) : 0;
+    if (F(item).wet) update[path("wet")] = false;
+    if (max && llRelOf(item) < max) update[path("llRel")] = max;
+    if (!Object.keys(update).length) continue;
+    await item.update(update);
+    done.push(item.name);
+  }
+  return done;
+}
+
 /* ---------------- botones de la tarjeta ---------------- */
 
 const resolve = async (uuid) => { const doc = (typeof fromUuid === "function" ? await fromUuid(uuid) : null) ?? actorFromUuid(uuid); return doc?.actor ?? doc; };

@@ -1,3 +1,8 @@
+## 2.11.7
+
+- `ArmasAmpliadas.tendFirearms(actor)`: seca, limpia y repara sin tirada las armas de fuego de un personaje y devuelve cuáles lo necesitaban. No toca las saboteadas ni las inservibles. Lo usa Beatrix Flint, de Expedición por Chult 1.63.
+- Catálogo: golpear con la bayoneta no es disparar, y el aceite de armero.
+
 ## 2.11.6
 
 - Banco: estados *Pólvora mojada* y *Desgastada n/5* (`weatherWearOf`, ahora en `engine/guns.mjs`) y contador de aceite de armero junto al de aceite de arma.

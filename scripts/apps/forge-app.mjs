@@ -33,6 +33,7 @@ import {
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
 import { isCoatingActive, isOilActive } from "../engine/coatings.mjs";
+import { guideBargain } from "../chult-bridge.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -665,6 +666,7 @@ export class ForgeApp extends ApplicationV2 {
       `<span><i class="fa-solid fa-location-dot" inert></i>${esc(loc(`Merchant.Settlement.${st.m.settlement}`))}</span>`,
       `<span><i class="fa-solid fa-user" inert></i>${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}</span>`,
       st.m.priceMult !== 1 ? `<span data-tooltip="${esc(loc("Merchant.PriceMultLabel"))}"><i class="fa-solid fa-scale-unbalanced" inert></i>×${esc(st.m.priceMult)}</span>` : "",
+      guideBargain(st.m.specialty).pct ? `<span class="aa-guide-bargain" data-tooltip="${esc(loc("Merchant.GuideBargain", { name: guideBargain(st.m.specialty).label }))}"><i class="fa-solid fa-handshake" inert></i>−${esc(guideBargain(st.m.specialty).pct)} %</span>` : "",
       st.m.allowCraft ? `<span class="aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i>${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""
     ].join("") : "";
     const mBanner = st.m ? `<div class="aa-wb-sign"><i class="fa-solid fa-store" inert></i><div class="aa-wb-sign-text"><div class="aa-wb-sign-name">${esc(st.m.name)}</div><div class="aa-wb-sign-meta">${mMeta}</div>${st.m.notes ? `<div class="aa-wb-sign-notes">${esc(st.m.notes)}</div>` : ""}</div><span class="aa-wb-spacer"></span>${mGmCtrls}</div>` : "";
@@ -1254,7 +1256,7 @@ export class ForgeApp extends ApplicationV2 {
   async _runWithMerchantPay(rawPlan, pay, fn, { isNybor = false } = {}) {
     const plan = this._adjPlan(rawPlan, pay, isNybor);
     if (plan?.error) throw new Error(plan.error);
-    if (this.merchant && this.merchant.priceMult !== 1 && pay && plan.cost > 0) {
+    if (this.merchant && plan.cost !== plan.baseCost && pay && plan.cost > 0) {
       const finalCost = plan.cost;
       if (purseCp(this.actor) < Math.round(finalCost * 100)) throw new Error(loc(isNybor ? "Nybor.Err.gold" : "Enchant.Err.gold", { cost: finalCost }));
       const done = await fn(false);

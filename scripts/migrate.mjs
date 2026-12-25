@@ -188,6 +188,10 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.8": [
+    "<strong>Con Expedición por Chult 1.65:</strong> si el guía conoce el mercado negro, las tiendas y los encargos les salen más baratos, y más aún en un mercado negro. La rebaja sale en el letrero de la tienda. Además, cada alijo trae un frasco de contrabando: una droga, un veneno o un licor raro.",
+    "<strong>Encargos con la Picadora de carne:</strong> cobraban menos de lo que decía el precio en pantalla. Corregido."
+  ],
   "2.11.7": [
     "<strong>Con Expedición por Chult 1.63:</strong> la guía Beatrix Flint deja a punto las armas de fuego del grupo: secas, limpias y sin averías. Las saboteadas y las inservibles siguen pidiendo su banco."
   ],

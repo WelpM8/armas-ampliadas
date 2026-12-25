@@ -5193,7 +5193,8 @@
         "strength": "no Strength requirement",
         "trait": "no longer {trait}"
       },
-      "CmpWith": "Compared with {name}"
+      "CmpWith": "Compared with {name}",
+      "GuideBargain": "{name}, your guide, knows the seller."
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",
@@ -6750,7 +6751,9 @@
       "FoundIn": "Found in an abandoned cache ({terrain}), day {day} of the Chult expedition.",
       "FoundInShort": "Found in an abandoned cache during the Chult expedition.",
       "SourceName": "Abandoned cache ({terrain})",
-      "SourceNameShort": "Abandoned cache"
+      "SourceNameShort": "Abandoned cache",
+      "CardStash": "Your guide found the false bottom. Decide what to do with what was in it.",
+      "CardStashToo": "From the false bottom, thanks to your guide: {list}."
     },
     "Improvised": {
       "ChangeAct": "Change improvised object",

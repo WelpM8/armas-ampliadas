@@ -5193,7 +5193,8 @@
         "strength": "no pide Fuerza",
         "trait": "deja de ser {trait}"
       },
-      "CmpWith": "Comparada con {name}"
+      "CmpWith": "Comparada con {name}",
+      "GuideBargain": "{name}, el guía, conoce a quien vende."
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",
@@ -6750,7 +6751,9 @@
       "FoundIn": "Hallado en un alijo abandonado ({terrain}), día {day} de la expedición por Chult.",
       "FoundInShort": "Hallado en un alijo abandonado durante la expedición por Chult.",
       "SourceName": "Alijo abandonado ({terrain})",
-      "SourceNameShort": "Alijo abandonado"
+      "SourceNameShort": "Alijo abandonado",
+      "CardStash": "El guía ha dado con el doble fondo. Decide qué hacer con lo que había.",
+      "CardStashToo": "Del doble fondo, gracias al guía: {list}."
     },
     "Improvised": {
       "ChangeAct": "Cambiar objeto improvisado",

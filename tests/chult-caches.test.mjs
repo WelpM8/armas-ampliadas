@@ -197,6 +197,17 @@ await discardChultFind(card2);
 assert.match(card2.content, /Descartado/);
 assert.equal(await giveChultFind(card2), 0, "descartado: ya no se entrega");
 
+// 2.11.8: el frasco del mercado negro que saca el guía sale siempre, con hallazgos o sin ellos.
+{
+  store.set("armas-ampliadas.chultCaches", false);
+  const only = await onCacheOpened({ ...data, stash: 1 }), got = only.flags["armas-ampliadas"].chultCache.loot.items;
+  assert.equal(got.length, 1); assert.equal(got[0].itemData.type, "consumable"); assert.match(only.content, /doble fondo/);
+  store.set("armas-ampliadas.chultCaches", true); store.set("armas-ampliadas.chultCacheChance", 100);
+  const both = await onCacheOpened({ ...data, stash: 2 }), all = both.flags["armas-ampliadas"].chultCache.loot.items; assert.equal(all.length, 3); assert.match(both.content, /gracias al guía/);
+  const { contraband } = await importScript("chult-caches.mjs"), { contrabandPool } = await importScript("loot.mjs"), pool = contrabandPool("uncommon");
+  assert.ok(pool.length > 10); assert.ok(pool.every(x => ["common", "uncommon"].includes(x.entry.rarity ?? "common"))); assert.equal(new Set((await contraband(4)).map(x => x.name)).size, 4, "sin repetir");
+}
+
 assert.match(fs.readFileSync(path.join(ROOT, "scripts/engine/cards.mjs"), "utf8"), /aa-chult-give[\s\S]*aa-chult-generator[\s\S]*aa-chult-discard/);
 assert.match(fs.readFileSync(path.join(ROOT, "scripts/main.mjs"), "utf8"), /registerChultCaches\(/);
 const settingsSrc = fs.readFileSync(path.join(ROOT, "scripts/settings.mjs"), "utf8");

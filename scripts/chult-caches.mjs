@@ -10,7 +10,7 @@ import { chatCard, closeCard } from "./chat-card.mjs";
 import { getSetting, isMeatgrinder } from "./settings.mjs";
 import { RARITY_ORDER } from "./merchants.mjs";
 import { actorLevel } from "./brands.mjs";
-import { LOOT_TIERS, awardLootToActor, buildLootEntry, consumablesPool, equipmentPool, lootThemeMatches, materialsPool, partyMembers } from "./loot.mjs";
+import { LOOT_TIERS, awardLootToActor, buildLootEntry, consumablesPool, contrabandPool, equipmentPool, lootThemeMatches, materialsPool, partyMembers } from "./loot.mjs";
 
 export const CHULT_HOOK = "expedicion-chult.cacheOpened";
 const THEME = "chult";
@@ -107,6 +107,13 @@ export async function rollChultFind({ total = 0, meatgrinder = false, level = 1,
   };
 }
 
+/** Los `n` frascos del mercado negro que el guía de Expedición saca de cada alijo. Distintos entre sí. */
+export async function contraband(n = 1, level = partyLevel()) {
+  const pool = contrabandPool(LOOT_TIERS[tierForLevel(level)].maxRarity), out = [];
+  while (out.length < n && pool.length) { const [c] = pool.splice(Math.floor(Math.random() * pool.length), 1), e = await buildLootEntry(c.source, c.entry); if (e) out.push(e); }
+  return out;
+}
+
 const gmIds = () => (game.users?.filter?.(u => u.isGM) ?? []).map(u => u.id);
 
 function findsHTML(items) {
@@ -120,10 +127,12 @@ function findsHTML(items) {
 /** Aviso de Expedición por Chult: tira la probabilidad y, si sale, tarjeta para el DJ con los hallazgos. */
 export async function onCacheOpened(data = {}) {
   if (!game.user?.isGM) return null;
-  if (!getSetting("chultCaches")) return null;
-  const chance = Math.max(0, Math.min(100, Number(getSetting("chultCacheChance")) || 0));
-  if (!(Math.random() * 100 < chance)) return null;
+  // Lo del mercado negro lo trae el guía: sale siempre, aunque los hallazgos estén apagados.
+  const extra = Number(data.stash) > 0 ? await contraband(Number(data.stash)) : [];
+  const chance = getSetting("chultCaches") ? Math.max(0, Math.min(100, Number(getSetting("chultCacheChance")) || 0)) : 0, hit = Math.random() * 100 < chance;
+  if (!hit && !extra.length) return null;
   const loot = await rollChultFind({ total: data.total, meatgrinder: data.meatgrinder ?? isMeatgrinder(), level: partyLevel(), day: data.day, terrain: data.terrain, terrainLabel: data.terrainLabel });
+  loot.items = [...(hit ? loot.items : []), ...extra];
   if (!loot.items.length) return null;
   const recipient = data.recipientId ? game.actors?.get?.(data.recipientId) ?? null : null;
   const subtitle = [data.name, data.terrainLabel, data.day ? loc("Chult.Day", { day: data.day }) : ""].filter(Boolean).join(" · ");
@@ -133,7 +142,7 @@ export async function onCacheOpened(data = {}) {
     { action: "aa-chult-discard", icon: "fa-solid fa-xmark", label: loc("Chult.Discard") }
   ];
   const content = chatCard({ icon: "fa-solid fa-box-open", title: loc("Chult.CardTitle"), subtitle,
-    body: `<p>${esc(loc("Chult.CardIntro"))}</p>${findsHTML(loot.items)}`, buttons });
+    body: `<p>${esc(loc(hit ? "Chult.CardIntro" : "Chult.CardStash"))}</p>${hit && extra.length ? `<p>${esc(loc("Chult.CardStashToo", { list: extra.map(x => x.name).join(", ") }))}</p>` : ""}${findsHTML(loot.items)}`, buttons });
   return ChatMessage.create({
     content, whisper: gmIds(), speaker: { alias: loc("Chult.Speaker") },
     flags: { [MODULE_ID]: { kind: "chultCache", chultCache: { loot: JSON.parse(JSON.stringify(loot)), recipientId: recipient?.id ?? null, cacheName: data.name ?? "", done: null } } }

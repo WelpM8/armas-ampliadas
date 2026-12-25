@@ -16,7 +16,7 @@ import { ITEM_ICONS } from "./data/icons.mjs";
 import { addGold, payGold, purseCp } from "./money.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
 import { asGM, emit, register } from "./socket.mjs";
-import { buildChultItem, chultCatalog, isTravelGear } from "./chult-bridge.mjs";
+import { buildChultItem, chultCatalog, guideBargain, isTravelGear } from "./chult-bridge.mjs";
 
 export const RARITY_ORDER = ["common", "uncommon", "rare", "veryRare", "legendary"];
 const rarityIdx = (r) => {
@@ -266,8 +266,10 @@ export function merchantPrice(cost, merchant) {
   const n = Number(cost) || 0;
   if (!merchant || n <= 0) return n;
   const mg = isMeatgrinder("merchants") ? 1.25 : 1;
-  return roundPrice(n * (Number(merchant.priceMult) || 1) * mg);
+  return roundPrice(n * priceFactor(merchant) * mg);
 }
+/** Por cuánto multiplica: el ajuste de la tienda y la rebaja del guía de Expedición por Chult. */
+const priceFactor = (merchant) => (Number(merchant.priceMult) || 1) * (1 - guideBargain(merchant.specialty).pct / 100);
 /** Desde 10 po, sin decimales; hasta 10, con su plata; por debajo de 1, también con cobre (una cerveza cuesta 4 pc, no una moneda de oro). Siempre hacia arriba: si no, revender lo recién comprado podría dar algo de dinero. */
 const up = (n, step) => Math.ceil(n / step - 1e-6) * step;
 const roundPrice = (gp) => (gp >= 10 ? up(gp, 1) : Math.max(0.01, cents(up(gp, gp >= 1 ? 0.1 : 0.01))));
@@ -795,7 +797,7 @@ export async function buyCartItems(actor, merchant, cartEntries, pay = true, use
 }
 
 /** Lo que paga por cada moneda de valor. Nunca más de lo que él cobra, o comprar y revender daría dinero. */
-export const sellRate = (merchant) => Math.min(merchant?.sellMult ?? 0.5, merchant ? Number(merchant.priceMult) || 1 : 1);
+export const sellRate = (merchant) => Math.min(merchant?.sellMult ?? 0.5, merchant ? priceFactor(merchant) : 1);
 
 /** Lo que vale una unidad. Con diezmilésimas: una bala de honda suelta no llega a un cobre, y redondearla daría dinero. */
 const unitSale = (baseGp, mult) => (mult <= 0 ? 0 : Math.floor(baseGp * mult * 10000 + 1e-6) / 10000);

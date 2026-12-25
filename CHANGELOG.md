@@ -1,3 +1,9 @@
+## 2.11.8
+
+- Rebaja del guía de Expedición por Chult 1.65 (`guideBargain` en `chult-bridge.mjs`, leída de `ExpedicionChult.guideBargain(especialidad)`): entra en `merchantPrice`, en los encargos y en `sellRate` (nadie paga más de lo que cobra). Sale en el letrero de la tienda.
+- `ArmasAmpliadas.contraband(n)`: drogas, venenos y licores raros para los alijos con `stash` en `expedicion-chult.cacheOpened`. Salen aunque los hallazgos de Chult estén apagados.
+- Encargos: con la Picadora de carne y una tienda sin ajuste de precio se cobraba el precio base y no el de pantalla.
+
 ## 2.11.7
 
 - `ArmasAmpliadas.tendFirearms(actor)`: seca, limpia y repara sin tirada las armas de fuego de un personaje y devuelve cuáles lo necesitaban. No toca las saboteadas ni las inservibles. Lo usa Beatrix Flint, de Expedición por Chult 1.63.

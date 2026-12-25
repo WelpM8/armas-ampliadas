@@ -257,6 +257,9 @@ export function consumablesPool(maxRarity = "rare") {
 }
 
 
+/** Lo que saca de un alijo quien conoce el mercado negro: drogas, venenos y licores de los raros. */
+export const contrabandPool = (maxRarity = "rare") => GEAR.filter(g => ((g.book === "alcoholDrugs" && (g.folder === "poisons" || g.rarity !== "common")) || g.folder === "poisons") && g.kind === "consumable" && rarityIdx(g.rarity) <= rarityIdx(maxRarity)).map(g => ({ source: "gear", entry: g }));
+
 /** Rareza de los materiales sin lingote en el catálogo; los demás llevan la de su lingote. */
 const MATERIAL_RARITY = {
   masterwork: "uncommon", masterforged: "rare", tamahagane: "rare", bloodMetal: "veryRare", githsilver: "legendary",

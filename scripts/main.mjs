@@ -41,7 +41,7 @@ import { openRivals, registerRivalsApp } from "./apps/rivals-app.mjs";
 import { openStyleFinder, registerStyleFinder } from "./apps/style-app.mjs";
 import { registerLiveAmmo } from "./engine/live-ammo.mjs";
 import { registerCommissions } from "./commissions.mjs";
-import { registerChultCaches } from "./chult-caches.mjs";
+import { contraband, registerChultCaches } from "./chult-caches.mjs";
 import { runMigrations, refreshImportedItems } from "./migrate.mjs";
 import { UpdateApp, registerUpdateMenu } from "./apps/update-app.mjs";
 import { openDiagnostics, registerDiagnosticsMenu } from "./apps/diagnostics-app.mjs";
@@ -112,7 +112,7 @@ Hooks.once("ready", () => {
   registerBaneBridge();
   registerFlashGuard();
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
-  globalThis.ArmasAmpliadas = { id: MODULE_ID, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, foulFirearms, tendFirearms, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
+  globalThis.ArmasAmpliadas = { id: MODULE_ID, contraband, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, foulFirearms, tendFirearms, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drugName, refreshImportedItems, herbolario: herbolarioApi };
   const mod = game.modules?.get(MODULE_ID);
   if (mod) mod.api = globalThis.ArmasAmpliadas;
   registerHud();

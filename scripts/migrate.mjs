@@ -188,6 +188,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.11.9": [
+    "<strong>Vino mataconjuros:</strong> era el único veneno que no pedía su salvación ni la mencionaba. Ahora pide Constitución CD 15 desde la ficha y deja un recordatorio en quien la falla.",
+    "<strong>Hierba especia de mantequilla:</strong> su texto ya dice la CD (Constitución 10).",
+    "<strong>Textos:</strong> once objetos hablaban de «vosotros»; ahora dicen «ustedes»."
+  ],
   "2.11.8": [
     "<strong>Con Expedición por Chult 1.65:</strong> si el guía conoce el mercado negro, las tiendas y los encargos les salen más baratos, y más aún en un mercado negro. La rebaja sale en el letrero de la tienda. Además, cada alijo trae un frasco de contrabando: una droga, un veneno o un licor raro.",
     "<strong>Encargos con la Picadora de carne:</strong> cobraban menos de lo que decía el precio en pantalla. Corregido."
@@ -227,12 +232,12 @@ export const UPDATE_NOTES = {
     "<strong>Las bebidas y remedios de Amethyst Dragon ya se usan:</strong> cervezas, vinos, ungüentos, tinturas, humos… llevaban su texto, pero ningún botón. Ahora 64 objetos gastan su dosis, tiran su curación o su salvación y ponen su efecto, y las bebidas sacan la tarjeta de intoxicación.",
     "<strong>Drogas:</strong> hacen lo suyo se supere o no la salvación contra intoxicarse, y cualquier sustancia puede enganchar, no solo las de <em>Alcohol &amp; Drugs</em>. Si descansa un jugador desde su ordenador, la borrachera baja y sale el aviso de adicción (antes, solo si descansaba el DJ).",
     "<strong>Hierbas:</strong> sin identificar no dicen qué son ni en la cabecera de la ficha ni en sus botones. Las que se arrojan no cuentan como tomadas. El cansancio de después se pone una vez, no una por ordenador conectado. La flora se gasta al usarla, los envases vacíos desaparecen y seis venenos y plantas tiran por fin su daño.",
-    "<strong>Ventana del Herbolario:</strong> <em>Usar</em> tira y gasta como desde la ficha, y enseña también remedios, pociones y bebidas. La hierba que buscas a propósito llega ya identificada. Se paga con cualquier moneda. Lo que ya tenéis en las fichas se pone al día solo."
+    "<strong>Ventana del Herbolario:</strong> <em>Usar</em> tira y gasta como desde la ficha, y enseña también remedios, pociones y bebidas. La hierba que buscas a propósito llega ya identificada. Se paga con cualquier moneda. Lo que ya tienen en las fichas se pone al día solo."
   ],
   "2.10.0": [
     "<strong>Las armas de fuego se averían:</strong> todas, también las mágicas, tienen un número de fallo. Con ese número o menos en el d20 el disparo falla y se tira 1d12 en la tabla de averías: desde un chasquido hasta que el arma te reviente en las manos, pasando por una bala perdida que le da a quien esté al lado. Cada fallo sube el número en 1, hasta 5.",
     "<strong>Reparar cuesta una acción y una tirada.</strong> Con kit de armero tienes ventaja; sin herramientas, desventaja. El aceite de armero, el kit de limpieza, los descansos y el mantenimiento también cuentan. Hay un ajuste para dejarlo solo en encasquillarse o quitarlo.",
-    "<strong>Fabricantes:</strong> las que se llamaban igual son ahora modelos de casas distintas: <em>Pistola de chispa Vellamo</em>, <em>de Cormyr</em>, <em>Brasamar</em>… Es nombre e historia, sin beneficios. Las que ya tenéis cambian de nombre si no se lo habíais cambiado vosotros.",
+    "<strong>Fabricantes:</strong> las que se llamaban igual son ahora modelos de casas distintas: <em>Pistola de chispa Vellamo</em>, <em>de Cormyr</em>, <em>Brasamar</em>… Es nombre e historia, sin beneficios. Las que ya tienen cambian de nombre si no se lo habían cambiado ustedes.",
     "<strong>Piezas, mods y marcas, repasados:</strong> funcionan de verdad la mira táctica avanzada, la mira buscadora, el cerrojo recto, el silenciador, la recámara elemental, el enlazador etéreo, los cargadores rápidos y disparar a quemarropa sin culata. El banco de armero explica qué hace cada accesorio."
   ],
   "2.9.1": [
@@ -254,7 +259,7 @@ export const UPDATE_NOTES = {
     "<strong>Tienda:</strong> estantería nueva, <em>Equipo de aventura</em>, con más de cien objetos que no vendía nadie. Lo que vale menos de 1 po se cobra en plata y cobre (una cerveza costaba una moneda de oro). Ningún mercader paga por un objeto más de lo que pide por él. Al renovar el stock, los mercaderes traen más género y sobre todo armas y armaduras: una herrería de ciudad tenía tres armas al día."
   ],
   "2.7.57": [
-    "<strong>Pociones de maná:</strong> al beberlas tiran solas y una ventana os deja marcar qué espacios de conjuro vuelven, con la cuenta de los niveles que quedan. Si no serviría de nada (sin espacios gastados, o ya habéis tomado una desde el último descanso largo), avisa y no se gasta.",
+    "<strong>Pociones de maná:</strong> al beberlas tiran solas y una ventana deja marcar qué espacios de conjuro vuelven, con la cuenta de los niveles que quedan. Si no serviría de nada (sin espacios gastados, o ya tomaste una desde el último descanso largo), avisa y no se gasta.",
     "<strong>Munición viva:</strong> el cañón tiene por fin su botón, <em>Cargar con una criatura</em>. Pregunta si quiere; si no, sale la tirada enfrentada, y en su turno otra para que intente salir. Al disparar, una tarjeta le aplica el daño y la prueba del aterrizaje.",
     "<strong>Munición de asedio de Arcanis, como en el libro:</strong> la carmesí es una <em>bola de fuego</em> de nivel 6 (no un muro), la amarilla una <em>plaga de insectos</em> y la negra y carmesí <em>oscuridad</em> con <em>bola de fuego</em>. Los ocho silbatos de monstruo bajan a su rareza y precio.",
     "<strong>41 objetos de Arcanis con su botón:</strong> silbatos y figurillas invocan a sus criaturas; cuernos, anillos, capas, tiaras, el <em>Reloj de arena de Kroneus</em>, la <em>Moneda de Larissa</em>, el <em>Puente pétreo</em>… lanzan o hacen lo que antes solo estaba escrito.",
@@ -262,7 +267,7 @@ export const UPDATE_NOTES = {
     "<strong>Pruebas del módulo:</strong> comprueban también las pociones: beber, acabarse, la resaca, la cura y las de maná."
   ],
   "2.7.56": [
-    "<strong>Arcanis, comparado con el libro entero:</strong> 142 objetos de <em>Forged in Magic</em> tenían mal la rareza, la sintonización o el precio, y diez de <em>Tome of Heroes</em> no decían que piden sintonización: revisa las que ya lleváis puestas. También se corrigen textos cortados o mezclados y vuelve la historia de <em>Culdari</em>, <em>Rompetierras</em>, <em>Hoja de Natüs</em>, <em>Beso de Beltine</em> y otras armas.",
+    "<strong>Arcanis, comparado con el libro entero:</strong> 142 objetos de <em>Forged in Magic</em> tenían mal la rareza, la sintonización o el precio, y diez de <em>Tome of Heroes</em> no decían que piden sintonización: revisa las que ya llevan puestas. También se corrigen textos cortados o mezclados y vuelve la historia de <em>Culdari</em>, <em>Rompetierras</em>, <em>Hoja de Natüs</em>, <em>Beso de Beltine</em> y otras armas.",
     "<strong>Pociones que ahora hacen algo:</strong> <em>Elixir de furia</em>, <em>Furia roja</em>, <em>Pujanza</em>, <em>Aceite de desvío</em>, <em>Nervios de acero</em>, <em>Alerta sobrenatural</em>, <em>Tigre sagrado</em>, <em>Ungüento voei</em>, <em>Pinturas de guerra</em>… ponen su efecto. Si dejan cansancio al acabar, sale una tarjeta para aplicarlo.",
     "<strong>Elixir de salud, Poción de vitalidad y Sales aromáticas</strong> quitan de verdad las condiciones que dicen.",
     "<strong>Botellas, bombas y cristales</strong> que se lanzan tiran su ataque y su daño. <strong>Fetiches y polvos</strong> de Arcanis tienen botón y se deshacen al gastarse.",

@@ -516,6 +516,12 @@ export const HERB_EFFECT_SPECS = Object.freeze({
     statuses: ["incapacitated"],
     changes: () => []
   },
+  // Solo lo arcano, y eso no lo sabe distinguir ningún efecto: queda puesto como recordatorio, sin prohibir nada.
+  pfr_spellslayerWine: {
+    victim: true,
+    seconds: 2 * H,
+    changes: () => []
+  },
   pfr_violetSlime: {
     victim: true,
     seconds: 1 * M,

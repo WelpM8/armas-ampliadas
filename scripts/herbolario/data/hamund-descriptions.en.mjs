@@ -259,7 +259,7 @@ export const HAMUND_DESCRIPTIONS_EN = {
   },
   "pfr_butterspiceWeed": {
     lore: "A short, leafy plant of northern Faerûn sprouting large yellow flowers at maturity. Its cured leaves form crumbly brown flakes well known among halflings. Value: 75 gp per pound; identify DC 9.",
-    effect: "Inhaled (smoked): a wave of euphoria washes over the smoker for 2d6+10 minutes. During that time, the smoker suffers a -2 penalty to Dexterity saving throws. Halflings are affected for double the duration. Uses Alcohol & Drugs rules (intoxication +1)."
+    effect: "Inhaled (smoked): a wave of euphoria washes over the smoker for 2d6+10 minutes. During that time, the smoker suffers a -2 penalty to Dexterity saving throws. Halflings are affected for double the duration. Uses Alcohol & Drugs rules (DC 10 Constitution saving throw, intoxication +1)."
   },
   "pfr_blackcornWhiskey": {
     lore: "A dry alcohol with a strong flavor of plums, favored in many southern cities and often mixed with juices due to its heavy alcohol content. Value: 8 gp per bottle (more potent dwarven version: 30 gp per bottle).",
@@ -327,7 +327,7 @@ export const HAMUND_DESCRIPTIONS_EN = {
   },
   "pfr_spellslayerWine": {
     lore: "A thick, clear syrup concocted from wyvern blood, oak sap, harpy blood, and the herbs alarvaun, drace, and thelmallow flowers. The bane of spellcasters.",
-    effect: "Ingested: saps the ability to cast arcane spells. Common version (5000 gp): takes effect in 2d4 rounds and lasts 1d4 hours. Rare version (10000 gp): takes effect in 1d4 rounds and lasts 2d4 hours. Diluted version (2500 gp): takes effect in 2d4+4 minutes and lasts 4d4 minutes."
+    effect: "Ingested: requires a DC 15 Constitution saving throw; on a failure, the drinker can't cast arcane spells. Common version (5000 gp): takes effect in 2d4 rounds and lasts 1d4 hours. Rare version (10000 gp): takes effect in 1d4 rounds and lasts 2d4 hours. Diluted version (2500 gp): takes effect in 2d4+4 minutes and lasts 4d4 minutes."
   },
   "pfr_tormentToadstool": {
     lore: "Large blue swamp mushrooms found across Faerûn. Some villagers harvest them to brew a particularly earthy-tasting ale. Identify DC 13.",

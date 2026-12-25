@@ -1,3 +1,8 @@
+## 2.11.9
+
+- `pfr_spellslayerWine`: actividad de salvación (CON CD 15) con efecto de víctima, como los demás venenos de *Plants and Fungi of the Realms*. El dato ya estaba (`saveDC`), pero ni el texto ni la ficha lo usaban. El efecto es solo un recordatorio: no distingue lo arcano de lo divino. `pfr_butterspiceWeed` dice su CD.
+- Sin «vosotros» en los textos en español (`tests/ustedes.test.mjs` lo vigila). «that that» en *Shadowsong*.
+
 ## 2.11.8
 
 - Rebaja del guía de Expedición por Chult 1.65 (`guideBargain` en `chult-bridge.mjs`, leída de `ExpedicionChult.guideBargain(especialidad)`): entra en `merchantPrice`, en los encargos y en `sellRate` (nadie paga más de lo que cobra). Sale en el letrero de la tienda.

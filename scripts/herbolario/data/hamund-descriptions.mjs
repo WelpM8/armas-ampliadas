@@ -205,7 +205,7 @@ export const HAMUND_DESCRIPTIONS = {
   abolethStalk: {
     lore: "Se teoriza que brota donde la marea deposita restos de aboleth, formando un tallo en forma de Y que secreta una mucosidad capaz de abrir la mente a la telepatía.",
     effect: "Dos criaturas pueden preparar esta hierba a la vez absorbiendo la mucosidad de sus dos puntas durante el tiempo de preparación. Una vez lista, ambas pueden comunicarse telepáticamente entre sí hasta 500 pies durante 6 horas; después se seca y queda inservible.",
-    note: "«Un consejo por experiencia propia: no hagáis contacto visual con la otra persona mientras la usáis; lo vuelve todo mucho más incómodo.» — Hamund"
+    note: "«Un consejo por experiencia propia: no hagan contacto visual con la otra persona mientras la usan; lo vuelve todo mucho más incómodo.» — Hamund"
   },
   jellyfishVine: {
     lore: "Alga translúcida que flota en racimos como un banco de medusas y cuyas hojas están cubiertas de pelos urticantes cargados de una sustancia cáustica.",
@@ -1025,7 +1025,7 @@ export const HAMUND_DESCRIPTIONS = {
   },
   "pfr_butterspiceWeed": {
     lore: "Planta baja y frondosa del norte de Faerûn con grandes flores amarillas al madurar. Sus hojas curadas forman copos marrones muy conocidos entre los medianos. Valor: 75 po por libra; identificación CD 9.",
-    effect: "Inhalada (fumada): una oleada de euforia recorre al consumidor durante 2d6+10 minutos. Durante ese tiempo sufre un penalizador de -2 a las salvaciones de Destreza. Los medianos sufren el efecto durante el doble de tiempo. Usa las reglas de Alcohol & Drugs (intoxicación +1)."
+    effect: "Inhalada (fumada): una oleada de euforia recorre al consumidor durante 2d6+10 minutos. Durante ese tiempo sufre un penalizador de -2 a las salvaciones de Destreza. Los medianos sufren el efecto durante el doble de tiempo. Usa las reglas de Alcohol & Drugs (salvación de Constitución CD 10, intoxicación +1)."
   },
   "pfr_blackcornWhiskey": {
     lore: "Alcohol seco con un marcado sabor a ciruela, muy apreciado en las ciudades del sur y a menudo mezclado con jugos por su alto contenido alcohólico. Valor: 8 po por botella (versión enana más potente: 30 po por botella).",
@@ -1093,7 +1093,7 @@ export const HAMUND_DESCRIPTIONS = {
   },
   "pfr_spellslayerWine": {
     lore: "Jarabe espeso y transparente elaborado con sangre de wyvern, savia de roble, sangre de arpía y las hierbas alarvaun, drace y flores de malva de pantano (thelmallow). Azote de los lanzadores de conjuros.",
-    effect: "Ingerida: impide lanzar conjuros arcanos. Versión común (5000 po): hace efecto en 2d4 asaltos y dura 1d4 horas. Versión rara (10000 po): hace efecto en 1d4 asaltos y dura 2d4 horas. Versión diluida (2500 po): hace efecto en 2d4+4 minutos y dura 4d4 minutos."
+    effect: "Ingerida: exige una salvación de Constitución CD 15; quien la falla no puede lanzar conjuros arcanos. Versión común (5000 po): hace efecto en 2d4 asaltos y dura 1d4 horas. Versión rara (10000 po): hace efecto en 1d4 asaltos y dura 2d4 horas. Versión diluida (2500 po): hace efecto en 2d4+4 minutos y dura 4d4 minutos."
   },
   "pfr_tormentToadstool": {
     lore: "Grandes setas azules de los pantanos de Faerûn. Algunos aldeanos las cosechan para fabricar una cerveza de sabor muy terroso. Identificación CD 13.",

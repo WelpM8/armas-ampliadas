@@ -36,7 +36,6 @@
 @media (prefers-reduced-motion: no-preference) { .aa-hud button { transition: background-color 120ms ease, border-color 120ms ease; } }
 /* Modo compacto y compatibilidad visual con BG3 Inspired HUD */
 .aa-hud {
-  backdrop-filter: blur(8px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
 }
 .aa-hud.collapsed {
@@ -304,7 +303,6 @@
 /* Pulido visual del HUD principal y tarjetas de arma */
 .aa-hud {
   background: linear-gradient(180deg, rgb(24 21 34 / 94%), rgb(13 12 19 / 96%));
-  backdrop-filter: blur(8px);
   border-color: rgb(201 170 113 / 50%);
   box-shadow: 0 8px 24px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 6%);
 }
@@ -556,7 +554,6 @@
   border-radius: var(--bg3-container-border-radius, 10px);
   background: var(--bg3-background-color, #222);
   box-shadow: none;
-  backdrop-filter: none;
   color: var(--bg3-text-color, #ddd);
   font-size: 12px;
   pointer-events: auto;
@@ -814,7 +811,7 @@
 .aa-bg3-deck .aa-bg3-slot.is-spent img { filter: grayscale(100%) brightness(60%); }
 .aa-bg3-deck .aa-bg3-slot.is-spent .aa-bg3-slot-icon { opacity: 0.35; }
 @media (prefers-reduced-motion: no-preference) {
-  .aa-bg3-deck .aa-bg3-slot.is-urgent { animation: aa-bg3-pulse 1.6s ease-in-out infinite; }
+  .aa-bg3-deck .aa-bg3-slot.is-urgent { animation: aa-bg3-pulse 1.6s ease-in-out 8; }
 }
 @keyframes aa-bg3-pulse { 50% { box-shadow: 0 0 2px rgb(224 108 83 / 20%); } }
 

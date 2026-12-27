@@ -1,3 +1,7 @@
+## 2.13.1
+
+- **Rendimiento del HUD:** sin `backdrop-filter` (el fondo ya era opaco al 96 %; el desenfoque se recalculaba con cada fotograma del mapa). `paint` no toca el DOM si el contenido es el mismo, y mover o girar el token ya no lo refresca (`onlyMoved`).
+
 ## 2.13.0
 
 - **Reacciones** (`data/reactions.mjs`, `engine/reactions.mjs`): cada reacción del módulo lleva su `useConditionText`, lo que mira Midi-QOL 14 para ofrecerla (sin él, todas a cada impacto). Se escribe en `preCreateItem` y `preUpdateItem` (forja, runas, materiales) y, al entrar el DJ, en lo que ya había (`stampReactions`). No pisa una condición puesta a mano.

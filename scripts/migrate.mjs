@@ -188,6 +188,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.13.1": [
+    "<strong>HUD más ligero:</strong> el panel desenfocaba el mapa que tenía detrás en cada fotograma, y no se notaba. Quitarlo baja a menos de la mitad lo que cuesta tenerlo abierto. Además ya no se rehace a cada paso del token ni cuando no ha cambiado nada."
+  ],
   "2.13.0": [
     "<strong>Reacciones con Midi-QOL:</strong> cada una se ofrece solo cuando toca. Bloquear y Parada, si te aciertan cuerpo a cuerpo; Desarmadora y Desdén, si fallan contra ti; Dlarun, si te dan con fuego. Antes salían todas a cada golpe. Las que dependen de otro (proteger a un aliado, Guardia) no se ofrecen: se usan desde el HUD o la ficha.",
     "<strong>Reacciones que ahora hacen algo:</strong> Defensiva suma su 1d4 a la CA; Desviar resta su dado al daño; Desviar ataques lo deja a la mitad; Desviar elementos, Dlarun, Hierro febril y el Escudo protector dan su resistencia; Acero ligado al alma, su ventaja; Armadura reactiva, su +4 a la CA. También las runas atrapaflechas y del escudo elemental. Antes solo salía un mensaje.",

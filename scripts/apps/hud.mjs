@@ -2126,6 +2126,19 @@ function renderBg3RestButton(m, restCol) {
   }
 }
 
+/** Lo último que se pintó en cada panel. */
+const painted = new WeakMap();
+/** Cambia el contenido solo si es otro: el HUD se refresca a menudo y casi siempre queda igual. Devuelve si lo cambió. */
+export function paint(el, html) {
+  if (painted.get(el) === html && el.firstElementChild) return false;
+  el.innerHTML = html;
+  painted.set(el, html);
+  return true;
+}
+/** Mover o girar el token no cambia nada del panel (y al andar llegan decenas de avisos). */
+const MOVES = new Set(["_id", "x", "y", "rotation", "sort", "_movementHistory", "_regions", "movementAction"]);
+export const onlyMoved = (changes) => Object.keys(changes ?? {}).every(k => MOVES.has(k));
+
 /** Dibuja (o quita) el panel para el token seleccionado. */
 export function renderHud() {
   if (typeof document === "undefined") return;
@@ -2223,7 +2236,7 @@ export function renderHud() {
     el.dataset.actor = actor.id;
     // Conservar el desplazamiento de la franja de armas al volver a pintar (el HUD se repinta a menudo).
     const prevScroll = el.querySelector?.(".aa-bg3-scroll")?.scrollLeft ?? 0;
-    el.innerHTML = bg3BarHTML(model);
+    paint(el, bg3BarHTML(model));
     const sc = el.querySelector?.(".aa-bg3-scroll");
     if (sc && prevScroll) sc.scrollLeft = prevScroll;
     el.style.position = "static";
@@ -2291,7 +2304,7 @@ export function renderHud() {
   el.classList.toggle("is-locked", hudLocked);
   el.classList.toggle("aa-bg3-compact", isBg3HudActive());
   el.dataset.actor = actor.id;
-  el.innerHTML = hudHTML(hudModel(actor), { collapsed });
+  paint(el, hudHTML(hudModel(actor), { collapsed }));
   place(el);
 }
 
@@ -2308,7 +2321,7 @@ export function registerHud() {
   Hooks.on("renderBG3Hotbar", refresh);
   for (const h of ["createItem", "updateItem", "deleteItem", "createActiveEffect", "updateActiveEffect", "deleteActiveEffect", "updateActor"])
     Hooks.on(h, (doc) => { if (mine(doc)) refresh(); });
-  Hooks.on("updateToken", (doc) => { if (doc?.actor && doc.actor === currentActor()) refresh(); });
+  Hooks.on("updateToken", (doc, changes) => { if (!onlyMoved(changes) && doc?.actor && doc.actor === currentActor()) refresh(); });
   Hooks.on("updateItem", (item, changed, _opts, userId) => warnHandsOverflow(item, changed, userId));
   // Al pasar el tiempo, la cuenta atrás de los recubrimientos (solo si el personaje lleva alguno que caduca).
   Hooks.on("updateWorldTime", () => {

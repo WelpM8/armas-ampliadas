@@ -39,6 +39,7 @@ const SUITES = [
   "hamund-app-inspect.test.mjs",
   "herb-compendium-ids.test.mjs",
   "intox-card.test.mjs",
+  "drinking.test.mjs",
   "pfr-victim-effects.test.mjs",
   "effect-names-i18n.test.mjs",
   "herb-coatings.test.mjs",

@@ -1,3 +1,15 @@
+## 2.15.0
+
+### Beber (regla de la casa, `engine/drinking.mjs`)
+- `drink(actor, { dc, level, total, curesHangover })`: apunta lo que hace una bebida según la salvación. También `drinkingStatus`, `cureHangover`, `applyHangover` y `wakeUp`, en la API. Las usan las posadas de *Expedición por Chult*.
+- **Resaca:** al dormir con ebriedad 3–5 (iniciativa y Percepción con desventaja) o 6+ (todas las pruebas de característica). 8 horas. `wakeUp` la hace empezar al amanecer cuando otro módulo salta la noche entera.
+- **Costumbre:** cada día que se llega a 3 suma uno; un día sin beber resta. Con 3, salvación CD 11 (+2 con la Picadora) o adicción a `alcohol` (riesgo medio, `ALCOHOL` en `data/alcohol-drugs.mjs`). Cualquier copa la calma. Las cifras, en `DRINKING`.
+- **Grado nuevo en la escala de alcoholes:** *Legendaria*, CD 19–22, `intoxLevel` 3. Hoy solo la usa Sangre de Amn, en las posadas (CD 22, decisión de la mesa).
+- La tarjeta de una bebida alcohólica tira la salvación y apunta el resultado con un botón (`data-aa-drink`).
+
+### Corregido
+- `clearAddictionState` guardaba la lista sin la adicción, pero `setFlag` mezcla: la adicción seguía. Ahora borra su clave. Las pruebas no lo veían porque su personaje falso sustituía en vez de mezclar.
+
 ## 2.14.0
 
 ### Arcos y ballestas (balanceo intencional)

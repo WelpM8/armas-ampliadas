@@ -7,7 +7,7 @@
  */
 import { chatCard } from "../chat-card.mjs";
 import { MODULE_ID, esc, loc } from "../constants.mjs";
-import { AD_GEAR, AD_ICONS, ADDICTION_RISKS, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
+import { AD_GEAR, AD_ICONS, ADDICTION_RISKS, ALCOHOL, INTOXICATION_LEVELS } from "../data/alcohol-drugs.mjs";
 import { AD_HERB_ITEMS } from "../herbolario/data/amethyst-dragon-herbalism.mjs";
 import { AD_HERB_EN } from "../herbolario/data/amethyst-dragon-herbalism.en.mjs";
 import { AMETHYST_FLORA_BY_ID } from "../herbolario/data/amethyst-dragon-flora.mjs";
@@ -89,7 +89,7 @@ export function resolveIntoxEntry(item) {
   return null;
 }
 /** La sustancia de una adicción o tarjeta por su clave, sea de *Alcohol & Drugs*, de Amethyst Dragon o una hierba. */
-export const substanceOf = (id) => id ? resolveIntoxEntry({ flags: { [MODULE_ID]: { id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { adId: id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { hamundHerb: id } } }) : null;
+export const substanceOf = (id) => id === ALCOHOL.id ? ALCOHOL : id ? resolveIntoxEntry({ flags: { [MODULE_ID]: { id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { adId: id } } }) ?? resolveIntoxEntry({ flags: { [MODULE_ID]: { hamundHerb: id } } }) : null;
 /** Nombre de una sustancia por su clave, en el idioma de la interfaz (lo usa la clínica de Heridas Graves), o null. */
 export const drugName = (id) => { const e = substanceOf(id); return e ? (game?.i18n?.lang === "en" ? e.en ?? e.es : e.es ?? e.en) : null; };
 export const SECONDS_PER_DAY = 86400;
@@ -214,7 +214,9 @@ export async function setIntoxicationLevel(actor, pointsInput) {
   const prevLevel = current.level;
   const points = Math.max(0, Math.min(10, Math.round((Number(pointsInput) || 0) * 100) / 100));
   const level = Math.max(0, Math.min(10, Math.floor(points + 1e-6)));
-  await actor.setFlag?.(MODULE_ID, "intoxication", { ...current, points, level });
+  // Lo más alto del día: al dormir dice si se pasó, aunque antes de acostarse se le haya bajado (`drinking.mjs`).
+  const peak = Number(actor.flags?.[MODULE_ID]?.intoxication?.peak) || 0;
+  await actor.setFlag?.(MODULE_ID, "intoxication", { ...current, points, level, ...(level > peak ? { peak: level } : {}) });
   await syncIntoxicationEffect(actor, level);
 
   // Automatic Exhaustion milestones at level 7 and level 9
@@ -330,7 +332,9 @@ export async function clearAddictionState(actor, drugId) {
   const state = getIntoxicationState(actor);
   const addictions = { ...state.addictions };
   delete addictions[drugId];
-  await actor.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
+  // `setFlag` mezcla lo nuevo con lo guardado: guardar la lista sin ella no la quita. Se borra su clave.
+  if (typeof actor.unsetFlag === "function") await actor.unsetFlag(MODULE_ID, `intoxication.addictions.${drugId}`);
+  else await actor.setFlag?.(MODULE_ID, "intoxication", { ...state, addictions });
   await removeWithdrawalEffect(actor, drugId);
   return addictions;
 }
@@ -416,6 +420,11 @@ export function buildConsumptionCard(actor, item, entry, { asked = false } = {})
     lines.push(`<p class="aa-muted" style="font-size:11.5px;margin-top:4px">${esc(effectSummary)}</p>`);
   }
 
+  // Con alcohol, un solo botón tira y apunta lo que salga; los otros quedan para corregir a mano.
+  const orc = entry.orcishRotgut && /\b(orc|orco|half-orc|semiorco)\b/i.test(String(actor?.system?.details?.race?.name ?? actor?.system?.details?.race ?? ""));
+  const drinkBtn = !feyImmune && !immunePoison && !entry.addiction && !entry.nonPotable && entry.intoxLevel > 0
+    ? `<button type="button" data-aa-drink data-actor-uuid="${esc(actor.uuid)}" data-dc="${esc(orc ? mgDC(Number(entry.orcDC) || dc) : dc)}" data-level="${esc(entry.intoxLevel)}"${entry.curesHangover ? ' data-cures="1"' : ""} style="flex:1 1 100%;padding:3px 6px;font-size:12px"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Engine.DrinkBtn"))}</button>`
+    : "";
   const intoxBtns = !feyImmune && (!immunePoison || entry.addiction) && entry.intoxLevel > 0
     ? `<button type="button" data-aa-intox-act="add" data-actor-uuid="${esc(actor.uuid)}" data-delta="${esc(entry.intoxLevel)}" style="flex:1;padding:3px 6px;font-size:12px">+${esc(entry.intoxLevel)} ${esc(loc("Engine.IntoxLevelShort"))}</button>
        <button type="button" data-aa-intox-act="recover" data-actor-uuid="${esc(actor.uuid)}" data-delta="1" style="flex:1;padding:3px 6px;font-size:12px">-1 ${esc(loc("Engine.IntoxLevelShort"))}</button>`
@@ -428,8 +437,8 @@ export function buildConsumptionCard(actor, item, entry, { asked = false } = {})
     ? `<button type="button" data-aa-intox-act="cocaTempHp" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.CocaTempHpBtn"))}</button>
        <button type="button" data-aa-intox-act="cocaCrash" data-actor-uuid="${esc(actor.uuid)}" style="flex:1;padding:3px 6px;font-size:12px">${esc(loc("Engine.CocaCrashBtn"))}</button>`
     : "";
-  const actions = (intoxBtns || addictBtns || extraDrugBtns)
-    ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${intoxBtns}${addictBtns}${extraDrugBtns}</div>`
+  const actions = (drinkBtn || intoxBtns || addictBtns || extraDrugBtns)
+    ? `<div class="aa-chat-actions" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${drinkBtn}${intoxBtns}${addictBtns}${extraDrugBtns}</div>`
     : "";
 
   return chatCard({

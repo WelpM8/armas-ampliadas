@@ -34,7 +34,9 @@ import { onBuildDamage, onDamageRolled, onPreDamage } from "./engine/damage.mjs"
 import { coatWeaponWithOil, expireOilsForActor } from "./engine/oils.mjs";
 import { applyHerbCoating, expireHerbCoatings } from "./engine/herb-coatings.mjs";
 import { POISON_BY_ID, coatWeaponWithPoison, isCoatablePoison } from "./engine/poisons.mjs";
-import { adjustIntoxication, getIntoxicationState, recoverIntoxication } from "./engine/intoxication.mjs";
+import { ALCOHOL } from "./data/alcohol-drugs.mjs";
+import { applyHangover, cureHangover, drink, drinkingStatus } from "./engine/drinking.mjs";
+import { adjustIntoxication, clearAddictionState, getIntoxicationState, recordAddictionState, recoverIntoxication, setIntoxicationLevel } from "./engine/intoxication.mjs";
 import { touched } from "./engine/util.mjs";
 import { SRD_FORMS, SRD_SPELLS } from "./data/srd-refs.mjs";
 import { statesOf, toolsOf, upgradesOf } from "./apps/hud.mjs";
@@ -556,6 +558,17 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       await recoverIntoxication(actor, 2);
       const down = getIntoxicationState(actor).level;
       return up === 2 && down === 0 ? pass() : fail(`${up} → ${down}`);
+    });
+    // Beber de más, la resaca, y que superar la adicción la quite de verdad.
+    await check("intox", "drinking", async () => {
+      const r = await drink(actor, { dc: 22, level: 3, total: 1 }), up = drinkingStatus(actor).level;
+      await applyHangover(actor, 1);
+      const bad = drinkingStatus(actor).hangover;
+      await cureHangover(actor); await recordAddictionState(actor, ALCOHOL, true);
+      const hooked = drinkingStatus(actor).addicted;
+      await clearAddictionState(actor, ALCOHOL.id); await setIntoxicationLevel(actor, 0);
+      const end = drinkingStatus(actor);
+      return r.gained === 3 && up === 3 && bad && hooked && !end.addicted && !end.hangover && end.level === 0 ? pass() : fail(JSON.stringify({ up, bad, hooked, end }));
     });
   } catch (err) {
     out.push({ group: "env", key: "run", status: "fail", detail: errText(err) });

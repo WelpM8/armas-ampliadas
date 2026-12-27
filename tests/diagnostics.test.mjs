@@ -151,7 +151,8 @@ const createActor = async (data) => {
   actor.items = items;
   actor.getFlag = (ns, k) => actor.flags?.[ns]?.[k];
   actor.setFlag = async (ns, k, v) => { (actor.flags[ns] ??= {})[k] = v; return actor; };
-  actor.unsetFlag = async (ns, k) => { delete actor.flags?.[ns]?.[k]; };
+  // Como Foundry: la clave puede ser una ruta.
+  actor.unsetFlag = async (ns, k) => { const p = k.split("."), o = p.slice(0, -1).reduce((x, y) => x?.[y], actor.flags?.[ns]); if (o) delete o[p.at(-1)]; };
   // Un efecto en el personaje cambia sus datos mientras dura, como al preparar la ficha.
   const resist = () => { actor.system.traits.dr.value = BREAK.dr ? [] : actor.effects.flatMap(e => (e.changes ?? []).filter(c => c.key === "system.traits.dr.value").map(c => c.value)); };
   actor.effects.get = (id) => actor.effects.find(e => e.id === id);

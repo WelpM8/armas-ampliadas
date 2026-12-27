@@ -188,6 +188,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.15.0": [
+    "<strong>Beber tiene mañana siguiente:</strong> quien se acuesta con ebriedad 3 o más se levanta con resaca durante 8 horas (desventaja en iniciativa y Percepción; con 6 o más, en todas las pruebas de característica). El tónico antirresaca de los gnomos la quita.",
+    "<strong>Y se hace costumbre:</strong> al tercer día pasándose sale una salvación de Constitución CD 11. Si falla, adicción al alcohol, con su abstinencia y su cura en la clínica de Heridas Graves como las demás. Un día sin beber baja la cuenta.",
+    "<strong>Las bebidas del módulo:</strong> su tarjeta trae un botón que tira la salvación y apunta la ebriedad. Quien resiste el veneno tira con ventaja.",
+    "<strong>Corregido:</strong> superar o curar una adicción no la quitaba de verdad: volvía a aparecer."
+  ],
   "2.14.0": [
     "<strong>Las ballestas ya no se quedan atrás:</strong> con Ataque adicional seguían disparando una vez por turno y hacían casi la mitad de daño que un arco. Ahora ese disparo suma un dado del arma y el modificador por cada ataque al que se renuncia, como en las armas difíciles de manejar. Con la dote Experto en ballestas se dispara todas las veces, como siempre. La acción que da Acelerar no suma. (Regla de la casa, a propósito.)",
     "<strong>Ballestas de repetición:</strong> la normal lleva cargador de 6 y cuesta 150 po. El chu-ko-nu y la de mano ganan el disparo con acción adicional, que era lo que prometía su nombre.",

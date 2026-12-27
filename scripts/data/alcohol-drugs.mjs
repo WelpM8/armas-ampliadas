@@ -27,6 +27,11 @@ export const ADDICTION_RISKS = {
   vicious: { dc: 20, satiationDays: 1, enPenalty: "1d6 to all ability scores", esPenalty: "1d6 a todas las características" }
 };
 
+/** El alcohol como sustancia: lo que se apunta cuando beber se hace costumbre (`engine/drinking.mjs`). Regla de la casa. */
+export const ALCOHOL = Object.freeze({ id: "alcohol", es: "Alcohol", en: "Alcohol", source: "house", dc: 11, saveAbility: "con", intoxLevel: 0, addiction: "medium" });
+/** Nivel de ebriedad que cuenta como pasarse, y el de la resaca mala; días seguidos hasta la salvación, su CD, y horas de resaca. */
+export const DRINKING = Object.freeze({ heavy: 3, veryHeavy: 6, habit: 3, habitDC: 11, hangoverHours: 8 });
+
 const MUG_ALCOHOL = [
   // Beer (p.5) — Jug wholesale -> mug retail approx
   ["bitter-black", "Bitter Black", "Negra amarga", "common", 0.2, 9, "beer", "A very dark, heavy stout traditionally served at room temperature (Intoxication DC 9).", "Cerveza stout muy oscura y densa servida tradicionalmente a temperatura ambiente (Intoxicación CD 9)."],

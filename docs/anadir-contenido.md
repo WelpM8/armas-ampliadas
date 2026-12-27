@@ -125,6 +125,7 @@ Biomas: `arctic`, `barovia`, `cave`, `coast`, `desert`, `forest` (también jungl
 | Media | 12–14 | 1 | vino bueno, ron, whisky |
 | Alta | 15–16 | 1 | destilados caseros, vodka |
 | Extrema | 17–18 | **2** | matarratas |
+| Legendaria | 19–22 | **3** | Sangre de Amn (solo en las posadas de Expedición) |
 
 Una fila es `[id, inglés, español, rareza, precio, CD, estilo, texto inglés, texto español]`; el `intoxLevel` lo pone sola la CD.
 

@@ -85,6 +85,7 @@ Cuando se revisen descripciones o tablas contra PDFs originales (*Amethyst Drago
 | **Alta** | `15–16` | `1` | `Moonshine` **15**, `Shadowkarst Vodka` **16** |
 | **Extrema** *(nuevo en `v2.7.3`)* | `17–18+` | **`2`** | `Orcish Rotgut` **18** *(CD **16** para orcos/semiorcos; náuseas a no orcos)* |
 
+   - **Legendaria (desde `v2.15.0`):** CD **19–22**, `intoxLevel` **3**. Solo *Sangre de Amn*, que se sirve en las posadas de Expedición: CD 22 a petición del usuario.
    - **Alcoholes no potables (solo veneno, `intoxLevel: 0`):** `Cleaning Alcohol` (veneno **CD 16**), `Disinfectant Alcohol` (veneno **CD 9**).
    - **Referencia cruzada en flora:** `ad_blueYew` (*Amethyst Dragon* Cap. 13) referencia `Sapphiriate (Alcohol CD 12)` en ES y EN.
    - **Motivo:** con las CD originales del PDF (`Small Beer` 4, `Grog` 7), prácticamente ningún personaje falla en *Alcohol & Drugs*. La escala `8–18` + grado Extremo (`intoxLevel: 2`) mantiene tiradas reales y progresión de mesa sin romper el contrato `0–10` de `INTOXICATION_LEVELS` con *Heridas Graves*.
@@ -124,6 +125,8 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 4. **Drogas, intoxicación y adicciones:**
    - Esquema compartido en el actor: `flags["armas-ampliadas"].intoxication` (`points`, `level`, `addictions` con `addicted === true`, `updatedAt`, `warnedAt`).
    - La barra de intoxicación y la Clínica de *Heridas Graves* leen este esquema e invocan `ArmasAmpliadas.recoverIntoxication(patient, n)` para bajar puntos/nivel y actualizar el `ActiveEffect` real.
+   - **Beber (desde `v2.15.0`):** `scripts/engine/drinking.mjs` (resaca, costumbre, adicción a `alcohol`); cifras en `DRINKING`. Otros módulos llaman a `ArmasAmpliadas.drink(...)`, con la CD ya final. Tras pasar la noche de golpe hay que llamar a `wakeUp`, o la resaca se gasta en el salto.
+   - **`setFlag` mezcla, no sustituye:** para quitar una clave de una bandera, `unsetFlag` con su ruta. Un personaje de prueba tiene que mezclar también, o esconde el fallo.
    - Las drogas con fases (como *hoja de coca*, `coca-leaf`) deben conservar el resumen de fases (inicial, secundario, bajón, sobredosis) y sus botones rápidos.
    - `resolveIntoxEntry(item)` en `scripts/engine/intoxication.mjs` unifica cuatro fuentes: `AD_GEAR_BY_ID` (*Alcohol & Drugs*), `AD_HERB_BY_ID` (alcoholes, no potables, adictivos y `curesHangover` de ADHoE Cap. 5), `HERBS_BY_ID` (las 6 drogas/vinos `pfr_*` de *Plants and Fungi of the Realms*) y `AMETHYST_FLORA_BY_ID` (flora intoxicante/adictiva de ADHoE Cap. 13).
 5. **Integración con *Heridas Graves*:**

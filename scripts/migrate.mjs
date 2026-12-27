@@ -189,7 +189,7 @@ export async function migrateMissingActivities() {
 
 export const UPDATE_NOTES = {
   "2.14.0": [
-    "<strong>Las ballestas ya no se quedan atrás:</strong> con Ataque adicional seguían disparando una vez por turno y hacían casi la mitad de daño que un arco. Ahora ese disparo suma un dado del arma y el modificador por cada ataque al que se renuncia, como en las armas difíciles de manejar. Con la dote Experto en ballestas se dispara todas las veces, como siempre. (Regla de la casa, a propósito.)",
+    "<strong>Las ballestas ya no se quedan atrás:</strong> con Ataque adicional seguían disparando una vez por turno y hacían casi la mitad de daño que un arco. Ahora ese disparo suma un dado del arma y el modificador por cada ataque al que se renuncia, como en las armas difíciles de manejar. Con la dote Experto en ballestas se dispara todas las veces, como siempre. La acción que da Acelerar no suma. (Regla de la casa, a propósito.)",
     "<strong>Ballestas de repetición:</strong> la normal lleva cargador de 6 y cuesta 150 po. El chu-ko-nu y la de mano ganan el disparo con acción adicional, que era lo que prometía su nombre.",
     "<strong>Otros ajustes:</strong> la ballesta de torno hace 2d8. El átlatl nuevo cambia Tiro fuerte por Impulso (1d10): por 15 po superaba al arco largo con una mano. Los que ya tienen sus personajes no cambian.",
     "<strong>Precios:</strong> de torno 150, arbalesta 160, doble 200, de mano doble 150, de mano de repetición 200, de muñeca 60.",

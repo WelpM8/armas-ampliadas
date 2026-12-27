@@ -13,7 +13,7 @@ import { rememberHit } from "./forge-live.mjs";
 import { applyWaveWashedCrit } from "./onhit.mjs";
 import { roundOf } from "../data/rounds.mjs";
 import { ARCANE_BY_KEY } from "../data/arcane.mjs";
-import { isIncorporeal, armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched } from "./util.mjs";
+import { isIncorporeal, armorOf, creatureTypesOf, enchantsOf, matchesCreatureType, targetsOf, touched, turnKey } from "./util.mjs";
 import { asGM, register } from "../socket.mjs";
 import { lastAttackMode, scatterHits } from "./attack.mjs";
 import { onArtilleryPreDamage } from "./artillery.mjs";
@@ -197,12 +197,32 @@ const oneShot = (item, mode, actor) => {
   if ((item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) === "heavy-draw-bow") return true;
   return hasProp(item, "lod") && hasProp(item, "amm") && !["aaBlackpowder", "aaMisfire", "aaScatter"].some(p => hasProp(item, p)) && mode !== "aaDoubleDecked" && !crossbowExpert(actor);
 };
+const holdsBack = (item, mode, actor) => (hasProp(item, "aaUnwieldy") && (Number(actor.system?.abilities?.str?.value) || 0) < 24) || oneShot(item, mode, actor);
+const isAttackAction = (mode, subject) => (subject?.activation?.type ?? "action") === "action" && mode !== "aaOpportunity" && !/offhand/i.test(String(mode ?? ""));
+const whoIs = (a) => a?.uuid ?? a?.id;
+const outOfTurn = (actor) => { const turn = game?.combat?.started ? game.combat.combatant?.actor : null; return !!turn && whoIs(turn) !== whoIs(actor); };
 export function heldBackAttacks(item, mode, subject, actor) {
-  if (!actor || !((hasProp(item, "aaUnwieldy") && (Number(actor.system?.abilities?.str?.value) || 0) < 24) || oneShot(item, mode, actor))) return 0;
-  if ((subject?.activation?.type ?? "action") !== "action" || mode === "aaOpportunity" || /offhand/i.test(String(mode ?? ""))) return 0;
-  const turn = game?.combat?.started ? game.combat.combatant?.actor : null;
-  if (turn && (turn.uuid ?? turn.id) !== (actor.uuid ?? actor.id)) return 0;
-  return extraAttacks(actor);
+  if (!actor || !holdsBack(item, mode, actor) || !isAttackAction(mode, subject) || outOfTurn(actor)) return 0;
+  const t = turnShots.get(whoIs(actor));
+  return t && t.key === turnKey() && t.now && t.single === whoIs(item) ? 0 : extraAttacks(actor);
+}
+/**
+ * La acción que da Acelerar solo permite un ataque: ahí no se renuncia a nada y no se suma nada. No hay forma de saber con qué acción
+ * se tira, así que con Acelerar es la primera de estas armas que se usa habiendo atacado ya en el turno. Una tercera (Oleada de acción) sí suma.
+ */
+const HASTE = /\bhaste(d|ned)?\b|\bacelera(r|do|da|ción)\b/i;
+const isHasted = (actor) => [...(actor?.effects ?? [])].some(e => !e.disabled && !e.isSuppressed && HASTE.test(String(e.name ?? "")));
+const turnShots = new Map();
+export function trackTurnShots(rolls, data = {}) {
+  const subject = data?.subject ?? null, item = subject?.item, actor = subject?.actor ?? item?.actor, key = game?.combat?.started ? turnKey() : null;
+  if (!key || !actor || item?.type !== "weapon" || outOfTurn(actor)) return;
+  const mode = rolls?.[0]?.options?.attackMode ?? null;
+  if (!isAttackAction(mode, subject)) return;
+  let t = turnShots.get(whoIs(actor));
+  if (t?.key !== key) turnShots.set(whoIs(actor), t = { key, before: false, single: null, now: false });
+  t.now = t.before && !t.single && isHasted(actor) && holdsBack(item, mode, actor);
+  if (t.now) t.single = whoIs(item);
+  t.before = true;
 }
 
 /** Cuántos dados del arma de más le tocan a la tirada base (Montado, Rompecargas, Ejecutora, machete, ballesta). */
@@ -1580,6 +1600,7 @@ export function onCalculateDamage(actor, damages, options) {
 export function registerDamage() {
   register("spendHardened", spendHardened);
   Hooks.on("dnd5e.calculateDamage", (actor, damages, options) => { try { onCalculateDamage(actor, damages, options); } catch (err) { console.warn(`${MODULE_ID} | calculateDamage`, err); } });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => { try { trackTurnShots(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | ataque`, err); } });
   Hooks.on("dnd5e.preRollDamage", (config) => { try { onPreDamage(config); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
   Hooks.on("dnd5e.postBuildDamageRollConfig", (process, config, index) => { try { onBuildDamage(process, config, index); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });
   Hooks.on("dnd5e.rollDamage", (rolls, data) => { try { onDamageRolled(rolls, data); } catch (err) { console.warn(`${MODULE_ID} | daño`, err); } });

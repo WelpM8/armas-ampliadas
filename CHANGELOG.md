@@ -2,6 +2,7 @@
 
 ### Arcos y ballestas (balanceo intencional)
 - **Recarga (`lod`) con Ataque adicional:** el único disparo de la acción de Atacar suma un dado del arma y el modificador por cada ataque al que se renuncia (`oneShot` y `heldBackAttacks`, `engine/damage.mjs`), igual que *Difícil de manejar*. Con la dote *Experto en ballestas*, no (se disparan todas). Tampoco con *Doble carga*, dispersión, pólvora, ataques de oportunidad ni acción adicional. A nivel 5 la ballesta pesada hacía 6,2 de media por turno contra 11,1 del arco largo; ahora hace 12,3, en un solo tiro y con menos alcance.
+- **Acelerar:** la acción que da es de un solo ataque y no suma nada (`trackTurnShots`). Es la primera de estas armas que se dispara habiendo atacado ya en el turno; una tercera, con Oleada de acción, vuelve a sumar. Solo en combate: fuera no hay turnos que contar.
 - *Arco de tiro pesado*: su texto ya lo dejaba en un ataque por acción; usa la misma regla.
 - *Ballesta de repetición*: + Cargador (6), 150 po (era un disparo de más sin límite). *Chu-ko-nu* y *Ballesta de mano de repetición*: + Repetición; la segunda, 300 → 200 po.
 - *Ballesta de torno*: 2d6 → 2d8, 200 → 150 po. *Átlatl*: Impulso (1d10) en lugar de Tiro fuerte; con una mano y 15 po hacía más que un arco largo.

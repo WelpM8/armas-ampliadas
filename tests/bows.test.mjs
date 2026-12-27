@@ -22,6 +22,26 @@ const shot = (id, a) => { const it = make(id); it.actor = it.parent = a; const c
 assert.deepEqual(shot("heavy-crossbow", archer(5)).parts, ["1d10", "@mod", "1d10", "1 * @mod"]); assert.match(JSON.stringify(shot("heavy-crossbow", archer(5)).options), /Un solo disparo por acción/); assert.deepEqual(shot("heavy-crossbow", archer(4)).parts, ["1d10", "@mod"]);
 assert.match(propTooltip("lod"), /Experto en ballestas/);
 
+/* ---------- Acelerar: su acción es de un solo ataque ---------- */
+{
+  const { trackTurnShots } = await import("../scripts/engine/damage.mjs");
+  const play = (a, shots, turn = 0) => {
+    game.combat = { id: "c", started: true, round: 1, turn, combatant: { actor: a } };
+    return shots.map(([id, type = "action", mode = "twoHanded"]) => { const item = make(id), subject = { item, actor: a, activation: { type } }; trackTurnShots([{ options: { attackMode: mode } }], { subject }); return heldBackAttacks(item, mode, subject, a); });
+  };
+  const hasted = (o = {}) => ({ ...archer(5), uuid: `Actor.${Math.random()}`, effects: [{ name: "Hastened", ...o }] }), hc = ["heavy-crossbow"], lb = ["longbow"];
+  assert.deepEqual(play(hasted(), [hc, hc]), [1, 0], "el segundo es el de Acelerar");
+  assert.deepEqual(play(hasted(), [hc, hc, hc]), [1, 0, 1], "con Oleada de acción, el tercero vuelve a sumar");
+  assert.deepEqual(play(hasted(), [lb, lb, hc]), [0, 0, 0], "tras atacar con otra arma, también");
+  assert.deepEqual(play(hasted(), [["hand-crossbow", "bonus"], hc]), [0, 1], "una acción adicional antes no cuenta");
+  assert.deepEqual(play({ ...archer(5), uuid: "Actor.sin" }, [hc, hc]), [1, 1], "sin Acelerar son dos acciones de Atacar");
+  assert.deepEqual(play(hasted({ disabled: true }), [hc, hc]), [1, 1]);
+  assert.deepEqual(play(hasted({ name: "Acelerar" }), [hc, hc]), [1, 0]);
+  assert.deepEqual(play(hasted({ name: "Longstrider" }), [hc, hc]), [1, 1]);
+  const a = hasted(); play(a, [hc, hc]); assert.deepEqual(play(a, [hc, hc], 1), [1, 0], "cada turno empieza de cero");
+  game.combat = null;
+}
+
 /* ---------- los números ---------- */
 const dpr = (e, [mod, pb, ac, att]) => {
   const has = (p) => e.props.has(p), v = e.values ?? {}, one = (e.damage.die + 1) / 2, heavy = e.id === "heavy-draw-bow";

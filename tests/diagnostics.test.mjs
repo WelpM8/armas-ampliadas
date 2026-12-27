@@ -157,7 +157,7 @@ const createActor = async (data) => {
   actor.effects.get = (id) => actor.effects.find(e => e.id === id);
   actor.createEmbeddedDocuments = async (t, docs) => {
     if (t === "ActiveEffect") { const out = docs.map(d => ({ ...d, id: `ae${++idn}`, parent: actor })); for (const e of out) { e.delete = async () => actor.deleteEmbeddedDocuments("ActiveEffect", [e.id]); e.update = async (x) => Object.assign(e, x); } actor.effects.push(...out); resist(); return out; }
-    const out = docs.map(d => makeItem(d, actor)); items.push(...out); return out; };
+    const out = docs.map(d => makeItem(d, actor)); for (const i of out) for (const [k, v] of Object.entries(reactionPatch(i))) { const [, , id, field] = k.split("."); (i.system.activities.get?.(id) ?? i.system.activities[id])[field] = v; } items.push(...out); return out; };
   actor.createEmbeddedDocuments.bind(actor);
   actor.documentName = "Actor";
   actor.deleteEmbeddedDocuments = async (t, ids) => { if (t === "Item") { for (const id of ids) items.splice(items.findIndex(i => i.id === id), 1); return ids; } for (const id of ids) actor.effects.splice(actor.effects.findIndex(e => e.id === id), 1); resist(); return ids; };
@@ -169,15 +169,18 @@ const createActor = async (data) => {
 globalThis.game.actors = [];
 
 const chat = [];
+globalThis.Roll ??= class { constructor(f) { this.formula = f; } async evaluate() { this.total = 3; return this; } async toMessage(d) { return ChatMessage.create(d); } };
 globalThis.ChatMessage = { create: async (d) => { chat.push(d); return d; }, getSpeaker: () => ({}) };
 const realCreate = globalThis.ChatMessage.create;
 
 const { runDiagnostics, diagnosticsReport } = await import("../scripts/diagnostics.mjs");
+// En Foundry lo hace `preCreateItem`; aquí, al crear el objeto.
+const { reactionPatch } = await import("../scripts/engine/reactions.mjs");
 const results = await runDiagnostics({ createActor });
 const failed = results.filter(r => r.status === "fail");
 if (failed.length) console.log(failed);
 assert.equal(failed.length, 0, "sin fallos en un mundo sano");
-for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "oil", "herb", "magic", "poison", "cycle", "armorWear", "brewData", "brewCycle", "mana", "styles", "rivals"]) {
+for (const key of ["versions", "api", "poisons", "packs", "lang", "compendium", "srd", "registered", "engine", "reactions", "oil", "herb", "magic", "poison", "cycle", "armorWear", "brewData", "brewCycle", "mana", "styles", "rivals"]) {
   assert.ok(results.some(r => r.key === key && r.status === "pass"), `prueba «${key}» hecha`);
 }
 assert.match(results.find(r => r.key === "engine").detail, /\d+/, "dice cuántas armas probó");

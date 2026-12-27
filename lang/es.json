@@ -1399,7 +1399,6 @@
         "drag": "Arrastrar (ataque especial)",
         "deflect": "Desviar golpe",
         "deflectWhen": "Cuando una criatura a 5 pies te impacta",
-        "deflectRoll": "Daño que desvías",
         "scatter": "Dispersión",
         "scatterWho": "Las demás criaturas en el área (no el objetivo impactado)",
         "bowblade": "Como cimitarra",
@@ -7317,7 +7316,8 @@
         "styles": "Buscar un arma por estilo",
         "rivals": "Equipar a un PNJ y devolverle lo suyo",
         "misfires": "Fallos y averías de las armas de fuego",
-        "herbCycle": "Hierba sin identificar, reconocerla y usarla"
+        "herbCycle": "Hierba sin identificar, reconocerla y usarla",
+        "reactions": "Reacciones (cuándo se ofrecen y lo que hacen)"
       },
       "NoChange": "aplicarlo no cambió nada",
       "NotRestored": "al quitarlo no queda como estaba: {diff}",
@@ -7342,7 +7342,8 @@
       "HerbShown": "una hierba sin identificar enseña su nombre",
       "HerbStuck": "al reconocerla no recupera su ficha",
       "HerbNoEffect": "el efecto de la hierba no llega a la ficha",
-      "HerbNoUse": "hay remedios sin botón de usar"
+      "HerbNoUse": "hay remedios sin botón de usar",
+      "NoWhen": "Midi-QOL no sabe cuándo ofrecerla"
     },
     "MagicArmor": {
       "Act": {
@@ -8251,6 +8252,10 @@
         "Name": "Muerdeclavos",
         "Story": "No es una empresa: es un goblin. Cobra por adelantado, porque los clientes contentos no siempre vuelven."
       }
+    },
+    "React": {
+      "Title": "Reacción",
+      "Which": "¿Contra qué daño?"
     }
   },
   "EXP": {

@@ -4,6 +4,7 @@
  * intoxicación y Herbolario. Las pruebas de motor usan un personaje temporal que se borra al terminar, y las tarjetas
  * que generan no llegan al chat. No cambian nada del mundo (ni la hora, ni otros personajes).
  */
+import { reactNow } from "./engine/reactions.mjs";
 import { MODULE_ID, VERSION, loc } from "./constants.mjs";
 import { CATALOG, byId } from "./data/catalog.mjs";
 import { PROPERTIES } from "./data/properties.mjs";
@@ -336,6 +337,16 @@ export async function runDiagnostics({ createActor = defaultCreateActor, onProgr
       }
       return res;
     };
+    // Una reacción de serie: sabe cuándo ofrecerse (con Midi-QOL) y, al usarla, sube la CA.
+    await check("props", "reactions", async () => {
+      const [blade] = await actor.createEmbeddedDocuments("Item", [buildItem(CATALOG.find(e => [...(e.props ?? [])].includes("aaDefending")))]);
+      const act = blade.system.activities?.get?.("aaDefending00000") ?? blade.system.activities?.aaDefending00000;
+      const knows = !game.modules?.get?.("midi-qol")?.active || !!act?.useConditionText;
+      const effect = await reactNow(actor, blade, "aaDefending00000"), change = (effect?.system?.changes ?? effect?.changes ?? [])[0];
+      if (effect) await actor.deleteEmbeddedDocuments("ActiveEffect", [effect.id]);
+      await blade.delete?.();
+      return !knows ? fail(loc("Diag.NoWhen")) : change?.key === "system.attributes.ac.bonus" && Number(change.value) > 0 ? pass() : fail(loc("Diag.NotApplied"));
+    });
     await check("forge", "upgrades", async () => summarize(await runOn(["melee", "ranged", "armor", "shield", "ammo", "firearm"], (item) => {
       const seen = new Set();
       return upgradeOptions(item).filter(d => !seen.has(d.key) && seen.add(d.key)).map(d => {

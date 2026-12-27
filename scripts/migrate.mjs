@@ -6,7 +6,7 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { unsetPath } from "./engine/util.mjs";
-import { forgeActivity } from "./upgrades.mjs";
+import { forgeActNames, forgeActivity } from "./upgrades.mjs";
 import { CATALOG } from "./data/catalog.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { STICKY, TRIP_DC, ammoTypeOf, buildItem, buildGear, stableId } from "./build.mjs";
@@ -188,6 +188,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.13.0": [
+    "<strong>Reacciones con Midi-QOL:</strong> cada una se ofrece solo cuando toca. Bloquear y Parada, si te aciertan cuerpo a cuerpo; Desarmadora y Desdén, si fallan contra ti; Dlarun, si te dan con fuego. Antes salían todas a cada golpe. Las que dependen de otro (proteger a un aliado, Guardia) no se ofrecen: se usan desde el HUD o la ficha.",
+    "<strong>Reacciones que ahora hacen algo:</strong> Defensiva suma su 1d4 a la CA; Desviar resta su dado al daño; Desviar ataques lo deja a la mitad; Desviar elementos, Dlarun, Hierro febril y el Escudo protector dan su resistencia; Acero ligado al alma, su ventaja; Armadura reactiva, su +4 a la CA. También las runas atrapaflechas y del escudo elemental. Antes solo salía un mensaje.",
+    "<strong>Forja:</strong> Ráfaga, Desviar, Extremo opuesto, Afortunada, Ensangrentada, Recargar y Liberación rápida salían con un nombre interno. Ya tienen el suyo, y Ensangrentada cura sus 2d6. Los objetos que ya tenían se arreglan solos al entrar."
+  ],
   "2.12.0": [
     "<strong>Bane Weapons 5e 1.1:</strong> cada arma le entrega todos sus bonos contra tipos de criatura a la vez (runa, mejora, material, aceite), con su nombre en el chat. Antes solo iba el primero.",
     "<strong>Tu bane se respeta:</strong> si le ponías uno a mano a un arma con runa o mejora, Armería lo borraba al sincronizar. Ya no, tampoco con la 1.0.",
@@ -2047,6 +2052,24 @@ export async function migrateArcanisActs() {
   return n;
 }
 
+/** 2.13.0: siete acciones de la forja se guardaban con la clave del texto por nombre, y la de «Ensangrentada», sin su curación. */
+export async function migrateForgeActs() {
+  let n = 0;
+  const names = forgeActNames(), fix = async (item) => {
+    const update = {};
+    for (const a of listActs(item)) {
+      const id = a.id ?? a._id;
+      if (names[id] && /^AA\./.test(a.name ?? "")) update[`system.activities.${id}.name`] = names[id];
+      if (id === "aaBloodied000000" && !Number(a.healing?.number)) update[`system.activities.${id}.healing`] = forgeActivity("aaBloodied", item).healing;
+      if (id === "aaModBayonet0000" && !a.attack?.ability) update[`system.activities.${id}.attack.ability`] = "dex";
+    }
+    if (Object.keys(update).length) { await item.update(update); n++; }
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n;
+}
+
 /** 2.8.0: la cadena de combate a dos manos lo decía en su texto, pero no en sus propiedades. */
 export async function migrateTwoHandedChain() {
   let n = 0;
@@ -2216,6 +2239,7 @@ export async function runMigrations() {
     + await once("2.9.1", migrateFirearms, "armas de fuego")
     + await once("2.10.0", migrateMisfires, "fallos y fabricantes")
     + await once("2.11.0", migrateHerbal, "hierbas, drogas y remedios")
+    + await once("2.13.0", migrateForgeActs, "acciones de la forja")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

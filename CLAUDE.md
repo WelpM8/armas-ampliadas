@@ -142,6 +142,10 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 - **Puente de catálogo (`scripts/chult-bridge.mjs`):** las entradas legadas `ec_*` se enrutan a `ExpedicionChult.buildCatalogItem()`; no duplicar IDs entre `ec_*`, `hya_*` y `hya_adflora_*`.
 - **CSS aislado:** no reintroducir un bloque `:root` global en `styles/herbolario.css` para no colisionar con variables `--exp-*`.
 
+### Reacciones y Midi-QOL (desde la 2.13.0)
+- Toda reacción nueva necesita su condición en `scripts/data/reactions.mjs` (por id, por runa, por objeto o por la clave de `acts`): sin ella, Midi-QOL la ofrece a cada impacto. `HAND` si depende de otro. En la condición no hay globales (`Object`…). `tests/reactions.test.mjs` recorre el catálogo entero.
+- Si no trae efecto propio y su regla promete uno, va en `DOES` (`scripts/engine/reactions.mjs`).
+
 ### Con *Bane Weapons 5e* (`bane-weapons-5e`)
 - Armería lo usa para sus bonos contra tipos de criatura (`scripts/bane-bridge.mjs`). Un bono nuevo de ese tipo se añade a `baneSpecsOf` **y** su tirada del motor lleva `!isBaneHandled(item, "<origen>")`: si falta una de las dos, no sale o sale doble. `tests/bane-link.test.mjs` lo prueba con el módulo real.
 - El bane que pone el DJ a mano no se toca nunca.

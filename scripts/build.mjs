@@ -422,7 +422,7 @@ function buildWeapon(source) {
     acts.aaDefending00000 = activity("aaDefending00000", "utility", {
       name: loc("Build.Act.ghDefending"),
       activation: "reaction",
-      extra: { activation: { type: "reaction", value: 1, condition: loc("Build.Act.ghDefendingWhen") }, roll: { name: loc("Build.Act.ghDefending"), formula: "1d4" } }
+      extra: { activation: { type: "reaction", value: 1, condition: loc("Build.Act.ghDefendingWhen") } }
     });
   }
   if (props.has("aaDisarming")) {
@@ -774,7 +774,7 @@ function blockActivity() {
 
 function deflectActivity() {
   return activity("aaDeflect0000000", "utility", { name: loc("Build.Act.deflect"), activation: "reaction",
-    extra: { activation: { condition: loc("Build.Act.deflectWhen") }, roll: { formula: "1d4 + @prof", name: loc("Build.Act.deflectRoll"), prompt: false, visible: true } } });
+    extra: { activation: { condition: loc("Build.Act.deflectWhen") } } });
 }
 
 function scatterActivity(entry, props) {

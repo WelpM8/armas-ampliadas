@@ -15,6 +15,7 @@ import { registerMagicItems } from "./engine/magic-items.mjs";
 import { registerTohDamage } from "./engine/damage.mjs";
 import { registerCards } from "./engine/cards.mjs";
 import { registerGuard } from "./engine/ac.mjs";
+import { registerReactions, stampReactions } from "./engine/reactions.mjs";
 import { registerSpells } from "./engine/spells.mjs";
 import { registerOils } from "./engine/oils.mjs";
 import { registerHerbCoatings } from "./engine/herb-coatings.mjs";
@@ -100,6 +101,7 @@ Hooks.once("ready", () => {
   registerTohDamage();
   registerCards();
   registerGuard();
+  registerReactions();
   registerAsinine();
   registerLiveAmmo();
   registerRivals();
@@ -119,5 +121,7 @@ Hooks.once("ready", () => {
   registerCommissions();
   registerChultCaches();
   registerHerbolarioReady();
-  runMigrations().catch(err => console.error("armas-ampliadas | migración de iconos", err));
+  runMigrations().catch(err => console.error("armas-ampliadas | migración de iconos", err))
+    // Después, para que las acciones que añada la migración también lleven su condición. Solo un DJ.
+    .then(() => (!game.users?.activeGM || game.users.activeGM.isSelf ? stampReactions() : 0)).catch(err => console.warn("armas-ampliadas | reacciones", err));
 });

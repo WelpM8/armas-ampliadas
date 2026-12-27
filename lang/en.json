@@ -1399,7 +1399,6 @@
         "drag": "Drag (special attack)",
         "deflect": "Deflect Blow",
         "deflectWhen": "When a creature within 5 feet hits you",
-        "deflectRoll": "Damage deflected",
         "scatter": "Scatter",
         "scatterWho": "Other creatures in the area (not the target hit)",
         "bowblade": "As a scimitar",
@@ -7317,7 +7316,8 @@
         "styles": "Find a weapon by style",
         "rivals": "Arm an NPC and return its gear",
         "misfires": "Firearm misfires and breakdowns",
-        "herbCycle": "Unidentified herb, recognizing and using it"
+        "herbCycle": "Unidentified herb, recognizing and using it",
+        "reactions": "Reactions (when they are offered and what they do)"
       },
       "NoChange": "applying it changed nothing",
       "NotRestored": "removing it does not restore the item: {diff}",
@@ -7342,7 +7342,8 @@
       "HerbShown": "an unidentified herb shows its name",
       "HerbStuck": "recognizing it doesn't restore its sheet",
       "HerbNoEffect": "the herb's effect doesn't reach the sheet",
-      "HerbNoUse": "some remedies have no use button"
+      "HerbNoUse": "some remedies have no use button",
+      "NoWhen": "Midi-QOL doesn't know when to offer it"
     },
     "MagicArmor": {
       "Act": {
@@ -8251,6 +8252,10 @@
         "Name": "Nailbiter",
         "Story": "It isn't a company; it's a goblin. He charges up front, because happy customers don't always come back."
       }
+    },
+    "React": {
+      "Title": "Reaction",
+      "Which": "Against which damage?"
     }
   },
   "EXP": {

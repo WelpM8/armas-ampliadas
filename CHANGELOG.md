@@ -1,3 +1,10 @@
+## 2.13.0
+
+- **Reacciones** (`data/reactions.mjs`, `engine/reactions.mjs`): cada reacción del módulo lleva su `useConditionText`, lo que mira Midi-QOL 14 para ofrecerla (sin él, todas a cada impacto). Se escribe en `preCreateItem` y `preUpdateItem` (forja, runas, materiales) y, al entrar el DJ, en lo que ya había (`stampReactions`). No pisa una condición puesta a mano.
+- **Lo que hacen** (`DOES`): Defensiva, Desviar, Desviar ataques, Desviar elementos, Armadura reactiva, Escudo protector, Dlarun, Hierro febril, Acero ligado al alma y las runas atrapaflechas y del escudo elemental ponen su efecto. El elemento es el del golpe; si no se sabe, pregunta. Lo que vale «ese turno» se va al pasar el turno.
+- **`gheshAct`** no leía `name`, `attack` ni `healing`: siete acciones salían con la clave del texto por nombre y *Ensangrentada* no curaba desde su botón. `migrateForgeActs` arregla las que ya estaban.
+- `tests/reactions.test.mjs`.
+
 ## 2.12.0
 
 - `bane-bridge.mjs`: `baneSpecsOf` da todos los bonos del arma y, con Bane Weapons 1.1 (`BaneWeapons.linkBanes`), se entregan todos con su origen. `baneSpecOf` sigue dando el primero, para la 1.0.

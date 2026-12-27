@@ -98,9 +98,9 @@ export const REBALANCE_PATCHES = Object.freeze({
   "fimr-war-scythe":       { addProps: ["aaTripping", "aaLacerate"] },
 
   // --- Segunda pasada de balance: armas a distancia, 2H y 1H flojas ---
-  "repeater-crossbow":     { damage: { number: 1, die: 8 }, costGp: 100 },
+  "repeater-crossbow":     { damage: { number: 1, die: 8 }, addProps: ["aaMagazine"], values: { aaMagazine: 6 }, costGp: 150 },
   "heavy-draw-bow":        { damage: { number: 1, die: 10 }, addProps: ["aaStrongDraw"] },
-  "double-crossbow":       { damage: { number: 1, die: 10 }, costGp: 120 },
+  "double-crossbow":       { damage: { number: 1, die: 10 }, costGp: 200 },
   "knightly-crossbow":     { addProps: ["aaArmorPiercing"] },
   "woodsmans-axe":         { damage: { number: 1, die: 10 }, addProps: ["aaBrutal"] },
   "hunting-spear":         { addProps: ["aaSet"] },
@@ -124,13 +124,13 @@ export const REBALANCE_PATCHES = Object.freeze({
   "truncheon":                     { addProps: ["aaDisarming"] },
   "sap":                           { addProps: ["aaDisarming"] },
   "staff-sling":                   { addProps: ["aaMomentum"], values: { aaMomentum: "1d8" } },
-  "arbalest":                      { addProps: ["aaArmorPiercing", "aaStrongDraw"] },
-  "windlass-crossbow":             { addProps: ["aaArmorPiercing", "aaDemolish"] },
+  "arbalest":                      { addProps: ["aaArmorPiercing", "aaStrongDraw"], costGp: 160 },
+  "windlass-crossbow":             { damage: { number: 2, die: 8 }, addProps: ["aaArmorPiercing", "aaDemolish"], costGp: 150 },
   "crank-crossbow":                { addProps: ["aaStrongDraw"] },
   "pilum":                         { addProps: ["aaArmorPiercing", "aaBypass"] },
   "heavy-javelin":                 { addProps: ["aaArmorPiercing", "aaMomentum"], values: { aaMomentum: "1d10" } },
   "heavy-throwing-axe":            { addProps: ["aaBrutal"] },
-  "atlatl":                        { addProps: ["aaStrongDraw"] },
+  "atlatl":                        { addProps: ["aaMomentum"], values: { aaMomentum: "1d10" } },
   "spring-loaded-javelin-thrower": { addProps: ["aaArmorPiercing", "aaSteady"], values: { aaSteady: "1d12" } },
 
   // --- Cuarta pasada (2.7.51): cada arma tiene su motivo. Ninguna sin propiedad ni superada en todo por otra más barata
@@ -207,6 +207,11 @@ export const REBALANCE_PATCHES = Object.freeze({
   "big-rock":              { addProps: ["aaSwift"] },
   "cackling-cracklebow":   { addProps: ["aaPointBlank"] },
   "rogueish-crossbow":     { costGp: 60 },
+  // 2.14.0: repaso de arcos y ballestas. Las de cargador ya no recargan más despacio de lo que ganan.
+  "chu-ko-nu":             { addProps: ["aaRepeater"] },
+  "repeating-hand-crossbow": { addProps: ["aaRepeater"], costGp: 200 },
+  "two-shot-hand-crossbow": { costGp: 150 },
+  "wristbow":              { costGp: 60 },
   "gythka":                { costGp: 40 },
 
   // Solo traían pegas (Exigente, Difícil de manejar, Fallo…): algo a cambio

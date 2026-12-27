@@ -187,8 +187,18 @@ export function extraAttacks(actor) {
  * arma y el modificador más por cada uno. Solo en la acción de Atacar del propio turno y con Fuerza menor que 24 (con 24
  * o más ya se puede atacar todas las veces).
  */
+const CROSSBOW_EXPERT = /crossbow[- ]expert|experto en ballestas/i;
+export const crossbowExpert = (actor) => [...(actor?.items ?? [])].some(i => i.type === "feat" && (CROSSBOW_EXPERT.test(i.system?.identifier ?? "") || CROSSBOW_EXPERT.test(String(i.name ?? ""))));
+/**
+ * Un tiro por acción: las ballestas y cerbatanas con Recarga (la «loading» de dnd5e) y el arco de tiro pesado, por su texto. Las de
+ * pólvora no usan Recarga, los fuelles van con su dispersión y Doble carga ya dispara dos. Con Experto en ballestas se tiran todos.
+ */
+const oneShot = (item, mode, actor) => {
+  if ((item?.flags?.[MODULE_ID]?.id ?? item?.system?.identifier) === "heavy-draw-bow") return true;
+  return hasProp(item, "lod") && hasProp(item, "amm") && !["aaBlackpowder", "aaMisfire", "aaScatter"].some(p => hasProp(item, p)) && mode !== "aaDoubleDecked" && !crossbowExpert(actor);
+};
 export function heldBackAttacks(item, mode, subject, actor) {
-  if (!hasProp(item, "aaUnwieldy") || !actor || (Number(actor.system?.abilities?.str?.value) || 0) >= 24) return 0;
+  if (!actor || !((hasProp(item, "aaUnwieldy") && (Number(actor.system?.abilities?.str?.value) || 0) < 24) || oneShot(item, mode, actor))) return 0;
   if ((subject?.activation?.type ?? "action") !== "action" || mode === "aaOpportunity" || /offhand/i.test(String(mode ?? ""))) return 0;
   const turn = game?.combat?.started ? game.combat.combatant?.actor : null;
   if (turn && (turn.uuid ?? turn.id) !== (actor.uuid ?? actor.id)) return 0;
@@ -443,7 +453,7 @@ export function onPreDamage(config) {
     if (held) {
       for (let k = 0; k < held; k++) base.parts.push(die);
       if (hasModTerm(base.parts)) base.parts.push(`${held} * @mod`);
-      notes(base, loc("Engine.HeldBack", { n: held }));
+      notes(base, loc(hasProp(item, "aaUnwieldy") ? "Engine.HeldBack" : "Engine.HeldShot", { n: held }));
     }
     // Montado y Ejecutora: un dado más.
     if (die && hasProp(item, "aaMount") && mode === "aaMounted") base.parts.push(die);
@@ -1326,7 +1336,7 @@ export function onBuildDamage(process, config, index = 0) {
       const have = config.parts.slice(1).filter(p => p === die).length;
       for (let k = have; k < want; k++) config.parts.push(die);
       const held = die ? heldBackAttacks(item, mode, subject, atkActor) : 0;
-      if (held && hasModTerm(config.parts) && !hasAtoms(atomsOf(config.parts), [`${held} * @mod`])) { config.parts.push(`${held} * @mod`); note(loc("Engine.HeldBack", { n: held })); }
+      if (held && hasModTerm(config.parts) && !hasAtoms(atomsOf(config.parts), [`${held} * @mod`])) { config.parts.push(`${held} * @mod`); note(loc(hasProp(item, "aaUnwieldy") ? "Engine.HeldBack" : "Engine.HeldShot", { n: held })); }
       if (have < want && hasProp(item, "aaExecute") && EXECUTE.some(st => statusesOf(tActor).has(st))) note(loc("Engine.Execute"));
       if (hasProp(item, "aaMasterwork")) {
         config.parts = config.parts.map(p => DICE.test(String(p)) ? `${p}r1` : p);

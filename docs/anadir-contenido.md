@@ -74,6 +74,7 @@ Es arma de fuego si lleva munición de fuego (`ammo: "firearmBullet"`, `metalSho
 - **Bayonetas, culatas y sables:** su golpe es una actividad de ataque con `melee: true`. Así ni gasta bala ni falla (`isShot`).
 - **Qué pasa solo:** con ese número o menos en el d20 el tiro falla, se tira 1d12 en la tabla de averías, y el número sube 1 (hasta 5) hasta limpiarla. Reparar: CD 10 + fallo. Lo que diga el libro sobre atascos se descarta.
 - Hecha de cualquier manera: súmale puntos a la tirada de avería en `ROUGH`.
+- **Arcos y ballestas:** su daño por turno se compara con el arco largo en `tests/bows.test.mjs`. *Recarga* ya compensa el Ataque adicional.
 - **«Loading/Carga» no se usa** en armas de fuego: Capacidad 1 y Recargar.
 - **Daño**, comparado con el arco largo (1d8), la ballesta pesada (1d10) y el mandoble (2d6):
   - Pistola de un tiro, 2d6 a 2d10. Larga de un tiro, 2d10 a 3d10.

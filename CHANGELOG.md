@@ -1,3 +1,14 @@
+## 2.14.0
+
+### Arcos y ballestas (balanceo intencional)
+- **Recarga (`lod`) con Ataque adicional:** el único disparo de la acción de Atacar suma un dado del arma y el modificador por cada ataque al que se renuncia (`oneShot` y `heldBackAttacks`, `engine/damage.mjs`), igual que *Difícil de manejar*. Con la dote *Experto en ballestas*, no (se disparan todas). Tampoco con *Doble carga*, dispersión, pólvora, ataques de oportunidad ni acción adicional. A nivel 5 la ballesta pesada hacía 6,2 de media por turno contra 11,1 del arco largo; ahora hace 12,3, en un solo tiro y con menos alcance.
+- *Arco de tiro pesado*: su texto ya lo dejaba en un ataque por acción; usa la misma regla.
+- *Ballesta de repetición*: + Cargador (6), 150 po (era un disparo de más sin límite). *Chu-ko-nu* y *Ballesta de mano de repetición*: + Repetición; la segunda, 300 → 200 po.
+- *Ballesta de torno*: 2d6 → 2d8, 200 → 150 po. *Átlatl*: Impulso (1d10) en lugar de Tiro fuerte; con una mano y 15 po hacía más que un arco largo.
+- Precios: Arbalesta 120 → 160, Ballesta doble 120 → 200, Ballesta de mano doble 100 → 150, Ballesta de muñeca 100 → 60.
+- `migrateBows`: pone lo nuevo a las que ya estaban; no quita nada (un átlatl con Tiro fuerte lo conserva).
+- `tests/bows.test.mjs`: compara el daño medio por turno de los 54 arcos, ballestas y hondas a niveles 4, 5 y 11.
+
 ## 2.13.1
 
 - **Rendimiento del HUD:** sin `backdrop-filter` (el fondo ya era opaco al 96 %; el desenfoque se recalculaba con cada fotograma del mapa). `paint` no toca el DOM si el contenido es el mismo, y mover o girar el token ya no lo refresca (`onlyMoved`).

@@ -8,7 +8,7 @@ import { propGroup } from "./prop-origin.mjs";
  */
 
 const SYS = ["amm", "fin", "hvy", "lgt", "lod", "rch", "spc", "thr", "two", "ver", "ret"];
-const hasRule = (key) => !!PROP[key] || key === "hvy";
+const hasRule = (key) => !!PROP[key] || key === "hvy" || key === "lod";
 
 /** El nombre de una propiedad, del módulo o del sistema. */
 export function propName(key) {

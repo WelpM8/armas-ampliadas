@@ -188,6 +188,13 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.14.0": [
+    "<strong>Las ballestas ya no se quedan atrás:</strong> con Ataque adicional seguían disparando una vez por turno y hacían casi la mitad de daño que un arco. Ahora ese disparo suma un dado del arma y el modificador por cada ataque al que se renuncia, como en las armas difíciles de manejar. Con la dote Experto en ballestas se dispara todas las veces, como siempre. (Regla de la casa, a propósito.)",
+    "<strong>Ballestas de repetición:</strong> la normal lleva cargador de 6 y cuesta 150 po. El chu-ko-nu y la de mano ganan el disparo con acción adicional, que era lo que prometía su nombre.",
+    "<strong>Otros ajustes:</strong> la ballesta de torno hace 2d8. El átlatl nuevo cambia Tiro fuerte por Impulso (1d10): por 15 po superaba al arco largo con una mano. Los que ya tienen sus personajes no cambian.",
+    "<strong>Precios:</strong> de torno 150, arbalesta 160, doble 200, de mano doble 150, de mano de repetición 200, de muñeca 60.",
+    "La propiedad Recarga explica su regla al pasar el ratón."
+  ],
   "2.13.1": [
     "<strong>HUD más ligero:</strong> el panel desenfocaba el mapa que tenía detrás en cada fotograma, y no se notaba. Quitarlo baja a menos de la mitad lo que cuesta tenerlo abierto. Además ya no se rehace a cada paso del token ni cuando no ha cambiado nada."
   ],
@@ -1716,6 +1723,21 @@ export async function migrateWeaponDice() {
   return n + m;
 }
 
+/** 2.14.0: arcos y ballestas. Lo nuevo (cargador, repetición) y el dado de la ballesta de torno, si nadie lo cambió. Las propiedades que ya tenían se quedan. */
+export async function migrateBows() {
+  const n = await migrateWeaponProps(new Set(["repeater-crossbow", "chu-ko-nu", "repeating-hand-crossbow"]));
+  let m = 0;
+  const fix = async (item) => {
+    const base = item?.type === "weapon" && item.flags?.[MODULE_ID]?.id === "windlass-crossbow" ? item.system?.damage?.base : null;
+    if (Number(base?.number) !== 2 || Number(base?.denomination) !== 6) return;
+    await item.update({ "system.damage.base.denomination": REBALANCE_PATCHES["windlass-crossbow"].damage.die });
+    m++;
+  };
+  for (const item of all(game.items)) await fix(item);
+  for (const actor of all(game.actors)) for (const item of all(actor.items)) await fix(item);
+  return n + m;
+}
+
 /** Daño extra que traían mal algunas armas de Forged in Magic antes de la 2.7.53 (no coincidía con su texto). */
 const DAMAGE_52 = Object.freeze({
   "fimr-culdari": "2d6 necrotic", "fimr-devil-kings-lash": "2d6 fire", "fimr-firecrux-flamberge": "1d6 fire", "fimr-screaming-sword": "1d6 psychic", "fimr-shadow-mother": "2d6 necrotic",
@@ -2243,6 +2265,7 @@ export async function runMigrations() {
     + await once("2.10.0", migrateMisfires, "fallos y fabricantes")
     + await once("2.11.0", migrateHerbal, "hierbas, drogas y remedios")
     + await once("2.13.0", migrateForgeActs, "acciones de la forja")
+    + await once("2.14.0", migrateBows, "arcos y ballestas")
     + await migrateAttackOnlyAmmo().catch(err => { console.warn(`${MODULE_ID} | attackOnlyAmmo`, err); return 0; })
     + await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => { console.warn(`${MODULE_ID} | ventajas`, err); return 0; });
   await notifyUpdate(VERSION, previous);

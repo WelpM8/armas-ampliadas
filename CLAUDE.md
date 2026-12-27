@@ -142,6 +142,10 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 - **Puente de catálogo (`scripts/chult-bridge.mjs`):** las entradas legadas `ec_*` se enrutan a `ExpedicionChult.buildCatalogItem()`; no duplicar IDs entre `ec_*`, `hya_*` y `hya_adflora_*`.
 - **CSS aislado:** no reintroducir un bloque `:root` global en `styles/herbolario.css` para no colisionar con variables `--exp-*`.
 
+### Con *Bane Weapons 5e* (`bane-weapons-5e`)
+- Armería lo usa para sus bonos contra tipos de criatura (`scripts/bane-bridge.mjs`). Un bono nuevo de ese tipo se añade a `baneSpecsOf` **y** su tirada del motor lleva `!isBaneHandled(item, "<origen>")`: si falta una de las dos, no sale o sale doble. `tests/bane-link.test.mjs` lo prueba con el módulo real.
+- El bane que pone el DJ a mano no se toca nunca.
+
 ### Con *Heridas Graves* (`heridas-graves`)
 - Mantener la estructura de `flags["armas-ampliadas"].intoxication` y el método público `ArmasAmpliadas.recoverIntoxication(...)`.
 

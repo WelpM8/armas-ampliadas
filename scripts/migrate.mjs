@@ -188,6 +188,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.12.0": [
+    "<strong>Bane Weapons 5e 1.1:</strong> cada arma le entrega todos sus bonos contra tipos de criatura a la vez (runa, mejora, material, aceite), con su nombre en el chat. Antes solo iba el primero.",
+    "<strong>Tu bane se respeta:</strong> si le ponías uno a mano a un arma con runa o mejora, Armería lo borraba al sincronizar. Ya no, tampoco con la 1.0.",
+    "<strong>Aceite condensado:</strong> con Bane Weapons, su daño duraba cinco minutos más que el propio aceite. Ahora acaban juntos."
+  ],
   "2.11.9": [
     "<strong>Vino mataconjuros:</strong> era el único veneno que no pedía su salvación ni la mencionaba. Ahora pide Constitución CD 15 desde la ficha y deja un recordatorio en quien la falla.",
     "<strong>Hierba especia de mantequilla:</strong> su texto ya dice la CD (Constitución 10).",

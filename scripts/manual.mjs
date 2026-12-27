@@ -1174,7 +1174,7 @@ export function manualPages() {
     + UL([
       `${B("Midi-QOL + AC5e + DAE")}: las salvaciones de bombas, propiedades y runas se resuelven en el flujo de Midi-QOL. Las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres; las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.`,
       `${B("BG3 Inspired HUD")}: deja el ajuste del Panel de armas en modo ${B("Automático")} para integrarlo dentro de su barra con casilla de ataque, mejoras y franja de fiabilidad.`,
-      `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites se sincronizan solos con Midi-QOL.`,
+      `${B("bane-weapons-5e")}: sin configuración extra; los bonos contra tipos de criatura de Runas, Encantamientos, Mejoras, Materiales y Aceites van solos a ese módulo. Con la 1.1 van todos los del arma a la vez y el bane que pongas tú a mano no se toca.`,
       `${B("Expedición por Chult")}, el clima: la lluvia intensa y las tormentas mojan solas la pólvora al amanecer; si algún arma sigue seca, el DJ recibe un aviso para mojarla.`,
       `${B("Expedición por Chult")}, los alijos: al abrir uno puede aparecer algo del arsenal, en una tarjeta solo para el DJ con 1 hallazgo (2 con la picadora de carne): un arma con Marca o de material especial, armadura ligera o escudo, maderas y materiales de la selva, aceites, venenos o munición. Tiene ${B("Entregar a…")}, ${B("Abrir en el Generador")} y ${B("Descartar")}. La rareza sigue el nivel medio del grupo y sube un escalón con 18–20 en el alijo. Se activa, y se ajusta su probabilidad, en los ajustes.`,
       `${B("Expedición por Chult")}, las hierbas: todas las suyas salen de este Herbolario (desde su versión 1.56.0 no lleva otras). Lo que se forrajea y lo de los alijos llega sin identificar.`,
@@ -1251,7 +1251,7 @@ export function manualPages() {
         `${B("Heridas Graves")}: puente automático para listar y tratar adicciones activas de <em>Alcohol y drogas</em> en la Clínica (sin duplicar el +2 de Picadora de carne).`,
         `${B("Foundry v14 · dnd5e 6.1+ · Midi-QOL y AC5e")}: trabaja sobre las tiradas nativas de <code>dnd5e</code>, genera tarjetas interactivas de salvación en el chat y aplica efectos vía socket del DJ y DAE.`,
         `${B("BG3 Inspired HUD y Tidy 5e")}: en Tidy 5e el botón de La Forja aparece en la cabecera; con BG3 HUD el Panel de armas se integra en su barra con bono de ataque, casilla de mejoras, marcas y mantenimiento.`,
-        `${B("bane-weapons-5e")}: sincroniza automáticamente los bonos contra tipos de criatura de Runas, Encantamientos, Marcas y Aceites con Midi-QOL (protegiendo los compendios bloqueados).`
+        `${B("bane-weapons-5e")}: recibe todos los bonos contra tipos de criatura del arma (Runas, Encantamientos, Mejoras, Materiales y Aceites), cada uno con su nombre, sin tocar el que ponga el DJ (desde la 1.1; con la 1.0 solo cabe uno). Los compendios bloqueados no se tocan.`
       ]))
     ])
     + H2("fa-gear", "Ajustes")

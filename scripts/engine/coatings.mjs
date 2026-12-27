@@ -30,10 +30,13 @@ export function coatTargets(actor, { weapons = "any", ammo = true, damageTypes =
     .sort((a, b) => (b.system?.equipped ? 1 : 0) - (a.system?.equipped ? 1 : 0));
 }
 
-/** ¿Sigue activo el aceite? Una hora (diez minutos si es condensado). */
+/** Cuánto dura un aceite aplicado: una hora, o diez minutos si va condensado. */
+export const oilSeconds = (oil) => (oil?.prep === "condensed" ? 600 : 3600);
+
+/** ¿Sigue activo el aceite? */
 export const isOilActive = (oil) => {
   if (!oil) return false;
-  const dur = oil.prep === "condensed" ? 600 : 3600;
+  const dur = oilSeconds(oil);
   const now = globalThis.game?.time?.worldTime;
   if (oil.appliedWorldTime != null && now != null) return (now - oil.appliedWorldTime) < dur;
   return true;

@@ -1,3 +1,10 @@
+## 2.12.0
+
+- `bane-bridge.mjs`: `baneSpecsOf` da todos los bonos del arma y, con Bane Weapons 1.1 (`BaneWeapons.linkBanes`), se entregan todos con su origen. `baneSpecOf` sigue dando el primero, para la 1.0.
+- No se pisa el bane que ponga el DJ a mano (con ninguna de las dos versiones). Lo que la versión anterior guardó en ese sitio (`baneSyncedSource`) se pasa al suyo al cargar.
+- `oilSeconds` en `coatings.mjs`: el bane de un aceite acaba cuando el aceite. El condensado pedía 15 minutos en vez de 10.
+- `tests/bane-link.test.mjs` usa el Bane Weapons de verdad (`../bane-weapons-5e` o `AA_BANE_PATH`); si no está, se salta.
+
 ## 2.11.9
 
 - `pfr_spellslayerWine`: actividad de salvación (CON CD 15) con efecto de víctima, como los demás venenos de *Plants and Fungi of the Realms*. El dato ya estaba (`saveDC`), pero ni el texto ni la ficha lo usaban. El efecto es solo un recordatorio: no distingue lo arcano de lo divino. `pfr_butterspiceWeed` dice su CD.

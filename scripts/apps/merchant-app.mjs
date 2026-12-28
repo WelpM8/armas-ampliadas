@@ -18,11 +18,15 @@ import {
   MERCHANT_PRESETS,
   presetText,
   openMerchantForAll,
+  RESTOCK_STEPS,
   rerollMerchantStock,
+  rollDailyStock,
+  shopDay,
   sendMerchantToChat,
   tierOf,
   upsertMerchant
 } from "../merchants.mjs";
+import { isMeatgrinder } from "../settings.mjs";
 import { openForge } from "./forge-app.mjs";
 import { allCommissions, cancelCommission, commissionsPanelHTML, deliverCommission, deliverDue } from "../commissions.mjs";
 
@@ -56,7 +60,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
       applyPreset: function (_ev, target) {
         const p = MERCHANT_PRESETS[target?.dataset?.preset];
         if (!p) return;
-        this.draft = normalizeMerchant({ ...(this.draft ?? {}), workMode: "timed", ...p, dailyStock: [], ...presetText(target.dataset.preset) });
+        this.draft = normalizeMerchant({ ...(this.draft ?? {}), workMode: "timed", restock: 0, scarce: true, ...p, dailyStock: [], ...presetText(target.dataset.preset) });
         this.render();
       },
       filterSpec: function (_ev, target) { this.specFilter = target?.dataset?.spec || "all"; this.render(); },
@@ -197,14 +201,16 @@ export class MerchantCreatorApp extends ApplicationV2 {
       ? `<details class="aa-cap-mats"><summary>${esc(loc("Merchant.CapMatsCount", { n: matNames.length }))}: ${esc(matNames.slice(0, 5).join(", "))}<span class="aa-cap-more">${esc(loc("Merchant.CapMatsMore", { n: matNames.length - 5 }))}</span></summary><div>${esc(matNames.join(", "))}</div></details>`
       : esc(mats || loc("Merchant.None"));
     const arcane = t.maxArcaneRank ? `R${t.maxArcaneRank} ${t.allowArcaneMajor ? loc("Merchant.CapMajor") : loc("Merchant.CapMinor")}` : loc("Merchant.None");
-    return `<div class="aa-merchant-summary"><dl class="aa-cap-grid">
-      <dt>${esc(loc("Merchant.CapTabs"))}</dt><dd>${esc(tabs)}</dd>
-      <dt>${esc(loc("Merchant.CapStock"))}</dt><dd>${stockCount} ${esc(loc("Merchant.CapStockUnit"))}${updatedStr} · ${esc(loc("Merchant.CapSell"))} ${sellPct}%</dd>
-      <dt>${esc(loc("Merchant.CapMartial"))}</dt><dd>${t.maxMartialRank ? `R${t.maxMartialRank}` : esc(loc("Merchant.None"))} · ${esc(loc("Merchant.CapPaths"))}: ${esc(paths)}</dd>
+    // Lo del taller, solo en quien tiene taller: Volo y la tienda de expedición solo venden.
+    const forge = merchantTabs(m).every(k => k === "shop") ? "" : `      <dt>${esc(loc("Merchant.CapMartial"))}</dt><dd>${t.maxMartialRank ? `R${t.maxMartialRank}` : esc(loc("Merchant.None"))} · ${esc(loc("Merchant.CapPaths"))}: ${esc(paths)}</dd>
       <dt>${esc(loc("Merchant.CapMagic"))}</dt><dd>${esc(t.allowEnchantE ? loc("Merchant.Yes") : loc("Merchant.No"))} (E) · ${esc(loc("Merchant.CapArcane"))}: ${esc(arcane)}</dd>
       <dt>${esc(loc("Merchant.CapRunes"))}</dt><dd>${esc(loc(`Rarity.${t.maxRuneRarity}`))}</dd>
       <dt>${esc(loc("Merchant.CapMats"))}</dt><dd>${matsHtml}</dd>
-    </dl></div>`;
+`;
+    return `<div class="aa-merchant-summary"><dl class="aa-cap-grid">
+      <dt>${esc(loc("Merchant.CapTabs"))}</dt><dd>${esc(tabs)}</dd>
+      <dt>${esc(loc("Merchant.CapStock"))}</dt><dd>${stockCount} ${esc(loc("Merchant.CapStockUnit"))}${updatedStr} · ${esc(loc("Merchant.CapSell"))} ${sellPct}%</dd>
+${forge}    </dl></div>`;
   }
 
   async _commissionAction(target, what) {
@@ -258,6 +264,8 @@ export class MerchantCreatorApp extends ApplicationV2 {
         <label class="aa-check"><input type="checkbox" name="allowCraft"${d.allowCraft ? " checked" : ""}> ${esc(loc("Merchant.AllowCraft"))}</label>
       </div>
       ${d.allowCraft ? `<div class="form-group"><label>${esc(loc("Merchant.WorkModeLabel"))}</label><div class="form-fields"><select name="workMode">${["timed", "instant"].map(k => opt(k, loc(`Merchant.WorkMode.${k}`), d.workMode ?? "timed")).join("")}</select></div></div><p class="aa-hint">${esc(loc(`Merchant.WorkModeHint.${d.workMode ?? "timed"}`))}</p>` : ""}
+      ${d.allowBuy ? `<div class="form-group"><label>${esc(loc("Merchant.RestockLabel"))}</label><div class="form-fields"><select name="restock">${RESTOCK_STEPS.map(n => opt(String(n), loc(`Merchant.Restock.${n}`), String(d.restock ?? 0))).join("")}</select></div></div><p class="aa-hint">${esc(loc(d.restock ? "Merchant.RestockHint" : "Merchant.RestockOffHint"))}</p>` : ""}
+      ${d.allowBuy && d.specialty === "expedition" ? `<div class="aa-merchant-checks"><label class="aa-check"><input type="checkbox" name="scarce"${d.scarce ? " checked" : ""}> ${esc(loc("Merchant.Scarce"))}</label></div><p class="aa-hint">${esc(loc(isMeatgrinder("merchants") ? "Merchant.ScarceHint" : "Merchant.ScarceOff"))}</p>` : ""}
       ${this._capabilitiesSummary(d)}
       ${this._dailyStockEditorHTML(d)}
     </div>`;
@@ -317,7 +325,12 @@ export class MerchantCreatorApp extends ApplicationV2 {
       const t = ev.target;
       if (!t?.name || !this.draft) return;
       if (t.name === "stockSearch") { this.stockSearch = t.value; this.render(); return; }
-      if (t.type === "checkbox") this.draft[t.name] = t.checked;
+      if (t.type === "checkbox") {
+        this.draft[t.name] = t.checked;
+        // La escasez se nota al momento: se vuelve a sacar lo de hoy.
+        if (t.name === "scarce" && isMeatgrinder("merchants")) this.draft = { ...this.draft, ...rollDailyStock(this.draft) };
+      }
+      else if (t.name === "restock") { this.draft.restock = Number(t.value) || 0; this.draft.stockDay = shopDay(); }
       else if (t.name === "priceMult") this.draft.priceMult = Number(t.value) || 1;
       else if (t.name === "sellMult") this.draft.sellMult = Math.max(0, Math.min(1, Number(t.value) ?? 0.5));
       else {

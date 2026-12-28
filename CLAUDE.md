@@ -161,6 +161,7 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 
 ### La tienda de expedición (desde la 2.18.0)
 - Lo suyo es de *Expedición*: llega por `journeyWares()` y no se copia. Lo que ponemos aquí, en `OUTFIT_SHELF` (`data/outfitter.mjs`), con ids que existan. Una entrada con `fixed` lleva el precio cerrado: se pasa entera a `merchantPrice(cost, merchant, entrada)`. `tests/outfit-shop.test.mjs`.
+- **Las existencias se cambian en fila** (`inLine` en `merchants.mjs`): leer, descontar y guardar. Lo de reponer (`restock`, `stockDay`) va por `shopDay()`, nunca por el reloj a secas.
 
 ### Con *Heridas Graves* (`heridas-graves`)
 - Mantener la estructura de `flags["armas-ampliadas"].intoxication` y el método público `ArmasAmpliadas.recoverIntoxication(...)`.

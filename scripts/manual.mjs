@@ -1186,8 +1186,8 @@ export function manualPages() {
     + UL([
       `${B("Con Expedición por Chult 1.86.0")}: todo lo que trae para el viaje. Agua, raciones, repelente, recolectores, canoas, machetes, botas, sales, platos, remedios y pociones.`,
       `${B("De este módulo")}: cuerdas, garfios, faroles, máscaras, capas y alguna rareza. Sin Expedición solo vende eso.`,
-      `${B("Lo de hoy")}: las provisiones están siempre; lo demás cambia. Lo muy raro pide una ciudad y lo legendario, una metrópolis.`,
-      `${B("Con la Picadora de carne")}: menos cosas y la mitad de unidades.`,
+      `${B("Lo de hoy")}: las provisiones están siempre; lo demás cambia cada 3 días. Los días se eligen en ${B("Restocks")}, y vale para cualquier tienda. Lo muy raro pide una ciudad y lo legendario, una metrópolis.`,
+      `${B("Con la Picadora de carne")}: menos cosas y la mitad de unidades. Se quita con la casilla ${B("Scarcity with the Meat Grinder")}.`,
       `${B("Los precios")} se cambian en Expedición por Chult, en su ventana ${B("Expedition Prices")}, y valen para todas las tiendas.`
     ])
     + H2("fa-puzzle-piece", "Configuración recomendada por módulo")

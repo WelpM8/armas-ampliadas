@@ -5271,7 +5271,19 @@
       "GuideBargain": "{name}, your guide, knows the seller.",
       "PresetNote": {
         "expeditionShop": "Everything for the jungle. Come back and we'll buy what's left over. Don't, and we'll buy it from whoever finds it."
-      }
+      },
+      "RestockLabel": "Restocks",
+      "Restock": {
+        "0": "Only when I ask",
+        "1": "Every day",
+        "3": "Every 3 days",
+        "7": "Every week"
+      },
+      "RestockHint": "As days go by, its stock changes on its own and the shelves fill up again. Anything you added by hand changes too.",
+      "RestockOffHint": "What sells doesn't come back until you roll the die.",
+      "Scarce": "Scarcity with the Meat Grinder",
+      "ScarceHint": "A third less variety and half the units. Supplies are always there.",
+      "ScarceOff": "No effect right now: the Meat Grinder is off."
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",

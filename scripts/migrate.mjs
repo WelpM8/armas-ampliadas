@@ -188,6 +188,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.19.0": [
+    "<strong>Las tiendas reponen solas:</strong> en el Creador de mercaderes, Restocks. Cada día, cada 3 o cada semana. The Dry Boot viene con 3; las demás siguen como estaban hasta que lo cambies.",
+    "<strong>Escasez con la Picadora de carne:</strong> una casilla en The Dry Boot para quitarla o ponerla. Se nota al momento.",
+    "<strong>Corregido:</strong> si dos jugadores compraban a la vez en la misma tienda, se perdía una de las compras o se vendía dos veces lo último que quedaba.",
+    "<strong>Precios de menos de 1 po</strong> en plata o cobre: 5 sp en vez de 0.5 gp."
+  ],
   "2.18.0": [
     "<strong>The Dry Boot, la tienda de expedición:</strong> una plantilla nueva en el Creador de mercaderes (Outfitter). Con Expedición por Chult 1.86.0 vende todo lo suyo para el viaje: provisiones, equipo, platos, remedios y pociones. Aquí le añadimos cuerdas de seda, faroles, garfios y ropa de camino.",
     "<strong>Por estanterías:</strong> provisiones, agua y víveres, campamento, camino y canoa, ropa, botiquín y pociones. Las provisiones están siempre; lo demás cambia.",

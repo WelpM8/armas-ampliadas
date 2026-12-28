@@ -1,3 +1,14 @@
+## 2.19.0
+
+### Tiendas
+- **Reponer:** `restock` (0, 1, 3 o 7 días) y `stockDay` en cada mercader. `restockShops()` con `updateWorldTime` y `expedicion-chult.newDay`, solo el DJ activo y en una sola escritura. El día sale de `shopDay()`: el de Expedición si está activa, o el del reloj del mundo. De fábrica, 3 en la tienda de expedición y 0 en las demás.
+- **Escasez:** `scarce` en cada mercader (casilla en la tienda de expedición; puesta de fábrica).
+- El resumen del Creador no habla del taller en quien solo vende, y «Buscar por estilo» solo sale donde hay armas.
+- `priceHTML`: por debajo de 1 po, en plata o cobre.
+
+### Corregido
+- Comprar a la vez: las existencias se cambian en fila (`inLine`). Antes, dos compras simultáneas leían lo mismo y la segunda en guardar borraba la primera.
+
 ## 2.18.0
 
 ### Tienda de expedición

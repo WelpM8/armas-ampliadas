@@ -50,4 +50,28 @@ assert.equal(M.getMerchantById(await M.addMerchant("voloShop")).notes, "", "las 
 const buyer = { id: "a", items: [], system: { currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 } }, update: async () => assert.fail("no cobra"), createEmbeddedDocuments: async (_t, d) => { buyer.items.push(...d); return d; } };
 await M.buyShopItem(buyer, shop(), cat(shop(), "ec_sup_jug"), 2); assert.equal(buyer.items[0].system.quantity, 2);
 mods.set("expedicion-chult", { active: true, api: { supplyCatalog: () => { throw new Error("roto"); } } }); const warn = console.warn; console.warn = () => {}; assert.ok(M.merchantShopItems(shop()).length > 20, "un módulo roto no cierra la tienda"); console.warn = warn;
+mods.clear();
+
+// 7. La escasez se quita en cada tienda.
+mods.set("expedicion-chult", { active: true, api: { supplyCatalog: () => supplies, chultCatalog: () => rest, today: () => day7 } }); let day7 = 10; store.meatgrinder = "on";
+assert.equal(M.normalizeMerchant({}).scarce, true); for (let i = 0; i < 15; i++) { const s = M.rollDailyStock(shop({ scarce: false })).dailyStock; assert.equal(camp(s), 8); assert.ok(food(s) >= 30); } store.meatgrinder = "off";
+
+// 8. Reponer: a los días que toque, una vez, y solo quien lo tenga puesto. El día es el de Expedición; sin ella, el del reloj.
+{
+  store.merchants = []; const a = await M.addMerchant("expeditionShop"), b = await M.addMerchant("villageSmith"), get = M.getMerchantById, empty = async (id) => { store.merchants = store.merchants.map(m => (m.id === id ? { ...m, dailyStock: [{ id: "ec_sup_food", qty: 0 }] } : m)); };
+  assert.equal(get(a).restock, 3); assert.equal(get(b).restock, 0); assert.equal(get(a).stockDay, 10); await empty(a); await empty(b);
+  day7 = 12; assert.equal(await M.restockShops(), 0); day7 = 13; assert.deepEqual(await Promise.all([M.restockShops(), M.restockShops()]), [1, 0], "dos avisos del mismo día reponen una vez");
+  assert.ok(get(a).dailyStock.length > 20); assert.equal(get(a).stockDay, 13); assert.equal(get(b).dailyStock.length, 1); day7 = 4; assert.equal(await M.restockShops(), 0); assert.equal(get(a).stockDay, 4, "si el calendario vuelve atrás, cuenta desde ahí");
+  store.merchants = store.merchants.map(({ stockDay, restock, scarce, ...m }) => m); await M.restockShops(); assert.equal(get(a).stockDay, 4, "una tienda de antes empieza a contar hoy, sin perder su género");
+  game.user.isGM = false; day7 = 50; assert.equal(await M.restockShops(), 0); game.user.isGM = true; mods.clear(); game.time = { worldTime: 86400 * 5 + 10 }; assert.equal(M.shopDay(), 5);
+}
+
+// 9. Dos que compran a la vez: se descuentan las dos compras, y de lo que no queda no se vende dos veces.
+{
+  const S = await imp("socket.mjs"), slow = game.settings.set; store.merchants = [{ ...shop({ id: "q" }), dailyStock: [{ id: "moonrod", qty: 5 }, { id: "rope-kit", qty: 1 }] }]; M.registerMerchantSockets(); game.settings.set = async (m, k, v) => { await new Promise(r => setTimeout(r, 5)); return slow(m, k, v); };
+  const take = (id, qty) => S.asGM("consumeMerchantStock", { merchantId: "q", items: [{ id, qty }] }), left = (id) => M.getMerchantById("q").dailyStock.find(x => x.id === id).qty;
+  await Promise.all([take("moonrod", 2), take("moonrod", 1)]); assert.equal(left("moonrod"), 2); const r = await Promise.allSettled([take("rope-kit", 1), take("rope-kit", 1)]); assert.deepEqual(r.map(x => x.status).sort(), ["fulfilled", "rejected"]); assert.equal(left("rope-kit"), 0); game.settings.set = slow;
+}
+// 10. Precios pequeños, en su moneda.
+{ const { priceHTML } = await imp("apps/forge-app.mjs"), t = (n) => priceHTML(n).replace(/<[^>]+>/g, ""); assert.deepEqual([0.5, 0.54, 0.01, 1.5, 21, 1200, 0].map(t), ["5 sp", "54 cp", "1 cp", "1.5 gp", "21 gp", "1,200 gp", fmt("AA.Forge.Free")]); }
 console.log("OUTFIT_SHOP_OK");

@@ -131,7 +131,7 @@ export const MERCHANT_PRESETS = {
   herbalistShop: { settlement: "town", specialty: "herbalist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
   chultTraderShop: { settlement: "city", specialty: "chultTrader", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
   voloShop: { settlement: "city", specialty: "volo", priceMult: 1.2, sellMult: 0.3, allowBuy: true, allowCraft: false },
-  expeditionShop: { settlement: "city", specialty: "expedition", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false }
+  expeditionShop: { settlement: "city", specialty: "expedition", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false, restock: 3 }
 };
 /** Nombre y, si la tiene, la frase con la que se presenta una tienda recién creada (`Merchant.PresetNote.<clave>`). */
 export const presetText = (key) => ({ name: loc(`Merchant.PresetName.${key}`), notes: game.i18n?.has?.(`AA.Merchant.PresetNote.${key}`) ? loc(`Merchant.PresetNote.${key}`) : "" });
@@ -170,6 +170,16 @@ function normalizeDailyStock(raw) {
   return out;
 }
 
+/**
+ * Lo que cambia las existencias va en fila: leer, descontar y guardar. Si no, dos que compran a la vez leen lo mismo, y el segundo en guardar
+ * borra la compra del primero.
+ */
+let line = Promise.resolve();
+const inLine = (fn) => { const next = line.catch(() => {}).then(fn); line = next.catch(() => {}); return next; };
+
+/** Cada cuántos días puede reponer una tienda; 0 es nunca. */
+export const RESTOCK_STEPS = Object.freeze([0, 1, 3, 7]);
+
 export function normalizeMerchant(data = {}) {
   const settlement = SETTLEMENT_TIERS[data.settlement] ? data.settlement : "town";
   const specialty = MERCHANT_SPECIALTIES[data.specialty] ? data.specialty : "all";
@@ -189,7 +199,12 @@ export function normalizeMerchant(data = {}) {
     notes: String(data.notes || "").trim(),
     actorUuid: data.actorUuid ? String(data.actorUuid) : "",
     dailyStock: normalizeDailyStock(data.dailyStock),
-    stockUpdatedAt: Number(data.stockUpdatedAt) || 0
+    stockUpdatedAt: Number(data.stockUpdatedAt) || 0,
+    // Cada cuántos días cambia sola lo que tiene (0: solo cuando lo pida el DJ) y desde qué día cuenta.
+    restock: RESTOCK_STEPS.includes(Number(data.restock ?? NaN)) ? Number(data.restock) : specialty === "expedition" ? 3 : 0,
+    stockDay: data.stockDay !== null && data.stockDay !== undefined && Number.isFinite(Number(data.stockDay)) ? Number(data.stockDay) : null,
+    // Con la Picadora de carne, menos variedad y menos unidades (solo la tienda de expedición).
+    scarce: data.scarce !== false
   };
 }
 
@@ -223,9 +238,9 @@ function voloStock(catalog) {
   return Object.entries(rows).flatMap(([k, list]) => pickRandom(list, VOLO_ROTATES[k] ?? Infinity)).map(x => ({ id: x.id, qty: x.source === "volo" ? 1 : stockQtyFor(x) }));
 }
 
-/** Lo de hoy en la tienda de expedición: las provisiones siempre, y de lo demás un poco. Con la Picadora, menos cosas y menos de cada una. */
-function outfitStock(catalog) {
-  const hard = isMeatgrinder("merchants"), rows = {}, few = (n) => (hard ? Math.max(1, Math.floor(n * HARD_SHARE.units)) : n);
+/** Lo de hoy en la tienda de expedición: las provisiones siempre, y de lo demás un poco. Con la Picadora, menos cosas y menos de cada una, salvo que el DJ lo quite en esa tienda. */
+function outfitStock(catalog, scarce) {
+  const hard = scarce && isMeatgrinder("merchants"), rows = {}, few = (n) => (hard ? Math.max(1, Math.floor(n * HARD_SHARE.units)) : n);
   for (const x of catalog) (rows[x.cat] ??= []).push(x);
   const count = (x) => { const [a, b] = x.entry.stock ?? []; return few(b ? a + Math.floor(Math.random() * (b - a + 1)) : stockQtyFor(x)); };
   return Object.entries(rows).flatMap(([c, list]) => (c === "supplies" ? list : pickRandom(list, Math.ceil((OUTFIT_ROTATES[c] ?? 6) * (hard ? HARD_SHARE.kinds : 1))))).map(x => ({ id: x.id, qty: count(x) }));
@@ -237,7 +252,7 @@ export function rollDailyStock(merchant) {
   const size = tierOf(m).stockSize ?? 14;
   if (!catalog.length) return { dailyStock: [], stockUpdatedAt: Date.now() };
   if (m.specialty === "volo") return { dailyStock: voloStock(catalog), stockUpdatedAt: Date.now() };
-  if (m.specialty === "expedition") return { dailyStock: outfitStock(catalog), stockUpdatedAt: Date.now() };
+  if (m.specialty === "expedition") return { dailyStock: outfitStock(catalog, m.scarce), stockUpdatedAt: Date.now() };
   const byCat = {};
   for (const item of catalog) (byCat[item.cat] ??= []).push(item);
   const cats = Object.keys(byCat).sort((a, b) => shelfWeight(b) - shelfWeight(a)), total = cats.reduce((n, c) => n + shelfWeight(c), 0);
@@ -261,7 +276,7 @@ export function rollDailyStock(merchant) {
 export async function upsertMerchant(data) {
   let m = normalizeMerchant(data);
   if (m.allowBuy && !m.dailyStock.length) {
-    m = { ...m, ...rollDailyStock(m) };
+    m = { ...m, ...rollDailyStock(m), stockDay: shopDay() };
   }
   const list = [...getMerchants()];
   const idx = list.findIndex(x => x.id === m.id);
@@ -275,9 +290,42 @@ export async function upsertMerchant(data) {
 export async function rerollMerchantStock(merchantOrId) {
   const m = typeof merchantOrId === "string" ? getMerchantById(merchantOrId) : normalizeMerchant(merchantOrId);
   if (!m) return null;
-  const updated = await upsertMerchant({ ...m, ...rollDailyStock(m) });
+  const updated = await upsertMerchant({ ...m, ...rollDailyStock(m), stockDay: shopDay() });
   try { emit("merchantUpdated", { merchantId: updated.id }, "all"); } catch { /* noop */ }
   return updated;
+}
+
+const DAY = 86400;
+/** El día de hoy: el de Expedición por Chult si está activa (sus amaneceres no siempre mueven el reloj) o el del reloj del mundo. */
+export function shopDay() {
+  const ec = globalThis.game?.modules?.get?.("expedicion-chult"), day = ec?.active ? Number(ec.api?.today?.()) : NaN;
+  return Number.isFinite(day) ? day : Math.floor((Number(globalThis.game?.time?.worldTime) || 0) / DAY);
+}
+/** Repone las tiendas a las que les toca, en una sola escritura. Solo el DJ activo. Devuelve cuántas. */
+export function restockShops() {
+  if (!game.user?.isGM || (game.users?.activeGM && !game.users.activeGM.isSelf)) return Promise.resolve(0);
+  const run = async () => {
+    const day = shopDay(), done = []; let dirty = false;
+    const list = getMerchants().map(raw => {
+      const m = normalizeMerchant(raw);
+      if (!m.restock || !m.allowBuy) return raw;
+      // La primera vez, o si el DJ ha vuelto atrás el calendario, se empieza a contar hoy.
+      if (m.stockDay === null || m.stockDay > day) { dirty = true; return { ...m, stockDay: day }; }
+      if (day - m.stockDay < m.restock) return raw;
+      dirty = true; done.push(m.id);
+      return { ...m, ...rollDailyStock(m), stockDay: day };
+    });
+    if (dirty) await saveMerchants(list);
+    for (const merchantId of done) { try { emit("merchantUpdated", { merchantId }, "all"); } catch { /* noop */ } }
+    return done.length;
+  };
+  return inLine(run);
+}
+export function registerRestock() {
+  const go = () => restockShops().catch(err => console.warn(`${MODULE_ID} | reponer tiendas`, err));
+  Hooks.on("updateWorldTime", go);
+  Hooks.on("expedicion-chult.newDay", go);
+  go();
 }
 
 export async function deleteMerchant(id) {
@@ -962,7 +1010,7 @@ export async function addMerchant(key) {
 }
 
 export function registerMerchantSockets(onOpenWindow, onMerchantUpdated) {
-  register("consumeMerchantStock", async ({ merchantId, items }) => {
+  register("consumeMerchantStock", ({ merchantId, items }) => inLine(async () => {
     const list = [...getMerchants()];
     const idx = list.findIndex(m => m.id === merchantId);
     if (idx < 0) return { ok: true };
@@ -981,7 +1029,7 @@ export function registerMerchantSockets(onOpenWindow, onMerchantUpdated) {
     await saveMerchants(list);
     emit("merchantUpdated", { merchantId: m.id }, "all");
     return { ok: true };
-  });
+  }));
   register("openMerchantWindow", async ({ merchantId }) => {
     const m = getMerchantById(merchantId);
     if (m && onOpenWindow) onOpenWindow(m);

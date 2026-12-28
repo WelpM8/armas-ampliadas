@@ -86,6 +86,13 @@ const MAT_EFF = {
 };
 const matCatOf = (m) => MAT_CAT.wood.has(m) ? "wood" : MAT_CAT.cloth.has(m) ? "cloth" : MAT_CAT.crystal.has(m) ? "crystal" : "metal";
 
+/** El precio de una fila: por debajo de 1 po, en plata o en cobre («5 sp», no «0.5 gp»). */
+export function priceHTML(gp) {
+  if (!(gp > 0)) return esc(loc("Forge.Free"));
+  const cp = Math.round(gp * 100), [n, coin] = gp >= 1 ? [gp, "gp"] : cp % 10 ? [cp, "cp"] : [cp / 10, "sp"];
+  return `${n.toLocaleString(game.i18n.lang)} <small>${esc(loc(`Coin.${coin}`))}</small>`;
+}
+
 export class ForgeApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "armas-ampliadas-forge",
@@ -1034,7 +1041,7 @@ export class ForgeApp extends ApplicationV2 {
                 ${traitsHTML}
               </div>
               ${stock}
-              <span class="aa-wb-price aa-shop-price">${x.cost.toLocaleString(game.i18n.lang)} <small>${esc(loc("Coin.gp"))}</small></span>
+              <span class="aa-wb-price aa-shop-price">${priceHTML(x.cost)}</span>
               <div class="aa-wb-acts aa-shop-buy">
                 <input type="number" class="aa-shop-qty" data-qty-for="${esc(x.id)}" min="1"${maxAttr} step="1" value="1"${outOfStock ? " disabled" : ""} aria-label="${esc(loc("Forge.Quantity"))}">
                 <button type="button" class="wb-btn is-icon" data-action="addToCart" data-id="${esc(x.id)}" data-tooltip="${esc(loc("Merchant.AddCart"))}" aria-label="${esc(loc("Merchant.AddCart"))}"${outOfStock ? " disabled" : ""}><i class="fa-solid fa-cart-plus" inert></i></button>
@@ -1092,7 +1099,7 @@ export class ForgeApp extends ApplicationV2 {
           + `<select name="shopSort" aria-label="${esc(loc("Merchant.Sort.name"))}">${sortOpts}</select>`
           + (st.shopCat === "ammo" ? `<select name="shopAmmoType" aria-label="${esc(loc("Merchant.ShopAmmoType"))}">${ammoFilterOpts}</select>` : "")
           + `</div>`
-          + `<div class="aa-wb-chips aa-shop-toggles"><button type="button" class="aa-wb-chip" data-action="openStyle"><i class="fa-solid fa-magnifying-glass" inert></i> ${esc(loc("Style.Open"))}</button>${affToggle}${gmAllToggle}${payToggle}${hintIcon(st.shopAllCatalog ? loc("Merchant.ShopHint") : loc("Merchant.DailyHint"))}</div>`
+          + `<div class="aa-wb-chips aa-shop-toggles">${!availCats || availCats.has("weapons") ? `<button type="button" class="aa-wb-chip" data-action="openStyle"><i class="fa-solid fa-magnifying-glass" inert></i> ${esc(loc("Style.Open"))}</button>` : ""}${affToggle}${gmAllToggle}${payToggle}${hintIcon(st.shopAllCatalog ? loc("Merchant.ShopHint") : loc("Merchant.DailyHint"))}</div>`
           + `</div>`
           + (st.shopItems.length
             ? `<div class="aa-wb-list aa-shop-list">${rows}${st.shopItems.length > visibleShopItems.length ? `<div class="aa-wb-more"><span class="aa-muted">${esc(loc("Merchant.ShowingCount", { shown: visibleShopItems.length, total: st.shopItems.length }))}</span><button type="button" class="wb-btn" data-action="showMoreShop"><i class="fa-solid fa-angles-down" inert></i> ${esc(loc("Merchant.ShowMore", { n: Math.min(60, st.shopItems.length - visibleShopItems.length) }))}</button></div>` : ""}</div>`

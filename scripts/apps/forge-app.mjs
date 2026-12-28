@@ -666,7 +666,7 @@ export class ForgeApp extends ApplicationV2 {
       `<span><i class="fa-solid fa-location-dot" inert></i>${esc(loc(`Merchant.Settlement.${st.m.settlement}`))}</span>`,
       `<span><i class="fa-solid fa-user" inert></i>${esc(loc(`Merchant.Specialty.${st.m.specialty}`))}</span>`,
       st.m.priceMult !== 1 ? `<span data-tooltip="${esc(loc("Merchant.PriceMultLabel"))}"><i class="fa-solid fa-scale-unbalanced" inert></i>×${esc(st.m.priceMult)}</span>` : "",
-      guideBargain(st.m.specialty).pct ? `<span class="aa-guide-bargain" data-tooltip="${esc(loc("Merchant.GuideBargain", { name: guideBargain(st.m.specialty).label }))}"><i class="fa-solid fa-handshake" inert></i>−${esc(guideBargain(st.m.specialty).pct)} %</span>` : "",
+      guideBargain(st.m.specialty).pct ? `<span class="aa-guide-bargain" data-tooltip="${esc(guideBargain(st.m.specialty).text || loc("Merchant.GuideBargain", { name: guideBargain(st.m.specialty).label }))}"><i class="fa-solid fa-handshake" inert></i>−${esc(guideBargain(st.m.specialty).pct)} %</span>` : "",
       st.m.allowCraft ? `<span class="aa-work-${esc(st.m.workMode ?? "timed")}" data-tooltip="${esc(loc(`Merchant.WorkModeHint.${st.m.workMode ?? "timed"}`))}"><i class="fa-solid ${st.m.workMode === "instant" ? "fa-bolt" : "fa-hourglass-half"}" inert></i>${esc(loc(`Merchant.WorkMode.${st.m.workMode ?? "timed"}`))}</span>` : ""
     ].join("") : "";
     const mBanner = st.m ? `<div class="aa-wb-sign"><i class="fa-solid fa-store" inert></i><div class="aa-wb-sign-text"><div class="aa-wb-sign-name">${esc(st.m.name)}</div><div class="aa-wb-sign-meta">${mMeta}</div>${st.m.notes ? `<div class="aa-wb-sign-notes">${esc(st.m.notes)}</div>` : ""}</div><span class="aa-wb-spacer"></span>${mGmCtrls}</div>` : "";

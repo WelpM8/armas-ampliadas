@@ -53,8 +53,8 @@ const gone = one("ec_map_1"); mods.clear(); await assert.rejects(M.buyShopItem(b
 mods.set("heridas-graves", { active: true, api: { voloCatalog: () => { throw new Error("roto"); } } }); const warn = console.warn; console.warn = () => {}; assert.ok(M.merchantShopItems(volo).length > 20, "un módulo roto no cierra la tienda"); console.warn = warn; mods.clear();
 
 // 6. La plantilla y sus textos.
-const app = fs.readFileSync(path.join(ROOT, "scripts/apps/merchant-app.mjs"), "utf8"), presets = [...app.matchAll(/^ {2}(\w+): \{ settlement:/gm)].map(x => x[1]); assert.ok(presets.includes("voloShop"));
-for (const l of ["es", "en"]) { const T = L[l].AA.Merchant; for (const p of presets) assert.ok(T.Preset[p] && (T.PresetName[p] || p === "tavernShop" || p === "jewelerShop"), `${l} ${p}`); for (const c of ["curios", "books", "maps"]) assert.ok(T.ShopCat[c]); assert.ok(T.Specialty.volo); }
+const app = fs.readFileSync(path.join(ROOT, "scripts/apps/merchant-app.mjs"), "utf8"), presets = Object.keys(M.MERCHANT_PRESETS); assert.ok(presets.includes("voloShop"));
+for (const l of ["es", "en"]) { const T = L[l].AA.Merchant; for (const p of presets) assert.ok(T.Preset[p] && T.PresetName[p], `${l} ${p}`); for (const c of ["curios", "books", "maps"]) assert.ok(T.ShopCat[c]); assert.ok(T.Specialty.volo); }
 
 // 7. Nombres en inglés: la coma de dentro de un paréntesis no da la vuelta al nombre.
 for (const [a, b] of [["Crossbow, light", "Light Crossbow"], ["Paper Cartridges (ToH, 10)", "Paper Cartridges (ToH, 10)"], ["Potion Belt (8, AD)", "Potion Belt (8, AD)"], ["Arrows, barbed (20)", "Barbed Arrows"], ["kama ikada (collapsible raft)", "Kama Ikada (Collapsible Raft)"], ["Ring of Lucidity, Lesser", "Lesser Ring of Lucidity"]]) assert.equal(englishName(a), b);
@@ -67,4 +67,10 @@ for (const [pack, list] of Object.entries(docs)) {
   for (const d of list) assert.ok(ids.has(d.folder), `${pack}: ${d.name} suelto`);
   for (const f of tree) { assert.doesNotMatch(f.name, /AA\./, `${pack}: ${f.name}`); const n = list.filter(d => d.folder === f._id).length; assert.ok(n || tree.some(c => c.folder === f._id), `${pack}: ${f.name} vacía`); if (pack !== "paquetes") assert.ok(n <= 250, `${pack}: ${f.name} (${n})`); }
 }
+
+// 9. Las tiendas, para otros módulos (2.17.0): la lista, las plantillas y crear una (solo el DJ). Todo con nombre.
+for (const p of M.merchantPresets()) assert.doesNotMatch(`${p.name}`, /AA\.|undefined/, p.key);
+const before = M.merchantList().length, nid = await M.addMerchant("voloShop"), made = M.merchantList().find(m => m.id === nid);
+assert.equal(M.merchantList().length, before + 1); assert.equal(made.specialty, "volo"); assert.doesNotMatch(made.name + made.label, /AA\./); assert.deepEqual(Object.keys(made), ["id", "name", "specialty", "label"], "sin su género");
+assert.ok(M.getMerchantById(nid).dailyStock.length); assert.equal(await M.addMerchant("noexiste"), null); game.user.isGM = false; assert.equal(await M.addMerchant("voloShop"), null); game.user.isGM = true;
 console.log("VOLO_SHOP_OK");

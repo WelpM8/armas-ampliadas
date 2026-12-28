@@ -15,6 +15,7 @@ import {
   merchantShopItems,
   merchantTabs,
   normalizeMerchant,
+  MERCHANT_PRESETS,
   openMerchantForAll,
   rerollMerchantStock,
   sendMerchantToChat,
@@ -23,22 +24,6 @@ import {
 } from "../merchants.mjs";
 import { openForge } from "./forge-app.mjs";
 import { allCommissions, cancelCommission, commissionsPanelHTML, deliverCommission, deliverDue } from "../commissions.mjs";
-
-const MERCHANT_PRESETS = {
-  villageSmith: { settlement: "village", specialty: "smith", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  royalArmory: { settlement: "city", specialty: "all", priceMult: 1.15, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  arcaneTower: { settlement: "metropolis", specialty: "arcanist", priceMult: 1.25, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  alchemistShop: { settlement: "town", specialty: "alchemist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
-  jewelerShop: { settlement: "city", specialty: "jeweler", priceMult: 1.1, sellMult: 0.6, allowBuy: true, allowCraft: false },
-  tavernShop: { settlement: "town", specialty: "tavern", priceMult: 1, sellMult: 0.4, allowBuy: true, allowCraft: false },
-  weaponsDealerShop: { settlement: "town", specialty: "weaponsDealer", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  gunsmithShop: { settlement: "town", specialty: "gunsmith", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  monsterHunterGuild: { settlement: "city", specialty: "monsterHunter", priceMult: 1.1, sellMult: 0.55, allowBuy: true, allowCraft: true },
-  blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true },
-  herbalistShop: { settlement: "town", specialty: "herbalist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
-  chultTraderShop: { settlement: "city", specialty: "chultTrader", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  voloShop: { settlement: "city", specialty: "volo", priceMult: 1.2, sellMult: 0.3, allowBuy: true, allowCraft: false }
-};
 
 const { ApplicationV2 } = foundry.applications.api;
 const iconBtn = (act, icon, label, extra = "", cls = "") => `<button type="button" class="wb-btn is-icon is-big${cls ? ` ${cls}` : ""}" data-action="${act}" data-tooltip="${esc(label)}" aria-label="${esc(label)}"${extra}><i class="${icon}" inert></i></button>`;

@@ -176,7 +176,7 @@ for (const [packName, docs] of Object.entries(allPacks)) {
   assert.equal(orphans.length, 0, `Pack ${packName} has ${orphans.length} orphan folder docs`);
 }
 assert.ok(lootAppSrc.includes("tavernBrawl") && lootAppSrc.includes("gunpowderCache") && lootAppSrc.includes("relicVault"));
-assert.ok(merchSrc.includes("gunsmithShop") && merchSrc.includes("monsterHunterGuild") && merchSrc.includes("blackMarketShop"));
+{ const { MERCHANT_PRESETS } = await import("../scripts/merchants.mjs"); for (const p of ["gunsmithShop", "monsterHunterGuild", "blackMarketShop"]) assert.ok(MERCHANT_PRESETS[p] && merchSrc.includes("MERCHANT_PRESETS"), p); };
 
 // 1.75.0: Vendedor de armas — armas sin armas de fuego, munición (flechas y virotes), sin aceites, bombas ni pociones.
 {
@@ -186,7 +186,7 @@ assert.ok(merchSrc.includes("gunsmithShop") && merchSrc.includes("monsterHunterG
   assert.ok(dw.length > 50, `vende armas (${dw.length})`);
   assert.ok(!dw.some(x => x.entry?.book === "lockedLoaded" || x.entry?.props?.has?.("aaBlackpowder")), "sin armas de fuego");
   for (const cat of ["oils", "bombs", "potions"]) assert.equal(merchantShopItems(dealer, cat).length, 0, `sin ${cat}`);
-  assert.ok(merchSrc.includes("weaponsDealerShop"), "plantilla en la ventana de mercaderes");
+  assert.ok((await import("../scripts/merchants.mjs")).MERCHANT_PRESETS.weaponsDealerShop, "plantilla en la ventana de mercaderes");
 }
 
 console.log(`LOOT & MERCHANTS TESTS PASSED (wondrous=${wPool.length}, all=${allPool.length})`);

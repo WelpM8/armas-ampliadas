@@ -49,7 +49,7 @@ export function buildChultItem(id, qty = 1, opts = {}) {
 
 let bargains = null;
 /**
- * La rebaja que consigue el guía de Expedición por Chult en una tienda (1.65.0 o posterior): `{ pct, label }`. El precio se
+ * La rebaja de Expedición por Chult en una tienda (1.65.0 o posterior): `{ pct, label, text }`. `text` (1.84.0) la explica entera: el guía y lo ganado en la calle. El precio se
  * pide miles de veces al abrir un catálogo, así que se pregunta una vez por especialidad y se olvida al acabar el turno.
  */
 export function guideBargain(specialty = "") {
@@ -58,7 +58,7 @@ export function guideBargain(specialty = "") {
     let found = null;
     try { const ec = globalThis.game?.modules?.get?.("expedicion-chult"); found = ec?.active ? ec.api?.guideBargain?.(specialty) : null; } catch { found = null; }
     const pct = Math.min(90, Math.max(0, Number(found?.pct) || 0));
-    bargains.set(specialty, { pct, label: pct ? String(found.label ?? "") : "" });
+    bargains.set(specialty, { pct, label: pct ? String(found.label ?? "") : "", text: pct ? String(found.text ?? "") : "" });
   }
   return bargains.get(specialty);
 }

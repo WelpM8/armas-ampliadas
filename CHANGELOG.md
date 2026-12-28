@@ -1,3 +1,13 @@
+## 2.17.0
+
+### Tiendas para otros módulos
+- API: `ArmasAmpliadas.merchants()` (id, nombre y especialidad, sin el género), `openMerchant(id, actor?)`, `merchantPresets()` y `addMerchant(plantilla)`, esta solo para el DJ. Las usa *Expedición por Chult* 1.84.0 para poner las tiendas en la tarjeta de Puerto Nyanzaru.
+- `MERCHANT_PRESETS` pasa de `apps/merchant-app.mjs` a `merchants.mjs`.
+- La rebaja que manda Expedición puede traer su explicación entera (`text`): el guía y lo ganado en la calle.
+
+### Corregido
+- Las plantillas de taberna y joyería creaban un mercader llamado `AA.Merchant.PresetName.…`: les faltaba el nombre.
+
 ## 2.16.0
 
 ### La Tienda Patentada de Volo

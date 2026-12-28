@@ -5115,6 +5115,8 @@
       },
       "PresetName": {
         "villageSmith": "Herrería de la aldea",
+        "tavernShop": "La Taberna del Puerto",
+        "jewelerShop": "Joyería de la Ciudad",
         "royalArmory": "Armería Real",
         "arcaneTower": "Torre del Arcanista",
         "alchemistShop": "Botica del Alquimista",

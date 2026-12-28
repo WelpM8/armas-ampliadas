@@ -188,6 +188,11 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.17.0": [
+    "<strong>Las tiendas, en la ciudad:</strong> con Expedición por Chult 1.84.0, los mercaderes que elijas salen con un botón en la tarjeta de Puerto Nyanzaru y en su ventana. Cada jugador abre la tienda en su pantalla, sin que la abras tú para todos.",
+    "<strong>Rebajas de la calle:</strong> si se ganan un descuento por algo que pasa en la ciudad, los precios de ese día ya salen rebajados, y al pasar el ratón por la rebaja se lee de dónde viene.",
+    "<strong>Corregido:</strong> las plantillas de taberna y de joyería creaban un mercader sin nombre."
+  ],
   "2.16.0": [
     "<strong>La Tienda Patentada de Volo:</strong> una plantilla nueva en el Creador de mercaderes (Volo's Emporium). Vende doce curiosidades suyas (la pluma que mejora las historias, el verdadómetro, las botas de retirada estratégica…) y rarezas de otros libros. Es cara y compra barato.",
     "<strong>Con los otros módulos trae más:</strong> sus libros y su instrumental, de Heridas Graves 3.25.0, y mapas a sitios pequeños de Chult, de Expedición 1.83.0. Sus libros están siempre; los mapas cambian, de cuatro en cuatro.",

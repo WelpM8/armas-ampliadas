@@ -113,6 +113,23 @@ export const MERCHANT_SPECIALTIES = {
   volo: { key: "volo", tabs: ["shop"] }
 };
 
+/** Plantillas del creador de mercaderes (su nombre, en `Merchant.PresetName.<clave>`). */
+export const MERCHANT_PRESETS = {
+  villageSmith: { settlement: "village", specialty: "smith", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  royalArmory: { settlement: "city", specialty: "all", priceMult: 1.15, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  arcaneTower: { settlement: "metropolis", specialty: "arcanist", priceMult: 1.25, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  alchemistShop: { settlement: "town", specialty: "alchemist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
+  jewelerShop: { settlement: "city", specialty: "jeweler", priceMult: 1.1, sellMult: 0.6, allowBuy: true, allowCraft: false },
+  tavernShop: { settlement: "town", specialty: "tavern", priceMult: 1, sellMult: 0.4, allowBuy: true, allowCraft: false },
+  weaponsDealerShop: { settlement: "town", specialty: "weaponsDealer", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  gunsmithShop: { settlement: "town", specialty: "gunsmith", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  monsterHunterGuild: { settlement: "city", specialty: "monsterHunter", priceMult: 1.1, sellMult: 0.55, allowBuy: true, allowCraft: true },
+  blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true },
+  herbalistShop: { settlement: "town", specialty: "herbalist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
+  chultTraderShop: { settlement: "city", specialty: "chultTrader", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
+  voloShop: { settlement: "city", specialty: "volo", priceMult: 1.2, sellMult: 0.3, allowBuy: true, allowCraft: false }
+};
+
 export function tierOf(merchant) {
   return SETTLEMENT_TIERS[merchant?.settlement] ?? SETTLEMENT_TIERS.town;
 }
@@ -904,6 +921,18 @@ export async function openMerchantForAll(merchantOrId) {
   if (!m) return null;
   emit("openMerchantWindow", { merchantId: m.id }, "all");
   return m;
+}
+
+/* Para otros módulos (Expedición por Chult los pone en la tarjeta de la ciudad). Abrir la ventana es cosa de `main.mjs`. */
+/** Los mercaderes guardados, sin su género: `[{ id, name, specialty, label }]`. */
+export const merchantList = () => getMerchants().map(m => ({ id: m.id, name: m.name, specialty: m.specialty, label: loc(`Merchant.Specialty.${m.specialty}`) }));
+/** Las plantillas con las que se puede crear uno: `[{ key, name, specialty }]`. */
+export const merchantPresets = () => Object.entries(MERCHANT_PRESETS).map(([key, p]) => ({ key, name: loc(`Merchant.PresetName.${key}`), specialty: p.specialty }));
+/** El DJ: guarda uno nuevo a partir de una plantilla, con su género de hoy, y devuelve su id. */
+export async function addMerchant(key) {
+  const p = MERCHANT_PRESETS[key];
+  if (!p || !game.user?.isGM) return null;
+  return (await upsertMerchant({ workMode: "timed", ...p, name: loc(`Merchant.PresetName.${key}`) })).id;
 }
 
 export function registerMerchantSockets(onOpenWindow, onMerchantUpdated) {

@@ -5115,6 +5115,8 @@
       },
       "PresetName": {
         "villageSmith": "Village Smithy",
+        "tavernShop": "The Harbor Tavern",
+        "jewelerShop": "City Jeweler",
         "royalArmory": "Royal Armory",
         "arcaneTower": "Arcanist's Tower",
         "alchemistShop": "Alchemist's Apothecary",

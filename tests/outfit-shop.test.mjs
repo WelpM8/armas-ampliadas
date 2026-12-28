@@ -74,4 +74,8 @@ assert.equal(M.normalizeMerchant({}).scarce, true); for (let i = 0; i < 15; i++)
 }
 // 10. Precios pequeños, en su moneda.
 { const { priceHTML } = await imp("apps/forge-app.mjs"), t = (n) => priceHTML(n).replace(/<[^>]+>/g, ""); assert.deepEqual([0.5, 0.54, 0.01, 1.5, 21, 1200, 0].map(t), ["5 sp", "54 cp", "1 cp", "1.5 gp", "21 gp", "1,200 gp", fmt("AA.Forge.Free")]); }
+// 11. Lo que pesa el carrito y cómo quedaría de cargado, con la regla de la mesa.
+{ const moon = GEAR.find(g => g.id === "moonrod"), e = (qty) => ({ id: "moonrod", source: "gear", entry: moon, qty }), one = B.buildGear(moon).system; const w1 = one.weight.value * (one.quantity ?? 1); assert.ok(w1 > 0); assert.ok(Math.abs(M.cartLb([e(3)]) - w1 * 3) < 0.11);
+  const who = { system: { attributes: { encumbrance: { value: 60, max: 150 } } } }; assert.equal(M.loadAfter(who, 0), null); assert.equal(M.loadAfter({ system: {} }, 5), null); assert.deepEqual(M.loadAfter(who, 30), { lb: 30, cur: 90, max: 150, pct: 60, tier: 0 });
+  mods.set("heridas-graves", { active: true, api: {} }); assert.equal(M.loadAfter(who, 30).tier, 1); assert.equal(M.loadAfter(who, 60).tier, 2); mods.clear(); }
 console.log("OUTFIT_SHOP_OK");

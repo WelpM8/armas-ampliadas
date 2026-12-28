@@ -728,6 +728,23 @@ function builtOf(shopEntry) {
   return _builtCache.get(key);
 }
 
+/** Lo que pesa una compra, en libras: `[{ entrada, qty }]`. Un paquete pesa lo de todas sus unidades. */
+export function cartLb(entries) {
+  return Math.round((entries ?? []).reduce((n, c) => { const s = builtOf(c)?.system ?? {}; return n + (Number(s.weight?.value) || 0) * Math.max(1, Number(s.quantity) || 1) * (Number(c.qty) || 1); }, 0) * 10) / 10;
+}
+/**
+ * Cómo quedaría de cargado: `{ lb, cur, max, pct, tier }`, o null si no se sabe lo que aguanta. `tier`: 1 cargado, 2 muy cargado, con la regla que
+ * use la mesa (la de *Heridas Graves* si está activa; si no, la de dnd5e).
+ */
+export function loadAfter(actor, lb) {
+  const enc = actor?.system?.attributes?.encumbrance, max = Number(enc?.max) || 0, read = (mod, key) => { try { return game.settings.get(mod, key); } catch { return undefined; } };
+  if (!max || !lb) return null;
+  const metric = read("dnd5e", "metricWeightUnits") === true ? 6.8 / 15 : 1, cur = Math.round(((Number(enc.value) || 0) + lb * metric) * 10) / 10, pct = cur / max;
+  const hg = game.modules?.get?.("heridas-graves")?.active && read("heridas-graves", "autoEncumbrance") !== false, variant = hg ? read("heridas-graves", "encumbranceMode") === "variant5e" : read("dnd5e", "encumbrance") === "variant";
+  const [a, b] = variant ? [1 / 3, 2 / 3] : hg ? [0.5, 0.75] : [1, 1.0001];
+  return { lb, cur, max: Math.round(max), pct: Math.round(pct * 100), tier: pct >= b ? 2 : pct >= a ? 1 : 0 };
+}
+
 const _traitsCache = new Map();
 /** Los rasgos de un arma o armadura de la tienda (se guardan: la lista se repinta con cada letra del buscador). */
 export function shopTraits(shopEntry) {

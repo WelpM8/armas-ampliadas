@@ -1,3 +1,6 @@
+## 2.20.0
+- **Peso del carrito** (`cartLb`, `loadAfter` en `merchants.mjs`): libras de lo elegido y carga con la que quedaría el comprador, con los umbrales de *Heridas Graves* (Stroud o variante) o los de dnd5e.
+
 ## 2.19.0
 
 ### Tiendas

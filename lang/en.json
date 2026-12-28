@@ -5283,7 +5283,13 @@
       "RestockOffHint": "What sells doesn't come back until you roll the die.",
       "Scarce": "Scarcity with the Meat Grinder",
       "ScarceHint": "A third less variety and half the units. Supplies are always there.",
-      "ScarceOff": "No effect right now: the Meat Grinder is off."
+      "ScarceOff": "No effect right now: the Meat Grinder is off.",
+      "Load": {
+        "0": "Weighs {lb} lb: they'll be at {pct}% of their load",
+        "1": "Weighs {lb} lb: they'll be encumbered ({pct}%)",
+        "2": "Weighs {lb} lb: they'll be heavily encumbered ({pct}%)"
+      },
+      "LoadTip": "{name} would carry {cur} of {max}"
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",

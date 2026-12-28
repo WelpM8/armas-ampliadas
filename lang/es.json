@@ -5283,7 +5283,13 @@
       "RestockOffHint": "Lo que se venda no vuelve hasta que pulses el dado.",
       "Scarce": "Escasez con la Picadora de carne",
       "ScarceHint": "Un tercio menos de variedad y la mitad de unidades. Las provisiones están siempre.",
-      "ScarceOff": "Ahora no cambia nada: la Picadora de carne está apagada."
+      "ScarceOff": "Ahora no cambia nada: la Picadora de carne está apagada.",
+      "Load": {
+        "0": "Pesa {lb} lb: irá al {pct} % de su carga",
+        "1": "Pesa {lb} lb: irá cargado ({pct} %)",
+        "2": "Pesa {lb} lb: irá muy cargado ({pct} %)"
+      },
+      "LoadTip": "{name} llevaría {cur} de {max}"
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",

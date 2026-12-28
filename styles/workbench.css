@@ -500,6 +500,8 @@
 .aa-wb .aa-wb-cart.is-empty .wb-btn.is-icon { opacity: 0.5; cursor: default; }
 .aa-wb .aa-shop-cartbar-left.is-ok { color: var(--wb-good); }
 .aa-wb .aa-shop-cartbar-left.is-short { color: var(--wb-bad); }
+.aa-wb .aa-shop-cartbar-load.is-1, .aa-wb .aa-shop-cartbar-load.is-2 { color: var(--wb-bad); }
+.aa-wb .aa-shop-cartbar-load.is-2 { font-weight: 600; }
 .aa-wb .aa-wb-foot-preview { min-width: 0; }
 .aa-wb .aa-wb-foot-preview > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Con la acción en la barra, el resumen ya no se repite en el panel. */

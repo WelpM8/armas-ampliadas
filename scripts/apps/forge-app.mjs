@@ -29,7 +29,7 @@ import { BRAND_ELEMENTS, BRAND_MILESTONES } from "../data/brands.mjs";
 import { actorLevel, applyBrand, brandable, brandsOf, eligibleBrands, inscribeLore, removeBrand, rollBrandForMilestone } from "../brands.mjs";
 import {
   RARITY_ORDER, buyCartItems, buyShopItem, compareTraits, compareWithEquipped, filterArcaneOptions, filterMaterials, filterNyborOptions, filterRunestones, filterUpgradeOptions, maxNyborTier,
-  getMerchantById, inspectShopEntry, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
+  cartLb, getMerchantById, inspectShopEntry, loadAfter, maxArcaneTierIndex, merchantDailyItems, merchantPrice, merchantShopItems, merchantTabs,
   logShopTransaction, openMerchantForAll, rerollMerchantStock, resolveMerchant, sellActorItem, sellRate, sellAllLootItems, sellableItems, shopSummary, shopTraits
 } from "../merchants.mjs";
 import { COMMISSION_KINDS, cancelCommission, commissionDays, commissionPreviewNote, commissionsOf, commissionsPanelHTML, deliverCommission, durationLabel, isTimedMerchant, placeCommission } from "../commissions.mjs";
@@ -1075,10 +1075,11 @@ export class ForgeApp extends ApplicationV2 {
         const leftText = st.shopPay
           ? (rem >= 0 ? loc("Merchant.CartLeft", { gp: rem.toLocaleString(game.i18n.lang) }) : loc("Merchant.CartMissing", { gp: Math.abs(rem).toLocaleString(game.i18n.lang) }))
           : "";
+        const load = loadAfter(a, cartLb(cartArr)), loadHTML = load ? `. <span class="aa-shop-cartbar-load is-${load.tier}" data-tooltip="${esc(loc("Merchant.LoadTip", { name: a.name, cur: load.cur, max: load.max }))}">${esc(loc(`Merchant.Load.${load.tier}`, { lb: load.lb, pct: load.pct }))}</span>` : "";
         foot = cartArr.length
           ? `<footer class="aa-wb-foot aa-wb-cart${cartOpen ? " is-open" : ""}">${cartList}`
             + `<button type="button" class="wb-btn is-icon is-big aa-shop-cartbar-toggle" data-action="toggleCart" aria-expanded="${cartOpen}" aria-controls="aa-shop-cart-detail" data-tooltip="${esc(loc(cartOpen ? "Merchant.CartHide" : "Merchant.CartShow"))}" aria-label="${esc(loc(cartOpen ? "Merchant.CartHide" : "Merchant.CartShow"))}"><i class="fa-solid fa-cart-shopping" inert></i><b>${cartQty}</b></button>`
-            + `<div class="aa-wb-foot-info"><strong class="aa-shop-cartbar-total">${esc(st.shopPay ? money(cartTotal) : loc("Forge.Free"))}</strong><span>${esc(loc("Merchant.CartCount", { n: cartQty }))}${leftText ? `. <span class="aa-shop-cartbar-left${budgetCls}">${esc(leftText)}</span>` : ""}</span></div>`
+            + `<div class="aa-wb-foot-info"><strong class="aa-shop-cartbar-total">${esc(st.shopPay ? money(cartTotal) : loc("Forge.Free"))}</strong><span>${esc(loc("Merchant.CartCount", { n: cartQty }))}${leftText ? `. <span class="aa-shop-cartbar-left${budgetCls}">${esc(leftText)}</span>` : ""}${loadHTML}</span></div>`
             + `<span class="aa-wb-spacer"></span>`
             + `<button type="button" class="wb-btn is-big aa-shop-cartbar-clear" data-action="clearCart">${esc(loc("Merchant.ClearCart"))}</button>`
             + `<button type="button" class="wb-btn is-primary is-big aa-forge-cta" data-action="buyCart"${st.shopPay && rem < 0 ? " disabled" : ""}><i class="fa-solid fa-coins" inert></i> ${esc(st.shopPay ? `${loc("Merchant.CartPay")} ${money(cartTotal)}` : loc("Merchant.CartPay"))}</button>`

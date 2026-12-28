@@ -188,6 +188,9 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.20.0": [
+    "<strong>El carrito dice lo que pesa:</strong> antes de pagar se ve cuántas libras son y cómo quedaría de cargado quien compra, con la regla de carga de la mesa (la de Heridas Graves o la de dnd5e)."
+  ],
   "2.19.0": [
     "<strong>Las tiendas reponen solas:</strong> en el Creador de mercaderes, Restocks. Cada día, cada 3 o cada semana. The Dry Boot viene con 3; las demás siguen como estaban hasta que lo cambies.",
     "<strong>Escasez con la Picadora de carne:</strong> una casilla en The Dry Boot para quitarla o ponerla. Se nota al momento.",

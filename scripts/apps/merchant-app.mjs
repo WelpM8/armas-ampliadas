@@ -16,6 +16,7 @@ import {
   merchantTabs,
   normalizeMerchant,
   MERCHANT_PRESETS,
+  presetText,
   openMerchantForAll,
   rerollMerchantStock,
   sendMerchantToChat,
@@ -55,7 +56,7 @@ export class MerchantCreatorApp extends ApplicationV2 {
       applyPreset: function (_ev, target) {
         const p = MERCHANT_PRESETS[target?.dataset?.preset];
         if (!p) return;
-        this.draft = normalizeMerchant({ ...(this.draft ?? {}), workMode: "timed", ...p, dailyStock: [], name: loc(`Merchant.PresetName.${target.dataset.preset}`) });
+        this.draft = normalizeMerchant({ ...(this.draft ?? {}), workMode: "timed", ...p, dailyStock: [], ...presetText(target.dataset.preset) });
         this.render();
       },
       filterSpec: function (_ev, target) { this.specFilter = target?.dataset?.spec || "all"; this.render(); },

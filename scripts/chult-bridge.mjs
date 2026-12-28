@@ -23,6 +23,12 @@ function chultGear() {
   return Array.isArray(list) ? list.filter(e => isTravelGear(e) || isJourneyMedicine(e)) : [];
 }
 
+/** Todo lo de Expedición por Chult que vende la tienda de expedición. Con una versión anterior a la 1.86.0, sin provisiones. */
+export function journeyWares() {
+  const ec = globalThis.game?.modules?.get?.("expedicion-chult"), api = ec?.active ? ec.api ?? globalThis.ExpedicionChult : null;
+  try { return [...(api?.supplyCatalog?.() ?? []), ...chultGear()].filter(e => e?.id && Number(e.cost) >= 0); } catch (err) { console.warn("armas-ampliadas | tienda de expedición", err); return []; }
+}
+
 export function chultCatalog() {
   try {
     const api = chultApi(), res = api?.catalog?.() ?? api?.chultCatalog?.(), list = Array.isArray(res) ? res : [], mine = chultGear();

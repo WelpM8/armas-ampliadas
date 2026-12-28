@@ -5077,7 +5077,8 @@
         "herbalist": "Herbolario y Boticario",
         "chultTrader": "Mercader de Chult (Puerto Nyanzaru)",
         "barovia": "Barovia / horror gótico",
-        "volo": "Tienda Patentada de Volo"
+        "volo": "Tienda Patentada de Volo",
+        "expedition": "Tienda de expedición"
       },
       "ShopCat": {
         "all": "Todo disponible",
@@ -5093,7 +5094,14 @@
         "gear": "Equipo de aventura",
         "curios": "Curiosidades de Volo",
         "books": "Libros",
-        "maps": "Mapas"
+        "maps": "Mapas",
+        "supplies": "Provisiones",
+        "water": "Agua y víveres",
+        "camp": "Refugio y campamento",
+        "trail": "Camino, canoa y carga",
+        "wear": "Ropa y protección",
+        "care": "Botiquín y remedios",
+        "brews": "Pociones de viaje"
       },
       "ShopSearch": "Buscar",
       "ShopSearchPlaceholder": "Filtrar por nombre...",
@@ -5111,7 +5119,8 @@
         "weaponsDealerShop": "Vendedor de armas",
         "herbalistShop": "Herbolario",
         "chultTraderShop": "Mercader de Chult",
-        "voloShop": "Tienda de Volo"
+        "voloShop": "Tienda de Volo",
+        "expeditionShop": "Tienda de expedición"
       },
       "PresetName": {
         "villageSmith": "Herrería de la aldea",
@@ -5126,7 +5135,8 @@
         "weaponsDealerShop": "Armería y Flechería El Carcaj",
         "herbalistShop": "Herbolario y Botica de la Selva",
         "chultTraderShop": "Bazar de Puerto Nyanzaru",
-        "voloShop": "La Tienda Patentada de Volo"
+        "voloShop": "La Tienda Patentada de Volo",
+        "expeditionShop": "La Bota Seca"
       },
       "SellMultLabel": "Recompra de equipo (0 a 1)",
       "CapStock": "Escaparate del día",
@@ -5258,7 +5268,10 @@
         "trait": "deja de ser {trait}"
       },
       "CmpWith": "Comparada con {name}",
-      "GuideBargain": "{name}, el guía, conoce a quien vende."
+      "GuideBargain": "{name}, el guía, conoce a quien vende.",
+      "PresetNote": {
+        "expeditionShop": "Todo para la selva. Si vuelven, les compramos lo que sobre. Si no vuelven, se lo compramos a quien lo encuentre."
+      }
     },
     "Brand": {
       "Hint": "Apartado independiente para Marcas de Arma y Lore de los Reinos Olvidados (sin coste de oro ni ranuras de encantamiento). Despiertan a nivel {level} de personaje (hitos 1, 5, 11 y 17).",

@@ -159,6 +159,9 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 - Lo de Volo solo lo vende Volo. Sus curiosidades, en `data/volo-goods.mjs`; sus libros e instrumental son de *Heridas Graves* y sus mapas, de *Expedición*: llegan por `voloCatalog()` y `buildVoloItem(id)` (`volo-bridge.mjs`) y no se copian.
 - **Carpetas de los compendios:** `folderKeyOf` y `gearFolder` (`build.mjs`). Un objeto nuevo sin sitio propio cae en «Equipo de aventura»; `tests/volo-shop.test.mjs` falla si alguna carpeta pasa de 250.
 
+### La tienda de expedición (desde la 2.18.0)
+- Lo suyo es de *Expedición*: llega por `journeyWares()` y no se copia. Lo que ponemos aquí, en `OUTFIT_SHELF` (`data/outfitter.mjs`), con ids que existan. Una entrada con `fixed` lleva el precio cerrado: se pasa entera a `merchantPrice(cost, merchant, entrada)`. `tests/outfit-shop.test.mjs`.
+
 ### Con *Heridas Graves* (`heridas-graves`)
 - Mantener la estructura de `flags["armas-ampliadas"].intoxication` y el método público `ArmasAmpliadas.recoverIntoxication(...)`.
 

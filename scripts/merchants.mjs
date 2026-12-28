@@ -17,9 +17,10 @@ import { englishName } from "./names.mjs";
 import { addGold, payGold, purseCp } from "./money.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
 import { asGM, emit, register } from "./socket.mjs";
-import { buildChultItem, chultCatalog, guideBargain, isTravelGear } from "./chult-bridge.mjs";
+import { buildChultItem, chultCatalog, guideBargain, isTravelGear, journeyWares } from "./chult-bridge.mjs";
 import { VOLO_GOODS, VOLO_SHELF } from "./data/volo-goods.mjs";
 import { buildVoloWare, voloWares } from "./volo-bridge.mjs";
+import { HARD_SHARE, OUTFIT_ROTATES, OUTFIT_SHELF, outfitCat } from "./data/outfitter.mjs";
 
 export const RARITY_ORDER = ["common", "uncommon", "rare", "veryRare", "legendary"];
 const rarityIdx = (r) => {
@@ -110,7 +111,9 @@ export const MERCHANT_SPECIALTIES = {
   herbalist: { key: "herbalist", tabs: ["rounds", "shop"] },
   chultTrader: { key: "chultTrader", tabs: ["upgrades", "materials", "rounds", "shop"] },
   // Lo suyo y lo de sus libros, sin mirar el tamaño del pueblo: la tienda viaja con él.
-  volo: { key: "volo", tabs: ["shop"] }
+  volo: { key: "volo", tabs: ["shop"] },
+  // Lo de Expedición por Chult y lo que le pega de aquí (`data/outfitter.mjs`).
+  expedition: { key: "expedition", tabs: ["shop"] }
 };
 
 /** Plantillas del creador de mercaderes (su nombre, en `Merchant.PresetName.<clave>`). */
@@ -127,8 +130,11 @@ export const MERCHANT_PRESETS = {
   blackMarketShop: { settlement: "city", specialty: "blackMarket", priceMult: 1.25, sellMult: 0.45, allowBuy: true, allowCraft: true },
   herbalistShop: { settlement: "town", specialty: "herbalist", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false },
   chultTraderShop: { settlement: "city", specialty: "chultTrader", priceMult: 1.05, sellMult: 0.5, allowBuy: true, allowCraft: true },
-  voloShop: { settlement: "city", specialty: "volo", priceMult: 1.2, sellMult: 0.3, allowBuy: true, allowCraft: false }
+  voloShop: { settlement: "city", specialty: "volo", priceMult: 1.2, sellMult: 0.3, allowBuy: true, allowCraft: false },
+  expeditionShop: { settlement: "city", specialty: "expedition", priceMult: 1, sellMult: 0.5, allowBuy: true, allowCraft: false }
 };
+/** Nombre y, si la tiene, la frase con la que se presenta una tienda recién creada (`Merchant.PresetNote.<clave>`). */
+export const presetText = (key) => ({ name: loc(`Merchant.PresetName.${key}`), notes: game.i18n?.has?.(`AA.Merchant.PresetNote.${key}`) ? loc(`Merchant.PresetNote.${key}`) : "" });
 
 export function tierOf(merchant) {
   return SETTLEMENT_TIERS[merchant?.settlement] ?? SETTLEMENT_TIERS.town;
@@ -217,12 +223,21 @@ function voloStock(catalog) {
   return Object.entries(rows).flatMap(([k, list]) => pickRandom(list, VOLO_ROTATES[k] ?? Infinity)).map(x => ({ id: x.id, qty: x.source === "volo" ? 1 : stockQtyFor(x) }));
 }
 
+/** Lo de hoy en la tienda de expedición: las provisiones siempre, y de lo demás un poco. Con la Picadora, menos cosas y menos de cada una. */
+function outfitStock(catalog) {
+  const hard = isMeatgrinder("merchants"), rows = {}, few = (n) => (hard ? Math.max(1, Math.floor(n * HARD_SHARE.units)) : n);
+  for (const x of catalog) (rows[x.cat] ??= []).push(x);
+  const count = (x) => { const [a, b] = x.entry.stock ?? []; return few(b ? a + Math.floor(Math.random() * (b - a + 1)) : stockQtyFor(x)); };
+  return Object.entries(rows).flatMap(([c, list]) => (c === "supplies" ? list : pickRandom(list, Math.ceil((OUTFIT_ROTATES[c] ?? 6) * (hard ? HARD_SHARE.kinds : 1))))).map(x => ({ id: x.id, qty: count(x) }));
+}
+
 export function rollDailyStock(merchant) {
   const m = normalizeMerchant(merchant);
   const catalog = merchantShopItems(m, "all");
   const size = tierOf(m).stockSize ?? 14;
   if (!catalog.length) return { dailyStock: [], stockUpdatedAt: Date.now() };
   if (m.specialty === "volo") return { dailyStock: voloStock(catalog), stockUpdatedAt: Date.now() };
+  if (m.specialty === "expedition") return { dailyStock: outfitStock(catalog), stockUpdatedAt: Date.now() };
   const byCat = {};
   for (const item of catalog) (byCat[item.cat] ??= []).push(item);
   const cats = Object.keys(byCat).sort((a, b) => shelfWeight(b) - shelfWeight(a)), total = cats.reduce((n, c) => n + shelfWeight(c), 0);
@@ -294,10 +309,12 @@ export function merchantTabs(merchant) {
   });
 }
 
-export function merchantPrice(cost, merchant) {
+/** Lo que cobra. `fixed`: el precio ya está cerrado (lo ha puesto el DJ en Expedición, o lleva dentro la Picadora) y esta no le suma nada. */
+export function merchantPrice(cost, merchant, { fixed = false } = {}) {
   const n = Number(cost) || 0;
   if (!merchant || n <= 0) return n;
-  const mg = isMeatgrinder("merchants") ? 1.25 : 1;
+  const mg = !fixed && isMeatgrinder("merchants") ? 1.25 : 1;
+  if (fixed && priceFactor(merchant) === 1) return cents(n);
   return roundPrice(n * priceFactor(merchant) * mg);
 }
 /** Por cuánto multiplica: el ajuste de la tienda y la rebaja del guía de Expedición por Chult. */
@@ -417,6 +434,14 @@ function voloShopItems(merchant, category) {
   const guests = voloWares().map(e => ({ id: e.id, source: "volo", cat: e.cat, en: e.en, es: e.es, img: e.img || DEFAULT_IMG.gear, rarity: e.rarity || "common", cost: merchantPrice(e.cost, merchant), entry: e }));
   return [...own, ...guests].filter(x => category === "all" || x.cat === category);
 }
+/** La tienda de expedición: provisiones, equipo, platos, remedios y pociones de Expedición por Chult, y lo que pone este módulo. */
+function outfitItems(merchant, category) {
+  const max = rarityIdx(tierOf(merchant).maxRarity), byId = new Map(GEAR.map(g => [g.id, g]));
+  const own = Object.entries(OUTFIT_SHELF).map(([id, cat]) => [byId.get(id), cat]).filter(([g]) => g)
+    .map(([g, cat]) => ({ id: g.id, source: "gear", cat, en: englishName(g.en), es: g.es, img: ITEM_ICONS[g.id] ?? DEFAULT_IMG.gear, rarity: g.rarity || "common", cost: merchantPrice(entryCostGp(g.cost), merchant), entry: g }));
+  const theirs = journeyWares().map(e => ({ id: e.id, source: "chult", cat: outfitCat(e), en: e.en, es: e.es, img: e.img || DEFAULT_IMG.gear, rarity: e.rarity || "common", cost: merchantPrice(e.cost, merchant, e), entry: e }));
+  return [...theirs, ...own].filter(x => rarityIdx(x.rarity) <= max && (category === "all" || x.cat === category));
+}
 const byName = (items) => {
   const isEs = (game.i18n?.lang ?? "es").startsWith("es");
   return items.sort((a, b) => (isEs ? a.es : a.en).localeCompare(isEs ? b.es : b.en, isEs ? "es" : "en"));
@@ -425,6 +450,7 @@ const byName = (items) => {
 export function merchantShopItems(merchant, category = "all") {
   if (!merchant) return [];
   if (merchant.specialty === "volo") return byName(voloShopItems(merchant, category));
+  if (merchant.specialty === "expedition") return byName(outfitItems(merchant, category));
   const tier = tierOf(merchant);
   const maxR = rarityIdx(tier.maxRarity);
   const items = [];
@@ -490,14 +516,14 @@ export function merchantShopItems(merchant, category = "all") {
       if (sp === "tavern" && c.chultKind !== "expPotion" && c.chultKind !== "remedy") continue;
       if (sp === "blackMarket" && c.chultKind !== "mpPotion" && c.chultKind !== "herbalMed") continue;
       if (rarityIdx(c.rarity) > maxR) continue;
-      items.push({ id: c.id, source: "chult", cat: "potions", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.potions, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
+      items.push({ id: c.id, source: "chult", cat: "potions", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.potions, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant, c), entry: c });
     }
   }
   if ((category === "all" || category === "herbs") && ["all", "herbalist", "alchemist", "chultTrader", "monsterHunter", "blackMarket"].includes(sp)) {
     for (const c of chultCatalog()) {
       if (c.cat !== "herbs") continue;
       if (rarityIdx(c.rarity) > maxR) continue;
-      items.push({ id: c.id, source: "chult", cat: "herbs", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.herbs, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
+      items.push({ id: c.id, source: "chult", cat: "herbs", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.herbs, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant, c), entry: c });
     }
   }
   if ((category === "all" || category === "ammo") && !["alchemist", "jeweler", "tavern", "herbalist"].includes(sp)) {
@@ -551,7 +577,7 @@ export function merchantShopItems(merchant, category = "all") {
   if ((category === "all" || category === "gear") && ["all", "chultTrader", "tavern"].includes(sp)) {
     for (const c of chultCatalog()) {
       if (!isTravelGear(c) || (sp === "tavern" && c.chultKind !== "meal") || rarityIdx(c.rarity) > maxR) continue;
-      items.push({ id: c.id, source: "chult", cat: "gear", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.gear, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
+      items.push({ id: c.id, source: "chult", cat: "gear", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.gear, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant, c), entry: c });
     }
   }
   return byName(items);
@@ -932,7 +958,7 @@ export const merchantPresets = () => Object.entries(MERCHANT_PRESETS).map(([key,
 export async function addMerchant(key) {
   const p = MERCHANT_PRESETS[key];
   if (!p || !game.user?.isGM) return null;
-  return (await upsertMerchant({ workMode: "timed", ...p, name: loc(`Merchant.PresetName.${key}`) })).id;
+  return (await upsertMerchant({ workMode: "timed", ...p, ...presetText(key) })).id;
 }
 
 export function registerMerchantSockets(onOpenWindow, onMerchantUpdated) {

@@ -116,6 +116,8 @@ Hooks.once("ready", () => {
   registerBaneBridge();
   registerFlashGuard();
   registerMerchantSockets((m) => openForge(null, m), (id) => ForgeApp.refreshMerchant(id));
+  // Expedición lee los precios nuevos en este mismo aviso: se repinta después.
+  Hooks.on("expedicion-chult.prices", () => setTimeout(() => ForgeApp.refreshPrices(), 50));
   globalThis.ArmasAmpliadas = { id: MODULE_ID, contraband, isMeatgrinder, openUpdate: () => new UpdateApp().render({ force: true }), openDiagnostics, runDiagnostics, openForge, openMerchants, merchants: merchantList, merchantPresets, addMerchant, openMerchant: (id, actor = null) => { const m = getMerchantById(id); return m ? openForge(actor, m) : null; }, openLoot, openStyleFinder, openRivals, openManual: openForgeManual, enchant, applyMaterial, applyFazBodyMaterial, buildFazFeat, buildFazFirearm, applyBrand, removeBrand, inscribeLore, setWet, toggleGlow, syncPacks, syncWeaponBane, renderHud, reload, repair, foulFirearms, tendFirearms, applyFirearmQuality, llFixMalfunction, llHummingbirdReload, llUseHexBreaker, setIntoxicationLevel, adjustIntoxication, recoverIntoxication, drink, drinkingStatus, cureHangover, applyHangover, wakeUp, drugName, refreshImportedItems, herbolario: herbolarioApi };
   const mod = game.modules?.get(MODULE_ID);
   if (mod) mod.api = globalThis.ArmasAmpliadas;

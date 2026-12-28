@@ -1181,6 +1181,15 @@ export function manualPages() {
       `${B("Con Expedición por Chult")}: mapas a sitios pequeños de la selva, cuatro al día. Bajan la CD para llegar, y cada uno tiene un error que solo conoce el DJ.`,
       `${B("Para que lo vea un jugador")}: abre la tienda para todos, o ponla a un PNJ, como cualquier otro mercader. El DJ ve todo con ${B("Ver todo el catálogo (DJ)")}.`
     ])
+    + H2("fa-campground", "La Bota Seca, la tienda de expedición")
+    + P(`Plantilla ${B("Outfitter")} del Creador de mercaderes (${B("The Dry Boot")}). Vende lo que hace falta para meterse en la selva y volver.`)
+    + UL([
+      `${B("Con Expedición por Chult 1.86.0")}: todo lo que trae para el viaje. Agua, raciones, repelente, recolectores, canoas, machetes, botas, sales, platos, remedios y pociones.`,
+      `${B("De este módulo")}: cuerdas, garfios, faroles, máscaras, capas y alguna rareza. Sin Expedición solo vende eso.`,
+      `${B("Lo de hoy")}: las provisiones están siempre; lo demás cambia. Lo muy raro pide una ciudad y lo legendario, una metrópolis.`,
+      `${B("Con la Picadora de carne")}: menos cosas y la mitad de unidades.`,
+      `${B("Los precios")} se cambian en Expedición por Chult, en su ventana ${B("Expedition Prices")}, y valen para todas las tiendas.`
+    ])
     + H2("fa-puzzle-piece", "Configuración recomendada por módulo")
     + UL([
       `${B("Midi-QOL + AC5e + DAE")}: las salvaciones de bombas, propiedades y runas se resuelven en el flujo de Midi-QOL. Las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres; las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.`,

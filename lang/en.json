@@ -5077,7 +5077,8 @@
         "herbalist": "Herbalist & Apothecary",
         "barovia": "Barovia (Mists & Horror)",
         "chultTrader": "Chult Trader (Port Nyanzaru)",
-        "volo": "Volo's Patented Emporium"
+        "volo": "Volo's Patented Emporium",
+        "expedition": "Expedition Outfitter"
       },
       "ShopCat": {
         "all": "All available",
@@ -5093,7 +5094,14 @@
         "gear": "Adventuring gear",
         "curios": "Volo's curios",
         "books": "Books",
-        "maps": "Maps"
+        "maps": "Maps",
+        "supplies": "Supplies",
+        "water": "Water & provisions",
+        "camp": "Shelter & camp",
+        "trail": "Trail, canoe & cargo",
+        "wear": "Clothing & protection",
+        "care": "Medicine & remedies",
+        "brews": "Travel potions"
       },
       "ShopSearch": "Search",
       "ShopSearchPlaceholder": "Filter by name...",
@@ -5111,7 +5119,8 @@
         "weaponsDealerShop": "Weapons & Arrows",
         "herbalistShop": "Herbalist",
         "chultTraderShop": "Chult Trader",
-        "voloShop": "Volo's Emporium"
+        "voloShop": "Volo's Emporium",
+        "expeditionShop": "Outfitter"
       },
       "PresetName": {
         "villageSmith": "Village Smithy",
@@ -5126,7 +5135,8 @@
         "weaponsDealerShop": "The Quiver & Blade",
         "herbalistShop": "Jungle Herbalist & Apothecary",
         "chultTraderShop": "Port Nyanzaru Bazaar",
-        "voloShop": "Volo's Patented Emporium"
+        "voloShop": "Volo's Patented Emporium",
+        "expeditionShop": "The Dry Boot"
       },
       "SellMultLabel": "Item buyback rate (0 to 1)",
       "CapStock": "Daily showcase",
@@ -5258,7 +5268,10 @@
         "trait": "no longer {trait}"
       },
       "CmpWith": "Compared with {name}",
-      "GuideBargain": "{name}, your guide, knows the seller."
+      "GuideBargain": "{name}, your guide, knows the seller.",
+      "PresetNote": {
+        "expeditionShop": "Everything for the jungle. Come back and we'll buy what's left over. Don't, and we'll buy it from whoever finds it."
+      }
     },
     "Brand": {
       "Hint": "Separate section for Weapon Brands and Forgotten Realms Lore (no gold cost or enchantment slots). Brands awaken at character level {level} (milestones 1, 5, 11, and 17).",

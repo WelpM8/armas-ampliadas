@@ -188,6 +188,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.18.0": [
+    "<strong>The Dry Boot, la tienda de expedición:</strong> una plantilla nueva en el Creador de mercaderes (Outfitter). Con Expedición por Chult 1.86.0 vende todo lo suyo para el viaje: provisiones, equipo, platos, remedios y pociones. Aquí le añadimos cuerdas de seda, faroles, garfios y ropa de camino.",
+    "<strong>Por estanterías:</strong> provisiones, agua y víveres, campamento, camino y canoa, ropa, botiquín y pociones. Las provisiones están siempre; lo demás cambia.",
+    "<strong>Con la Picadora de carne</strong> hay menos cosas y menos unidades de cada una.",
+    "<strong>Precios a tu gusto:</strong> si cambias uno en Expedición por Chult, vale en todas las tiendas y es el que se cobra, sin el 25 % de la Picadora."
+  ],
   "2.17.0": [
     "<strong>Las tiendas, en la ciudad:</strong> con Expedición por Chult 1.84.0, los mercaderes que elijas salen con un botón en la tarjeta de Puerto Nyanzaru y en su ventana. Cada jugador abre la tienda en su pantalla, sin que la abras tú para todos.",
     "<strong>Rebajas de la calle:</strong> si se ganan un descuento por algo que pasa en la ciudad, los precios de ese día ya salen rebajados, y al pasar el ratón por la rebaja se lee de dónde viene.",

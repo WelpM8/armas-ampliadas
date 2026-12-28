@@ -1,3 +1,15 @@
+## 2.18.0
+
+### Tienda de expedición
+- Especialidad `expedition` y plantilla `expeditionShop` (*La Bota Seca* / *The Dry Boot*). Datos en `data/outfitter.mjs`: estanterías, lo que pone este módulo (`OUTFIT_SHELF`) y cuánto rota.
+- Lo de *Expedición por Chult* llega por `journeyWares()` (`chult-bridge.mjs`): `supplyCatalog()` y `chultCatalog()`. Sin él, la tienda abre con lo de aquí; con una versión anterior a la 1.86.0, sin provisiones.
+- **Balance, a propósito:** con la Picadora de carne, dos tercios de las cosas y la mitad de unidades. Las provisiones nunca faltan del todo.
+- Una plantilla puede traer su frase (`Merchant.PresetNote.<clave>`).
+
+### Precios
+- `merchantPrice(cost, merchant, { fixed })`: un precio cerrado en Expedición no lleva el 25 % de la Picadora. El ajuste de la tienda y la rebaja del día sí cuentan. Vale en todas las tiendas.
+- Al cambiar un precio en Expedición, la tienda abierta se repinta.
+
 ## 2.17.0
 
 ### Tiendas para otros módulos

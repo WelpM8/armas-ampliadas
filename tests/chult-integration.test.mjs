@@ -43,7 +43,9 @@ globalThis.game = {
 };
 
 const ecBridge = await import(ecPath);
+const ecPrices = await import(new URL("./prices.mjs", ecPath)).catch(() => null);
 const ecApi = {
+  supplyCatalog: ecPrices?.supplyCatalog,
   chultCatalog: ecBridge.chultCatalogEntries,
   buildCatalogItem: ecBridge.buildChultCatalogItem
 };
@@ -114,6 +116,12 @@ assert.ok(!chultAll.some(x => x.cat === "bombs"));
   assert.ok(tavern.length > 0 && tavern.every(x => x.entry.chultKind === "meal"), "la taberna vende los platos de viaje, no los machetes");
   const plate = inspectShopEntry(tavern[0]); assert.ok(plate?.name && plate.description);
   assert.equal(new Set(merchantShopItems(chultShop, "gear").map(x => x.id)).size, merchantShopItems(chultShop, "gear").length, "nada sale dos veces"); }
+
+// La tienda de expedición (2.18.0) vende todo lo que Expedición ha creado, cada cosa en su estantería, y lo monta.
+{ const { OUTFIT_CATS, OUTFIT_SHELF } = await import("../scripts/data/outfitter.mjs"), dry = normalizeMerchant({ name: "x", settlement: "metropolis", specialty: "expedition", allowBuy: true }), all = merchantShopItems(dry), ids = new Set(all.map(x => x.id));
+  for (const e of [...(ecApi.supplyCatalog?.() ?? []), ...ecApi.chultCatalog()]) assert.ok(ids.has(e.id), e.id);
+  assert.equal(ids.size, all.length); assert.ok(OUTFIT_CATS.slice(ecApi.supplyCatalog ? 0 : 1).every(c => all.some(x => x.cat === c && !OUTFIT_SHELF[x.id])), "ninguna estantería vacía");
+  for (const x of all) { const seen = inspectShopEntry(x); assert.ok(seen?.name && seen.description && x.cost >= 0, x.id); } }
 
 // Inspección y compra de un objeto de Chult
 const sampleEntry = herbPotions.find(x => x.source === "chult");

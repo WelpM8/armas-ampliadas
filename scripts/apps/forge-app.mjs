@@ -3,6 +3,7 @@
  * encantar (E), forjar materiales especiales (adamantina, plata, mithral, obra maestra) y munición especial (*Asinine*).
  * Se abre desde la cabecera de la hoja del personaje o con `ArmasAmpliadas.openForge()`.
  */
+import { OUTFIT_CATS } from "../data/outfitter.mjs";
 import { rarityPill } from "./ui.mjs";
 import { wbPlaque, wbPurse, wbIndex, wbHeading, wbReplace } from "./workbench.mjs";
 import { applyUpdate, planUpdate } from "../match.mjs";
@@ -254,6 +255,9 @@ export class ForgeApp extends ApplicationV2 {
     }
   }
 
+  /** Han cambiado los precios de Expedición por Chult: si hay una tienda abierta, se repinta. */
+  static refreshPrices() { if (ForgeApp._active?.merchant) ForgeApp._active.render(); }
+
   constructor(options = {}) {
     super(options);
     this.merchant = resolveMerchant(options.merchant ?? null);
@@ -475,7 +479,7 @@ export class ForgeApp extends ApplicationV2 {
     // Suministros, stock del día y venta de equipo
     const shopMode = s.shopMode === "sell" ? "sell" : "buy";
     const shopAllCatalog = Boolean(game.user?.isGM && s.shopAllCatalog);
-    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "herbs", "ammo", "materials", "gear", "curios", "books", "maps"].includes(s.shopCat) ? s.shopCat : "all";
+    const shopCat = ["all", "weapons", "armor", "wondrous", "oils", "bombs", "potions", "herbs", "ammo", "materials", "gear", "curios", "books", "maps", ...OUTFIT_CATS].includes(s.shopCat) ? s.shopCat : "all";
     const shopRarity = ["all", ...RARITY_ORDER].includes(s.shopRarity) ? s.shopRarity : "all";
     const shopAmmoType = ["all", "arrow", "crossbowBolt", "other"].includes(s.shopAmmoType) ? s.shopAmmoType : "all";
     const sellCat = ["all", "loot", "weapon", "armor", "consumable"].includes(s.sellCat) ? s.sellCat : "all";
@@ -954,7 +958,7 @@ export class ForgeApp extends ApplicationV2 {
           ["materials", opt("materials", loc("Merchant.ShopCat.materials"), st.shopCat)],
           ["wondrous", opt("wondrous", loc("Merchant.ShopCat.wondrous"), st.shopCat)],
           ["gear", opt("gear", loc("Merchant.ShopCat.gear"), st.shopCat)],
-          ...["curios", "books", "maps"].map(c => [c, opt(c, loc(`Merchant.ShopCat.${c}`), st.shopCat)])
+          ...["curios", "books", "maps", ...OUTFIT_CATS].map(c => [c, opt(c, loc(`Merchant.ShopCat.${c}`), st.shopCat)])
         ];
         const catOpts = [
           opt("all", loc("Merchant.ShopCat.all"), st.shopCat),
@@ -1045,8 +1049,8 @@ export class ForgeApp extends ApplicationV2 {
         if (st.shopSort === "name") {
           const groups = new Map();
           for (const x of visibleShopItems) { const c = x.cat || "other"; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(x); }
-          // En la tienda de Volo, lo suyo va delante. Las demás categorías salen como estaban.
-          const VOLO_FIRST = ["curios", "books", "maps"], rank = (c) => (VOLO_FIRST.includes(c) ? VOLO_FIRST.indexOf(c) : VOLO_FIRST.length);
+          // En la tienda de Volo, lo suyo va delante; la de expedición, en el orden de sus estanterías. Las demás categorías salen como estaban.
+          const FIRST = ["curios", "books", "maps", ...OUTFIT_CATS], rank = (c) => (FIRST.includes(c) ? FIRST.indexOf(c) : FIRST.length);
           for (const [c, list] of [...groups].sort((a, b) => rank(a[0]) - rank(b[0]))) {
             const label = game.i18n?.has?.(`AA.Merchant.ShopCat.${c}`) ? loc(`Merchant.ShopCat.${c}`) : loc("Merchant.ShopCat.all");
             rows += `<div class="aa-wb-group">${esc(label)}</div>${list.map(rowHTML).join("")}`;

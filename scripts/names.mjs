@@ -7,8 +7,10 @@ const SMALL = new Set(["and", "of", "the", "a", "an", "with", "de", "y", "o'"]);
 /** «Crossbow, repeating hand» → «Repeating Hand Crossbow»; «reaper's scythe» → «Reaper's Scythe». */
 export function englishName(en) {
   const plain = String(en ?? "").replace(/\s*\(\d+\)\s*$/, "").trim();
-  const reordered = plain.includes(",") ? plain.split(",").map(s => s.trim()).reverse().join(" ") : plain;
-  return reordered.split(/\s+/).map((w, i) => (i > 0 && SMALL.has(w.toLowerCase())) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  // La coma que se da la vuelta es la del nombre; la de dentro de un paréntesis («(mouth darts, 10)») se queda como está.
+  const [, name, tail] = /^(.*?)\s*(\([^()]*\))?$/.exec(plain) ?? [null, plain, ""];
+  const reordered = name.includes(",") ? name.split(",").map(s => s.trim()).reverse().join(" ") : name;
+  return `${reordered}${tail ? ` ${tail}` : ""}`.split(/\s+/).map((w, i, all) => (i > 0 && !all[i - 1].endsWith(":") && SMALL.has(w.toLowerCase())) ? w.toLowerCase() : w.replace(/^([^\p{L}\d]*)(\p{L})/u, (_, pre, c) => pre + c.toUpperCase())).join(" ");
 }
 
 /** ¿Está Foundry en español? */

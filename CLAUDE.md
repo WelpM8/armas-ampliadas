@@ -154,6 +154,10 @@ Un objetivo central del módulo es **que las hierbas, hongos, brebajes, drogas y
 - Armería lo usa para sus bonos contra tipos de criatura (`scripts/bane-bridge.mjs`). Un bono nuevo de ese tipo se añade a `baneSpecsOf` **y** su tirada del motor lleva `!isBaneHandled(item, "<origen>")`: si falta una de las dos, no sale o sale doble. `tests/bane-link.test.mjs` lo prueba con el módulo real.
 - El bane que pone el DJ a mano no se toca nunca.
 
+### La Tienda Patentada de Volo (desde la 2.16.0)
+- Lo de Volo solo lo vende Volo. Sus curiosidades, en `data/volo-goods.mjs`; sus libros e instrumental son de *Heridas Graves* y sus mapas, de *Expedición*: llegan por `voloCatalog()` y `buildVoloItem(id)` (`volo-bridge.mjs`) y no se copian.
+- **Carpetas de los compendios:** `folderKeyOf` y `gearFolder` (`build.mjs`). Un objeto nuevo sin sitio propio cae en «Equipo de aventura»; `tests/volo-shop.test.mjs` falla si alguna carpeta pasa de 250.
+
 ### Con *Heridas Graves* (`heridas-graves`)
 - Mantener la estructura de `flags["armas-ampliadas"].intoxication` y el método público `ArmasAmpliadas.recoverIntoxication(...)`.
 

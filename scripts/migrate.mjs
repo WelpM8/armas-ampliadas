@@ -188,6 +188,12 @@ export async function migrateMissingActivities() {
 }
 
 export const UPDATE_NOTES = {
+  "2.16.0": [
+    "<strong>La Tienda Patentada de Volo:</strong> una plantilla nueva en el Creador de mercaderes (Volo's Emporium). Vende doce curiosidades suyas (la pluma que mejora las historias, el verdadómetro, las botas de retirada estratégica…) y rarezas de otros libros. Es cara y compra barato.",
+    "<strong>Con los otros módulos trae más:</strong> sus libros y su instrumental, de Heridas Graves 3.25.0, y mapas a sitios pequeños de Chult, de Expedición 1.83.0. Sus libros están siempre; los mapas cambian, de cuatro en cuatro.",
+    "<strong>Los compendios, ordenados:</strong> el de Equipo tenía 502 cosas en una sola carpeta. Ahora los objetos mágicos van por rareza y lo demás por ropa, herramientas, pólvora, relojería, fetiches… Los conjuros van por nivel.",
+    "<strong>Corregido:</strong> once nombres en inglés salían rotos, como «10) Paper Cartridges (ToH»."
+  ],
   "2.15.0": [
     "<strong>Beber tiene mañana siguiente:</strong> quien se acuesta con ebriedad 3 o más se levanta con resaca durante 8 horas (desventaja en iniciativa y Percepción; con 6 o más, en todas las pruebas de característica). El tónico antirresaca de los gnomos la quita.",
     "<strong>Y se hace costumbre:</strong> al tercer día pasándose sale una salvación de Constitución CD 11. Si falla, adicción al alcohol, con su abstinencia y su cura en la clínica de Heridas Graves como las demás. Un día sin beber baja la cuenta.",

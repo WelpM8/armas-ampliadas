@@ -1655,7 +1655,8 @@
       "ForgeSpend": "Se gasta al aplicarla y ahorra su coste en oro.",
       "ForgeIngot": "Se gasta al trabajar el objeto, y su valor se descuenta del coste.",
       "AttunementOptional": "Sintonización opcional",
-      "SourceGond": "Talleres de Gond, creación propia de Armas Ampliadas ({name})"
+      "SourceGond": "Talleres de Gond, creación propia de Armas Ampliadas ({name})",
+      "SourceVolo": "De la Tienda Patentada de Volo. Patente en trámite."
     },
     "Scatter": {
       "line": "línea",
@@ -2836,12 +2837,27 @@
       "equipo": {
         "bombs": "Bombas y frascos",
         "traps": "Trampas",
-        "gear": "Accesorios",
+        "gear": "Equipo de aventura",
         "materials": "Materiales y kits de forja",
         "potions": "Pociones y aceites",
         "poisons": "Venenos",
         "runestones": "Piedras rúnicas",
-        "weaponOils": "Aceites de arma (Monster Hunter)"
+        "weaponOils": "Aceites de arma (Monster Hunter)",
+        "clothing": "Ropa y calzado",
+        "tools": "Herramientas y kits",
+        "packs": "Mochilas de oficio",
+        "powder": "Pólvora y accesorios de armas de fuego",
+        "specialAmmo": "Munición de señales, púas y vidrio",
+        "clockwork": "Piezas de relojería",
+        "fetishes": "Fetiches",
+        "volo": "Tienda Patentada de Volo",
+        "magic": "Objetos mágicos",
+        "magic-common": "Comunes",
+        "magic-uncommon": "Poco comunes",
+        "magic-rare": "Raros",
+        "magic-veryRare": "Muy raros",
+        "magic-legendary": "Legendarios",
+        "magic-artifact": "Artefactos"
       },
       "paquetes": {
         "starter": "Paquetes iniciales alternativos",
@@ -2856,6 +2872,18 @@
         "enchants": "Runas de encantamiento",
         "runestones": "Piedras rúnicas",
         "gems": "Gemas y polvo arcano"
+      },
+      "conjuros": {
+        "level-0": "Trucos",
+        "level-1": "Nivel 1",
+        "level-2": "Nivel 2",
+        "level-3": "Nivel 3",
+        "level-4": "Nivel 4",
+        "level-5": "Nivel 5",
+        "level-6": "Nivel 6",
+        "level-7": "Nivel 7",
+        "level-8": "Nivel 8",
+        "level-9": "Nivel 9"
       }
     },
     "WeaponProf": {
@@ -4340,7 +4368,19 @@
       },
       "After": {
         "stunned": "aturdido hasta el final de su siguiente turno"
-      }
+      },
+      "volo-self-improving-quill": "Una pluma de pavo teñida de púrpura, con el plumín de latón y las iniciales V. G. grabadas donde más se ven. Si se le dicta, escribe. Si se le deja, opina.\n\n«Yo solo le conté que habíamos cruzado un arroyo. El cocodrilo lo puso ella, y desde entonces no soy capaz de contarlo sin cocodrilo». Volo.\n\n**Dictado.** Mientras haya tinta y papel, escribe lo que digas en voz alta durante 1 hora, en un idioma que conozcas y con buena letra. Mejora la historia. En lo que escribe siempre aparece Volo, aunque sea al fondo.\n\n**Leerlo en público.** Una vez al amanecer, si lees en voz alta lo que escribió, tienes **ventaja** en la siguiente prueba de Carisma (Interpretación) o Carisma (Persuasión) que hagas en los siguientes 10 minutos.",
+      "volo-eyewitness-spectacles": "Dos lentes gruesas en una montura dorada con forma de V. De cerca se ve hasta la fibra del papel. De lejos, el mundo es una mancha amable.\n\n«Con ellas puestas vi todos los detalles de la guarida. El dragón, no. El dragón me lo contaron después». Volo.\n\n**De cerca.** Mientras las lleves puestas, tienes **ventaja** en las pruebas de Inteligencia (Investigación).\n\n**De lejos.** Mientras las lleves puestas, tienes **desventaja** en las pruebas de Sabiduría (Percepción).",
+      "volo-restorative-tonic": "Una botella con el retrato de Volo en la etiqueta, guiñando un ojo. Debajo pone «nueva receta». Más abajo, en letra muy pequeña, pone por qué hizo falta.\n\n«Lo tomo todas las mañanas y mírenme. No, a los ojos no. Eso se pasa». Volo.\n\n**Reconstituyente.** Al beberlo recuperas **2d4 + 2** puntos de golpe.\n\n**Regusto.** Tira **1d6** después de beberlo.\n\n| 1d6 | Qué pasa |\n|---|---|\n| 1 | Hipo durante 1 hora. Tienes desventaja en las pruebas de Destreza (Sigilo). |\n| 2 | La lengua se te queda azul hasta el próximo descanso largo. |\n| 3 | Durante 1 hora hablas de ti en tercera persona. |\n| 4 | Hueles a canela durante 1 hora. Las bestias se te acercan, sin mala intención. |\n| 5 | Nada. Volo lo llama «el resultado normal». |\n| 6 | Ganas 5 puntos de golpe temporales y un poco de fe en Volo. |",
+      "volo-monster-repellent": "Un pulverizador de vidrio con un líquido turbio que huele a vinagre, a menta y a decisiones apresuradas. En la etiqueta hay un monstruo tachado. No se sabe cuál.\n\n«Lo probé con un oso lechuza en persona. El oso lechuza se fue. ¿Que también se fue con mi mochila? Eso no es un defecto del producto». Volo.\n\n**Rociar.** Como acción te rocías de arriba abajo y tiras **1d6**. El olor dura 1 hora.\n\n- **1:** Huele a comida. Las bestias a 60 pies o menos se interesan por ti antes que por nadie.\n- **2–3:** Solo hueles mal.\n- **4–6:** Una bestia de valor de desafío 1 o menor tiene que superar una salvación de Sabiduría **CD 12** para acercarse a 10 pies o menos de ti. Si la supera, el repelente ya no le afecta. No funciona con una bestia a la que ya estés atacando.",
+      "volo-pocket-phrasebook": "Un librito del tamaño de una mano con frases útiles en goblin, en grung y en lengua de los batiri, escritas como suenan. El capítulo más largo es «Disculpas».\n\n«La página doce los salva de una olla. La trece los mete en ella. Lean con calma». Volo.\n\n**Hacerse entender.** Como acción buscas una frase para una criatura que entienda alguno de esos idiomas y haces una prueba de Inteligencia **CD 10**. Con un éxito, transmites una idea sencilla: «paz», «comida», «nos vamos ya». Si fallas por 5 o más, lo que dices es un insulto, y muy bueno.\n\n**Solo ida.** Entender la respuesta es cosa tuya.",
+      "volo-unsinkable-umbrella": "Un paraguas de tela encerada a rayas, con mango de madera de barco y una placa que asegura que no se hunde. No se hunde. Tampoco lo ha pedido nadie.\n\n«Me tiré de la torre con él. Bueno, me tiraron. El paraguas estuvo impecable». Volo.\n\n**Aterrizaje elegante.** Una vez al amanecer, si caes con él en la mano, puedes abrirlo sin gastar ninguna acción y reducir el daño de la caída en **3d6**. Aterrizas de pie si no recibes daño.\n\n**Flota.** Aguanta a flote a una criatura Mediana o más pequeña que se agarre a él, siempre que el agua esté en calma.",
+      "volo-critics-candle": "Una vela gruesa de cera de abeja con olor a madera nueva y a taquilla vendida. Mientras arde, a la gente le cuesta un poco más encontrar defectos.\n\n«La encendí la noche del estreno. Cuatro estrellas. La quinta se la llevó una corriente de aire». Volo.\n\n**Público entregado.** Al encenderla arde durante 1 hora. Mientras arde tienes **ventaja** en las pruebas de Carisma (Interpretación) que hagas a 10 pies o menos de ella, siempre que el público pueda olerla.\n\n**Apagón.** Si el viento o alguien la apaga, el público recuerda de golpe todo lo que no le estaba gustando.",
+      "volo-truth-ometer": "Un reloj de latón con una sola aguja y dos palabras en la esfera: «verdad» y «hmm». Vibra cuando sospecha. Sospecha mucho.\n\n«Es infalible. A mí me marca \"hmm\" porque está mal calibrado, ya he escrito al fabricante. El fabricante soy yo». Volo.\n\n**Medir una frase.** Tiene **3 cargas** y recupera **1d3** al amanecer. Como acción gastas 1 carga y lo apuntas a una criatura a 30 pies o menos que acabe de decir algo. El DJ tira **1d20** en secreto. Con 11 o más, la aguja señala si la criatura cree que lo que ha dicho es verdad. Con 10 o menos, señala lo que le da la gana.\n\n**Mal calibrado.** Si la criatura es Volo, siempre marca «hmm».",
+      "volo-withdrawal-boots": "Botas de cuero rojo con las suelas cosidas al revés, para que las huellas apunten hacia el enemigo. Quien las siga llegará muy decidido al sitio equivocado.\n\n«Jamás he huido. He continuado el viaje en otra dirección, y deprisa». Volo.\n\n**Retirada.** Una vez por descanso corto, como acción adicional, tu velocidad se **duplica** hasta el comienzo de tu siguiente turno. Solo puedes usar ese movimiento para acabar más lejos de todos los enemigos que veas.\n\n**Huellas al revés.** Quien intente seguir tu rastro tiene que fijarse mucho: su prueba de Sabiduría (Supervivencia) tiene desventaja.",
+      "volo-letter-recommendation": "Una hoja de buen papel, con sello de lacre y una firma enorme, que recomienda sin reservas a ____________. El hueco es para el nombre. La tinta también se vende aparte.\n\n«La firmé en blanco para ahorrar tiempo. Me ha ahorrado amistades». Volo.\n\n**Presentarla.** Como acción se la das a leer a alguien que entienda Común y la carta se gasta. Tienes **ventaja** en la siguiente prueba de Carisma que hagas en los siguientes 10 minutos para tratar con esa persona.\n\n**Conocidos comunes.** Si en esa prueba sacas un 1 natural, la persona conoce a Volo. Volo le debe dinero, y ahora tú eres amigo de Volo.",
+      "volo-autobiography": "Seiscientas páginas encuadernadas en piel, con el autor en la portada, en el lomo y en cada comienzo de capítulo. Acaba cuando Volo cumple nueve años.\n\n«Es imposible soltarlo. Pesa mucho y el lomo tiene un gancho». Volo.\n\n**Leer en voz alta.** Una vez por descanso largo puedes leerlo en voz alta durante 10 minutos. Cada criatura a 20 pies o menos que te oiga y entienda el idioma tiene que superar una salvación de Constitución **CD 10** o se queda dormida: está inconsciente durante 10 minutos, hasta que reciba daño o hasta que alguien use una acción para despertarla. Tú no haces la salvación, porque te entretiene pasar las páginas. No afecta a quien no pueda dormirse por medios mágicos ni a quien esté combatiendo.",
+      "volo-talking-figurine": "Un Volo de madera de un palmo, con sombrero de quita y pon. Al apretarle la barriga dice una de sus seis frases. La número cuatro no se la aprobó nadie.\n\n«Los niños la adoran. Los padres me escriben mucho». Volo.\n\n**Apretar.** Como acción tiras **1d6**.\n\n| 1d6 | Qué dice |\n|---|---|\n| 1 | «¿Les he hablado ya de mi libro?». |\n| 2 | «Eso no es un mímico. Confíen en mí». |\n| 3 | «¡Por aquí! Creo». |\n| 4 | «El editor dijo que no pasaría nada». |\n| 5 | «Yo estuve allí. Detrás, pero estuve». |\n| 6 | «Todos los derechos reservados». |\n\n**Señuelo.** Como acción la lanzas a un punto a 30 pies o menos y no para de hablar durante 1 minuto. Una criatura cercana que la oiga tiene que superar una salvación de Sabiduría **CD 11** o tiene desventaja en las pruebas de Sabiduría (Percepción) hasta el final de su siguiente turno."
     },
     "Round": {
       "siege": "de asedio",
@@ -5036,7 +5076,8 @@
         "weaponsDealer": "Armas y flechería",
         "herbalist": "Herbolario y Boticario",
         "chultTrader": "Mercader de Chult (Puerto Nyanzaru)",
-        "barovia": "Barovia / horror gótico"
+        "barovia": "Barovia / horror gótico",
+        "volo": "Tienda Patentada de Volo"
       },
       "ShopCat": {
         "all": "Todo disponible",
@@ -5049,7 +5090,10 @@
         "materials": "Materiales de forja",
         "wondrous": "Objetos maravillosos",
         "herbs": "Hierbas e ingredientes",
-        "gear": "Equipo de aventura"
+        "gear": "Equipo de aventura",
+        "curios": "Curiosidades de Volo",
+        "books": "Libros",
+        "maps": "Mapas"
       },
       "ShopSearch": "Buscar",
       "ShopSearchPlaceholder": "Filtrar por nombre...",
@@ -5066,7 +5110,8 @@
         "blackMarketShop": "Mercado negro",
         "weaponsDealerShop": "Vendedor de armas",
         "herbalistShop": "Herbolario",
-        "chultTraderShop": "Mercader de Chult"
+        "chultTraderShop": "Mercader de Chult",
+        "voloShop": "Tienda de Volo"
       },
       "PresetName": {
         "villageSmith": "Herrería de la aldea",
@@ -5078,7 +5123,8 @@
         "blackMarketShop": "Contrabandista del Callejón Oscuro",
         "weaponsDealerShop": "Armería y Flechería El Carcaj",
         "herbalistShop": "Herbolario y Botica de la Selva",
-        "chultTraderShop": "Bazar de Puerto Nyanzaru"
+        "chultTraderShop": "Bazar de Puerto Nyanzaru",
+        "voloShop": "La Tienda Patentada de Volo"
       },
       "SellMultLabel": "Recompra de equipo (0 a 1)",
       "CapStock": "Escaparate del día",
@@ -5157,6 +5203,7 @@
       "ChatSoldAllLoot": "{actor} vendió {count} objetos de botín por +{gp} po en {merchant}.",
       "InspAttune": "Requiere sintonización",
       "InspCharges": "{n} cargas/día",
+      "InspUses": "{n} usos",
       "FilterAll": "Todas",
       "ShopRarity": "Rareza",
       "SellSelectedBtn": "Vender seleccionados ({count} · +{gp} po)",
@@ -7886,7 +7933,20 @@
         "heldBreath": "Aliento contenido",
         "hammerBlow": "Martillazo",
         "nightmare": "Pesadilla",
-        "eruption": "Erupción"
+        "eruption": "Erupción",
+        "voloReading": "Leer en público",
+        "voloTonic": "Beber el tónico",
+        "voloAftertaste": "Regusto",
+        "voloRepel": "Rociarse",
+        "voloPhrase": "Buscar una frase",
+        "voloUmbrella": "Aterrizaje elegante",
+        "voloCandle": "Encender la vela",
+        "voloTruth": "Medir una frase",
+        "voloWithdraw": "Retirada",
+        "voloLetter": "Presentar la carta",
+        "voloReadAloud": "Leer en voz alta",
+        "voloPhraseSix": "Apretar la barriga",
+        "voloDecoy": "Señuelo"
       },
       "Gone": "Ese objeto ya no está: se gastó o cambió de manos."
     },

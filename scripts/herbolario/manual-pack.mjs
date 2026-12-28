@@ -64,7 +64,7 @@ export function buildManualDoc() {
     <li><strong>Panel de armas:</strong> si el personaje lleva hierbas sin identificar, sale un botón con cuántas son; abre la ventana en la pestaña donde se identifican.</li>
     <li><strong>Barra de Tokens:</strong> icono de brote verde (<i class="fa-solid fa-seedling"></i>) en el lateral izquierdo.</li>
     <li><strong>Manual integrado:</strong> botón <em>Manual</em> en la cabecera del HUD.</li>
-    <li><strong>Compendio de objetos:</strong> <code>Armas Ampliadas · Herbolario y Botica</code> (compendio propio de <strong>Armería y Botica Ampliadas</strong> con ${HAMUND_HERBS.length} hierbas de Hamund y sus ampliaciones, ${AMETHYST_FLORA_HERBS.length} plantas y hongos de <em>Amethyst Dragon Cap. 13</em>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em> y 81 ítems de botica/alcohol).</li>
+    <li><strong>Compendio de objetos:</strong> <code>Armería y Botica · Herbolario</code> (compendio propio de <strong>Armería y Botica Ampliadas</strong> con ${HAMUND_HERBS.length} hierbas de Hamund y sus ampliaciones, ${AMETHYST_FLORA_HERBS.length} plantas y hongos de <em>Amethyst Dragon Cap. 13</em>, <em>Herbal Medicine</em>, <em>Medica Plantarum</em> y 81 ítems de botica/alcohol).</li>
   </ul>
 
   <h4 class="exp-subhead">El ciclo completo</h4>
@@ -312,7 +312,7 @@ export function buildManualDoc() {
     <li><strong>¿Tengo que tener el módulo <em>Herbolario y Alquimia</em>?</strong> No: ya va dentro de este. Si lo tienes activo, desactívalo para no duplicar hierbas.</li>
     <li><strong>¿Por qué no puedo usar una hierba?</strong> Porque aún no saben qué es. Identifíquenla antes en ${tabName("use")}.</li>
     <li><strong>¿Y las fichas que ya llevan los personajes?</strong> En <em>Actualizar armas de las fichas</em>, el botón <em>Refrescar fichas del Herbolario</em> pone al día sus textos, acciones y efectos.</li>
-    <li><strong>¿Qué pasa al actualizar el módulo?</strong> Al iniciar como DJ se sincronizan automáticamente todos los objetos en el compendio <code>Armas Ampliadas · Herbolario y Botica</code> y este manual (sin sobrescribir el manual principal de Armas Ampliadas), y los compendios quedan bloqueados como estaban.</li>
+    <li><strong>¿Qué pasa al actualizar el módulo?</strong> Al iniciar como DJ se sincronizan automáticamente todos los objetos en el compendio <code>Armería y Botica · Herbolario</code> y este manual (sin sobrescribir el manual principal de Armas Ampliadas), y los compendios quedan bloqueados como estaban.</li>
   </ul>
 </div>`)
     ,page("hyaManualPage009", "9 · Flora de Amethyst Dragon (Cap. 13) y Toxicidad", 9000, `<div class="exp-manual-page">

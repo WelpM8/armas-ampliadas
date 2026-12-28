@@ -1417,7 +1417,7 @@ export function buildGear(source) {
   const magic = magicParts(entry, magicDef, IMG(entry.id), itemName(entry), buildTools);
   if (magic) { Object.assign(acts, magic.activities); effects.push(...magic.effects); }
   const uses = magic ? magic.uses : entry.uses;
-  const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "gunpowderCodex" ? "Build.SourceGunpowderCodex" : entry.book === "fazBindlestick" ? "Build.SourceFazBindlestick" : entry.book === "grimHollow" ? "Build.SourceGrimHollow" : entry.book === "tomeOfHeroes" ? "Build.SourceTomeOfHeroes" : entry.book === "amethystDragon" ? "Build.SourceAmethystDragon" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
+  const gSrc = entry.book === "monsterHunterOils" ? "Build.SourceMonsterHunterOils" : entry.book === "martialUpgrades" ? "Build.SourceMartialUpgrades" : entry.book === "armoryGear" ? "Build.SourceArmoryGear" : entry.book === "merchant" ? "Build.SourceMerchant" : entry.book === "monsterHunter" ? "Build.SourceMonsterHunter" : entry.book === "volo" ? "Build.SourceVolo" : entry.book === "mrhexx" ? "Build.SourceMrRhexx" : entry.book === "clockwork" ? "Build.SourceClockwork" : entry.book === "packs" ? "Build.SourcePacks" : entry.book === "armorer" ? "Build.SourceArmorer" : entry.book === "oriental" ? "Build.SourceOriental" : entry.book === "ghesh" ? "Build.SourceGhesh" : entry.book === "fimr" ? "Build.SourceFimr" : entry.book === "nybor" ? "Build.SourceNybor" : entry.book === "lockedLoaded" ? "Build.SourceLockedLoaded" : entry.book === "gunpowderCodex" ? "Build.SourceGunpowderCodex" : entry.book === "fazBindlestick" ? "Build.SourceFazBindlestick" : entry.book === "grimHollow" ? "Build.SourceGrimHollow" : entry.book === "tomeOfHeroes" ? "Build.SourceTomeOfHeroes" : entry.book === "amethystDragon" ? "Build.SourceAmethystDragon" : entry.book === "materialsRealms" ? "Build.SourceMaterialsRealms" : entry.book === "alcoholDrugs" ? "Build.SourceAlcoholDrugs" : "Build.SourceGalore";
   const isGearMagic = Boolean(entry.attunement || entry.cursed || (entry.rarity && entry.rarity !== "common") || entry.folder === "artifacts" || entry.folder === "rings" || entry.folder === "rods" || entry.folder === "fetishes");
   const description = `<div class="aa-item-desc${isGearMagic ? " aa-item-magic" : ""}">${itemMetaBar(entry, isGearMagic)}${formatRichBody(gearDesc)}`
     + `<p class="aa-source">${esc(loc(gSrc, { name: englishName(entry.en) }))}</p></div>`;
@@ -1445,7 +1445,8 @@ const FOLDER_TREE = {
   armaduras: [...["clothing", "light", "medium", "heavy", "shield"].map(key => ({ key })), MAGIC_FOLDER],
   municion: [...["arrow", "crossbowBolt", "slingBullet", "blowgunNeedle", "firearmBullet", "metalShot", "rifleRound", "shotgunShell", "grenadeRound",
     "cannonball", "ballistaBolt", "harpoonRound", "bellowsCanister"].map(key => ({ key })), MAGIC_FOLDER],
-  equipo: ["bombs", "traps", "potions", "weaponOils", "poisons", "gear"].map(key => ({ key })),
+  equipo: [...["bombs", "traps", "potions", "weaponOils", "poisons", "gear", "clothing", "tools", "packs", "powder", "specialAmmo", "clockwork", "fetishes"].map(key => ({ key })), MAGIC_FOLDER, { key: "volo" }],
+  conjuros: Array.from({ length: 10 }, (_, level) => ({ key: `level-${level}` })),
   materiales: ["ingots", "gems", "upgrades", "enchants", "runestones"].map(key => ({ key })),
   paquetes: ["starter", "class", "bundles", "racial", "contents"].map(key => ({ key }))
 };
@@ -1453,6 +1454,22 @@ const folderId = (pack, key) => stableId(`folder:${pack}:${key}`);
 const folderName = (pack, label) => loc(`Folder.${pack}.${label}`);
 
 const isMaterialEntry = (entry) => entry.folder === "materials" || entry.folder === "runestones";
+
+const MAGIC_BOOKS = new Set(["fimr", "nybor"]);
+const POWDER_BOOKS = new Set(["lockedLoaded", "gunpowderCodex", "fazBindlestick"]);
+const POWDER_NAME = /\bgun|powder|cartridge|bandolier|firearm|magazine|speedloader/i;
+/** El equipo era una sola carpeta con quinientas cosas (2.16.0): lo mágico va por rareza y lo demás, por para qué sirve. */
+function gearFolder(entry) {
+  if (/fetish/.test(entry.id)) return "fetishes";
+  if (MAGIC_BOOKS.has(entry.book) || (MAGIC_RARITIES.includes(entry.rarity) && entry.rarity !== "common")) return `magic-${entry.rarity ?? "common"}`;
+  if (entry.subtype === "ammo") return "specialAmmo";
+  if (POWDER_BOOKS.has(entry.book) || POWDER_NAME.test(entry.en)) return "powder";
+  if (/^clockwork\b/i.test(entry.en)) return "clockwork";
+  if (entry.kind === "tool" || /tools|\bkit\b/i.test(entry.en)) return "tools";
+  if (/'s pack\b/i.test(entry.en)) return "packs";
+  if (/shoes|boots|sandals|clothing|night-suit|disguise|kimono|surcoat/i.test(entry.en)) return "clothing";
+  return "gear";
+}
 
 /** La carpeta (clave) de un objeto del catálogo, o null. */
 export function folderKeyOf(entry) {
@@ -1463,6 +1480,7 @@ export function folderKeyOf(entry) {
     if (entry.forRunestone) return "runestones";
     return "gems";
   }
+  if (entry.folder === "gear") return gearFolder(entry);
   if (entry.folder) return entry.folder;
   // Los objetos mágicos con nombre propio (tesoro, no equipo de tienda) van en «Objetos mágicos», por rareza.
   if (["weapon", "armor", "shield", "ammo"].includes(entry.kind) && isMagicItem(entry)) return `magic-${magicRarity(entry)}`;
@@ -1478,7 +1496,7 @@ const packOfEntry = (entry) => isMaterialEntry(entry) ? "materiales" : PACK_OF[e
 
 /** Las carpetas de cada compendio (las de arriba antes que sus hijas). Sólo las que tienen algo dentro. */
 export function buildFolders() {
-  const used = new Set([...[...CATALOG, ...GEAR].map(e => `${packOfEntry(e)}:${folderKeyOf(e)}`), ...["starter", "class", "bundles", "racial", "contents"].map(k => `paquetes:${k}`)]);
+  const used = new Set([...[...CATALOG, ...GEAR].map(e => `${packOfEntry(e)}:${folderKeyOf(e)}`), ...["starter", "class", "bundles", "racial", "contents"].map(k => `paquetes:${k}`), ...SPELLS.map(s => `conjuros:level-${Number(s.level) || 0}`)]);
   const out = {};
   for (const [pack, tree] of Object.entries(FOLDER_TREE)) {
     const list = [];
@@ -1642,8 +1660,8 @@ export function buildAll() {
     armas: CATALOG.filter(e => e.kind === "weapon").map(inFolder),
     armaduras: CATALOG.filter(e => e.kind === "armor" || e.kind === "shield").map(inFolder),
     municion: CATALOG.filter(e => e.kind === "ammo").map(inFolder),
-    conjuros: SPELLS.map(buildSpell),
-    equipo: [...GEAR.filter(e => !isMaterialEntry(e)).map(e => ({ ...buildGear(e), folder: folderId("equipo", folderKeyOf(e)) })), ...FB_FEATS.map(f => ({ ...buildFazFeat(f), folder: folderId("equipo", "gear") }))],
+    conjuros: SPELLS.map(s => ({ ...buildSpell(s), folder: folderId("conjuros", `level-${Number(s.level) || 0}`) })),
+    equipo: [...GEAR.filter(e => !isMaterialEntry(e)).map(e => ({ ...buildGear(e), folder: folderId("equipo", folderKeyOf(e)) })), ...FB_FEATS.map(f => ({ ...buildFazFeat(f), folder: folderId("equipo", "powder") }))],
     materiales: GEAR.filter(isMaterialEntry).map(e => ({ ...buildGear(e), folder: folderId("materiales", folderKeyOf(e)) })),
     paquetes: buildPacks()
   };

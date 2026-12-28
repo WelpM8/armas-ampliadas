@@ -1,3 +1,20 @@
+## 2.16.0
+
+### La Tienda Patentada de Volo
+- Especialidad `volo` y plantilla `voloShop` (precio ×1,2; compra al 30 %). No mira el tamaño del pueblo.
+- `data/volo-goods.mjs`: doce curiosidades propias (libro `volo`, contenido del módulo, precios a propósito) y el escaparate `VOLO_SHELF`. Lo que hacen, en `VOLO_FX`. No salen en otras tiendas ni en el botín al azar (`isWondrous`, `isGearShelf`).
+- `volo-bridge.mjs`: pide a *Heridas Graves* y a *Expedición por Chult* `voloCatalog()` y `buildVoloItem(id)`. Sin ellos, vende lo suyo.
+- Existencias propias (`voloStock`): libros e instrumental siempre y de uno en uno; mapas, cuatro al día.
+- Estanterías nuevas en la tienda: Curiosidades, Libros y Mapas.
+
+### Compendios
+- **Equipo:** «Accesorios» tenía 502 objetos. Ahora: equipo de aventura, ropa, herramientas, mochilas, pólvora, munición especial, relojería, fetiches, objetos mágicos por rareza y la tienda de Volo (`gearFolder`). **Conjuros:** por nivel. Los ids no cambian.
+- Las etiquetas dicen «Armería y Botica · …», como el módulo.
+
+### Corregido
+- `englishName` daba la vuelta a la coma de dentro de un paréntesis: once nombres salían rotos («10) Paper Cartridges (ToH», «AD) Potion Belt (8»). También pone mayúscula tras el paréntesis.
+- En la tienda, lo que se gasta de una vez decía «1 cargas/día». Ahora solo lo dice lo que se recupera.
+
 ## 2.15.0
 
 ### Beber (regla de la casa, `engine/drinking.mjs`)

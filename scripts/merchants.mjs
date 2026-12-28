@@ -13,10 +13,13 @@ import { isFirearm } from "./data/weapon-styles.mjs";
 import { GEAR } from "./data/gear.mjs";
 import { PROP } from "./data/properties.mjs";
 import { ITEM_ICONS } from "./data/icons.mjs";
+import { englishName } from "./names.mjs";
 import { addGold, payGold, purseCp } from "./money.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
 import { asGM, emit, register } from "./socket.mjs";
 import { buildChultItem, chultCatalog, guideBargain, isTravelGear } from "./chult-bridge.mjs";
+import { VOLO_GOODS, VOLO_SHELF } from "./data/volo-goods.mjs";
+import { buildVoloWare, voloWares } from "./volo-bridge.mjs";
 
 export const RARITY_ORDER = ["common", "uncommon", "rare", "veryRare", "legendary"];
 const rarityIdx = (r) => {
@@ -105,7 +108,9 @@ export const MERCHANT_SPECIALTIES = {
   monsterHunter: { key: "monsterHunter", tabs: ["upgrades", "materials", "rounds", "shop"] },
   blackMarket: { key: "blackMarket", tabs: ["upgrades", "enchant", "nybor", "runestones", "materials", "rounds", "shop"] },
   herbalist: { key: "herbalist", tabs: ["rounds", "shop"] },
-  chultTrader: { key: "chultTrader", tabs: ["upgrades", "materials", "rounds", "shop"] }
+  chultTrader: { key: "chultTrader", tabs: ["upgrades", "materials", "rounds", "shop"] },
+  // Lo suyo y lo de sus libros, sin mirar el tamaño del pueblo: la tienda viaja con él.
+  volo: { key: "volo", tabs: ["shop"] }
 };
 
 export function tierOf(merchant) {
@@ -186,11 +191,21 @@ function pickRandom(arr, n) {
 const SHELF_WEIGHT = Object.freeze({ weapons: 3, armor: 2 });
 const shelfWeight = (cat) => SHELF_WEIGHT[cat] ?? 1;
 
+/** Lo que Volo cambia de un día para otro: de lo suyo casi todo, sus mapas de cuatro en cuatro y el escaparate, a su aire. */
+const VOLO_ROTATES = Object.freeze({ curios: 9, maps: 4, shelf: 7 });
+/** Sus libros y su instrumental están siempre. De eso y de los mapas lleva un ejemplar de cada: van numerados y firmados. */
+function voloStock(catalog) {
+  const shelfOf = (x) => (x.source !== "volo" ? (x.cat === "curios" ? "curios" : "shelf") : x.cat === "maps" ? "maps" : "always"), rows = {};
+  for (const x of catalog) (rows[shelfOf(x)] ??= []).push(x);
+  return Object.entries(rows).flatMap(([k, list]) => pickRandom(list, VOLO_ROTATES[k] ?? Infinity)).map(x => ({ id: x.id, qty: x.source === "volo" ? 1 : stockQtyFor(x) }));
+}
+
 export function rollDailyStock(merchant) {
   const m = normalizeMerchant(merchant);
   const catalog = merchantShopItems(m, "all");
   const size = tierOf(m).stockSize ?? 14;
   if (!catalog.length) return { dailyStock: [], stockUpdatedAt: Date.now() };
+  if (m.specialty === "volo") return { dailyStock: voloStock(catalog), stockUpdatedAt: Date.now() };
   const byCat = {};
   for (const item of catalog) (byCat[item.cat] ??= []).push(item);
   const cats = Object.keys(byCat).sort((a, b) => shelfWeight(b) - shelfWeight(a)), total = cats.reduce((n, c) => n + shelfWeight(c), 0);
@@ -345,10 +360,10 @@ function entryCostGp(cost) {
 }
 
 const WONDROUS_BOOKS = new Set(["nybor", "fimr", "lockedLoaded", "fazBindlestick"]);
-/** Objeto maravilloso: los de los libros de magia y, de los demás, los que no son corrientes. */
-export const isWondrous = (g) => g?.kind === "equipment" && (WONDROUS_BOOKS.has(g.book) || rarityIdx(g.rarity) > 0);
+/** Objeto maravilloso: los de los libros de magia y, de los demás, los que no son corrientes. Lo de Volo solo lo vende Volo. */
+export const isWondrous = (g) => g?.kind === "equipment" && g.book !== "volo" && (WONDROUS_BOOKS.has(g.book) || rarityIdx(g.rarity) > 0);
 /** Equipo de aventura: ropa, herramientas, repuestos y objetos de uso que no van en ninguna otra estantería. */
-const isGearShelf = (g) => ["equipment", "consumable", "tool", "loot"].includes(g.kind) && (!g.folder || !["materials", "runestones", "weaponOils", "bombs", "traps", "potions", "poisons"].includes(g.folder))
+const isGearShelf = (g) => g.book !== "volo" && ["equipment", "consumable", "tool", "loot"].includes(g.kind) && (!g.folder || !["materials", "runestones", "weaponOils", "bombs", "traps", "potions", "poisons"].includes(g.folder))
   && !isWondrous(g) && g.book !== "monsterHunterOils" && !(g.book === "materialsRealms" && g.kind === "consumable") && !(g.kind === "loot" && (g.forUpgrade || g.forEnchant || g.forMaterial));
 const POWDER_GEAR = /gun|powder|pistol|firearm|cartridge|bullet|bandolier|musket/i;
 const GEAR_SELLERS = new Set(["all", "smith", "arcanist", "gunsmith", "weaponsDealer", "monsterHunter", "blackMarket", "chultTrader"]);
@@ -377,8 +392,22 @@ const DEFAULT_IMG = {
   gear: "icons/containers/bags/pack-leather-brown.webp"
 };
 
+/** Lo que hay en la Tienda Patentada de Volo: lo que firma él, lo que tiene de otros y lo que traen Heridas Graves y Expedición. */
+function voloShopItems(merchant, category) {
+  const byId = new Map(GEAR.map(g => [g.id, g]));
+  const own = [...VOLO_GOODS.map(g => [g, "curios"]), ...VOLO_SHELF.map(id => [byId.get(id), "wondrous"])].filter(([g]) => g)
+    .map(([g, cat]) => ({ id: g.id, source: "gear", cat, en: englishName(g.en), es: g.es, img: ITEM_ICONS[g.id] ?? DEFAULT_IMG.wondrous, rarity: g.rarity || "common", cost: merchantPrice(entryCostGp(g.cost), merchant), entry: g }));
+  const guests = voloWares().map(e => ({ id: e.id, source: "volo", cat: e.cat, en: e.en, es: e.es, img: e.img || DEFAULT_IMG.gear, rarity: e.rarity || "common", cost: merchantPrice(e.cost, merchant), entry: e }));
+  return [...own, ...guests].filter(x => category === "all" || x.cat === category);
+}
+const byName = (items) => {
+  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
+  return items.sort((a, b) => (isEs ? a.es : a.en).localeCompare(isEs ? b.es : b.en, isEs ? "es" : "en"));
+};
+
 export function merchantShopItems(merchant, category = "all") {
   if (!merchant) return [];
+  if (merchant.specialty === "volo") return byName(voloShopItems(merchant, category));
   const tier = tierOf(merchant);
   const maxR = rarityIdx(tier.maxRarity);
   const items = [];
@@ -508,8 +537,7 @@ export function merchantShopItems(merchant, category = "all") {
       items.push({ id: c.id, source: "chult", cat: "gear", en: c.en, es: c.es, img: c.img || DEFAULT_IMG.gear, rarity: c.rarity || "common", cost: merchantPrice(c.cost, merchant), entry: c });
     }
   }
-  const isEs = (game.i18n?.lang ?? "es").startsWith("es");
-  return items.sort((a, b) => (isEs ? a.es : a.en).localeCompare(isEs ? b.es : b.en, isEs ? "es" : "en"));
+  return byName(items);
 }
 
 export function merchantDailyItems(merchant, category = "all") {
@@ -529,6 +557,7 @@ export function merchantDailyItems(merchant, category = "all") {
 
 function buildRawShopItem(shopEntry) {
   if (!shopEntry) return null;
+  if (shopEntry.source === "volo") return buildVoloWare(shopEntry.id);
   if (shopEntry.source === "chult") return buildChultItem(shopEntry.id, 1, { meatgrinder: isMeatgrinder("merchants") });
   return shopEntry.source === "catalog" ? buildItem(shopEntry.entry) : buildGear(shopEntry.entry);
 }
@@ -560,7 +589,9 @@ export function inspectShopEntry(shopEntry) {
     stats.push((built.type === "equipment" && sys.type?.value === "shield" ? loc("Merchant.InspShieldAC", { ac: sys.armor.value }) : `${loc("Merchant.InspAC", { ac: sys.armor.value })}${dex}`) + mb);
   }
   if (sys.attunement === "required") stats.push(loc("Merchant.InspAttune"));
-  if (sys.uses?.max) stats.push(loc("Merchant.InspCharges", { n: sys.uses.max }));
+  // Lo que no se recupera son usos, no cargas al día; y lo de un solo uso no necesita decirlo.
+  if (sys.uses?.max && sys.uses.recovery?.length) stats.push(loc("Merchant.InspCharges", { n: sys.uses.max }));
+  else if (sys.uses?.max && String(sys.uses.max) !== "1") stats.push(loc("Merchant.InspUses", { n: sys.uses.max }));
   if (sys.range?.value) {
     const long = sys.range.long ? `/${sys.range.long}` : "";
     stats.push(`${sys.range.value}${long} ${(sys.range.units || "ft") === "ft" ? loc("Hud.UnitFt") : sys.range.units}`);

@@ -8,6 +8,8 @@
  * - `notes`: aviso en la tirada de una habilidad (MagicItem.Note).
  * - `props`: propiedades que gana («foc»: sirve de canalizador).
  */
+import { VOLO_FX } from "./volo-goods.mjs";
+
 const SPELL = "isSpell || item?.type === 'spell'";
 const CHARM = "riderStatuses?.charmed", FEAR = "riderStatuses?.frightened", SLEEP = "riderStatuses?.unconscious";
 const POISON = "riderStatuses?.poisoned || damageTypes?.poison || item?.type?.value === 'poison'";
@@ -458,7 +460,9 @@ export const MAGIC_GEAR_FX = Object.freeze({
   "ad-smokestick": { uses: 1, recharge: "none", destroy: true, acts: [{ k: "smokeCloud", type: "utility", on: "action", cost: 1, range: 20, area: ["radius", 10] }] },
   ...Object.fromEntries(["ad-arrows-barbed", "ad-bolts-barbed"].map(id => [id, { uses: 0, acts: [{ k: "barbedTear", type: "damage", on: "special", range: 5, dmg: [null, null, "slashing", "1"] }] }])),
   ...Object.fromEntries(["ad-arrows-glass", "ad-bolts-glass", "ad-bullets-glass"].map(id => [id, { uses: 0, acts: [{ k: "glassShards", type: "damage", on: "turnStart", range: 5, dmg: [1, 4, "piercing"] }] }])),
-  "ad-saaf-nreth": { uses: 0, acts: [{ k: "tearOut", type: "damage", on: "special", range: 60, dmg: [1, 4, "piercing"] }, { k: "reelIn", type: "check", on: "action", check: ["ath", 10, "str"] }] }
+  "ad-saaf-nreth": { uses: 0, acts: [{ k: "tearOut", type: "damage", on: "special", range: 60, dmg: [1, 4, "piercing"] }, { k: "reelIn", type: "check", on: "action", check: ["ath", 10, "str"] }] },
+  /* ---------- La Tienda Patentada de Volo ---------- */
+  ...VOLO_FX
 });
 
 /**

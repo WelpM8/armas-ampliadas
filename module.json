@@ -2,7 +2,7 @@
   "id": "armas-ampliadas",
   "title": "Armería y Botica Ampliadas",
   "description": "Módulo unificado de Armería, Forja, Forrajeo (reglas de Hamund), Herbolario, Alquimia, Alcohol y Drogas para dnd5e v14. Mantiene el id técnico armas-ampliadas para compatibilidad total con campañas activas, Expedición por Chult y Heridas Graves.",
-  "version": "2.15.0",
+  "version": "2.16.0",
   "authors": [
     {
       "name": "Mesa de Tumba de la Aniquilación"
@@ -70,7 +70,7 @@
   "packs": [
     {
       "name": "armas",
-      "label": "Armas Ampliadas · Armas",
+      "label": "Armería y Botica · Armas",
       "path": "packs/armas",
       "type": "Item",
       "system": "dnd5e",
@@ -82,7 +82,7 @@
     },
     {
       "name": "armaduras",
-      "label": "Armas Ampliadas · Armaduras y escudos",
+      "label": "Armería y Botica · Armaduras y escudos",
       "path": "packs/armaduras",
       "type": "Item",
       "system": "dnd5e",
@@ -94,7 +94,7 @@
     },
     {
       "name": "municion",
-      "label": "Armas Ampliadas · Munición",
+      "label": "Armería y Botica · Munición",
       "path": "packs/municion",
       "type": "Item",
       "system": "dnd5e",
@@ -106,7 +106,7 @@
     },
     {
       "name": "conjuros",
-      "label": "Armas Ampliadas · Conjuros revisados",
+      "label": "Armería y Botica · Conjuros revisados",
       "path": "packs/conjuros",
       "type": "Item",
       "system": "dnd5e",
@@ -118,7 +118,7 @@
     },
     {
       "name": "equipo",
-      "label": "Armas Ampliadas · Equipo",
+      "label": "Armería y Botica · Equipo",
       "path": "packs/equipo",
       "type": "Item",
       "system": "dnd5e",
@@ -130,7 +130,7 @@
     },
     {
       "name": "materiales",
-      "label": "Armas Ampliadas · Materiales y runas",
+      "label": "Armería y Botica · Materiales y runas",
       "path": "packs/materiales",
       "type": "Item",
       "system": "dnd5e",
@@ -142,7 +142,7 @@
     },
     {
       "name": "manual",
-      "label": "Armas Ampliadas · Manual",
+      "label": "Armería y Botica · Manual",
       "path": "packs/manual",
       "type": "JournalEntry",
       "ownership": {
@@ -153,7 +153,7 @@
     },
     {
       "name": "paquetes",
-      "label": "Armas Ampliadas · Paquetes de equipo",
+      "label": "Armería y Botica · Paquetes de equipo",
       "path": "packs/paquetes",
       "type": "Item",
       "system": "dnd5e",
@@ -165,7 +165,7 @@
     },
     {
       "name": "tablas",
-      "label": "Armas Ampliadas · Tablas de botín",
+      "label": "Armería y Botica · Tablas de botín",
       "path": "packs/tablas",
       "type": "RollTable",
       "system": "dnd5e",
@@ -177,7 +177,7 @@
     },
     {
       "name": "herbolario",
-      "label": "Armas Ampliadas · Herbolario y Botica",
+      "label": "Armería y Botica · Herbolario",
       "path": "packs/herbolario",
       "type": "Item",
       "system": "dnd5e",

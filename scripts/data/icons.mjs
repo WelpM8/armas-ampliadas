@@ -9,6 +9,7 @@ import { EA_ICONS } from "./enchanted-ammo.mjs";
 import { GOBLIN_ICONS } from "./goblin.mjs";
 import { AA_ARTILLERY_ICONS } from "./arcane-artillery.mjs";
 import { NYBOR_ICONS } from "./nybor.mjs";
+import { VOLO_ICONS } from "./volo-goods.mjs";
 import { FIMR_WEAPON_ICONS } from "./fimr-weapons.mjs";
 import { FIMR_GEAR, fimrGearIcon } from "./fimr-gear.mjs";
 import { FIMR_SPELLS } from "./fimr-spells.mjs";
@@ -455,7 +456,7 @@ export const ITEM_ICONS = Object.freeze({
   ...EA_ICONS,
   ...GOBLIN_ICONS,
   ...AA_ARTILLERY_ICONS,
-  ...NYBOR_ICONS,
+  ...NYBOR_ICONS, ...VOLO_ICONS,
   "kit-martial-imp": "icons/commodities/metal/barstock-broken-steel.webp",
   "kit-path-arcane": "icons/magic/symbols/runes-star-pentagon-orange-purple.webp",
   "kit-path-brutal": W("maces/mace-round-spiked-black"),

@@ -12,6 +12,7 @@ import { GC_GEAR } from "./gunpowder-codex.mjs";
 import { FB_GEAR } from "./faz-bindlestick.mjs";
 import { TOH_GEAR } from "./tome-of-heroes.mjs";
 import { AMETHYST_GEAR } from "./amethyst-dragon-gear.mjs";
+import { VOLO_GOODS } from "./volo-goods.mjs";
 
 /**
  * Equipo de aventura de *Armour, Items, and Weapons Galore*. El PDF deja el precio y la rareza al DJ: los precios son
@@ -265,5 +266,6 @@ export const GEAR = Object.freeze([
   ...GC_GEAR,
   ...FB_GEAR,
   ...TOH_GEAR,
-  ...AMETHYST_GEAR
+  ...AMETHYST_GEAR,
+  ...VOLO_GOODS
 ]);

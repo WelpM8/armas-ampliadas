@@ -1655,7 +1655,8 @@
       "ForgeSpend": "It is spent when applied and saves the gold cost.",
       "ForgeIngot": "It is spent when the item is worked, and its value is discounted from the cost.",
       "AttunementOptional": "Optional attunement",
-      "SourceGond": "Gond's Workshops, original to Armas Ampliadas ({name})"
+      "SourceGond": "Gond's Workshops, original to Armas Ampliadas ({name})",
+      "SourceVolo": "From Volo's Patented Emporium. Patent pending."
     },
     "Scatter": {
       "line": "line",
@@ -2836,12 +2837,27 @@
       "equipo": {
         "bombs": "Bombs and flasks",
         "traps": "Traps",
-        "gear": "Accessories",
+        "gear": "Adventuring Gear",
         "materials": "Forge Materials & Kits",
         "potions": "Potions & Oils",
         "poisons": "Poisons",
         "runestones": "Runestones",
-        "weaponOils": "Weapon Oils (Monster Hunter)"
+        "weaponOils": "Weapon Oils (Monster Hunter)",
+        "clothing": "Clothing & Footwear",
+        "tools": "Tools & Kits",
+        "packs": "Trade Packs",
+        "powder": "Gunpowder & Firearm Accessories",
+        "specialAmmo": "Signal, Barbed & Glass Ammunition",
+        "clockwork": "Clockwork Mods",
+        "fetishes": "Fetishes",
+        "volo": "Volo's Patented Emporium",
+        "magic": "Magic items",
+        "magic-common": "Common",
+        "magic-uncommon": "Uncommon",
+        "magic-rare": "Rare",
+        "magic-veryRare": "Very rare",
+        "magic-legendary": "Legendary",
+        "magic-artifact": "Artifacts"
       },
       "paquetes": {
         "starter": "Alternate Starter Packs",
@@ -2856,6 +2872,18 @@
         "enchants": "Enchantment Runes",
         "runestones": "Runestones",
         "gems": "Gems & Arcane Dust"
+      },
+      "conjuros": {
+        "level-0": "Cantrips",
+        "level-1": "Level 1",
+        "level-2": "Level 2",
+        "level-3": "Level 3",
+        "level-4": "Level 4",
+        "level-5": "Level 5",
+        "level-6": "Level 6",
+        "level-7": "Level 7",
+        "level-8": "Level 8",
+        "level-9": "Level 9"
       }
     },
     "WeaponProf": {
@@ -4340,7 +4368,19 @@
       },
       "After": {
         "stunned": "stunned until the end of their next turn"
-      }
+      },
+      "volo-self-improving-quill": "A turkey feather dyed purple, with a brass nib and the initials V. G. engraved where they show the most. Dictate to it and it writes. Leave it alone and it has opinions.\n\n\"All I told it was that we'd crossed a stream. The crocodile was its idea, and I haven't been able to tell it without the crocodile since.\" Volo.\n\n**Dictation.** As long as there is ink and paper, it writes down whatever you say aloud for 1 hour, in a language you know and in a fine hand. It improves the story. Volo always turns up in what it writes, if only in the background.\n\n**Read It to a Crowd.** Once per dawn, if you read aloud what it wrote, you have **advantage** on the next Charisma (Performance) or Charisma (Persuasion) check you make within the next 10 minutes.",
+      "volo-eyewitness-spectacles": "Two thick lenses in a gilt frame shaped like a V. Up close you can count the fibers in a sheet of paper. Farther off, the world is a friendly smudge.\n\n\"With these on I saw every detail of the lair. Not the dragon. They told me about the dragon afterward.\" Volo.\n\n**Up Close.** While wearing them, you have **advantage** on Intelligence (Investigation) checks.\n\n**Far Off.** While wearing them, you have **disadvantage** on Wisdom (Perception) checks.",
+      "volo-restorative-tonic": "A bottle with Volo's portrait on the label, winking. Under it, the words \"new recipe\". Under that, in very small print, the reason one was needed.\n\n\"I take it every morning, and look at me. No, not at the eyes. That wears off.\" Volo.\n\n**Restorative.** When you drink it, you regain **2d4 + 2** hit points.\n\n**Aftertaste.** Roll **1d6** after you drink it.\n\n| 1d6 | What Happens |\n|---|---|\n| 1 | Hiccups for 1 hour. You have disadvantage on Dexterity (Stealth) checks. |\n| 2 | Your tongue turns blue until your next long rest. |\n| 3 | For 1 hour you talk about yourself in the third person. |\n| 4 | You smell of cinnamon for 1 hour. Beasts come closer, meaning no harm. |\n| 5 | Nothing. Volo calls this \"the usual result\". |\n| 6 | You gain 5 temporary hit points and a little faith in Volo. |",
+      "volo-monster-repellent": "A glass atomizer of cloudy liquid that smells of vinegar, mint and hasty decisions. The label shows a monster crossed out. Nobody can say which one.\n\n\"I tested it on an owlbear in person. The owlbear left. That it left with my backpack is hardly a fault in the product.\" Volo.\n\n**Spray.** As an action, you spray yourself from head to toe and roll **1d6**. The smell lasts for 1 hour.\n\n- **1:** You smell like food. Beasts within 60 feet take an interest in you before anyone else.\n- **2–3:** You just smell bad.\n- **4–6:** A beast with a challenge rating of 1 or lower must succeed on a **DC 12** Wisdom saving throw to move within 10 feet of you. If it succeeds, the repellent no longer affects it. It doesn't work on a beast you are already attacking.",
+      "volo-pocket-phrasebook": "A booklet the size of a hand, with useful phrases in Goblin, in Grung and in the tongue of the Batiri, written the way they sound. The longest chapter is \"Apologies\".\n\n\"Page twelve gets you out of a cooking pot. Page thirteen puts you in one. Do take your time.\" Volo.\n\n**Make Yourself Understood.** As an action, you look up a phrase for a creature that understands one of those languages and make a **DC 10** Intelligence check. On a success, you get a simple idea across: \"peace\", \"food\", \"we're just leaving\". If you fail by 5 or more, what you say is an insult, and a very good one.\n\n**One Way Only.** Understanding the answer is up to you.",
+      "volo-unsinkable-umbrella": "A striped umbrella of waxed cloth, with a handle of ship's timber and a plaque that swears it won't sink. It won't. Then again, nobody asked it to.\n\n\"I jumped off the tower with it. Well, I was thrown. The umbrella was flawless.\" Volo.\n\n**Graceful Landing.** Once per dawn, if you fall while holding it, you can open it (no action required) and reduce the falling damage by **3d6**. You land on your feet if you take no damage.\n\n**It Floats.** It keeps one Medium or smaller creature that holds on to it afloat, as long as the water is calm.",
+      "volo-critics-candle": "A thick beeswax candle that smells of fresh timber and a sold-out house. While it burns, people find it a little harder to find fault.\n\n\"I lit it on opening night. Four stars. A draft took the fifth.\" Volo.\n\n**Generous House.** Once lit, it burns for 1 hour. While it burns, you have **advantage** on Charisma (Performance) checks you make within 10 feet of it, provided the audience can smell it.\n\n**Lights Out.** If the wind or anyone else puts it out, the audience suddenly remembers everything it wasn't enjoying.",
+      "volo-truth-ometer": "A brass clock with a single hand and two words on its face: \"true\" and \"hmm\". It hums when it is suspicious. It is suspicious a lot.\n\n\"It's infallible. It reads 'hmm' for me because it's poorly calibrated, and I've written to the maker. I am the maker.\" Volo.\n\n**Weigh a Sentence.** It has **3 charges** and regains **1d3** at dawn. As an action, you spend 1 charge and point it at a creature within 30 feet that has just said something. The DM secretly rolls **1d20**. On an 11 or higher, the hand shows whether the creature believes what it said is true. On a 10 or lower, it points wherever it likes.\n\n**Poorly Calibrated.** If the creature is Volo, it always reads \"hmm\".",
+      "volo-withdrawal-boots": "Red leather boots with the soles sewn on backward, so the footprints point at the enemy. Whoever follows them will arrive, full of purpose, at the wrong place.\n\n\"I have never fled. I have carried on with the journey in another direction, and quickly.\" Volo.\n\n**Withdrawal.** Once per short rest, as a bonus action, your speed is **doubled** until the start of your next turn. You can use that movement only to end up farther from every enemy you can see.\n\n**Backward Footprints.** Anyone trying to follow your trail has to look very closely: they have disadvantage on the Wisdom (Survival) check.",
+      "volo-letter-recommendation": "A sheet of good paper, with a wax seal and an enormous signature, that recommends without reservation ____________. The gap is for the name. Ink is sold separately.\n\n\"I signed it blank to save time. It has saved me friends.\" Volo.\n\n**Present It.** As an action, you hand it to someone who can read Common, and the letter is used up. You have **advantage** on the next Charisma check you make within the next 10 minutes to deal with that person.\n\n**Mutual Acquaintance.** If you roll a natural 1 on that check, the person knows Volo. Volo owes them money, and you are now a friend of his.",
+      "volo-autobiography": "Six hundred pages bound in leather, with the author on the cover, on the spine and at the start of every chapter. It ends when Volo turns nine.\n\n\"You can't put it down. It's very heavy and there's a hook in the spine.\" Volo.\n\n**Read Aloud.** Once per long rest, you can read it aloud for 10 minutes. Each creature within 20 feet that can hear you and understands the language must succeed on a **DC 10** Constitution saving throw or fall asleep: it is unconscious for 10 minutes, until it takes damage, or until someone uses an action to wake it. You don't make the save, since turning the pages keeps you busy. It has no effect on a creature that can't be put to sleep by magic or that is in combat.",
+      "volo-talking-figurine": "A wooden Volo a hand tall, with a removable hat. Squeeze its belly and it says one of its six lines. Nobody approved number four.\n\n\"Children adore it. I get a great many letters from the parents.\" Volo.\n\n**Squeeze.** As an action, you roll **1d6**.\n\n| 1d6 | What It Says |\n|---|---|\n| 1 | \"Have I told you about my book?\" |\n| 2 | \"That is not a mimic. Trust me.\" |\n| 3 | \"This way! I think.\" |\n| 4 | \"The publisher said it would be fine.\" |\n| 5 | \"I was there. At the back, but I was there.\" |\n| 6 | \"All rights reserved.\" |\n\n**Decoy.** As an action, you throw it to a point within 30 feet, where it goes on talking for 1 minute. One creature near it that can hear it must succeed on a **DC 11** Wisdom saving throw or have disadvantage on Wisdom (Perception) checks until the end of its next turn."
     },
     "Round": {
       "siege": "siege",
@@ -5036,7 +5076,8 @@
         "weaponsDealer": "Weapons & Fletcher",
         "herbalist": "Herbalist & Apothecary",
         "barovia": "Barovia (Mists & Horror)",
-        "chultTrader": "Chult Trader (Port Nyanzaru)"
+        "chultTrader": "Chult Trader (Port Nyanzaru)",
+        "volo": "Volo's Patented Emporium"
       },
       "ShopCat": {
         "all": "All available",
@@ -5049,7 +5090,10 @@
         "materials": "Forge materials",
         "wondrous": "Wondrous items",
         "herbs": "Herbs & ingredients",
-        "gear": "Adventuring gear"
+        "gear": "Adventuring gear",
+        "curios": "Volo's curios",
+        "books": "Books",
+        "maps": "Maps"
       },
       "ShopSearch": "Search",
       "ShopSearchPlaceholder": "Filter by name...",
@@ -5066,7 +5110,8 @@
         "blackMarketShop": "Black Market",
         "weaponsDealerShop": "Weapons & Arrows",
         "herbalistShop": "Herbalist",
-        "chultTraderShop": "Chult Trader"
+        "chultTraderShop": "Chult Trader",
+        "voloShop": "Volo's Emporium"
       },
       "PresetName": {
         "villageSmith": "Village Smithy",
@@ -5078,7 +5123,8 @@
         "blackMarketShop": "Shadow Alley Smuggler",
         "weaponsDealerShop": "The Quiver & Blade",
         "herbalistShop": "Jungle Herbalist & Apothecary",
-        "chultTraderShop": "Port Nyanzaru Bazaar"
+        "chultTraderShop": "Port Nyanzaru Bazaar",
+        "voloShop": "Volo's Patented Emporium"
       },
       "SellMultLabel": "Item buyback rate (0 to 1)",
       "CapStock": "Daily showcase",
@@ -5157,6 +5203,7 @@
       "ChatSoldAllLoot": "{actor} sold {count} loot items for +{gp} gp at {merchant}.",
       "InspAttune": "Requires attunement",
       "InspCharges": "{n} charges/day",
+      "InspUses": "{n} uses",
       "FilterAll": "All",
       "ShopRarity": "Rarity",
       "SellSelectedBtn": "Sell selected ({count} · +{gp} gp)",
@@ -7886,7 +7933,20 @@
         "heldBreath": "Held Breath",
         "hammerBlow": "Hammer Blow",
         "nightmare": "Nightmare",
-        "eruption": "Eruption"
+        "eruption": "Eruption",
+        "voloReading": "Read to a crowd",
+        "voloTonic": "Drink the tonic",
+        "voloAftertaste": "Aftertaste",
+        "voloRepel": "Spray yourself",
+        "voloPhrase": "Look up a phrase",
+        "voloUmbrella": "Graceful landing",
+        "voloCandle": "Light the candle",
+        "voloTruth": "Weigh a sentence",
+        "voloWithdraw": "Withdrawal",
+        "voloLetter": "Present the letter",
+        "voloReadAloud": "Read aloud",
+        "voloPhraseSix": "Squeeze the belly",
+        "voloDecoy": "Decoy"
       },
       "Gone": "That item is gone: it was used up or changed hands."
     },

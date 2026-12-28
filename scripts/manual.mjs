@@ -1172,6 +1172,15 @@ export function manualPages() {
       `${B("Encargos en curso")}: en la Forja de ese PNJ cada personaje ve los suyos con el tiempo que falta; el DJ los ve todos en el Creador de mercaderes. El DJ puede ${B("Entregar ya")} (lo devuelve en el acto) o ${B("Cancelar y devolver")} (objeto original y oro pagado; los materiales consumidos no se reembolsan y la tarjeta lo dice).`,
       `${B("Sin DJ conectado")}: si el tiempo avanzó sin DJ, al entrar el DJ se entregan solos los encargos vencidos. Si el PNJ ya no existe, el encargo se entrega igual con el nombre guardado.`
     ])
+    + H2("fa-hat-wizard", "La Tienda Patentada de Volo")
+    + P(`Plantilla ${B("Volo's Emporium")} del Creador de mercaderes. Vende lo que un viajero con mucha labia vendería: caro, curioso y con la patente en trámite.`)
+    + UL([
+      `${B("Lo suyo")}: doce curiosidades que no salen en ninguna otra tienda ni en el botín. Cada día tiene nueve.`,
+      `${B("El escaparate")}: siete rarezas de otros libros, distintas cada vez.`,
+      `${B("Con Heridas Graves")}: sus seis libros, el Inator, el mortero, el alambique y su kit de cirugía. Siempre están, de uno en uno.`,
+      `${B("Con Expedición por Chult")}: mapas a sitios pequeños de la selva, cuatro al día. Bajan la CD para llegar, y cada uno tiene un error que solo conoce el DJ.`,
+      `${B("Para que lo vea un jugador")}: abre la tienda para todos, o ponla a un PNJ, como cualquier otro mercader. El DJ ve todo con ${B("Ver todo el catálogo (DJ)")}.`
+    ])
     + H2("fa-puzzle-piece", "Configuración recomendada por módulo")
     + UL([
       `${B("Midi-QOL + AC5e + DAE")}: las salvaciones de bombas, propiedades y runas se resuelven en el flujo de Midi-QOL. Las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres; las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.`,
